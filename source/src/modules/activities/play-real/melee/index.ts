@@ -1,3 +1,4 @@
+import { ahead } from '../cast/gender.ts';
 import { peacefulStarts } from '../../../player/peaceful-start/start.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import { refuse } from '../../../../core/peaceful-vehicles.ts';
@@ -71,7 +72,7 @@ class Scuffles implements CastClient {
   private enrol(p: Person) {
     if (!p.body || this.offers.has(p) || !this.M.offer || !may('offer')) return;
     const d = new Double(p, this.G).sync();
-    const ped = this.C.double(d, p.look ?? p.body.appearance, p.name);
+    const ped = this.C.double(d, ahead(p.look ?? p.body.appearance ?? { seed: p.id * 7919 }, p.name, p.role), p.name);
     const opts: EngageOptions = { civilian: true };
     const who: Lendable = {
       get position() { return d.sync().position; },

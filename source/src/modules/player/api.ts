@@ -1,7 +1,7 @@
 import type { Anim } from '../characters/api.ts';
 import type * as THREE from 'three/webgpu';
 import type { V3 } from '../../core/physics.ts';
-import type { Character } from '../characters/api.ts';
+import type { Character, Gender, GenderVoice, Pronouns } from '../characters/api.ts';
 import type { Vehicle } from '../vehicles/api.ts';
 import type { SeatWalk } from './seating/approach.ts';
 import type { DrivenBody, PlayerDriver } from './skate/drive.ts';
@@ -21,6 +21,10 @@ export interface PlayerService {
   readonly cameraYaw: number;
   readonly mode: PlayerMode;
   readonly character: Character;
+  readonly gender?: Gender;
+  readonly voice?: GenderVoice;
+  readonly pronouns?: Pronouns;
+  about?(text: string): string;
   readonly vehicle: Vehicle | null;
   teleport(x: number, z: number, yaw?: number, y?: number): Promise<void>;
   carryView?(turn: number, go: () => Promise<void>, moved?: () => void): Promise<void>;
@@ -110,3 +114,5 @@ export interface PerformOptions {
   hold?: boolean;
 }
 export type * from './wipeout/api.ts';
+
+export { aboutPlayer, driverGender, genderAt, playerGender, playerPronouns, playerVoice, type Person } from './voice/gender.ts';

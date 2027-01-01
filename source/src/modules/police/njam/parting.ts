@@ -1,6 +1,8 @@
 import { refused } from '../peaceful-cops/seal.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Anim } from '../../characters/api.ts';
+import type { Anim, Gender } from '../../characters/api.ts';
+import { suspectGender } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import type { Agent } from '../../pedestrians/agent.ts';
 import { calm, far, type Crowd } from '../../pedestrians/reactions/crowd.ts';
 import { mindOf, type Act, type Moving, type Traits } from '../../pedestrians/reactions/mind.ts';
@@ -21,9 +23,9 @@ export function part(t: Traits, level: number, gap: number, roll: number): Part 
 }
 
 const POSE: Record<Exclude<Part, 'ignore'>, Anim> = { watch: 'idle', film: 'film', cheer: 'cheer', scold: 'angry', shrink: 'calm_down', run: 'catch_breath' };
-const WAY = ['They went that way!', 'Officer, that way!', 'Over there! Just ran past!', 'That way! Hurry!'];
+const WAY = ['{She} went that way!', 'Officer, that way!', 'Over there! Just ran past!', 'That way! Hurry!'];
 const LINES: Record<Exclude<Part, 'ignore'>, string[]> = {
-  watch: ['Somebody\'s in trouble.', 'What did they do?', 'Whoa, a foot chase!'],
+  watch: ['Somebody\'s in trouble.', 'What did {she} do?', 'Whoa, a foot chase!'],
   film: ['This is better than TV.', 'Hold still, I\'m filming.', 'I can\'t believe I\'m seeing this.'],
   cheer: ['Run! Run!', 'Keep going!', 'Don\'t look back!'],
   scold: ['Watch where you\'re going!', 'Hey! Slow down!', 'Give it up already!'],
@@ -35,6 +37,7 @@ interface Watcher { a: Agent; act: Act; how: Part; passed: boolean; until: numbe
 const STEP = 0.15, LANE = 2.6;
 
 export class Parting {
+  gender: () => Gender | null = () => null;
   private c: Crowd;
   private police: () => PoliceService | undefined;
   private wait = 0;
@@ -102,7 +105,7 @@ export class Parting {
 
   private say(a: Agent, all: string[], kind: 'panic' | 'greet' | 'annoyed') {
     const c = this.c;
-    if (c.now < this.sayAt || !c.say(a, all[this.turn % all.length], kind)) return false;
+    if (c.now < this.sayAt || !c.say(a, pronouns(all[this.turn % all.length], this.gender()), kind)) return false;
     this.turn++; this.sayAt = c.now + 7;
     return true;
   }
@@ -142,6 +145,7 @@ export class Parting {
 export function partForChases(ctx: Ctx, sim: Sim) {
   if (refused('partForChases')) return;
   const c = sim.crowd, o = new Parting(c, () => ctx.services.police), up = c.update.bind(c);
+  o.gender = () => suspectGender(ctx.services);
   c.update = (dt, vehicles) => {
     if (sim.wanted > 0) o.update(dt);
     up(dt, vehicles);

@@ -1,7 +1,8 @@
 import type * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Character } from '../../../characters/api.ts';
+import type { Anim, Character, Gender } from '../../../characters/api.ts';
+import { bodyGender } from '../../play-uniforms/gender.ts';
 import type { Arena, Cast } from '../../packs/quadlife/arena.ts';
 import type { Kit } from '../../packs/quadlife/mesh.ts';
 import type { Venue } from '../../packs/quadlife/venues.ts';
@@ -37,7 +38,10 @@ export class Standing {
     for (const c of a.cast) this.enlist(c, roams.has(c));
     this.cast(a);
   }
-  cast(a: Arena) { for (const b of this.bodies) b.lead = a.lead?.(b.cast) || b.lead; }
+  cast(a: Arena) {
+    const now = new Set(a.cast.map((c) => a.lead?.(c)).filter(Boolean));
+    for (const b of this.bodies) b.lead = a.lead?.(b.cast) || (b.lead && now.has(b.lead) ? undefined : b.lead);
+  }
   enlist(c: Cast, roams: boolean) {
     this.bodies.push({ c: c.c, cast: c, roams, dir: this.bodies.length % 2 ? -1 : 1, lane: Math.max(-3.4, Math.min(3.4, c.x)), home: { x: c.x, z: c.z, turn: c.turn, lift: c.lift, rest: c.rest } });
   }
@@ -107,23 +111,29 @@ let loan: Loan | null = null;
 export const standing = (): Arena | null => loan?.st.arena ?? null;
 
 export function asLead<T>(lead: string, make: () => T): T {
-  if (!loan) return make();
+  if (!loan) { alone = lead; try { return make(); } finally { alone = undefined; } }
   loan.lead = lead;
   try { return make(); } finally { loan.lead = undefined; }
 }
+let alone: string | undefined;
 
-export function borrow(x: number, z: number): { c: Character; x: number; z: number; turn: number } | null {
+export const leadNow = () => loan?.lead ?? alone;
+
+export function borrow(x: number, z: number, want?: { look: { role: string; gender: Gender }; who?: string; gender?: Gender }): { c: Character; cast: Cast; x: number; z: number; turn: number } | null {
   if (!loan) return null;
   const aisle = Math.abs(x) < 4.2 && loan.st.look !== 'drums';
   const all = loan.free.filter((b) => !loan!.used.has(b));
-  const own = loan.lead ? all.find((b) => b.lead === loan!.lead) : undefined;
-  if (own) { loan.used.add(own); return { c: own.c, x: own.cast.x, z: own.cast.z, turn: own.cast.turn }; }
-  const pool = all.filter((b) => !b.lead);
+  const fits = (b: Body) => !want?.gender || bodyGender(b.c, loan!.st.arena.s?.ctx?.services?.characters, b.cast.look) === want.gender;
+  const lend = (b: Body) => { loan!.used.add(b); return { c: b.c, cast: b.cast, x: b.cast.x, z: b.cast.z, turn: b.cast.turn }; };
+  const mine = want?.who ? all.find((b) => b.cast.who === want.who && fits(b)) : undefined;
+  if (mine) return lend(mine);
+  const own = loan.lead ? all.find((b) => b.lead === loan!.lead && (!want?.who || !b.cast.who) && fits(b)) : undefined;
+  if (own) return lend(own);
+  const pool = all.filter((b) => !b.lead && (!want || !b.cast.who) && fits(b));
   const near = (l: Body[]) => l.reduce<Body | null>((m, b) => (!m || Math.hypot(b.cast.x - x, b.cast.z - z) < Math.hypot(m.cast.x - x, m.cast.z - z) ? b : m), null);
-  const b = loan.st.look === 'drums' ? near(pool) : near(pool.filter((q) => q.roams === aisle)) ?? near(pool.filter((q) => q.roams || Math.abs(q.cast.x) < 4.5));
-  if (!b) return null;
-  loan.used.add(b);
-  return { c: b.c, x: b.cast.x, z: b.cast.z, turn: b.cast.turn };
+  const same = want ? pool.filter((b) => b.cast.look?.role === want.look.role) : [];
+  const b = near(same) ?? (loan.st.look === 'drums' ? near(pool) : near(pool.filter((q) => q.roams === aisle)) ?? near(pool.filter((q) => q.roams || Math.abs(q.cast.x) < 4.5)));
+  return b ? lend(b) : null;
 }
 
 export const venueSet = (id: string, v: Venue): SetOpts => ({ key: `quad:${id}`, area: { at: v.frame.at, r: 14 }, layout: `${v.frame.at.map(Math.round).join(',')}` });

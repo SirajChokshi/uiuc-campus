@@ -210,7 +210,7 @@ export function layout(S, chunks, packed) {
       bounds(g.pos, idx, o, n, g.from[r.c], bb);
       f[t] = bb[0]; f[t + 1] = bb[1]; f[t + 2] = bb[2]; f[t + 3] = bb[3]; rec[t + 14] = bb[4];
       for (let k = 0; k < 3; k++) { G.lo[k] = Math.min(G.lo[k], bb[k] - bb[3]); G.hi[k] = Math.max(G.hi[k], bb[k] + bb[3]); }
-      rec[t + 4] = packed ? (o * 2) | WIDE : o; rec[t + 5] = n; f[t + 8] = 0; f[t + 9] = 1e30; rec[t + 13] = (rec[t + 13] | 4) & ~16;
+      rec[t + 4] = packed ? (o * 2) | WIDE : o; rec[t + 5] = n; f[t + 8] = 0; f[t + 9] = 1e30; rec[t + 13] = (rec[t + 13] | 4) & ~16; if (g.rec[r.c * 16 + 14] >>> 24) rec[t + 13] &= ~128;
       if ((rec[t + 13] & 3) === 2) blend++;
       o += n;
     }

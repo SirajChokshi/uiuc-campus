@@ -3,6 +3,7 @@ import type { Ctx } from '../../../core/types.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { ActivityInfo } from '../api.ts';
 import type { Person, PersonOpts, Role, Thing, ThingKind, ThingOpts } from '../play-real/api.ts';
+import { castName, shownLook } from './persona.ts';
 
 type Loose<T> = { -readonly [K in keyof T]: T[K] };
 interface Was { activity: ActivityInfo | null; role?: Role; kind?: ThingKind; judge?: PersonOpts['judge'] }
@@ -20,7 +21,7 @@ export class Ties {
     const R = this.real;
     if (!R || o.real === false) return;
     const a = actorOf(it);
-    if (a) { if (o.real || !R.find(a)) R.person(a, { source: o.source, ...(R.find(a) ? {} : { activity: o.activity }), ...(o.real as PersonOpts) }); return; }
+    if (a) { if (o.real || !R.find(a)) R.person(a, { source: o.source, ...(R.find(a) ? {} : { activity: o.activity }), ...(o.real as PersonOpts), ...this.look(a, o.real as PersonOpts | undefined) }); return; }
     const obj = objectOf(it);
     if (obj && o.real && !R.find(obj)) R.thing(obj, { source: o.source, activity: o.activity, ...(o.real as ThingOpts) });
   }
@@ -29,9 +30,16 @@ export class Ties {
     const p = this.real?.find(a) as Person | null | undefined;
     if (!p) return undefined;
     const w = this.was.get(p);
-    return { ...p.opts, role: w?.role ?? p.role, name: p.name || undefined, source: p.source, look: p.look, judge: p.opts.judge ?? w?.judge };
+    const look = p.look || a.gender ? shownLook(a, p.look, { name: p.name, role: p.role }, this.ctx.services.characters) : p.look;
+    return { ...p.opts, role: w?.role ?? p.role, name: p.name || undefined, source: p.source, look, judge: p.opts.judge ?? w?.judge };
   }
-  retie(a: Actor, o: PersonOpts, activity: ActivityInfo | null) { this.real?.person(a, { ...o, activity }); }
+  retie(a: Actor, o: PersonOpts, activity: ActivityInfo | null) { this.real?.person(a, { ...o, ...this.look(a, o), activity }); }
+
+  private look(a: Actor, o?: PersonOpts): PersonOpts {
+    if (!o?.look && !a.gender) return {};
+    const name = o?.name ?? a.name, look = shownLook(a, o?.look, { name, role: o?.role ?? 'extra' }, this.ctx.services.characters);
+    return { look, ...(o?.name ? { name: castName(o.name, look) } : {}) };
+  }
 
   private tied(it: unknown): (Person | Thing)[] {
     const R = this.real;

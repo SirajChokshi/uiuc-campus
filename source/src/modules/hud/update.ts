@@ -1,5 +1,6 @@
 import { back } from '../../core/hillclimb/gpuloss/glrecover-fallback.ts';
 import { NoticePace, update } from '../../core/release.ts';
+import { reloadEnds } from '../activities/free-roam/waits/state.ts';
 import type { App } from './app.ts';
 import { button, cap, device, h, icon, set, show, text, type Nav } from './dom.ts';
 
@@ -8,7 +9,7 @@ const SHOWN = 20;
 function keeps(app: App, canSave: boolean, title: boolean) {
   if (title) return 'Reload to get the new version.';
   if (!canSave) return 'Reloads where you stand. Progress is not kept in this session.';
-  return app.ctx.services.activities?.objective && !app.ctx.state.flags['activities.intro.resume'] ? 'Reloads here and ends this activity. Progress is kept.' : 'Reloads the game. Progress and position are kept.';
+  return reloadEnds(app.ctx) ? 'Reloads here and ends this activity. Progress is kept.' : 'Reloads the game. Progress and position are kept.';
 }
 
 export function offerUpdate(app: App, nav: Nav, canSave: boolean, title: boolean) {

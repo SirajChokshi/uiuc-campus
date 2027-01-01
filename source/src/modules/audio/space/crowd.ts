@@ -1,8 +1,9 @@
 import type { V3 } from '../../../core/physics.ts';
+import type { Gender, GenderVoice } from '../../characters/api.ts';
 import { clamp, smoothstep } from '../dsp.ts';
 
-export interface Person { readonly id: number; readonly position: V3; readonly state: string; readonly velocity?: V3; readonly reaction?: string }
-export interface Group { slot: number; x: number; y: number; z: number; weight: number; count: number; talkers: Person[] }
+export interface Person { readonly id: number; readonly position: V3; readonly state: string; readonly velocity?: V3; readonly reaction?: string; readonly gender?: Gender; readonly voice?: GenderVoice }
+export interface Group { slot: number; x: number; y: number; z: number; weight: number; count: number; talkers: Person[]; members?: Person[] }
 export interface CrowdState { level: number; moving: number; alarm: number; count: number; groups: Group[]; near: Person[] }
 
 const TALK: Record<string, number> = { chat: 1.6, greet: 1.3, phone: 0.8, sit: 0.6, idle: 0.4, wait: 0.35, cross: 0.4, walk: 0.5, npc: 0.3, dodge: 0, flee: 0, cower: 0, hit: 0, down: 0 };
@@ -44,7 +45,7 @@ export function readCrowd(people: readonly Person[], l: V3, maxGroups = 3, prev:
     const mem = left.filter((q) => Math.hypot(q.p.position.x - x, q.p.position.z - z) < R);
     const w = mem.reduce((s, q) => s + q.w, 0);
     if ((mem.length < 2 && w < 0.8) || w < least) return false;
-    const g: Group = { slot, x: 0, y: 0, z: 0, weight: w, count: mem.length, talkers: [] };
+    const g: Group = { slot, x: 0, y: 0, z: 0, weight: w, count: mem.length, talkers: [], members: mem.map((q) => q.p) };
     for (const q of mem) { g.x += (q.p.position.x * q.w) / w; g.y += ((q.p.position.y + 1.5) * q.w) / w; g.z += (q.p.position.z * q.w) / w; if (q.w >= 0.35) g.talkers.push(q.p); left.splice(left.indexOf(q), 1); }
     groups.push(g);
     return true;

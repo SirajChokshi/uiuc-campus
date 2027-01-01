@@ -1,3 +1,4 @@
+import { newOfficer, settle } from '../people-cops/persona.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { BodyInfo, GiveWay, SpawnOpts, Vehicle, VehicleKind } from '../../vehicles/api.ts';
 import type { Driver, DriveGoal } from '../driver.ts';
@@ -79,7 +80,7 @@ export class Units {
     if (r === 'patrol') return V.spawn('police', x, z, yaw, o);
     const s = SPECS[r], v = V.spawn(s.kind, x, z, yaw, { ...o, color: s.color, modelId: this.model(r) });
     roles.set(v, r);
-    S.characters?.setDriver?.(v, { outfit: 'police', seed: v.id * 7919, backpack: false });
+    if (S.characters) S.characters.setDriver?.(v, settle(S.characters, newOfficer(S.characters, v.id * 7919)));
     V.setDamageRules?.(v, { scale: s.damage });
     V.setLocked?.(v, true, { hidden: true });
     this.dress(v, r);

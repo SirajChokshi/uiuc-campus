@@ -98,10 +98,14 @@ export const landmarks = (govern, clock = () => performance.now() / 1000) => (H,
   const [x0, z0, x1, z1] = B.box ?? [-1e9, -1e9, 1e9, 1e9];
 
   const ready = (c) => c.state === LIVE && (!I || coverReady(c.id));
-  const failed = (c) => c.state === FAILED || (c.state === LIVE && !ready(c) && c.list.some((t) => texs[t].state === FAILED));
+  const failed = (c) => {
+    if (c.state === FAILED) return true;
+    if (c.retrying && !ready(c)) return true;
+    return c.state === LIVE && !ready(c) && c.list.some((t) => texs[t].state === FAILED);
+  };
   const whole = (l) => l.every(ready);
   const bare = (b) => !b.levels.some(whole);
-  const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? null;
+  const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? b.levels.find((l) => l.some((c) => c.retrying) && !l.some((c) => c.state === FAILED)) ?? null;
   const inReach = (b, ex, ez) => b.levels[0].some((c) => gap(c, ex, ez) < c.reach);
   const shows = (b, l, ex, ez) => (l === b.levels[0] || I ? inReach(b, ex, ez) : l.some((c) => gap(c, ex, ez) < c.reach));
   const only = (c, ex, ez) => {
@@ -155,6 +159,11 @@ export const landmarks = (govern, clock = () => performance.now() / 1000) => (H,
     st.kept++;
     return true;
   };
+  G.landmarkWants = (c) => {
+    const b = of.get(c);
+    if (!live || !b || !inReach(b, x, z)) return false;
+    return extra.has(c) || b.levels[0].includes(c) || (bare(b) && b.levels.find((l) => !l.some(failed))?.includes(c) === true);
+  };
   const { plan, keep, ready: landed, gone } = G;
   G.keep = (c) => keep(c) || keeps(c);
   G.ready = (c) => { landed(c); if (prio.has(c) && of.has(c)) again(true); };
@@ -178,7 +187,7 @@ export const landmarks = (govern, clock = () => performance.now() / 1000) => (H,
       }
       b.since = -1;
       const k = b.levels.indexOf(l), mid = b.levels[k + 1];
-      if (!mid || k + 1 === b.levels.length - 1 || mid.some(failed)) { b.midSince = -1; granted.delete(b); brought.delete(b); continue; }
+      if (!mid || k + 1 === b.levels.length - 1 || mid.some((c) => failed(c) && (!c.retrying || c.state === FAILED))) { b.midSince = -1; granted.delete(b); brought.delete(b); continue; }
       const c = mid[0], along = (c.x - x) * ux + (c.z0 - z) * uz, side = Math.abs((c.x - x) * uz - (c.z0 - z) * ux);
       const reach = c.reach + cfg.margin, a = Math.min(along, far);
       const ahead = moving && along >= -c.half && gap(c, Math.min(x1, Math.max(x0, x + ux * a)), Math.min(z1, Math.max(z0, z + uz * a))) < reach;

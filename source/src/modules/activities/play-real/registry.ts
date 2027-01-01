@@ -2,7 +2,8 @@ import { Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { refuseBy } from '../../../core/peaceful-vehicles.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Character } from '../../characters/api.ts';
+import type { Character, Gender } from '../../characters/api.ts';
+import { settle } from './cast/gender.ts';
 import type { Actor, Ped } from '../../pedestrians/api.ts';
 import type { ActivityInfo } from '../api.ts';
 import type { Offence, Person, PersonOpts, RealService, Role, RunAccess, Thing, ThingKind, ThingOpts } from './api.ts';
@@ -46,6 +47,8 @@ class One implements Person {
     this.role = o.role ?? 'client'; this.name = o.name ?? this.actor?.ped?.name ?? ''; this.source = o.source ?? ''; this.look = o.look ?? this.body?.appearance;
     this.activity = o.activity !== undefined ? o.activity : reg.activity();
     const b = this.body;
+    this.unlooked = !this.look;
+    if (this.look) this.settle();
     if (b && reg.live && typeof b.dispose === 'function') {
       const dispose = (this.dispose = b.dispose.bind(b));
       b.dispose = () => {
@@ -55,6 +58,18 @@ class One implements Person {
         this.end(); dispose();
       };
     }
+  }
+  unlooked = false;
+  get gender(): Gender | undefined { return this.look?.gender; }
+  settle() {
+    const s = settle(this.body ?? this.actor!, this.look, this.name, this.role, this.id, this.reg.ctx?.services?.characters, this.source === 'encounters');
+    this.look = s.look; this.name = s.name;
+    if (this.opts.look) this.opts.look = s.look;
+  }
+  adoptLook(look: PersonOpts['look']) {
+    if (!look || (this.look && !this.unlooked)) return;
+    this.look = look; this.unlooked = false;
+    this.settle();
   }
   get ped(): Ped | null { return this.actor?.ped ?? null; }
   get position(): V3 {
@@ -188,7 +203,8 @@ export class Registry implements RealService {
     if (had) {
       Object.assign(had.opts, o);
       if (o.role) had.role = o.role; if (o.name) had.name = o.name; if (o.source) had.source = o.source;
-      if (o.look) had.look = o.look; if (o.activity !== undefined) had.activity = o.activity;
+      if (o.look) { had.look = o.look; had.unlooked = false; } if (o.activity !== undefined) had.activity = o.activity;
+      had.settle();
       shieldPerson(this.ctx, this, had);
       return had;
     }
@@ -199,6 +215,7 @@ export class Registry implements RealService {
     if (p.ped) this.index.set(p.ped, p);
     shieldPerson(this.ctx, this, p);
     if (p.actor) this.adopt?.(p);
+    p.settle();
     shieldPerson(this.ctx, this, p);
     this.ctx.events.emit('real:enrolled', { person: p });
     return p;

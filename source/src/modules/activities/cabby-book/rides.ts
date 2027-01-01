@@ -2,10 +2,12 @@ import type { Road, XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
 import type { Interaction } from '../../../core/interactions.ts';
 import type { Ctx } from '../../../core/types.ts';
+import type { Appearance } from '../../characters/api.ts';
 import type { TripCover } from '../../hud/api.ts';
 import { distance } from '../../hud/util.ts';
 import type { Chauffeur, ChauffeurDrive, ChauffeurPlan, KerbStop } from '../../traffic/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
+import { besideDriver, carries } from '../../vehicles/bugseat/passengers.ts';
 import type { BookingDriver, BookingTier } from '../cabby-core/api.ts';
 import { CABBY_COLOR } from '../cabby-core/parts.ts';
 import { dist } from '../graph.ts';
@@ -16,7 +18,7 @@ import { isCarRoad } from '../sites.ts';
 import { Booking, NO_STREET, replanned, UNREACHABLE, type Trip, type Underway } from './booking.ts';
 import { aCar, Cars, paintOf } from './cars.ts';
 import { ahead, ask, CLOSER, faces, leftOf, safely, sound, spot, standsAt, type Ask, type Start } from './chauffeur.ts';
-import { driverFor } from './drivers.ts';
+import { driverFor, driverOf, keepDriver } from './drivers.ts';
 import { FLAG_FALL, LINES, minutes, rideSeconds, SHORTEST, type Place } from './fare.ts';
 import { holdAboard, retireCabs } from './hooks.ts';
 import { kerbSide, pavedAround } from './kerb.ts';
@@ -40,7 +42,7 @@ interface Job {
   v: Vehicle; phase: Phase; t: number; still: number; leg: number;
   done: boolean | null;
   pickup: XZ; trip: Trip | null; rider: Passenger | null;
-  driver: BookingDriver; tier: BookingTier;
+  driver: BookingDriver; look: Appearance; tier: BookingTier;
   left: (at: XZ) => number; pace: number;
   was?: XZ; driven: number; last: XZ; retries: number; chatted: boolean; grumbled: boolean;
   kept?: { at: XZ | null; name: unknown; mine: XZ };
@@ -101,7 +103,7 @@ export class CabbyRides {
   private cost(from: XZ, yaw: number, to: XZ, v?: Vehicle) { return costTo(this.T, () => this.booking.routes.g, from, yaw, to, v, this.booking.route); }
   private get P() { return this.S.player; }
   private away(m: number) { return distance(m, this.metric); }
-  private say(all: string[]) { const lines = kept(all); this.h.hud.subtitle(this.job?.driver.name ?? 'Driver', lines[Math.floor(this.rng() * lines.length)], 3); }
+  private say(all: string[]) { const lines = kept(all); this.h.hud.subtitle(this.job?.driver.name ?? 'Driver', lines[Math.floor(this.rng() * lines.length)], 3, this.job?.driver.gender); }
   private told() { const ph = this.S.phone; return !!ph && !!this.booking.api.opener && (!ph.prefs?.quiet || ph.current === 'cabby'); }
   private refuse(why: string) { this.h.eco.cue('error'); this.h.hud.toast(why, 3); return false; }
   private alive(v: Vehicle) { return this.S.vehicles.all.includes(v); }
@@ -141,6 +143,7 @@ export class CabbyRides {
 
   private free(v: Vehicle, tier: BookingTier) {
     if (v.owner !== 'traffic' || v.driver !== 'ai' || v.unoccupied || v.health < 70 || !v.cabin || !this.cars.suits(v, tier)) return false;
+    if (carries(v as Parameters<typeof carries>[0]) || besideDriver(v as Parameters<typeof carries>[0])) return false;
     const i = this.S.traffic.info?.(v);
     return !!i && (!i.doing || i.doing === 'none') && i.personality !== 'aggressive' && !this.S.traffic.driver?.(v) && !this.S.vehicles.status?.(v).locked;
   }
@@ -238,9 +241,9 @@ export class CabbyRides {
   }
 
   private hire(v: Vehicle, pickup: XZ, tier: BookingTier, cost: number, paint: string, a?: Ask): Job | null {
-    const usual = (v.id || 1) * 7919, seed = this.S.characters?.driver?.(v, { seed: usual, outfit: 'casual', backpack: false })?.seed ?? usual;
-    const worn = paintOf(v) || paint, driver = driverFor(seed, tier, this.cars.describe(v, worn), worn, this.previous);
-    const j: Job = { v, phase: 'coming', t: 0, still: 0, leg: 0, done: null, pickup, trip: null, rider: null, driver, tier, left: () => 0, pace: 1, expect: 0, start: xz(v), meet: pickup, rescued: false, driven: 0, last: xz(v), retries: 0, chatted: false, grumbled: false };
+    const { seed, gender, look } = driverOf(this.S.characters, v);
+    const worn = paintOf(v) || paint, driver = driverFor(seed, tier, this.cars.describe(v, worn), worn, this.previous, gender);
+    const j: Job = { v, phase: 'coming', t: 0, still: 0, leg: 0, done: null, pickup, trip: null, rider: null, driver, look, tier, left: () => 0, pace: 1, expect: 0, start: xz(v), meet: pickup, rescued: false, driven: 0, last: xz(v), retries: 0, chatted: false, grumbled: false };
     if (!this.send(j, pickup, a)) return null;
     this.measure(j, pickup, cost);
     j.expect = j.left(xz(v));
@@ -249,6 +252,7 @@ export class CabbyRides {
     this.S.vehicles.setDamageRules?.(v, { scale: 0, floor: Math.min(v.health, 40) });
     this.mark(j);
     this.previous = driver.name;
+    j.look = keepDriver(this.S.characters, v, look, driver);
     return (this.job = j);
   }
 
@@ -716,6 +720,7 @@ export class CabbyRides {
     const v = j.v;
     if (!this.alive(v) || v.driver === 'player') { this.abort(); return; }
     if (j.rider && (this.P.vehicle !== v || this.P.dead)) { this.abort(); return; }
+    j.look = keepDriver(this.S.characters, v, j.look, j.driver);
     j.t += dt;
     const at = xz(v);
     j.still = Math.abs(v.speed) < 0.5 || (j.ch && j.was && dist(at, j.was) < dt * 0.3) ? j.still + dt : 0;

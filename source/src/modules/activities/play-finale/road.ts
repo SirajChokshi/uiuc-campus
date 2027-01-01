@@ -1,3 +1,4 @@
+import { about } from '../play-story/people.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { dist, type Path } from '../graph.ts';
@@ -135,7 +136,7 @@ export function shareRoad(st: Stage, way: EnRoute, rival: () => Driver) {
       const old = it.stack, near = st.d(it.at);
       if (near < 200) burst(st, old, v, sp); else old.clear();
       it.stack = undefined;
-      if (near < 45 && p.project(st.here, Math.max(0, him - 60), him + 60).s < it.s) { way.settle(it, true); st.s.hud.toast('Chip flattened his own cutout!', 1.8); continue; }
+      if (near < 45 && p.project(st.here, Math.max(0, him - 60), him + 60).s < it.s) { way.settle(it, true); st.s.hud.toast(about('Chip', 'Chip flattened {his} own cutout!'), 1.8); continue; }
       if (!replace(it, line)) way.settle(it, false);
     }
   };

@@ -18,7 +18,7 @@ export function hookPlan(bootPlan, cfg, F, H) {
   host.stop = (c) => W.stopCell(c);
   host.emit = (c, ...b) => F.emit(c, ...b);
   host.resettle = (t) => { if (t.mp && t.state === LIVE) H.up().settle(t); };
-  W.read = (src, owner, done) => (B && src.len !== 0 && B.take(src, owner, done)) || F.read(src, owner, done);
+  W.read = (src, owner, done) => (B && src.len !== 0 && !src.retrying && B.take(src, owner, done)) || F.read(src, owner, done);
   W.release = (r) => {
     B?.borrow?.(r);
     if (B && r.refs <= 1 && r.state !== LOADING) B.gone(r);
@@ -99,7 +99,8 @@ export function hookPlan(bootPlan, cfg, F, H) {
       const up = H.up();
       H.gov = host.gov = up.admit && up.moves ? up : null;
       if (H.gov) {
-        const G = H.gov, low = new Set(), finish = G.finish;
+        const G = H.gov, low = new Set(), finish = G.finish, settle = G.settle;
+        G.settle = (t) => { if (!t.mp.busy && !t.mp.owed && t.had !== undefined) G.texLanded?.(t); settle(t); };
         host.governed = true;
         host.moves = (t) => G.moves(t);
         host.placed = (t) => { if (G.moves(t)) { G.admit(t); t.bgoal = t.mp.to; t.mp.to = 0; low.add(t); } };
@@ -121,7 +122,7 @@ export function hookPlan(bootPlan, cfg, F, H) {
         host.filled = (c) => { c.placed = false; G.ready(c); };
         host.room = () => G.stats.reach >= 1 && !G.stats.held;
         host.raise = (list, done) => {
-          for (const t of list) { low.delete(t); t.mp.to = 0; t.had = 0; }
+          for (const t of list) { low.delete(t); t.mp.to = 0; t.had = t.texLost ? -1 : 0; }
           G.finish = finish;
           finish();
           const wait = () => (G.pending() ? setTimeout(wait, 100) : done());

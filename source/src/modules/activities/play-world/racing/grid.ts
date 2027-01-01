@@ -6,12 +6,13 @@ import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { passOn, reclaim, seeOff } from '../../nrace/farewell.ts';
 import type { PackHost } from '../../packs.ts';
 import { Props } from '../../packs/explore/props.ts';
-import { seatRival, type Racer } from '../../packs/racing/roster.ts';
+import { fanLook, seatRival, type Racer } from '../../packs/racing/roster.ts';
 import { gridSlots, type Track } from '../../packs/racing/track.ts';
 import { prop as cone } from '../../packs/roadtrips/props.ts';
 import { steedOf } from '../../play-speed/steeds.ts';
 import { stock } from '../../play-popin/pursuit/backup/props.ts';
 import { kit } from '../../plan.ts';
+import { actorOf } from '../../play-uniforms/gender.ts';
 import { rngFrom, type Sites } from '../../sites.ts';
 import { offered } from '../hooks.ts';
 import { makeRoom } from '../leftovers.ts';
@@ -90,6 +91,7 @@ function rival(ctx: Ctx, set: QuestSet, v: Venue, i: number, who: Racer, spot: S
       reclaim(c);
       if (c.health < 100) { if (vs.repair) vs.repair(c); else c.health = 100; }
       c.driver = 'ai'; c.indicator = null;
+      seatRival(S.characters, c, who); h!.who = who;
       if (c.kinematic) c.setKinematic(false);
       if (k === 'move') c.place(spot.at[0], ground(spot.at) + 0.1, spot.at[1], spot.yaw, 0);
       c.control(0, 0, 1);
@@ -109,9 +111,10 @@ const look = (q: Spot): XZ => [q.at[0] - Math.sin(q.yaw) * 5, q.at[1] - Math.cos
 function fan(ctx: Ctx, set: QuestSet, i: number, spot: Spot, ground: (p: XZ) => number, cheer: boolean) {
   const P = ctx.services.pedestrians, pose = cheer ? 'cheer' : 'idle';
   if (!P?.spawnActor) return;
+  const who = actorOf(fanLook(i, 4100 + i * 977 + Math.round(Math.abs(spot.at[0]))));
   set.keep<Actor | null>(`fan${i}`, {
     at: spot.at, size: 1, blocks: false,
-    build: () => { try { return P.spawnActor!({ x: spot.at[0], y: ground(spot.at), z: spot.at[1] }, spot.yaw, { name: 'Race fan', appearance: { seed: 4100 + i * 977 + Math.round(Math.abs(spot.at[0])), outfit: i % 2 ? 'student' : 'casual' }, anim: pose, indoor: false, greet: false, invulnerable: true, crime: false }); } catch { return null; } },
+    build: () => { try { return P.spawnActor!({ x: spot.at[0], y: ground(spot.at), z: spot.at[1] }, spot.yaw, { name: 'Race fan', appearance: who.appearance, gender: who.gender, role: who.role, anim: pose, indoor: false, greet: false, invulnerable: true, crime: false }); } catch { return null; } },
     alive: (a) => !!a && a.state !== 'removed',
     reuse: (a) => { a!.face(look(spot)); a!.play(pose); },
     rest: (a) => a!.play('idle'),

@@ -31,6 +31,6 @@ export function reaction(kind: Tapback, text: string, mine: boolean) {
   return e;
 }
 
-export const face = (ui: Kit, c: Contact, size: number) => ui.avatar({ name: c.name, color: c.color, glyph: c.glyph, emoji: c.emoji, size });
+export const face = (ui: Kit, c: Contact, size: number) => ui.avatar({ name: c.name, color: c.color, glyph: c.glyph, emoji: c.emoji, gender: c.gender, size });
 
 export const typingDots = () => div('pmt-bubble pmt-typing', el('i', 'pmt-puff-a'), el('i', 'pmt-puff-b'), el('b'), el('b'), el('b'));

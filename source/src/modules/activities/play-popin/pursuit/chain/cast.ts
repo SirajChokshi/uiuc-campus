@@ -1,7 +1,9 @@
-import type { Appearance, Recurring } from '../../../../characters/api.ts';
+import { fillPronouns, type Appearance, type Recurring } from '../../../../characters/api.ts';
 import type { Ctx } from '../../../../../core/types.ts';
 import type { VehicleKind } from '../../../../vehicles/api.ts';
 import { pranksters } from '../../../missions/regulars.ts';
+import { recurring } from '../../../persona.ts';
+import { castLook, lastingLook } from '../../../play-world/persona.ts';
 import type { CaseKind } from '../api.ts';
 import type { Persona } from '../contract.ts';
 
@@ -22,7 +24,7 @@ const FIRST: Prankster[] = [
   { name: 'the Donut Getaway', what: 'bolted with the club fair’s donuts', bolt: 'These are glazed. I earned them!', order: 'Step away from the sprinkles!', back: 'I joined forty clubs for these!', ouch: 'That jelly donut just exploded!', fret: 'We’re down to the plain ones!', run: 'Save the crullers!', yield: 'Eleven left! Wait. Ten and a half.', roles: ['getaway', 'sting'], car: 'van', paint: '#e0a000' },
   { name: 'the Couch Joyrider', what: 'took the lounge couch for a spin', bolt: 'This couch has never seen the sun!', order: 'The couch has a curfew!', back: 'It’s my emotional support sofa!', ouch: 'There are crumbs with tenure in here!', fret: 'I can’t find reverse under the cushions!', run: 'Go on without me, couch!', yield: 'We found $3 in the couch. Take it. Take all of it.', roles: ['getaway', 'split'], car: 'pickup', paint: '#3a7bd5' },
   { name: 'the Trivia Bandit', what: 'swiped the trivia night trophy', bolt: 'Final answer: goodbye!', order: 'Category: pulling over!', back: 'Can I phone a faster friend?', ouch: 'That question was unfair!', fret: 'Who knows how brakes work?!', run: 'Bonus round: cardio!', yield: 'A triangle has four sides. In my heart.', roles: ['stakeout', 'dodger'], car: 'hatchback', paint: '#2fbf4a' },
-  { name: 'the Speed King', what: 'crowned himself fastest driver on campus', bolt: 'Behold! Zero to sixty, eventually!', order: 'Race is over, Your Majesty!', back: 'My mom says I’m extremely fast!', ouch: 'Not the fuzzy dice!', fret: 'The check engine light is judging me!', run: 'The king retreats with dignity!', yield: 'I waive my title. Keep the cardboard crown.', roles: ['speeder'], car: 'sports', paint: '#d8324a' },
+  { name: 'the Speed King', what: 'crowned {himself} fastest driver on campus', bolt: 'Behold! Zero to sixty, eventually!', order: 'Race is over, Your Majesty!', back: 'My mom says I’m extremely fast!', ouch: 'Not the fuzzy dice!', fret: 'The check engine light is judging me!', run: 'The king retreats with dignity!', yield: 'I waive my title. Keep the cardboard crown.', roles: ['speeder'], car: 'sports', paint: '#d8324a' },
 ];
 
 const MORE: Prankster[] = [
@@ -68,17 +70,28 @@ export const BOSSES: Scheme[] = [
     gloat: 'Every prank today? Rehearsal, darling.', ruse: 'Two shiny cars! Pick a sparkle!', cornered: 'I refuse to be matte!', beaten: 'Outshone. By campus patrol. Tragic.' },
 ];
 
-const OLD = pranksters([...FIRST, BOSS].map((q) => q.name));
+const OLD: Recurring[] = pranksters([...FIRST, BOSS].map((q) => q.name)).map((r) => recurring(r.name === BOSS.name ? { ...r, role: 'ringleader' } : r));
 const extra = pranksters([...MORE.map((q) => q.name), ...BOSSES.slice(1).map((b) => b.who.name)]);
 const NEW: Recurring[] = extra.map((r, i) => {
   const p = MORE[i];
-  return p ? { ...r, ...(p.paint ? { shirt: p.paint } : {}), ...p.look } : { ...r, age: 'adult', outfit: 'staff', likes: ['formal'], shirt: BOSSES[i - MORE.length + 1].paint };
+  return recurring(p ? { ...r, ...(p.paint ? { shirt: p.paint } : {}), ...p.look } : { ...r, role: 'ringleader', age: 'adult', outfit: 'staff', likes: ['formal'], shirt: BOSSES[i - MORE.length + 1].paint });
 });
-const ALL = [...OLD, ...NEW];
+export const ALL: readonly Recurring[] = [...OLD, ...NEW];
+const of = (who: Persona): Recurring => ALL.find((t) => t.name === who.name) ?? pranksters([who.name])[0];
+for (const p of [...CAST, ...BOSSES.map((b) => b.who)]) {
+  const { gender } = recurring(of(p));
+  p.gender = gender;
+  for (const k of ['what', 'bolt', 'order', 'back', 'ouch', 'fret', 'run', 'yield'] as const) { const t = p[k]; if (t) p[k] = fillPronouns(t, gender); }
+}
+
+export function plainLook(who: Persona, look: Appearance): Appearance {
+  const r = of(who);
+  return castLook(look, { name: who.name, gender: r.gender, role: r.role ?? 'prankster', seed: r.id ?? who.name });
+}
 
 export function lookOf(ctx: Ctx, who: Persona, fallback: Appearance): Appearance {
-  const r = ALL.find((t) => t.name === who.name);
-  return (r && ctx.services.characters?.castFor?.(r, OLD.includes(r) ? OLD : ALL)) ?? fallback;
+  const r = of(who);
+  return lastingLook(ctx.services.characters, r, plainLook(who, fallback), OLD.includes(r) ? OLD : ALL);
 }
 
 export const traits = (who: Persona): Prankster => who;

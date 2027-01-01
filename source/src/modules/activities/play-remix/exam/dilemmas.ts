@@ -12,6 +12,9 @@ import { DILEMMAS, type Dilemma, type Tale } from './cast.ts';
 import type { Exam } from './exam.ts';
 import { across, offsetOf, type Spot } from './layout.ts';
 import { affordable, type Stakes } from './rules.ts';
+import { seatDriver } from '../persona.ts';
+import { tripPerson } from '../trip-cast.ts';
+import { taleDriver, taleLook } from './people.ts';
 
 export const GOLD = '#ffc23d';
 const NOTICE = 85;
@@ -87,6 +90,7 @@ export abstract class Scene {
   }
   private board() {
     try { this.mover = new Mover(this.x, this.spot); } catch { return false; }
+    seatDriver(this.x.S.characters, this.mover.v, taleDriver(this.tale, this.spot));
     this.boarded();
     return true;
   }
@@ -127,7 +131,8 @@ export abstract class Scene {
   protected cast(anim: Anim, at = this.spot.kerb) {
     if (!at) return null;
     const c = castOf(this.x.route, { ...this.spot, kerb: at }, anim);
-    const m = c && this.x.world.person(c.who, c.who, c.w);
+    const look = c && taleLook(this.tale, c.w.look, this.x.S.characters);
+    const m = c && look && this.x.world && tripPerson(this.x.world, c.who, c.who, { ...c.w, look }, { role: look.role, name: this.tale.who });
     if (!m) return null;
     m.join(this.x);
     if (m.a.state !== 'walk') m.f.play(anim);

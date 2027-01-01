@@ -19,8 +19,8 @@ const ROUGH_HINT = /^(attack|punch|shove|steal|surrender|fight|block|guard|count
 const PLAY_HINT = /^(block|guard|counter|dodge|grab|kick|swing|strike|hit|hide)\b/i;
 export const roughKey = (k: string, label: string, friendly = false) => ROUGH_KEY.test(k) || (ROUGH_HINT.test(label) && !(friendly && PLAY_HINT.test(label)));
 
-const ROUGH_PAY = /\b(fine|fines|fined|bail|bounty|robbery|stolen|theft|heist|bribe|ransom|fight|sparring|brawl|pursuit|takedown|getaway)\b/i;
+const ROUGH_PAY = /\b(fine|fines|fined|bail|bounty|robbery|stolen|theft|heist|bribe|ransom|fight|sparring|brawl|pursuit|takedown|getaway|impound\w*|citation|ticketed|joyrid\w*|carjack\w*)\b/i;
 export const roughPay = (t: string) => ROUGH_PAY.test(t.replace(/[_-]/g, ' '));
 
-const ROUGH_EFFECT = /\b(wanted|disguised?|adrenaline|rage|iron fists?|heavy hands|knockout|brawler|stealth|low profile|incognito|armou?r|brass knuckles|title bout|gauntlet|bout)\b/i;
+const ROUGH_EFFECT = /\b(wanted|suspicio\w*|stolen|disguised?|adrenaline|rage|iron fists?|heavy hands|knockout|brawler|stealth|low profile|incognito|armou?r|brass knuckles|title bout|gauntlet|bout)\b/i;
 export const roughEffect = (t: string) => ROUGH_EFFECT.test(t);

@@ -30,7 +30,7 @@ export function cabbyTexts(phone: PhoneService, cabby: CabbyService) {
   const hello = () => C.cabbyHello(d.profile(), d.state(), !!cabby.booking);
 
   M.contact({
-    id: C.CABBY, name: 'Cabby', about: 'Rideshare around campus', glyph: 'car', color: LIVE_GREEN,
+    id: C.CABBY, name: 'Cabby', service: true, about: 'Rideshare around campus', glyph: 'car', color: LIVE_GREEN,
     openers() {
       const s = d.state(), out: Reply[] = [];
       if (!s.online) out.push(goOnline(C.goOnlineLine(n)));

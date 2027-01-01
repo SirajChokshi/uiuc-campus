@@ -1,6 +1,7 @@
 import type { XZ } from '../../../../core/data.ts';
 import { inPolygon } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
+import { fillPronouns } from '../../../characters/api.ts';
 import { dist } from '../../graph.ts';
 import type { Icon } from '../../icons.ts';
 import { definePack, type PackActivity, type PackHost, type Session } from '../../packs.ts';
@@ -16,7 +17,8 @@ import { Kicks, kicksCrew } from './kicks.ts';
 import { DISC, GOAL, HOOPS, medal, VOLLEY, type Ladder } from './rules.ts';
 import { recordKey, type Stage } from './stage.ts';
 import { findVenues, type Obstacle, type Surroundings } from './venues.ts';
-import { Rally, RIVAL, volleyCrew } from './volley.ts';
+import { Rally, volleyCrew } from './volley.ts';
+import { hostAt, HOSTS } from './hosts.ts';
 
 function surroundings(ctx: Ctx): Surroundings {
   const { nature, world, landmarks } = ctx.services;
@@ -117,27 +119,28 @@ export default definePack({
     games.clear();
     const { hoops, kicks, disc, volley } = findVenues(sites, big, ctx ? surroundings(ctx) : {});
     const add = (g: Game) => { nameCrew(g.crew, g.id, g.who); games.set(g.id, g); };
+    const darius = hostAt(HOSTS.hoops, hoops?.place).name, imani = hostAt(HOSTS.disc, disc?.place).name, reyes = hostAt(HOSTS.kicks, kicks?.place).name, rival = hostAt(HOSTS.volley, volley?.place);
     if (hoops) add({ ...KINDS.hoops, id: 'pastimes-hoops', name: 'Basketball shootout', ladder: HOOPS, seconds: 70,
       about: 'Five racks around the arc, one minute on the clock. The gold ball on each rack counts double.' + where(hoops.place),
-      marker: hoops.marker, start: hoops.start, look: hoops.frame.at, reach: 2.5, who: 'Darius',
+      marker: hoops.marker, start: hoops.start, look: hoops.frame.at, reach: 2.5, who: darius,
       hello: 'Step up to each rack. Nail the green and it’s nothing but net!', again: 'Back for more? Racks are full. Let’s see it.',
       walk: 'Step onto the first rack', text: 'Sink as many shots as you can', make: (s, crew) => new Hoops(s, hoops, crew), crew: hoopsCrew(sites, hoops) });
     if (disc) add({ ...KINDS.disc, id: 'pastimes-disc', name: 'Disc catch', ladder: DISC, seconds: 70, far: dist(sites.outsideVista(disc.marker), disc.start) > 30,
       about: 'Ten throws, each one farther. Sprint into the ring, and jump to catch for an extra point.' + where(disc.place),
-      marker: disc.marker, start: disc.start, look: disc.thrower, reach: 4, who: 'Imani',
+      marker: disc.marker, start: disc.start, look: disc.thrower, reach: 4, who: imani,
       hello: 'Glad you came! Get under my throws before they land.', again: 'Warm up those legs. I’m throwing deep today.',
-      walk: 'Meet Imani on the lawn', text: 'Run under the throws and catch them', make: (s, crew) => new Catch(s, disc, crew), crew: discCrew(disc) });
+      walk: `Meet ${imani} on the lawn`, text: 'Run under the throws and catch them', make: (s, crew) => new Catch(s, disc, crew), crew: discCrew(disc) });
     if (kicks) add({ ...KINDS.kicks, id: 'pastimes-kicks', name: 'Field goal challenge', ladder: GOAL, seconds: 80,
       about: 'Five kicks that step back each time. Aim against the wind and time your power.' + where(kicks.place),
-      marker: kicks.marker, start: kicks.start, look: kicks.frame.at, reach: 2.5, who: 'Coach Reyes',
+      marker: kicks.marker, start: kicks.start, look: kicks.frame.at, reach: 2.5, who: reyes,
       hello: 'Five kicks. The farther back you go, the more they’re worth.', again: 'Head down, plant foot firm. Go split those uprights.',
       walk: 'Walk up to the ball', text: 'Kick it through the uprights', make: (s, crew) => new Kicks(s, kicks, crew), crew: kicksCrew(kicks) });
     if (volley) add({ ...KINDS.volley, id: 'pastimes-volley', name: volley.sand ? 'Sand volleyball' : 'Volleyball', ladder: VOLLEY, seconds: 100,
-      about: `One-on-one against ${RIVAL}, first to ${VOLLEY.win}. Time your hits and play away from her.` + where(volley.place),
+      about: fillPronouns(`One-on-one against ${rival.name}, first to ${VOLLEY.win}. Time your hits and play away from {her}.`, rival.gender) + where(volley.place),
       honors: `Silver at ${VOLLEY.win}–${2 * VOLLEY.win - 1 - VOLLEY.silver} or better, gold at ${VOLLEY.win}–${2 * VOLLEY.win - 1 - VOLLEY.gold}.`,
-      net: volley, marker: volley.marker, start: volley.start, look: volley.frame.at, reach: 2.2, who: RIVAL,
+      net: volley, marker: volley.marker, start: volley.start, look: volley.frame.at, reach: 2.2, who: rival.name,
       hello: `First to ${VOLLEY.win}. Hit it where I’m not!`, again: 'Rematch? I like your confidence.',
-      walk: `Join ${RIVAL} on the court`, text: `Beat ${RIVAL} to ${VOLLEY.win} points`, make: (s, crew) => new Rally(s, volley, crew), crew: volleyCrew(volley) });
+      walk: `Join ${rival.name} on the court`, text: `Beat ${rival.name} to ${VOLLEY.win} points`, make: (s, crew) => new Rally(s, volley, crew), crew: volleyCrew(volley) });
     return [...games.values()].map((g): PackActivity => ({ id: g.id, kind: g.kind, name: g.name, description: g.about, at: g.marker, reward: kit.wage(g.seconds, 0.9), meet: true, suggest: g.id === 'pastimes-volley' ? 6 : 3, plan: (_from, n) => plan(g, n) }));
   },
   setup(host) {

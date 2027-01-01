@@ -1,4 +1,6 @@
 import type { V3 } from '../../core/physics.ts';
+import type { Appearance, Character, Gender, GenderVoice } from '../characters/api.ts';
+import type { Person } from '../player/voice/gender.ts';
 import type { AdaptiveDebug } from './adaptive/index.ts';
 
 export { keepLines } from './peaceful-audio/friendly.ts';
@@ -34,9 +36,15 @@ export interface SpaceDebug {
   duck: Record<string, number>;
   costMs: number;
 }
+export interface VoiceOpts {
+  who?: Person | Appearance | Character;
+  appearance?: Appearance;
+  gender?: Gender;
+  voice?: GenderVoice | GenderVoice['register'];
+}
 export interface AudioService {
-  play(name: string, opts?: { at?: V3; volume?: number; pitch?: number }): void;
-  loop(name: string, opts?: { at?: V3; volume?: number }): SoundHandle;
+  play(name: string, opts?: { at?: V3; volume?: number; pitch?: number } & VoiceOpts): void;
+  loop(name: string, opts?: { at?: V3; volume?: number } & VoiceOpts): SoundHandle;
   volume: number;
   readonly station: string | null;
   readonly ready: boolean;

@@ -20,6 +20,7 @@ import { aheadOf, merge, type Ahead, type CarAhead, type PropAhead } from './pla
 import { notesFor, rehearsable } from './rehearse.ts';
 import { clearFor, layerOf } from './lanes.ts';
 import { bookOf, dropCar, dropProp, driveOff, freeProp, lateAt, leftAt, tendCars, pos, rehomeCar, restCar, restProp, retake, setAt, setsOf, standProp, takeCar, type Kept, type Prop, type Ride } from './sets.ts';
+import { storyCast, storyDriver } from './persona.ts';
 
 const NEAR = 420;
 const WALK = 45;
@@ -211,6 +212,7 @@ export class StoryWorld {
       : [0, 7, -7, 13, -13, 20, -20].map((k): XZ => [at[0] + fx * k, at[1] + fz * k]).find((k) => !vs?.near(k[0], k[1], 4.5).some((v) => v !== old)) ?? at;
     const got = takeCar(this.ctx, this.w, this.chapter, tagOf(r), r.kind, at, yaw, { color: r.color, driver: 'none', room: r.room, ...o }, this.st.set.crowd.height(at), { force: this.hidden, spot, slack: this.hidden ? 0 : 14 });
     if (got) this.cars.set(got.v, got);
+    if (got && driven) storyDriver(this.ctx.services.characters, got.v, r, r.owner ? this.st.get(r.owner)?.look : undefined);
     return got;
   }
 
@@ -277,7 +279,7 @@ export class StoryWorld {
         const at = typeof c.at === 'function' ? c.at(this.st) : c.at;
         this.due.push({ i, at, who: n, go: () => {
           if (this.st.get(c.who) || [...this.st.set.leaving].some((p) => p.who.name === n)) return;
-          this.st.cast(c.who, at, c.pose ?? 'idle', c.face);
+          this.st.cast(storyCast(this.ctx.services.characters, c.who), at, c.pose ?? 'idle', c.face);
         } });
       }
       for (const c of a.uses ?? []) used.add(name(c));

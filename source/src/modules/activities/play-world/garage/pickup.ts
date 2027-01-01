@@ -62,7 +62,7 @@ export class Preview {
     if (dist(this.h.here, at) > AHEAD) return;
     this.done = true;
     const c = this.client;
-    if (c) keepFolk(ctx, this.set, 'client', c.at, c.yaw, c.make, { anim: 'wave', bye: { delay: 3 }, ahead: true });
+    if (c) keepFolk(ctx, this.set, 'client', c.at, c.yaw, c.make, { anim: 'wave', bye: { delay: 3 }, ahead: true, name: this.o.client.name });
     if (this.g?.early === false) return;
     const old = parked(ctx, this.set, 'car'), spot = old ? { at: where(old), yaw: old.yaw } : homeOf(this.set, 'car') ?? kerbside(this.h, this.o.place);
     const v = keepCar(ctx, this.set, 'car', this.o.car.kind, spot.at, spot.yaw, carOpts(this.o), { ...kept(this.o, this.g), ahead: true });
@@ -137,7 +137,7 @@ export class Scene {
     let id = o.id ?? (o.name ? `p:${o.name}` : `p@${spotKey(at)}`);
     if (this.names.has(id)) id = `${id}#${this.names.size}`;
     this.names.add(id);
-    return keepFolk(this.ctx, this.set, id, at, yaw, make, { anim: o.anim, bye: { delay: 1.5, linger: o.id === 'client' ? 12 : 8 } });
+    return keepFolk(this.ctx, this.set, id, at, yaw, make, { anim: o.anim, bye: { delay: 1.5, linger: o.id === 'client' ? 12 : 8 }, name: o.name });
   }
 
   prop(ids: readonly string[], at: XZ, yaw: number, what: string): Object3D | null {

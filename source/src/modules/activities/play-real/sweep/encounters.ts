@@ -1,3 +1,4 @@
+import { ahead } from '../cast/gender.ts';
 import type { Object3D } from 'three/webgpu';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Appearance } from '../../../characters/api.ts';
@@ -46,8 +47,8 @@ export function roleIn(name: string, order: number): Role {
 
 export function castMember(st: Stage, p: Person, look: Appearance) {
   if (!roster(st.ctx)) return;
-  const l = waiting.get(st);
-  if (l) l.push({ p, look }); else waiting.set(st, [{ p, look }]);
+  const l = waiting.get(st), a = ahead(look, p.name, 'extra', undefined, true)!;
+  if (l) l.push({ p, look: a }); else waiting.set(st, [{ p, look: a }]);
 }
 
 export function stageProp(st: Stage, o: Object3D) {

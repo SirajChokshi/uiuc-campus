@@ -7,6 +7,9 @@ import { kit, type Activity, type Plan, type Step } from '../plan.ts';
 import { pick, type Site, type Sites } from '../sites.ts';
 import { calmRider, classicOrder, rushOrder, delicateOrder, diner, OFFICES, orderFormat, rider, shiftRiders, sideOf, type Contract, type OrderFormat, type RiderKind } from './gigs.ts';
 import { asksFor } from './gigs/stories.ts';
+import { roleGender } from '../../characters/api.ts';
+import { roleAt as fareRole } from '../cabby-core/gender.ts';
+import { dressedAs, personaFor, personLook, roleAmong, roleAt } from '../persona.ts';
 import { nearerPickups } from '../bugseat/nearby.ts';
 import { goldPace, nearFood, onTheWay, shorter, slackFor } from './gigs/tune.ts';
 
@@ -134,7 +137,7 @@ function delivery(sites: Sites, p: Plan, name: string, n: number, { level, owns 
       before = { par: leg / goldPace(f.kind, n) + 8, time: allowance(leg, PACE.walk, 18), worth: wage(leg / PACE.foot, 0.8) };
       total += before.worth;
       steps.push(go(stop, `${ask} at ${stop.name}`, { time: before.time, refill: true, progress: 'Extra stop',
-        npc: greeter(sites, stop.at, prev, student(rng, { outfit: 'staff', backpack: false })) }));
+        npc: greeter(sites, stop.at, prev, student(rng, { outfit: 'staff', backpack: false }, { role: 'shop staff' })) }));
       handOver(job, steps[steps.length - 1], ask);
       job.via = { step: steps[steps.length - 1], ask: why.replace('{at}', stop.name) };
       f = { ...f, brief: `The customer has one more request: ${ask.toLowerCase()} at ${stop.name} on the way.` };
@@ -149,12 +152,13 @@ function delivery(sites: Sites, p: Plan, name: string, n: number, { level, owns 
     const deal = diner(f, (before.par + leg / goldPace(f.kind, n) + 8) * (owns('liner') ? 1.25 : 1), time + before.time, part + before.worth, shop, rng);
     if (job.via) job.via.deal = deal;
     deal.par = Math.min(deal.par, (time + before.time) * 0.85);
-    const step: Step = was ? { ...was, time } : go(d, `Deliver to ${d.name}`, { time, progress: `${j}/${drops.length}`, npc: greeter(sites, d.at, prev, student(rng)), pay: j < drops.length - 1 ? five(part * 0.6) : 0 });
+    const step: Step = was ? { ...was, time } : go(d, `Deliver to ${d.name}`, { time, progress: `${j}/${drops.length}`, npc: greeter(sites, d.at, prev, student(rng, {}, { role: roleAt('customer', d.name) })), pay: j < drops.length - 1 ? five(part * 0.6) : 0 });
     if (was?.lore?.length && was.done) { deal.who = was.done[0]; job.keeps.add(step); }
     else step.done = [deal.who, deal.okay];
     if (f.kind === 'meetup') {
       deal.roam = d.at; step.text = `Catch up with your customer near ${d.name}`; step.site = { ...d, buildingId: undefined };
     }
+    if (step.npc) step.npc = { ...step.npc, appearance: dressedAs(step.npc.appearance, {}, { role: roleAmong(roleAt(step.npc.appearance.role ?? 'customer', d.name), deal.who) }) };
     handOver(job, step, fragile ? 'Hand it over carefully' : 'Hand over the order');
     job.deals.set(step, deal);
     steps.push(step);
@@ -170,13 +174,29 @@ function delivery(sites: Sites, p: Plan, name: string, n: number, { level, owns 
 
 const TIPPED_APPROACH = 250;
 
+function pairFare(up: Step, down: Step, was: string) {
+  if (!up.npc) return was;
+  const look = up.npc.appearance ?? {}, waits = up.site?.name ?? /^Pick up .+? near (.+)$/.exec(up.text)?.[1];
+  const ends = [waits, down.site?.name], role = ends.map((e) => fareRole(e)).find((r) => roleGender(r)) ?? roleAt(look.role || 'rider', ...ends);
+  const appearance = personLook({ ...look, role }, { role, name: was });
+  const who = personaFor({ gender: appearance.gender, role, name: was, seed: look.seed }).name;
+  up.npc = { ...up.npc, appearance, name: who };
+  if (who !== was) for (const s of [up, down]) {
+    s.text = s.text.split(was).join(who);
+    if (s.intro?.[0] === was) s.intro = [who, s.intro[1]];
+    if (s.done?.[0] === was) s.done = [who, s.done[1]];
+  }
+  return who;
+}
+
 function taxi(sites: Sites, p: Plan, name: string, n: number, { level, owns }: Standing, rng: () => number): Plan {
   if (p.steps.length % 2 || p.steps.some((s) => s.type !== 'stop')) return p;
   const job = newJob(name, true), moods = shiftRiders(n, level, rng), steps: Step[] = [];
   for (let i = 0; i < p.steps.length; i += 2) {
-    const up: Step = { ...p.steps[i] }, down: Step = { ...p.steps[i + 1] }, who = down.done?.[0] ?? up.done?.[0];
+    const up: Step = { ...p.steps[i] }, down: Step = { ...p.steps[i + 1] }, was = down.done?.[0] ?? up.done?.[0];
     steps.push(up, down);
-    if (!who || !down.pay || !down.site || !down.time) continue;
+    if (!was || !down.pay || !down.site || !down.time) continue;
+    const who = pairFare(up, down, was);
     const leg = along(sites, 'legal', up.at, down.at);
     let mood: RiderKind = calmMood(moods[(i / 2) % moods.length]), favor: XZ | undefined, extra = 0;
     if (mood === 'errand') for (const side of [1, -1]) {
@@ -194,7 +214,7 @@ function taxi(sites: Sites, p: Plan, name: string, n: number, { level, owns }: S
     const par = (leg + extra) / (calm ? 9.5 : n > 0 ? 13 : 11.5) + 7;
     const r = rider(mood, who, down.site.name, Math.min(par, down.time * 0.8), down.time, Math.min(worth, 140), rng, favor);
     if (owns('seats')) r.contract.tender *= 0.6;
-    if (r.look && up.npc) up.npc = { ...up.npc, appearance: { ...up.npc.appearance, ...r.look } };
+    if (up.npc) up.npc = { ...up.npc, name: who, appearance: dressedAs(up.npc.appearance, r.look ?? {}, { name: who, role: roleAmong(up.npc.appearance.role, 'rider') }) };
     if (up.npc) { job.people.set(up, up.npc); delete up.npc; }
     up.done = [who, r.hello];
     delete up.lore;

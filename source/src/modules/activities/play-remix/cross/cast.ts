@@ -1,5 +1,5 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { type Anim, type Appearance, roleGender } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist, type Path } from '../../graph.ts';
@@ -14,6 +14,9 @@ import { notice } from '../../play-patience/patience.ts';
 import { kit } from '../../plan.ts';
 import { breadth, paceAt, type Way } from './courses.ts';
 import type { Blow } from './temper.ts';
+import { actorOf, bodyFits, castLook, castNameFor, keepLook, seatDriver, wore } from '../persona.ts';
+import { robinLook } from '../veo/robin.ts';
+import { LEAD } from '../veo/api.ts';
 
 export const side = (p: Path, s: number, r: number): XZ => { const q = p.sample(s); return [q.at[0] - q.dz * r, q.at[1] + q.dx * r]; };
 export const offset = (p: Path, s: number, at: XZ) => { const q = p.sample(s); return (at[0] - q.at[0]) * -q.dz + (at[1] - q.at[1]) * q.dx; };
@@ -31,17 +34,22 @@ export class Folk {
   constructor(a: Actor) { this.a = a; }
   get at(): XZ { return [this.a.position.x, this.a.position.z]; }
   get hurt() { return held(this.a) || this.a.state === 'hurt' || this.a.state === 'down'; }
-  static make(s: Session, at: XZ, yaw: number, look: Appearance, anim: Anim, o: { name?: string; onHit?: (b: Blow) => void; set?: QuestSet; id?: string } = {}): Folk | null {
+  static make(s: Session, at: XZ, yaw: number, plain: Appearance, anim: Anim, o: { name?: string; onHit?: (b: Blow) => void; set?: QuestSet; id?: string } = {}): Folk | null {
+    const C = s.ctx.services.characters, look = o.name === LEAD ? robinLook(plain, C) : keepLook(plain, { role: o.name ? 'friend' : 'passerby', name: o.name }, C);
+    if (o.name) o = { ...o, name: castNameFor(look.gender, look.seed ?? 0, o.name) };
     const spawn = () => {
       let a: Actor | null = null;
-      try { a = s.ctx.services.pedestrians?.spawnActor?.(at, yaw, { appearance: look, anim, name: o.name, indoor: false, greet: false, crime: false, unseen: !!o.set && noticed(s, at), onHit: (h) => { if (h.byPlayer && h.cause === 'vehicle') judges.get(a!)?.({ speed: h.speed }); } }) ?? null; } catch (e) { console.warn('[activities] cross person', e); }
+      try { a = s.ctx.services.pedestrians?.spawnActor?.(at, yaw, { ...actorOf(look), gender: look.gender, role: look.role, anim, name: o.name, indoor: false, greet: false, crime: false, unseen: !!o.set && noticed(s, at), onHit: (h) => { if (h.byPlayer && h.cause === 'vehicle') judges.get(a!)?.({ speed: h.speed }); } }) ?? null; } catch (e) { console.warn('[activities] cross person', e); }
       if (!a) return null;
+      wore(a, look);
       const p = enrol(s.ctx, a, { role: 'extra', name: o.name, look, activity: s.activity ?? null, judge: (e) => { if (e.cause !== 'vehicle' && e.cause !== 'knock') return false; if (e.byPlayer) judges.get(a!)?.({ speed: e.speed ?? Math.abs(s.car?.speed ?? 0), force: e.force, down: e.down || e.ko }); return true; } });
       if (p) postBeside(p);
       return a;
     };
     if (o.set) remember(s.ctx, s.sites);
-    const a = o.set ? walker(s.ctx, o.set, o.id ?? o.name ?? 'folk', at, spawn, { drop: forget, back: (q) => q.play(anim) }) : spawn();
+    const id = o.id ?? o.name ?? 'folk', was = o.set?.get<Actor>(id);
+    if (was && (!bodyFits(was, look, C) || (roleGender(look.role) && was.role && was.role !== look.role))) o.set!.release(id, 'now');
+    const a = o.set ? walker(s.ctx, o.set, id, at, spawn, { drop: forget, back: (q) => q.play(anim) }) : spawn();
     if (!a) return null;
     if (o.onHit) judges.set(a, o.onHit);
     return new Folk(a);
@@ -80,7 +88,7 @@ export class Crowd {
       if (!home) continue;
       const walks = i % 3 !== 1, dir = rng() < 0.5 ? 1 : -1, to = room(s, path, at + dir * 14, i % 3 === 2 ? -r : r) ?? home;
       const yaw = kit.yawTo(home, walks ? to : path.sample(at).at);
-      const f = Folk.make(s, home, yaw, kit.student(rng), walks ? 'idle' : i % 2 ? 'phone' : 'talk', { set: this.set, id: `crowd@${Math.round(path.sample(this.from).at[0])},${Math.round(path.sample(this.from).at[1])}:${i}`, onHit: (b) => { if (Math.abs(b.speed) < 2.5 || !f) return; this.clean = false; onHit({ ...b, seen: this.witnesses(f) }); } });
+      const f = Folk.make(s, home, yaw, castLook(kit.student(rng), { role: 'passerby' }), walks ? 'idle' : i % 2 ? 'phone' : 'talk', { set: this.set, id: `crowd@${Math.round(path.sample(this.from).at[0])},${Math.round(path.sample(this.from).at[1])}:${i}`, onHit: (b) => { if (Math.abs(b.speed) < 2.5 || !f) return; this.clean = false; onHit({ ...b, seen: this.witnesses(f) }); } });
       if (!f) continue;
       const w: Walker = { f, s: at, home, to, walks: walks && to !== home, aside: false, brushed: false, back: false };
       if (w.walks) this.stroll(w);
@@ -144,13 +152,14 @@ export class Rival {
   private stage: Stage;
   private set?: QuestSet; private id = 'rival';
   private constructor(stage: Stage, r: Rover, way: Way) { this.stage = stage; this.r = r; this.v = r.v; this.way = way; }
-  static make(s: PackHost, way: Way, color: string, look: Appearance, set?: QuestSet, wait = false): Rival | null {
+  static make(s: PackHost, way: Way, color: string, plain: Appearance, set?: QuestSet, wait = false): Rival | null {
+    const look = keepLook(plain, { role: 'rival rider' }, s.ctx.services.characters);
     const p = way.path, k = 16, lane = room(s, p, k, 1.2) ? 1.2 : room(s, p, k, -1.2) ? -1.2 : 0;
     const at = side(p, k, lane), yaw = kit.yawTo(at, p.sample(k + 8).at);
     const build = () => {
       const stage = new Stage(s), v = stage.car('bike', at, yaw, { driver: 'ai', color });
       if (!v) { stage.clear(); return null; }
-      s.ctx.services.characters?.setDriver?.(v, look);
+      seatDriver(s.ctx.services.characters, v, look);
       const r = stage.drive(v, p, k);
       r.accel = 3.5; r.brake = 7;
       return new Rival(stage, r, way);
@@ -164,7 +173,7 @@ export class Rival {
       at: (f) => f!.at, size: 2, after: wait ? 'stay' : 'leave',
       build: () => { const f = build(); return f && seat(f); },
       alive: (f) => !!f && f.alive,
-      reuse: (f) => { (f as { way: Way }).way = way; seat(f!); turns = 0; },
+      reuse: (f) => { (f as { way: Way }).way = way; seatDriver(s.ctx.services.characters, f!.v, look); seat(f!); turns = 0; },
       rest: (f) => { if (wait) return; f!.r.want = 8; f!.r.stopAt = f!.r.path.length; },
       idle: (f, dt) => {
         const r = f!.r;

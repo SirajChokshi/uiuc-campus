@@ -1,8 +1,10 @@
+import { keptBorrow } from '../peaceful-borrow-keep/keep.ts';
 import { reach } from '../../../core/hillclimb/walkin-folk-reach.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { throwFrom } from '../../characters/animseat/thrown.ts';
 import type { Character } from '../../characters/api.ts';
 import type { AfootAnswer, AfootRider } from '../../pedestrians/api.ts';
+import { driverRole, personOf, seenPerson } from '../occupant.ts';
 import { isDown, type DownedRider } from '../riders-shared/punch.ts';
 import type { Car } from '../vehicle.ts';
 import { beside, Frame, markTaken, shown, theftLine } from './frame.ts';
@@ -63,9 +65,10 @@ export class Reactions {
     if (alive && d.v.driver !== 'player') markTaken(d.v, false);
     const f = new Frame(d.v, !alive);
     f.check(ctx, null);
-    if (!A) { if (alive) d.remount(); else d.abandon(); return; }
+    if (!A) { if (alive && !keptBorrow(d.v)) d.remount(); else d.abandon(); return; }
     if (!this.hooked) { this.hooked = true; A.drawn(reach<object>(ctx, 'pedview') ?? null, () => this.drawn()); }
-    const look = d.who?.appearance ?? ctx.services.characters?.resolve?.(d.look) ?? d.look;
+    const C = ctx.services.characters, kept = personOf(C, d.look, driverRole(d.v as Car), d.look, true);
+    const look = seenPerson(C, d.who, kept.identity || !C?.resolve ? kept : personOf(C, C.resolve(kept), kept.role, kept, true), kept.role, true);
     let r: Run | null = null;
     const w = A.put(d.v, d.pos, d.yaw, look, d.punch, { body: d.who, owner: () => !r?.held });
     if (!w) {

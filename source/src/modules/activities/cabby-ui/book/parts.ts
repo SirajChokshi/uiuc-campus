@@ -26,7 +26,7 @@ export function parts(ui: Kit) {
     ui.tap(d('cbb-place cbb-action', d('cbb-place-icon', ui.glyph(g)), d('cbb-place-main', d('cbb-place-name', title), sub ? d('cbb-place-note', sub) : null),
       o.trail ?? ui.glyph('chevron', 'cbb-chev')), run, o);
 
-  const portrait = (dr: BookingDriver, size: number) => d('cbb-face', face(ui, dr.name || 'Driver', dr.seed ?? 0, size));
+  const portrait = (dr: BookingDriver, size: number) => d('cbb-face', face(ui, dr.name || 'Driver', dr.seed ?? 0, size, dr));
   const stars = (dr: BookingDriver) => (dr.rating > 0 ? rating(ui, dr.rating) : null);
   const art = (kind: string, paint: string, w: number) => { const e = d('cbb-carart', carArt(kind, paint, w)); e.style.setProperty('--cbb-paint', paint); return e; };
   const car = (dr: BookingDriver, w: number) => art(carKind(dr.car), paintOf(dr.paint), w);

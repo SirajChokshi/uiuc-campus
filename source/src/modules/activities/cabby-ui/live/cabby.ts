@@ -90,7 +90,7 @@ export function cabbyLive(phone: PhoneService, cabby: CabbyService): Background 
       }
       case 'message': {
         const now = d.state().phase, text = e.text?.trim();
-        if (text && now !== 'riding' && now !== 'dropoff') tell(phone, T.riderNotice(e.who || rider || 'Your rider', text));
+        if (text && now !== 'riding' && now !== 'dropoff') tell(phone, T.riderNotice(e.who || rider || 'Your rider', text, d.state().ride?.offer.rider));
         return;
       }
       default: { const never: never = e; void never; }

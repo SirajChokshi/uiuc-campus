@@ -32,7 +32,7 @@ const hoops: Pitch[] = [
     later: r('Can’t right now, hit me later', 'bet. i’ll be here or at mia za’s'),
     no: r('I’m gonna pass on this one', 'all good. more shots for me'),
     ask: r('Where does the prize money come from?', 'my uncle bet me nobody on campus can shoot', 'i’m trying to prove him wrong with his own money'),
-    won: [['clean. my uncle’s gonna hate this'], ['you got a real jumper man', 'don’t tell the guys at the arc i said that']],
+    won: [['clean. my uncle’s gonna hate this'], ['you got a real jumper {man=girl|man@me}', 'don’t tell the guys at the arc i said that']],
     lost: [['that rim’s been mean all week'], ['walk it off. i missed eleven in a row once and i still talk about it']],
   }, {
     open: ['painted one ball on every rack gold', 'those count double btw', 'come shoot before the paint dries'],
@@ -255,8 +255,8 @@ const boxing: Pitch[] = from(BRANDT, {
   open: ['Malik’s been telling people the belt is permanent.', 'Come make some noise at the club.'],
   yes: [r('I’ll come make noise', 'Make it with your jab.')],
   later: r('Give me a little while', 'Don’t take all week.'),
-  no: r('Malik can keep talking. I’m out', 'He will.'),
-  ask: r('Who’s Malik?', 'Club champ. Three years. Guards high and lies with his shoulders.'),
+  no: r('Malik can keep talking. I’m out', '{He@world.malik} will.'),
+  ask: r('Who’s Malik?', 'Club champ. Three years. Guards high and lies with {his@world.malik} shoulders.'),
   won: [['People are asking your name. I told them to mind their business.']],
   lost: [['Watch the feet next time. Hands lie.']],
 
@@ -408,20 +408,20 @@ const pip: Pitch[] = from(GUS, {
 });
 
 const mari: Pitch[] = from(GUS, {
-  open: ['Our club regular, Marisol, has a free board in the Pine Lounge.', 'She plays properly. I expect the same of you.'],
-  yes: [r('I’ll take her on', 'Good. Jumps are compulsory here. We are not anarchists.')],
-  later: r('Not yet. Tell her I’ll be by soon', 'She has a reading for class and no intention of doing it.'),
+  open: ['Our club regular, Marisol, has a free board in the Pine Lounge.', '{She@world.marisol} plays properly. I expect the same of you.'],
+  yes: [r('I’ll take {her@world.marisol} on', 'Good. Jumps are compulsory here. We are not anarchists.')],
+  later: r('Not yet. Tell {her@world.marisol} I’ll be by soon', '{She@world.marisol} has a reading for class and no intention of doing it.'),
   no: r('I’ll pass on this game', 'As you like.'),
-  ask: r('How does she play?', 'Patiently. She waits for you to get clever and then punishes it.'),
-  won: [['A sound win. She’ll study it for a week.']],
-  lost: [['She thanks you kindly. She always does. It’s chilling.']],
+  ask: r('How does {she@world.marisol} play?', 'Patiently. {She@world.marisol} waits for you to get clever and then punishes it.'),
+  won: [['A sound win. {She@world.marisol}’ll study it for a week.']],
+  lost: [['{She@world.marisol} thanks you kindly. {She@world.marisol} always does. It’s chilling.']],
 }, {
-  open: ['Marisol says nobody rushes her back row.', 'I am merely passing this along.'],
+  open: ['Marisol says nobody rushes {her+@world.marisol} back row.', 'I am merely passing this along.'],
   yes: [r('I’m rushing it. Be right there', 'Heavens. Well, go on.')],
   later: r('I’ll rush it later', 'The back row will keep.'),
-  no: r('I’ll pass. Her back row is safe', 'Prudent.'),
+  no: r('I’ll pass. {Her+@world.marisol} back row is safe', 'Prudent.'),
   ask: r('How long is a game?', 'Ninety seconds on your clock, a little added each move. Brisk, like a good waltz.'),
-  won: [['The back row has fallen. She’s taking notes on a napkin.']],
+  won: [['The back row has fallen. {She@world.marisol}’s taking notes on a napkin.']],
   lost: [['The back row stands, smug as ever.']],
 
 });
@@ -440,7 +440,7 @@ const gus: Pitch[] = from(GUS, {
   yes: [r('Pull out a chair, I’m coming', 'The chair is out. It was always out.')],
   later: r('Warm the tea up, I’ll be a minute', 'It will be cold again by then. Such is tea.'),
   no: r('Not this time, champ', 'The tea and I shall reflect.'),
-  ask: r('Any advice before we start?', 'Never trade even with an old man who looks pleased.'),
+  ask: r('Any advice before we start?', 'Never trade even with an old {man=woman|man@} who looks pleased.'),
   won: [['I demand a rematch and a fresh cup.']],
   lost: [['You played into my hands. Comfortable hands, I hope.']],
 }, {

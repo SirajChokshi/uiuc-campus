@@ -5,6 +5,7 @@ import { inView, type Fader, type Figure } from '../../../packs/jobs/shift.ts';
 import { holdGround } from '../../../../vehicles/njobs/held.ts';
 import { inWorld } from '../../../play-world/fire/lean.ts';
 import type { Behaviour, Crew, SimEvent, Spot, Threat } from '../api.ts';
+import { watcher } from '../people.ts';
 import { facing, type Cast, type Scene, type Words } from './layout.ts';
 import { fitsCry, Steady } from '../../../play-fix/fire/street.ts';
 
@@ -42,8 +43,8 @@ export function live(crew: Crew): Behaviour {
   }
   for (const q of crew.spots) if (q.prop && q.spec.form === 'grill') q.prop.scale.setScalar(1.5);
   const cast: { f: Figure; c: Cast; fled: boolean }[] = [];
-  for (const c of sc.cast) {
-    const f = crew.actor(c.at, facing(c.at, call.place.center), 'idle', c.look);
+  for (const [i, c] of sc.cast.entries()) {
+    const f = crew.actor(c.at, facing(c.at, call.place.center), 'idle', watcher(call, c.look, c.lead ? call.lines.who : c.look?.occupation ?? 'bystander', i));
     if (f) cast.push({ f, c, fled: false });
   }
   for (const s of crew.spots) if (s.vehicle && s.spec.on === undefined && !sim.cells[s.i].lit && !sim.cells.some((o) => o.lit && o.spec.on === s.i)) s.vehicle.indicator = null;

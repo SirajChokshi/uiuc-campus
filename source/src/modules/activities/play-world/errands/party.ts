@@ -2,7 +2,7 @@ import { Group, type Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { yawForward } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { decideGender, pickModel, type Appearance } from '../../../characters/api.ts';
 import { dist } from '../../graph.ts';
 import { ahead, type Ground } from '../../packs/errands/places.ts';
 import type { Props } from '../../packs/errands/props.ts';
@@ -10,7 +10,9 @@ import { ACTS, clueFor, partyCrowd, shuffle, type Guest, type Ticket } from '../
 import { kit, type Plan } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
 import { spotKey, type Cast, type Member, type Scene } from './scene.ts';
-import { addVenue, inWorld, standing, type Bound, type Survey } from './venues.ts';
+import { addVenue, errandLook, errandModels, inWorld, standing, type Bound, type Survey } from './venues.ts';
+import { TYPES } from '../../packs/errands/party.ts';
+import { castRole } from '../persona.ts';
 
 const ID = 'errands-party';
 
@@ -26,7 +28,7 @@ let ctx: Ctx | undefined;
 let upcoming: (() => XZ) | undefined;
 const lawnFrom = (g: Ground, at: XZ, rng: () => number) => g.lawn(at, g.m(45), g.m(90), rng) ?? g.lawn(at, g.m(40), g.m(220), rng);
 
-function lay(g: Survey, sc: Scene, at: XZ, lawn: XZ, crowd: Guest[], n: number): Gathering {
+export function lay(g: Survey, sc: Scene, at: XZ, lawn: XZ, crowd: Guest[], n: number): Gathering {
   const rng = rngFrom(`party@${spotKey(lawn)}:${n}`), back = kit.yawTo(at, lawn), mid = sc.h.ground(lawn);
   const spots: XZ[] = [], start = rng() * 6.28, used: XZ[] = [];
   const order = crowd.map((_q, i) => i).sort((a, b) => Number(!!ACTS[crowd[a].act].moves) - Number(!!ACTS[crowd[b].act].moves));
@@ -44,7 +46,8 @@ function lay(g: Survey, sc: Scene, at: XZ, lawn: XZ, crowd: Guest[], n: number):
   const rugs: Gathering['rugs'] = [];
   const places = crowd.map((q, i): Place => {
     const a = ACTS[q.act], spot = spots[i], face = ahead(spot, kit.yawTo(spot, ahead(lawn, back + Math.PI, 30)) + (rng() - 0.5) * 2, 3);
-    const look = g.cast(900 + i * 17 + Math.max(0, n) * 7, i % 2 ? 'male' : 'female'), seated = a.anim === 'sit_ground';
+    const seed = 900 + i * 17 + Math.max(0, n) * 7, role = castRole({ role: TYPES[a.id]?.who ?? 'guest' }), gender = decideGender({ role, seed });
+    const look = errandLook(sc.ctx, sc, { seed, gender, role }, pickModel(errandModels(sc.ctx, sc), gender, seed)), seated = a.anim === 'sit_ground';
     if (seated) rugs.push({ at: local(spot), yaw: kit.yawTo(spot, face) });
     return { spot, face, look, lift: seated ? 0.7 : 1.05, lane: a.moves ? [spot, g.beside(spot, 6, kit.yawTo(lawn, spot) + (i % 2 ? 1.7 : -1.7))] : undefined };
   });
@@ -52,7 +55,7 @@ function lay(g: Survey, sc: Scene, at: XZ, lawn: XZ, crowd: Guest[], n: number):
   return { lawn, crowd: crowd.map((q) => ({ ...q })), places, rugs, posts: posts.length > 1 ? posts.map(local) : [], served: new Set() };
 }
 
-const guest = (G: Gathering, i: number): Cast => {
+export const guest = (G: Gathering, i: number): Cast => {
   const a = ACTS[G.crowd[i].act], p = G.places[i], anim = a.moves ? 'idle' : a.anim;
   return { id: `guest:${i}`, name: 'Guest', at: p.spot, yaw: kit.yawTo(p.spot, p.face), look: p.look, anim, pose: anim, named: false, stays: true, role: 'extra', lane: p.lane, slack: p.lane ? 9 : 1.5, reach: 1e9 };
 };
@@ -98,7 +101,7 @@ export function partyVenue(g: Ground, at: XZ, c?: Ctx) {
   upcoming = () => { if (coming?.n !== visits) coming = { n: visits, lawn: lawnFrom(g, at, seedOf(visits)) || first }; return coming.lawn; };
   addVenue({
     id: ID, at, daytime: true, area: { path: [at, first], r: 30 },
-    host: { name: 'Pip', seed: 61, sex: 'female', pose: 'idle', hail: 'Psst! Can you help with drinks?' },
+    host: { name: 'Pip', seed: 61, gender: 'female', pose: 'idle', hail: 'Psst! Can you help with drinks?' },
     post: (s) => { const q = s.beside(at, 6, kit.yawTo(at, first) + 0.5); return { at: q, yaw: kit.yawTo(q, at) }; },
     furnish(sc, s) {
       if (sc.data.party) { gather(sc, s, at, first, [], 0); return; }

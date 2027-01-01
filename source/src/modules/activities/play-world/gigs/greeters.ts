@@ -1,14 +1,15 @@
 import { gigHidden } from '../../peaceful-gigs/index.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { dist } from '../../graph.ts';
-import { regular } from '../../missions/regulars.ts';
+import { hostOf, regular } from '../../missions/regulars.ts';
 import type { Person } from '../../play-real/api.ts';
 import { greeter } from '../../play-real/story/index.ts';
 import type { Activity, Plan, Step } from '../../plan.ts';
 import type { Director } from '../../session.ts';
 import { AHEAD, castFor, sendOff, type Cast } from './cast.ts';
+import { castLook } from '../persona.ts';
 
 type Npc = NonNullable<Step['npc']>;
 interface Run { a: Activity; plan: Plan; i: number; session?: unknown }
@@ -21,24 +22,32 @@ const directors = new WeakMap<Ctx, Director>();
 
 const same = (a: Appearance, b: Appearance) => a.seed !== undefined && a.seed === b.seed;
 
+export function greeterLook(C: CharactersService | undefined, s: Step, kind: string) {
+  const look = s.npc!.appearance, known = hostOf(look);
+  if (known) return castLook(regular(C, look), { gender: known.gender, role: known.role, name: known.name }, C);
+  const receives = kind === 'delivery' && look.outfit !== 'staff', name = receives && !s.lore ? s.done?.[0] : undefined;
+  return castLook(look, { name, role: receives ? 'customer' : kind === 'delivery' ? 'staff' : 'greeter', places: receives ? [s.site?.name] : undefined, keepsName: true }, C);
+}
+
 function place(sc: Scene, i: number, now: boolean): Actor | null {
-  const n = sc.run.plan.steps[i]?.npc;
+  const s = sc.run.plan.steps[i], n = s?.npc;
   if (!n || STILL.has(n.anim)) return null;
   const { ctx } = sc.d, S = ctx.services;
   if (sc.d.sites.solidAt?.(n.at[0], n.at[1])) return null;
   sc.tried.add(i);
+  const appearance = greeterLook(S.characters, s, sc.run.a.kind);
   return sc.cast.get(`npc${i}`, {
-    at: n.at, yaw: n.yaw, anim: n.anim, now,
+    at: n.at, yaw: n.yaw, anim: n.anim, now, look: appearance,
     make: (unseen) => {
       try {
-        const appearance = regular(S.characters, n.appearance), g = sc.d.ground(n.at);
+        const g = sc.d.ground(n.at);
         let a: Actor | null = null;
         if (!unseen && S.real && S.pedestrians.castRules) {
           const was = new Set(S.real.near(g.x, g.z, 1));
-          const off = S.pedestrians.spawnNpc(g, n.yaw, { appearance, anim: n.anim, indoor: false, greet: true, invulnerable: true });
+          const off = S.pedestrians.spawnNpc(g, n.yaw, { appearance: appearance, gender: appearance.gender, role: appearance.role, anim: n.anim, indoor: false, greet: true, invulnerable: true });
           a = S.real.near(g.x, g.z, 1).find((q) => q.actor && !q.released && !was.has(q))?.actor ?? null;
           if (!a) { off(); return null; }
-        } else a = S.pedestrians.spawnActor?.({ x: g.x, y: g.y, z: g.z }, n.yaw, { appearance, anim: n.anim, indoor: false, greet: true, invulnerable: true, unseen }) ?? null;
+        } else a = S.pedestrians.spawnActor?.({ x: g.x, y: g.y, z: g.z }, n.yaw, { appearance: appearance, gender: appearance.gender, role: appearance.role, anim: n.anim, indoor: false, greet: true, invulnerable: true, unseen }) ?? null;
         if (a) greeter(ctx, { ...a.position }, () => {}, n.appearance.seed);
         return a;
       } catch (e) { console.warn('[activities] npc', e); return null; }

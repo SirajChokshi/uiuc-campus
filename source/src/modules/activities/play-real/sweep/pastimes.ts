@@ -4,6 +4,7 @@ import type { Ctx } from '../../../../core/types.ts';
 import type { Appearance } from '../../../characters/api.ts';
 import type { ActivityInfo } from '../../api.ts';
 import type { Role, Thing } from '../api.ts';
+import { keepLook, partName } from '../../play-uniforms/gender.ts';
 import { roster, rosterOf, type Hold, type Loose } from './enrol.ts';
 
 const holds = new WeakMap<object, Hold>();
@@ -12,17 +13,19 @@ const rounds = new WeakMap<object, Loose>();
 const loose = new WeakMap<object, { o: Object3D; what: string; name: string }[]>();
 
 export const held = (m: object) => holds.get(m)?.held === true;
+export const crewName = (crew: object) => games.get(crew)?.who ?? '';
 export const nameCrew = (crew: object, id: string, who: string) => { games.set(crew, { id, who }); };
 
 export const mateRole = (id: string, first: boolean): Role => (!first ? 'extra' : id === 'pastimes-disc' ? 'ally' : 'host');
 
-export function joinCrew(ctx: Ctx, crew: Loose, m: Loose, look: Appearance, first: boolean) {
+export function joinCrew(ctx: Ctx, crew: Loose, m: Loose, look: Appearance, first: boolean, name?: string) {
   const r = roster(ctx);
   if (!r) return;
   const g = games.get(crew) ?? { id: '', who: '' }, activity: ActivityInfo | null = g.id ? r.activity(g.id) : null;
   const put = (at: V3, yaw: number) => { m.x = at.x; m.y = at.y; m.z = at.z; m.yaw = yaw; };
+  const kept = keepLook(look, first ? 'host' : 'spectator', ctx.services?.characters, first ? name || g.who : undefined);
   const h = r.enrol(m.c, {
-    source: 'pastimes', role: mateRole(g.id, first), name: first ? g.who : '', look, activity,
+    source: 'pastimes', role: mateRole(g.id, first), name: first && (name || g.who) ? partName(name || g.who, kept.gender) : '', look: kept, activity,
     touchable: () => !rounds.get(crew)?.locked,
     take: () => { m.speed = 0; m.lift = 0; m.hopT = 9; m.mood = 0; },
     follow: put,

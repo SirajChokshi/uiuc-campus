@@ -1,9 +1,11 @@
+import { personLook, roleAmong } from '../persona.ts';
 import type * as THREE from 'three/webgpu';
 import type { V3 } from '../../../core/physics.ts';
 import { toward, type Arena, type Cast } from '../packs/quadlife/arena.ts';
 import { div, DISPLAY, fade, PANEL, place, SHADE, tag, type Popups } from '../packs/quadlife/board.ts';
 import type { Mood, Sheet, Wish } from '../packs/quadlife/recruit.ts';
 import { BAD, clamp, GOLDTXT, GOOD } from '../packs/quadlife/score.ts';
+import { rivalLook, rivalName } from '../packs/quadlife/people.ts';
 import { asLead } from '../play-world/quad/venue.ts';
 import { DUEL, Duel, duelDue, RIVALS, RUSH, type Verdict } from './duel.ts';
 
@@ -39,8 +41,9 @@ export class Showdown {
 
   constructor(f: Fair, k: FairKit, attempt: number) {
     this.f = f; this.k = k;
-    this.who = RIVALS[attempt % RIVALS.length];
-    this.rival = asLead('rival', () => f.person(HOME[0], HOME[1], { seed: 4242 + (attempt % 2) * 97, outfit: 'athlete', shirt: '#ff7a2e' }, toward(-1, 0)));
+    const r = RIVALS[attempt % RIVALS.length];
+    this.who = { ...r, name: rivalName(r) };
+    this.rival = asLead('rival', () => f.person(HOME[0], HOME[1], personLook(rivalLook(f.s.ctx.services.characters, r, 4242 + (attempt % 2) * 97, '#ff7a2e'), { name: this.who.name, role: roleAmong(r.club, 'recruiter') }, f.s.ctx.services.characters), toward(-1, 0), this.who.name));
     if (this.rival) { this.rival.cheer = false; this.rival.rest = 'hands_on_hips'; this.rival.set(this.rival.rest); }
     this.mark = tag(f.ui.layer, `text-align:center;font:italic 800 1.3em/1 ${DISPLAY};text-transform:uppercase;color:${RIVAL};text-shadow:${SHADE}`, this.who.name);
     this.tally = div(k.bell.parentElement!, `order:-1;display:none;padding:.5em .8em;${PANEL};border-left:.25em solid ${RIVAL};text-align:center`);

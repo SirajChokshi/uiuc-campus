@@ -1,5 +1,6 @@
 import type { Object3D } from 'three/webgpu';
 import type { Polygon, XZ } from '../../core/data.ts';
+import type { DrawnGenders, Gender } from '../characters/api.ts';
 import type { SurveyGrid, SurveyItem } from '../interiors/api.ts';
 
 export type Anchor =
@@ -40,11 +41,11 @@ export interface FloorLeg {
   reading?: boolean;
 }
 
-export interface Dweller {   id?: number; role: string; room: string; kind: string; x: number; z: number; moving: boolean; anim: string; outfit: string }
+export interface Dweller {   id?: number; role: string; room: string; kind: string; x: number; z: number; moving: boolean; anim: string; outfit: string; gender?: Gender;   genderRole?: string }
 
 export type HomeUse = 'living' | 'bedroom' | 'kitchen' | 'lounge' | 'study' | 'laundry' | 'corridor';
 export interface HomePost { at: XZ; yaw: number; look: XZ; kind: string }
-export type Resident = { who: string; room: number } & (
+export type Resident = { who: string; room: number; gender?: Gender; role?: string } & (
   | { seat: number;   eats?: boolean }
   | { post: number; does: 'stay' | 'roam' | 'chat';   group?: number });
 export interface HomeFloor {
@@ -53,6 +54,7 @@ export interface HomeFloor {
 }
 export interface Residence {
   home: string; key: string; y: number; height: number;
+  name?: string;
   grid: SurveyGrid;
   items: SurveyItem[];
   rooms: { id: string; name: string; use: HomeUse | null; polygon: Polygon; area: number; posts: HomePost[] }[];
@@ -78,6 +80,8 @@ export interface IndoorLifeService {
   legTo?(to: XZ, level?: number | null, slot?: string): FloorLeg | null;
   ground?(x: number, z: number): number | null;
   readonly seated: boolean;
+   
+  drawnGenders?(ped: object): DrawnGenders | null;
   dwellers(): Dweller[];
   seats(near?: XZ, r?: number): { at: XZ; yaw: number; label: string; room: string }[];
 }

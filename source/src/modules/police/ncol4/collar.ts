@@ -29,18 +29,18 @@ const WHAT: Record<Crime, string> = {
 };
 
 export const RIDING: Partial<Record<Topic, string[]>> = {
-  foot: ['Rider {heading} near {street}.', 'Suspect on a {look}, {heading}. Meet them at the crossing!', 'Still chasing the {look} near {street}.', 'They are getting away on a {look}!'],
+  foot: ['Rider {heading} near {street}.', 'Suspect on a {look}, {heading}. Meet {him} at the crossing!', 'Still chasing the {look} near {street}.', '{She} is getting away on a {look}!'],
   chase: ['{look_} still {heading} near {street}.', 'Keeping up with the {look} near {street}.', 'Still right behind the {look}.'],
   footVisual: ['There! On the {look}, {heading} by {street}!', 'I see the rider near {street}! Pull over!', 'Hey! You on the {look}! Pull over!'],
   foundFoot: ['There is our rider!', 'Found the {look}! Pull over!', 'Spotted the rider again!'],
-  boarded: ['Suspect grabbed a {look}!', 'They are on a {look} now. Update the description.'],
-  bail: ['Suspect left the {look} and is running!', 'They jumped off the {look}. Foot pursuit!'],
-  report: ['All units, {what} near {street}. Suspect on a {look}.', 'Caller reports {what} on {street}. Look for someone on a {look}.', 'All units, {what}. Suspect left on a {look}.'],
+  boarded: ['Suspect grabbed a {look}!', '{She} is on a {look} now. Update the description.'],
+  bail: ['Suspect left the {look} and is running!', '{She} jumped off the {look}. Foot pursuit!'],
+  report: ['All units, {what} near {street}. Suspect: {person} on a {look}.', 'Caller reports {what} on {street}. Look for a {person} on a {look}.', 'All units, {what}. Suspect left on a {look}.'],
   visual: ['Eyes on a suspect on a {look}, {heading} near {street}.', 'I have eyes on the rider!'],
   lost: ['Lost the rider near {street}, last {heading}.', 'No visual on the {look}. Check the paths.'],
   search: ['Sweeping {heading}. Look for the {look}.', 'Check the paths off {street}. Anybody?', 'Any sign of that {look}? ...No? Great.'],
-  offroad: ['They took the {look} across the grass!', 'Rider off the pavement. Mind the sprinklers.'],
-  unmasked: ['They switched rides! Now on a {look}!'],
+  offroad: ['{She} took the {look} across the grass!', 'Rider off the pavement. Mind the sprinklers.'],
+  unmasked: ['{She} switched rides! Now on a {look}!'],
   repainted: ['Same rider, different paint! That {look} is the one.'],
 };
 

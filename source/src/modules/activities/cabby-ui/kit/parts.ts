@@ -1,17 +1,22 @@
 import type { Kit } from '../../../hud/phone-os/api.ts';
+import type { CabbyWho } from '../../cabby-core/api.ts';
+import { RIDER, whoGender } from '../../cabby-core/gender.ts';
 import { hash, svg } from './art.ts';
 import { faceMarkup } from './faces.ts';
 
-const faces = new Map<number, string>();
+const faces = new Map<string, string>();
 
-export function face(ui: Kit, name: string, seed: number, size = 44): HTMLElement {
+export function face(ui: Kit, name: string, seed: number, size = 44, who?: CabbyWho): HTMLElement {
   const s = Number.isFinite(seed) ? seed : typeof seed === 'string' ? hash(seed) : hash(String(name ?? ''));
-  let m = faces.get(s);
+  const role = who?.role || RIDER, gender = whoGender({ gender: who?.gender, role, name, seed: s }), key = `${s}|${gender}`;
+  let m = faces.get(key);
   if (m === undefined) {
     if (faces.size > 200) faces.clear();
-    faces.set(s, (m = faceMarkup(s)));
+    faces.set(key, (m = faceMarkup(s, gender)));
   }
   const e = ui.div('ph-avatar cb-face', svg('0 0 100 100', m));
+  e.setAttribute('data-gender', gender);
+  e.setAttribute('data-role', role);
   e.style.setProperty('--s', `${size}px`);
   if (name) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', name); }
   return e;

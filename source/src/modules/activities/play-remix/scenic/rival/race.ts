@@ -2,7 +2,7 @@ import { dist } from '../../../graph.ts';
 import type { Row } from '../../../packs/roadtrips/ui.ts';
 import { clockText, type Hint, type Reaction, type Stop, type Tag, type Tour } from '../api.ts';
 import { BAD, CALM, Contest, free, go, open, roads } from './contest.ts';
-import { MARV } from './guides.ts';
+import { MARV, ofMarv } from './guides.ts';
 import { Van } from './van.ts';
 
 export function wanted(t: Tour, s: Stop) {
@@ -70,8 +70,8 @@ export class Race extends Contest {
     this.settle(wise ? (this.calm ? 0.9 : 0.8) : 0.5, 4);
     this.t.reward(1);
     this.t.cheer(this.calm ? 0.06 : -0.02, 0);
-    return { note: wise ? 'Let Marv have it · a calm, clear shot' : 'You let Marv have his sight', color: CALM, who: this.who,
-      line: this.calm ? 'Let him shout. We got the peaceful shot.' : 'We dodged that race? …Okay, nice photo though.' };
+    return { note: wise ? 'Let Marv have it · a calm, clear shot' : ofMarv('You let Marv have {his} sight'), color: CALM, who: this.who,
+      line: this.calm ? ofMarv('Let {him} shout. We got the peaceful shot.') : 'We dodged that race? …Okay, nice photo though.' };
   }
 
   tag(s: Stop): Tag | undefined {

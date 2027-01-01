@@ -1,9 +1,10 @@
-import type { Appearance } from '../../../../characters/api.ts';
+import { type Appearance, firstName } from '../../../../characters/api.ts';
 import type { VehicleKind } from '../../../../vehicles/api.ts';
 import type { Icon } from '../../../icons.ts';
 import type { Variant } from '../contract.ts';
 import type { DriveStyle } from '../routes.ts';
 import type { Grumbles } from '../temper.ts';
+import { castLook } from '../../persona.ts';
 
 export type Twist = 'sputter' | 'fob' | 'shortcut' | 'lecture';
 
@@ -32,11 +33,14 @@ export interface Ride extends Variant {
 
 export const fill = (s: string, place: string) => s.replaceAll('{place}', place);
 
+const SAM = castLook({ seed: 9054, outfit: 'student', shirt: '#3a86ff', backpack: false }, { role: 'joyrider', name: 'Sam' });
+const SAMUEL = firstName(SAM.gender, 0, ['Samantha', 'Samuel']);
+
 export const RIDES: Ride[] = [
   {
     id: 'bessie', twist: 'sputter',
-    friend: 'Riley', look: { seed: 4127, outfit: 'student', shirt: '#f2a541', backpack: true },
-    thief: 'Drew', thiefLook: { seed: 8813, outfit: 'casual', shirt: '#5b6ee1', backpack: false },
+    friend: 'Riley', look: castLook({ seed: 4127, outfit: 'student', shirt: '#f2a541', backpack: true }, { role: 'owner', name: 'Riley' }),
+    thief: 'Drew', thiefLook: castLook({ seed: 8813, outfit: 'casual', shirt: '#5b6ee1', backpack: false }, { role: 'joyrider', name: 'Drew' }),
     car: 'Bessie', kind: 'hatchback', color: '#8fd3b6',
     style: 'direct', pace: 1.05, toughness: 1.4, tricks: 1, wear: 1, gauge: 'Bessie’s bodywork',
     likes: /Union|Quad|Commons|Residence|Dining/, kinds: /^dorm/, icon: 'wrench',
@@ -64,8 +68,8 @@ export const RIDES: Ride[] = [
   },
   {
     id: 'comet', twist: 'fob',
-    friend: 'Noor', look: { seed: 2291, outfit: 'athlete', shirt: '#e8452c', backpack: false },
-    thief: 'Kai', thiefLook: { seed: 5530, outfit: 'casual', shirt: '#222831', backpack: false },
+    friend: 'Noor', look: castLook({ seed: 2291, outfit: 'athlete', shirt: '#e8452c', backpack: false }, { role: 'owner', name: 'Noor' }),
+    thief: 'Kai', thiefLook: castLook({ seed: 5530, outfit: 'casual', shirt: '#222831', backpack: false }, { role: 'joyrider', name: 'Kai' }),
     car: 'Comet', kind: 'sports', color: '#e8452c',
     style: 'straight', pace: 1.1, toughness: 1.5, tricks: 1, wear: 1.1, gauge: 'Comet’s paint',
     likes: /Stadium|State Farm|Huff|Armory|Field|Recreation|Activities|Siebel|Grainger|Beckman|Engineering/, kinds: /^(stadium|arena)/, icon: 'bolt',
@@ -93,8 +97,8 @@ export const RIDES: Ride[] = [
   },
   {
     id: 'meatloaf', twist: 'shortcut',
-    friend: 'Jules', look: { seed: 7702, outfit: 'casual', shirt: '#9b5de5', backpack: false },
-    thief: 'Toni', thiefLook: { seed: 3141, outfit: 'student', shirt: '#f15bb5', backpack: false },
+    friend: 'Jules', look: castLook({ seed: 7702, outfit: 'casual', shirt: '#9b5de5', backpack: false }, { role: 'owner', name: 'Jules' }),
+    thief: 'Toni', thiefLook: castLook({ seed: 3141, outfit: 'student', shirt: '#f15bb5', backpack: false }, { role: 'joyrider', name: 'Toni' }),
     car: 'Meatloaf', kind: 'van', color: '#9b5de5',
     style: 'direct', pace: 1.05, toughness: 1.4, tricks: 0, wear: 1, gauge: 'Van and gear',
     likes: /Krannert|Foellinger|Union|State Farm|Music|Armory|Auditorium|Theat|Lincoln Hall|Smith|Dance|Art|Perform|Band/, kinds: /^arena/, icon: 'music',
@@ -122,8 +126,8 @@ export const RIDES: Ride[] = [
   },
   {
     id: 'dumpling', twist: 'lecture',
-    friend: 'Frankie', look: { seed: 6408, outfit: 'staff', shirt: '#f4c430', backpack: false },
-    thief: 'Sam', thiefLook: { seed: 9054, outfit: 'student', shirt: '#3a86ff', backpack: false },
+    friend: 'Frankie', look: castLook({ seed: 6408, outfit: 'staff', shirt: '#f4c430', backpack: false }, { role: 'owner', name: 'Frankie' }),
+    thief: 'Sam', thiefLook: SAM,
     car: 'Dumpling', kind: 'pickup', color: '#f4c430',
     style: 'twisty', pace: 1.05, toughness: 1.4, tricks: 1, wear: 1.4, gauge: 'Truck and cake',
     likes: /Library|Dining|Union|Quad|Arboretum|Japan House|Morrow|Museum/, kinds: /^(library|dining)/, icon: 'food',
@@ -137,8 +141,8 @@ export const RIDES: Ride[] = [
     bolt: 'I just want one slice!', ouch: ['The frosting!', 'It’s leaning! It’s leaning!'],
     taunts: ['Nobody eats the bottom tier!', 'I’m taste-testing for safety!'],
     wince: { easy: ['Easy, that cake has feelings.', 'I saw a sprinkle fall. I know I did.'], sore: ['Six hours of buttercream!', 'Gently! That’s a load-bearing cake!'], cross: ['That’s a cake, not a crash-test dummy!', 'I can hear the tiers sliding apart!'] },
-    press: { easy: ['Sam! Pull over this instant!', 'Sam, who does your dishes? Me!'], sore: ['I’m telling the whole floor, Sam!', 'Sam, that cake has a name on it!'], cross: ['Samuel! Don’t make me use the clipboard!', 'You’re on dish duty until graduation!'] },
-    rattle: { easy: ['Stop using your RA voice!', 'I can’t hear you over the cake!'], sore: ['Okay, I’m listening! Sort of!', 'My name isn’t even Samuel!'], cross: ['Not the clipboard! Anything but the clipboard!', 'Okay, okay, I’m feeling very guilty!'] },
+    press: { easy: ['Sam! Pull over this instant!', 'Sam, who does your dishes? Me!'], sore: ['I’m telling the whole floor, Sam!', 'Sam, that cake has a name on it!'], cross: [`${SAMUEL}! Don’t make me use the clipboard!`, 'You’re on dish duty until graduation!'] },
+    rattle: { easy: ['Stop using your RA voice!', 'I can’t hear you over the cake!'], sore: ['Okay, I’m listening! Sort of!', `My name isn’t even ${SAMUEL}!`], cross: ['Not the clipboard! Anything but the clipboard!', 'Okay, okay, I’m feeling very guilty!'] },
     chat: ['Sam, I know you can hear me!', 'Sam, who does your dishes? Me!'],
     twistLine: ['Sam! Pull over this instant!', 'I’m telling the whole floor, Sam!'],
     answer: ['Stop using your RA voice!', 'Okay, I’m listening! Sort of!'],

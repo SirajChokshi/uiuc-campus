@@ -219,7 +219,7 @@ fn run(g: u32, groups: u32, from_: u32) {
     if (kind >= 8u || e.count < 3u) { continue; }
     let b0 = atomicLoad(&ctr[bk * 8u + 2u]);
     var o = e.out;
-    if (kind < 5u && e.key != NONE) { o += atomicLoad(&ctr[CBIN + e.key * 2u + 1u]); } else { o += b0; }
+    if (kind < 5u && e.key != NONE) { o += atomicLoad(&ctr[CBIN + (e.key & 0xffffu) * 2u + 1u]); } else { o += b0; }
     let end = b0 + atomicLoad(&ctr[bk * 8u]);
     if (o >= end) { continue; }
     moved = e.inst != NONE;

@@ -13,7 +13,7 @@ import { quipOf, Stage, staged, type Person } from './stage.ts';
 
 const HOST = 'Pip';
 const TREATS = ['Strawberry fizz', 'Lime cooler', 'Mango smoothie', 'Grape slush'];
-const TYPES: Record<string, { who: string; jot: string; yes: string[]; no: string[] }> = {
+export const TYPES: Record<string, { who: string; jot: string; yes: string[]; no: string[] }> = {
   dance: { who: 'Dancer', jot: 'Dancing since soundcheck', yes: ['Fuel for the groove!', 'Can’t stop. Won’t stop. Thanks!'], no: ['Wrong flavor for this rhythm!', 'Nope. This beat is sugar-free.'] },
   call: { who: 'Guest on the phone', jot: '“One quick call.” An hour ago', yes: ['Mom, hold on. My drink’s here!', 'Hang on, my advisor… yes! Mine!'], no: ['Dad says that’s not mine.', 'I’m on hold. And no.'] },
   sit: { who: 'Lounging guest', jot: 'Claimed this grass at noon', yes: ['Room service, outdoors. I love this.', 'Thank you for coming down to my level.'], no: ['Not mine. I’m not getting up to argue.', 'Standing people drink that.'] },
@@ -46,7 +46,7 @@ class Party extends Stage {
   constructor(s: Session, p: Spec) { super(s); this.p = p; this.mingle = new Mingle(this); }
 
   begin() {
-    this.host = this.greeter(HOST, this.cast(61, 'female'));
+    this.host = this.greeter(HOST, this.cast(61, undefined, 'young', HOST));
     this.offer('Take the drinks', this.host, 3.6, () => { this.k = 0; this.host.stop(); this.host.idle('idle'); this.pass(this.props.drink(0), this.host, true); }, () => this.k < 0);
     this.tell(HOST, this.p.n > 0 && !this.s.retried ? 'New guests. Same terrible memory.' : 'Psst! I have a social emergency.');
   }
@@ -71,7 +71,7 @@ class Party extends Stage {
     const rugs: { at: [number, number, number]; yaw: number }[] = [];
     this.guests = crowd.map((g, i) => {
       const a = ACTS[g.act], spot = spots[i], face = ahead(spot, kit.yawTo(spot, ahead(lawn, back + Math.PI, 30)) + (this.rng() - 0.5) * 2, 3);
-      const who = this.person('Guest', spot, this.cast(900 + i * 17 + this.p.n * 7, i % 2 ? 'male' : 'female'), a.moves ? 'idle' : a.anim, face, false);
+      const who = this.person('Guest', spot, this.cast(900 + i * 17 + this.p.n * 7, undefined, 'young', 'Guest', TYPES[a.id]?.who ?? 'guest'), a.moves ? 'idle' : a.anim, face, false);
       const seated = a.anim === 'sit_ground';
       if (seated) rugs.push({ at: local(spot), yaw: kit.yawTo(spot, face) });
       const q: Attendee = { g, who, balloon: this.props.balloon(g.balloon), sway: i * 1.3, ruled: false, lift: seated ? 0.7 : 1.05 };

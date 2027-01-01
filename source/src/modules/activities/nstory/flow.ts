@@ -1,3 +1,4 @@
+import { about } from './persona.ts';
 export const readTime = (full: number) => Math.min(2.4, Math.max(1.5, full * 0.6));
 
 export function linger(full: number, left: number) {
@@ -10,8 +11,8 @@ export function roomToAsk(tricks: readonly (readonly [number, string])[], lead: 
 }
 
 const MORE: Record<string, string[]> = {
-  'Bea: He’s leaving us behind! Hurry. Casually.': ['Bea: That SUV is now a dot with an ego.', 'Bea: Gerald, pretend there’s brunch at the end. There is!'],
-  'Bea: Too eager! Give him some mystery!': ['Bea: Back off. We are aloof. We are an enigma.', 'Bea: Darling, tailgating is not networking.'],
+  [about('chip', 'Bea: {He}’s leaving us behind! Hurry. Casually.')]: ['Bea: That SUV is now a dot with an ego.', 'Bea: Gerald, pretend there’s brunch at the end. There is!'],
+  [about('chip', 'Bea: Too eager! Give {him} some mystery!')]: ['Bea: Back off. We are aloof. We are an enigma.', 'Bea: Darling, tailgating is not networking.'],
 };
 
 export function again(line: string, n: number) {

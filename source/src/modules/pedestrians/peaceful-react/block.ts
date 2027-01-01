@@ -1,4 +1,6 @@
 import { allows } from '../../../core/peaceful.ts';
+import { HOSTILE_ACT } from '../../activities/casey-hostile/acts.ts';
+import { borrowSuspects } from './borrow.ts';
 import type { Agent } from '../agent.ts';
 import type { Ped, Reaction } from '../api.ts';
 import type { Brawls } from '../melee/api.ts';
@@ -10,11 +12,11 @@ export const mayFight = () => allows('fight');
 const ROUGH: ReadonlySet<string> = new Set<Reaction>(['confront', 'shove', 'intervene', 'fight']);
 const NAMED = /fight|brawl|shove|punch|scuffle|confront|attack|aggress|retaliat|rematch|argue|threat|taunt|grapple|tackle/i;
 
-export const aggressive = (kind: string) => ROUGH.has(kind) || NAMED.test(kind);
+export const aggressive = (kind: string) => ROUGH.has(kind) || NAMED.test(kind) || HOSTILE_ACT.test(kind);
 
 export function calmAct(act: Act) {
   if (mayFight()) return true;
-  if (aggressive(act.kind)) return false;
+  if (aggressive(act.kind) || borrowSuspects(act.kind)) return false;
   if (act.kind === 'bump' || act.kind === 'startle' || act.kind === 'rise') act.n = 0;
   return true;
 }

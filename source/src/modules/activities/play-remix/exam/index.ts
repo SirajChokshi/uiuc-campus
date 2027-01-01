@@ -10,10 +10,11 @@ import { kit } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
 import { reserveStart, staged } from '../../play-world/trips/cast.ts';
 import { examWorld } from '../../play-world/trips/exam.ts';
-import { DILEMMA_IDS, fill, MOODS } from './cast.ts';
+import { DILEMMA_IDS, fill, MOODS, ofExaminer } from './cast.ts';
 import { Exam, type Setup } from './exam.ts';
 import { layOut, moreRoutes, placeFor } from './layout.ts';
 import { dayFor, parseForced, type Forced } from './rules.ts';
+import { examWorldOf } from './people.ts';
 
 export { EXAM };
 
@@ -65,7 +66,7 @@ export function examTrip(w: PackWorld, avoid: XZ[]): PackActivity | null {
   const pay = (r: Route) => kit.wage(r.length / 8 + 10 + r.controls.reduce((t, c) => t + (c.kind === 'signal' ? 10 : 4), 0));
   return {
     id: EXAM, kind: 'driving_school', name: 'Driving test', meet: true, suggest: 6, at: verge(w.sites, first, 0) ?? first.inLane(0), reward: pay(first),
-    description: `Impress a fussy examiner who has an errand of his own. Bend a rule to help someone, or keep your sheet clean. ${PASS} points passes.`,
+    description: ofExaminer(`Impress a fussy examiner who has an errand of {his} own. Bend a rule to help someone, or keep your sheet clean. ${PASS} points passes.`),
     plan(_f, n, rng) {
       const i = n < 0 ? 0 : variant(n, rng), seed = Math.floor(rng() * 1e9);
       const forced = n < 0 ? { dilemmas: [] } : parseForced(debug.force || w.ctx?.config.params.get('exam'));
@@ -73,7 +74,7 @@ export function examTrip(w: PackWorld, avoid: XZ[]): PackActivity | null {
       const o = n < 0 ? null : course.setup(r, i, seed, forced);
       let lane = lanes.get(r);
       if (!lane) { const k = Math.ceil(r.length / 4); lanes.set(r, (lane = new Path(Array.from({ length: k + 1 }, (_q, j) => ({ at: r.inLane((r.length * j) / k), width: 3 }))))); }
-      const world = o && staged(w.ctx, (ctx, h, ahead) => examWorld(ctx, h, r, o.spots, ahead));
+      const world = o && staged(w.ctx, (ctx, h, ahead) => examWorldOf(() => examWorld(ctx, h, r, o.spots, ahead), r, o.spots, o.day.order));
       return tripPlan({ reward: pay(r), course: lane, text: o ? fill(o.day.errand.goal, o.place) : `Pass with ${PASS} or more`, vehicle: { kind: 'sedan', at: r.inLane(0), yaw: r.yawAt(0), seat: true, color: '#e8edf2' },
         script: { traffic: 0.4, crowd: 0.5, ...(world ? { stage: world.stage } : {}) }, make: (s, car) => { world?.open(s); return new Exam(s, car, r, o ?? course.setup(r, 0, seed)); } });
     },

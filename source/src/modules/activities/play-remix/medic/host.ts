@@ -23,6 +23,7 @@ import { payShare, shiftScore } from './model.ts';
 import { Walker } from './pilot.ts';
 import { DEFS } from './registry.ts';
 import { Rounds, type Body, type Plan, type Tone, type World } from './rounds.ts';
+import { refit, stampLook, wore } from '../persona.ts';
 
 const TONES: Record<Tone, string> = { good: GOOD, warn: WARN, bad: BAD, info: COOL };
 
@@ -82,7 +83,9 @@ export class Host extends Shift<Plan> implements Probed {
     this.scene = new Scene({
       sh: this as Shift<unknown>,
       make: (at, yaw, look, pose, role, name) => this.body(at, yaw, look, pose, role, name)?.fig ?? null,
-      adopt: (f, look, role, name) => {
+      adopt: (f, was, role, name) => {
+        const look = this.wearer(was, role, name);
+        refit(f.ch, look, s.ctx.services.characters);
         this.enlist(look, role, name);
         const p = enrolled(f.ch), c = this.cast.get(look);
         if (p?.alive && c) { s.ctx.services.real?.person(f.ch, { activity: s.activity, role, ...(name ? { name } : {}) }); c.bound?.(p); }
@@ -100,7 +103,7 @@ export class Host extends Shift<Plan> implements Probed {
       alight: (look, to, i) => { this.saved++; this.alight(look, to, i); },
       rise: doors.rise, charged: (dt) => doors.charged(dt), refund: () => doors.refund(),
       alightAll: (people, to) => {
-        for (const q of people) this.enlist(q.look, 'client', q.name);
+        for (const q of people) { q.look = this.wearer(q.look, 'client', q.name); this.enlist(q.look, 'client', q.name); }
         const out = doors.way.alight(people.map((q) => ({ look: q.look, what: hurtWords(q.what) })), to.curb, (f, i) => this.scene.arrived(f, to, i, this.ride));
         if (out) { this.saved += people.length; this.cheer(to); }
         return out;
@@ -136,7 +139,18 @@ export class Host extends Shift<Plan> implements Probed {
     }; } });
   }
 
+  private wearer(look: Appearance, role: Role, name?: string) {
+    return stampLook(look, { role: name === 'Nurse' ? 'nurse' : role === 'client' ? 'patient' : 'helper', name }, this.s.ctx.services.characters);
+  }
+  override person(p: XZ, yaw: number, look: Appearance, anim: Anim = 'idle', or?: Anim): Figure | null {
+    const k = this.cast.get(look), who = this.wearer(look, k?.role ?? 'client', k?.name);
+    if (k) this.cast.set(who, k);
+    const f = super.person(p, yaw, who, anim, or);
+    wore(f?.ch, who);
+    return f;
+  }
   private body(at: XZ, yaw: number, look: Appearance, pose: Anim, role: Role, name?: string) {
+    look = this.wearer(look, role, name);
     this.enlist(look, role, name);
     const f = this.person(at, yaw, look, pose, 'idle');
     return f ? new Live(this, f) : null;

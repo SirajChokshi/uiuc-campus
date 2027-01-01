@@ -25,7 +25,7 @@ const delivery = by(KENDRA, [
     accept: [r('❤️', 'I’m in. For the honor of your window', 'Go. And if you ever pass one of them, wave a little')],
     later: a('Give me a bit, I’m in the middle of something', 'Okay but I’m stewing and I don’t like it'),
     decline: a('Let DashHound have today. I’m out', 'Don’t ever text me that again'),
-    ask: a('Why do you hate DashHound so much?', 'Their guy Zip took my parking spot in 2023', 'I don’t own a car. It’s about respect'),
+    ask: a('Why do you hate DashHound so much?', 'Their {guy=gal|guy@world.zip} Zip took my parking spot in 2023', 'I don’t own a car. It’s about respect'),
     won: w(['Ha! Take that, DashHound. They can’t hear me. I feel great'], ['Clean run. I’m doing a little lap of my desk']),
     lost: w(['Rough one. Nobody tell DashHound'], ['We’ll get the next one. I’m choosing to believe that']),
   },
@@ -205,7 +205,7 @@ const rover = by(INES, [
     accept: [a('Yeah, I’ll round him up', 'You’re a good person. I’m naming a subroutine after you.')],
     later: a('Give me an hour?', 'The late fee is per day so technically yes.'),
     decline: a('I’ve got my own late fees. Pass', 'Solidarity.'),
-    ask: a('What did the email say?', '“See subject.”', 'He’s very efficient.'),
+    ask: a('What did the email say?', '“See subject.”', '{He@world.hollis}’s very efficient.'),
     won: w(['Hollis replied “Received. Thank you.” Two sentences. I’ve never seen two sentences.']),
     lost: w(['Hollis sent a follow-up. It was just a calendar invite.']),
   },
@@ -420,7 +420,7 @@ const rescue = by(ROBIN, [
 const medic = by(ODESSA, [
   {
     open: ['Hello sweetheart, Nurse Odessa. I’m short a driver and campus is being clumsy today.', 'Could you take the ambulance for a shift?'],
-    accept: [a('Yes ma’am, I can drive', 'Bless you. Gently over the bumps, they’re bruised enough.'), a('I’ll take the shift', 'Good. The keys are in it and so is a mint for you.')],
+    accept: [a('Yes {ma’am=ma’am|sir@}, I can drive', 'Bless you. Gently over the bumps, they’re bruised enough.'), a('I’ll take the shift', 'Good. The keys are in it and so is a mint for you.')],
     later: a('Can I come in a little later?', 'You can. People will keep tripping, I’ve found.'),
     decline: a('Sorry, I can’t take the ambulance', 'Few are, sweetheart. Look after yourself.'),
     ask: a('Am I qualified for this?', 'Can you drive without hitting the Alma Mater?', 'Then you’re ahead of my last one.'),
@@ -678,7 +678,7 @@ const search = by(TEO, [
     accept: [a('Stepping in', 'check literally any other spot')],
     later: a('Maybe after I deal with this', 'ok. spot four awaits'),
     decline: a('I’ll pass, I lose enough of my own stuff', 'self aware. respect'),
-    ask: a('Any idea where to start?', 'wherever the noise is. im more of a big picture guy'),
+    ask: a('Any idea where to start?', 'wherever the noise is. im more of a big picture {guy=gal|guy@}'),
     won: w(['eagle eye behavior']),
     lost: w(['the ground wins again']),
   },
@@ -830,7 +830,7 @@ const book: Book = {
       a('Ever take a day off?', 'Took one in March. Came back to 200 messages and a guy named Kyle running things', 'There is no Kyle anymore'),
       a('What’s the weirdest order you’ve seen?', 'Forty pounds of ice to the Morrow Plots. No note'),
       a('Any tips for tips?', 'Don’t eat their fries. They count. People who order fries always count'),
-      r('😂', 'Is Zip still around?', 'Unfortunately he stretched his way into my nightmares'),
+      r('😂', 'Is Zip still around?', 'Unfortunately {he@world.zip} stretched {his@world.zip} way into my nightmares'),
     ],
     [ODALYS]: [
       a('How long have you worked here?', 'Long enough to have delivered the acceptance letter of someone’s father.', 'He still owes a library book, I expect.'),
@@ -897,7 +897,7 @@ const book: Book = {
     ],
     [TEO]: [
       a('Anything happening?', 'a guy on green st is trying to carry 3 pizzas and a floor lamp. monitoring'),
-      a('Who even are you?', 'just a guy with a phone and no hobbies. this is the hobby'),
+      a('Who even are you?', 'just a {guy=gal|guy@} with a phone and no hobbies. this is the hobby'),
       a('How do you hear about everything?', 'i have 31 group chats and notifications on for all of them. i haven’t known peace since sophomore year'),
       a('Have you posted about me?', 'only the flattering angles. there were two'),
       a('What’s the gossip?', 'a frat on fourth street bought a bouncy castle with the dues', 'the treasurer has gone silent'),

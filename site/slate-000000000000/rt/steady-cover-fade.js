@@ -9,6 +9,7 @@
 // While a pipeline is on its way the old level stays. Nothing is written to the records of clusters or instances.
 // ?steadycoverfade=0 swaps every handover at once.
 
+import { addBox as landmarkBox } from './steady-exit-depth.js';
 import { FAMILY, readPiece } from './format.js';
 import { coverBlend, weight } from './steady-cover-fade-blend.js';
 import { DITHER, HANDS, HEAD, IN_CASTS, KEEP, KEEP_OUT, MAGIC, OUT, OUT_CASTS, SWAP, WAIT, codes, cullWGSL } from './steady-cover-fade-cull.js';
@@ -183,8 +184,9 @@ export function coverFade(app, R) {
   let next = 1, dirty = false, sent = false, used = 0, stepped = false, idle = 0, blending = false, blendWas = false, rebuilt = true, last = 0, inside = false, auto = false, hideWas = -1, liftWas = -1;
   const eye = [NaN, 0, 0];
 
-  const blendable = () => !!B?.ready() && !app.skipPost;
-  const kept = (id) => G.kept(id) ?? null;
+  let asked = -1;
+  const blendable = () => !!B?.ready() && !app.skipPost && (asked < 0 || !api.mayBlend || api.mayBlend(asked, B));
+  const kept = (id) => { asked = id; return G.kept(id) ?? null; };
 
   /** What one cluster needs. */
   function cluster(r, k, need) {
@@ -336,6 +338,7 @@ export function coverFade(app, R) {
   }
 
   function release(h) {
+    asked = h.a.list[0]?.id ?? h.b.list[0]?.id ?? -1;
     if (!live.delete(h.id)) return;
     slots.push(h.slot);
     used -= h.n;
@@ -409,6 +412,7 @@ export function coverFade(app, R) {
   }
 
   function refresh(h) {
+    asked = h.a.list[0]?.id ?? h.b.list[0]?.id ?? -1;
     if (!h.a.need.late && !h.b.need.late) return;
     const a = side(h.inList), b = side(h.outList, new Map(a.list.map((e) => [e.id, e])));
     h.a.need = a.need; h.b.need = b.need;
@@ -441,6 +445,7 @@ export function coverFade(app, R) {
     hideWas = hv;
     for (const h of [...live.values()]) {
       if (!live.has(h.id)) continue;
+      asked = h.a.list[0]?.id ?? h.b.list[0]?.id ?? -1;
       if (jump && solid(h.a.need)) { end(h, 'jump'); continue; }
       if (h.mode === WAIT) {
         h.wait += s;
@@ -462,6 +467,7 @@ export function coverFade(app, R) {
       if (h.mode === DITHER) tris += Math.min(h.a.need.tris, h.b.need.tris);
       put(h);
     }
+    asked = -1;
     st.tris += tris; st.peakTris = Math.max(st.peakTris, tris);
     return live.size > 0 || ended.length > 0;
   }
@@ -506,8 +512,33 @@ export function coverFade(app, R) {
   }
 
   const lo = [0, 0, 0], hi = [0, 0, 0];
+  /** Boxes of a landmark handover that follow its walls. They keep their corners while it blends. */
+  function landmarkBoxes(h) {
+    const keys = (B.landmarkKeys ??= new Set());
+    if (h.tight === h.boxes) { for (const k of h.tightKeys) keys.add(k); return; }
+    const f = app.frame, lod = S.E.tune?.lod || 1, out = [];
+    for (const side of [h.a, h.b]) for (const e of side.list) {
+      const { cf, cu, isC } = records(e);
+      for (let j = 0; j < e.c.length; j += 2) for (let k = e.c[j]; k < e.c[j + 1]; k++) {
+        const t = k * 16, info = cu[t + 13];
+        if (!cu[t + 5] || (info & 3) === 3 || isC?.[k]) continue;
+        const a = cf[t + 8], b = cf[t + 9], d = Math.hypot(cf[t + 10] - f.eye[0], cf[t + 11] - f.eye[2]) * lod;
+        if (!(b > a) || d < a || d >= b) continue;
+        const r = cf[t + 3] / 255, w = cu[t + 14], x = (w & 255) * r, y = ((w >> 8) & 255) * r, z = ((w >> 16) & 255) * r;
+        landmarkBox(out, [cf[t] - x, cf[t + 1] - y, cf[t + 2] - z, cf[t] + x, cf[t + 1] + y, cf[t + 2] + z], 64);
+      }
+    }
+    h.boxes = h.tight = out.length ? out : h.boxes;
+    h.tightKeys = h.boxes.map((b) => b.join());
+    for (const k of h.tightKeys) keys.add(k);
+  }
   function mark(dt) {
     if (!B) return;
+    asked = -1;
+    if (api.landmark) {
+      B.landmarkKeys?.clear();
+      for (const h of live.values()) if (h.blend && api.landmark(h.a.list[0]?.id ?? h.b.list[0]?.id ?? -1)) landmarkBoxes(h);
+    }
     const shared = B === app.latefadeBlend;
     let any = false;
     for (const h of live.values()) if (h.blend) { any = true; break; }
@@ -585,6 +616,11 @@ export function coverFade(app, R) {
     stats: () => ({ ...st, active: live.size, waiting: [...live.values()].filter((h) => h.mode === WAIT).length, blending: B?.st ?? null }),
   };
 
+  /** Whether handover `id` blends the picture. */
+  api.blends = (id) => !!live.get(id)?.blend;
+  /** Whether the pipelines of piece `id` can draw now. */
+  api.solid = (id) => !on || solid(side([{ piece: id }]).need);
+
   function timed(dt) {
     if (!live.size && !ended.length) {
       if (app.frame?.eye) { eye[0] = app.frame.eye[0]; eye[2] = app.frame.eye[2]; }
@@ -595,12 +631,19 @@ export function coverFade(app, R) {
     inside = true;
     const t0 = performance.now();
     let r;
-    try { r = advance(dt); } finally { inside = false; }
+    try { r = advance(dt); } finally { inside = false; asked = -1; }
     const ms = performance.now() - t0;
     last = dt;
     st.ms += ms; st.frames++; st.maxMs = Math.max(st.maxMs, ms);
     return r;
   }
+  const decideAll = decide;
+  decide = function (h) {
+    if (api.guardHold?.(h.id)) return;
+    return decideAll(h);
+  };
+  /** 'wait' before handover `id` runs, 'run' while it fades, '' once it ended. */
+  api.guardPhase = (id) => { const h = live.get(id); return h ? (h.mode === WAIT ? 'wait' : 'run') : ended.some((e) => e.id === id) ? 'wait' : ''; };
 
   if (S) S.api = {
     lost(id) {

@@ -1,8 +1,10 @@
 import type { XZ } from '../../../core/data.ts';
+import type { Gender } from '../../characters/api.ts';
 import { dist, Path, type RoadGraph } from '../graph.ts';
 import { SOLEMN, UNSUITABLE } from '../landmarks.ts';
 import { kit, type Plan, type Step } from '../plan.ts';
 import { isCarRoad, rngFrom, type Site, type Sites } from '../sites.ts';
+import { fareFits, fareLook } from './rider.ts';
 
 const { PACE, allowance, wage, along, yawTo } = kit;
 const PLACES = /^(dorm|academic|university|library|stadium|arena|cultur|venue|commercial|retail|hotel|apartments|office|civic|public)/;
@@ -40,8 +42,11 @@ export function nearerPickups(sites: Sites, p: Plan, n: number): Plan {
   for (let i = 0; i < steps.length; i += 2) {
     const up = steps[i], down = steps[i + 1], who = down.done?.[0] ?? up.done?.[0];
     const was = driveBetween(g, prev, up.at), old = was.length, back = i > 0 && turnsBack(was, dir);
-    if (who && up.npc && up.time && down.pay && down.site && up.text.startsWith(`Pick up ${who} near `) && (old > CLOSE || back)) {
-      const ride = driveBetween(g, up.at, down.at).length, look = (far: number, turn = false) => choose(sites, prev, i ? dir : undefined, down.at, ride, taken, rng, far, turn);
+    const waits = who && up.text.startsWith(`Pick up ${who} near `) ? up.text.slice(`Pick up ${who} near `.length) : undefined;
+    const fare = who && up.npc ? fareLook(up.npc.appearance, who, waits) : undefined;
+    if (fare) up.npc = { ...up.npc!, appearance: fare };
+    if (who && fare && up.npc && up.time && down.pay && down.site && up.text.startsWith(`Pick up ${who} near `) && (old > CLOSE || back)) {
+      const ride = driveBetween(g, up.at, down.at).length, look = (far: number, turn = false) => choose(sites, prev, i ? dir : undefined, down.at, ride, taken, rng, far, turn, fare.gender);
       const got = look(FAR) ?? (old > 280 && i ? look(FAR, true) : undefined) ?? (old > 300 ? look(FAR + 80) : undefined);
       if (got && (got.way.length < old - 40 || (back && got.way.length < old + 80))) {
         const len = got.way.length, now = along(sites, 'legal', got.k.lane, down.at);
@@ -83,7 +88,7 @@ function usable(sites: Sites, k: Curb | null, taken: XZ[]): k is Curb {
   return !sites.geo.roadsNear(k.center[0], k.center[1], 14, isCarRoad).some((o) => o.road.kind !== 'service' && Math.abs(dot([o.dx, o.dz], f)) < 0.7);
 }
 
-function choose(sites: Sites, prev: XZ, dir: XZ | undefined, goal: XZ, ride: number, taken: XZ[], rng: () => number, far: number, turn: boolean) {
+function choose(sites: Sites, prev: XZ, dir: XZ | undefined, goal: XZ, ride: number, taken: XZ[], rng: () => number, far: number, turn: boolean, gender: Gender) {
   const g = sites.graph('legal'), tree = g.tree(g.nearest(prev), far + 120), onward = g.reachFrom(goal, 900), ideal = IDEAL + (far - FAR) / 2;
   const road = (b: XZ) => { const n = g.nearest(b); return (tree.len.get(n) ?? Infinity) + dist(b, g.nodes[n].at); };
   const longest = Math.max(640, ride + 100);
@@ -98,8 +103,8 @@ function choose(sites: Sites, prev: XZ, dir: XZ | undefined, goal: XZ, ride: num
     if (ahead < -0.7 && !turn) return;
     found.push({ where, k, score: Math.abs(len - ideal) - ahead * 90 - on * 50 + Math.max(0, next - Math.max(ride, 420)) * 0.6 + lean + rng() * 60 });
   };
-  const ok = (b: { name?: string }) => fit(b.name);
-  const pool: Site[] = [...sites.landmarks.filter((l) => l.size > 5 && dist(l.at, prev) < far + 60 && fit(l.name)), ...sites.buildingsAround(prev, 50, far + 40, PLACES, 24, ok),
+  const ok = (b: { name?: string }) => fit(b.name) && fareFits(gender, b.name);
+  const pool: Site[] = [...sites.landmarks.filter((l) => l.size > 5 && dist(l.at, prev) < far + 60 && ok(l)), ...sites.buildingsAround(prev, 50, far + 40, PLACES, 24, ok),
     ...(dir ? sites.buildingsAround([prev[0] + dir[0] * 120, prev[1] + dir[1] * 120], 0, 90, /./, 12, ok) : [])];
   for (const site of pool) if (!taken.some((t) => dist(t, site.at) < 50)) consider(`near ${site.name}`, sites.curb(site.at, 90), site.known ? -40 : 0);
   const street = (q: XZ, lean: number) => { const k = sites.curb(q, 25); if (k?.street && fit(k.street)) consider(`on ${k.street}`, k, lean); };

@@ -1,7 +1,10 @@
+import { fillPronouns } from '../../../characters/api.ts';
+import { RUNNERS } from './roster.ts';
 import type { Mode } from './rules.ts';
 import type { Slip, Tone } from './temper.ts';
 
-export const HOST = 'Mikko';
+export const HOST = RUNNERS.mikko.name;
+const sven = (t: string) => fillPronouns(t, RUNNERS.sven.gender);
 export const pick = <T,>(l: readonly T[], rng: () => number) => l[Math.floor(rng() * l.length)];
 
 export const INTRO: Record<Mode, { name: string; goal: string; hello: string; again: string; how: string; won: string; meh: string }> = {
@@ -15,11 +18,11 @@ export const INTRO: Record<Mode, { name: string; goal: string; hello: string; ag
   },
   rival: {
     name: 'Duel with Sven', goal: 'Outscore Sven at each fork',
-    hello: 'Meet Sven, club champion. At each fork, race him for the big flag or take the safe one.',
-    again: 'Sven wants a rematch. He’s been stretching since breakfast.',
-    how: 'Race Sven for 30 or take the safe 20. Watch his form: second place gets 10.',
+    hello: sven('Meet Sven, club champion. At each fork, race {him} for the big flag or take the safe one.'),
+    again: sven('Sven wants a rematch. {He}’s been stretching since breakfast.'),
+    how: sven('Race Sven for 30 or take the safe 20. Watch {his} form: second place gets 10.'),
 
-    won: 'You beat Sven! He’ll be filing a complaint with the wind.', meh: 'Sven takes it. He’ll mention this at every club meeting.',
+    won: sven('You beat Sven! {He}’ll be filing a complaint with the wind.'), meh: sven('Sven takes it. {He}’ll mention this at every club meeting.'),
   },
   drift: {
     name: 'Wobbly compass', goal: 'Find the flags with a drifting compass',
@@ -50,7 +53,7 @@ export const MIKKO = {
 };
 
 export const SVEN = {
-  name: 'Sven', tie: 'Dead even with Sven! He’ll insist he won on style.',
+  name: RUNNERS.sven.name, tie: sven('Dead even with Sven! {He}’ll insist {he} won on style.'),
   hello: ['Try to keep up, rookie.', 'I eat compasses for breakfast. Metaphorically.'],
   go: ['I’m taking the big one!', 'Follow me if you dare!', 'See you at the 30!'],
   flying: ['Fresh legs! Catch me now!', 'I had three espressos!'],
@@ -62,7 +65,7 @@ export const SVEN = {
 };
 
 export const PIP = {
-  name: 'Pip',
+  name: RUNNERS.pip.name,
   hello: ['Don’t mind me! I’m just jogging near you.', 'Lead the way, captain!'],
   copied: ['Got it! Great teamwork!', 'Same flag! What are the odds?', 'I totally knew that one.'],
   winded: ['Side stitch! Side stitch!', 'Why… is running… so fast?'],

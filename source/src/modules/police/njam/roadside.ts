@@ -1,6 +1,9 @@
 import { refused } from '../peaceful-cops/seal.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Ped } from '../../pedestrians/api.ts';
+import type { Appearance } from '../../characters/api.ts';
+import { motorist, suspectGender, voiceFor } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import { leeway, runway, stripTaken } from '../../traffic/behavior/lane.ts';
 import type { Mood } from '../../traffic/behavior/mood.ts';
 import { CAR } from '../../traffic/graph.ts';
@@ -11,7 +14,7 @@ import type { OfficerInfo, PoliceService } from '../api.ts';
 
 const P = sample();
 const STEP = 0.15, PATIENCE = 9, ROOM = 6;
-const LINES = ['Hey! Get out of the road!', 'Is that a police chase?!', 'Whoa, what\'s going on?', 'Are you trying to get run over?!', 'Go on, officer, get them!'];
+const LINES = ['Hey! Get out of the road!', 'Is that a police chase?!', 'Whoa, what\'s going on?', 'Are you trying to get run over?!', 'Go on, officer, get {him}!'];
 
 interface Runner { x: number; y: number; z: number; vx: number; vz: number; seen: number }
 interface Watch { a: Agent; from: number; mode: 'hold' | 'slow'; last: number; cap: number; spoke: boolean; at: number }
@@ -190,8 +193,10 @@ export function mindRunners(ctx: Ctx, sim: Sim) {
   const o = new Roadside(sim, police, (a, text) => {
     const v = (a.body as { v?: Vehicle } | null)?.v;
     if (!v || v.kind === 'police') return;
-    const ped: Ped = { id: v.id, position: v.position, state: 'drive' };
-    ctx.events.emit('ped:say', { text, x: v.position.x, y: v.position.y + v.size.y + 0.6, z: v.position.z, ped, kind: 'annoyed' });
+    const look = motorist(ctx.services.characters, v);
+    const voice = voiceFor(look, look.seed ?? v.id);
+    const ped: Ped & { appearance: Appearance } = { id: v.id, position: v.position, state: 'drive', appearance: look, role: look.role, ...voice };
+    ctx.events.emit('ped:say', { text: pronouns(text, suspectGender(ctx.services)), x: v.position.x, y: v.position.y + v.size.y + 0.6, z: v.position.z, ped, kind: 'annoyed', ...voice });
   });
   life.update = (dt) => {
     up(dt);

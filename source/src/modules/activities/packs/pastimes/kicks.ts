@@ -6,6 +6,7 @@ import { Trigger } from '../../keys-games/trigger.ts';
 import type { Session } from '../../packs.ts';
 import type { SoundHandle } from '../../../audio/api.ts';
 import { Crew } from './cast.ts';
+import { hostAt, HOSTS } from './hosts.ts';
 import { placeKick, swing } from './clips.ts';
 import { cone, flagPole, football, goalposts, ORANGE, pennant, Scoreboard, tee, yardLines, type Halo } from './props.ts';
 import { ball, clamp, crossing, GOAL, KICK_BAND, KICK_POINTS, kick, kickFill, kickPower, needPower, overkick, steadyPower, stepKick, type Ball, type Verdict } from './rules.ts';
@@ -18,7 +19,7 @@ const WORDS: Record<Verdict, string> = { good: 'It’s good!', left: 'Wide left'
 
 export function kicksCrew(v: Field): Crew {
   const e = Math.min(v.width, 12);
-  return new Crew(v.frame, toWorld(v.frame, 0, 25), [{ x: -e + 1.5, z: 22, look: { seed: 7741, outfit: 'staff', shirt: '#13294b' }, sex: 'male' },
+  return new Crew(v.frame, toWorld(v.frame, 0, 25), [{ x: -e + 1.5, z: 22, look: { seed: 7741, outfit: 'staff', shirt: '#13294b' }, who: hostAt(HOSTS.kicks, v.place) },
     { x: e - 1, z: 19, look: { seed: 8123, outfit: 'casual' } }, { x: e - 0.6, z: 20.6, look: { seed: 9100, outfit: 'casual' }, optional: true }], { x: 9, z0: -2, z1: Math.max(...v.kicks.map((k) => toLocal(v.frame, k)[1])) + 5 });
 }
 

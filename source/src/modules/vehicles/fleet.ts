@@ -50,7 +50,7 @@ import type { Model } from './model.ts';
 import { Displays } from './display.ts';
 import { DetailGate } from './popin/detail-gate.ts';
 import type { DisplaySpot } from './api.ts';
-import { occupantOf } from './occupant.ts';
+import { driverOf, noteDriver, onFoot } from './occupant.ts';
 import { keptOf, sunk } from './kept.ts';
 import { ParkingIndex, type Pose, type Spot } from './parking.ts';
 import { crowds } from './spacing.ts';
@@ -63,7 +63,9 @@ import { settleLoan } from './nheavy/berth.ts';
 import { RoadLife } from './roadlife/index.ts';
 import { crossing } from './drive/curbs.ts';
 import { FuelCustomers } from './storefronts/fuel-customers.ts';
+import { isOwnPassenger, mayReenter } from '../../core/peaceful-borrow/borrow.ts';
 import { droveAway, giveKeys, mayDrive, spawnSeated, theftAllowed } from './peaceful-entry/keys.ts';
+import { borrowBegan, borrowBegin, borrowLeft, borrowMayNow } from './peaceful-entry/borrow.ts';
 import { prepare } from './drive/feedback.ts';
 import { afloat, level, riding, settleAll } from './nwater/settle.ts';
 import { clearLodged } from './npark/lodged.ts';
@@ -378,14 +380,18 @@ export class Fleet implements VehiclesService, Host {
     return out;
   }
 
+  mayReenter(v: Vehicle) { return mayReenter(v); }
+  isOwnPassenger(v: Vehicle, who: object) { return isOwnPassenger(v, who); }
+
   enter(veh: Vehicle): boolean { if (veh && !mayDrive(veh as Car, true)) return false;
     const v = veh as Car, S = this.ctx.services;
-    if (!v?.alive || this.current || !S.player || S.player.mode !== 'foot' || shielded(v)) return false;
+    if (!v?.alive || this.current || !S.player || S.player.mode !== 'foot' || shielded(v) || !borrowMayNow(v)) return false;
     this.shelter.show(v);
+    const borrowing = borrowBegin(v);
     const stolen = v.driver === 'ai' && theftAllowed();
     droveAway(v);
     this.life.taking(v);
-    if (stolen) pullOff(this.ctx, v, () => this.eject(v));
+    if (stolen) { noteDriver(S.characters, v); pullOff(this.ctx, v, () => this.eject(v)); }
     v.driver = 'player'; v.kinematic = false; v.used = true; v.indicator = null; v.lightsManual = false;
     if (v.spot) { this.taken.add(v.spot); this.parked.delete(v.spot); v.spot = null; }
     Object.assign(v.ctl, idleControls());
@@ -396,6 +402,7 @@ export class Fleet implements VehiclesService, Host {
     if (v === this.starter) { this.unmark?.(); this.unmark = null; }
     S.player.attach(v, 'drive');
     if (!this.hinted && !v.spec.two) { this.hinted = true; S.hud?.toast(schemed(this.ctx.input) ? firstDrive(this.ctx.input, v) : `Space: handbrake turn · Shift: boost · H: ${v.spec.emergency ? 'siren' : 'horn'} · L: lights · U: reset`, 5); }
+    borrowBegan(borrowing);
     this.life.entered(v, stolen);
     this.ctx.events.emit('vehicle:enter', { vehicle: v, stolen });
     return true;
@@ -410,6 +417,7 @@ export class Fleet implements VehiclesService, Host {
     Object.assign(v.ctl, idleControls());
     this.view.drop(v);
     if (S.player.vehicle === v) rideOff(this, v, () => S.player.attach(null));
+    borrowLeft(v);
     this.ctx.events.emit('vehicle:exit', { vehicle: v });
   }
 
@@ -420,7 +428,7 @@ export class Fleet implements VehiclesService, Host {
     const ex = v.model.exit, side = ex ? Math.sign(ex[0]) || -1 : -1;
     const at = this.local(v, side * Math.max(v.spec.w / 2 + 0.9, ex ? Math.abs(ex[0]) + 0.3 : 0), 0, (ex ? ex[2] : v.seat.z) + 1.2);
     at.y = this.groundY(at.x, at.z, v.position.y);
-    const off = S.pedestrians.spawnNpc({ x: at.x, y: at.y, z: at.z }, v.yaw + (side * Math.PI) / 2, { appearance: S.characters?.driver?.(v, occupantOf(v)) ?? occupantOf(v), anim: 'cower' });
+    const off = S.pedestrians.spawnNpc({ x: at.x, y: at.y, z: at.z }, v.yaw + (side * Math.PI) / 2, { ...onFoot(driverOf(S.characters, v)), anim: 'cower' });
     this.timers.push({ at: this.ctx.time + 6, fn: off });
   }
 

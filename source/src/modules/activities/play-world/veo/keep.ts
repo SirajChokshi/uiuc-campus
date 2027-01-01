@@ -9,6 +9,8 @@ import type { PackHost, Session } from '../../packs.ts';
 import type { Rides } from '../../packs/veo/rides.ts';
 import type { Sites } from '../../sites.ts';
 import { questWorld, type After, type Area, type QuestSet, type QuestWorld, type SetOpts } from '../index.ts';
+import { fitsRole } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 export const xz = (v: { position: { x: number; z: number } }): XZ => [v.position.x, v.position.z];
 
@@ -160,13 +162,13 @@ export function awayFrom(sites: Sites | undefined, p: XZ, me: XZ, far = 40): XZ 
 
 const me = (ctx: Ctx): XZ => { const p = ctx.services.player?.position; return p ? [p.x, p.z] : [0, 0]; };
 
-export function cast(ctx: Ctx, sites: Sites | undefined, set: QuestSet, id: string, at: XZ, make: () => Body, o: { after?: After; delay?: number; reach?: number } = {}): Body {
+export function cast(ctx: Ctx, sites: Sites | undefined, set: QuestSet, id: string, at: XZ, make: () => Body, o: { after?: After; delay?: number; reach?: number; look?: Stamped } = {}): Body {
   const after = o.after ?? 'leave', delay = o.delay ?? 2.5;
   return set.keep<Body>(id, {
     at: (b) => b.p.pos, size: 1, after, blocks: false,
     build: make,
     reuse: (b) => {
-      if (b.held()) return false;
+      if (b.held() || (o.look && !fitsRole({ gender: b.p.actor?.gender ?? b.p.ch?.gender ?? b.p.look?.gender, role: b.p.look?.role }, o.look))) return false;
       const d = dist(b.p.pos, at);
       b.p.stop(); b.t = 0; b.home = [at[0], at[1]];
       if (d > (o.reach ?? 25)) b.p.place(at);

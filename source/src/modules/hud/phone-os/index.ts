@@ -17,6 +17,8 @@ import { padFor } from '../pad.ts';
 import type { Spot } from '../places.ts';
 import { clock, duration, isXZ, keyName, money, timer } from '../util.ts';
 import { describe } from '../phone-messages/attach-model.ts';
+import { bodyGender, worldPerson } from '../../activities/phone-offers/people.ts';
+import type { Gender } from '../../characters/api.ts';
 import { MessageStore } from '../phone-messages/store.ts';
 import { Library } from '../phone-photos/library.ts';
 import { attachPhone, type LiveActivity, type Notice, type PhoneApp, type PhonePrefs, type PhoneService } from './api.ts';
@@ -71,6 +73,8 @@ export function createPhone(hud: App): Shell {
 
   const messages = new MessageStore({
     hour, played, load, store,
+    world: (id) => worldPerson(id, ctx),
+    player: () => bodyGender(S.player?.character, S.characters),
     sent: () => phone.sound('send'),
     replied: (c, r, prompt) => ctx.events.emit('phone:reply', { contact: c.id, prompt, reply: r.id, intent: r.intent }),
     arrived(c, m, t) {
@@ -82,6 +86,12 @@ export function createPhone(hud: App): Shell {
     },
   });
   const photos = new Library(persist, () => ({ hour: hour(), at: hud.me(), place: placeName() }));
+  const add = photos.add.bind(photos);
+  photos.add = async (image, meta) => {
+    const gender = bodyGender(S.player?.character, S.characters), p = await add(image, meta);
+    if (p && gender && (p.selfie || p.tags?.includes('selfie'))) store('selfies', { ...load<Record<string, Gender>>('selfies', {}), [p.id]: gender });
+    return p;
+  };
 
   const register = (a: PhoneApp) => {
     apps.set(a.id, a); os.bump();

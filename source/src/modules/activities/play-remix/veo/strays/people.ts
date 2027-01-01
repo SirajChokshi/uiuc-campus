@@ -1,19 +1,27 @@
+import { firstName } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import { dist } from '../../../graph.ts';
 import type { Icon } from '../../../icons.ts';
 import { AMBER, VIOLET, type BikeCtx, type BikeRun } from '../api.ts';
 import { brisk, credit, GOOD, pick, Task } from './task.ts';
+import { drawNamed, type Namer } from '../../persona.ts';
 
 const angle = (a: XZ, b: XZ) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+export const ARTISTS = ['Juniper', 'Basil', 'Odette'];
+export const artistNamer: Namer = (g, s, used) => firstName(g, s, ARTISTS.filter((n) => !used.has(n)));
+export const COMMUTERS = ['Marisol', 'Gus', 'Hana', 'Kai'];
+export const commuterNamer: Namer = (g, s, used) => firstName(g, s, COMMUTERS.filter((n) => !used.has(n)));
+export const OWNERS = ['Felix', 'Rosa', 'Amara', 'Sam'];
+export const ownerNamer: Namer = (g, s, used) => firstName(g, s, OWNERS.filter((n) => !used.has(n)));
 
 
 const WORKS = ['“Commute in Teal”', '“Untitled (Handlebars)”', '“Still Life, Going Nowhere”', '“Ode to a Kickstand”'];
 const SHOTS = 3, FRAME = 2.8;
 
 export function exhibit(b: BikeCtx): BikeRun {
-  const T = new Task(b), work = pick(WORKS, b.rng), who = pick(['Juniper', 'Basil', 'Odette'], b.rng);
+  const T = new Task(b), work = pick(WORKS, b.rng), { name: who, gender, role } = drawNamed(artistNamer, b.rng(), { role: 'artist' });
   const wet = b.spot.tag === 'fountain';
-  T.cast(who, T.spot(1.8, 2.6, undefined, 1.5), { pose: 'hands_on_hips', look: { shirt: '#7a3fa0', backpack: false } });
+  T.cast(who, T.spot(1.8, 2.6, undefined, 1.5), { pose: 'hands_on_hips', look: { shirt: '#7a3fa0', backpack: false, gender, role } });
   const a0 = b.rng() * Math.PI * 2, marks = [0, 1, 2].map((i) => T.spot(6, 8, a0 + i * 2.1, 5));
   let n = 0;
   const framed = () => T.near(marks[n], FRAME);
@@ -52,8 +60,8 @@ const HIDES: { icon: Icon; what: string; clue: string; dud: string }[] = [
 ];
 
 export function witness(b: BikeCtx): BikeRun {
-  const T = new Task(b), who = pick(['Marisol', 'Gus', 'Hana'], b.rng), bus = b.spot.tag === 'bus';
-  T.cast(who, T.spot(2, 3, undefined, 1.5), { pose: 'phone', look: { outfit: 'casual' } });
+  const T = new Task(b), { name: who, gender, role } = drawNamed(commuterNamer, b.rng(), { role: 'commuter' }), bus = b.spot.tag === 'bus';
+  T.cast(who, T.spot(2, 3, undefined, 1.5), { pose: 'phone', look: { outfit: 'casual', gender, role } });
   const pool = [...HIDES], a0 = b.rng() * Math.PI * 2;
   const hides = [0, 1, 2].map((i) => ({ ...pool.splice(Math.floor(b.rng() * pool.length), 1)[0], at: T.spot(9, 12, a0 + i * 2.1, 7), tried: false }));
   const right = hides[0];
@@ -85,8 +93,8 @@ export function witness(b: BikeCtx): BikeRun {
 
 
 export function notes(b: BikeCtx): BikeRun {
-  const T = new Task(b), who = pick(['Felix', 'Rosa', 'Amara'], b.rng);
-  T.cast(who, T.spot(2, 3, undefined, 1.5), { pose: 'look_around' });
+  const T = new Task(b), { name: who, gender, role } = drawNamed(ownerNamer, b.rng(), { role: 'rider' });
+  T.cast(who, T.spot(2, 3, undefined, 1.5), { pose: 'look_around', look: { gender, role } });
   const a0 = angle(T.home, b.spot.anchor && dist(b.spot.anchor, T.home) > 1 ? b.spot.anchor : T.me) + Math.PI * 0.6;
   const pages = [0, 1, 2].map((i) => ({ at: T.spot(6 + i * 3, 9 + i * 3, a0 + i * 1.3, 6), got: -1 }));
   let len = 0, from = T.home;

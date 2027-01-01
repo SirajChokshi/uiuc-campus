@@ -1,3 +1,4 @@
+import type { Gender } from '../../characters/api.ts';
 import type { Attachment, Contact, Message, Messages, Photo, Thread } from '../phone-os/api.ts';
 import { isGroup, openersOf } from '../phone-messages/list-model.ts';
 
@@ -75,7 +76,10 @@ export function shared(messages: readonly Message[], has: { photo(id: string): b
 
 export const groupsWith = (threads: readonly Thread[], id: string) => threads.filter((t) => met(t) && t.contact.members?.includes(id));
 
-export const portrait = (list: readonly Photo[]) => list.find((p) => p.selfie && p.favorite) ?? list.find((p) => p.selfie);
+export const portrait = (list: readonly Photo[], gender?: Gender, taken?: Record<string, Gender>) => {
+  const fits = (p: Photo) => !!p.selfie && (!gender || !taken?.[p.id] || taken[p.id] === gender);
+  return list.find((p) => fits(p) && p.favorite) ?? list.find(fits);
+};
 
 export interface Facts {
   money: number; played: number; won: number; visited: number; walked: number; driven: number; earned: number;

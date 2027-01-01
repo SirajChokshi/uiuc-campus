@@ -11,7 +11,9 @@ import { handedOver, leaveBehind, placeAmong, quietSpot } from './play-world/lef
 import { dock, kept } from './play-real/dock.ts';
 import type { IndoorTarget } from './api.ts';
 import { inTransit, underLock } from '../../core/seamless/lock.ts';
-import { regular } from './missions/regulars.ts';
+import { castPlan, spoken } from './missions/cast.ts';
+import { hostOf, regular } from './missions/regulars.ts';
+import { personLook, spawned } from './persona.ts';
 import { Instalments, Murmur, winLine } from './controls/afterglow.ts';
 import { standingsUp } from './controls/clearance.ts';
 import { cheers, finished } from '../fx/nhome/festive.ts';
@@ -443,6 +445,7 @@ export class Activities implements ActivitiesService {
     if (!taxiAllowed(a) || (isRide(a) && !missionAllowed(this.ctx, a))) { this.eco.hud.toast('That ride isn’t available right now', 3); return; }
     if (isRide(a)) { keepRiding(this.ctx, this, () => this.run?.a); calmTaxi(plan, !!plan.script); }
     leave(this.eco.hud, this.run, () => { if (this.run) this.end(false); });
+    t.cast = castPlan(plan, t.cast, this.S.characters);
     this.flow.launched(t);
     this.story = false;
     if (a.kind === 'intro') this.eco.set('introSeen', 1);
@@ -658,6 +661,7 @@ export class Activities implements ActivitiesService {
 
   private say([who, text]: [string, string], story = false) {
     if (this.run && isRide(this.run.a) && !allowed(text)) return;
+    text = spoken(this.run?.plan, who, text, this.run?.i);
     if (!story) { this.speech.push({ who, text, len: Math.min(7, 2.8 + text.length / 18) }); return; }
     const parts: string[] = [];
     for (const s of sentences(text)) {
@@ -667,13 +671,14 @@ export class Activities implements ActivitiesService {
     for (const t of parts) this.speech.push({ who, text: t, len: Math.min(11, 2.5 + t.length / 17) });
   }
 
-  private person(spot: XZ, yaw: number, appearance: Appearance, anim: Anim, linger = 0) {
-    const seed = appearance.seed; if (linger && reeling(this.ctx, seed)) return undefined;
-    appearance = regular(this.S.characters, appearance);
-    if (linger && this.flow.sendOff({ at: spot, yaw, appearance, anim }, anim, linger)) return undefined;
+  private person(spot: XZ, yaw: number, look: Appearance, anim: Anim, linger = 0, name?: string) {
+    const seed = look.seed; if (linger && reeling(this.ctx, seed)) return undefined;
+    name ??= hostOf(look)?.name;
+    const appearance = personLook(regular(this.S.characters, look), { name }, this.S.characters), { gender, role } = spawned(appearance, name);
+    if (linger && this.flow.sendOff({ at: spot, yaw, appearance, anim, name }, anim, linger)) return undefined;
     let off: (() => void) | undefined = linger ? undefined : meetGreeter(this.ctx, spot);
     if (off) return off;
-    try { off = this.S.pedestrians?.spawnNpc(this.v3(spot), yaw, { appearance, anim, indoor: false, greet: !linger, invulnerable: true }); if (!linger) off = greeter(this.ctx, this.v3(spot), off, seed); }
+    try { off = this.S.pedestrians?.spawnNpc(this.v3(spot), yaw, { ...spawned(appearance, name), gender, role, anim, indoor: false, greet: !linger, invulnerable: true }); if (!linger) off = greeter(this.ctx, this.v3(spot), off, seed); }
     catch (e) { console.warn('[activities] npc', e); }
     if (off && linger) this.linger.push({ off, t: linger });
     return off;
@@ -692,7 +697,7 @@ export class Activities implements ActivitiesService {
     if (s.intro && (r.plan.steps[r.i - 1]?.quiet || (rideOf(r.plan) && s.script))) { this.speech = []; this.speechLeft = 0; }
     if (s.intro) this.say(s.intro);
     if (r.a.kind === 'intro' && this.hintsMap(r) && !this.mapped && !rideOf(r.plan)) this.say(['Casey', 'Not sure of the way? Press M to open the map.']);
-    if (s.npc) r.npc = this.person(s.npc.at, s.npc.yaw, s.npc.appearance, s.npc.anim);
+    if (s.npc) r.npc = this.person(s.npc.at, s.npc.yaw, s.npc.appearance, s.npc.anim, 0, s.npc.name);
     if (s.type === 'photo') this.aim(r, s);
     this.retarget(r, s.at);
     r.session?.enterStep();
@@ -711,9 +716,9 @@ export class Activities implements ActivitiesService {
     const rider = s.type === 'stop' && s.pay ? r.plan.steps[r.i - 1]?.npc : undefined;
     if (rider) {
       const [fx, fz] = yawForward((s.yaw ?? 0) - Math.PI / 2), spot = this.sites.open([s.at[0] + fx * 4, s.at[1] + fz * 4], 8, 0.5);
-      this.person(spot, yawTo(spot, this.here), rider.appearance, 'wave', 5);
-    } else if (s.quiet && s.npc) this.person(s.npc.at, yawTo(s.npc.at, r.plan.steps[r.i + 1]?.at ?? this.here), s.npc.appearance, 'cheer', 8);
-    else if (s.npc && (s.type === 'go' || s.type === 'ritual' || s.type === 'photo')) this.person(s.npc.at, yawTo(s.npc.at, this.here), s.npc.appearance, 'cheer', 4);
+      this.person(spot, yawTo(spot, this.here), rider.appearance, 'wave', 5, rider.name);
+    } else if (s.quiet && s.npc) this.person(s.npc.at, yawTo(s.npc.at, r.plan.steps[r.i + 1]?.at ?? this.here), s.npc.appearance, 'cheer', 8, s.npc.name);
+    else if (s.npc && (s.type === 'go' || s.type === 'ritual' || s.type === 'photo')) this.person(s.npc.at, yawTo(s.npc.at, this.here), s.npc.appearance, 'cheer', 4, s.npc.name);
     if (r.a.kind === 'intro') { if (s.pay) this.eco.set('intro.cash', 1); if (s.gift) this.eco.set('intro.gift', 1); }
     if (s.pay && owed) {
       const v = this.scaled(r.a.kind, s.pay);

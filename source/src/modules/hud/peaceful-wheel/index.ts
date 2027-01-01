@@ -2,6 +2,7 @@ import type { Context } from '../../../core/keys/scheme.ts';
 import { addSlices, slicesFor, type Slice } from '../../../core/keys/wheel.ts';
 import { peaceful } from '../../../core/peaceful.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { borrowJudge, borrowSlices } from './borrow.ts';
 import { filteredRadio, judgeWith, sliceMay } from './filter.ts';
 import { settleRing } from './fill.ts';
 import { wheelJudge } from './judge.ts';
@@ -13,8 +14,8 @@ export function startPeacefulWheel(ctx: Ctx) {
   if (!peaceful()) return () => {};
   drop?.();
   const judge = wheelJudge(ctx, (list, c, page) => settleRing(ctx, list, c, page));
-  judgeWith(judge);
-  drop = addSlices((c, page) => (page === 'actions' ? ownSlices(ctx, c) : []));
+  judgeWith(borrowJudge(judge, ctx));
+  drop = addSlices((c, page) => (page === 'actions' ? [...borrowSlices(ctx, c), ...ownSlices(ctx, c)] : []));
   judge.listen();
   return judge.listen;
 }

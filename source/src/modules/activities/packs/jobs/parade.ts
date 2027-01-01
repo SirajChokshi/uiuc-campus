@@ -1,7 +1,7 @@
 import type * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { yawFromDir } from '../../../../core/geo.ts';
-import type { Anim } from '../../../characters/api.ts';
+import { roleGender, type Anim, type Appearance } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
 import { dist, type Path } from '../../graph.ts';
@@ -10,6 +10,8 @@ import { kit } from '../../plan.ts';
 import { pick } from '../../sites.ts';
 import { Show } from '../../njobs/paradeshow.ts';
 import { BAD, COOL, GOOD, WARN } from './panel.ts';
+import { roleAmong } from '../../persona.ts';
+import { wear, type Look } from './people.ts';
 import { procession, straight, tempo } from './procession.ts';
 import { FLOAT_DECK, prop } from './props.ts';
 import { at, local, type Rng, type Roads, type Stop } from './roads.ts';
@@ -22,13 +24,16 @@ const WHO = 'Marshal Juniper';
 const SHIRTS = ['#f26a1b', '#1c3f7a', '#f5c518', '#e2457a', '#3fb37f'];
 const THEMES = ['the club fair parade', 'the welcome-week parade', 'the last-day-of-class parade', 'the alumni reunion parade', 'the intramural victory parade'];
 const FLOAT_NAMES = ['the giant mortarboard', 'the rocketry club’s rocket', 'the agronomy club’s golden corn', 'the drumline’s big drum'];
+const FLOAT_CREWS = ['graduate', 'rocketry club', 'agronomy club', 'drumline'];
+export const floatRider = (i: number, look: Appearance, crew = FLOAT_CREWS[i] ?? 'float rider'): Look => wear(look, { role: crew });
+export const floatDriver = (i: number, seed: number): Look => floatRider(i, { seed, outfit: 'casual', backpack: false });
 const CHEERS: Anim[] = ['cheer', 'wave', 'clap', 'dance', 'cheer_pump', 'wave', 'film', 'cheer_jump'];
 const HUSH: Anim[] = ['wave', 'idle', 'clap', 'film', 'wave'];
 const ROAR: [string, string][] = [['cheer', 'horn_double'], ['applause', 'horn'], ['cheer', 'whistle'], ['bowl_roar', 'horn_double']];
 const BUMPS = ['Easy! It’s a parade, not a derby.', 'Careful, half of this is papier-mâché.', 'Wave with your hand, not your bumper!'];
 const LAGS = ['Keep up! The float misses you.', 'You’re falling behind. Have you seen a snail?', 'Hustle! Parades wait for no one. Mostly.'];
 const PUSHES = ['Open road! Look majestic, but faster.', 'Pick it up! The tuba section is impatient.'];
-const FANS = [
+export const FANS = [
   { name: 'the a cappella kids', short: 'A cappella fan', line: 'Bass drop! …I am the bass drop.' },
   { name: 'alumni in matching hats', short: 'Alum', line: 'Back in my day parades went uphill!' },
   { name: 'the robotics team', short: 'Roboticist', line: 'Beep boop. That means we love you.' },
@@ -39,6 +44,7 @@ const FANS = [
   { name: 'the intramural champs', short: 'Intramural champ', line: 'Undefeated! Well, 4 and 3!' },
   { name: 'grad students seeing daylight', short: 'Grad student', line: 'So this is the sun. Incredible.' },
 ];
+export const fanOf = (c: { name: string; short: string } | undefined, look: Appearance): Look => wear(look, { role: !c ? 'spectator' : roleGender(c.name) ? c.name : roleAmong(c.short, look.role) ?? c.short });
 const GLORY = ['What a parade! I’m tearing up. It’s glitter.', 'Best parade ever. Don’t tell last year’s.'];
 const HAIL = [(f: string) => `Next up: ${f}!`, (f: string) => `Look, ${f}. Bring the energy!`, (f: string) => `Heads up, ${f} on the curbs.`];
 const MISSED = ['Tough crowd. Or you. Mostly you.', 'They came all this way for a wave!', 'Crickets. Actual crickets.'];
@@ -123,13 +129,14 @@ export class ParadeShift extends Shift<Plan> {
       const s = i ? seat - 6 - i * SPACING : seat + GAP, q = beside(this.path, s);
       const f = this.car('pickup', q.at, q.yaw, { driver: 'ai', kinematic: true, color: '#1c3f7a' });
       if (!f) { if (!i) { this.s.fail('The floats couldn’t line up'); return; } break; }
+      this.S.characters?.setDriver?.(f, floatDriver(looks[i], i + 1));
       f.unoccupied = true; giveWay(f, { from: 4 }, () => { const fl = this.floats.find((o) => o.v === f); if (fl) fl.s = this.path.project(at(f.position), Math.max(0, fl.s - 20), fl.s + 30).s; });
       const shell = prop(`float${looks[i]}`, !this.low);
       shell.scale.set(f.size.x / 2.02, f.size.y / 1.92, f.size.z / 5.8);
       f.object.add(shell);
       const fl: Float = { v: f, s, speed: 0, y: this.s.ground(q.at).y, yaw: q.yaw, shell, crew: [] };
       if (i < (this.low ? 2 : 4)) for (const x of i ? [0] : [-0.5, 0.5]) {
-        const c = this.person(q.at, q.yaw, kit.student(this.rng, { outfit: 'casual', shirt: pick(SHIRTS, this.rng), backpack: false }), 'wave');
+        const c = this.person(q.at, q.yaw, floatRider(looks[i], kit.student(this.rng, { outfit: 'casual', shirt: pick(SHIRTS, this.rng), backpack: false })), 'wave');
         if (c) { c.carried = true; fl.crew.push({ f: c, x, z: -1.6, turn: x * 1.2 + Math.PI * 0.75 * (x < 0 ? -1 : 1) }); }
       }
       this.floats.push(fl); this.pose(fl);
@@ -312,7 +319,7 @@ export class ParadeShift extends Shift<Plan> {
     const n = this.low ? 5 : 10;
     c.fans = [];
     for (const p of shuffled(c.spots, this.rng).slice(0, n)) {
-      const f = this.person(p, kit.yawTo(p, c.at), this.parade.look(c, kit.student(this.rng, { outfit: this.rng() < 0.5 ? 'casual' : 'student', shirt: this.rng() < 0.6 ? pick(SHIRTS, this.rng) : undefined, backpack: false })), 'idle');
+      const f = this.person(p, kit.yawTo(p, c.at), fanOf(c.fansOf, this.parade.look(c, kit.student(this.rng, { outfit: this.rng() < 0.5 ? 'casual' : 'student', shirt: this.rng() < 0.6 ? pick(SHIRTS, this.rng) : undefined, backpack: false }))), 'idle');
       if (f) { f.play(pick(HUSH, this.rng), 'wave'); f.watch(this.lead.v); c.fans.push(f); }
     }
     this.parade.dress(c);

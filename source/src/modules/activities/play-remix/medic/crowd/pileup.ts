@@ -6,6 +6,7 @@ import type { CallDef, CallRun, Desk, Dest, Errand, Patient, PatientOpts, PlanCt
 import { legTime, patientScore } from '../model.ts';
 import { behind, dispatch, fill, kerb, ownDest, setBack, stage } from './layout.ts';
 import { MISHAPS, type Mishap } from './tales.ts';
+import { patientRole } from '../people.ts';
 
 type Need = 'urgent' | 'minor' | 'wish' | 'bulky';
 interface Who { need: Need; name: string; stop: Stop; at: XZ }
@@ -24,7 +25,7 @@ function plan(c: PlanCtx) {
   const stops = c.rough ? [venue.stop] : kerb(c.roads, venue.stop, needs.length);
   const who = needs.map((need, i): Who => {
     const stop = stops[i % stops.length];
-    return { need, name: c.name(), stop, at: setBack(c.roads, stop, i < stops.length ? stop.curb : local(stop.curb, stop.yaw, 3)) };
+    return { need, name: c.name(patientRole(tale.id, venue.name, tale.outfit)), stop, at: setBack(c.roads, stop, i < stops.length ? stop.curb : local(stop.curb, stop.yaw, 3)) };
   });
   const trip = legTime(Math.min(c.drive(here, clinic), 500));
   const wish = c.shared ? null : ownDest(c, here, tale.wishAt, [here], { id: 'wish', worth: 0.95, perk: tale.wishPerk, icon: tale.wishIcon, thanks: tale.wish.there, ...(tale.tip ? { pay: 0.06 } : { time: 15 }) }, 280, true);

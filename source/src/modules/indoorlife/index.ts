@@ -21,7 +21,14 @@ import { absentPlace, goneFrom } from './storefronts/green-512.ts';
 import { Strollers, strolling } from './strollers.ts';
 import { seated } from './nindoor/stools.ts';
 import { Visit } from './visit.ts';
-import { tradeOfShop, wardrobeOf, type Wardrobe } from './wardrobe.ts';
+import { tradeOfShop, type Wardrobe } from './wardrobe.ts';
+import { hallAt, nameHall } from './people-hours9/gender-cast.ts';
+import { earlyAt } from './people-hours9/gender-floor.ts';
+import { genderWardrobe } from './people-hours9/gender-look.ts';
+import { drawnOf, hookSpawns, tendStand } from './people-hours9/gender-spawn.ts';
+import { hookVoices } from './people-hours9/gender-voice.ts';
+import { hookParked, hookStrolls } from './people-hours9/gender-stroll.ts';
+import { authoredAt } from './people-hours9/gender-authored.ts';
 
 const SLICE = 2;
 
@@ -53,6 +60,10 @@ class IndoorLife implements IndoorLifeService {
     ctx.events.on('interior:unload', () => this.leave());
     ctx.events.on('interior:exit', () => this.leave());
     ctx.events.on('interior:floor', () => this.begin());
+    hookStrolls();
+    hookParked();
+    hookVoices(ctx);
+    this.hookSpawns();
     ctx.events.on('player:teleport', (e) => {
       this.sitting.stand();
       this.visit?.jumped();
@@ -71,9 +82,16 @@ class IndoorLife implements IndoorLifeService {
   private get here(): XZ { const p = this.ctx.services.player.position; return [p.x, p.z]; }
   private now(): Live | null { this.begin(); return this.live; }
 
+  private hookSpawns() {
+    hookSpawns(this.ctx, (x, z, y) => {
+      const L = this.live;
+      if (!L || Math.abs(L.floor.floorY - y) > 1.5) return earlyAt(this.ctx, x, z, y);
+      return hallAt(L.hall, [x, z]) ?? authoredAt(x, z, y, L.state.building.id);
+    });
+  }
   private looks() {
     const models = this.ctx.services.characters?.models?.() ?? [];
-    if (this.wardrobe?.n !== models.length) this.wardrobe = { n: models.length, w: wardrobeOf(models, (id) => this.ctx.assets?.get(id)) };
+    if (this.wardrobe?.n !== models.length) this.wardrobe = { n: models.length, w: genderWardrobe(models, (id) => this.ctx.assets?.get(id)) };
     return this.wardrobe.w;
   }
 
@@ -97,6 +115,8 @@ class IndoorLife implements IndoorLifeService {
     if (!f?.survey || f === this.failed || !st || !f.rooms.length) return;
     try {
       const hall = new Hall(f.rooms, f.survey, { ...venueOf(st.interior.kind, st.building.kind, st.interior.name || st.building.name || ''), wardrobe: this.looks() }, true);
+      nameHall(hall, [st.interior.name, st.building.name], st.interior.kind || st.building.kind || '', f.survey.floorName?.(f.level),
+        (id) => this.ctx.data?.businesses?.find((b) => b.id === id)?.name, f.floorY, this.ctx.services.characters);
       f.survey.dismissCrowd();
       if (!this.stay?.same(st.interior as InteriorLayout)) this.stay = new Stay(st.interior as InteriorLayout);
       this.prep = { floor: f, state: st, hall }; this.waited = 0;
@@ -247,6 +267,7 @@ class IndoorLife implements IndoorLifeService {
 
   private residents = new Residents();
   house(where: Parameters<Residents['house']>[0]) { this.residents.house(where); }
+  drawnGenders(ped: object) { return drawnOf(this.ctx, ped); }
   dwellers() { return this.residents.list() ?? this.live?.people.list() ?? strolling?.dwellers() ?? []; }
   seats(near: XZ = this.here, r = 30) {
     const H = this.live?.hall;
@@ -255,6 +276,8 @@ class IndoorLife implements IndoorLifeService {
   }
 
   update(dt: number) {
+    this.hookSpawns();
+    tendStand(this.ctx, dt);
     this.residents.update(this.ctx, dt, !!(this.live || this.prep || this.visit));
     const f = this.ctx.services.interiors?.floor;
     if (!f) { if (this.live || this.prep || this.visit) this.leave(); return; }

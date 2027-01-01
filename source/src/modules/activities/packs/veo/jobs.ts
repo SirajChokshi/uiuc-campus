@@ -1,6 +1,7 @@
 import { named } from '../../keys-story/words.ts';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
+import type { CharactersService } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist, Path } from '../../graph.ts';
 import type { Lore } from '../../lore.ts';
@@ -11,6 +12,7 @@ import { stageErrand, type VeoHandoff } from '../../njobs/veohandoff.ts';
 import { questWorld } from '../../play-world/index.ts';
 import { calmCourse, mountBike } from '../../play-world/veo/cross.ts';
 import { borrow, shelve } from '../../play-world/veo/keep.ts';
+import { castLook, part, type Look } from '../jobs/people.ts';
 import { errandFor, wobbleFor } from './banter.ts';
 import { cue } from './feedback.ts';
 import type { Hub, Network } from './hubs.ts';
@@ -19,7 +21,9 @@ import { ease, over, passable, toPath, type Steer } from './route.ts';
 import { away, grade, segDist, Streak } from './rules.ts';
 
 export const CROSS = 'veo-cross', SHIFT = 'veo-shift';
-const LEAD = 'Robin';
+export const ROBIN = part({ name: 'Robin', id: 'veo:Robin', gender: 'female', likes: ['cycling', 'cap', 'sporty'], shirt: '#12a89a' }, 'bike share lead');
+const LEAD = ROBIN.name;
+export const robinLook = (C?: CharactersService): Look => castLook(C, ROBIN, { seed: 6121, outfit: 'student', shirt: ROBIN.shirt, backpack: false });
 const where = (v: Vehicle): XZ => [v.position.x, v.position.z];
 
 interface Leg { to: Hub; goal: XZ; from: XZ; route: Path; k: number }
@@ -158,7 +162,7 @@ export function shiftJob(net: Network, big: boolean, get: () => Rides | undefine
       if (!legs.length) return null;
       const par = Math.round(total / pace + legs.length * 12), reward = kit.wage(par), each = Math.round((reward / legs.length) * 0.6);
       const c = new Crew(net, get);
-      const look = kit.student(rng, { shirt: '#12a89a', backpack: false });
+      const look = robinLook(get()?.h.ctx.services.characters);
       const steps: Step[] = [], bikes: (Vehicle | undefined)[] = legs.map(() => undefined);
       const stock = (s: Session, i: number) => {
         const leg = legs[i];
@@ -234,7 +238,7 @@ export function shiftJob(net: Network, big: boolean, get: () => Rides | undefine
         steps.push(mount, drop);
       });
       return { reward: reward - each * (legs.length - 1), steps, finale: [LEAD, 'Every hub is stocked again. Thanks for the help!'],
-        script: { police: false, traffic: 0.6, fastTravel: false, begin(s) { const host = steps[0].npc, C = s.ctx.services.characters; if (host && C?.castFor) host.appearance = C.castFor({ name: LEAD, id: 'veo:Robin', sex: 'female', likes: ['cycling', 'cap', 'sporty'], shirt: look.shirt }); bikes.fill(undefined); c.begin(s); },
+        script: { police: false, traffic: 0.6, fastTravel: false, stage(_w, h) { const host = steps[0].npc; if (host) host.appearance = robinLook(h.ctx.services.characters); }, begin(s) { const host = steps[0].npc, C = s.ctx.services.characters; if (host) host.appearance = robinLook(C); bikes.fill(undefined); c.begin(s); },
           draw(s, fx) { for (const p of (s.data.pops ?? []) as XZ[]) { const g = s.ground(p); fx.burst(g.x, g.y, g.z, s.color); } s.data.pops = []; } } };
     },
   };

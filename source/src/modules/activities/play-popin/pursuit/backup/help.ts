@@ -7,6 +7,7 @@ import type { Shift } from '../../../packs/jobs/shift.ts';
 import type { Chase, Scene } from '../contract.ts';
 import type { Ground } from './plan.ts';
 import type { Grade, Quarry } from './rules.ts';
+import { castLook, seatDriver } from '../../../play-world/persona.ts';
 
 export interface Call {
   sh: Shift<unknown>; sc: Scene; chase: Chase; ground: Ground; grade: Grade; who: Quarry;
@@ -29,12 +30,14 @@ export interface Help {
 
 export const tacticsOf = (c: Chase) => c.tactics;
 
+export const officerLook = (sh: Shift<unknown>, seed: number) => castLook({ seed, outfit: 'police' }, { role: 'officer' }, sh.S.characters);
+
 export function cruiser(sh: Shift<unknown>, p: XZ, yaw: number, seed: number): Vehicle | null {
   const v = sh.car('police', p, yaw, { driver: 'ai' });
   if (!v) return null;
   v.siren = true;
   sh.S.vehicles.setDamageRules?.(v, { scale: 0 });
-  sh.S.characters?.setDriver?.(v, { seed, outfit: 'police' });
+  seatDriver(sh.S.characters, v, officerLook(sh, seed), { role: 'officer' });
   return v;
 }
 

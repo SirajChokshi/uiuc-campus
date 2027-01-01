@@ -1,7 +1,8 @@
+import { fillPronouns } from '../../../characters/api.ts';
 import { FALLBACK, fill, type Shelf } from '../book.ts';
 import type { Answer, Lines, Offered, Pitch } from '../types.ts';
 
-export interface Facts { name: string; place: string; pay: string; dist: string; about: string }
+export interface Facts { name: string; place: string; pay: string; dist: string; about: string; words?(s: string): string }
 
 const NOWHERE = '\u0000';
 const NUMBERED = /^(.+?)[-_.:#]?\d+$/;
@@ -58,13 +59,17 @@ export function about(description: string, most = 170) {
 export const plainName = (s: string) => String(s ?? '').replace(/\s*[·•|-]\s*(Level|Lvl|Lv\.?)\s*\d+\s*$/i, '').trim() || 'Something fun';
 export const plainPlace = (s: string) => (!text(s) || /^campus$/i.test(s.trim()) ? 'campus' : s.trim());
 
-const STAND_IN: Record<keyof Facts, string> = { name: 'this', place: 'campus', pay: 'some cash', dist: 'a couple minutes', about: '' };
+type Fact = Exclude<keyof Facts, 'words'>;
+const STAND_IN: Record<Fact, string> = { name: 'this', place: 'campus', pay: 'some cash', dist: 'a couple minutes', about: '' };
 
 export function say(s: string, v: Partial<Facts>) {
   const full: Record<string, string> = {};
-  for (const k of Object.keys(STAND_IN) as (keyof Facts)[]) full[k] = v[k] || STAND_IN[k];
-  return fill(String(s ?? ''), full).replace(/\{\w+\}/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+  for (const k of Object.keys(STAND_IN) as Fact[]) full[k] = v[k] || STAND_IN[k];
+  const said = fill(String(s ?? ''), full), out = v.words ? v.words(said) : said;
+  return out.replace(/\{(\w+)\}/g, (m) => (!v.words && fillPronoun(m) ? m : '')).replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
 }
+
+const fillPronoun = (m: string) => fillPronouns(m, 'female') !== m;
 
 export function bubbles(l: unknown, v: Partial<Facts>): string[] {
   const all = lines(l);

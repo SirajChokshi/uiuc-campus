@@ -1,5 +1,8 @@
+import { storyWho } from '../nstory/persona.ts';
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Ctx } from '../../../core/types.ts';
+import type { Appearance, Gender } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { dist } from '../graph.ts';
 import { carDoor } from '../nfollow/doorclimb.ts';
@@ -31,7 +34,11 @@ export function takeWheel(ctx: Ctx, a: Actor, v: Vehicle, blocked: (q: XZ) => bo
   let t = 0, over = false, inside = false;
   const end = () => {
     if (over) return;
-    over = true; a.remove();
+    over = true;
+    const sat = a as Actor & { appearance?: Appearance; gender?: Gender; role?: string; name?: string };
+    const look = sat.appearance && personLook(sat.appearance, { gender: sat.gender, role: sat.role, name: sat.name }, ctx.services.characters);
+    if (look) ctx.services.characters?.setDriver?.(v, look);
+    a.remove();
     if (ctx.services.vehicles.all.includes(v)) v.unoccupied = false;
   };
   a.stop(); a.play('idle');
@@ -53,7 +60,7 @@ export function ownerOutNear(st: Stage, who: Char, v: Vehicle): Person | null {
   const ctx = st.ctx, far = st.d(pos(v));
   const d = far > NEAR && far < FAR && parked(ctx, v) && watched(ctx, v.position, FAR) ? carDoor(ctx, v) : null;
   if (!d || st.s.sites.blocked([d.at.x, d.at.z])) return null;
-  const p = st.cast(who, [d.at.x, d.at.z]), a = p.walker;
+  const p = st.cast(storyWho(who, ctx.services.characters), [d.at.x, d.at.z]), a = p.walker;
   if (a?.enter && a.exit) void a.enter(v, { seat: 'driver', instant: true });
   if (!a || a.vehicle !== v) { st.exit(who); return null; }
   v.unoccupied = false;

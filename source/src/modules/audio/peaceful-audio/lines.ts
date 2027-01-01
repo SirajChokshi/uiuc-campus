@@ -4,6 +4,9 @@ import { BARKS, type Bark } from '../../pedestrians/reactions/lines.ts';
 import { friendlyNow, keptLine, type Friendly } from './friendly.ts';
 import { may } from './sounds.ts';
 
+import { borrowNear } from '../../../core/peaceful-keys/borrow.ts';
+import { borrowBlame } from '../../../core/peaceful-theft/borrow.ts';
+
 const TOPICS: Partial<Record<Topic, Rough>> = { flee: 'harm', hit: 'harm', recover: 'harm', witness: 'harm', police: 'police' };
 const ROUGH_BARKS: Partial<Record<Bark, Rough>> = {
   shoved: 'fight', confront: 'fight', shoveBack: 'fight', backOff: 'fight', intervene: 'fight', standUp: 'fight', fight: 'fight',
@@ -32,6 +35,7 @@ const THUG = /^(thief|thieves|thug|brawler|robber|mugger|carjacker|suspect|fight
 const KINDS: Record<string, Rough> = { pain: 'harm', panic: 'harm', fight: 'fight', threat: 'fight', angry: 'fight', taunt: 'fight', police: 'police', theft: 'theft' };
 
 export function roughLine(text: string, kind?: string, speaker?: string): Rough | null {
+  if (borrowBlame(text, borrowNear())) return 'theft';
   if (kind && Object.hasOwn(KINDS, kind)) return KINDS[kind];
   const who = speaker ? norm(speaker) : '';
   if (who && POLICE.test(who)) return 'police';

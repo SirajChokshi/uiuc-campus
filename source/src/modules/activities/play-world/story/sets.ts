@@ -13,6 +13,7 @@ import { adoptCar, type Adopted } from '../hooks.ts';
 import type { After, QuestSet, QuestWorld } from '../index.ts';
 import { Kerb } from './kerb.ts';
 import { kept } from './lanes.ts';
+import { driverOf, seedOf } from '../persona.ts';
 
 const REACH = 70, RADIUS = 40;
 const LAYOUT = 'story-1';
@@ -153,6 +154,7 @@ export function driveOff(ctx: Ctx, r: Ride) {
   const v = r.v, T = ctx.services.traffic;
   halt(ctx, v);
   v.indicator = null; v.unoccupied = false; v.driver = 'ai';
+  driverOf(ctx.services.characters, v, { seed: seedOf(`story:${v.id}`), outfit: 'casual', backpack: false });
   r.t = 0;
   if (attempt(() => adoptCar(ctx, v))) { r.off = true; return true; }
   r.off = !!attempt(() => T?.cruise?.(v));

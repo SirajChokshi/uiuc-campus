@@ -16,10 +16,10 @@ import { clamp, local, relative, xz, type Rng } from './routes.ts';
 import { fit, LEVELS, overlap, PAR, parkPoints, parkWord, tolerance, touches, type Fit, type Level, type Move } from './rules.ts';
 import { boxOf, dressed, isCompact, Trip, tripPlan, type Person } from './trip.ts';
 import { BAD, GOOD, WARN, type Row } from './ui.ts';
-import { VEGA } from './voices.ts';
+import { COACH as VEGA_HOST, VEGA } from './voices.ts';
 
 export const PARKING = 'roadtrips-parking';
-const COACH = 'Coach Vega';
+const COACH = VEGA_HOST.name;
 const TEXT: Record<Move, string> = { either: 'Park any way you like', nose: 'Park nose first', back: 'Back into the space', parallel: 'Parallel park' };
 const SHORT: Record<Move, string> = { either: 'Open space', nose: 'Nose in', back: 'Back in', parallel: 'Parallel park' };
 const FILLER: VehicleKind[] = ['sedan', 'hatchback', 'suv', 'sedan'];
@@ -115,7 +115,7 @@ export class Parking extends Trip {
     this.layCones(); tripCones(this, this.cones, (dt) => this.moveCones(dt), () => this.bump(null, true));
     this.action(() => 'Line up and try again', () => this.canReset, () => this.reset(), 4);
     const spot = this.stand(this.bay, 4);
-    if (spot) { this.coach = this.person(dressed(s.ctx, { seed: 4410, outfit: 'casual', shirt: '#2f7fe0', backpack: false }, 'female', /jogger|athlete/), spot, kit.yawTo(spot, this.here), 'wave'); }
+    if (spot) { this.coach = this.person(dressed(s.ctx, VEGA_HOST.look, VEGA_HOST.look.gender, /jogger|athlete/), spot, kit.yawTo(spot, this.here), 'wave', COACH); }
     this.talk.must(s.retried ? VEGA.again : this.level ? this.talk.fill(VEGA.up, '{LEVEL}', LEVELS[this.level]) : VEGA.hello);
     this.now = fit(this.bay.at, this.bay.yaw, this.bay.move, this.level, this.here, this.car.yaw, this.box);
   }

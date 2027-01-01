@@ -227,20 +227,27 @@ export function installFirst4(app) {
     // On a shared device only what this frame writes is held back.
     const mine = into ? new Set() : null;
     B.mapAsync = function (...a) { if (mine && !mine.has(this)) return map.apply(this, a); return new Promise((ok, no) => held.push(() => map.apply(this, a).then(ok, no))); };
-    for (const [P, f] of drops) P.destroy = function () { if (mine && !recording) return f.call(this); gone.push(() => f.call(this)); };
-    let recording = true;
+    // The loader keeps uploading while the pieces wait, and a texture array it grows or frees is still bound in them.
+    // One submit over destroyed storage rejects its whole piece, so every destroy waits for the last piece.
+    let waiting = true;
+    const settleDrops = () => {
+      waiting = false;
+      for (const [P, f] of drops) P.destroy = f;
+      for (const f of gone.splice(0)) f();
+    };
+    for (const [P, f] of drops) P.destroy = function () { if (!waiting) return f.call(this); gone.push(() => f.call(this)); };
     let pieces = [], lost = false;
     d.lost?.then(() => { lost = true; });
     const t1 = now();
     try {
       const W = into ? { out: record(() => step(0), v === 'all', target, mine) } : watchCanvas(app.canvas, () => record(() => step(0), v === 'all', target));
-      recording = false;
       pieces = W.out;
       const T = app.timing;
       Object.assign(app.boot.laps ?? {}, { firstCpu: T.total, firstSim: T.sim, firstRest: T.rest, firstDraw: T.draw, firstSubmit: T.submit });
       for (const P of pieces) {
         const t = now();
         q.submit([P.buf]);
+        if (P === pieces.at(-1)) settleDrops();
         await q.onSubmittedWorkDone().catch(() => { lost = true; });
         const ms = now() - t;
         info.pieces++; info.pipes += P.n; info.kNew += P.w / 1000;
@@ -253,8 +260,7 @@ export function installFirst4(app) {
       if (tex && !lost) info.shown = await present(d, W.ctx, tex);
     } finally {
       B.mapAsync = map;
-      for (const [P, f] of drops) P.destroy = f;
-      for (const f of gone) f();
+      if (waiting) settleDrops();
       for (const f of held) f();
       tex?.destroy();
     }

@@ -5,7 +5,7 @@ import type { Place } from './places.ts';
 export const CUES = ['ouch', 'late', 'slow', 'idle', 'lost', 'horn', 'stunt', 'near'] as const;
 export type Cue = (typeof CUES)[number];
 export type Trio = [string, string, string];
-export type Look = Omit<Appearance, 'seed'>;
+export type Look = Omit<Appearance, 'seed' | 'gender' | 'role' | 'model' | 'identity'>;
 
 export interface Extras {
   at?: Place;
@@ -14,6 +14,9 @@ export interface Extras {
   group?: true;
   wild?: true;
   look?: Look;
+  role?: string;
+  team?: true;
+  only?: 'greek' | 'team';
   crew?: Look;
   favor?: [string, string];
   say?: Partial<Record<Cue, string>>;

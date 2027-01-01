@@ -3,7 +3,7 @@ import { headstartText, WAKE_ABOUT, wakeForks } from '../../peaceful-story/wake.
 import type { XZ } from '../../../../core/data.ts';
 import { dist, type Path } from '../../graph.ts';
 import { enterCar, leader, pause, retire, skippable, stageLeader } from '../../packs/story/beats.ts';
-import { extra, type Line } from '../../packs/story/cast.ts';
+import { type Line } from '../../packs/story/cast.ts';
 import { kerbside, type Chapter, type Script, type World } from '../../packs/story/chapter.ts';
 import { waitingSpot } from '../../packs/story/framing.ts';
 import { checkpoint } from '../../packs/story/resume.ts';
@@ -19,6 +19,8 @@ import { homeward } from './homeward/index.ts';
 import { around } from './kit.ts';
 import { ending } from './lore.ts';
 import { rouse } from './rouse/index.ts';
+import { guardStage } from '../story-cast.ts';
+import { MO, ofMo } from './mo.ts';
 
 export function switches(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -53,7 +55,7 @@ export const wake = (told: Chapter): Chapter => ({
     }
     course = { ...course, forks: wakeForks(course.forks) };
     const { leg, home, path } = course, lead = 30;
-    const truck: Ride = { owner: extra('Mo', 4470, 'male'), name: 'Mo’s pickup', kind: 'pickup', color: '#2f8f5b' };
+    const truck: Ride = { owner: { ...MO, look: { ...MO.look } }, name: 'Mo’s pickup', kind: 'pickup', color: '#2f8f5b' };
     const scene: Scene = { w, A, base, cafe, leg, home, forks: course.forks.map((f) => f.way), truck, retry, seed: run.seed, rng, force: (p) => sw[p] };
     const up = rouse(scene), back = homeward(scene);
     let held = 0, ground: Patch | null = null;
@@ -113,9 +115,10 @@ export const wake = (told: Chapter): Chapter => ({
       ...old,
       finale,
       setup(st) {
+        guardStage(st);
         runOf(st, run.seed);
         const joined = ['Sal: Junie says you’re Vice President of Enthusiasm. Can I borrow some?', 'Sal: Heard you joined for free food. Same, honestly.', 'Sal: Junie says you asked what we do. Still working on that.'][st.recall('joined') - 1];
-        calls.splice(0, calls.length, [0.3, [joined ?? 'Sal: Mo calls this his secret route. It’s a public road, Mo.']], [0.55, ['Sal: I started this club to find my keys. Still don’t have them.']],
+        calls.splice(0, calls.length, [0.3, [joined ?? ofMo('Sal: Mo calls this {his} secret route. It’s a public road, Mo.')]], [0.55, ['Sal: I started this club to find my keys. Still don’t have them.']],
           [0.75, [st.recall('chip') === 2 ? 'Sal: Heard you made Chip say please. Legendary.' : 'Sal: Remind me to teach Mo what a knot is.']]);
         st.s.data.wakeCourse = { name: course.name, seed: run.seed, forks: course.forks.map((f) => f.kind) };
         st.cast('sal', base.host, 'sit_ground');

@@ -21,6 +21,8 @@ import type { Ragdoll } from './wipeout/api.ts';
 export type * from './wipeout/api.ts';
 import type { AgilePose } from './agility/api.ts';
 export type * from './agility/api.ts';
+import type { DrawnGenders, Gender } from './gender/index.ts';
+export * from './gender/index.ts';
 
 export type Anim = 'idle' | 'walk' | 'run' | 'sprint' | 'jump' | 'fall' | 'sit' | 'sit_ground' | 'drive' | 'ride' | 'ride_stand' | 'punch' | 'hit' | 'down' | 'wave' | 'talk' | 'phone' | 'cheer' | 'cower' | 'interact' | 'drink' | 'jump_land' | 'car_enter' | 'car_exit' | ActionAnim | TumbleAnim | IndoorAnim | HomeAnim | ParadeAnim;
 
@@ -49,9 +51,11 @@ export interface Appearance {
   occupation?: string;
   worn?: 'cape';
   identity?: string;
+  gender?: Gender;
+  role?: string;
 }
 
-export interface ModelInfo { id: string; name: string; outfit: NonNullable<Appearance['outfit']>; occupation?: string; sex?: 'male' | 'female'; season: string; backpack: boolean; tintable: boolean;
+export interface ModelInfo { id: string; name: string; outfit: NonNullable<Appearance['outfit']>; occupation?: string; sex?: 'male' | 'female'; gender?: Gender; season: string; backpack: boolean; tintable: boolean;
   uniforms?: string[];
   onCall?: true }
 
@@ -59,6 +63,8 @@ export interface Recurring {
   name: string;
   id?: string;
   sex?: 'male' | 'female';
+  gender?: Gender;
+  role?: string;
   age?: 'young' | 'adult' | 'older';
   outfit?: Exclude<NonNullable<Appearance['outfit']>, 'player'>;
   jobs?: readonly string[];
@@ -80,6 +86,8 @@ export interface RideFit {
 export interface Character {
   object: THREE.Object3D;
   height: number;
+  readonly gender?: Gender;
+  drawnGenders?(): DrawnGenders;
   steerRide?(angle: number): void;
   play(anim: Anim, speed?: number): void;
   update(dt: number): void;
@@ -130,6 +138,7 @@ export interface CharactersService {
   firstPerson?: FirstPerson;
   crowd(max: number): Crowd;
   models?(outfit?: Appearance['outfit']): ModelInfo[];
+  genderOf?(a: Appearance): Gender;
   seatOffset?(anim: Anim): THREE.Vector3 | null;
   findSeats?(find: SeatFinder | null): void;
   prepareSeat?: SeatPrep;
@@ -140,6 +149,8 @@ export interface Crowd {
   object: THREE.Object3D;
   add(a?: Appearance): number;
   appearance?(id: number): Appearance | null;
+  gender?(id: number): Gender | null;
+  drawnGenders?(id: number): DrawnGenders | null;
   remove(id: number): void;
   set(id: number, x: number, y: number, z: number, yaw: number, anim: Anim, speed: number): void;
   update(dt: number): void;

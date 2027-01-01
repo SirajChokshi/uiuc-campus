@@ -1,3 +1,4 @@
+import { firstName } from '../../../../characters/api.ts';
 import { wakeAllows, wakeDeal, wakeKind, wakePrizes } from '../../../peaceful-story/wake.ts';
 import { friendly } from '../../../peaceful-story/words.ts';
 import type { XZ } from '../../../../../core/data.ts';
@@ -12,6 +13,8 @@ import type { Haul, Homecoming, Perk, Run } from '../contract.ts';
 import { branches, nameOn as named, slice } from '../course.ts';
 import { choose } from '../kit.ts';
 import { treasureOf } from '../lore.ts';
+import { ofMo } from '../mo.ts';
+import { type Namer } from '../../persona.ts';
 
 export type Kind = 'roof' | 'rally' | 'crew' | 'jam';
 export const KINDS: Kind[] = ['roof', 'rally', 'crew', 'jam'];
@@ -175,7 +178,7 @@ export function opening(haul: Haul | undefined): Line[] {
   else out.push(`Sal: ${haul.got} out of ${haul.of} boxes. We’ll stack them in a confident way.`);
   const nod = haul?.treasures?.map((id) => TREASURE_NODS[id]).find(Boolean);
   if (nod) out.push(nod);
-  else if (haul?.forks?.some((q) => q.kind === 'cutoff' && q.took === 'won')) out.push('Sal: Mo’s still wondering how we got ahead of him. So am I.');
+  else if (haul?.forks?.some((q) => q.kind === 'cutoff' && q.took === 'won')) out.push(ofMo('Sal: Mo’s still wondering how we got ahead of {him}. So am I.'));
   return out;
 }
 
@@ -231,7 +234,8 @@ export const WORDS: Record<Kind, Words> = {
     good: ['Sal: Smooth. I barely spilled anything.', 'Sal: Gerald fits in places Gerald shouldn’t.'], bad: 'Sal: We’re part of the jam now.' },
 };
 
-export const FRIENDS = ['Rosa', 'Marcus', 'Tess', 'Omar', 'Lena', 'Dev', 'Grace', 'Nadia'];
+export const FRIENDS = ['Rosa', 'Marcus', 'Tess', 'Omar', 'Lena', 'Dev', 'Grace', 'Nadia', 'Sam', 'Riley'];
+export const friendNamer: Namer = (g, s, used) => firstName(g, s, FRIENDS.filter((n) => !used.has(n)));
 export const CHEERS: Record<string, string[]> = {
   any: ['Is that Sal? Upright?!', 'I’ve got your spot!', 'See you at setup!', 'Go, Gerald!'],
   tuba: ['Nice tuba!', 'Play the tuba!'],

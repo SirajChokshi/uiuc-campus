@@ -2,6 +2,7 @@
 
 
 import { readPiece, writePiece } from './format.js';
+import { hasFence, nearPanels, regroupedPack } from './big-cells-fences.js';
 
 const FENCE = /^(trails\.solid|mesh\.)/, TIMBER = /^solid\.wood/;
 const TRAIL = 1, ALLEY = 2;
@@ -67,10 +68,8 @@ export function split(p, ok, grid, tagged, first = 0) {
   for (let c = 0, o = 0; c < nc; c++, o += 12) {
     const f = C[o + 4], n = C[o + 5] - (C[o + 5] % 3), base = C[o + 6];
     if (!n || owner.has(c)) continue;
-    const x = F[o], z = F[o + 2], r = F[o + 3], near = [];
-    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
-      for (const P of grid.get(cellOf(i, j)) ?? []) if (P.x1 >= x - r && P.x0 <= x + r && P.z1 >= z - r && P.z0 <= z + r && !near.includes(P)) near.push(P);
-    }
+    if (!hasFence(ok, U, I, f, n, base)) continue;
+    const near = nearPanels(grid, F[o], F[o + 2], F[o + 3]);
     if (!near.length) continue;
     let rest = null, by = null;
     for (let t = f; t < f + n; t += 3) {
@@ -110,6 +109,7 @@ export function split(p, ok, grid, tagged, first = 0) {
   const sec = (s) => new Uint8Array(p.buf, s.off, s.bytes);
   const piece = readPiece(writePiece({ vert: sec(p.vert), index: oi, cluster: oc, inst: sec(p.inst) }));
   if (orig) piece.cover = { of: orig.map((c) => p.cover.of[c]), ofI: p.cover.ofI, ids: p.cover.ids };
+  if (p.geopack) piece.repack = regroupedPack(p);
   return { piece, tagged: { ...tagged, objects: rows } };
 }
 

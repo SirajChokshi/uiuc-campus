@@ -1,3 +1,4 @@
+import { learnSlots } from '../../phone-messages/persona.ts';
 import type { SeedLine } from '../../phone-messages/store.ts';
 import type { Attachment, Contact, Message, Messages, Photo, Reply, Thread } from '../../phone-os/api.ts';
 import { calmPlay, photoAllowed, textAllowed } from '../../peaceful-texts/judge.ts';
@@ -29,7 +30,7 @@ export interface ChatHost {
 
 interface Run { by?: string; text: string[] }
 
-export function runs(who: Who, say: Say, vars: Vars): { runs: Run[]; react: string } {
+export function runs(who: Who, say: Say, vars: Vars, words?: (text: string, id: string) => string): { runs: Run[]; react: string } {
   const out: Run[] = [];
   let react = '', by: string | undefined = who === 'crew' ? idOf(MEMBERS[0]) : undefined;
   for (const raw of bubbles(say)) {
@@ -39,6 +40,7 @@ export function runs(who: Who, say: Say, vars: Vars): { runs: Run[]; react: stri
       const m = /^(\w+): /.exec(text), k = m && MEMBERS.find((q) => CAST[q].name === m[1]);
       if (k) { by = idOf(k); text = text.slice(m[0].length); }
     }
+    if (words) text = words(text, by ?? idOf(who));
     const tail = out[out.length - 1];
     if (tail && tail.by === by) tail.text.push(text); else out.push({ by, text: [text] });
   }
@@ -82,12 +84,13 @@ export class Chat {
 
   constructor(h: ChatHost, all: readonly Exchange[]) {
     this.h = h; this.all = calmExchanges(all); this.M = h.messages;
+    learnSlots(all);
     for (const x of this.all) if (x.on === 'open' && x.say) this.mine.set(x.who, [...(this.mine.get(x.who) ?? []), x]);
     const now = this.now();
     for (const t of this.M.threads) {
       const list = t.contact.id.startsWith(PREFIX) ? this.mine.get(t.contact.id.slice(PREFIX.length) as Who) : undefined;
       for (const m of list ? t.messages : []) {
-        const x = m.mine && now - m.at < REST ? list!.find((q) => q.say === m.text) : undefined;
+        const x = m.mine && now - m.at < REST ? list!.find((q) => this.words(q.say!, t.contact.id) === m.text) : undefined;
         if (x) this.rests.set(x.id, Math.min(m.at, now) + REST);
       }
     }
@@ -99,6 +102,7 @@ export class Chat {
     }
   }
 
+  private words = (text: string, id: string) => this.M.words?.(text, id) ?? text;
   private now() { return this.M.time ?? 0; }
   private said(who: Who): readonly Message[] { return this.M.thread(idOf(who))?.messages ?? []; }
   private incoming(t: Thread) { return t.typing || !!this.M.incoming?.(t.contact.id); }
@@ -160,8 +164,8 @@ export class Chat {
     const id = x && idOf(x.who), t = id ? this.M.thread(id) : undefined;
     if (turns?.length && !turns.some(turnAllowed)) { this.sched.hide(); return; }
     if (!x || !id || !t || !turns?.length || this.asked(t)) { this.sched.keep(undefined); return; }
-    const lines = runs(x.who, say, vars).runs.flatMap((r) => r.text);
-    const got = landed(t.messages, lines, asked === undefined ? undefined : fill(asked, vars), !p[1] && x.on === 'snap');
+    const lines = runs(x.who, say, vars, this.words).runs.flatMap((r) => r.text);
+    const got = landed(t.messages, lines, asked === undefined ? undefined : this.words(fill(asked, vars), id), !p[1] && x.on === 'snap');
     if (got < 0) { this.sched.keep(undefined); return; }
     this.live.set(x.who, x);
     if (p[1]) this.midway.add(x.who);

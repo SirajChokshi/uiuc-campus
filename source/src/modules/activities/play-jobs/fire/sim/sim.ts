@@ -2,6 +2,7 @@ import { lower } from '../hard-play-firesweep/words.ts';
 import { Fuse, Surge } from '../../../njobs/firetwist.ts';
 import { Blaze, clamp, hardness, mix } from '../../../packs/jobs/rules.ts';
 import { MOST_LIT, type ChainSpec, type HazardSpec, type Recipe, type SimEvent, type SpotSpec, type StakesSpec, type SurgeSpec, type Threat, type ThreatKind, type VictimSpec } from '../api.ts';
+import { settleVictims } from '../people.ts';
 import { effortOf } from './effort.ts';
 import { CAUGHT_HEAT, caughtTough, clocked, cooledFor, pressHazard } from './hard-fire-sim/balance.ts';
 import { mechanicsOf, num, Wind, type FlareSpec, type Mechanics, type WebSpec } from './mechanics.ts';
@@ -81,6 +82,7 @@ export class Sim {
 
   constructor(r: Recipe, level = 1) {
     this.level = num(level, 1);
+    if (Array.isArray(r.victims) && r.victims.length) settleVictims(r.victims.filter((v) => v && typeof v.name === 'string'), undefined, undefined, undefined, r);
     const spots = list(r.spots), m = mechanicsOf(r);
     const named = new Set(list(r.hazards).filter((h) => h && spots[h.at] && !spots[h.at].lit && !spots[h.at].wave && h.at !== h.source).map((h) => h.at));
     this.cells = spots.map((s, i) => new Cell(i, named.has(i) && !s.hazard ? sound(s, true) : s));

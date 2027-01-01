@@ -142,7 +142,7 @@ const courses: Record<string, Pitch[]> = {
       accept: [a('Yeah, I’ll give it a shot', 'far out. be brave little rider')],
       later: a('Not right now, Bo', 'the trees will wait. they’re good at that'),
       decline: a('I’ll pass on the terrifying cyclists', 'peaceful choice'),
-      ask: a('Are you riding?', 'i’m more of a moral support guy on this one'),
+      ask: a('Are you riding?', 'i’m more of a moral support {guy=gal|guy@} on this one'),
       won: [['you made it all the way through', 'i had a feeling. i also had a nap']],
       lost: [['it’s ok', 'lying in the grass at the arboretum is also an activity']],
     },
@@ -499,7 +499,7 @@ const chat: Record<string, Answer[]> = {
   ],
   [NELL]: [
     a('How are the begonias?', 'Thriving, unlike my neighbor’s. I’ve said too much.'),
-    a('What’s the fastest you’ve ever driven?', 'A lady never tells. It was on I-74.'),
+    a('What’s the fastest you’ve ever driven?', 'A {lady=lady|gentleman@} never tells. It was on I-74.'),
     a('Any wisdom for me, Nell?', 'Never trust a man whose car is cleaner than his kitchen.'),
     a('I miss home cooking', 'Come by Sunday. I’m making the casserole with the crackers on top.', '❤️'),
     a('Did you just wave at me from a truck?', 'If it was going very fast, yes.'),

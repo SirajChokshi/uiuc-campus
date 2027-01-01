@@ -42,6 +42,7 @@ import { Indoors } from '../tactics/indoors.ts';
 import { Pacer } from '../tactics/pacer.ts';
 import { Squad } from '../tactics/runners.ts';
 import { Tactics } from '../tactics/tactics.ts';
+import { ridersPoliceBorrow } from '../peaceful-borrow/borrow.ts';
 import { deaf } from './ears.ts';
 import { after, hold, off, refuse, upright, type Bag } from './seal.ts';
 
@@ -127,6 +128,7 @@ export function peacefulStart(ctx: Ctx, f: object, start: () => void) {
   if (!off()) { start(); return; }
   deaf(ctx, start, () => f as Bag);
   closeForce(f as Bag);
+  tending = ridersPoliceBorrow(ctx, f);
 }
 
 function closeForce(f: Bag) {
@@ -156,8 +158,10 @@ function closeForce(f: Bag) {
   }
 }
 
+let tending = () => {};
 export function quietPatrols(force: object) {
   if (!off()) return;
+  tending();
   const f = force as Bag;
   for (const c of f.cars) {
     hold(c.v, { siren: false }, 'patrol');

@@ -9,6 +9,7 @@ import { inView, type Figure } from '../../../packs/jobs/shift.ts';
 import { kit } from '../../../plan.ts';
 import type { Cargo, Host, Look, Piece, PlanCtx, Setting } from '../api.ts';
 import { metres, near, route } from '../kit.ts';
+import { keepLook } from '../../persona.ts';
 
 export const one = <T>(c: PlanCtx, list: readonly T[]): T => list[Math.floor(c.rng() * list.length)];
 export const variantOf = <T extends string>(c: PlanCtx, all: readonly T[]): T => (all.includes(c.variant as T) ? (c.variant as T) : one(c, all));
@@ -62,7 +63,7 @@ export class Scene {
   constructor(h: Host) { this.h = h; h.cleanup(() => this.clear()); }
   unseen(at: XZ) { if (this.h.staged) return true; const d = dist(this.h.here, at); return d > 160 || (d > 40 && !inView(this.h.sh.s.ctx, at)); }
   person(at: XZ, face: XZ, look?: Appearance) {
-    const f = this.h.sh.person(at, kit.yawTo(at, face), look ?? kit.student(this.h.rng, { outfit: 'casual', backpack: false }), 'idle');
+    const f = this.h.sh.person(at, kit.yawTo(at, face), keepLook(look ?? kit.student(this.h.rng, { outfit: 'casual', backpack: false }), { role: 'spectator' }), 'idle');
     if (f) { f.watch(this.h.sh.ride); this.folk.push(f); }
     return f;
   }

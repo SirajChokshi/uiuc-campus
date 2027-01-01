@@ -1,3 +1,5 @@
+import { voiceOf, type Appearance, type Gender, type GenderVoice } from '../../../characters/api.ts';
+import { shownGender } from '../../play-story/people.ts';
 import { peacefulStarts } from '../../../player/peaceful-start/start.ts';
 import { GROUP, type V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
@@ -136,7 +138,7 @@ export class ActorPuppet implements Puppet {
 let nextId = -700000;
 
 export class BodyPuppet implements Puppet {
-  readonly ped: { id: number; position: V3; state: string; name: string };
+  readonly ped: { id: number; position: V3; state: string; name: string; gender: Gender; role?: string; appearance?: Appearance; voice: GenderVoice };
   readonly vel = { x: 0, z: 0 };
   held = false;
   private ctx: Ctx; private p: Person; private c: Character;
@@ -147,7 +149,8 @@ export class BodyPuppet implements Puppet {
 
   constructor(ctx: Ctx, p: Person) {
     this.ctx = ctx; this.p = p; const c = (this.c = p.body!);
-    this.ped = { id: nextId--, position: p.position, state: 'npc', name: p.name };
+    const gender = shownGender(p);
+    this.ped = { id: nextId--, position: p.position, state: 'npc', name: p.name, gender, role: p.look?.role, appearance: p.look, voice: voiceOf(gender, p.look?.seed ?? p.id) };
     this.play = c.play.bind(c); this.seize = p.seize.bind(p);
     c.play = (anim, speed) => { this.asked = anim; this.pace = speed; if (!this.held) this.play(anim, speed); };
     p.seize = () => { if (this.held) this.yieldUp(); return this.seize(); };
@@ -206,7 +209,7 @@ export class BodyPuppet implements Puppet {
   jolt(from: V3, k: number) { if (spares('jolt')) return; this.c.impact?.({ x: from.x, y: from.y + 1.3, z: from.z }, k); }
   say(text: string, kind: SayKind) {
     const q = this.p.position;
-    this.ctx.events.emit('ped:say', { text, x: q.x, y: q.y + 1.95, z: q.z, ped: this.ped, name: this.p.name || undefined, kind });
+    this.ctx.events.emit('ped:say', { text, x: q.x, y: q.y + 1.95, z: q.z, ped: this.ped, name: this.p.name || undefined, kind, gender: shownGender(this.p), voice: voiceOf(shownGender(this.p), this.p.look?.seed ?? this.p.id) });
   }
   topple() { return false; }
   open(x: number, z: number) {

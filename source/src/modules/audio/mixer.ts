@@ -17,9 +17,11 @@ import { SynthQueue } from './synthq.ts';
 import { Ahead } from './ahead.ts';
 import type { DriveMix } from './nsound/drivemix.ts';
 import type { Tuning } from './recorded/tuning.ts';
+import { isGender, voiceGender, type Gender } from '../characters/api.ts';
+import { fits, fitting, genderOfRegister, hasVoices, isSolo, registerOf, type Register } from './voice/register.ts';
 
-export type Register = 'low' | 'high';
-export interface Clip { buffer: AudioBuffer; gain: number; voice?: Register; rpm?: number; speed?: number; title?: string }
+export type { Register };
+export interface Clip { buffer: AudioBuffer; gain: number; voice?: Register;   impact?: boolean; rpm?: number; speed?: number; title?: string }
 export interface ClipSource {
   has(name: string): boolean;
   get(def: SoundDef, ready?: () => void): Clip[] | null;
@@ -29,11 +31,11 @@ export interface Takes {
   tuning(name: string): Tuning | null;
   bare(name: string): boolean;
   standIn(name: string): string | null;
-  pick(list: Clip[], rng: Rng, voice?: Register): Clip;
+  pick(list: Clip[], rng: Rng, voice?: Register): Clip | null;
 }
 
 export interface Variant extends Clip { authored: boolean }
-export interface PlayOpts { at?: V3 | null; volume?: number; pitch?: number; delay?: number; range?: number; bus?: Bus; cutoff?: number;   outside?: boolean;   force?: boolean;   carry?: number;   voice?: Register;   cheap?: boolean;   pan?: number }
+export interface PlayOpts { at?: V3 | null; volume?: number; pitch?: number; delay?: number; range?: number; bus?: Bus; cutoff?: number;   outside?: boolean;   force?: boolean;   carry?: number;   voice?: Register;   gender?: Gender;   cheap?: boolean;   pan?: number }
 
 export interface Occluder { occlude(p: V3, name: string): number;   outside?(p: V3): boolean }
 
@@ -41,7 +43,8 @@ export const BUSES: Bus[] = ['sfx', 'ambience', 'ui', 'stinger', 'music'];
 const TRIM: Record<Bus, number> = { sfx: 1, ambience: 0.75, music: 1, ui: 0.95, stinger: 1 };
 const BORROW: Record<string, string> = { amb_throng: 'amb_classroom', amb_crowd_group: 'amb_classroom', bowl_roar: 'cheer' };
 const CARRY: [RegExp, number][] = [[/^thunder|chimes|^bell$/, 0.7], [/^helicopter|^train_horn|distant_/, 0.6], [/^(siren|explosion)/, 0.3]];
-const recipe = (def: SoundDef, bare: boolean) => (bare ? `${def.name}#bare` : def.name);
+const recipe = (def: SoundDef, bare: boolean, voice?: Register) => (bare ? `${def.name}#bare` : def.name) + (voice ? `#${voice}` : '');
+const synthJob = (def: SoundDef, variant: number, bare: boolean, voice?: Register): Job => ({ kind: 'sound', name: def.name, variant, ...(bare && { bare }), ...(voice && { gender: genderOfRegister(voice) }) });
 const fin = (v: number | undefined, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const valid = (p?: V3 | null): p is V3 => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z);
 export const audible = (range: number) => range * 14;
@@ -207,7 +210,7 @@ export class Loop implements SoundHandle {
       this.waiting = false;
       if (this.stopped || this.voice) return;
       this.voice = this.m.start(this.def, v, { ...this.opts, pan: this.panTo ?? this.opts.pan, at: this.at, volume: this.volume, pitch: this.pitch, range: this.range, delay: 0, cutoff: this.opts.cutoff ? this.cutoff : undefined }, true);
-    });
+    }, true, this.opts.voice, this.opts.gender);
   }
   setVolume(v: number) { this.volume = clamp(fin(v, this.volume), 0, 4); this.voice?.setVolume(this.volume); }
   setPitch(p: number) { this.pitch = clamp(fin(p, this.pitch), 0.1, 6); this.voice?.setPitch(this.pitch); }
@@ -373,18 +376,44 @@ export class Mixer {
     this.lastVar.set(name, i);
     return list[i];
   }
+  speakerAt: ((def: SoundDef, at: V3 | null | undefined) => Gender) | null = null;
+  private voiceFor(def: SoundDef, o: PlayOpts): Register | undefined {
+    if (!hasVoices(def)) return undefined;
+    if (isGender(o.gender)) return registerOf(o.gender);
+    if (o.voice) { const g = voiceGender(o.voice); if (g) return registerOf(g); }
+    return isSolo(def) && this.speakerAt ? registerOf(this.speakerAt(def, o.at)) : undefined;
+  }
+  private keep(def: SoundDef, pcm: Pcm, bare: boolean, voice?: Register): Variant {
+    if (!voice) return this.store(def, pcm, bare);
+    const from = recipe(def, bare), had = this.synth.get(from);
+    this.synth.delete(from);
+    const v = this.store(def, pcm, bare);
+    if (had) this.synth.set(from, had); else this.synth.delete(from);
+    v.voice = voice;
+    const key = recipe(def, bare, voice), list = this.synth.get(key);
+    if (list) list.push(v); else this.synth.set(key, [v]);
+    return v;
+  }
   private authored(def: SoundDef, c = this.clips?.get(def), voice?: Register): Variant | null {
     if (!c?.length) return null;
-    return { ...(this.takes?.tuning(def.name) ? this.takes.pick(c, this.rng, voice) : this.choose(def.name, c)), authored: true };
+    if (voice) {
+      const own = fitting(c, voice);
+      c = own.length ? own : c.filter((k) => fits(def, k, voice));
+      if (!c.length) return null;
+    }
+    const k = this.takes?.tuning(def.name) ? this.takes.pick(c, this.rng, voice) : this.choose(def.name, c);
+    return k && { ...k, authored: true };
   }
 
-  load(def: SoundDef, cb: (v: Variant) => void, urgent = true) {
+  load(def: SoundDef, cb: (v: Variant) => void, urgent = true, reg?: Register, gender?: Gender) {
+    const voice = hasVoices(def) ? (isGender(gender) ? registerOf(gender) : reg) : undefined;
     const from = this.borrowed(def);
-    const c = this.clips ? this.clips.get(from, () => this.load(def, cb, urgent)) : [];
+    const c = this.clips ? this.clips.get(from, () => this.load(def, cb, urgent, voice)) : [];
     if (!c) return;
-    const a = this.authored(def, c);
+    const a = this.authored(def, c, voice);
     if (a) return cb(a);
-    this.loadSynth(def, cb, urgent);
+    if (voice && def.group === 'Assets') return;
+    this.loadSynth(def, cb, urgent, voice);
   }
   private borrowed(def: SoundDef) {
     const alt = BORROW[def.name];
@@ -397,28 +426,30 @@ export class Mixer {
     if (bands.length) return cb(bands.map((x) => ({ ...x, authored: true })));
     this.load(def, (v) => cb([v]));
   }
-  private loadSynth(def: SoundDef, cb: (v: Variant) => void, urgent: boolean) {
-    const bare = this.bare(def), key = recipe(def, bare), have = this.synth.get(key);
-    if (have?.length) return cb(this.choose(def.name, have));
+  private loadSynth(def: SoundDef, cb: (v: Variant) => void, urgent: boolean, voice?: Register) {
+    const bare = !voice && this.bare(def), key = recipe(def, bare, voice), have = this.synth.get(key);
+    if (have?.length) return cb(this.choose(key, have));
     const wait = this.pending.get(key);
     if (wait) { wait.push(cb); return; }
     this.pending.set(key, [cb]);
-    this.job({ kind: 'sound', name: def.name, variant: 0, ...(bare && { bare }) }, (d) => {
-      const v = this.synth.get(key)?.[0] ?? this.store(def, d.pcm, bare);
+    this.job(synthJob(def, 0, bare, voice), (d) => {
+      const v = this.synth.get(key)?.[0] ?? this.keep(def, d.pcm, bare, voice);
       const cbs = this.pending.get(key) ?? []; this.pending.delete(key);
       for (const f of cbs) f(v);
     }, urgent);
   }
-  private now(def: SoundDef): Variant {
-    const bare = this.bare(def), have = this.synth.get(recipe(def, bare));
-    if (have?.length) { if (this.ahead?.first(def.name) && have.length === 1) this.fill(def, bare); return this.choose(def.name, have); }
-    const v = this.store(def, renderSound(def, 0, bare), bare);
-    this.fill(def, bare);
+  private now(def: SoundDef, voice?: Register): Variant {
+    const bare = !voice && this.bare(def), key = recipe(def, bare, voice), have = this.synth.get(key);
+    if (have?.length) { if ((voice || this.ahead?.first(def.name)) && have.length === 1 && !this.filled.has(key)) this.fill(def, bare, voice); return this.choose(key, have); }
+    const v = this.keep(def, renderSound(def, 0, bare, voice && genderOfRegister(voice)), bare, voice);
+    this.fill(def, bare, voice);
     return v;
   }
-  private fill(def: SoundDef, bare: boolean) {
+  private filled = new Set<string>();
+  private fill(def: SoundDef, bare: boolean, voice?: Register) {
     if (!this.q) return;
-    for (let i = 1; i < def.vars; i++) this.q.add({ kind: 'sound', name: def.name, variant: i, ...(bare && { bare }) }, (d) => this.store(def, d.pcm, bare));
+    if (voice) this.filled.add(recipe(def, bare, voice));
+    for (let i = 1; i < def.vars; i++) this.q.add(synthJob(def, i, bare, voice), (d) => this.keep(def, d.pcm, bare, voice));
   }
   prewarm(defs: SoundDef[]) {
     if (!this.q) return;
@@ -458,7 +489,7 @@ export class Mixer {
   play(def: SoundDef, o: PlayOpts = {}): Voice | null {
     const ok = heardDef(def, o.at);
     if (!ok) return null;
-    if (ok !== def) return this.play(ok, o);
+    if (ok !== def) return this.play(ok, isSolo(def) && hasVoices(ok) ? { ...o, voice: this.voiceFor(def, o) } : o);
     const other = this.takes?.standIn(def.name);
     if (other) return this.play(SOUNDS.get(other)!, o);
     const take = this.takes?.tuning(def.name), mix = take ?? def;
@@ -476,30 +507,32 @@ export class Mixer {
     if (live >= this.maxVoices) { if (!oldest || (o.volume ?? 1) < 0.5) return null; oldest.stop(0.05); }
     this.last.set(def.name, now);
     this.ducking.event({ name: def.name, bus: o.bus ?? def.bus, dur: def.dur, level: this.presence(o.at, range, fin(o.volume, 1)) }, clamp(fin(o.delay, 0), 0, 120));
-    const spread = this.rng() * 2 - 1, pitch = fin(o.pitch, 1) * (1 + spread * def.jitter);
+    const voice = this.voiceFor(def, o), spread = this.rng() * 2 - 1;
+    const pitch = (voice ? clamp(fin(o.pitch, 1), 0.9, 1.1) : fin(o.pitch, 1)) * (1 + spread * def.jitter);
     if (take) {
       const opts = { ...o, range, pitch: clamp(fin(o.pitch, 1), 0.9, 1.1) * (1 + spread * take.jitter), volume: fin(o.volume, 1) * (0.9 + this.rng() * 0.2) };
-      const v = this.authored(def, undefined, o.voice);
+      const ready = this.clips?.get(def), v = this.authored(def, ready, voice);
       if (v) return this.start(def, v, opts);
+      if (voice && ready?.length) return this.start(def, this.now(def, voice), { ...o, range: fin(o.range, def.range), pitch });
       this.clips?.get(def, () => {
         if (this.ac.currentTime - now >= (def.bus === 'ambience' || def.dur >= 1.5 ? 1.5 : 0.5)) return;
-        const late = this.authored(def, undefined, o.voice);
+        const late = this.authored(def, undefined, voice);
         if (late) this.start(def, late, opts);
-        else this.load(def, (s) => { if (this.ac.currentTime - now < 1.5) this.start(def, s, { ...o, range: fin(o.range, def.range), pitch }); });
+        else this.load(def, (s) => { if (this.ac.currentTime - now < 1.5) this.start(def, s, { ...o, range: fin(o.range, def.range), pitch }); }, true, voice);
       });
       return null;
     }
     if (def.group === 'Assets') {
       if (!this.clips?.has(def.name)) return null;
-      this.load(def, (v) => { if (v.authored && this.ac.currentTime - now < 1) this.start(def, v, { ...o, range, pitch }); });
+      this.load(def, (v) => { if (v.authored && this.ac.currentTime - now < 1) this.start(def, v, { ...o, range, pitch }); }, true, voice);
       return null;
     }
     const from = this.borrowed(def);
-    if (this.q && def.dur >= 4 && !this.synth.has(recipe(def, this.bare(def))) && !this.authored(from)) {
-      this.load(def, (v) => { if (this.ac.currentTime - now < 1.5) this.start(def, v, { ...o, range, pitch }); });
+    if (this.q && def.dur >= 4 && !this.synth.has(recipe(def, !voice && this.bare(def), voice)) && !this.authored(from, undefined, voice)) {
+      this.load(def, (v) => { if (this.ac.currentTime - now < 1.5) this.start(def, v, { ...o, range, pitch }); }, true, voice);
       return null;
     }
-    return this.start(def, this.authored(from) ?? this.now(def), { ...o, range, pitch });
+    return this.start(def, this.authored(from, undefined, voice) ?? this.now(def, voice), { ...o, range, pitch });
   }
   presence(at: V3 | null | undefined, range: number, volume: number) {
     if (!at) return clamp(volume);
@@ -507,7 +540,12 @@ export class Mixer {
     return clamp((volume * range) / (range + 1.3 * d) * 1.3);
   }
 
-  loop(def: SoundDef, o: PlayOpts = {}) { const ok = heardDef(def, o.at); return ok ? new Loop(this, ok, o) : silentLoop(this, def); }
+  loop(def: SoundDef, o: PlayOpts = {}) {
+    const ok = heardDef(def, o.at);
+    if (!ok) return silentLoop(this, def);
+    const voice = this.voiceFor(ok, o);
+    return new Loop(this, ok, voice ? { ...o, voice } : o);
+  }
 
   update(dt: number) {
     this.q?.tick();

@@ -1,4 +1,5 @@
 import { shielded } from '../../vehicles/peaceful-riders/rules.ts';
+import { ridersKept, ridersOpen } from '../peaceful-borrow/borrow.ts';
 import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
@@ -93,7 +94,7 @@ export function drivers(ctx: Ctx, sim: Sim, hooks: Hooks) {
     return e;
   };
 
-  const usable = (v: Vehicle) => !!v && v.driver !== 'player' && v.health > 0 && S.vehicles.all.includes(v);
+  const usable = (v: Vehicle) => !!v && v.driver !== 'player' && !ridersKept(v) && v.health > 0 && S.vehicles.all.includes(v);
 
   const seat = (v: Vehicle): Seat => {
     const cur = seats.get(v);
@@ -105,6 +106,7 @@ export function drivers(ctx: Ctx, sim: Sim, hooks: Hooks) {
     const d = new Driver(e, v.kind, v.position.x, v.position.y, v.position.z, v.yaw, speed, specOf(v.kind, v.size.x, v.size.z, v.topSpeed), v);
     const s: Seat = { v, d, was, loose: 0, hitAt: -9, gx: NaN, gz: NaN, owed: 0, brakeUntil: 0, health: v.health, attack: false };
     seats.set(v, s); crew.add(d);
+    ridersOpen(v);
     return s;
   };
 
@@ -113,6 +115,7 @@ export function drivers(ctx: Ctx, sim: Sim, hooks: Hooks) {
     if (reason === 'hit' && shielded(s.v)) return;
     drop(s);
     const v = s.v;
+    if (reason === 'stolen' && ridersKept(v)) return;
     if (reason === 'hit') { v.setKinematic(false); v.control(0, 0, 1); if (v.driver === 'ai') v.driver = s.was.driver; }
     ctx.events.emit('traffic:handover', { vehicle: v, reason });
   };

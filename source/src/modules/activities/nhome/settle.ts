@@ -6,6 +6,7 @@ import type { HomeSpot, HomesService } from '../../homes/api.ts';
 import { homeKind } from '../../hud/nhome/homeguide.ts';
 import type { OfferView } from '../missions/cards.ts';
 import { definePack, type PackHost, type Session } from '../packs.ts';
+import { HOME_AFTER, openingAhead } from '../free-roam/waits/state.ts';
 import type { Activity, Plan, Step } from '../plan.ts';
 
 export const SETTLE = 'settle-in';
@@ -163,6 +164,7 @@ export class Inviter {
   private saved = 0;
   private mine?: Lead;
   private over = false;
+  private roamed = 0;
 
   constructor(h: PackHost, f: Loop) {
     this.h = h; this.f = f;
@@ -186,6 +188,7 @@ export class Inviter {
   }
 
   update(dt: number) {
+    if (!this.over && this.f.guided && !this.h.eco.num(DUE)) this.roam(dt);
     if (this.over || !this.f.guided || !this.h.eco.num(DUE)) return;
     if (this.mine) {
       if (this.f.lead === this.mine) { if (this.mine.age > 1.5 && this.mine.age < 15) this.mine.age = Math.max(1.5, this.mine.age - dt * 0.4); return; }
@@ -212,6 +215,16 @@ export class Inviter {
     if (this.wait > 0 || this.calm < CALM) return;
     if (!h.eco.num(ASKED) && f.idle < f.gap && f.gap - f.idle < 3 && this.clock < LATEST) return;
     this.ask(H);
+  }
+
+  private roam(dt: number) {
+    const { h } = this;
+    if ((this.roamed += dt) < 1 || openingAhead(h.ctx)) return;
+    const H = homesOf(h.ctx);
+    if (!H) return;
+    if (H.last || H.current || h.completions(SETTLE)) { this.over = true; return; }
+    h.eco.set(DUE, 1);
+    this.wait = Math.max(this.wait, HOME_AFTER);
   }
 
   private ask(H: HomesService) {

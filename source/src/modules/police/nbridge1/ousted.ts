@@ -3,14 +3,15 @@ import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { standClear, stepAside } from '../../characters/animcarin/swing.ts';
 import { seatClimber, slideAcross } from '../../characters/animcarinb/across.ts';
-import type { Anim, Character } from '../../characters/api.ts';
+import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import { shownBy } from '../people-cops/persona.ts';
 import type { PlayerService } from '../../player/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { CabinSeat } from '../../vehicles/cabinfit/api.ts';
 
 export interface Ousted {
   position: { x: number; y: number; z: number; set(x: number, y: number, z: number): unknown };
-  yaw: number; state: string; ch: Character; age: number; wait: number; speed: number; anim: string;
+  yaw: number; state: string; ch: Character; look?: Appearance; age: number; wait: number; speed: number; anim: string;
 }
 type Thief = PlayerService & { climbAt?: number; climbSide?: number; climbLength?: number };
 
@@ -70,7 +71,7 @@ function wayOut(ctx: Ctx, v: Vehicle, side: number, shared: boolean, free: (x: n
 export function oust<T extends Ousted>(ctx: Ctx, o: T | undefined, v: Vehicle, free: (x: number, z: number) => boolean, settle: () => void = () => {}): T | undefined {
   const C = ctx.services?.characters, P = ctx.services?.player as Thief | undefined;
   if (!o?.ch || !C || !P || !v.cabin || !v.doors || !v.object || v.size.z >= 7 || Math.abs(v.speed) > 3) return o;
-  const clip = C.clipInfo?.('car_exit'), look = o.ch.appearance, q = v.object.quaternion;
+  const clip = C.clipInfo?.('car_exit'), look = shownBy(C, o.ch, o.look), q = v.object.quaternion;
   if (!clip?.door || !(clip.duration > 0) || !look || 1 - 2 * (q.x * q.x + q.z * q.z) < 0.9 || Math.abs(o.position.y - v.position.y) > 0.8) return o;
   const home = v.cabin.seats[0];
   if (!home || home.yaw || Math.abs(home.at.x) < 0.2) return o;

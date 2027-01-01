@@ -3,14 +3,16 @@ import { Hooks } from '../../../core/hillclimb/walkin-hooks.ts';
 import { reach } from '../../../core/hillclimb/walkin-folk-reach.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Character } from '../../characters/api.ts';
+import { genderOf, readGender, roleGender, type Appearance, type Character, type Gender } from '../../characters/api.ts';
 import { fetchDetail, veilBatched } from '../../characters/hillclimb/walkin-folk-stand.ts';
+import { askedGender, carryPersona, keptPersona, personaAs, personaOn } from '../actors/persona.ts';
 import type { Agent } from '../agent.ts';
 import type { NpcOptions } from '../api.ts';
+import { onlyDrawn, shownGender } from '../people-pdata9/persona.ts';
 import type { Sim } from '../sim.ts';
 import type { View } from '../view.ts';
 
-interface Handle { crowd: number | null; full: Character | null }
+interface Handle { crowd: number | null; full: Character | null; resolved?: Appearance | null }
 type Drawn = { crowd: View['crowd'] } & Pick<View, 'handOver' | 'release' | 'refresh' | 'update'> & { assign?(sim: Sim): void };
 
 export const simOf = (ctx: Ctx): Sim | null => (ctx.services.pedestrians?.brawls as unknown as { sim?: Sim } | undefined)?.sim ?? null;
@@ -128,7 +130,19 @@ export class Bodies {
   pass(from: Agent | undefined, to: Agent | undefined) {
     const v = this.view;
     if (!v || !from?.view || !to || to.view || from === to) return false;
-    to.look = from.look;
+    const was = personaOn(from), asked = to.npc?.opts.role || to.look.role;
+    const h = from.view as Handle, crowd = h.full || h.crowd === null ? null : v.crowd;
+    const body = h.full ? h.full.appearance : h.crowd === null ? null : crowd?.appearance?.(h.crowd);
+    const drawn: Gender = readGender(h.full ? h.full.drawnGenders?.()?.now : h.crowd === null ? null : crowd?.drawnGenders?.(h.crowd)?.now)
+      ?? readGender(h.full ? h.full.gender : h.crowd === null ? null : crowd?.gender?.(h.crowd))
+      ?? genderOf(body) ?? genderOf(h.resolved) ?? was.gender;
+    const stated = !!roleGender(asked) || (onlyDrawn(to) ? !!askedGender({ name: to.name }) : !!keptPersona(to) || !!to.look.gender || !!to.npc?.opts.gender);
+    const now = stated ? personaOn(to) : was;
+    if (stated && drawn !== now.gender) return false;
+    const role = [asked, now.role, was.role].find((r) => !!r && (roleGender(r) ?? drawn) === drawn) ?? 'visitor';
+    const look = (shownGender(from.look) ?? drawn) === drawn ? from.look : body && shownGender(body) === drawn ? body : { ...from.look, model: undefined, identity: undefined };
+    const who = personaAs(now, drawn, role);
+    carryPersona(to, { ...who, name: (!stated && to.name) || who.name }, to.name, { ...look, gender: drawn, role });
     v.handOver(from, to);
     return true;
   }

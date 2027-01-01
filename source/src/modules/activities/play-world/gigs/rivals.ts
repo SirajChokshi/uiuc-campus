@@ -1,14 +1,17 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
+import { regular } from '../../missions/regulars.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { dist } from '../../graph.ts';
 import type { Plan, Step } from '../../plan.ts';
 import type { Director } from '../../session.ts';
 import { AHEAD, castFor, castNow, sendOff, xz, yawTo, type Cast } from './cast.ts';
+import { castLook } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 type Make = (d: Director, p: XZ, yaw: number, look: Appearance, anim: Anim, unseen: boolean) => Actor | null;
 
-export const rivalLook = (dash: boolean): Appearance => ({ seed: dash ? 7311 : 9077, outfit: 'athlete', backpack: dash, shirt: '#d8264f' });
+export const rivalLook = (dash: boolean, C?: CharactersService): Stamped => castLook(regular(C, { seed: dash ? 7311 : 9077, outfit: 'athlete', backpack: dash, shirt: '#d8264f' }), { role: 'rival' }, C);
 
 export function rivalPost(d: Director, from: XZ, to: XZ): XZ | null {
   const s = d.sites;
@@ -60,7 +63,8 @@ export class Rivals {
     const at = rivalPost(d, q.from, q.to);
     if (!at) return;
     const yaw = yawTo(at, q.from), anim: Anim = d.ctx.services.characters?.clipInfo?.('hands_on_hips') ? 'hands_on_hips' : 'idle';
-    const a = cast.get(`rival${q.i}`, { at, yaw, anim, bye: { wait: 1, run: true }, make: (unseen) => this.make!(d, at, yaw, rivalLook(false), anim, unseen) });
+    const look = rivalLook(false, d.ctx.services.characters);
+    const a = cast.get(`rival${q.i}`, { at, yaw, anim, look, bye: { wait: 1, run: true }, make: (unseen) => this.make!(d, at, yaw, look, anim, unseen) });
     if (a) waiting.set(cast, { i: q.i, a });
   }
 }

@@ -1,4 +1,5 @@
 import type { XZ } from '../../../core/data.ts';
+import type { Gender, GenderVoice, Pronouns } from '../../characters/api.ts';
 import type { VehicleKind } from '../../vehicles/api.ts';
 import type { ActivityInfo, Medal, Objective } from '../api.ts';
 
@@ -6,7 +7,14 @@ import type { ActivityInfo, Medal, Objective } from '../api.ts';
 export type RideTier = 'standard' | 'comfort' | 'xl' | 'premier';
 export type RiderMood = 'regular' | 'hurry' | 'gentle' | 'errand' | 'thrill' | 'vip' | 'star';
 
-export interface Rider {
+export interface CabbyWho {
+  gender?: Gender;
+  role?: string;
+  voice?: GenderVoice;
+  pronouns?: Pronouns;
+}
+
+export interface Rider extends CabbyWho {
   name: string;
   rating: number;
   trips: number;
@@ -25,6 +33,7 @@ export interface RideStop {
   curb: XZ;
   yaw: number;
   door: XZ;
+  role?: string;
 }
 
 export interface RideOffer {
@@ -83,7 +92,7 @@ export interface LiveRide {
   said?: string;
 }
 
-export interface Receipt {
+export interface Receipt extends CabbyWho {
   id: string;
   rider: string;
   seed: number;
@@ -159,7 +168,7 @@ export interface CabbyDrive {
 export type BookingTier = 'standard' | 'comfort';
 export interface BookingPlace { id: string; name: string; at: [number, number]; note?: string }
 export interface BookingQuote { place: BookingPlace; tier: BookingTier; fare: number; metres: number; seconds: number; pickupSeconds: number; affordable: boolean }
-export interface BookingDriver { name: string; rating: number; trips: number; car: string; paint: string; plate: string; seed: number }
+export interface BookingDriver extends CabbyWho { name: string; rating: number; trips: number; car: string; paint: string; plate: string; seed: number }
 export type BookingPhase = 'idle' | 'coming' | 'waiting' | 'boarding' | 'choosing' | 'riding' | 'stopping';
 export interface BookingState {
   phase: BookingPhase; refusal: string; driver: BookingDriver | null; quote: BookingQuote | null;
@@ -202,6 +211,7 @@ export interface Gig {
   kind: string;
   title: string;
   client: string;
+  clientGender?: Gender;
   blurb: string;
   category: GigCategory;
   label: string;

@@ -35,6 +35,7 @@ import { Patience, ramp } from '../../play-patience/patience.ts';
 import { BUMPS, Crowd as Nerves, FANS_SAY, MARSHAL_SAYS, severity, speak, sting, witnessed } from './temper.ts';
 import { floatsBreak, incidentAllowed, PARADE_WORDS, paradeAllows, paradeFights } from '../../peaceful-missions/jobs/parade.ts';
 import { awaits, beaten, FAILED, neglect, gathering, keeping, Mood, payShare, score } from './rules.ts';
+import { castNameFor, driverLook, keepLook, seatDriver } from '../persona.ts';
 
 const ROAR: [string, string][] = [['cheer', 'horn_double'], ['applause', 'horn'], ['cheer', 'whistle'], ['bowl_roar', 'horn_double']];
 const LAGS = ['Where’d you go? The float misses you.', 'The parade is over here! Follow the drums.', 'An escort usually escorts something!'];
@@ -146,7 +147,7 @@ class Live implements Host {
   wear(look: Look, on: THREE.Object3D, x = 0, y = 0, z = 0) { const o = this.e.looks.make(look); o.position.set(x, y, z); on.add(o); return o; }
   cast(who: Who, p: XZ, yaw: number, anim: Anim = 'idle', c?: Cast) {
     if (who === 'prankster' && !paradeAllows('raider')) return null;
-    const f = this.person(p, yaw, this.e.looks.person(who, Math.floor(this.rng() * 1e6)), anim, c ?? (who === 'prankster' ? { role: 'foe', name: 'Kazoo prankster', judge: () => true } : undefined));
+    const f = this.person(p, yaw, this.e.looks.person(who, Math.floor(this.rng() * 1e6), c?.name), anim, c ?? (who === 'prankster' ? { role: 'foe', name: 'Kazoo prankster', judge: () => true } : undefined));
     if (f) this.e.looks.equip(who, f.ch);
     return f;
   }
@@ -352,7 +353,7 @@ export class Escort extends Shift<ParadePlan> implements Probed {
   riders(look: number | 'rival', p: XZ, yaw: number, n: number): Rider[] {
     const out: Rider[] = [];
     this.looks.riders(look).slice(0, n).forEach((who, k) => {
-      const f = this.person(p, yaw, this.looks.person(who, Math.floor(this.rng() * 1e6)), 'wave');
+      const f = this.person(p, yaw, this.looks.person(who, Math.floor(this.rng() * 1e6), undefined, this.looks.riderRole(look, who, k)), 'wave');
       if (!f) return;
       f.carried = true;
       const act = this.looks.act(who);
@@ -407,9 +408,18 @@ export class Escort extends Shift<ParadePlan> implements Probed {
   casting(_f: Figure, _look: Appearance) { return this.pending; }
   nerves = new Nerves(); private dents = new Patience(); private fretted = -99;
   private gathered = 0; private awaiting = false; private scouting = false;
+  override person(p: XZ, yaw: number, look: Appearance, anim: Anim = 'idle', or?: Anim): Figure | null {
+    return super.person(p, yaw, keepLook(look, { role: 'spectator', name: this.pending?.name }, this.S.characters), anim, or);
+  }
+  override car(...a: Parameters<Shift<ParadePlan>['car']>) {
+    const v = super.car(...a);
+    if (v && a[3]?.driver === 'ai') seatDriver(this.S.characters, v, driverLook(Math.round(Math.abs(a[1][0] * 31 + a[1][1])), 'parade driver'));
+    return v;
+  }
   cast(p: XZ, yaw: number, look: Appearance, anim: Anim, or?: Anim, c?: Cast) {
-    this.pending = c;
-    const f = this.person(p, yaw, look, anim, or);
+    const wearer = keepLook(look, { role: c?.role === 'foe' ? 'prankster' : 'spectator', name: c?.name }, this.S.characters);
+    this.pending = c?.name ? { ...c, name: castNameFor(wearer.gender, wearer.seed ?? 0, c.name) } : c;
+    const f = this.person(p, yaw, wearer, anim, or);
     this.pending = undefined;
     const who = f && enrolled(f.ch);
     if (who) who.opts.judge = c?.judge ? (o) => c.judge!(o) : (o) => {
@@ -675,7 +685,7 @@ export class Escort extends Shift<ParadePlan> implements Probed {
   private seeOff() {
     const q = onRoute(this.path, this.L.seat + 18), p = kerbSpots(this.s.sites, this.path, q.s, 1)[0];
     if (!p) return;
-    const f = this.cast(p, kit.yawTo(p, this.here), this.looks.person('marshal', 7), 'idle', 'idle', { role: 'extra', name: MARSHAL });
+    const f = this.cast(p, kit.yawTo(p, this.here), this.looks.person('marshal', 7, MARSHAL), 'idle', 'idle', { role: 'extra', name: MARSHAL });
     if (f) { f.play(this.looks.anim('megaphone', 'wave'), 'wave'); f.watch(this.ride); this.scene.leave({ kind: 'person', f }); }
   }
   private tendCrowds() {

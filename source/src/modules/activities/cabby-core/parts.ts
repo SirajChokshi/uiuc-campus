@@ -1,5 +1,5 @@
 import type { XZ } from '../../../core/data.ts';
-import type { Appearance } from '../../characters/api.ts';
+import type { Appearance, Gender, GenderVoice, Pronouns } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { ActivityInfo } from '../api.ts';
 import type { PackHost, Session } from '../packs.ts';
@@ -58,8 +58,16 @@ export interface RiderLines {
   review: [string, string, string];
   favor?: { ask: string; thanks: string };
 }
-export interface RiderAsk { mood: RiderMood; party: number; to: string; from: string; hour: number; rng: () => number; avoid?: readonly string[] }
-export interface RiderCast { rider: Rider; lines: RiderLines; looks: Appearance[] }
+export interface RiderAsk {
+  mood: RiderMood; party: number; to: string; from: string; hour: number; rng: () => number; avoid?: readonly string[];
+  fromRole?: string; toRole?: string;
+  gender?: Gender;
+  role?: string;
+}
+export interface RiderCast {
+  rider: Rider; lines: RiderLines; looks: Appearance[];
+  voice?: GenderVoice; pronouns?: Pronouns;
+}
 export interface RiderBook { cast(ask: RiderAsk): RiderCast }
 
 export interface Standing {

@@ -1,7 +1,8 @@
 import { tellMileage } from './controls/units.ts';
 import type { XZ } from '../../core/data.ts';
 import { wrapAngle } from '../../core/geo.ts';
-import type { Anim, Appearance } from '../characters/api.ts';
+import { decideGender, personaOf, placeGender, roleGender, type Anim, type Appearance, type Gender } from '../characters/api.ts';
+import { roleAt as fareRole } from './cabby-core/gender.ts';
 import type { CabinRoom, VehicleKind } from '../vehicles/api.ts';
 import type { ActivityInfo } from './api.ts';
 import { laidOut } from './clearance/layout.ts';
@@ -15,6 +16,8 @@ import { shopMenu } from './menu.ts';
 import { nearbyKitchen } from './njobs/kitchens.ts';
 import { customTurn, servingOnly } from './play-fix/deliver/openkitchens.ts';
 import type { PackHost, PlanScript, StepScript } from './packs.ts';
+import { hostLook } from './missions/regulars.ts';
+import { namesFor, personLook, roleAt, type Who } from './persona.ts';
 import { isClassroom, namesOf, pick, rngFrom, type Site, type Sites } from './sites.ts';
 
 export type Kind = 'intro' | 'delivery' | 'street_race' | 'bike_race' | 'tour' | 'collectibles' | 'taxi' | 'dash' | 'photo';
@@ -31,7 +34,7 @@ export interface Step {
   s?: number;
   finish?: boolean;
   time?: number;
-  npc?: { at: XZ; yaw: number; appearance: Appearance; anim: Anim };
+  npc?: { at: XZ; yaw: number; appearance: Appearance; anim: Anim;   name?: string };
   intro?: [string, string];
   done?: [string, string];
   pay?: number;
@@ -75,7 +78,7 @@ const THANKS = ['You saved my day. Thank you!', 'Still warm? You’re a legend.'
 const RIDERS = ['Maya', 'Dev', 'Jordan', 'Priya', 'Marcus', 'Lena', 'Omar', 'Grace', 'Theo', 'Nadia'];
 const CHATTER = ['Are you my Cabby?', 'No rush, I just love the view.', 'I think I left my charger. Never mind, let’s go.', 'First fare of the day? Lucky me.', 'Take the scenic route. Or don’t!'];
 
-const student = (rng: () => number, extra: Partial<Appearance> = {}): Appearance => ({ seed: Math.floor(rng() * 1e6), outfit: 'student', backpack: true, ...extra });
+const student = (rng: () => number, extra: Partial<Appearance> = {}, who?: Who): Appearance => personLook({ seed: Math.floor(rng() * 1e6), outfit: 'student', backpack: true, ...extra }, who);
 
 export interface PlannerCtx { found(id: string): boolean; collectibles: Site[]; kitchen?(): Site | undefined; lore?: Almanac; hour?(): number; learned?(id: string): boolean;   given?(what: 'gift' | 'cash'): boolean }
 
@@ -111,7 +114,7 @@ const go = (site: Site, text: string, extra: Partial<Step> = {}): Step => ({ typ
 
 function greeter(sites: Sites, at: XZ, from: XZ, appearance: Appearance, anim: Anim = 'wave'): Step['npc'] {
   const y = yawTo(at, from) + Math.PI / 2, p = sites.open([at[0] - Math.sin(y) * 2.2, at[1] - Math.cos(y) * 2.2], 10, 0.8);
-  return { at: p, yaw: yawTo(p, from), appearance, anim };
+  return { at: p, yaw: yawTo(p, from), appearance: hostLook(appearance), anim };
 }
 
 const nearest = <T extends { at: XZ }>(items: T[], p: XZ) => [...items].sort((a, b) => dist(a.at, p) - dist(b.at, p));
@@ -214,7 +217,7 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
     const gift = pc.given?.('gift') ? undefined : 'energy', hello = gift ? 'Welcome to campus! Take an energy drink, on me.' : 'Good to see you again!';
     const steps: Step[] = [{ type: 'go', text: 'Meet Casey (WASD to walk)', at: meet, radius: 3.5, gift, quiet: true,
       intro: ['Casey', 'Over here! You must be new. Come say hi.'],
-      npc: { at: meet, yaw: yawTo(meet, start), appearance: { seed: 4127, outfit: 'staff', shirt: '#ff5f05' }, anim: 'wave' } }];
+      npc: { at: meet, yaw: yawTo(meet, start), appearance: hostLook({ seed: 4127, outfit: 'staff', shirt: '#ff5f05' }), anim: 'wave', name: 'Casey' } }];
     if (gem) steps.push({ type: 'collect', text: 'Grab the keepsake (hold Shift to run)', at: gem.at, radius: 3.5, site: gem,
       intro: ['Casey', `${hello} See that orange I? There are ${pc.collectibles.length} of them hidden around here.`] });
     const last = gem?.at ?? meet;
@@ -267,10 +270,10 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
       }
       if (!drops.length) return null;
       let prev = kitchen.at, total = 0;
-      const steps: Step[] = [go(kitchen, `Pick up ${order}`, { refill: true, progress: `0/${drops.length}`, ...(tip ? { lore: [tip.id], done: [kitchen.name, gist(tip.text)] as [string, string] } : {}), npc: greeter(sites, kitchen.at, from, student(rng, { outfit: 'staff', backpack: false }), 'interact') })];
+      const steps: Step[] = [go(kitchen, `Pick up ${order}`, { refill: true, progress: `0/${drops.length}`, ...(tip ? { lore: [tip.id], done: [kitchen.name, gist(tip.text)] as [string, string] } : {}), npc: greeter(sites, kitchen.at, from, student(rng, { outfit: 'staff', backpack: false }, { role: 'kitchen staff' }), 'interact') })];
       drops.forEach((d, j) => {
         const leg = along(sites, 'walk', prev, d.at, n < 0), part = wage(leg / PACE.foot); total += part;
-        steps.push(go(d, `Deliver to ${d.name}`, { time: allowance(leg, PACE.walk, 18), progress: `${j}/${drops.length}`, npc: greeter(sites, d.at, prev, student(rng)), done: study && customTurn(n) && d === study.site ? ['Tired student', 'You made it! I came down the moment you texted.'] : ['Customer', pick(THANKS, rng)], lore: study && customTurn(n) && d === study.site ? [study.id] : undefined, pay: j < drops.length - 1 ? five(part * 0.6) : 0 }));
+        steps.push(go(d, `Deliver to ${d.name}`, { time: allowance(leg, PACE.walk, 18), progress: `${j}/${drops.length}`, npc: greeter(sites, d.at, prev, student(rng, {}, { role: roleAt('customer', d.name) })), done: study && customTurn(n) && d === study.site ? ['Tired student', 'You made it! I came down the moment you texted.'] : ['Customer', pick(THANKS, rng)], lore: study && customTurn(n) && d === study.site ? [study.id] : undefined, pay: j < drops.length - 1 ? five(part * 0.6) : 0 }));
         prev = d.at;
       });
       const reward = five(total - steps.reduce((t, s) => t + (s.pay ?? 0), 0)) + (study && customTurn(n) ? 20 : 0);
@@ -399,11 +402,13 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
     const steps: Step[] = [];
     let prev = cab.lane;
     const visited: XZ[] = [];
+    let fare: Gender;
+    const fareFits = (l: { name?: string }) => (placeGender(l.name) ?? fare) === fare;
     const choose = (ride: boolean, first: boolean): Stop | null => {
       const [near, far] = ride ? [220, 520] : [80, 300], road = driveFrom(sites.graph('legal'), prev, 800), roams = dist(prev, cab.lane) > 350;
-      const look = (pool: Site[], hi: number, lo = near) => stopsNear(prev, visited, road, pool, lo, hi);
+      const look = (pool: Site[], hi: number, lo = near) => stopsNear(prev, visited, road, pool.filter(fareFits), lo, hi);
       const join = (to: Stop[], more: Stop[]) => { for (const o of more) if (to.every((s) => dist(s[1].lane, o[1].lane) >= 35 && s[0].name !== o[0].name)) to.push(o); return to; };
-      const build = (hi: number, kinds: RegExp, limit: number) => sites.buildingsAround(prev, near * 0.8, hi, kinds, limit, isVenue);
+      const build = (hi: number, kinds: RegExp, limit: number) => sites.buildingsAround(prev, near * 0.8, hi, kinds, limit, (q) => isVenue(q) && fareFits(q));
       const topUp = (hi: number, kinds: RegExp) => join(all, look(build(hi, kinds, 24), hi).sort((a, b) => a[2] - b[2]).slice(0, 5));
       const stars = look(fares, far);
       let all = join([...stars], look(build(far, FARES, 24), far));
@@ -414,7 +419,7 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
         if (all.length < 3) topUp(hi, ANYPLACE);
       }
       if (!all.length && !ride) {
-        const any = sites.buildingsAround(prev, 60, 480, /./, 24, (q) => !!q.name && !/ & /.test(q.name));
+        const any = sites.buildingsAround(prev, 60, 480, /./, 24, (q) => !!q.name && !/ & /.test(q.name) && fareFits(q));
         all = look([...landmarks, ...any], 520, 60).sort((a, b) => a[2] - b[2]).slice(0, 4);
       }
       if (!all.length) return null;
@@ -433,13 +438,14 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
       return got;
     };
     const safe = late() ? safeRide : undefined;
-    const o = Math.floor(rng() * RIDERS.length), riders = [...RIDERS.slice(o), ...RIDERS.slice(0, o)];
+    const o = Math.floor(rng() * RIDERS.length), riders = new Set<string>();
     for (let j = 0; j < 3; j++) {
+      fare = decideGender({ role: 'rider', seed: `fare:${o}:${j}:${Math.round(prev[0])}:${Math.round(prev[1])}` });
       type Curb = NonNullable<ReturnType<Sites['curb']>>;
       const leg = (ride: boolean) => (n >= 0 && choose(ride, !ride && j === 0)) || ((ride ? search(220, 520, true) : search(80, 300, false)) ?? search(150, 1300, false));
       const search = (near: number, far: number, ride: boolean): [Site, Curb, number] | null => {
         const road = driveFrom(sites.graph('legal'), prev, far + 300), roams = dist(prev, cab.lane) > 350;
-        const fresh = (l: Site) => dist(l.at, prev) > near * 0.7 && sites.within(l.at) && visited.every((v) => dist(v, l.at) > 50);
+        const fresh = (l: Site) => fareFits(l) && dist(l.at, prev) > near * 0.7 && sites.within(l.at) && visited.every((v) => dist(v, l.at) > 50);
         const fits = (l: Site) => { if (!fresh(l)) return false; const d = road(l.at); return d < far && (!ride || d > near); };
         const local = (l: Site[]) => { const back = roams ? l.filter((q) => dist(q.at, cab.lane) < dist(prev, cab.lane)) : []; return back.length ? back : l; };
         const stars = local(fares.filter((l) => dist(l.at, prev) < far * 0.8 && fits(l)));
@@ -451,7 +457,7 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
             : t < 7 && (others ??= fallback()).length ? pick(others, rng)
             : sites.destination(prev, near * 0.8, far * 0.7, ANYPLACE, rng, visited);
           const k = s && sites.curb(s.at);
-          if (!s || !k || dist(k.lane, prev) <= 60 || visited.some((v) => dist(v, s.at) <= 50)) continue;
+          if (!s || !k || !fareFits(s) || dist(k.lane, prev) <= 60 || visited.some((v) => dist(v, s.at) <= 50)) continue;
           const len = Math.max(road(k.lane), dist(k.lane, prev));
           if (len > far || (ride && len < near) || len > dist(k.lane, prev) * 2.5 + 150) { if (!spare || len < spare[2]) spare = [s, k, len]; continue; }
           visited.push(s.at);
@@ -462,13 +468,19 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
         return [spare[0], spare[1], along(sites, 'legal', prev, spare[1].lane)];
       };
       const A = leg(false); if (!A) break;
-      const rider = riders[j], prog = `${j}/3`;
+      const prog = `${j}/3`;
       const night = j === 1 ? safe : undefined, chat = !night && j === 1 && lore?.loose.length ? pick(lore.loose.filter((l) => inHours(l.hours, hour()) && /talk|Daily|History|year/.test(l.group)), rng) : undefined;
-      steps.push({ type: 'stop', text: `Pick up ${rider} near ${A[0].name}`, at: A[1].lane, radius: 10, yaw: A[1].yaw, time: allowance(A[2], PACE.traffic, 22), progress: prog,
-        npc: { at: A[1].curb, yaw: yawTo(A[1].curb, A[1].lane), appearance: student(rng, { outfit: rng() < 0.5 ? 'casual' : 'student' }), anim: 'wave' } });
+      const outfit = rng() < 0.5 ? 'casual' : 'student', seed = Math.floor(rng() * 1e6);
       prev = A[1].lane;
       const B = leg(true);
-      if (!B) { steps.pop(); break; }
+      if (!B) break;
+      const role = [A[0].name, B[0].name].map((p) => fareRole(p)).find((r) => roleGender(r)) ?? roleAt('rider', A[0].name, B[0].name);
+      const gender = decideGender({ gender: fare, role, seed });
+      const { name: rider } = personaOf({ gender, role, seed, names: namesFor(gender, RIDERS.filter((r) => !riders.has(r))) });
+      riders.add(rider);
+      const look = personLook({ seed, outfit, backpack: true }, { gender, role, name: rider });
+      steps.push({ type: 'stop', text: `Pick up ${rider} near ${A[0].name}`, at: A[1].lane, radius: 10, yaw: A[1].yaw, time: allowance(A[2], PACE.traffic, 22), progress: prog,
+        npc: { at: A[1].curb, yaw: yawTo(A[1].curb, A[1].lane), appearance: look, anim: 'wave', name: rider } });
       const told = night ?? chat;
       steps[steps.length - 1].done = [rider, told ? `To ${B[0].name}, thanks. Did you know? ${gist(told.text)}` : `${pick(CHATTER, rng)} ${B[0].name}, please.`];
       if (told) steps[steps.length - 1].lore = [told.id];
@@ -534,7 +546,7 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
       const s = l.site!, r = rite(l), prev = route[j - 1]?.site!.at ?? from;
       return { type: r ? 'ritual' : 'go', act: r?.act, buff: r?.buff, text: r ? `${s.name}: ${r.act}` : `Visit ${s.name}: ${l.name}`, at: s.at, radius: 8, site: s, progress: `${j}/${route.length}`,
         intro: j === 0 ? ['Campus guide', 'Time to try a few local customs. Follow the markers.'] : undefined,
-        done: [l.name, l.text], lore: [l.id], npc: greeter(sites, s.at, prev, student(rng, /spirit|talk/.test(l.group) ? { shirt: '#FF5F05' } : {}), r ? 'idle' : 'talk') };
+        done: [l.name, l.text], lore: [l.id], npc: greeter(sites, s.at, prev, student(rng, /spirit|talk/.test(l.group) ? { shirt: '#FF5F05' } : {}, { role: 'campus guide' }), r ? 'idle' : 'talk') };
     }) };
   }, true, true);
 
@@ -561,7 +573,7 @@ export function buildActivities(sites: Sites, pc: PlannerCtx): Activity[] {
         if (!pose) return step;
         const d = dist(s.at, s.center) || 1, at = sites.open([s.at[0] + ((s.center[0] - s.at[0]) / d) * Math.min(3, d / 2), s.at[1] + ((s.center[1] - s.at[1]) / d) * Math.min(3, d / 2)], 8, 0.6);
         return { ...step, text: `${pose.name}: aim and press E`, pay: 15, lore: [pose.id], done: ['Happy subject', `Great one! ${gist(pose.text)}`],
-          npc: { at, yaw: yawTo(at, step.at), appearance: student(rng, { backpack: false, shirt: '#13294B' }), anim: 'wave' } };
+          npc: { at, yaw: yawTo(at, step.at), appearance: student(rng, { backpack: false, shirt: '#13294B' }, { role: 'photo subject' }), anim: 'wave' } };
       }),
     }));
   });

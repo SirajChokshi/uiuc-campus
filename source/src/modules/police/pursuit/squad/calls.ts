@@ -1,10 +1,10 @@
 export const CALLS = {
-  behind: ['I have the tail. You catch up.', 'Taking over. Stay with us.', 'Passing you. I have got them.', 'My turn up front!', 'Relieving you. I am on them.', 'Tag, I am it. Taking the lead.'],
+  behind: ['I have the tail. You catch up.', 'Taking over. Stay with us.', 'Passing you. I have got {him}.', 'My turn up front!', 'Relieving you. I am on {him}.', 'Tag, I am it. Taking the lead.'],
   crashed: ['They are down! I am taking over.', 'Lead car is out. I have got this.', 'I will take it from here. You okay?', 'Picking up the chase. Hang in there!'],
-  turned: ['They turned my way! I have them now.', 'Coming right to me. I will take it.', 'Got them on my street. Taking over.'],
-  parallel: ['Running parallel on {street}.', 'I will shadow them on {street}.', 'Taking {street}, one block over.', 'Covering the side turns from {street}.'],
-  parallelAny: ['Running one block over.', 'I will cover the side streets.', 'Shadowing them from the next street.'],
-  split: ['Lost them. Split up!', 'Fan out, everybody take a street.', 'No visual. Each of us checks a way.', 'Spread out and find them!'],
+  turned: ['{She} turned my way! I have {him} now.', 'Coming right to me. I will take it.', 'Got {him} on my street. Taking over.'],
+  parallel: ['Running parallel on {street}.', 'I will shadow {him} on {street}.', 'Taking {street}, one block over.', 'Covering the side turns from {street}.'],
+  parallelAny: ['Running one block over.', 'I will cover the side streets.', 'Shadowing {him} from the next street.'],
+  split: ['Lost {him}. Split up!', 'Fan out, everybody take a street.', 'No visual. Each of us checks a way.', 'Spread out and find {him}!'],
   check: ['I will check {street}.', 'Checking {street}.', '{street} is mine.'],
 } satisfies Record<string, string[]>;
 

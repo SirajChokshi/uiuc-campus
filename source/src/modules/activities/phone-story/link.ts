@@ -1,4 +1,5 @@
 import type { XZ } from '../../../core/data.ts';
+import type { WorldPerson } from '../phone-offers/people.ts';
 
 export interface StoryChapter { id: string; name: string; about: string; at: XZ; reward: number;   place: string }
 
@@ -6,6 +7,7 @@ export interface StoryPort {
   readonly ctx: object;
   readonly chapters: readonly StoryChapter[];
   completions(id: string): number;
+  person?(id: string): WorldPerson | null;
   recall(key: string): number;
   nightOwed(): boolean;
   opening(): 'ahead' | 'over' | 'none';

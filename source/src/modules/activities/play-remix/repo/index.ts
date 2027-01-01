@@ -4,7 +4,6 @@ import { dist } from '../../graph.ts';
 import type { PackActivity, Session } from '../../packs.ts';
 import { pickupJob as original } from '../../packs/garage/jobs.ts';
 import type { Lot } from '../../packs/garage/lots.ts';
-import { attendant, ownerLook } from '../../packs/garage/staff.ts';
 import { COOL, Panel, WARN } from '../../packs/jobs/panel.ts';
 import { kit, type Plan, type Step } from '../../plan.ts';
 import { chosen } from '../../play-fix/garage/pickup.ts';
@@ -20,6 +19,7 @@ import { Body } from './folk.ts';
 import { Preview, reserve } from '../../play-world/garage/pickup.ts';
 import { openBay, staffed } from '../../play-world/garage/shop.ts';
 import { allowedPickups, pickupAllows, pickupBlurb, pickupKindAllows } from '../../peaceful-missions/jobs/pickup.ts';
+import { attendantLook, ownerLook, recastOffer } from './people.ts';
 
 export const BLURB = `Dez moves cars for classmates stuck in class, and no two pickups go to plan: ${peaceful() ? '' : 'joyriders, '}lost cars, back-seat drivers. For gold: handle each job’s twist well and bring the car in without dents. Your own garage opens with H on foot.`;
 
@@ -70,10 +70,10 @@ export function pickupJob(sites: Sites, lots: Lot[], staff: (on: boolean) => voi
   const build = (P: Posting): Plan => {
     const { offers, lot, hard } = P, lead = offers[0], two = offers.length > 1;
     let run: LiveRun | null = null, choice: Choice | null = null, ahead: Preview[] = [];
-    const desk = { at: lot.desk, yaw: kit.yawTo(lot.desk, lot.at), appearance: attendant(lot), anim: 'wave' as const };
+    const desk = { at: lot.desk, yaw: kit.yawTo(lot.desk, lot.at), appearance: attendantLook(lot), anim: 'wave' as const };
     const npcOf = (o: Posted): NonNullable<Step['npc']> => {
       const at = waitSpot(o.offer) ?? o.offer.place.curb;
-      return { at, yaw: kit.yawTo(at, o.offer.place.lane), appearance: o.offer.client.look, anim: 'wave' };
+      return { at, yaw: kit.yawTo(at, o.offer.place.lane), appearance: recastOffer(o.offer).client.look, anim: 'wave' };
     };
     const take = (s: Session, i: number) => {
       const o = offers[i];
@@ -126,8 +126,8 @@ export function pickupJob(sites: Sites, lots: Lot[], staff: (on: boolean) => voi
         stage(_w, h) { openBay(h.ctx, lot); for (const o of offers) reserve(o.offer, h, o.def.ground?.(o.offer)); },
         begin(s) {
           const C = s.ctx.services.characters;
-          for (const o of offers) o.offer.client.look = ownerLook(o.offer.client.name, o.offer.client.look, C);
-          desk.appearance = attendant(lot, C);
+          for (const o of offers) { recastOffer(o.offer); o.offer.client.look = ownerLook(o.offer.client, o.offer.place.name, C); }
+          desk.appearance = attendantLook(lot, C);
           plan.script!.fastTravel = undefined;
           staff(false); s.cleanup(() => staff(true));
           first.npc = undefined;

@@ -14,6 +14,7 @@ import { leftProp, shiftPerson } from '../../play-real/jobs/shift.ts';
 import type { Sites } from '../../sites.ts';
 import { questWorld, type After, type Keep, type QuestSet, type QuestWorld } from '../index.ts';
 import { Sight } from './sight.ts';
+import { fitsLook, stampLook } from '../persona.ts';
 
 const SPAN = 130;
 const NEAR = 340;
@@ -237,11 +238,12 @@ export class Scenery {
   }
 
 
-  hand(at: XZ, yaw: number, look: Appearance, o: HandOpts = {}): Hand {
+  hand(at: XZ, yaw: number, asked: Appearance, o: HandOpts = {}): Hand {
+    const look = stampLook(asked, { name: o.cast?.name, role: 'helper' }, this.ctx.services.characters);
     const pl = this.place(at), id = o.id ?? `who@${spotKey(at)}`, old = pl.set.get<Hand>(id);
     const fresh = { at: [at[0], at[1]] as XZ, yaw, look, anim: o.anim ?? 'idle', or: o.or, cast: o.cast, due: o.due ?? DUE, round: o.round ?? 0, claimed: false, off: false, away: 0, came: undefined, tried: false };
     const f0 = old && !this.hands.includes(old) ? old.f : null;
-    if (old && f0 && !f0.carried && !f0.each && f0.lift <= 0.05 && !held(f0.ch) && !enrolled(f0.ch)?.released) {
+    if (old && f0 && !f0.carried && !f0.each && f0.lift <= 0.05 && !held(f0.ch) && !enrolled(f0.ch)?.released && fitsLook(f0.ch, look) && fitsLook(old.look, look)) {
       const walk = dist(f0.p, at) < 35 && this.sites.clearLine(f0.p, at) && !this.sites.fenced(f0.p, at);
       if (walk || (!this.sight.seen(f0.p, 1) && !this.sight.seen(at, 1))) {
         Object.assign(old, fresh);
@@ -275,6 +277,7 @@ export class Scenery {
   when(h: Hand, fn: (f: Figure) => void) { h.claimed = true; if (h.shown && h.f) fn(h.f); else h.came = fn; }
 
   private body(h: Hand, from: XZ) {
+    h.look = stampLook(h.look, { name: h.cast?.name, role: 'helper' }, this.ctx.services.characters);
     if (h.cast) this.own.cast(h.look, h.cast);
     h.f = this.own.make(from, h.yaw, h.look, h.anim, h.or);
     if (h.f) this.byFig.set(h.f, h); else this.drop(h);

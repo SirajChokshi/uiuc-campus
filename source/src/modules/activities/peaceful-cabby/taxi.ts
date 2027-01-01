@@ -1,4 +1,6 @@
 import { peaceful } from '../../../core/peaceful.ts';
+import type { Gender } from '../../characters/api.ts';
+import { aboutRider } from '../cabby-core/gender.ts';
 import type { Contract } from '../missions/gigs.ts';
 import type { Plan } from '../plan.ts';
 import { allowed, calm, calmMood, friendly, knowPlaces, missionAllowed, sayable } from './index.ts';
@@ -35,6 +37,9 @@ export function calmTaxi<T extends Plan | null>(p: T, scripted = false): T {
   return p;
 }
 
+const genders = new WeakMap<Contract, Gender>();
+export const knowRider = (c: Contract, g: Gender) => { genders.set(c, g); };
+
 export function calmDeals(deals: Iterable<Contract>) {
   if (!peaceful()) return;
   for (const c of deals) {
@@ -45,7 +50,7 @@ export function calmDeals(deals: Iterable<Contract>) {
     if (c.ouch) c.ouch = calm(c.ouch, 'Whoa! Everything okay up there?');
     if (c.late) c.late = calm(c.late, 'Are we taking the scenic route?');
     if (c.slow) c.slow = calm(c.slow, 'You can go a bit faster. I trust you.');
-    if (c.hint) c.hint = calm(c.hint, 'Easygoing rider. Just get them there');
+    if (c.hint) c.hint = calm(c.hint, aboutRider('Easygoing rider. Just get {him} there', { name: c.who, gender: genders.get(c), seed: 0 }));
     if (c.chat) c.chat = friendly(c.chat);
     if (c.favor) { c.favor.text = calm(c.favor.text, 'Could we stop for a coffee on the way?'); c.favor.thanks = calm(c.favor.thanks, 'Perfect. Thank you!'); }
     if (c.soul?.rider) c.soul.rider = calmMood(c.soul.rider);

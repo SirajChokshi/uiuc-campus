@@ -1,3 +1,4 @@
+import { bodyGender } from '../../../activities/phone-offers/people.ts';
 import { BINDINGS, type PadLayout } from '../../../../core/input.ts';
 import { keymap } from '../../../../core/keymap.ts';
 import { thisRelease } from '../../../../core/release.ts';
@@ -47,7 +48,7 @@ export function root(x: Env, app: AppHost): PageSpec {
     build(page, own) {
       const ui = page.ui, p = phone.prefs, go = (id: PageId) => () => app.push(PAGES[id](x, app));
       const me = profile(x);
-      const card = ui.row({ key: 'profile', title: me.name, subtitle: me.line, lead: face(ui, 58), run: go('profile') });
+      const card = ui.row({ key: 'profile', title: me.name, subtitle: me.line, lead: face(ui, 58, x), run: go('profile') });
       card.classList.add('settings-me');
       const paper = currentPaper(os);
       return [
@@ -78,8 +79,9 @@ function speaker(ui: Kit, kind: 'low' | 'high' | 'off') {
   return ui.div(`settings-spk settings-spk-${kind}`, ui.glyph(g.body), kind === 'low' ? null : ui.glyph(g.waves));
 }
 
-function face(ui: Kit, size: number) {
-  const e = ui.div('settings-face', ui.glyph(G.person));
+function face(ui: Kit, size: number, x: Env) {
+  const e = ui.div('settings-face', ui.glyph(G.person)), S = x.os.ctx.services, gender = bodyGender(S.player?.character, S.characters);
+  if (gender) e.setAttribute('data-gender', gender);
   e.style.setProperty('--s', `${size}px`);
   return e;
 }
@@ -115,7 +117,7 @@ function profilePage(x: Env, app: AppHost): PageSpec {
       const links = [link('stats', 'Stats', 'chart', 'green'), link('homes', 'Homes', 'home-fill', 'teal'), link('journal', 'Journal', 'book', 'indigo'), link('pack', 'Backpack', 'pack', 'brown')].filter(Boolean);
       const rep = S.activities?.openProgress && r ? ui.row({ key: 'rep', title: 'Reputation', glyph: 'trophy', color: 'orange', run: () => app.leave(() => S.activities!.openProgress!()) }) : null;
       return [
-        ui.div('settings-id', face(ui, 84), ui.div('settings-id-name', me.name), ui.div('settings-id-line', r?.title || 'Student on campus')),
+        ui.div('settings-id', face(ui, 84, x), ui.div('settings-id-name', me.name), ui.div('settings-id-line', r?.title || 'Student on campus')),
         r ? ui.section({ title: 'Standing', footer: r.left }, ui.div('settings-rank', ui.div('settings-rank-head', ui.div('settings-rank-level', `Level ${r.level}`), ui.div('settings-rank-pts', `${plural(Math.floor(r.points), 'point')}`)), ui.progress(r.v))) : null,
         ui.section(null,
           info(ui, 'Cash', phone.fmt.money(st.money)),

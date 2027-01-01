@@ -2,6 +2,7 @@ import type { Ctx } from '../../../core/types.ts';
 import type { Signals } from '../bugwalk/signal.ts';
 import { headsOf } from '../entry-cues/heads.ts';
 import type { Host, Melee } from '../melee/director.ts';
+import { fighterGender } from '../voice/fighter.ts';
 import { Coach, FLAG, FightRead, type Bout } from './fightread.ts';
 import { FightView } from './fightview.ts';
 
@@ -17,6 +18,7 @@ export function guideFights(ctx: Ctx, host: Host, melee: Melee): Melee {
     saved = flag;
     if (read) { read.coach = new Coach(flag); return read; }
     const r = (read = inner.fightGuide = new FightRead(inner, host.player.position, new Coach(flag)));
+    r.genderOf = (f) => fighterGender(ctx.services, f);
     view = new FightView(ctx, host.player.position);
     const ev = ctx.events;
     ev.on('melee:windup', (e) => r.windup(e));

@@ -2,7 +2,7 @@ import { variantAllowed } from '../../peaceful-friendly/variants.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import { Grounds } from '../../play-world/explore/grounds.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { type Anim, type Appearance, pickModel } from '../../../characters/api.ts';
 import type { Markers } from '../../fx.ts';
 import { Voice } from '../../play-patience/patience.ts';
 import type { Person as Cast } from '../../play-real/api.ts';
@@ -18,19 +18,19 @@ import { clock } from '../../store.ts';
 import { Hunt, huntScore, purse, step, TUNE, type Ev, type Mover } from './hunt.ts';
 import type { Site, Switches } from './layout.ts';
 import { Sketch } from './sketch.ts';
-import { CARRIERS, GOAL, hello, HOST, LOOT, PRANKS, REGGIE, RIVAL, RIVAL_LOOK, TITLE } from './words.ts';
+import { CARRIERS, GOAL, hello, HOST, LOOT, ofRival, PRANKS, REGGIE, RIVAL, RIVAL_LOOK, TITLE } from './words.ts';
+import { type CastLook, keepLook, knownModels, recurringLook, spawning } from '../persona.ts';
+import { outingLook, outingPerson } from '../outing-cast.ts';
 
 const L = POSTS, GREEN = '#5fc98a', BLUE = '#4aa8e8', RED = '#ef5a62', AMBER = '#f7bb45', VIOLET = '#b07cff';
 
 interface Puppet { p: Person; m: Mover; leg: number; cast: Cast | null; still: number; was: XZ; check: number; pose: Anim }
 
-function dress(ctx: Ctx, name: string, look: Appearance, sex: string): Appearance {
-  const C = ctx.services.characters, g = sex === 'female' ? 'female' : 'male';
-  const cast = safely(() => C?.castFor?.({ name, id: `treasure-${name}`, sex: g, outfit: look.outfit === 'player' ? undefined : look.outfit, backpack: look.backpack }));
-  if (cast) return cast;
-  const m = (safely(() => C?.models?.()) ?? []).filter((q) => q.sex === sex && /^(casual|student|athlete)$/.test(q.outfit) && /^(student|grad_student|casual|visitor|fan)?$/.test(q.occupation ?? '') && !/winter/i.test(q.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
-  const k = m[(look.seed ?? 0) % (m.length || 1)];
-  return k ? { ...look, outfit: k.outfit, model: k.id } : look;
+export function dress(ctx: Ctx, name: string, plain: Appearance, role = 'walker'): CastLook {
+  const C = ctx.services.characters, look = keepLook(plain, { role, name }, C), g = look.gender;
+  const m = (safely(() => C?.models?.()) ?? []).filter((q) => /^(casual|student|athlete)$/.test(q.outfit) && /^(student|grad_student|casual|visitor|fan)?$/.test(q.occupation ?? '') && !/winter/i.test(q.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const k = pickModel(knownModels(m), g, look.seed ?? 0), fallback = k ? { ...look, outfit: k.outfit, model: k.id } : look;
+  return recurringLook(C, { name, id: `treasure-${name}`, gender: g, outfit: look.outfit === 'player' ? undefined : look.outfit, backpack: look.backpack }, fallback, look.role);
 }
 const rigColor = (j: number) => (j === 2 ? 0x50ff90 : 0x40c0ff);
 const postsOf = (S: Site) => (S.stops ? S.posts.slice(0, 2) : S.posts);
@@ -42,8 +42,9 @@ export function stageHunt(w: Grounds, sites: Site[]) {
   const names: string[] = [], id = (n: string) => { const k = w.slot(n, names.filter((q) => q === n).length); names.push(n); return k; };
   for (const S of sites) {
     postsOf(S).forEach((p, j) => w.prop('tripod', p, kit.yawTo(p, S.at), rigColor(j)));
-    if (S.rival) w.person(RIVAL, S.rival.from, dress(w.ctx, RIVAL, RIVAL_LOOK, 'male'), w.here, { id: id(RIVAL), pose: 'phone', fixed: true });
-    if (S.stops) { const c = CARRIERS[S.flavor]; w.person(c.name, S.stops[0], dress(w.ctx, c.name, c.look, c.sex), w.here, { id: id(c.name), pose: 'phone', fixed: true }); }
+    const stand = (n: string, at: XZ, look: CastLook) => { const k = id(n); outingPerson((q, l) => spawning(w.ctx.services.pedestrians, () => w.person(q, at, l, w.here, { id: k, pose: 'phone', fixed: true })), n, look, w, k, w.ctx.services.characters); };
+    if (S.rival) stand(RIVAL, S.rival.from, dress(w.ctx, RIVAL, RIVAL_LOOK));
+    if (S.stops) { const c = CARRIERS[S.flavor]; stand(c.name, S.stops[0], dress(w.ctx, c.name, c.look)); }
   }
   if (!again) w.retain((s) => DUG.has(s.kind) && sites.every((S) => gap(s.at, S.at) > 35 && (!S.decoy || gap(s.at, S.decoy) > 20) && S.posts.every((p) => gap(s.at, p) > 6)));
   w.sweep();
@@ -69,8 +70,8 @@ export class TreasureRun extends Outing {
     this.music(0.4, 'quest');
     this.hunts = sites.map((q) => new Hunt(q));
     this.hunts.forEach((h, i) => {
-      if (h.rival) this.cast[i] = this.puppet(RIVAL, h.rival, this.dress(RIVAL, RIVAL_LOOK, 'male'), 'foe');
-      if (h.carrier) { const c = CARRIERS[h.site.flavor]; this.cast[i] = this.puppet(c.name, h.carrier, this.dress(c.name, c.look, c.sex), 'extra'); }
+      if (h.rival) this.cast[i] = this.puppet(RIVAL, h.rival, this.dress(RIVAL, RIVAL_LOOK), 'foe');
+      if (h.carrier) { const c = CARRIERS[h.site.flavor]; this.cast[i] = this.puppet(c.name, h.carrier, this.dress(c.name, c.look), 'extra'); }
     });
   }
   private hunts: Hunt[]; private cast: (Puppet | undefined)[] = [];
@@ -78,7 +79,11 @@ export class TreasureRun extends Outing {
   get phase() { return this.busy ? 'busy' : this.h?.phase === 'seek' ? (this.h.carrier ? 'chase' : 'dig') : this.h?.phase === 'over' ? 'found' : this.h?.phase ?? 'go'; }
 
   private get world() { return Grounds.of(this.s)!; }
-  private dress(name: string, look: Appearance, sex: string): Appearance { return dress(this.ctx, name, look, sex); }
+  private dress(name: string, look: Appearance) { return dress(this.ctx, name, look); }
+  override person(...a: Parameters<Outing['person']>) {
+    const C = this.ctx.services.characters, w = Grounds.of(this.s), id = w?.slot(a[0], this.people.filter((q) => q.name === a[0]).length) ?? a[0];
+    return outingPerson((n, look) => spawning(this.ctx.services.pedestrians, () => super.person(n, a[1], look, a[3])), a[0], outingLook(a[0], a[2], 'walker', C), w, id, C, a[1]);
+  }
   private puppet(name: string, m: Mover, look: Appearance, role: 'foe' | 'extra'): Puppet {
     const p = this.person(name, m.at, look);
     const cast = (safely(() => this.ctx.services.real?.find(p.actor ?? p.body)) as Cast | null | undefined) ?? null;
@@ -199,7 +204,7 @@ export class TreasureRun extends Outing {
       }
       case 'rival':
         who?.say(e.what === 'half' ? REGGIE.taunt[S.flavor % 2] : REGGIE[e.what]);
-        if (e.what === 'fooled') { this.sound('cheer', 0.4); this.s.hud.toast(h.clock < 0 ? `${RIVAL} fell for it! He’ll start late` : `${RIVAL} fell for it! +${Math.round(h.rival!.wait)} s`, 3); this.say(RIVAL, REGGIE.fooled, true); }
+        if (e.what === 'fooled') { this.sound('cheer', 0.4); this.s.hud.toast(h.clock < 0 ? ofRival(`${RIVAL} fell for it! {He}’ll start late`) : `${RIVAL} fell for it! +${Math.round(h.rival!.wait)} s`, 3); this.say(RIVAL, REGGIE.fooled, true); }
         else if (e.what === 'back') this.say(RIVAL, REGGIE.back, true);
         else { this.sound('timer_tick'); this.chat(RIVAL, REGGIE[e.what]); }
         return;
@@ -217,7 +222,7 @@ export class TreasureRun extends Outing {
         this.lost++; who?.gesture('cheer', 3); who?.say(REGGIE.won);
         this.say(RIVAL, REGGIE.won, true); if (this.i < this.sites.length - 1) this.say(HOST, 'Reggie got there first. Insufferable. Onward.');
         this.sound('error'); this.s.hud.toast(`${RIVAL} dug up the cache`, 3);
-        this.ui.set({ title: `${RIVAL} won this one`, body: 'He’ll be insufferable for weeks.', extra: [], stats: [], note: '' });
+        this.ui.set({ title: `${RIVAL} won this one`, body: ofRival('{He}’ll be insufferable for weeks.'), extra: [], stats: [], note: '' });
         this.ui.gauges([]); this.ui.compass(null);
         this.finish();
         return;
@@ -286,7 +291,7 @@ export class TreasureRun extends Outing {
     } else if (h.phase === 'go') {
       body = h.reads.length ? `One bearing down. Head to post ${L[next]} for a second.` : `Take a bearing at post 1 or 2. The beacon is somewhere ${S.where}.`;
       if (h.rival && h.clock < 0) extra = [`${RIVAL} sets off at your first bearing.`];
-      if (h.canBluff()) extra.push(`Get near ${RIVAL} (marked on your map) to feed him a fake tip and buy time.`);
+      if (h.canBluff()) extra.push(ofRival(`Get near ${RIVAL} (marked on your map) to feed {him} a fake tip and buy time.`));
     } else if (h.carrier) {
       title = `Catch ${C.name}`;
       body = `Jog up to ${C.name} for the beacon, or wait at their next stop.`;

@@ -1,7 +1,7 @@
 import type { XZ } from '../../../../../core/data.ts';
 import { dist } from '../../../graph.ts';
 import type { GaugePanel } from '../../../packs.ts';
-import { extra, type Line } from '../../../packs/story/cast.ts';
+import { type Line } from '../../../packs/story/cast.ts';
 import { anim } from '../../../packs/story/hooks.ts';
 import type { Person } from '../../../packs/story/person.ts';
 import type { PropKind } from '../../../packs/story/props.ts';
@@ -11,6 +11,7 @@ import { GOLD, GOOD, prompt, task } from '../kit.ts';
 import { Voice } from '../../../play-patience/patience.ts';
 import { BUDGET, budgetScore, exact, fullest, Hunch, PRICES, strands, wasteOf } from './rules.ts';
 import { ahead, recall } from './scene.ts';
+import { extra } from '../../story-cast.ts';
 
 const GOODS: { name: string; prop: PropKind; who: string; seed: number; pitch: string; thanks: string }[] = [
   { name: 'muffins', prop: 'muffins', who: 'Wren', seed: 4411, pitch: 'Muffins!', thanks: 'Baked this week!' },
@@ -36,7 +37,7 @@ function prepare(c: Call) {
     const g = goods[i], face = kit.yawTo(at, c.spot);
     const o = c.prop(g.prop, at, face);
     if (g.prop === 'pennant' || g.prop === 'bag') o.o.children[0].scale.setScalar(1.6);
-    const p = c.extra(extra(g.who, g.seed), ahead(at, face + Math.PI, 1.3), 'idle', c.spot);
+    const p = c.extra(extra(g.who, g.seed, 'seller'), ahead(at, face + Math.PI, 1.3), 'idle', c.spot);
     stalls.push({ g, price, at, o, p, bought: false, called: false });
   });
   c.data.stalls = stalls;

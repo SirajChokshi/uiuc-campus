@@ -93,7 +93,7 @@ export function keeper(G, H, B, cfg, K) {
     fit();
   }
 
-  const keepable = (t) => t.cls >= 0 && t.had >= 0 && t.had === Math.min(t.cls, t.mp.to) && t.raw !== undefined && !t.mp.busy && !t.mp.hold && !K.opening()?.coarse?.(t);
+  const keepable = (t) => t.cls >= 0 && t.had >= 0 && t.had === Math.min(t.cls, t.mp.to) && t.raw !== undefined && !t.mp.busy && !t.mp.hold && !t.mp.owed && !K.opening()?.coarse?.(t);
 
   function park(r) {
     if (!on()) return false;
@@ -125,7 +125,7 @@ export function keeper(G, H, B, cfg, K) {
     const want = Math.min(t.cls, t.mp.to);
     if (want <= had) {
       if (want < had) {
-        if (H.lower) { t.had = want; H.lower(t, want); } else t.mp.to = had;
+        if (H.lower) { if (!t.texLost) t.had = want; H.lower(t, want); } else t.mp.to = had;
       }
       return done(t);
     }

@@ -7,7 +7,7 @@
 
 import { beforePlay } from './weston-hold.ts';
 import { fromCache } from '../core/cache-guard.ts';
-import { FORMAT, PipeLog, canon, plain, printOf, readSet, writeSet, type PipeSet } from '../core/hillclimb/load/ldflow-pipes.ts';
+import { FORMAT, PipeLog, canon, checkSet, plain, printOf, readSet, writeSet, type PipeSet } from '../core/hillclimb/load/ldflow-pipes.ts';
 import { thisRelease } from '../core/release.ts';
 import { cut, type Any } from './api.ts';
 import { EnginePipes, engineKnown, engineSetFor } from './stall-engine.ts';
@@ -23,6 +23,8 @@ export const LEAST = 150_000;
 export const MEDIUM = 50_000;
 export const BUDGET = 4_500_000;
 export const FIRST = 3_400_000;
+export const TWIN = 0.1;
+export const MORE_SPARE = 600_000;
 export const WINDOW = 350_000;
 const LANES = 3;
 export const PATIENCE = 2500;
@@ -45,7 +47,28 @@ export function printOfCode(s: string) {
   return `${(h >>> 0).toString(36)}.${s.length}`;
 }
 
-interface Entry { d: Any; chars: number; spare?: boolean; state: 'wait' | 'busy' | 'done' | 'gone'; pipe?: Any; job?: Promise<Any> }
+interface Entry { d: Any; chars: number; spare?: boolean; state: 'wait' | 'busy' | 'done' | 'gone'; pipe?: Any; job?: Promise<Any>; twin?: Entry; more?: boolean; bound?: boolean; cost?: number; late?: boolean }
+
+export function twinKey(key: Any): string {
+  if (!key.primitive) return canon(key);
+  const { cullMode: _c, frontFace: _f, ...primitive } = key.primitive;
+  return canon({ ...key, primitive });
+}
+
+function joined(set: PipeSet): { set: PipeSet; more: Any[]; lead: number; at: number } | null {
+  const m = (set as Any).more;
+  if (!m) return null;
+  try { checkSet({ ...m, v: FORMAT, quality: set.quality, features: [] }); } catch { return null; }
+  const groups = set.groups.length, layouts = set.layouts.length, modules = set.modules.length;
+  const more = m.pipes.map((d: Any) => ({
+    ...d, layout: d.layout + layouts, vertex: { ...d.vertex, module: d.vertex.module + modules },
+    ...(d.fragment && { fragment: { ...d.fragment, module: d.fragment.module + modules } }),
+  }));
+  return {
+    set: { ...set, modules: [...set.modules, ...m.modules], groups: [...set.groups, ...m.groups], layouts: [...set.layouts, ...m.layouts.map((l: number[]) => l.map((g) => g + groups))] },
+    more, lead: Number.isInteger(m.lead) ? Math.max(0, m.lead) : 0, at: Number.isInteger(m.at) ? Math.max(0, m.at) : Infinity,
+  };
+}
 
 export class AheadPipes {
   readonly stats = { source: '', listed: 0, prepared: 0, hits: 0, misses: 0, failed: 0, prepK: 0, hitK: 0, missK: 0, bindMs: 0, waitMs: 0, left: 0, heldMs: 0, early: 0 };
@@ -72,6 +95,8 @@ export class AheadPipes {
   private set: PipeSet | null = null;
   private groups = new Map<number, Any>();
   private made = new Map<number, Any>();
+  private codes = new Map<string, Any>();
+  private twins: Entry[] = [];
   private passes = new Map<string, Any>();
   private textures: Any[] = [];
   private idle: (() => void)[] = [];
@@ -117,14 +142,14 @@ export class AheadPipes {
     });
     hook('createRenderPipeline', (was, d) => {
       const e = this.find(d);
-      if (e?.state === 'done') return this.hit(e);
+      if (e?.state === 'done' && (!e.more || e.bound)) return this.hit(e);
       if (e) this.miss(e);
       return was.call(dev, d);
     });
     hook('createRenderPipelineAsync', (was, d) => {
       const e = this.find(d);
-      if (e?.state === 'done') return Promise.resolve(this.hit(e));
-      if (e?.state === 'busy') {
+      if (e?.state === 'done' && (!e.more || e.bound)) return Promise.resolve(this.hit(e));
+      if (e?.state === 'busy' && !e.more) {
         const copy = plain(d, (o) => (this.codeOf.has(o) || this.layoutOf.has(o) ? o : undefined));
         copy.label = d.label;
         this.stats.hits++; this.stats.hitK += Math.round(e.chars / 1000);
@@ -136,7 +161,17 @@ export class AheadPipes {
   }
 
   private hit(e: Entry) { this.stats.hits++; this.stats.hitK += Math.round(e.chars / 1000); return e.pipe; }
-  private miss(e: Entry) { e.state = 'gone'; this.stats.misses++; this.stats.missK += Math.round(e.chars / 1000); }
+  private miss(e: Entry) {
+    e.state = 'gone'; this.stats.misses++; this.stats.missK += Math.round(e.chars / 1000);
+    if (e.more) {
+      e.pipe = undefined; e.late = true;
+      this.unbound = this.unbound.filter((x) => x !== e);
+      if (this.lent.has(e)) this.payer?.drop(1, (pipe) => {
+        for (const x of this.lent) if (x.pipe === pipe) { this.lent.delete(x); this.bound -= x.cost ?? x.chars; if (!x.spare) this.leading--; if (x !== e) this.unbound.push(x); }
+      });
+      this.pump();
+    } else if (this.twins.length) this.pump();
+  }
 
   private key(d: Any, layout: string, vs: string, fs: string | undefined): string | undefined {
     const l = this.layouts.get(layout);
@@ -177,31 +212,70 @@ export class AheadPipes {
       return undefined;
     }
     this.known += n;
+    if (e.more && e.state === 'gone' && !e.late) { e.late = true; this.stats.misses++; this.stats.missK += Math.round(n / 1000); }
     return e.state === 'gone' ? undefined : e;
   }
 
   start(set: PipeSet, source: string) {
     if (this.closed || this.stopped || this.set || !set.features.every((f) => this.dev.features?.has(f))) return;
+    const extra = joined(set);
+    if (extra) set = extra.set;
     this.set = set;
     set.modules.forEach((m, i) => { if (!this.modules.has(m)) this.modules.set(m, i); });
     const mod = set.modules.map((m) => this.modules.get(m)!), gk = set.groups.map((g) => canon(g));
     const lay = set.layouts.map((l, i) => { const k = l.map((g) => gk[g]).join('\n'); if (!this.layouts.has(k)) this.layouts.set(k, i); return this.layouts.get(k)!; });
-    let spent = 0;
+    let spent = 0, saved = 0;
     const lead: number = Number.isInteger((set as Any).lead) ? (set as Any).lead : Infinity;
-    for (const d of set.pipes) {
+    const originals = new Map<string, Entry>();
+    const entry = (d: Any) => {
       const n: Any = { ...d, layout: lay[d.layout], vertex: { ...d.vertex, module: mod[d.vertex.module] } };
       if (d.fragment) n.fragment = { ...d.fragment, module: mod[d.fragment.module] };
-      const key = canon(n), chars = charsOf(set, d);
-      if (this.entries.has(key)) continue;
-      if (spent + chars > BUDGET) break;
-      spent += chars;
-      const e: Entry = { d, chars, state: 'wait', spare: spent > FIRST || this.queue.length >= lead };
-      this.entries.set(key, e); this.queue.push(e);
+      return { key: canon(n), chars: charsOf(set, d), twin: twinKey(n) };
+    };
+    const add = (d: Any, k: ReturnType<typeof entry>, spare: boolean, more = false): Entry => {
+      const twin = originals.get(k.twin);
+      const e: Entry = { d, chars: k.chars, state: 'wait', spare, ...(more && { more }), ...(twin && { twin, cost: Math.ceil(k.chars * TWIN) }) };
+      if (!twin) originals.set(k.twin, e);
+      this.entries.set(k.key, e);
+      return e;
+    };
+    const places: number[] = [];
+    for (const d of set.pipes) {
+      places.push(this.queue.length);
+      const k = entry(d);
+      if (this.entries.has(k.key)) continue;
+      if (spent + k.chars > BUDGET) break;
+      spent += k.chars;
+      const e = add(d, k, spent > FIRST || this.queue.length >= lead);
+      saved += k.chars - (e.cost ?? k.chars);
+      this.queue.push(e);
+    }
+    if (extra) {
+      let room = BUDGET - spent + saved;
+      const front: Entry[] = [], tail: Entry[] = [];
+      extra.more.forEach((d, i) => {
+        const k = entry(d);
+        if (this.entries.has(k.key)) return;
+        const cost = originals.has(k.twin) ? Math.ceil(k.chars * TWIN) : k.chars;
+        if (i < extra.lead && cost <= room) { room -= cost; front.push(add(d, k, false, true)); }
+        else if (i >= extra.lead && cost <= room + MORE_SPARE) { room -= cost; tail.push(add(d, k, true, true)); }
+      });
+      const owed = this.queue.findIndex((e) => e.spare), end = owed < 0 ? this.queue.length : owed;
+      const at = Math.min(end, places[extra.at] ?? end);
+      const behind = front.filter((e) => e.twin && this.queue.indexOf(e.twin) >= at);
+      this.queue.splice(at, 0, ...front.filter((e) => !behind.includes(e)));
+      for (const e of behind) {
+        const o = e.twin!;
+        if (o.spare) { e.spare = true; }
+        this.queue.splice(this.queue.indexOf(o) + 1, 0, e);
+      }
+      this.queue.push(...tail);
+      Object.assign(this.stats, { more: front.length + tail.length });
     }
     this.seen = new Set<string>((set as Any).seen ?? []);
     for (const r of this.early.splice(0)) {
       const k = r.key(), e = k === undefined ? undefined : this.entries.get(k);
-      if (e) { this.known += e.chars; e.state = 'gone'; } else if (this.seen.has(r.print)) this.known += r.n;
+      if (e) { this.known += e.chars; e.state = 'gone'; if (e.more) { e.late = true; this.stats.misses++; this.stats.missK += Math.round(e.chars / 1000); } } else if (this.seen.has(r.print)) this.known += r.n;
     }
     this.stats.source = source; this.stats.listed = this.queue.length;
     this.pump();
@@ -209,7 +283,12 @@ export class AheadPipes {
 
   private describe(d: Any): Any {
     const set = this.set!, dev = this.dev, was = this.was;
-    const mod = (i: number) => was.createShaderModule.call(dev, { code: set.modules[i] });
+    const mod = (i: number) => {
+      const code = set.modules[i];
+      let m = this.codes.get(code);
+      if (!m) this.codes.set(code, (m = was.createShaderModule.call(dev, { code })));
+      return m;
+    };
     const group = (i: number) => { let g = this.groups.get(i); if (!g) this.groups.set(i, (g = was.createBindGroupLayout.call(dev, set.groups[i]))); return g; };
     let layout = this.made.get(d.layout);
     if (!layout) this.made.set(d.layout, (layout = was.createPipelineLayout.call(dev, { bindGroupLayouts: set.layouts[d.layout].map(group) })));
@@ -245,18 +324,31 @@ export class AheadPipes {
   gate() { this.gated = true; }
   until() { this.before = true; }
   release() { this.before = false; if (this.gated) { this.gated = false; this.pump(); } }
-  get busy() { return !this.stopped && (!!this.lanes || !!this.bound || !!this.unbound.length || this.next < this.queue.length); }
+  get busy() { return !this.stopped && (!!this.lanes || !!this.bound || !!this.unbound.length || !!this.twins.length || this.next < this.queue.length); }
+
+  private waits(e: Entry) {
+    const o = e.twin;
+    return !!o && o.state !== 'gone' && !o.bound && (!o.spare || !!e.spare);
+  }
 
   private get owed() { return this.busy && (this.leading > 0 || this.queue.some((e) => !e.spare && (e.state === 'wait' || e.state === 'busy' || this.unbound.includes(e)))); }
   private leading = 0;
 
   private pump() {
     if (this.gated && !this.stopped) return;
+    if (this.twins.length) this.twins = this.twins.filter((e) => {
+      if (e.state !== 'wait') return false;
+      if (this.stopped || this.waits(e)) return true;
+      this.compile(e);
+      return false;
+    });
     while (!this.stopped && this.lanes + this.unbound.length < LANES && this.next < this.queue.length) {
       const e = this.queue[this.next++];
-      if (e.state === 'wait') this.compile(e);
+      if (e.state !== 'wait') continue;
+      if (this.waits(e)) this.twins.push(e);
+      else this.compile(e);
     }
-    if (this.stopped) { this.recall(); this.unbound = []; }
+    if (this.stopped) { this.recall(); this.unbound = []; this.twins = []; }
     if (this.payer?.open && this.payer.joined && !this.stopped) this.lend(this.payer);
     if (this.unbound.length && !this.bound && ((this.before && this.engine?.busy) || !this.may())) {
       if (!this.heldAt) this.heldAt = performance.now();
@@ -264,19 +356,20 @@ export class AheadPipes {
       return;
     }
     if (this.heldAt) { this.stats.heldMs += Math.round(performance.now() - this.heldAt); this.heldAt = 0; }
-    while (this.unbound.length && (!this.bound || this.bound + this.unbound[0].chars <= WINDOW)) {
+    const weight = (e: Entry) => e.cost ?? e.chars;
+    while (this.unbound.length && (!this.bound || this.bound + weight(this.unbound[0]) <= WINDOW)) {
       const batch: Entry[] = [];
       let chars = 0;
-      while (this.unbound.length && (!(this.bound + chars) || this.bound + chars + this.unbound[0].chars <= WINDOW)) {
+      while (this.unbound.length && (!(this.bound + chars) || this.bound + chars + weight(this.unbound[0]) <= WINDOW)) {
         const e = this.unbound.shift()!;
-        batch.push(e); chars += e.chars;
+        batch.push(e); chars += weight(e);
       }
       this.bind(batch, chars);
     }
     if (this.idle.length && !this.owed) for (const f of this.idle.splice(0)) f();
     if (!this.lanes && !this.bound && !this.unbound.length) {
       for (const t of this.textures.splice(0)) t.destroy();
-      this.passes.clear(); this.groups.clear(); this.made.clear();
+      this.passes.clear(); this.groups.clear(); this.made.clear(); this.codes.clear();
       for (const f of this.idle.splice(0)) f();
     }
   }
@@ -290,23 +383,25 @@ export class AheadPipes {
   private lend(P: Payer) {
     for (const e of this.unbound.splice(0)) {
       const lead = e.spare ? 0 : 1;
-      const ok = P.add(e.pipe, fitOf(e.d), e.chars * LIGHT, (ms, fine) => {
-        this.lent.delete(e); this.bound -= e.chars; this.leading -= lead;
+      const w = e.cost ?? e.chars;
+      const ok = P.add(e.pipe, fitOf(e.d), w * LIGHT, (ms, fine) => {
+        this.lent.delete(e); this.bound -= w; this.leading -= lead;
         if (fine) {
+          e.bound = true;
           this.stats.prepared++; this.stats.prepK += Math.round(e.chars / 1000); this.stats.bindMs += ms;
           if (this.before) this.stats.early++;
         } else this.stopped = true;
         this.pump();
       }, e.spare ? 2 : 1);
       if (!ok) { this.unbound.push(e); continue; }
-      this.lent.add(e); this.bound += e.chars; this.leading += lead;
+      this.lent.add(e); this.bound += w; this.leading += lead;
     }
   }
 
   private recall() {
     if (!this.payer || !this.lent.size) return;
     this.payer.drop(1, (pipe) => {
-      for (const e of this.lent) if (e.pipe === pipe) { this.lent.delete(e); this.bound -= e.chars; if (!e.spare) this.leading--; this.unbound.push(e); }
+      for (const e of this.lent) if (e.pipe === pipe) { this.lent.delete(e); this.bound -= e.cost ?? e.chars; if (!e.spare) this.leading--; this.unbound.push(e); }
     });
   }
 
@@ -342,6 +437,7 @@ export class AheadPipes {
       done = dev.queue.onSubmittedWorkDone();
     } catch (err) { done = Promise.reject(err); }
     done.then(() => {
+      for (const e of batch) e.bound = true;
       this.stats.prepared += batch.length; this.stats.prepK += Math.round(chars / 1000); this.stats.bindMs += Math.round(performance.now() - t0);
     }, () => { this.stopped = true; }).then(() => { this.bound -= chars; this.leading -= lead; this.pump(); });
   }
@@ -381,6 +477,7 @@ export class AheadPipes {
     const left = [...this.unbound, ...this.queue.filter((e) => e.state === 'wait' || e.state === 'busy')];
     this.stats.left = left.length;
     for (const e of left) { e.state = 'gone'; e.pipe = undefined; }
+    this.twins = [];
     this.early = [];
     this.pump();
   }
@@ -395,7 +492,7 @@ export class AheadPipes {
     if (this.closed) return;
     this.closed = this.stopped = true; this.log = null;
     for (const k of HOOKS) if (this.dev[k] === this.mine[k]) { if (this.had[k]) this.dev[k] = this.was[k]; else delete this.dev[k]; }
-    this.modules.clear(); this.layouts.clear(); this.entries.clear(); this.queue = []; this.unbound = []; this.early = [];
+    this.modules.clear(); this.layouts.clear(); this.entries.clear(); this.queue = []; this.unbound = []; this.early = []; this.twins = []; this.codes.clear();
     this.codeOf = new WeakMap(); this.set = null;
   }
 }
@@ -506,6 +603,7 @@ export function prepareAhead(renderer: unknown, quality: string, url: (p: string
         try {
           if (before && c >= ENOUGH) log.extend(before);
           (log.set as Any).seen = [...new Set([...log.set.pipes.map((d) => printOfCode(log.set.modules[(d.fragment ?? d.vertex).module])), ...((before as Any)?.seen ?? [])])];
+          if (before && c >= ENOUGH && (before as Any).more) (log.set as Any).more = (before as Any).more;
           log.set.build = build;
           if (over) log.set.over = over;
           kept.save(log.set).catch(() => {});

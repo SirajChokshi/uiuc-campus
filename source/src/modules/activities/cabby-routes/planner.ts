@@ -1,5 +1,7 @@
 import type { XZ } from '../../../core/data.ts';
 import { yawForward } from '../../../core/geo.ts';
+import { isTeamVenue } from '../../characters/api.ts';
+import { RIDER, roleAt } from '../cabby-core/gender.ts';
 import type { Hotspot, RideStop } from '../cabby-core/api.ts';
 import type { TripAsk, TripPlan } from '../cabby-core/parts.ts';
 import { dist } from '../graph.ts';
@@ -448,7 +450,8 @@ export class Planner {
     let door = this.doors.get(id);
     if (!door) this.doors.set(id, (door = this.places.doorOf(p, k, pull.curb)));
     const street = k.street ?? this.sites.streetAt(pull.at);
-    const stop: RideStop = { name: p.name, ...(street ? { street } : {}), at: copy(pull.at), curb: copy(pull.curb), yaw: pull.yaw, door: copy(door) };
+    const role = p.business ? (roleAt(p.name) ? RIDER : '') : roleAt(p.name, p.building?.kind) || (p.building?.name && p.building.name !== p.name && !isTeamVenue(p.name) ? roleAt(p.building.name, p.building.kind) : '');
+    const stop: RideStop = { name: p.name, ...(street ? { street } : {}), at: copy(pull.at), curb: copy(pull.curb), yaw: pull.yaw, door: copy(door), ...(role ? { role } : {}) };
     return { p, k, pull, way, len, line, stop };
   }
 

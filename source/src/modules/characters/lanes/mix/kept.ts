@@ -5,12 +5,15 @@ import type { Form } from '../../identity/identities.ts';
 import { dresses, hexOf, uniformFor, uniformOf, wearable } from '../../kit/cast.ts';
 import { CHANNELS, SLOTS, type KitLook } from '../../kit/format.ts';
 import { outfitOf } from '../../looks.ts';
+import { gendersOf, oldGender, retiredGender, roleGender, type Gender } from '../../gender/index.ts';
+import { isOfficer, shownBy, wantedGender, wears } from '../../identity/gender.ts';
+import { uniformed } from '../../identity/officer.ts';
 import { canTint, GARMENTS, tintsFor, type Garment } from '../../tint.ts';
 
 type Tints = Partial<Record<Garment, string>>;
 export interface Kept { seed: number;   model: string | null; vary?: number; tints?: Tints; female?: boolean; kit?: KitLook }
 export interface Fixed { model: Model | null; tints?: Tints; vary?: number; kit?: KitLook }
-interface Entry { id: string; extra?: Record<string, unknown> }
+interface Entry { id: string; name?: string; tags?: readonly string[]; extra?: Record<string, unknown> }
 
 const TAG = 'kept', NONE = '-';
 const SPAN = 0.2;
@@ -35,7 +38,7 @@ function readKitLook(text: string | undefined): KitLook | undefined {
 }
 
 export function writeKept({ seed, model, vary = 1, tints = {}, female, kit }: Kept) {
-  if (model === null) return `${TAG}:${seed}:${NONE}`;
+  if (model === null) return `${TAG}:${seed}:${NONE}${female === undefined ? '' : female ? '|1||f' : '|1||m'}`;
   const sex = female === undefined ? (kit ? '|' : '') : female ? '|f' : '|m';
   return `${TAG}:${seed}:${model}|${vary}|${GARMENTS.map((g) => (tints[g] ?? '').replace('#', '')).join(',')}${sex}${kit ? `|${writeKit(kit)}` : ''}`;
 }
@@ -45,7 +48,7 @@ export function readKept(id: unknown): Kept | null {
   const [, s, ...rest] = id.split(':'), seed = Number(s);
   const [model, size, colours, sex, combo] = rest.join(':').split('|');
   if (!s || !Number.isFinite(seed) || !model) return null;
-  if (model === NONE) return { seed, model: null };
+  if (model === NONE) return sex === 'f' || sex === 'm' ? { seed, model: null, female: sex === 'f' } : { seed, model: null };
   if (size === undefined) return { seed, model };
   const vary = Number(size), out: Kept = { seed, model };
   if (Math.abs(vary - 1) <= SPAN) out.vary = vary;
@@ -59,7 +62,7 @@ export function readKept(id: unknown): Kept | null {
   return out;
 }
 
-export const keep = (seed: number, f: Form) => writeKept({ seed, model: f.model?.id ?? null, vary: f.model ? f.look.height / f.model.height : 1, tints: f.tints, female: f.model?.female, kit: f.kit });
+export const keep = (seed: number, f: Form) => writeKept({ seed, model: f.model?.id ?? null, vary: f.model ? f.look.height / f.model.height : 1, tints: f.tints, female: (f.model && shownBy(f.model) ? shownBy(f.model) === 'female' : f.look.female), kit: f.kit });
 
 export function restore(f: Form, a: Appearance, fixed: Fixed): Form {
   const m = f.model;
@@ -97,19 +100,36 @@ export function successions(entries: readonly Entry[]) {
 export class Saved {
   private next: Map<string, string>;
   private w: Wardrobe;
+  private genders: Map<string, Gender>;
   constructor(w: Wardrobe, entries: readonly Entry[] = []) {
-    this.w = w; this.next = successions(entries);
+    this.w = w; this.next = successions(entries); this.genders = gendersOf(entries);
     for (const [old, kit] of w?.replaced ?? []) if (!this.next.has(old)) this.next.set(old, kit);
+  }
+
+  gender(a: Appearance, seed: number): Gender | null {
+    const k = readKept(a.identity);
+    if (!k || k.seed !== seed) return null;
+    if (k.female !== undefined) return k.female ? 'female' : 'male';
+    if (k.model === null) return oldGender(a, seed);
+    return this.genderOfModel(k.model);
+  }
+
+  genderOfModel(id: string, w = this.w): Gender | null {
+    const m = w.named({ model: id });
+    if (m) return shownBy(m);
+    const heir = this.w ? this.heir(id) : null;
+    return retiredGender(id, this.genders) ?? (heir && shownBy(heir)) ?? null;
   }
 
   find(a: Appearance, seed: number): Fixed | undefined {
     const k = readKept(a.identity);
     if (!k || k.seed !== seed) return undefined;
-    if (k.model === null) return a.outfit === 'staff' && !a.skin && !a.model && this.w.kits?.().length ? undefined : { model: null };
-    const model = this.w.named({ model: k.model });
-    if (model?.kit && !a.skin) return { model, tints: k.tints, vary: k.vary, ...(k.kit && { kit: k.kit }) };
-    if (model && !a.skin && (k.tints || canTint(model.tint, a))) return { model, tints: k.tints, vary: k.vary };
-    const heir = this.standIn(a, k, k.model);
+    const g = wantedGender(a) ?? this.gender(a, seed), officer = a.outfit === 'police' || isOfficer(a.occupation);
+    if (k.model === null) return a.outfit === 'staff' && !officer && !a.skin && !a.model && this.w.kits?.(g).length ? undefined : { model: null };
+    const model = this.w.named({ model: k.model }), fits = wears(model, g, !roleGender(a.role));
+    if (model?.kit && !a.skin && fits) return { model, tints: k.tints, vary: k.vary, ...(k.kit && { kit: k.kit }) };
+    if (model && !a.skin && fits && (k.tints || canTint(model.tint, a))) return { model, tints: k.tints, vary: k.vary };
+    const heir = this.standIn(a, k, k.model, g);
     return heir ? { model: heir, vary: k.vary } : undefined;
   }
 
@@ -121,17 +141,18 @@ export class Saved {
     return null;
   }
 
-  private standIn(a: Appearance, k: Kept, was: string): Model | null {
+  private standIn(a: Appearance, k: Kept, was: string, g: Gender | null): Model | null {
     if (a.skin) return null;
-    const heir = this.heir(was), female = k.female ?? heir?.female;
-    if (!heir && k.female === undefined) return null;
+    const heir = this.heir(was);
+    if (!heir && !g) return null;
     const role = outfitOf(a, makeRng(k.seed, 'person')()), fits = (m: Model) => (dyeable(m, a, role) || (!!m.kit && !!uniformFor(m.kit, a.occupation))) && inSeason(m.season, this.w.season);
-    const suits = (m: Model) => m.kit ? (a.occupation ? !!uniformFor(m.kit, a.occupation) : dresses(m.kit, role) || !!uniformOf(m.kit, a, role, k.seed))
+    const officer = role === 'police' || isOfficer(a.occupation);
+    const suits = (m: Model) => officer ? uniformed(m) : m.kit ? (a.occupation ? !!uniformFor(m.kit, a.occupation) : dresses(m.kit, role) || !!uniformOf(m.kit, a, role, k.seed))
       : m.role === role || (EVERYDAY.has(m.role) && EVERYDAY.has(role));
-    if (heir && heir.role !== 'player' && suits(heir) && fits(heir)) return heir;
-    if (female === undefined) return null;
+    if (heir && heir.role !== 'player' && wears(heir, g, !wantedGender(a)) && suits(heir) && fits(heir)) return heir;
+    if (!g) return null;
     const job = a.occupation ? norm(a.occupation) : '';
-    const alike = this.w.models.filter((m) => m.female === female && m.role !== 'player' && suits(m) && fits(m) && (m.kit || (job ? m.job === job : !/driver|pilot|surgeon/.test(m.job))));
+    const alike = this.w.models.filter((m) => shownBy(m) === g && m.role !== 'player' && suits(m) && fits(m) && (m.kit || officer || (job ? m.job === job : !/driver|pilot|surgeon/.test(m.job))));
     const own = alike.filter((m) => m.role === role), list = (own.length ? own : alike).sort((x, y) => (x.id < y.id ? -1 : 1));
     return list.length ? list[Math.floor(makeRng(k.seed, 'successor')() * list.length) % list.length] : null;
   }

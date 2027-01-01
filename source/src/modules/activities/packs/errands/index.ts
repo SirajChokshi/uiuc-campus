@@ -1,3 +1,4 @@
+import { settleCast } from '../../play-story/people.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { VehicleKind } from '../../../vehicles/api.ts';
 import { definePack, type PackActivity } from '../../packs.ts';
@@ -48,6 +49,6 @@ export default definePack({
     if (course) add('rover', 'errand_books', 'Runaway book rover', ROVER_ABOUT, course.at, (n, r) => planRover(g, course, n, r));
     return out;
   },
-  setup: installVenues,
+  setup(h) { settleCast(h.ctx.state?.flags, h.eco); installVenues(h); },
   update: (dt, h) => { updateLeaving(dt, h); tendVenues(dt); },
 });

@@ -91,10 +91,11 @@ export const sprint: Kind<Sprint> = {
     if (bike) {
       const v = st.car(e.ride === 'scooter' ? 'scooter' : 'bike', start, yaw, { driver: 'ai', color: one(['#e8312f', '#ffcf1f', '#8e44ff', '#19b5fe'], rng) });
       if (!v) return null;
+      st.driver(v, who, { seed: v.id * 7919, outfit: 'athlete', backpack: false, role: 'rider' });
       cycle = st.drive(v, track, 0);
       cycle.accel = 5; cycle.brake = 7;
     } else {
-      runner = st.person(who, start, yaw, look(rng, 'athlete', { backpack: false }), 'stretch');
+      runner = st.person(who, start, yaw, look(rng, 'athlete', { backpack: false, role: 'runner' }, who), 'stretch');
       runner.face = () => st.host.here;
     }
     const pos = (): XZ => (cycle ? xz(cycle.v) : runner!.pos), along = () => (cycle ? cycle.s : runner!.s);

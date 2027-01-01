@@ -1,7 +1,9 @@
+import { personLook, roleAmong } from '../persona.ts';
 import { missionAllowed } from '../peaceful-missions/index.ts';
 import { variantAllowed } from '../peaceful-friendly/variants.ts';
 import type { XZ } from '../../../core/data.ts';
-import type { Anim } from '../../characters/api.ts';
+import { fillPronouns, type Anim, type CharactersService, type Gender } from '../../characters/api.ts';
+import { handRoles, issue, keepLook, type Casters } from '../play-uniforms/gender.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Objective } from '../api.ts';
 import type { Markers } from '../fx.ts';
@@ -20,10 +22,10 @@ import { kit, type Activity, type Plan, type Step } from '../plan.ts';
 import type { Director } from '../session.ts';
 import { canPlay, catchUp, Comeback, waitingSpot } from '../play-fix/deliver/tagfix.ts';
 import { rngFrom, type Sites } from '../sites.ts';
-import { beat, BRIEF, GIVE_UP, hushed, hustle, LEAD, livelyDrop, personaOf, START, chaseClock, chaseCourse, chasePace, canTag, FETCH, TAGS, type Beat, type Persona } from './tagrules.ts';
+import { beat, briefFor, cueFor, tagLook, GIVE_UP, hushed, hustle, LEAD, livelyDrop, personaOf, START, chaseClock, chaseCourse, chasePace, canTag, FETCH, TAGS, type Beat, type Persona } from './tagrules.ts';
 
 const GOLD = '#ffc94a';
-interface Course { way: Path; who: Persona }
+interface Course { way: Path; who: Persona; gender: Gender }
 const COURSES = new WeakMap<Contract, Course>();
 let live: Chase | undefined;
 
@@ -33,7 +35,7 @@ export function leadTag(w: Body, deal: Contract | undefined, p: XZ, dt: number) 
 
 export const playingTag = (deal: Contract | undefined) => !!live?.jog.on && live.c === deal;
 
-export function stageTag(sites: Sites, a: Activity, plan: Plan, seed: string, o: { level: number; liner?: boolean; way?: (a: XZ, b: XZ) => XZ[] | null | undefined; ready?: (a: Anim) => boolean }) {
+export function stageTag(sites: Sites, a: Activity, plan: Plan, seed: string, o: { level: number; liner?: boolean; way?: (a: XZ, b: XZ) => XZ[] | null | undefined; ready?: (a: Anim) => boolean; characters?: Casters }) {
   if (!missionAllowed(a) || !missionAllowed('tag')) return false;
   let dr = dressingOf(plan);
   const job = jobOf(plan);
@@ -64,10 +66,17 @@ export function stageTag(sites: Sites, a: Activity, plan: Plan, seed: string, o:
   const spot = way.sample(k).at, clock = chaseClock(k), look = job.people.get(s)!;
   s.at = spot; s.time = clock.time; s.text = `Play tag with the ${c.who.toLowerCase()}`;
   s.progress = `0/${TAGS} tags`;
-  job.people.set(s, { ...look, at: spot, yaw: kit.yawTo(spot, kitchen), anim: 'wave' });
-  Object.assign(c, { limit: clock.time, par: clock.par * (o.liner ? 1.2 : 1), gauge: 'Freshness', careGauge: 'Hustle', hurry: 0.4, tender: 0, hint: 'Tag them three times' });
-  for (const l of [start.done, s.intro]) if (l && l[0] === DISPATCH && l[1] === STUNTS.jog.brief) l[1] = BRIEF;
-  COURSES.set(c, { way, who: personaOf(c.who) });
+  const tagged = tagLook(look.appearance, c.who, s.site.name, o.characters);
+  const appearance = issue(personLook(tagged, { role: roleAmong(tagged.role, look.appearance?.role), name: c.who }, o.characters as CharactersService | undefined)), gender = appearance.gender;
+  job.people.set(s, { ...look, appearance, name: c.who, at: spot, yaw: kit.yawTo(spot, kitchen), anim: 'wave' });
+  const cook = job.people.get(start) ?? start.npc;
+  if (cook) {
+    const kept = { ...cook, appearance: issue(keepLook(cook.appearance, 'kitchen staff', o.characters)) };
+    if (job.people.has(start)) job.people.set(start, kept); else start.npc = kept;
+  }
+  Object.assign(c, { limit: clock.time, par: clock.par * (o.liner ? 1.2 : 1), gauge: 'Freshness', careGauge: 'Hustle', hurry: 0.4, tender: 0, hint: fillPronouns('Tag {him} three times', gender) });
+  for (const l of [start.done, s.intro]) if (l && l[0] === DISPATCH && l[1] === STUNTS.jog.brief) l[1] = briefFor(gender);
+  COURSES.set(c, { way, who: personaOf(c.who), gender });
   return true;
 }
 export const staged = (c: Contract | undefined) => !!c && COURSES.has(c);
@@ -90,6 +99,7 @@ export class Chase {
   private crew: Crew;
   private way: Path;
   private who: Persona;
+  private gender: Gender;
   readonly jog: Jog = { t: 0, on: false };
   tags = 0;
   won = false;
@@ -115,7 +125,7 @@ export class Chase {
 
   constructor(d: Director, r: LiveRun, s: Step, c: Contract, m: Gauge, crew: Crew) {
     const k = COURSES.get(c)!;
-    this.d = d; this.r = r; this.s = s; this.c = c; this.m = m; this.crew = crew; this.way = k.way; this.who = k.who;
+    this.d = d; this.r = r; this.s = s; this.c = c; this.m = m; this.crew = crew; this.way = k.way; this.who = k.who; this.gender = k.gender;
     this.along = this.way.project(s.at).s; this.prev = d.here();
     this.hush();
     const text = c.soul?.diner?.text;
@@ -127,14 +137,15 @@ export class Chase {
 
   private get P() { return this.d.ctx.services.player; }
 
+  private say(t: string) { return fillPronouns(t, this.gender); }
   private note() {
     if (this.jog.spent) return 'Hand over the order';
     if (!canPlay(this.d.car())) return 'Get out of the car to play tag';
-    if (!this.jog.on) return `Tag them ${TAGS} times to deliver`;
-    if (this.loose) return `Grab their ${this.loose.what}!`;
-    if (this.now === 'kick' || this.now === 'dawdle') return this.who.cue;
-    if (this.now === 'burst' && this.tags) return 'They’re getting away!';
-    return this.tags === TAGS - 1 ? 'One more tag!' : `Sprint after them · ${this.tags}/${TAGS} tags`;
+    if (!this.jog.on) return this.say(`Tag {him} ${TAGS} times to deliver`);
+    if (this.loose) return this.say(`Grab {his} ${this.loose.what}!`);
+    if (this.now === 'kick' || this.now === 'dawdle') return cueFor(this.who, this.gender);
+    if (this.now === 'burst' && this.tags) return this.say('{He}’s getting away!');
+    return this.tags === TAGS - 1 ? 'One more tag!' : this.say(`Sprint after {him} · ${this.tags}/${TAGS} tags`);
   }
 
   drive(w: Body, p: XZ, dt: number) {
@@ -151,7 +162,7 @@ export class Chase {
       this.jog.on = true;
       a.play('idle'); a.say(this.who.go);
       accent(this.d, 'go', 'whistle', { volume: 0.35, strength: 0.4 });
-      this.crew.cheer('Game on!', 0, `Tag them ${TAGS} times`);
+      this.crew.cheer('Game on!', 0, this.say(`Tag {him} ${TAGS} times`));
       this.d.ctx.state.stamina = 100;
     }
     this.jog.t += dt;
@@ -231,7 +242,7 @@ export class Chase {
     this.loose = { at: this.landing(me), what, t: 0 };
     accent(this.d, 'trick', 'checkpoint', { at: me, pitch: 1 + this.tags * 0.12, volume: 0.6, strength: 0.5 });
     this.P.cameraAccent?.({ fov: 3, seconds: 0.45 });
-    this.crew.cheer(`Tagged! ${this.tags}/${TAGS}`, this.crew.pay(Math.max(3, Math.round(this.c.tip * 0.12))), `Grab their ${what}`);
+    this.crew.cheer(`Tagged! ${this.tags}/${TAGS}`, this.crew.pay(Math.max(3, Math.round(this.c.tip * 0.12))), this.say(`Grab {his} ${what}`));
     a.say(`My ${what}! ${this.who.slip[this.tags - 1]}`);
     this.said = this.jog.t;
     this.now = 'burst';
@@ -244,7 +255,7 @@ export class Chase {
     this.burst = l.at;
     this.d.ctx.state.stamina = Math.min(100, this.d.ctx.state.stamina + 50);
     accent(this.d, 'pickup', 'pickup', { at: l.at, strength: 0.5 });
-    this.crew.cheer(`Got their ${l.what}`, this.crew.pay(Math.max(2, Math.round(this.c.tip * 0.08))), this.tags === TAGS - 1 ? 'One more tag!' : 'After them!');
+    this.crew.cheer(this.say(`Got {his} ${l.what}`), this.crew.pay(Math.max(2, Math.round(this.c.tip * 0.08))), this.tags === TAGS - 1 ? 'One more tag!' : this.say('After {him}!'));
   }
 
   private over(w: Body) {
@@ -257,7 +268,7 @@ export class Chase {
     this.s.progress = `${this.tags}/${TAGS} tags`;
     if (won) { accent(this.d, 'combo', 'cheer', { at: at(w.a), volume: 0.5, strength: 0.7 }); this.crew.cheer('Caught!', 0, `${Math.round(this.jog.t)} s chase`); }
     else {
-      this.crew.cheer('They waited for you', 0, `${this.tags} of ${TAGS} tags`);
+      this.crew.cheer(this.say('{He} waited for you'), 0, `${this.tags} of ${TAGS} tags`);
       this.back = new Comeback(w.a);
       const need = catchUp(dist(at(w.a), this.d.here()));
       if (this.r.time !== undefined && this.r.time < need) { this.r.given = (this.r.given ?? 0) + need - this.r.time; this.r.time = need; }
@@ -292,13 +303,15 @@ interface Loop {
 export class Tag {
   get chase() { return live; }
   constructor(f: Loop) {
+    handRoles(f.d?.ctx?.services?.pedestrians);
     const plan = f.plan.bind(f), entered = f.entered.bind(f), score = f.score.bind(f), ended = f.ended.bind(f), draw = f.draw.bind(f), point = f.point.bind(f), describe = f.describe.bind(f);
     const stop = () => { live = undefined; };
     f.plan = (a, here, n, kitchen) => {
+      handRoles(f.d?.ctx?.services?.pedestrians);
       const out = plan(a, here, n, kitchen), S = f.d.ctx.services;
       if (out.plan && a.kind === 'delivery' && S.pedestrians?.spawnActor) {
         const [first, next] = out.plan.steps, taken = !!kitchen && !!next && first.text === next.text;
-        try { stageTag(f.d.sites, a, out.plan, out.t.seed, { level: f.reputation.level, liner: f.career.owns('liner'), way: (x, y) => S.world?.route(x, y, 'walk'), ready: (q) => !!S.characters?.clipInfo?.(q) }); }
+        try { stageTag(f.d.sites, a, out.plan, out.t.seed, { level: f.reputation.level, liner: f.career.owns('liner'), way: (x, y) => S.world?.route(x, y, 'walk'), ready: (q) => !!S.characters?.clipInfo?.(q), characters: S.characters }); }
         catch (e) { console.warn('[activities] tag', e); }
         if (taken) first.text = next.text;
       }
@@ -326,6 +339,7 @@ export const pack: Pack & { tag?: Tag } = definePack({
   setup(h) {
     const f = (h.ctx.services.activities as { flow?: Loop } | undefined)?.flow;
     live = undefined;
+    handRoles(h.ctx.services?.pedestrians);
     pack.tag = f?.guided ? new Tag(f) : undefined;
   },
 });

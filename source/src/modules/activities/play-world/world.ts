@@ -18,6 +18,7 @@ import { adoptCar, adoptPerson, clearArea, offered, type Adopted, type Cleared }
 import { fitsAgain, keepable, offerLeftovers, renew, roomFor, type Placed } from './leftovers.ts';
 import { Ties } from './real.ts';
 import { byDistance, indoors, inLane, inView, reachOf, type Reach } from './sight.ts';
+import { castLook, driverOf, fitsLook, seedOf, suitsName } from './persona.ts';
 
 export const LOAD = 240, UNLOAD = 290, FAR = 210;
 const MOST_CARS = 10, PATIENCE = 4, ROAM = 300;
@@ -108,7 +109,11 @@ class Stage implements QuestSet {
     const { after, blocks, anywhere, ...opts } = o, S = this.w.ctx.services;
     return this.keep<Vehicle | null>(id, {
       size: 3, after, blocks, at: (v) => xz(v!),
-      build: () => safely(id, () => S.vehicles?.spawn(kind, at[0], at[1], yaw, { owner: 'activities', ...opts }) ?? null, null),
+      build: () => safely(id, () => {
+        const v = S.vehicles?.spawn(kind, at[0], at[1], yaw, { owner: 'activities', ...opts }) ?? null;
+        if (v && opts.driver === 'ai') driverOf(S.characters, v, { seed: seedOf(`${id}:${v.id}`), outfit: 'casual', backpack: false });
+        return v;
+      }, null),
       alive: (v) => !!v && S.vehicles.all.includes(v) && v.driver !== 'player' && v.owner === (opts.owner ?? 'activities'),
       reuse: (v) => {
         if (anywhere || Math.hypot(v!.position.x - at[0], v!.position.z - at[1]) < 1.5) { S.traffic?.release(v!); return true; }
@@ -138,7 +143,7 @@ class Stage implements QuestSet {
           q!.a = q!.out.release(); q!.out = null;
           if (q!.a && q!.tie) this.w.ties.retie(q!.a, q!.tie, this.joiner);
         }
-        if (!q!.a) return false;
+        if (!q!.a || (o.real && (!suitsName(q!.a, o.real.name) || (o.real.look?.gender && !fitsLook(q!.a, castLook(o.real.look, { name: o.real.name }, this.w.ctx.services.characters)))))) return false;
         q!.tries++;
         q!.a.stop();
         return true;

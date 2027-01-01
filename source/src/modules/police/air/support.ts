@@ -17,10 +17,10 @@ export interface AirHost {
 }
 
 const LINES = {
-  trees: ['Lost them under the trees! Who planted all these trees?', 'Too many leaves. I cannot see a thing down there.'],
-  roof: ['They went under cover. Ground units, it is all yours.', 'No visual. Something big and solid is in my way.'],
-  wall: ['Lost them behind the buildings. Swinging round for another look.', 'That tower is blocking my view. Repositioning.'],
-  found: ['Got them again! Back in the spotlight.', 'There you are! Air One has eyes on them.'],
+  trees: ['Lost {him} under the trees! Who planted all these trees?', 'Too many leaves. I cannot see a thing down there.'],
+  roof: ['{She} went under cover. Ground units, it is all yours.', 'No visual. Something big and solid is in my way.'],
+  wall: ['Lost {him} behind the buildings. Swinging round for another look.', 'That tower is blocking my view. Repositioning.'],
+  found: ['Got {him} again! Back in the spotlight.', 'There you are! Air One has eyes on {him}.'],
   low: ['Fuel is getting low up here. Ground units, wrap this up.'],
   refuel: ['Air One is heading back to refuel. You are on your own for a bit.'],
 };

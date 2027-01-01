@@ -1,8 +1,9 @@
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { makeRng } from '../../../core/load.ts';
 import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Anim, Character } from '../../characters/api.ts';
+import { decideGender, type Anim, type Character } from '../../characters/api.ts';
 import type { HudService } from '../../hud/api.ts';
 import { dist, segGap, Walks, yawTo } from '../../indoorlife/grid.ts';
 import { uniform, wardrobeOf, type Wardrobe } from '../../indoorlife/wardrobe.ts';
@@ -96,7 +97,8 @@ export class Sessions {
       if (st.aide) {
         this.wardrobe ??= wardrobeOf(S.characters.models?.(), (id) => ctx.assets?.get(id));
         const seed = hash(s.business.id);
-        const a = r.aide = S.characters.create(uniform(r.s === 'checkup' ? 'medical' : 'plain', seed, makeRng(seed, 'session')));
+        const role = c.who.toLowerCase(), gender = decideGender({ role, seed });
+        const a = r.aide = S.characters.create(personLook(uniform(r.s === 'checkup' ? 'medical' : 'plain', seed, makeRng(seed, 'session')), { gender, role, seed }, S.characters));
         a.object.position.set(st.aide[0], st.floor + (st.perch ? st.perch.top - (S.characters.seatOffset?.('sit')?.y ?? 0.45) : 0), st.aide[1]);
         a.object.rotation.y = st.perch?.yaw ?? yawTo(st.aide, st.at);
         a.play(st.perch ? perched(st.perch, 'talk') : 'idle');

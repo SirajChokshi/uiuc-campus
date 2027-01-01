@@ -14,6 +14,7 @@ import { fleeAfoot, Scuffle, wayIn } from './hard-pursuit-stakeout/scuffle.ts';
 import { LINES } from './lines.ts';
 import { drive, kerbside, planStakeout, tidy, type StakePlan } from './plan.ts';
 import { Glances, headStart, REVEAL, STAKES, Suspicion, tailRules } from './rules.ts';
+import { seatDriver, stampLook } from '../../../play-world/persona.ts';
 
 type Stage = 'approach' | 'watch' | 'board' | 'tail' | 'arrest' | 'chase' | 'over';
 type Rush = 'early' | 'spotted';
@@ -67,7 +68,8 @@ export class Stakeout implements CaseRun {
     const spot = kerbside(sc.atlas.roads, plan.start, s.v.size.x / 2);
     if (spot) {
       const yaw = yawFromDir(s.at[0] - spot[0], s.at[1] - spot[1]) + 1.2;
-      this.fig = k ? k.person('main', spot, yaw, s.look, 'phone') : sh.person(spot, yaw, s.look, 'phone');
+      const look = stampLook(s.look, { name: s.who.name, role: 'prankster' }, this.sc.ctx.services.characters);
+      this.fig = k ? k.person('main', spot, yaw, look, 'phone') : sh.person(spot, yaw, look, 'phone');
       if (this.fig) s.v.unoccupied = true;
     }
     sc.siren(false);
@@ -189,6 +191,7 @@ export class Stakeout implements CaseRun {
   private seat() {
     if (!this.fig) return;
     this.sc.sh.drop(this.fig); this.fig = null;
+    seatDriver(this.sc.ctx.services.characters, this.s.v, this.s.look, { name: this.s.who.name, role: 'prankster' });
     this.s.v.unoccupied = false;
   }
 

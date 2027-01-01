@@ -2,12 +2,13 @@ import type { Mesh } from 'three';
 import { yawFromDir } from '../../../core/geo.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx, Quality } from '../../../core/types.ts';
-import type { Anim, Appearance } from '../../characters/api.ts';
+import type { Anim } from '../../characters/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
+import { keptBorrow } from '../peaceful-borrow-keep/keep.ts';
 import { fuelStations } from '../../world/fuel/host.ts';
 import { place, type Island, type Station } from '../../world/fuel/plan.ts';
 import type { VehicleKind } from '../api.ts';
-import { occupantOf } from '../occupant.ts';
+import { driverOf, noteWalker, onFoot } from '../occupant.ts';
 import { frame, spot } from '../roadlife/state.ts';
 import type { Spec } from '../specs.ts';
 import { deckOf, fillerOf, hoseFor, Hoses, offHose, offSolid, onIsland, type Deck, type Filled, type Ground, type Hose } from './fuel-hose.ts';
@@ -149,11 +150,12 @@ export class FuelCustomers<C extends Fuelling> {
   private spawn(car: C, id: string, deck: Deck, side: number) {
     const S = this.ctx.services, stance = this.stance(car, deck, side);
     if (!stance) { this.left.add(id); return; }
-    const usual = occupantOf(car), look: Appearance = S.characters?.driver?.(car, usual) ?? usual;
+    const look = driverOf(S.characters, car);
     const c = { car, id, deck, side, stance, spec: car.spec, home: { x: car.position.x, z: car.position.z }, t: 0, back: false } as Customer<C>;
     c.hit = () => { const i = this.list.indexOf(c); if (i >= 0) this.release(i, 'scared'); };
-    const a = S.pedestrians.spawnActor!(stance.at, stance.yaw, { appearance: look, anim: 'idle', indoor: false, greet: false, onHit: () => c.hit() });
+    const a = S.pedestrians.spawnActor!(stance.at, stance.yaw, { ...onFoot(look), anim: 'idle', indoor: false, greet: false, onHit: () => c.hit() });
     if (!a) return;
+    noteWalker(S.characters, a, look);
     c.a = a;
     this.list.push(c);
     this.hang(c);
@@ -182,6 +184,7 @@ export class FuelCustomers<C extends Fuelling> {
     if (a.state === 'removed') { this.take(i); return; }
     const e = c.errand, away = !!e && !e.inside && !e.unmoved;
     if (!car.alive || car.sheltered) { if (away && gap(a.position, me) < WATCH) this.wander(i); else this.drop(i); return; }
+    if (keptBorrow(car)) { this.left.add(c.id); if (e?.inside) this.drop(i); else this.wander(i); return; }
     const loss = car.driver === 'player' ? 'taken' : car.spot !== c.id || car.driver !== 'none' || car.health <= 0 || gap(car.position, c.home) > 0.5 ? 'struck' : null;
     if (loss) {
       if (e?.inside) {

@@ -3,7 +3,7 @@ import type { XZ } from '../../../../../core/data.ts';
 import { dist, type Path } from '../../../graph.ts';
 import type { GaugePanel } from '../../../packs.ts';
 import { go, reached } from '../../../packs/story/beats.ts';
-import { extra, type Line } from '../../../packs/story/cast.ts';
+import { type Line } from '../../../packs/story/cast.ts';
 import { anim } from '../../../packs/story/hooks.ts';
 import { clamp, toPath } from '../../../packs/story/rules.ts';
 import { kit, type Step } from '../../../plan.ts';
@@ -13,6 +13,7 @@ import { also, fork, GOLD, GOOD, later, mark, prompt, task, useKey } from '../ki
 import { makeProp } from '../../../packs/story/props.ts';
 import { rummage, stand, takeAway } from '../../../play-world/finale/keep.ts';
 import { Drowse, haulMark, rollMark, rollSpeed } from './rules.ts';
+import { extra } from '../../story-cast.ts';
 
 const out = (c: Call) => kit.yawTo(c.stop.center, c.spot);
 const allyLine = (c: Call, arlo: Line, bea: Line): Line[] => (c.ally === 'arlo' ? [arlo] : c.ally === 'bea' ? [bea] : []);
@@ -83,7 +84,7 @@ const snooze: Variant = {
     c.data.horn = c.ground(c.spot, 4, y + 1.3);
     c.data.tuba = c.prop('tuba', c.data.horn, y);
     c.data.cafe = c.ground(c.spot, c.ally === 'arlo' ? 14 : c.by([24, 30, 36]), y - 1.3);
-    c.data.pal = extra('Bree', 5521, 'female');
+    c.data.pal = extra('Bree', 5521, 'friend');
     c.extra(c.data.pal, c.ground(c.data.cafe, 1.8, y - 1.3), 'idle', c.spot);
     c.data.cup = c.prop('bag', c.data.cafe, 0, true);
   },

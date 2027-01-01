@@ -1,3 +1,4 @@
+import { shownGender } from '../nstory/persona.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Anim } from '../../characters/api.ts';
 import { dist } from '../graph.ts';
@@ -16,7 +17,7 @@ interface Step { t: number; run: () => void }
 interface Played { p: Person; anim: Anim; whole: boolean; t: number; len: number; layered: boolean }
 interface Gaze { at: V3; t: number; own: () => V3 | null }
 
-const eyes = (p: Person, out: V3) => { out.x = p.at[0]; out.y = p.y + (p.who.sex === 'female' ? 1.55 : 1.64); out.z = p.at[1]; return out; };
+const eyes = (p: Person, out: V3) => { out.x = p.at[0]; out.y = p.y + (shownGender(p) === 'female' ? 1.55 : 1.64); out.z = p.at[1]; return out; };
 const moving = (p: Person) => (p.mode === 'walk' ? !p.halted : p.mode === 'follow' && p.speed > 0.4);
 const kept = (p: Person) => { const a = p.rig.act; return a && KEPT.has(a.anim) ? Math.max(0, a.t) : 0; };
 

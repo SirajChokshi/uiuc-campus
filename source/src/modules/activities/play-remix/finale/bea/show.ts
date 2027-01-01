@@ -2,7 +2,7 @@ import type * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../../core/data.ts';
 import type { Anim } from '../../../../characters/api.ts';
 import { dist } from '../../../graph.ts';
-import { extra, type Line, type Who } from '../../../packs/story/cast.ts';
+import { type Line, type Who } from '../../../packs/story/cast.ts';
 import { anim } from '../../../packs/story/hooks.ts';
 import type { Person } from '../../../packs/story/person.ts';
 import { clamp } from '../../../packs/story/rules.ts';
@@ -11,12 +11,13 @@ import { memberOf, taken } from '../../../play-real/story/member.ts';
 import { instruct, remark } from '../instruct.ts';
 import { piece } from '../props.ts';
 import type { Call } from '../contract.ts';
+import { extra } from '../../story-cast.ts';
 
 export const VIOLET = '#b58cff', BLUE = '#6fb7ff';
 
-const dressed = (name: string, seed: number, shirt: string): Who => { const w = extra(name, seed); return { ...w, look: { ...w.look, shirt, backpack: false } }; };
+const dressed = (name: string, seed: number, shirt: string, role = 'brunch club member'): Who => { const w = extra(name, seed, role); return { ...w, look: { ...w.look, shirt, backpack: false } }; };
 export const BRUNCHERS = [dressed('Tyler', 5202, '#2f5fa8'), dressed('Brooke', 5311, '#2f5fa8'), dressed('Kyle', 5420, '#2f5fa8'), dressed('Madison', 5533, '#2f5fa8'), dressed('Brett', 5644, '#2f5fa8')];
-export const FANS = [dressed('Ophelia', 6101, '#8a5cd6'), dressed('Romeo', 6202, '#c04f9a'), dressed('Viola', 6303, '#6a4fc0'), dressed('Hamlet', 6404, '#3a3550'), dressed('Juliet', 6505, '#d07ad0')];
+export const FANS = [dressed('Ophelia', 6101, '#8a5cd6', 'fan'), dressed('Romeo', 6202, '#c04f9a', 'fan'), dressed('Viola', 6303, '#6a4fc0', 'fan'), dressed('Hamlet', 6404, '#3a3550', 'fan'), dressed('Juliet', 6505, '#d07ad0', 'fan')];
 
 export const pose = (st: Stage, rich: string, plain: Anim = 'idle') => anim(st.ctx, rich, plain);
 export const tell = (st: Stage, l: Line) => instruct(st, l, false, 1);

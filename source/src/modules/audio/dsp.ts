@@ -1,4 +1,5 @@
 
+import { formants, shoutHz, voiceHz } from './voice/synth.ts';
 
 export const TAU = Math.PI * 2;
 export type Rng = () => number;
@@ -94,6 +95,7 @@ export class Synth {
   }
   get dur() { return this.buf.length / this.rate; }
   rand(a: number, b: number) { return a + (b - a) * this.rng(); }
+  readonly voices = { formants, shoutHz, voiceHz };
 
   private span(t = 0, dur?: number): [number, number, number] {
     const i0 = Math.max(0, Math.round(t * this.rate));

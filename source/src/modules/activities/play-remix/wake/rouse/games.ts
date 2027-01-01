@@ -15,6 +15,7 @@ import { across, COLORS, type Shout } from '../kit.ts';
 import { BeatBar } from './hud.ts';
 import type { Spot } from './layout.ts';
 import { BEAT, coffeeMark, cupLife, huntMark, jogMark, JOG_PACE, LURE, MENU, NEAR_BEAT, THROWS, hangTime, noteCredit, NOTES, ON_BEAT, orderMark, SUGAR, tubaMark, warmth, type Way } from './ways.ts';
+import { keepStory, storyLook } from '../../story-cast.ts';
 
 type Prop = ReturnType<Stage['prop']>;
 
@@ -103,7 +104,9 @@ export function pitch(patch: Patch, spot: Spot, from: XZ): Pitch {
 export function raise(patch: Patch, spot: Spot, from: XZ, cast: boolean) {
   const w = spot.way, p = pitch(patch, spot, from);
   const stand = patch.prop(`stand:${w.id}`, w.stand, p.rest, p.yaw);
-  const extra = patch.person(`helper:${w.id}`, w.helper, p.side, 'idle', p.at, cast);
+  const C = patch.ctx?.services?.characters, who = storyLook(w.helper, C, 'helper');
+  let extra = patch.person(`helper:${w.id}`, who, p.side, 'idle', p.at, cast);
+  if (!keepStory(extra.p, who, C)) { extra.p.remove(); extra = patch.person(`helper:${w.id}`, who, p.side, 'idle', p.at, cast); }
   return { ...p, stand, extra };
 }
 

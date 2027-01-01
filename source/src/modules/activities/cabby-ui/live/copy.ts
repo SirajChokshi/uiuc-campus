@@ -1,7 +1,8 @@
 import { calm } from '../../peaceful-cabby/index.ts';
 import type { LiveActivity, Notice, PhoneService } from '../../../hud/phone-os/api.ts';
+import { whoGender } from '../../cabby-core/gender.ts';
 import { TIER_NAMES } from '../../cabby-core/parts.ts';
-import type { ActiveGig, BookingState, DriverProfile, DriveState, Earnings, Gig, GigRecord, Receipt, RideOffer } from '../../cabby-core/api.ts';
+import type { ActiveGig, BookingState, CabbyWho, DriverProfile, DriveState, Earnings, Gig, GigRecord, Receipt, RideOffer } from '../../cabby-core/api.ts';
 
 export type Fmt = Pick<PhoneService['fmt'], 'money' | 'dist'>;
 
@@ -74,8 +75,10 @@ export function offlineNotice(why: string, s: Earnings, f: Fmt, level: Notice['l
   };
 }
 
-export function riderNotice(who: string, text: string): Notice {
-  return { app: 'cabby', id: IDS.rider, params: DRIVE, level: 'urgent', sound: 'receive', title: who, body: text, avatar: { name: who } };
+const faceOf = (name: string, who: CabbyWho & { seed?: number }) => ({ name, gender: whoGender({ gender: who.gender, role: who.role, name, seed: who.seed }) });
+
+export function riderNotice(who: string, text: string, rider?: CabbyWho & { seed?: number }): Notice {
+  return { app: 'cabby', id: IDS.rider, params: DRIVE, level: 'urgent', sound: 'receive', title: who, body: text, avatar: faceOf(who, rider ?? {}) };
 }
 
 export function arrivedNotice(b: BookingState, off = ''): Notice {
@@ -84,7 +87,7 @@ export function arrivedNotice(b: BookingState, off = ''): Notice {
     app: 'cabby', id: IDS.booking, params: RIDE, level: 'urgent', seconds: 8,
     title: d ? `${first(d.name)} has arrived` : 'Your Cabby has arrived',
     body: d ? join(d.car, d.plate, off && `${off} away`) || 'Your ride is waiting outside.' : 'Your ride is waiting outside.',
-    ...(d ? { avatar: { name: d.name } } : {}),
+    ...(d ? { avatar: faceOf(d.name, d) } : {}),
   };
 }
 
@@ -105,7 +108,7 @@ export function swappedNotice(b: BookingState, before: string): Notice {
     app: 'cabby', id: IDS.booking, params: RIDE, level: 'urgent', seconds: 6,
     title: d ? `${first(d.name)} is coming instead` : 'Another driver is coming',
     body: join(`${before ? first(before) : 'Your driver'} got held up`, d?.car, d?.plate),
-    ...(d ? { avatar: { name: d.name } } : {}),
+    ...(d ? { avatar: faceOf(d.name, d) } : {}),
   };
 }
 

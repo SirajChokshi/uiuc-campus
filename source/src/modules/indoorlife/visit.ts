@@ -4,9 +4,10 @@ import type { AuthoredWay } from '../interiors/api.ts';
 import type { Authored, Claim, Placed } from './authored.ts';
 import type { Anchor, AnchorPlace, Guidance } from './api.ts';
 import type { Footing } from './footing.ts';
-import { makeRng } from '../../core/load.ts';
 import { dist, segGap, type Walks } from './grid.ts';
-import { tradeOfShop, uniform, wardrobeOf, type Trade } from './wardrobe.ts';
+import { tradeOfShop, type Trade } from './wardrobe.ts';
+import { authoredHost } from './people-hours9/gender-host.ts';
+import { standKept } from './people-hours9/wcs-stand.ts';
 
 const SOLID = 2;
 const SLICE = 2;
@@ -112,7 +113,7 @@ export class Visit {
         const lv = c.level, y = c.mark?.y ?? c.room?.spot.y ?? s.levels.find((l) => l.level === lv)?.y;
         p = { level: c.level, floor: s.floorName(c.level), roomId: c.room?.room.id ?? '', room: c.room?.room.name ?? '', near: c.near, ...(y !== undefined && { y }) };
         if (c.level === this.level) {
-          const taken = this.taken.get(c.level) ?? [], id = `${c.level}:${+lost}:${key}`;
+          const taken = this.taken.get(c.level) ?? standKept(this.au.s.id, c.level), id = `${c.level}:${+lost}:${key}`;
           this.taken.set(c.level, taken);
           const was = this.spots.get(id), k = was && F && this.part ? F.W.near(was.spot.at, 1) : -1;
           const mine = (was && (k < 0 || F!.W.part[k] === this.part) ? was : null) ?? au.spot(a, c, F, taken, this.cast, this.part);
@@ -135,9 +136,9 @@ export class Visit {
     this.tend();
     return p;
   }
-  private hire(h: { at: XZ; yaw: number }, y: number, trade: Trade) {
+  private hire(h: { at: XZ; yaw: number; room?: string }, y: number, trade: Trade) {
     const peds = this.ctx.services.pedestrians, seed = Math.abs(Math.floor(h.at[0] * 7919 + h.at[1] * 104729)) % 1e9;
-    return peds?.spawnNpc ? peds.spawnNpc({ x: h.at[0], y, z: h.at[1] }, h.yaw, { indoor: true, anim: 'idle', greet: false, appearance: uniform(trade, seed, makeRng(seed, 'host'), wardrobeOf(this.ctx.services.characters?.models?.(), (id) => this.ctx.assets?.get(id))) }) : () => {};
+    return peds?.spawnNpc ? peds.spawnNpc({ x: h.at[0], y, z: h.at[1] }, h.yaw, { indoor: true, anim: 'idle', greet: false, appearance: authoredHost(this.ctx, this.au.s, this.level, h, y, seed, trade) }) : () => {};
   }
   private loaded(p: AnchorPlace) {
     const s = this.au.s;

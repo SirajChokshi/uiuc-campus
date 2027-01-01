@@ -26,6 +26,8 @@ import { chasePresence } from '../police/nsound/presence.ts';
 import { Radio } from './radio.ts';
 import { useRecordings } from './recorded/bank.ts';
 import { Score } from './score/index.ts';
+import { hasVoices, isSolo } from './voice/register.ts';
+import { asked as askedVoice, unnamed } from './voice/speakers.ts';
 
 const NOOP: SoundHandle = { stop() {}, setVolume() {}, setPitch() {}, setPosition() {} };
 const WARM = ['step_concrete', 'step_asphalt', 'step_grass', 'step_tile', 'step_brick', 'step_carpet', 'step_wood', 'jump', 'land', 'click', 'open', 'close', 'swing', 'punch', 'punch_heavy', 'hurt', 'grunt', 'door', 'door_heavy', 'car_door', 'car_door_open', 'engine_start', 'cash', 'pay', 'radio_tune', 'horn', 'crash_light', 'crash', 'crash_heavy', 'bell', 'engine_sedan', 'skid', 'activity_start', 'activity_success', 'activity_fail', 'chatter', 'bird'].map((n) => SOUNDS.get(n)!);
@@ -91,6 +93,7 @@ function createAudio(ctx: Ctx) {
     mx.clips = clips;
     recordings = safe(() => useRecordings(mx, ctx.assets, clips, ctx.config.quality === 'low'), null);
     mx.space.keep();
+    mx.speakerAt = (d, at) => unnamed(ctx.services, d, at);
     mx.setVolume(volume);
     safe(() => driveMixFor(mx, ctx), null);
     for (const [b, v] of busVol) mx.setBus(b, v);
@@ -143,7 +146,9 @@ function createAudio(ctx: Ctx) {
         if (n === 'chimes' || n === 'altgeld_chimes') { hooks?.ringAt(opts?.at ?? null, num(opts?.volume, 1)); return; }
         const asked = find(name), d = asked && heardDef(asked, opts?.at);
         if (!d || d.loop) return;
-        const o = { at: opts?.at && { x: opts.at.x, y: opts.at.y, z: opts.at.z }, volume: opts?.volume, pitch: opts?.pitch };
+        const voice = askedVoice(ctx.services, opts);
+        if (!voice.gender && asked !== d && isSolo(asked) && hasVoices(d)) voice.gender = unnamed(ctx.services, asked, opts?.at);
+        const o = { at: opts?.at && { x: opts.at.x, y: opts.at.y, z: opts.at.z }, volume: opts?.volume, pitch: voice.pitch === undefined ? opts?.pitch : (opts?.pitch ?? 1) * voice.pitch, voice: voice.voice, gender: voice.gender };
         if (hooks) hooks.request(d, o); else m.play(d, o);
       }, undefined);
     },
@@ -153,7 +158,8 @@ function createAudio(ctx: Ctx) {
         const asked = find(name, true), d = asked && heardDef(asked, opts?.at);
         if (!d || (!d.loop && d.group !== 'Assets') || shadowsVehicle(ctx, d.name, opts?.at)) return NOOP;
         let real: Loop | null = null, vol = opts?.volume, pitch: number | undefined, at: V3 | undefined = opts?.at && { x: opts.at.x, y: opts.at.y, z: opts.at.z };
-        const go = () => { real = mixer!.loop(d, { at, volume: vol, pitch }); };
+        const voice = askedVoice(ctx.services, opts);
+        const go = () => { real = mixer!.loop(d, { at, volume: vol, pitch, voice: voice.voice, gender: voice.gender }); };
         if (mixer) go(); else waiting.add(go);
         return {
           stop: () => safe(() => { waiting.delete(go); real?.stop(); }, undefined),

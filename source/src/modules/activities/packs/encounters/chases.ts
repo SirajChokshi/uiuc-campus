@@ -270,7 +270,8 @@ export const bike: Kind<BikeChase> = {
     let stolen: Vehicle = ride;
     const spare = l.loan ? st.world?.reclaim('bike', l.spare) ?? st.car('bike', l.spare, yaw, { enterable: true, kinematic: false, color: '#3a4150' }) : null;
     st.world?.lend(spare);
-    const owner = st.person(who, l.owner, yaw, look(rng, one(['athlete', 'student'] as const, rng)), 'wave');
+    const owner = st.person(who, l.owner, yaw, look(rng, one(['athlete', 'student'] as const, rng), { role: 'owner' }, who), 'wave');
+    const rider = st.driver(ride, 'Thief', { outfit: 'student', seed: ride.id * 7919, backpack: true, role: 'thief' });
     const r = st.drive(ride, l.path, 2);
     r.accel = 3.5; r.brake = 7; r.want = 6; r.stopAt = 28;
     owner.face = () => xz(stolen);
@@ -289,7 +290,7 @@ export const bike: Kind<BikeChase> = {
       st.rovers = st.rovers.filter((q) => q !== r); r.speed = 0;
       rate(s, span); buzz(s, 0.5, 200); spill.clear(); settle(spill, flair);
       const off = may('unseat') ? unseat(st, stolen, speed, how, s.here, fights ? 'idle' : 'cower') : null;
-      thief = off?.thief ?? st.person('Thief', e.sites.open(local(stolen, 1, 0), 4, 0.4), stolen.yaw, { outfit: 'student', seed: stolen.id * 7919, backpack: true }, fights ? 'idle' : 'cower');
+      thief = off?.thief ?? st.person('Thief', e.sites.open(local(stolen, 1, 0), 4, 0.4), stolen.yaw, rider, fights ? 'idle' : 'cower');
       thief.face = () => st.host.here;
       if (!off && may('unseat')) {
         st.sound('crash_bike', at, 0.7); st.sound('impact_soft', at, 0.6);

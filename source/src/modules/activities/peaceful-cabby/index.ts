@@ -1,4 +1,5 @@
 import { allows, peaceful } from '../../../core/peaceful.ts';
+import { aboutRider } from '../cabby-core/gender.ts';
 import type { RiderMood, RideOffer } from '../cabby-core/api.ts';
 import type { RiderCast, RiderLines } from '../cabby-core/parts.ts';
 import { sayable } from './words.ts';
@@ -49,7 +50,7 @@ export function calmStory(s: unknown): boolean {
   return allSayable(s, 0);
 }
 
-const SKIP = new Set(['id', 'look', 'crew', 'looks', 'fits', 'at', 'leaving', 'mood', 'when', 'seed', 'from', 'to']);
+const SKIP = new Set(['id', 'look', 'crew', 'looks', 'fits', 'at', 'leaving', 'mood', 'when', 'seed', 'from', 'to', 'gender', 'role', 'voice', 'pronouns', 'only']);
 function allSayable(o: unknown, depth: number): boolean {
   if (typeof o === 'string') return allowed(o);
   if (!o || typeof o !== 'object' || depth > 4) return true;
@@ -83,7 +84,7 @@ export function calmCast(c: RiderCast): RiderCast {
   lines.review = trio(l.review ?? REVIEW, REVIEW);
   if (l.favor) lines.favor = calmStory(l.favor) ? l.favor : { ...FAVOR };
   const r = c.rider;
-  return { ...c, lines, rider: { ...r, mood: calmMood(r.mood), tag: calm(r.tag, 'Easygoing'), hint: calm(r.hint ?? '', 'Easygoing rider. Just get them there'), ...(r.note ? { note: calm(r.note) } : {}) } };
+  return { ...c, lines, rider: { ...r, mood: calmMood(r.mood), tag: calm(r.tag, 'Easygoing'), hint: calm(r.hint ?? '', aboutRider('Easygoing rider. Just get {him} there', r)), ...(r.note ? { note: calm(r.note) } : {}) } };
 }
 
 export const calmOffer = (o: RideOffer) => !peaceful() || (knowPlaces(o.pickup.name, o.dropoff.name, o.via?.stop.name), true) && (FRIENDLY.has(o.rider.mood) && sayable(o.id?.replace(/[-_:.]/g, ' ')) && calmStory({ tag: o.rider.tag, hint: o.rider.hint, note: o.rider.note, ask: o.via?.ask, thanks: o.via?.thanks }));

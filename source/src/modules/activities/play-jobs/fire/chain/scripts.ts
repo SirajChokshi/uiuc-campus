@@ -1,3 +1,4 @@
+import { personaOf } from '../../../../characters/api.ts';
 import type { Setting } from '../api.ts';
 import type { Tale } from './tales.ts';
 
@@ -23,6 +24,8 @@ export interface Script {
   thanks: readonly string[];
 }
 
+const castOf = (cast: Script['cast']): Script['cast'] => cast.map(([name, role]) => [personaOf({ name, role, seed: `fire-${name}-${role}` }).name, role]);
+
 export const SCRIPTS: Record<FinaleId, Script> = {
   finals: {
     title: 'Finals meltdown', goal: 'Save finals week', advice: 'Clear the exit, then stop the spread',
@@ -43,7 +46,7 @@ export const SCRIPTS: Record<FinaleId, Script> = {
       { shout: 'Power surge!', goal: 'Protect the transformer', tip: 'Save what’s at risk, then cool the transformer', radio: 'It’s in the wiring! Keep that transformer cool!' },
       { shout: 'Fully involved!', goal: 'Beat back the inferno', tip: 'Keep water on the big fire when it surges', radio: 'The whole building’s going up! Smother that surge!' },
     ],
-    cast: [['Priya', 'Cramming student'], ['Dev', 'Teaching assistant'], ['Marisol', 'Night owl'], ['Jonah', 'Tutor']],
+    cast: castOf([['Priya', 'Cramming student'], ['Dev', 'Teaching assistant'], ['Marisol', 'Night owl'], ['Jonah', 'Tutor']]),
     thanks: ['I would’ve failed anyway. Thank you!', 'My flashcards! My life! Mostly my life!', 'You’re getting an A in heroism!'],
   },
   dorm: {
@@ -62,7 +65,7 @@ export const SCRIPTS: Record<FinaleId, Script> = {
       { shout: 'Gas line!', goal: 'Keep the fire off the gas meters', tip: 'Cool the gas meters or kill the fire beside them', radio: 'That gas line’s heating up. Cool it down!' },
       { shout: 'Every floor ablaze!', goal: 'Save the upper floor', tip: 'Soak ahead of the fire to stop it spreading', radio: 'Flames everywhere! Cut it off before it spreads!' },
     ],
-    cast: [['Theo', 'Freshman'], ['Amara', 'Resident'], ['Luis', 'RA'], ['Bea', 'Sophomore'], ['Kenji', 'Resident']],
+    cast: castOf([['Theo', 'Freshman'], ['Amara', 'Resident'], ['Luis', 'RA'], ['Bea', 'Sophomore'], ['Kenji', 'Resident'], ['Riley', 'Resident']]),
     thanks: ['I grabbed my shower caddy. Priorities!', 'You rock! I’m never microwaving foil again!', 'Best RA training I never got. Thanks!'],
   },
   rush: {
@@ -85,7 +88,7 @@ export const SCRIPTS: Record<FinaleId, Script> = {
       { shout: 'Grease fire!', goal: 'Stop the grease fire reaching the gas', tip: 'Cool the gas line before it blows', radio: 'Grease and gas. My two least favorite words!' },
       { shout: 'Kitchen inferno!', goal: 'Save the dining room', tip: 'Save the dining room first, then stop the spread', radio: 'It’s everywhere! Save that dining room!' },
     ],
-    cast: [['Rosa', 'Line cook'], ['Marco', 'Sous chef'], ['Hana', 'Baker'], ['Otis', 'Dishwasher']],
+    cast: castOf([['Rosa', 'Line cook'], ['Marco', 'Sous chef'], ['Hana', 'Baker'], ['Otis', 'Dishwasher']]),
     thanks: ['Order up! One rescued cook!', 'I’m taking my break now. A long one.', 'You just earned free dessert for life!'],
   },
   gameday: {
@@ -102,7 +105,7 @@ export const SCRIPTS: Record<FinaleId, Script> = {
       { shout: 'Fuel trouble!', goal: 'Keep the fuel tank from blowing', tip: 'Cool the fuel tank on the burning truck', radio: 'Watch that fuel tank or the whole row goes!' },
       { shout: 'Tailgate inferno!', goal: 'Tame the mega grill', tip: 'Douse the mega grill just as it surges', radio: 'The whole lot’s lit! Put that monster grill out!' },
     ],
-    cast: [['Gus', 'Superfan'], ['Tasha', 'Alum'], ['Wally', 'Grill judge'], ['Nina', 'Band member']],
+    cast: castOf([['Gus', 'Superfan'], ['Tasha', 'Alum'], ['Wally', 'Grill judge'], ['Nina', 'Band member']]),
     thanks: ['Touchdown! Or whatever the fire version is!', 'I’m putting your name on my jersey!', 'You saved my lucky cooler! And me!'],
   },
 };

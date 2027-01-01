@@ -7,11 +7,11 @@ export const idOf = (who: Who) => PREFIX + who;
 export const MEMBERS = ['anika', 'rafa', 'zoe'] as const satisfies readonly Who[];
 
 export const CAST: Record<Who, Omit<Contact, 'id'>> = {
-  mom: { name: 'Mom', about: 'Checks your weather before you do', color: 'pink', glyph: 'heart-fill' },
+  mom: { name: 'Mom', role: 'mother', about: 'Checks your weather before you do', color: 'pink', glyph: 'heart-fill' },
   teddy: { name: 'Teddy', about: 'Roommate. Founder of several things.', color: 'orange' },
-  crew: { name: 'study group', about: 'Anika, Rafa, Zoe and you', color: 'indigo' },
+  crew: { name: 'study group', about: 'Anika, Rafa, Zoe and you', members: MEMBERS.map(idOf), color: 'indigo' },
   anika: { name: 'Anika', about: 'Pre-med. Has a spreadsheet about you.', color: 'teal' },
-  rafa: { name: 'Rafa', about: 'Hype man. Usually hungry.', color: 'red' },
+  rafa: { name: 'Rafa', about: 'Hype {man=woman|man@}. Usually hungry.', color: 'red' },
   zoe: { name: 'Zoe', about: 'Art major. Knows the squirrels by name.', color: 'purple' },
 };
 

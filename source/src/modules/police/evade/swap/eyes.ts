@@ -3,12 +3,14 @@ import type {} from '../../../pedestrians/njack/witness.ts';
 import type { Ped } from '../../../pedestrians/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import type { Callers, PhoneCall } from '../../api.ts';
+import { suspectGender } from '../../people-cops/persona.ts';
+import { pronouns } from '../../people-cops/words.ts';
 import { dist } from '../../nav.ts';
 import type { Chase, ChaseMark } from '../../pursuit/api.ts';
 import { LEAK, leakOf } from './rules.ts';
 
-const SAID = ['Police? That driver you were chasing just switched cars!', 'Hello? I think I saw the person you are after get into another car.', 'Hi, the one the cops were after just took a different car.'];
-const ROBBED = ['Police? Someone just drove off in my car!', 'My car! Somebody call the police!'];
+const SAID = ['Police? That driver you were chasing just switched cars!', 'Hello? I think I saw the {person} you are after get into another car.', 'Hi, the one the cops were after just took a different car.'];
+const ROBBED = ['Police? A {person} just drove off in my car!', 'My car! Somebody call the police!'];
 const PATIENCE = 6;
 
 export interface Call { ped: Ped | null; line: PhoneCall | null; at: XZ; t: number; waited: number; leak: number; driver: boolean; seek: number; mark: ChaseMark }
@@ -72,7 +74,7 @@ export class Eyes {
     call.ped = ped;
     if (!ped) return;
     const lines = call.driver ? ROBBED : SAID;
-    call.line = this.callers?.open(ped, LEAK.call, lines[this.n++ % lines.length]) ?? null;
+    call.line = this.callers?.open(ped, LEAK.call, pronouns(lines[this.n++ % lines.length], suspectGender(this.c.ctx.services))) ?? null;
   }
 
   update(dt: number): Call | 'cut' | null {

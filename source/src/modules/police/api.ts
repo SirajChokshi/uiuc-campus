@@ -1,10 +1,11 @@
 import type { XZ } from '../../core/data.ts';
 import type { V3 } from '../../core/physics.ts';
+import type { Gender } from '../characters/api.ts';
 import type { Ped } from '../pedestrians/api.ts';
 import type { Vehicle } from '../vehicles/api.ts';
 
 export type Crime = 'assault' | 'carjack' | 'hit_ped' | 'reckless' | 'hit_police' | 'vandalism' | 'trespass';
-export interface OfficerInfo { readonly id: number; readonly position: V3; readonly yaw: number; readonly state: string }
+export interface OfficerInfo { readonly id: number; readonly position: V3; readonly yaw: number; readonly state: string; readonly gender?: Gender; readonly name?: string }
 export type Tactic = 'flank' | 'intercept' | 'ram' | 'pit' | 'box';
 export type ChaseState = 'responding' | 'chasing' | 'losing' | 'searching';
  

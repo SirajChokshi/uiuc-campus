@@ -12,6 +12,8 @@ import { allowed, calmCast, calmOffer, ridersMayBeHurt } from '../peaceful-cabby
 import { keepOwn } from '../peaceful-cabby/booked.ts';
 import { noHits } from '../peaceful-cabby/safe.ts';
 import { rngFrom } from '../sites.ts';
+import { aboutRider, keepOffer } from '../cabby-core/gender.ts';
+import { spokenBy } from '../cabby-core/speaker.ts';
 import { RECOVER, Riders, seeOff } from './cast.ts';
 import { Clock } from './clock.ts';
 import { Leg, sane } from './leg.ts';
@@ -47,7 +49,7 @@ function hintFor(c: JudgeCue, mood: RiderMood): string {
     case 'slow': return mood === 'gentle' || mood === 'vip' || mood === 'star' ? 'Ease off the gas' : 'Pick up the pace';
     case 'idle': return 'Get moving';
     case 'lost': return 'Head back to the route';
-    case 'stunt': return mood === 'thrill' || mood === 'hurry' ? 'They loved that!' : 'Easy now';
+    case 'stunt': return mood === 'thrill' || mood === 'hurry' ? '{She} loved that!' : 'Easy now';
     case 'horn': case 'near': case 'chat': case 'favor': return '';
     default: { const never: never = c; void never; return ''; }
   }
@@ -135,7 +137,7 @@ class Ride {
 
   constructor(k: RideHooks) {
     const rough = !calmOffer(k.offer);
-    k.cast = calmCast(k.cast);
+    k.cast = calmCast(keepOffer(k.offer, k.cast));
     if (rough) { k.offer.rider = k.cast.rider; if (k.offer.via) delete k.offer.via; }
     this.k = k; this.car = k.car;
     const { offer, cast } = k, { pickup, dropoff } = offer;
@@ -211,7 +213,7 @@ class Ride {
     noHits(s);
     keepOwn(s.ctx, this.car);
     this.riders = new Riders(s.ctx, {
-      activity: s.activity, name: this.who, party: offer.rider.party,
+      activity: s.activity, name: this.who, party: offer.rider.party, looks: cast.looks,
       seeds: (cast.looks ?? []).map((l) => l.seed).filter((n): n is number => typeof n === 'number'),
       shut: () => this.stage === 'ride' || this.stage === 'drop' || (this.stage === 'board' && this.ordered),
       over: () => this.ended,
@@ -317,8 +319,13 @@ class Ride {
   private speak(text: string, cut: boolean) {
     if (!allowed(text)) return;
     if (cut) this.s.hush();
-    this.s.say(this.who, text);
+    this.tell(this.who, text);
     this.k.live.said = text;
+  }
+  private tell(who: string, text: string) {
+    const g = this.k.offer.rider.gender;
+    if (g) spokenBy(this.s.hud, this.who, g, text);
+    this.s.say(who, text);
   }
   private say(note: string, secs = 3) { if (note && allowed(note)) { this.flash = note; this.flashLeft = secs; } }
 
@@ -330,7 +337,7 @@ class Ride {
     this.k.said(line);
     const app = this.s.ctx.services.activities?.cabby;
     if (!app?.presents && !app?.opener) {
-      this.s.say(`${this.who} (text)`, line);
+      this.tell(`${this.who} (text)`, line);
       this.s.ctx.services.audio?.play('message', { volume: 0.4 });
     }
   }
@@ -350,7 +357,7 @@ class Ride {
       if (!c) return;
       if (c === 'chat' && this.k.live.viaDone) continue;
       if (this.stage === 'ride') {
-        this.say(hintFor(c, this.k.offer.rider.mood));
+        this.say(aboutRider(hintFor(c, this.k.offer.rider.mood), this.k.offer.rider));
         this.voice.cue(c);
       }
     }

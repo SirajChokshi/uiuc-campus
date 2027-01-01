@@ -1,7 +1,11 @@
 import type { Appearance, Recurring } from '../../api.ts';
 import { inSeason, type Model, type Wardrobe } from '../../authored.ts';
 import type { Identities } from '../../identity/identities.ts';
+import { uniformed } from '../../identity/officer.ts';
+import { oneGender } from '../../identity/trade.ts';
 import { readKept, writeKept } from './kept.ts';
+import { bodyFitsRole, decideGender, isGender, nameGender, oldGender, readGender, roleGender, type Gender } from '../../gender/index.ts';
+import { allowUnstated, isOfficer, shownBy, wears } from '../../identity/gender.ts';
 import { makeLook, type Outfit } from '../../looks.ts';
 import { castKit, dresses, uniformFor } from '../../kit/cast.ts';
 import { castOf } from '../../mix.ts';
@@ -37,10 +41,14 @@ export class CastLook {
   private flags: () => Flags | undefined;
   private book: Record<string, string> = {};
   private read: unknown;
+  private wardrobe: Wardrobe;
+  private genders = new WeakMap<Recurring, Gender>();
+  private current: Recurring | null = null;
+  private guarded = false;
 
   constructor(w: Wardrobe, people: Identities, entry: (id: string) => Entry | undefined, flags: () => Flags | undefined = () => undefined) {
-    this.people = people; this.flags = flags;
-    const all = w.models.map((m) => ({ m, e: entry(m.id) ?? m, c: castOf(entry(m.id) ?? m, 0) }));
+    this.people = people; this.flags = flags; this.wardrobe = w;
+    const all = [...w.models, ...(w.reserved ?? [])].map((m) => ({ m, e: entry(m.id) ?? m, c: castOf(entry(m.id) ?? m, 0) }));
     const heroes = new Set(all.filter(({ m }) => m.role === 'player').map(({ c }) => c.person));
     this.cast = all.filter(({ m, c }) => m.role !== 'player' && !heroes.has(c.person) && inSeason(m.season, w.season)).sort((a, b) => (a.m.id < b.m.id ? -1 : 1)).map(({ m, e, c }) => {
       const words = new Set([...m.tags.map((t) => t.toLowerCase()), ...wordsOf(`${m.id} ${m.name}`), ...m.job.split('_'), m.job].filter(Boolean));
@@ -85,38 +93,117 @@ export class CastLook {
     const raw = JSON.stringify(this.book);
     f[BOOK] = raw; this.read = raw;
   }
+  private wanted(w: Recurring): Gender | null {
+    const named = nameGender(w.name);
+    return roleGender(w.role) ?? readGender(w.gender) ?? readGender(w.sex) ?? (isGender(named) ? named : null);
+  }
+  private saved(w: Recurring) {
+    const key = keyOf(w);
+    return Object.hasOwn(this.book, key) ? readKept(this.book[key]) : null;
+  }
+  private savedGender(w: Recurring): Gender | null {
+    const k = this.saved(w);
+    if (!k) return null;
+    if (k.female !== undefined) return k.female ? 'female' : 'male';
+    if (k.model === null) return oldGender({ outfit: outfitOf(w) }, k.seed);
+    return this.people.saved.genderOfModel(k.model, this.wardrobe);
+  }
+  private madeFor(w: Recurring, gender: Gender | null) {
+    return this.cast.find((q) => !!q.m.for && (q.m.for === keyOf(w) || q.m.for === w.name) && wears(q.m, gender));
+  }
+  private genderOf(w: Recurring, model = this.savedGender(w)): Gender {
+    return decideGender({ gender: readGender(w.gender), sex: readGender(w.sex), role: w.role, name: w.name, model, seed: keyOf(w) });
+  }
   private known(w: Recurring): Candidate | undefined {
-    const key = keyOf(w), k = Object.hasOwn(this.book, key) ? readKept(this.book[key]) : null;
+    const key = keyOf(w), k = this.saved(w), made = this.madeFor(w, this.wanted(w) ?? this.savedGender(w));
+    if (made) return made;
     if (!k?.model || k.seed !== seedOf(key)) return undefined;
     const c = this.cast.find((q) => q.m.id === k.model);
-    return c && (!w.sex || c.m.female === undefined || c.m.female === (w.sex === 'female')) ? c : undefined;
+    return c && !c.m.for && wears(c.m, this.genderOf(w), !this.wanted(w)) && this.suits(w, c.m) ? c : undefined;
+  }
+  private suits(w: Recurring, m: Model) { return !officer(w) || uniformed(m); }
+  private open(m: Model) { return !m.for && !(m.roles?.length && m.roles.every((r) => !!roleGender(r))); }
+  private guard() {
+    if (this.guarded) return;
+    this.guarded = true;
+    const choose = this.choose.bind(this), known = this.known.bind(this), cast = this.cast;
+    this.known = (w) => {
+      const c = known(w);
+      if (c) this.genders.set(w, this.genderOf(w, this.savedGender(w) ?? shownBy(c.m)));
+      return c;
+    };
+    const people = this.people, carry = people.carry.bind(people);
+    people.carry = (a, fresh, lasting) => {
+      const w = this.current;
+      if (!w) return carry(a, fresh, lasting);
+      const gender = this.genders.get(w) ?? this.genderOf(w), ask: Appearance = { ...a, gender, ...(w.role && { role: w.role }) };
+      const k = readKept(a.identity);
+      if (k && k.female !== (gender === 'female')) ask.identity = writeKept({ ...k, female: gender === 'female' });
+      if (!this.wanted(w)) allowUnstated(ask);
+      return carry(ask, fresh, lasting);
+    };
+    this.choose = (w, taken) => {
+      const bound = this.wanted(w) ?? this.savedGender(w);
+      let gender = bound ? this.genderOf(w, bound) : null;
+      const fits = cast.filter((q) => !q.m.for && !!q.m.roles && bodyFitsRole(q.m.roles, w.role) && wears(q.m, gender));
+      const made = this.madeFor(w, gender);
+      if (!made && !gender && oneGender(fits.map((q) => q.m))) gender = this.genderOf(w, null);
+      const suits = fits.filter((q) => wears(q.m, gender));
+      const declared = made ?? suits.find((q) => !taken.has(q.person)) ?? suits[0];
+      if (declared) { this.genders.set(w, this.genderOf(w, shownBy(declared.m))); return declared; }
+      const open = cast.filter((c) => this.open(c.m) && this.suits(w, c.m));
+      if (!gender && !tierless(w)) {
+        const fit = open.filter((c) => tierOf(w, c) === 0).map((c) => c.m), exact = fit.filter((m) => w.jobs?.includes(m.job) || !!m.kit);
+        if (oneGender(exact.length ? exact : fit)) gender = this.genderOf(w, null);
+      }
+      if (!gender) {
+        this.cast = open;
+        const first = choose(w, taken);
+        this.cast = cast;
+        gender = this.genderOf(w, first ? shownBy(first.m) : null);
+        this.genders.set(w, gender);
+        if (first) return first;
+      }
+      this.genders.set(w, gender);
+      this.cast = open.filter((c) => wears(c.m, gender, !this.wanted(w)));
+      try { return choose({ ...w, sex: gender, gender }, taken); } finally { this.cast = cast; }
+    };
   }
 
+  static {
+    const P = CastLook.prototype, look = P.look;
+    P.look = function (w, troupe) {
+      this.guard();
+      this.current = w;
+      let out: Appearance;
+      try { out = look.call(this, w, troupe); } finally { this.current = null; }
+      const key = keyOf(w);
+      if (out.identity && Object.hasOwn(this.book, key) && this.book[key] !== out.identity) this.note(key, out.identity);
+      return out;
+    };
+  }
   private dress(w: Recurring, c: Candidate | undefined): Appearance {
-    const seed = seedOf(keyOf(w));
-    const shirt = w.shirt ? { shirt: w.shirt } : {};
+    const seed = seedOf(keyOf(w)), gender = this.genders.get(w) ?? this.genderOf(w);
+    const who = { gender, ...(w.role && { role: w.role }) }, shirt = w.shirt ? { shirt: w.shirt } : {};
     if (c?.m.kit) {
       const m = c.m, kit = m.kit!, job = w.jobs?.find((j) => uniformFor(kit, j));
-      const outfit = job ? 'staff' : outfitOf(w) === 'police' ? 'police' : dresses(kit, outfitOf(w)) ? outfitOf(w) : 'casual';
-      const a: Appearance = { seed, outfit, backpack: w.backpack ?? false, model: m.id, ...shirt, ...(job && { occupation: job }) };
+      const outfit = officer(w) ? 'police' : job ? 'staff' : dresses(kit, outfitOf(w)) ? outfitOf(w) : 'casual';
+      const a: Appearance = { seed, outfit, backpack: w.backpack ?? false, model: m.id, ...shirt, ...who, ...(job && { occupation: job }) };
       const look = castKit(kit, a, outfit, seed, outfit, { age: w.age ?? (job ? 'adult' : 'young'), likes: w.likes });
-      return this.people.carry({ ...a, identity: writeKept({ seed, model: m.id, female: m.female, kit: look }) }, () => seed, true);
+      return this.people.carry({ ...a, identity: writeKept({ seed, model: m.id, female: gender === 'female', kit: look }) }, () => seed, true);
     }
     if (c) {
       const m = c.m;
-      return this.settle({ seed, outfit: m.role, backpack: m.backpack, model: m.id, ...(canTint(m.tint, shirt) ? shirt : {}) }, m);
+      return this.settle({ seed, outfit: m.role, backpack: m.backpack, model: m.id, ...who, ...(canTint(m.tint, shirt) ? shirt : {}) }, m);
     }
-    const outfit = outfitOf(w), grey = w.age === 'older';
-    const fits = (s: number) => {
-      const L = makeLook({ seed: s, outfit }, s);
-      return (!w.sex || L.female === (w.sex === 'female')) && (w.age === undefined || GREY.includes(L.hair) === grey);
-    };
+    const outfit = officer(w) ? 'police' : outfitOf(w), grey = w.age === 'older';
+    const fits = (s: number) => w.age === undefined || GREY.includes(makeLook({ seed: s, outfit, gender }, s).hair) === grey;
     let s = seed;
     while (s < seed + 63 && !fits(s)) s++;
-    if (s === seed + 63) { s = seed; while (w.sex && s < seed + 63 && makeLook({ seed: s, outfit }, s).female !== (w.sex === 'female')) s++; }
-    return this.settle({ seed: s, outfit, backpack: w.backpack ?? false, ...shirt }, null);
+    if (s === seed + 63) s = seed;
+    return this.settle({ seed: s, outfit, backpack: w.backpack ?? false, ...shirt, ...who }, null);
   }
-  private settle(a: Appearance, m: Model | null) { return this.people.carry({ ...a, identity: writeKept({ seed: a.seed!, model: m?.id ?? null, tints: m?.tint ? tintsFor(m.tint, a) : undefined, female: m?.female }) }, () => a.seed!, true); }
+  private settle(a: Appearance, m: Model | null) { return this.people.carry({ ...a, identity: writeKept({ seed: a.seed!, model: m?.id ?? null, tints: m?.tint ? tintsFor(m.tint, a) : undefined, female: a.gender === 'female' }) }, () => a.seed!, true); }
 
   private choose(w: Recurring, taken: Set<string>): Candidate | undefined {
     const key = keyOf(w), scored: { c: Candidate; tier: number; v: number }[] = [];
@@ -180,3 +267,6 @@ function fit(w: Recurring, c: Candidate) {
   if (w.shirt && !canTint(m.tint, { shirt: w.shirt })) v -= 1;
   return v;
 }
+
+
+const officer = (w: Recurring) => w.outfit === 'police' || (!!w.jobs?.length && isOfficer(w.jobs[0]));

@@ -1,10 +1,13 @@
 import type { XZ } from '../../../core/data.ts';
+import type { Gender } from '../../characters/api.ts';
 import type { Ped } from '../api.ts';
 
 export type Temper = 'meek' | 'usual' | 'lively' | 'rowdy';
 
 export interface Lodger {
   temper: Temper;
+  gender?: Gender;
+  role?: string;
   floor?: number;
   taken?(): void;
   back?(): void;

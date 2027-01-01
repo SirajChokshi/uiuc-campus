@@ -16,6 +16,7 @@ const PHRASES: RegExp[] = [
   /\b(?:steal|stealing) (?:a |the )?(?:show|scene|spotlight|lead|glance|look|base|second|third|win)\b/gi,
   /\b(?:treasure|pirate|buried) loot\b|\bknock out (?:a |the |some )?(?:homework|errands?|reps|set)\b/gi,
   /\bescape the (?:cold|heat|rain|noise|crowd|library)\b/gi,
+  /\bborrow(?:ed)? (?:an? |the |any |your )?(?:empty |parked )?(?:car|bike|scooter|truck|vehicle)\b/gi,
   /\bchase bank\b|\bpunch! bar\b|\bupper bout\b/gi,
   /\b(?:at|to|near|by|from|past|visit|of|outside|inside|behind|photograph|toward|towards|reach) chase\b(?=\s*(?:$|[,.:!)(]|for\b|and\b|or\b|on\b|to\b))/gi,
 ];

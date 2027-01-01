@@ -55,7 +55,7 @@ export function crossJob(net: Network, big: boolean, get: () => Rides | undefine
       if (!foe) return;
       const course = openCourse(q.ctx, S.branches.map((b) => b.way.path));
       if (!course) return;
-      Rival.make(q, S.branches[S.rival].way, foe.shirt, rivalLook(S), course, true);
+      Rival.make(q, S.branches[S.rival].way, foe.shirt, rivalLook(S, q.ctx.services.characters), course, true);
       course.done(false);
     });
   });

@@ -1,48 +1,64 @@
-import type { Recurring } from '../../../../characters/api.ts';
+import { decideGender, personaOf, roleGender, type Recurring } from '../../../../characters/api.ts';
+import { namedGender, part, type Part as Cast } from '../../../packs/jobs/people.ts';
 import type { Rng } from '../../../packs/jobs/roads.ts';
 import { pick } from '../../../sites.ts';
 import type { Lines, Place, Setting, VictimSpec } from '../api.ts';
+import { recurringNames, trappedRole } from '../people.ts';
 
 export type Variant = 'door' | 'cook' | 'driver' | 'roof' | 'pair';
 
 export interface Part {
-  cast: Recurring;
+  cast: Cast;
   thanks: string; alone: string; plea: string;
   escape: string;
 }
 
-type Who = [name: string, sex: 'male' | 'female', role: string, more?: Partial<Recurring>];
+type Who = [name: string, role: string, more: Partial<Recurring>];
 
-const FOLK: Who[] = [
-  ['Maya', 'female', 'Sophomore', { outfit: 'student' }], ['Dev', 'male', 'Junior', { outfit: 'student' }],
-  ['Priya', 'female', 'Grad student', { outfit: 'student' }], ['Otis', 'male', 'Neighbor', { outfit: 'casual', age: 'older' }],
-  ['June', 'female', 'Neighbor', { outfit: 'casual', age: 'older' }], ['Kofi', 'male', 'Resident', { outfit: 'casual', age: 'adult' }],
-  ['Lucia', 'female', 'Resident', { outfit: 'casual', age: 'adult' }], ['Wes', 'male', 'Jogger', { outfit: 'athlete' }],
-  ['Hana', 'female', 'Senior', { outfit: 'student' }], ['Milo', 'male', 'Resident assistant', { outfit: 'student' }],
-];
-const COOKS: Who[] = [
-  ['Rosa', 'female', 'Line cook', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
-  ['Sal', 'male', 'Fry cook', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
-  ['Imani', 'female', 'Sous chef', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
-  ['Benny', 'male', 'Prep cook', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
-];
-const DRIVERS: Who[] = [
-  ['Theo', 'male', 'Commuter', { outfit: 'casual', age: 'adult' }], ['Nadia', 'female', 'Commuter', { outfit: 'casual', age: 'adult' }],
-  ['Gus', 'male', 'Visiting dad', { outfit: 'casual', age: 'older' }], ['Bea', 'female', 'Student driver', { outfit: 'student' }],
-];
-const CLIMBERS: Who[] = [
-  ['Hank', 'male', 'Delivery driver', { outfit: 'staff', age: 'adult', jobs: ['worker', 'bus_driver'] }],
-  ['Lou', 'male', 'Repair tech', { outfit: 'staff', age: 'adult', jobs: ['worker'] }],
-  ['Tess', 'female', 'Courier', { outfit: 'casual', age: 'adult' }],
-];
+const castOf = (cast: Who[]): Who[] => cast.map(([name, role, more]) => [personaOf({ name, role, gender: more.gender, seed: `fire-rescue-${name}` }).name, role, more]);
 
-export function castFor(v: Variant, setting: Setting, rng: Rng, n = 1): { name: string; role: string; cast: Recurring }[] {
+const FOLK = castOf([
+  ['Maya', 'Sophomore', { outfit: 'student' }], ['Dev', 'Junior', { outfit: 'student' }],
+  ['Priya', 'Grad student', { outfit: 'student' }], ['Otis', 'Neighbor', { outfit: 'casual', age: 'older' }],
+  ['June', 'Neighbor', { outfit: 'casual', age: 'older' }], ['Kofi', 'Resident', { outfit: 'casual', age: 'adult' }],
+  ['Lucia', 'Resident', { outfit: 'casual', age: 'adult' }], ['Wes', 'Jogger', { outfit: 'athlete' }],
+  ['Hana', 'Senior', { outfit: 'student' }], ['Milo', 'Resident assistant', { outfit: 'student' }], ['Riley', 'Senior', { outfit: 'student' }],
+  ['Avery', 'Neighbor', { outfit: 'casual', age: 'adult' }],
+]);
+const COOKS = castOf([
+  ['Rosa', 'Line cook', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
+  ['Sal', 'Fry cook', { gender: 'male', outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
+  ['Imani', 'Sous chef', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
+  ['Benny', 'Prep cook', { outfit: 'staff', age: 'adult', jobs: ['food_service'] }],
+]);
+const DRIVERS = castOf([
+  ['Theo', 'Commuter', { outfit: 'casual', age: 'adult' }], ['Nadia', 'Commuter', { outfit: 'casual', age: 'adult' }],
+  ['Gus', 'Visiting dad', { outfit: 'casual', age: 'older' }], ['Bea', 'Student driver', { outfit: 'student' }],
+]);
+const CLIMBERS = castOf([
+  ['Hank', 'Delivery driver', { outfit: 'staff', age: 'adult', jobs: ['worker', 'bus_driver'] }],
+  ['Lou', 'Repair tech', { gender: 'male', outfit: 'staff', age: 'adult', jobs: ['worker'] }],
+  ['Tess', 'Courier', { outfit: 'casual', age: 'adult' }],
+]);
+
+export const RESCUED: readonly Who[] = [...FOLK, ...COOKS, ...DRIVERS, ...CLIMBERS];
+
+export function castFor(v: Variant, setting: Setting, rng: Rng, n = 1, place?: Place | string): { name: string; role: string; cast: Cast; was?: string }[] {
   let pool = v === 'cook' ? COOKS : v === 'driver' ? DRIVERS : v === 'roof' ? CLIMBERS : FOLK;
-  if (v === 'door' || v === 'pair') pool = FOLK.filter((w) => (setting === 'dorm' ? w[3]?.outfit === 'student' : setting === 'house' ? w[3]?.outfit !== 'student' : true));
-  const left = [...pool], out = [];
+  if (v === 'door' || v === 'pair') pool = FOLK.filter((w) => (setting === 'dorm' || roleGender(setting) ? w[2].outfit === 'student' : setting === 'house' ? w[2].outfit !== 'student' : true));
+  const at = typeof place === 'string' ? { name: place, setting } as Place : place ?? { name: '', setting } as Place;
+  const how = v === 'cook' ? 'cornered' : v === 'driver' ? 'car' : v === 'roof' ? 'roof' : 'door';
+  const roleOf = (role: string) => trappedRole(role, at, how), idOf = (name: string) => `fire-rescue-${name}`;
+  const left = [...pool], out: { name: string; role: string; cast: Cast; was?: string }[] = [];
   for (let i = 0; i < n; i++) {
-    const [name, sex, role, more] = left.splice(Math.floor(rng() * left.length), 1)[0];
-    out.push({ name, role, cast: { name, id: `fire-rescue-${name}`, sex, backpack: false, ...more } as Recurring });
+    const seed = Math.floor(rng() * 1e6);
+    const gender = decideGender({ role: left.map((w) => roleOf(w[1])).find((r) => roleGender(r)), seed });
+    const names = recurringNames(left, gender, idOf, roleOf), drawn = personaOf({ gender, seed, names }).name, k = Math.max(0, left.findIndex((w) => w[0] === drawn));
+    const [name, was, more] = left.splice(k, 1)[0], r = roleOf(was);
+    const role = roleGender(r) && /neighbou?r|jogger/i.test(was) ? 'Resident' : was;
+    const cast = part({ name, id: idOf(name), backpack: false, ...more }, r);
+    if (!namedGender(name) && roleGender(r)) cast.id = `${idOf(name)}:${cast.gender}`;
+    out.push({ name: cast.name, role, cast, ...(name !== cast.name ? { was: name } : {}) });
   }
   return out;
 }

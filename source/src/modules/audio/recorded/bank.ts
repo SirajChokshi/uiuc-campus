@@ -10,7 +10,7 @@ import { packed } from '../hillclimb/mem-sfx-pack.ts';
 import { Rotation } from './rotate.ts';
 import { LAYERED, standIn, tuningOf, voiced, type Tuning } from './tuning.ts';
 
-export interface Take { start: number; length: number; voice?: Register; trim_db?: number }
+export interface Take { start: number; length: number; voice?: Register; gender?: string; trim_db?: number }
 interface Slot { def: SoundDef; entry: AssetEntry; mix: Tuning; clips: Clip[] | null; loading: Promise<void> | null; failed: boolean; bytes: number; used: number }
 export interface Library extends ClipSource { load(name: string): Promise<Clip[]> }
 
@@ -25,9 +25,14 @@ const rest = () => new Promise<void>((ok) => setTimeout(ok, 0));
 
 export function chosen(takes: Take[]): Take[] {
   const groups = new Map<string, Take[]>();
-  for (const t of takes) if (t) { const k = t.voice ?? ''; const g = groups.get(k); if (g) g.push(t); else groups.set(k, [t]); }
+  for (const t of takes) if (t) { const k = Rotation.register(t) ?? ''; const g = groups.get(k); if (g) g.push(t); else groups.set(k, [t]); }
   const most = groups.size > 1 ? KEEP_EACH : KEEP;
   return [...groups.values()].flatMap((g) => (g.length <= most ? g : Array.from({ length: most }, (_, i) => g[Math.floor((i * g.length) / most)])));
+}
+
+function labelled(e: AssetEntry): AssetEntry {
+  const takes = (e.extra!.takes as Take[]).map((t) => (t ? { ...t, voice: Rotation.register(t, e) } : t));
+  return { ...e, extra: { ...e.extra, takes } };
 }
 
 export function useRecordings(m: Mixer, assets: Pick<Assets, 'fetch' | 'entries'> | undefined, library: Library | null, low = false) {
@@ -56,7 +61,7 @@ export class Recordings implements ClipSource, Takes {
     for (const e of entries) {
       if (!isTakes(e)) continue;
       const def = SOUNDS.get(e.extra!.takes_for as string)!;
-      if (!this.slots.has(def.name)) this.slots.set(def.name, { def, entry: e, mix: tuningOf(def), clips: null, loading: null, failed: false, bytes: 0, used: 0 });
+      if (!this.slots.has(def.name)) this.slots.set(def.name, { def, entry: labelled(e), mix: tuningOf(def), clips: null, loading: null, failed: false, bytes: 0, used: 0 });
     }
   }
 

@@ -1,9 +1,10 @@
+import type { Gender } from '../../../characters/api.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { VehicleKind } from '../../../vehicles/api.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
 import { dist, type Path } from '../../graph.ts';
 import { SOLEMN, UNSUITABLE } from '../../landmarks.ts';
-import { names, one, type Env } from '../../packs/encounters/common.ts';
+import { one, type Env } from '../../packs/encounters/common.ts';
 import { add, between, clamp, destination, footRoute, fwd, keepOff, kerbAhead, kerbNear, line, reachable, right, runOut, standable, walkable, type Kerb } from '../../packs/encounters/layout.ts';
 import { kit } from '../../plan.ts';
 import { onward } from '../../play-fix/stranded/onward.ts';
@@ -12,9 +13,10 @@ import { kerbFor } from '../../play-world/road/early.ts';
 import { inStreet } from '../../play-speed/roadside.ts';
 import { CASES, fill, type Case, type Way } from './cases.ts';
 import { breakdownAllowed } from '../../peaceful-encounters/stranded.ts';
+import { roadsideCast } from '../roadside/people.ts';
 
 export interface Spot { at: XZ; name: string; len: number; way?: Path;   drop?: XZ; hidden?: XZ }
-export interface Breakdown { k: Kerb; c: Case; who: string; pal: string; kind: VehicleKind; spots: (Spot | null)[]; words: Record<string, string>; first: number }
+export interface Breakdown { k: Kerb; c: Case; who: string; pal: string; genders?: [Gender, Gender]; kind: VehicleKind; spots: (Spot | null)[]; words: Record<string, string>; first: number }
 
 export function switches(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -189,9 +191,9 @@ export function layOut(e: Env, sw = switches()): Breakdown | null {
       spots.push(s);
     }
     if (!ok) continue;
-    const [who, pal] = names(e.rng, 2), main = spots.find((s) => s)!;
+    const [a, z] = roadsideCast(e.rng, ['driver', 'friend']), who = a.name, pal = z.name, main = spots.find((s) => s)!;
     const first = c.ways.findIndex((w) => w.id === sw.way);
-    return { k, c, who, pal, kind: one<VehicleKind>(['hatchback', 'sedan', 'pickup', 'suv'], e.rng), spots, words: wordsFor(c.ways[spots.indexOf(main)], main, who, pal), first: first >= 0 ? first : e.rng() < 0.5 ? 0 : 1 };
+    return { k, c, who, pal, genders: [a.gender, z.gender], kind: one<VehicleKind>(['hatchback', 'sedan', 'pickup', 'suv'], e.rng), spots, words: wordsFor(c.ways[spots.indexOf(main)], main, who, pal), first: first >= 0 ? first : e.rng() < 0.5 ? 0 : 1 };
   }
   return null;
 }

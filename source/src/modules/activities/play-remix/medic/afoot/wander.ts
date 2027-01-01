@@ -6,6 +6,7 @@ import { legTime } from '../model.ts';
 import { walkable } from '../places.ts';
 import { locate, roam } from './ground.ts';
 import { ROVERS, type Rover } from './tales.ts';
+import { patientRole } from '../people.ts';
 
 interface Data { name: string; tale: Rover; path: XZ[] }
 
@@ -18,7 +19,7 @@ export const wander: CallDef<Data> = {
   plan(c) {
     const got = locate(c, ROVERS, (v, loose) => roam(c.roads, v, c.rng, loose, c.rough));
     if (!got) return null;
-    const { venue, tale, lay } = got, name = c.name(), clinic = c.care[0].stop.center;
+    const { venue, tale, lay } = got, name = c.name(patientRole(tale.id, venue.name, tale.outfit)), clinic = c.care[0].stop.center;
     return {
       kind: 'wander', variant: tale.id, title: tale.title, venue, stop: venue.stop, icon: tale.icon,
       radio: tale.radio.replace('{n}', name).replace('{p}', venue.name),

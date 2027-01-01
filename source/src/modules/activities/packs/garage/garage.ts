@@ -23,6 +23,7 @@ import { loadDamage } from '../../../vehicles/wreck/keep/saved.ts';
 import { keepDamage, moreVehicles, repaintable, restore, stranded, wornHealth } from './extras.ts';
 import { fmt, rank } from './score.ts';
 import { editionPitch, pitches, stockOf, tuned } from './stock.ts';
+import { readSaves } from '../jobs/people.ts';
 import { attendant } from './staff.ts';
 import { Style } from './style.ts';
 import type { Stunts } from './stunts.ts';
@@ -80,7 +81,8 @@ export class Garage {
     this.greet = typeof ctx.state.flags[KEY] === 'string';
     if (this.greet) this.ready(L.favorite(this.save));
     this.lots = lots.map((lot) => ({ lot, desk: h.ground(lot.desk) }));
-    this.desks = shops(h, lots, (lot) => ctx.services.pedestrians?.spawnNpc(h.ground(lot.desk), kit.yawTo(lot.desk, lot.at), { appearance: attendant(lot, ctx.services.characters), anim: 'idle', indoor: false, greet: true, invulnerable: true, lines: LINES[lot.dealer ? 'dealer' : 'repair'] }));
+    readSaves(ctx.services.characters, () => ctx.state?.flags);
+    this.desks = shops(h, lots, (lot) => { const a = attendant(lot, ctx.services.characters); return ctx.services.pedestrians?.spawnNpc(h.ground(lot.desk), kit.yawTo(lot.desk, lot.at), { appearance: a, gender: a.gender, role: a.role, anim: 'idle', indoor: false, greet: true, invulnerable: true, lines: LINES[lot.dealer ? 'dealer' : 'repair'] }); });
     for (const { lot } of this.lots) {
       setDesk(`garage:${lot.id}`, lot.desk);
       h.hud.addMarker({ id: `garage:${lot.id}`, at: lot.at, kind: lot.dealer ? 'car dealer' : 'auto repair', icon: 'car', color: TEAL, label: lot.name });
@@ -373,7 +375,8 @@ export class Garage {
     } else if (this.offer && !waits(this.h.ctx, 'car')) {
       this.offer = false;
       if (this.save.cars.length < 2 && this.cash >= L.CATALOG[0].price && takeTurn(this.h.ctx, 'car')) { this.h.eco.set('garage.offer', 1); this.nextHint = this.roam + 150; this.nudge('You can afford a new car now. {how} to find an auto shop.'); }
-    } else if (this.hints < 3 && this.roam > this.nextHint && !this.h.eco.num('garage.known') && takeTurn(this.h.ctx, 'car')) this.advertise();
+    } else if (this.roam > 160 && this.lots.length && this.save.cars.length < 2 && this.cash >= L.CATALOG[0].price && !this.h.eco.num('garage.offer') && !this.h.active && takeTurn(this.h.ctx, 'car')) { this.offer = false; this.h.eco.set('garage.offer', 1); this.nextHint = this.roam + 150; this.nudge('You can afford a new car now. {how} to find an auto shop.'); }
+    else if (this.hints < 3 && this.roam > this.nextHint && !this.h.eco.num('garage.known') && takeTurn(this.h.ctx, 'car')) this.advertise();
   }
 
   private draw() {

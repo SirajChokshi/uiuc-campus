@@ -9,6 +9,7 @@ import { dist, type Path } from '../../graph.ts';
 import type { GaugePanel, Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { fresh, Mouth } from './banter.ts';
+import { fillPronouns } from '../../../characters/api.ts';
 import { arrows, buzz, draft, grade, handoff, leash, look, names, one, startSpot, step, stroll, toward, type Env, type Kind } from './common.ts';
 import { perform, tension } from './extras.ts';
 import { add, between, clamp, destination, footRoute, footSpot, fwd, keepOff, reachable, runOut, smooth, standable, walkable, wander, yawAt } from './layout.ts';
@@ -18,15 +19,15 @@ import { collect, thin } from '../../play-world/encounters/scene.ts';
 
 
 const LEFT = [
-  { what: 'lunch bag', look: 'lunch', call: 'Hey! Somebody abandoned their lunch!', ask: (f: string) => `${f} left lunch. There’s a pickle in there they’ve been saving since Monday!`, muse: 'Why does my stomach feel betrayed?', end: 'My pickle! You saved my entire afternoon!' },
+  { what: 'lunch bag', look: 'lunch', call: 'Hey! Somebody abandoned their lunch!', ask: (f: string) => `${f} left lunch. There’s a pickle in there {he}’s been saving since Monday!`, muse: 'Why does my stomach feel betrayed?', end: 'My pickle! You saved my entire afternoon!' },
   { what: 'project poster', look: 'tube', call: 'The poster! The poster’s still here!', ask: (f: string) => `${f} presents in five minutes and the poster’s right here. I can’t run in clogs.`, muse: 'Nailed the rehearsal. Nothing can go wrong.', end: 'My poster! I was about to present with jazz hands!' },
   { what: 'gym bag', look: 'duffel', call: 'Oh no, not the gym bag again!', ask: (f: string) => `${f} forgot the gym bag. Hold it at arm’s length.`, muse: 'Leg day! Feeling suspiciously light...', end: 'My bag! Fourth time this week. Please don’t smell it.' },
   { what: 'stack of books', look: 'books', call: 'Books left behind! This is not a drill!', ask: (f: string) => `${f} has an open-book quiz. Guess what’s missing.`, muse: 'Open-book quiz. Easiest day of my life.', end: 'My books! You just saved my semester!' },
 ] as const;
 
 const REPLIES = ['Jeez! You don’t have to yell!', 'Huh? Is that for me?', 'Oh no. Did I forget something?'];
-const NUDGES = ['They never look back. Ever.', 'Hustle! Call out once you’re close!', 'Use your pep-band voice!'];
-const LEFT_BYES = ['They’ll survive. Probably.', 'Well, I’ll mail it to them.'];
+const NUDGES = ['{He} never looks back. Ever.', 'Hustle! Call out once you’re close!', 'Use your pep-band voice!'];
+const LEFT_BYES = ['{He}’ll survive. Probably.', 'Well, I’ll mail it to {him}.'];
 
 export const headStartPace = (head: number, left: number, speed: number) => (speed * left) / (Math.max(1, left + head));
 const need = (bike: boolean) => (bike ? 8 : 4.7);
@@ -64,16 +65,16 @@ export const relay: Kind<Relay> = {
   stage(l, st, e) {
     if (!variantAllowed('relay', l.thing.look) || !variantAllowed('relay', l.bike ? 'bike' : 'foot')) return null;
     const { who, pal, path, thing, bike } = l, rng = e.rng;
-    const giver = st.person(who, l.at, kit.yawTo(l.at, e.at), look(rng), 'wave');
+    const giver = st.person(who, l.at, kit.yawTo(l.at, e.at), look(rng, 'student', { role: 'student' }, who), 'wave');
     giver.face = () => st.host.here;
     const item = st.prop(leftBehind(thing.look), add(l.at, fwd(giver.yaw + 1.3), 0.8), rng() * 6);
     const from = l.head - 12;
-    const friend = st.person(pal, path.sample(from).at, yawAt(path, from), look(rng, 'casual', { backpack: false }));
+    const friend = st.person(pal, path.sample(from).at, yawAt(path, from), look(rng, 'casual', { backpack: false, role: 'friend' }, pal));
     friend.follow(path, 1.2, from, haltAt(e.sites, path, l.head + 6, from));
     return {
       at: () => giver.pos, label: `Return ${pal}’s ${thing.what}`, radius: bike ? 10 : 6, notice: bike ? 65 : 42, life: 35,
       call: [who, thing.call],
-      bye: [who, fresh(LEFT_BYES, rng)],
+      bye: [who, fillPronouns(fresh(LEFT_BYES, rng), friend.look.gender!)],
       leave() {
         friend.follow(path, 1.5, friend.s);
         if (st.world) collect(st, giver, item, () => stroll(st, giver, rng, 0.3)); else { stroll(st, giver, rng, 0); st.take(item); }
@@ -88,7 +89,7 @@ export const relay: Kind<Relay> = {
       plan(): Plan {
         const reward = kit.wage(35);
         let called = false, met = 0, reach = 0, warned = false, mused = false, nudged = false, flair: Flair | null = null;
-        const mouth = new Mouth(st.host, rng, 2.5), ask = `${thing.ask(pal)} Go!`, nudge = fresh(NUDGES, rng);
+        const mouth = new Mouth(st.host, rng, 2.5), ask = `${fillPronouns(thing.ask(pal), friend.look.gender!)} Go!`, nudge = fillPronouns(fresh(NUDGES, rng), friend.look.gender!);
         const meet = (s: Session) => {
           buzz(s, 0.3);
           friend.stop().play('wave').face = () => st.host.here;
@@ -207,7 +208,7 @@ export const search: Kind<Search> = {
   stage(l, st, e) {
     if (!variantAllowed('search', l.thing.look)) return null;
     const { who, thing, centre, r } = l, rng = e.rng, where = l.place ? `near ${l.place}` : 'back the way I came', area = l.place ? ` near ${l.place}` : '';
-    const owner = st.person(who, l.at, rng() * 6.28, look(rng), 'idle');
+    const owner = st.person(who, l.at, rng() * 6.28, look(rng, 'student', { role: 'student' }, who), 'idle');
     const fidget = () => owner.gesture(one(['look_around', 'shrug'] as const, rng));
     fidget();
     owner.face = () => st.host.here;

@@ -14,6 +14,7 @@ import { frame, spot } from '../roadlife/state.ts';
 import type { Car } from '../vehicle.ts';
 import { backInBy } from './again.ts';
 import { leavingAt } from './leaving.ts';
+import { borrowable } from '../peaceful-borrow-keep/keep.ts';
 import { coverTheftOff } from '../peaceful-cover/off.ts';
 import { coverMayWalk } from '../peaceful-cover/wheel.ts';
 
@@ -94,6 +95,6 @@ export function pickWay(ctx: Ctx, v: Vehicle, from: V3): WayIn | null {
   if (taken) return { side: far, across: true };
   const round = doors!.survey!(v, from, false), long = round ? pathLength(round) : Infinity;
   if (long - near < SAVES) return null;
-  if (car.owner === 'vehicles' && car.spot && !breaksIn(ctx, car, P.body, from, { x, z }, far)) return null;
+  if (car.owner === 'vehicles' && car.spot && !borrowable(car) && !breaksIn(ctx, car, P.body, from, { x, z }, far)) return null;
   return { side: far, across: true };
 }

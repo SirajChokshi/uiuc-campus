@@ -1,6 +1,8 @@
 // Smaller resident geometry: vertices packed losslessly per cluster (mxvpack.js) and 8-bit indices.
 // The vertex shader restores the original 32 bytes bit for bit. ?geopack=0 keeps the plain layout.
 import { WIDE, layout, units } from './geopack-codec.js';
+import { aheadPlan } from './big-cells-plan.js';
+import { relaySource } from './geopack-codec.js';
 import { DECODE } from './mxvpack-wgsl.js';
 import { SHARE } from './mxvpack.js';
 import { forecast } from './geopack-plan.js';
@@ -69,6 +71,29 @@ export function createGeopack(app) {
       info.pieces++; info.late += g.fresh; info.rawMB = +(raw / 1e6).toFixed(1); info.packedMB = +(packed / 1e6).toFixed(1);
       return {
         nV: units(g), nW: g.idx.length,
+        /** Moves the triangles of some records. `recs` holds record, first and end triangle, `order` the triangles from
+         * there on. Returns what puts them back. */
+        reorder(recs, order) {
+          const i8 = new Uint8Array(g.idx.buffer, g.idx.byteOffset, g.idx.byteLength), i16 = new Uint16Array(g.idx.buffer, g.idx.byteOffset, g.idx.byteLength >> 1);
+          const was = new Uint16Array(order.length * 3);
+          let k = 0;
+          for (let r = 0; r < recs.length; r += 3) {
+            const f = g.rec[recs[r] * 2], a = recs[r + 1], n = recs[r + 2], wide = f >>> 31, at = wide ? (f & 0x7fffffff) >> 1 : f, I = wide ? i16 : i8;
+            for (let t = 0; t < (n - a) * 3; t++) was[k * 3 + t] = I[at + a * 3 + t];
+            for (let t = a; t < n; t++) {
+              const from = (k + order[k + t - a] - a) * 3, to = at + t * 3;
+              for (let c = 0; c < 3; c++) I[to + c] = was[from + c];
+            }
+            k += n - a;
+          }
+          return () => {
+            let q = 0;
+            for (let r = 0; r < recs.length; r += 3) {
+              const f = g.rec[recs[r] * 2], a = recs[r + 1], n = recs[r + 2], wide = f >>> 31, at = wide ? (f & 0x7fffffff) >> 1 : f, I = wide ? i16 : i8;
+              for (let t = 0; t < (n - a) * 3; t++) I[at + a * 3 + t] = was[q++];
+            }
+          };
+        },
         write(verts, va, idx, ia, rec) {
           verts.write(va, g.words); idx.write(ia, g.idx);
           const s = (pre?.saved ?? 0) || 0;
@@ -83,3 +108,6 @@ export function createGeopack(app) {
     },
   };
 }
+
+const wholeGeopack = createGeopack;
+createGeopack = (...a) => { const g = wholeGeopack(...a); if (g) g.plan = aheadPlan(g.plan, relaySource); return g; };

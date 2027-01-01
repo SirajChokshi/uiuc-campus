@@ -1,6 +1,7 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Appearance, Character } from '../../../characters/api.ts';
 import type { Session } from '../../packs.ts';
+import { stamp } from '../../play-story/people.ts';
 import { enrolled, enrol, held, xz } from './enrol.ts';
 
 interface Body { ch: Character; at: XZ; yaw: number; goal?: XZ; pace: number; go(to: XZ, pace: number): void }
@@ -10,7 +11,7 @@ export function veoPerson<T extends Body>(s: Session, errand: Errand, e: T, look
   const home: XZ = [e.at[0], e.at[1]];
   let back: XZ | undefined;
   enrol(s.ctx, e.ch, {
-    role: robin ? 'client' : 'host', name: robin ? 'Robin' : undefined, look: e.ch.appearance ?? look, activity: s.activity ?? null,
+    role: robin ? 'client' : 'host', name: robin ? 'Robin' : undefined, look: stamp(e.ch.appearance ?? look, robin ? { name: 'Robin', role: 'rider' } : { role: 'host' }), activity: s.activity ?? null,
     touchable: () => (robin ? errand.phase === 'ride' || errand.phase === 'leave' : errand.phase !== 'give'),
     resume: (at, yaw) => {
       e.at = xz(at); e.yaw = yaw;

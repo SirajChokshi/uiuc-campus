@@ -1,4 +1,5 @@
 import { yawFromDir } from '../../../core/geo.ts';
+import { keptLook } from '../people-pdata9/persona.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Agent } from '../agent.ts';
 import type { Crowd } from '../reactions/crowd.ts';
@@ -164,6 +165,7 @@ export class BusDoors {
     const goal: Goal = { x: k.out.x, z: k.out.z, then: 'door' };
     const p: Pass = { call: k, goal, off, d, waiting: !off, stand: { x: a.position.x, z: a.position.z }, took: 0 };
     a.goal = goal; a.edge = null; a.next = null; a.state = 'walk'; a.stuck = 0;
+    keptLook(a);
     const m = mindOf(a); m.pending++; m.rider = 'on';
     this.passes.set(a, p);
     return p;

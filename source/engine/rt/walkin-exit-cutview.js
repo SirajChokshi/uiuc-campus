@@ -42,7 +42,7 @@ export function table(list) {
 
 const code = (L, vert) => {
   const { g, bin } = counters(L.banks);
-  const way = (k) => { const s = `(h + ${k * SLOT}u)`; return `  hit |= select(0u, T[${s} + 3u], (T[${s}] == e.first) & (T[${s} + 1u] == e.base) & (T[${s} + 2u] == e.count));`; };
+  const way = (k) => { const s = `(h + ${k * SLOT}u)`; return `  hit |= select(0u, T[${s} + 3u], (T[${s}] == e.first) & (T[${s} + 1u] == e.base) & (T[${s} + 2u] == e.count + select(0u, (e.key >> 24u) * 3u, e.key != 0xffffffffu)));`; };
   return  `
 struct E { base: u32, inst: u32, matBase: u32, first: u32, count: u32, out: u32, bucket: u32, key: u32 };
 // at: x0, z0, 1/cell; size: w, h, entries, bucket mask; span: lowest first, highest first
@@ -79,7 +79,7 @@ fn one(i: u32, lane: u32) {
       let b0 = ctr[bk * 8u + 2u];
       let end = b0 + ctr[bk * 8u];
       var o = e.out + b0;
-      if ((kind < 5u) & (e.key != 0xffffffffu)) { o = e.out + ctr[${bin}u + e.key * 2u + 1u]; }
+      if ((kind < 5u) & (e.key != 0xffffffffu)) { o = e.out + ctr[${bin}u + (e.key & 0xffffu) * 2u + 1u]; }
       let cnt = min(e.count, end - min(o, end)) / 3u;
       for (var t = lane; t < cnt; t += 16u) {
         let at = o + t * 3u;

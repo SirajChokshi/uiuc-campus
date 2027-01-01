@@ -4,6 +4,7 @@ import { classOf } from './format.js';
 import { SPOT } from './roam-demand.js';
 import { keeper } from './homehop-keep.js';
 import { retries } from './mqpool-retry.js';
+import { steadyRetry } from './steady-retry.js';
 import { kindOf, sight } from './homehop-sight.js';
 
 const IDLE = 0, LOADING = 1, LIVE = 2;
@@ -89,6 +90,13 @@ export function homehop(make, H, B, cfg, opening, K) {
   const retry = retries((t) => G.again(t), () => G.stats, !B.plain);
   G.lost = (t) => { keep?.clear(); retry.lost(t); };
 
+  const retryLost = retry.lost;
+  retry.lost = (t) => {
+    if (t.parked || !K.lost) return retryLost(t);
+    G.stats.lost = (G.stats.lost ?? 0) + 1;
+    if (!B.plain && t.raw) { t.want = 'bc7'; t.raw = false; }
+    K.lost(t);
+  };
   function end() {
     clearTimeout(timer); timer = 0;
     to(''); st.left = 0; S = null; out = landed = eager = false;
@@ -182,5 +190,6 @@ export function homehop(make, H, B, cfg, opening, K) {
     /** While the rest follows, two decode workers do it, or half of them once the player is out. */
     rests: (pool, w) => phase === 'fill' && !w.n && pool.length > 2 && pool.indexOf(w) >= (out ? Math.max(2, pool.length >> 1) : 2),
   };
+  steadyRetry(G, H, K, cfg, opening);
   return G;
 }

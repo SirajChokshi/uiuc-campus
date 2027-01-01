@@ -1,5 +1,7 @@
 import type { XZ } from '../../../core/data.ts';
 import type { CabbyCar, Receipt, RiderMood, RideOffer, RideTier } from '../cabby-core/api.ts';
+import { roleGender } from '../../characters/api.ts';
+import { isTeam, keepCast, roleAt } from '../cabby-core/gender.ts';
 import type { CabbyDeps, RiderCast, Standing, TripAsk, TripPlan } from '../cabby-core/parts.ts';
 import { PREMIUM_LEVEL, PRO_LEVEL } from '../missions/career.ts';
 import { calmCast, calmMood, calmOffer, knowPlaces, offerTries } from '../peaceful-cabby/index.ts';
@@ -67,9 +69,12 @@ export class Offers {
     if (!trip) return null;
 
     knowPlaces(trip.pickup.name, trip.dropoff.name, trip.via?.name);
-    const castAsk = { mood, party, to: trip.dropoff.name, from: trip.pickup.name, hour, rng, avoid: [...this.riders] };
-    let cast = riders.cast(castAsk);
-    for (let i = 0; i < 3 && this.riders.includes(cast.rider.name); i++) cast = riders.cast(castAsk);
+    const castAsk = { mood, party, to: trip.dropoff.name, from: trip.pickup.name, hour, rng, avoid: [...this.riders],
+      fromRole: trip.pickup.role || roleAt(trip.pickup.name), toRole: trip.dropoff.role || roleAt(trip.dropoff.name) };
+    const house = [castAsk.fromRole, castAsk.toRole].find((k) => roleGender(k) && !isTeam(k));
+    const booked = () => { const c = riders.cast(castAsk); return keepCast(c, house && !c.rider.role ? { role: house } : undefined); };
+    let cast = booked();
+    for (let i = 0; i < 3 && this.riders.includes(cast.rider.name); i++) cast = booked();
 
     cast = calmCast(cast);
     const surge = Math.max(1, positive(routes.surge(trip.pickup.at, hour), 1));

@@ -1,5 +1,5 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { fillPronouns } from '../../../characters/api.ts';
 import type { Markers } from '../../fx.ts';
 import { GATHER, tourGoal } from '../../play-fix/explore/fixes.ts';
 import { dist } from '../../graph.ts';
@@ -9,13 +9,11 @@ import { kit, type Plan } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
 import { brief, the, type Fact, type Gazetteer, type Sight } from './gazetteer.ts';
 import { Outing, outingPlan, type Beat, type Goal, type Person } from './outing.ts';
+import { HOSTS, PARTY } from './people.ts';
 import { along, bearing, clamp, chainStops, GUIDE, moodRate, shuffle } from './rules.ts';
 
 export const GUIDE_REWARD = kit.wage(190);
-const BOSS = 'Renata';
-const PARTY: { name: string; seed: number; sex: 'male' | 'female' }[] = [
-  { name: 'Walter', seed: 4101, sex: 'male' }, { name: 'Ifeoma', seed: 4102, sex: 'female' }, { name: 'Gus', seed: 4103, sex: 'male' }, { name: 'Mei', seed: 4104, sex: 'female' },
-];
+const BOSS = HOSTS.guide.name;
 const WANDER = ['Ooh, I need a picture of this!', 'Hang on, I spotted something over there.', 'Is that a squirrel? Be right back!', 'Hold on, I’ve got to tie my shoe.'];
 const RIGHT = ['Fascinating!', 'I had no idea.', 'Write that down, dear.', 'Now that’s a good story.'];
 const WRONG = ['Hmm, my brochure says otherwise.', 'Are you sure about that?', 'That’s not what I read…'];
@@ -52,11 +50,9 @@ class TourRun extends Outing {
   constructor(s: Session, G: Gazetteer, start: XZ, stops: Stop[], rng: () => number) {
     super(s); this.G = G; this.stops = stops; this.rng = rng;
     const c = G.spot(along(start, bearing(start, this.here) + 60, 5), 6) ?? start;
-    const models = (this.ctx.services.characters?.models?.('casual') ?? []).filter((m) => !m.occupation && !/winter/i.test(m.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
-    const dress = (seed: number, sex?: string): Appearance => { const m = models.filter((q) => !sex || q.sex === sex); const k = m[seed % (m.length || 1)]; return k ? { seed, outfit: 'casual', model: k.id } : { seed, outfit: 'casual' }; };
     this.meet = c;
-    this.boss = this.person(BOSS, along(c, 0, 1.5), { seed: 4100, outfit: 'staff' });
-    PARTY.forEach((p, k) => this.group.push(this.person(p.name, along(c, 70 + k * 75, 2.2), dress(p.seed + k * 3, p.sex), this.boss.at)));
+    this.boss = this.person(BOSS, along(c, 0, 1.5), HOSTS.guide.look);
+    PARTY.forEach((p, k) => this.group.push(this.person(p.name, along(c, 70 + k * 75, 2.2), p.look, this.boss.at)));
     this.prop('pennant', G.spot(along(c, 300, 2.6), 3, 0.5) ?? c);
     this.music(0.25, 'explore');
   }
@@ -131,7 +127,7 @@ class TourRun extends Outing {
     this.gauge(near);
     this.s.step.progress = `${this.i}/${this.stops.length}`;
     this.target = this.stray ? this.stray.at : this.phase === 'walk' || this.phase === 'gather' ? g.at : null;
-    if (this.phase === 'walk' || this.phase === 'gather') this.ui.set({ note: this.stray ? `${this.stray.name} wandered off. Go and call them back.` : this.lost > 0 ? 'Go back for your group!' : this.far > GUIDE.lagWarn + 4 ? 'Ease off, your group is falling behind.' : this.road ? 'Don’t keep your group standing in the road.' : this.phase === 'gather' && this.far >= 18 ? 'Wait for everyone to catch up.' : '' });
+    if (this.phase === 'walk' || this.phase === 'gather') this.ui.set({ note: this.stray ? fillPronouns(`${this.stray.name} wandered off. Go and call {him} back.`, this.stray.gender) : this.lost > 0 ? 'Go back for your group!' : this.far > GUIDE.lagWarn + 4 ? 'Ease off, your group is falling behind.' : this.road ? 'Don’t keep your group standing in the road.' : this.phase === 'gather' && this.far >= 18 ? 'Wait for everyone to catch up.' : '' });
   }
   private gauge(near: number) { this.ui.set({ aside: `${near}/${this.group.length} with you` }); this.ui.gauges([['Group mood', this.mood]]); }
 

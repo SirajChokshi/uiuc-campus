@@ -9,7 +9,7 @@ import type { Session } from '../../packs.ts';
 import { Afoot, homeSpot } from '../../play-fix/orient/care.ts';
 import type { Offence } from '../../play-real/api.ts';
 import { castFor } from '../../play-world/orient/cast.ts';
-import { courseGrounds, looks, postPiece } from '../../play-world/orient/course.ts';
+import { courseGrounds, postPiece } from '../../play-world/orient/course.ts';
 import { explainIdle, flagPieces, type Grounds, type Idle } from '../../play-world/orient/grounds.ts';
 import { clock } from '../../store.ts';
 import type { Course, Flag, Leg } from './course.ts';
@@ -18,6 +18,7 @@ import { HOST, INTRO, MIKKO, pick, PIP, REACT, SVEN } from './lines.ts';
 import { goldTime, bestTour, copying, FORM, Tail, Drift, DRIFT, facing, forkPoints, homeTime, lateCost, legTime, rate, rivalPace, RIVAL, SCORE, SHADOW, shadowPoints, timedScore, valueAt } from './rules.ts';
 import { Sheet, type Pin } from './sheet.ts';
 import { Conduct, decoyBad, helpBad, Patience, severity, type Slip } from './temper.ts';
+import { runners, runnerWearer } from './people.ts';
 
 const BLUE = '#1f6fd1', AMBER = '#d98a00', GREEN = '#1f9d63';
 const five = (d: number) => wrap360(roundTo(d, 5));
@@ -44,12 +45,12 @@ abstract class Run extends Outing {
     this.grounds = grounds.join(s);
     castFor(this, (...a) => super.person(...a));
     const cast = this.person;
-    if (Object.hasOwn(this, 'person')) this.person = (...a) => { const p = cast(...a); this.own(p); return p; };
+    if (Object.hasOwn(this, 'person')) this.person = (...a) => { const p = cast(a[0], a[1], runnerWearer(a[0], a[2], this.ctx.services.characters), a[3]); this.own(p); return p; };
     this.grounds.judged((p) => (o) => !(this.stands.some((q) => gap(q.f.at, p.at) < 1) || this.inPlay(p.at)) || this.judge(o));
     const idle: Idle[] = c.legs.flatMap((l, i) => [l.flag, l.alt, l.decoy].filter((f): f is Flag => !!f).map((f) => ({ at: f.at, label: `Check control ${f.code}`, say: () => (this.stand(f) ? null : i < this.s.plan.steps.indexOf(this.s.step) ? `Control ${f.code} is behind you` : `Control ${f.code} belongs to a later leg`) })));
     if (!c.legs.length) for (const f of c.flags) idle.push({ at: f.at, label: 'Check flag', say: () => (this.stand(f) ? null : 'You already punched this flag') });
     this.explain = explainIdle(this, idle, ORIENT.reach + 1, () => !this.over);
-    this.host = this.person(HOST, c.mode === 'score' ? homeSpot(s.sites, s.here, c.start, s.ctx.services.player.yaw) : s.sites.nearby(s.here, 2.5, 4, s.ctx.services.player.yaw + 0.8), looks.mikko(s.ctx));
+    this.host = this.person(HOST, c.mode === 'score' ? homeSpot(s.sites, s.here, c.start, s.ctx.services.player.yaw) : s.sites.nearby(s.here, 2.5, 4, s.ctx.services.player.yaw + 0.8), runners.mikko(s.ctx));
     this.host.stand(s.here); this.host.gesture('wave');
     this.say(HOST, again ? INTRO[c.mode].again : INTRO[c.mode].hello);
     this.music(0.45, 'quest');
@@ -64,7 +65,7 @@ abstract class Run extends Outing {
     this.own(this.host);
   }
 
-  override person(...a: Parameters<Outing['person']>) { const p = super.person(...a); this.own(p); return p; }
+  override person(...a: Parameters<Outing['person']>) { const p = super.person(a[0], a[1], runnerWearer(a[0], a[2], this.ctx.services.characters), a[3]); this.own(p); return p; }
   private own(p: Person) {
     const c = this.ctx.services.real?.find(p.actor ?? p.body);
     if (c) { c.opts.judge = (o) => this.judge(o, p); this.tempers.set(p, new Patience()); }
@@ -274,7 +275,7 @@ export class RivalRun extends Run {
   private wait = 0; private astray = false; private live = false; private look: Flag | null = null; private choice: Flag | null = null;
   constructor(s: Session, G: Gazetteer, c: Course, again: boolean, rng: () => number, grounds?: Grounds) {
     super(s, G, c, again, rng, grounds);
-    this.sven = new Runner(this.person(SVEN.name, s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8), looks.sven(s.ctx)));
+    this.sven = new Runner(this.person(SVEN.name, s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8), runners.sven(s.ctx)));
     this.sven.p.stand(s.here); this.sven.p.gesture('stretch', 2);
     this.after(5, () => this.bark(SVEN.hello));
   }
@@ -356,7 +357,7 @@ export class ShadowRun extends Run {
   private live = false; private bait: Flag | null = null; private lured = false; private tailing = false; private warned = false; private plan: 'bait' | 'go' | null = null;
   constructor(s: Session, G: Gazetteer, c: Course, again: boolean, rng: () => number, grounds?: Grounds) {
     super(s, G, c, again, rng, grounds);
-    this.pip = this.person(PIP.name, s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8), looks.pip(s.ctx));
+    this.pip = this.person(PIP.name, s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8), runners.pip(s.ctx));
     this.pip.stand(s.here); this.pip.gesture('wave');
     this.after(3, () => { if (this.fooled > 0) return; this.bark(PIP.hello); this.tail(); });
   }

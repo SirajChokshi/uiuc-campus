@@ -1,5 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
+import { fillPronouns } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
 import { dist, Path } from '../../graph.ts';
@@ -12,10 +13,10 @@ import { chooseRoutes, clamp, findControls, relative, Route, short, streets, ver
 import { Approach, FAULTS, grace, MPH, Linger, PASS, Scorecard, turnSignal, type Fault, type Light } from './rules.ts';
 import { dressed, Trip, tripPlan, variants, type Person } from './trip.ts';
 import { BAD, GOOD, posted } from './ui.ts';
-import { OAK, QUIPS } from './voices.ts';
+import { EXAMINER, OAK, QUIPS } from './voices.ts';
 
 export const EXAM = 'roadtrips-exam';
-const WHO = 'Mr. Okafor';
+const WHO = EXAMINER.name;
 export function rateExam(r: Route) {
   const stops = r.controls.filter((c) => c.kind === 'stop').length, lights = r.controls.length - stops, t = r.turns.length;
   if (t < 1) return -Infinity;
@@ -40,7 +41,7 @@ export function examTrip(w: PackWorld, avoid: XZ[]): PackActivity | null {
   const pay = (r: Route) => kit.wage(r.length / 8 + r.controls.reduce((t, c) => t + (c.kind === 'signal' ? 10 : 4), 0));
   return {
     id: EXAM, kind: 'driving_school', name: 'Driving test', meet: true, suggest: 6, at: home, reward: pay(first),
-    description: `Impress a fussy examiner and his clipboard. Signal, stop and behave. ${PASS} points passes.`,
+    description: `${fillPronouns('Impress a fussy examiner and {his} clipboard.', EXAMINER.look.gender)} Signal, stop and behave. ${PASS} points passes.`,
     plan(_f, n, rng) {
       const r = routes[n < 0 ? 0 : variant(n, rng) % routes.length], at = r.inLane(0);
       let lane = lanes.get(r);
@@ -74,7 +75,7 @@ export class Exam extends Trip {
     this.route = route; this.limit = route.at(0).limit;
     this.watches = route.controls.map((c) => ({ c, a: new Approach(c.kind) }));
     this.line = this.decal();
-    this.examiner = this.person(dressed(s.ctx, { seed: 8123, outfit: 'casual', shirt: '#5a6b7d', backpack: false }, 'male', /professor/), this.door(), car.yaw);
+    this.examiner = this.person(dressed(s.ctx, EXAMINER.look, EXAMINER.look.gender, /professor/), this.door(), car.yaw, 'idle', WHO);
     this.examiner?.sit(car);
   }
   get nextTurn(): Turn | undefined { return this.route.turns[this.turn]; }

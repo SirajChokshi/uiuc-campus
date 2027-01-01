@@ -39,6 +39,8 @@ export class KeptTexts {
     this.hide(t);
   }
 
+  hides(id: string) { return this.hidden.has(id); }
+
   met(id: string) {
     const t = this.threads.get(id);
     if (t && peaceful()) this.hide(t);

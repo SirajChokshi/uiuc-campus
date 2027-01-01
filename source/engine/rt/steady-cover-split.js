@@ -8,6 +8,7 @@
 
 
 import { octEncode, readPiece, writePiece } from './format.js';
+import { cutAhead } from './big-cells-cut.js';
 import { prepack } from './geopack-codec.js';
 import { prepare } from './ultra/ufast-split.js';
 
@@ -487,7 +488,7 @@ export function splitPiece(piece, rects, opts = {}) {
   let out = buf;
   if (!raw) {
     out = { ...p, ...readPiece(buf) };
-    delete out.geopack; delete out.runs;
+    delete out.geopack; delete out.runs; delete out.paving;
     if (p.geopack || opts.geopack) prepack([out], []);
     if (p.runs) prepare([out], []);
     if (p.tagged) out.tagged = moved;
@@ -496,6 +497,8 @@ export function splitPiece(piece, rects, opts = {}) {
   if (raw && opts.geopack) { const q = readPiece(buf); prepack([q], []); res.geopack = q.geopack; }
   return res;
 }
+const wholeSplit = splitPiece;
+splitPiece = cutAhead(wholeSplit);
 
 export function coverPiece(p, cover) {
   const t = performance.now();

@@ -1,6 +1,6 @@
 import type { Byes, DinerType } from './diners.ts';
 
-export interface Ensemble { title: string; brief: string; cast: DinerType[] }
+export interface Ensemble { title: string; brief: string; cast: DinerType[];   about?: string }
 const M = (tag: string) => (who: string, text: string, hail: string, ...bye: Byes): DinerType => ({ who, tag, text, hail, bye });
 
 const feud = M('Roommate feud'), RA = M('Floor crawl'), spies = M('Covert op'), bday = M('Moving party'), kudos = M('Secret admirer');
@@ -30,13 +30,13 @@ export const TRIOS: Ensemble[] = [
 ];
 
 export const CRAWLS: Ensemble[] = [
-  { title: 'The moving birthday', brief: 'Follow the birthday party. It keeps changing houses.', cast: [
+  { title: 'The moving birthday', about: 'Birthday star', brief: 'Follow the birthday party. It keeps changing houses.', cast: [
     bday('Party lookout', 'The birthday crowd already left. I’m on door duty.', 'They went that way!',
       'Thanks! They were heading to the next stop!', 'Just missed them. I’ll keep this one.', 'The party moved on. So did my patience.'),
     bday('Balloon wrangler', 'They moved again! I’m stuck with the balloons.', 'Mind the balloons!',
       'Ten out of ten. The parade went onward!', 'Got it. Follow the confetti!', 'Half my balloons escaped waiting.'),
     bday('Candle bearer', 'Third house. I have candles and no clue.', 'Over here! Not the birthday!',
-      'So close! She’s at the next place!', 'One more stop. I swear.', 'I’ve been holding matches for ages.'),
+      'So close! {She}’s at the next place!', 'One more stop. I swear.', 'I’ve been holding matches for ages.'),
     bday('Birthday star', 'I promise I’m staying put this time!', 'It’s my birthday!',
       'Best birthday surprise ever!', 'You found me! Best present today.', 'I’m a year older. Felt every minute.')] },
   { title: 'Mystery benefactor', brief: 'Someone is treating four friends. They want to stay anonymous.', cast: [

@@ -86,6 +86,21 @@ export function keptSwitch({ list, G, H, st, restore, told }) {
     if (hi >= 0) send(p, lo, hi);
   }
 
+  /** Cluster k of `p` takes pick(k, 0) and pick(k, 1). */
+  function each(p, pick) {
+    const f = p.P.cf, nc = p.P.nc;
+    let lo = nc, hi = -1;
+    for (let k = 0; k < nc; k++) {
+      const n = pick(k, 0), m = pick(k, 1), t = k * 16;
+      if (f[t + 8] === n && f[t + 9] === m) continue;
+      if (hi < 0) { keep(p); lo = k; }
+      f[t + 8] = n; f[t + 9] = m;
+      hi = k;
+    }
+    p.one = false;
+    if (hi >= 0) send(p, lo, hi);
+  }
+
   const back = (h) => {
     if (!h.kept) return;
     h.kept = null; pending--;
@@ -100,7 +115,22 @@ export function keptSwitch({ list, G, H, st, restore, told }) {
   };
 
   return {
-    paint, steps, hold, release, back, backAll,
+    paint, steps, each, hold, release, flush, back, backAll,
+    /** Lets the fading switch of `h` stay until the cover writes to it. */
+    keptFadeSwitch(h) {
+      if (h.kept) return true;
+      if (!told || h.stale || !intact(h)) return false;
+      h.kept = h;
+      pending++;
+      return true;
+    },
+    /** `h` stayed as it was. Returns whether it did. */
+    stayed(h) {
+      if (!h.kept) return false;
+      h.kept = null; pending--;
+      return true;
+    },
+    enter(on) { const was = inside; inside = on; return was; },
     reads(id) { if (!pending) return; if (id === undefined) backAll(); else { const p = byPiece.get(id); if (p) back(p.h); } },
     get inside() { return inside; },
     added(h, id, p) { p.id = id; p.h = h; p.one = false; byPiece.set(id, p); byRec.set(p.P.rec, p); },

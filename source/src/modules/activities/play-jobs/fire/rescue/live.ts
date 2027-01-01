@@ -2,6 +2,7 @@ import { lower } from '../hard-play-firesweep/words.ts';
 import { BAD, GOOD, WARN, type Bar } from '../../../packs/jobs/panel.ts';
 import { RANGE, type Behaviour, type Crew, type SimEvent, type Threat } from '../api.ts';
 import type { Dressing } from './layout.ts';
+import { settleCall } from '../people.ts';
 import { holdUntil, type After } from './timing.ts';
 import { partOf } from './victims.ts';
 import { feeding, mayLure, switchAfter } from '../../../play-fix/fire/rescue.ts';
@@ -9,6 +10,7 @@ import { feeding, mayLure, switchAfter } from '../../../play-fix/fire/rescue.ts'
 const WHERE = { door: 'in the doorway', cornered: 'cornered', car: 'stuck in car', roof: 'on the roof' } as const;
 
 export function liveRescue(crew: Crew): Behaviour {
+  settleCall(crew.call, crew.ctx?.services?.characters, crew.sim.victims);
   const { sim, shift: sh, call } = crew, after = call.recipe.extra?.after as After | undefined;
   const hold = after ? holdUntil(sim, after) : undefined;
   let waiting = !!after, lured = false;

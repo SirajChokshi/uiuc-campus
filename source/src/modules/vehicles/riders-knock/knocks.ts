@@ -1,14 +1,16 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
 import { yawForward, yawFromDir } from '../../../core/geo.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Appearance, Character } from '../../characters/api.ts';
+import type { Character } from '../../characters/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
-import { occupantOf } from '../occupant.ts';
+import { bodyFor, driverOf, driverRole, heroOf, noteBody, noteWalker, seatDriver, seenPerson, walkerOf, type Person, onFoot } from '../occupant.ts';
 import { frameId, riderId, riderMover } from '../riders-shared/mover.ts';
 import { isDown, markDown, ownerOf, riderUp, type DownedRider, type RiderOwner, type RiderPunch } from '../riders-shared/punch.ts';
 import { steppingOn } from '../twowheel/ridefeel/board.ts';
 import type { Car } from '../vehicle.ts';
 import { sheltered } from '../wipeout/pane.ts';
+import { ridersKept } from '../peaceful-riders/borrow.ts';
+import { ridersWatch } from '../peaceful-riders/inside.ts';
 import { Body, seatOf } from './body.ts';
 import { Frame } from './frame.ts';
 import { Ground, Sight } from './ground.ts';
@@ -31,7 +33,7 @@ interface Knocked {
   owner: RiderOwner | null;
   lent: Character | null;
   was: { driver: Car['driver']; kinematic: boolean; unoccupied: boolean; owner: string };
-  look: Appearance;
+  look: Person;
   spot: { x: number; z: number };
   side: number;
   best: number;
@@ -76,6 +78,7 @@ export class Knocks {
 
   constructor(ctx: Ctx) {
     this.ctx = ctx; this.sight = new Sight(ctx); this.rng = ctx.rng('riders-knock');
+    ridersWatch((v) => this.list.some((k) => k.v === v && k.held !== 'gone' && (k.phase === 'swing' || k.phase === 'seated')));
     ctx.events.on('vehicle:enter', (e) => {
       for (const k of this.list) if (k.v === e.vehicle && k.held !== 'gone') this.lose(k);
     });
@@ -130,10 +133,10 @@ export class Knocks {
     });
 
     const borrowed = !!lent && lent !== v.rider;
-    const who = seen && !borrowed ? seen : C.create(look);
+    const who = seen && !borrowed ? seen : bodyFor(C, look);
     if (!who) return false;
     if (who === v.rider) v.rider = null;
-    if (!look.identity && who.appearance?.identity) look = { ...who.appearance };
+    look = seenPerson(C, who, look, look.role, true);
     seen?.object.updateWorldMatrix(true, false);
 
     const body = new Body(ctx, v, who, seen, plan, ground, () => this.sound('body_fall', body.pos, punch.heavy ? 0.8 : 0.6), mover, id);
@@ -150,7 +153,8 @@ export class Knocks {
     const moved = mover ? new MovedFrame(mover, v) : null;
     if (moved) moved.rider = id;
     if (borrowed) lent!.object.visible = false;
-    C.setDriver?.(v, look);
+    look = seatDriver(C, v, look);
+    noteBody(who, look);
     who.impact?.({ x: at.x - dx, y: at.y + 1.3, z: at.z - dz }, punch.heavy ? 0.9 : 0.6);
 
     const frame = new Frame(ctx, v, plan, ground, roll, pitch, () => {
@@ -178,14 +182,17 @@ export class Knocks {
     return true;
   }
 
-  private lookOf(v: Car, seen: Character | null, actor: Actor | undefined): Appearance {
-    const C = this.ctx.services.characters;
-    if (seen?.appearance) return { ...seen.appearance };
+  private lookOf(v: Car, seen: Character | null, actor: Actor | undefined): Person {
+    const C = this.ctx.services.characters, role = driverRole(v);
+    if (seen && seen === v.rider && v.riderMine) return heroOf(C, this.ctx.config.seed, seen);
+    const known = actor ? walkerOf(C, actor, role) : null;
+    if (seen?.appearance || (seen && seen === v.rider)) return seenPerson(C, seen, known ?? driverOf(C, v), role);
+    if (known) return known;
     if (actor) {
       const near = C.drawn?.().bodies.find((b) => b.object.visible && far(b.object.getWorldPosition(at), actor.position) < 0.6 && b !== this.ctx.services.player.character);
-      if (near?.appearance) return { ...near.appearance };
+      if (near?.appearance) return seenPerson(C, near, near.appearance, role);
     }
-    return { ...(C.driver?.(v, occupantOf(v)) ?? occupantOf(v)) };
+    return driverOf(C, v);
   }
 
   private sound(name: string, p: { x: number; y: number; z: number }, volume: number, pitch = 1) {
@@ -292,7 +299,7 @@ export class Knocks {
         const { was } = k;
         k.held = 'gone';
         k.frame.letGo(true, true);
-        if (v.alive && !players(this.ctx, v)) {
+        if (v.alive && !players(this.ctx, v) && !ridersKept(v)) {
           v.roll = v.pitch = v.steer = 0;
           if (k.owner) {
             v.unoccupied = was.unoccupied;
@@ -373,7 +380,7 @@ export class Knocks {
 
   private watchFrame(k: Knocked, dt: number) {
     const { v } = k;
-    if (!v.alive || players(this.ctx, v)) { this.lose(k); return; }
+    if (!v.alive || players(this.ctx, v) || ridersKept(v)) { this.lose(k); return; }
     if (k.owner) {
       if (k.held === 'left') {
         const lifted = v.driver === 'ai' || !v.kinematic || !!v.rider || isDown(v) || !!this.ctx.services.traffic?.info?.(v) || k.frame.lifted(dt) || k.frame.stray > 0.5;
@@ -508,6 +515,7 @@ export class Knocks {
 
   private seat(k: Knocked) {
     const { v, body: b, owner } = k;
+    if (ridersKept(v)) { this.lose(k); return; }
     b.mover?.remove();
     k.frame.letGo(true);
     if (owner) {
@@ -557,7 +565,8 @@ export class Knocks {
       this.free(k);
       return;
     }
-    const a = this.ctx.services.pedestrians?.spawnActor?.({ x: b.pos.x, y: b.pos.y, z: b.pos.z }, b.yaw, { appearance: k.look, indoor: false, greet: false });
+    const a = this.ctx.services.pedestrians?.spawnActor?.({ x: b.pos.x, y: b.pos.y, z: b.pos.z }, b.yaw, { ...onFoot(k.look), indoor: false, greet: false });
+    noteWalker(this.ctx.services.characters, a, k.look);
     if (a && a.dismiss) {
       b.mover?.remove();
       k.walker = a;
@@ -603,7 +612,7 @@ export class Knocks {
     k.frame.letGo(false);
     k.held = 'gone';
     markDown(k.v, false);
-    this.ctx.services.vehicles.remove(k.v);
+    if (!ridersKept(k.v)) this.ctx.services.vehicles.remove(k.v);
   }
 
   private afterJump() {
@@ -624,7 +633,7 @@ export class Knocks {
     for (let i = this.onward.length - 1; i >= 0; i--) {
       const v = this.onward[i].v;
       if (far(v.position, me) <= 60) continue;
-      if (v.alive && v.driver === 'ai') this.ctx.services.vehicles.remove(v);
+      if (v.alive && v.driver === 'ai' && !ridersKept(v)) this.ctx.services.vehicles.remove(v);
       this.onward.splice(i, 1);
     }
   }
@@ -634,7 +643,7 @@ export class Knocks {
     for (let i = this.onward.length - 1; i >= 0; i--) {
       const o = this.onward[i], v = o.v;
       o.t += dt;
-      if (!v.alive || v.driver !== 'ai' || !S.traffic?.info?.(v) || S.traffic.driver?.(v)) { this.onward.splice(i, 1); continue; }
+      if (!v.alive || v.driver !== 'ai' || ridersKept(v) || !S.traffic?.info?.(v) || S.traffic.driver?.(v)) { this.onward.splice(i, 1); continue; }
       const d = far(v.position, this.ctx.camera.position);
       if (o.t > 3 && d > 50 && (d > FAR || !this.sight.sees(v.position))) {
         this.onward.splice(i, 1);

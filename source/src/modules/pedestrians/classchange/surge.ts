@@ -1,4 +1,7 @@
 import { yawFromDir } from '../../../core/geo.ts';
+import { redress } from '../people-pdata9/persona.ts';
+import { fitsDoor, houseRole } from '../people-pdata9/members.ts';
+import { roleGender } from '../../characters/api.ts';
 import type { Agent } from '../agent.ts';
 import { walkEdge, type NetHit, type WEdge } from '../network.ts';
 import type { Crowd } from '../reactions/crowd.ts';
@@ -155,9 +158,9 @@ export class Surge {
     return this.walkIn();
   }
 
-  private make(x: number, z: number) {
-    const a = this.c.host.make(x, z, 'campus', this.c.sim.demand.mix(x, z));
-    a.look = { seed: a.look.seed, outfit: 'student', backpack: true };
+  private make(x: number, z: number, role?: string | null) {
+    const a = this.c.host.make(x, z, 'campus', this.c.sim.demand.mix(x, z), role);
+    redress(a, { outfit: 'student', backpack: true });
     a.timer = 60;
     this.joined.push(a);
     return a;
@@ -169,7 +172,7 @@ export class Surge {
     if (!h) { h = this.c.sim.net.nearest(d.ax, d.az, 6, walkEdge) ?? undefined; if (h) this.joins.set(d, h); }
     const w = h ? this.choose(h.edge, 0, h.s, d.ax, d.az, d) : null;
     if (!w || (c.sim.zones.any && !c.sim.zones.spares(d.x, d.z, c.rng()))) return false;
-    const a = this.make(d.x + c.r(-0.3, 0.3), d.z + c.r(-0.3, 0.3));
+    const a = this.make(d.x + c.r(-0.3, 0.3), d.z + c.r(-0.3, 0.3), houseRole(d.building));
     a.yaw = a.face = yawFromDir(d.ax - d.x, d.az - d.z);
     a.goal = { x: d.ax, z: d.az, then: 'route' };
     this.send(a, w);
@@ -215,6 +218,7 @@ export class Surge {
     for (const w of this.ways) {
       const d = w.door, r = far(d, x, z);
       if (d.building === from?.building || r < 15 || r > 170) continue;
+      if (who ? !fitsDoor(who, d) : !!houseRole(d.building) && roleGender(houseRole(d.building)) !== roleGender(houseRole(from?.building))) continue;
       const k = dir || (costAhead(w.field, e, 1, s) <= costAhead(w.field, e, -1, s) ? 1 : -1);
       near.d = Infinity;
       const cost = onwardCost(w.field, e, k, s, dir ? 20 : 0, near, hx, hz, who?.next ?? null);

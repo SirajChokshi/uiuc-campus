@@ -1,4 +1,5 @@
 import { allows, type Rough } from '../../../core/peaceful.ts';
+import { borrowAlarm } from '../../../core/peaceful-theft/borrow.ts';
 import { SOUNDS, normName, resolve } from '../library.ts';
 
 const SHARED = new Set(['swing', 'gasp', 'whistle', 'heartbeat', 'body_fall', 'siren_fire', 'siren_hilo', 'siren_ambulance']);
@@ -32,6 +33,7 @@ const CATALOG = new Set(SOUNDS.keys());
 const known = new Map<string, Rough | null>();
 
 export function roughSound(name: string, group = ''): Rough | null {
+  if (borrowAlarm(name) || borrowAlarm(group)) return 'theft';
   const key = `${name}\n${group}`, had = known.get(key);
   if (had !== undefined) return had;
   const r = classify(name, group);

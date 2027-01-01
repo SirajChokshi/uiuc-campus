@@ -89,7 +89,7 @@ var __bc1=__bcu("load-plan/format",7,()=>[],{get FAMILY(){return FAMILY},get NO_
 	u[15] = m.param ?? 0;
 }
 return [packMaterial];`,1,[0],"FAMILY,NO_TEX");
-var __bc2=__bcu("load-plan/load-plan",60,()=>[locate,keyOf$1,note,spotsOf,atlases,packMaterial,materials],{get fileIds(){return fileIds},get files(){return files},get cfg(){return cfg},set cfg(v){cfg=v},get matTex(){return matTex},set matTex(v){matTex=v},get models(){return models},get SLOTS(){return SLOTS},get USE(){return USE},get KIND(){return KIND},get texs(){return texs},get classOf(){return classOf},get IDLE(){return IDLE},get NO_TEX(){return NO_TEX},get READS_MASK(){return READS_MASK},get coded(){return coded},get tables(){return tables},get codecOf(){return codecOf},get emit(){return emit},set emit(v){emit=v},get cells(){return cells},get kept(){return kept},get CLASSES(){return CLASSES},get plainRoom(){return plainRoom}},"__bck,locate,keyOf$1,note,spotsOf,atlases,packMaterial,materials",`function file(url){
+var __bc2=__bcu("load-plan/load-plan",60,()=>[locate,keyOf$2,note,spotsOf,atlases,packMaterial,materials],{get fileIds(){return fileIds},get files(){return files},get cfg(){return cfg},set cfg(v){cfg=v},get matTex(){return matTex},set matTex(v){matTex=v},get models(){return models},get SLOTS(){return SLOTS},get USE(){return USE},get KIND(){return KIND},get texs(){return texs},get classOf(){return classOf},get IDLE(){return IDLE},get NO_TEX(){return NO_TEX},get READS_MASK(){return READS_MASK},get coded(){return coded},get tables(){return tables},get codecOf(){return codecOf},get emit(){return emit},set emit(v){emit=v},get cells(){return cells},get kept(){return kept},get CLASSES(){return CLASSES},get plainRoom(){return plainRoom}},"__bck,locate,keyOf$2,note,spotsOf,atlases,packMaterial,materials",`function file(url){
 	let i = __bcl.fileIds.get(url);
 	if (i === void 0) {
 		__bcl.fileIds.set(url, i = __bcl.files.length);
@@ -125,7 +125,7 @@ function build(layers){
 		const map = (L.textures ?? []).map((t, i) => {
 			const q = __bck.cfg.lib && t.lib ? locate(__bck.cfg.lib, t) : null;
 			const [f, off] = q ? [file(q[0]), q[1]] : where(t.src ?? L.pack ?? "pack.bin", t.off, t.len, L.dir), len = q ? q[2] : t.len ?? -1, kind = __bcl.KIND[t.kind] ?? guess[i] ?? "color";
-			const key = keyOf$1(t, \`\${f}:\${off ?? 0}:\${len}:\${kind}\`, kind);
+			const key = keyOf$2(t, \`\${f}:\${off ?? 0}:\${len}:\${kind}\`, kind);
 			let g = byKey.get(key);
 			if (!g) {
 				const edge = Math.max(t.w ?? 0, t.h ?? 0);
@@ -273,7 +273,7 @@ function build(layers){
 	};
 }
 return [file,wantOf,where,build];`,4,[0],"fileIds,files,models,SLOTS,USE,KIND,texs,classOf,IDLE,NO_TEX,READS_MASK,coded,tables,codecOf,cells,kept,CLASSES,plainRoom");
-var __bc3=__bcu("load-plan/mips-plan",4,()=>[],{get alias(){return alias},get SLOTS$1(){return SLOTS$1}},"__bck",`function keyOf$1(t,key,kind){
+var __bc3=__bcu("load-plan/mips-plan",4,()=>[],{get alias(){return alias},get SLOTS$1(){return SLOTS$1}},"__bck",`function keyOf$2(t,key,kind){
 	let k = __bcl.alias.get(key);
 	if (k === void 0) __bcl.alias.set(key, k = t.mips?.same ? \`=\${t.mips.same}:\${kind}\` : key);
 	return k;
@@ -306,8 +306,8 @@ function spotsOf(w){
 	}
 	return o ? out.subarray(0, o) : null;
 }
-return [keyOf$1,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
-var __bc4=__bcu("load-plan/roam-plan",5,()=>[takeAway],{get CLASSES(){return CLASSES}},"__bck,takeAway",`const chain$1=(c,plain)=>{
+return [keyOf$2,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
+var __bc4=__bcu("load-plan/roam-plan",2,()=>[],{get CLASSES(){return CLASSES}},"__bck",`const chain$1=(c,plain)=>{
 	let n = 0;
 	for (let e = __bcl.CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
 	return n;
@@ -321,24 +321,7 @@ function guessGeo(p,packed){
 		p.insts ?? 0
 	];
 }
-const libOf=(t)=>{return (Array.isArray(t?.lib) && typeof t.lib[0] === "string" && t.lib[0] ? t.lib : null
-)};
-function locate(table,t){
-	const l = libOf(t);
-	if (l && globalThis.__shipped) return globalThis.__shipped.lib(l[0], l[1] ?? 0, t.len);
-	const p = l && table?.[l[0]];
-	if (!p) return null;
-	if (p[3]) takeAway(table);
-	const inner = l[1] ?? 0, len = t.len > 0 ? t.len : p[2] - inner;
-	return inner >= 0 && len > 0 && inner + len <= p[2] ? [
-		p[0],
-		p[1] + inner,
-		len
-	] : null;
-}
-const codecOf=(L,p)=>{return (L.codec && p.codec !== null ? String(L.codec) : ""
-)};
-return [chain$1,guessGeo,libOf,locate,codecOf];`,5,[0],"CLASSES");
+return [chain$1,guessGeo];`,2,[0],"CLASSES");
 var __bc5=__bcu("load-plan/scale-survey",84,()=>[sight$1,closeWalls,wallShift,bootWalls],{get I$1(){return I$1},get STEPS$1(){return STEPS$1},get read$1(){return read$1},get eyes0(){return eyes0},get farOf$1(){return farOf$1},get KEEP$1(){return KEEP$1},get SCRAP_FROM(){return SCRAP_FROM},get SCRAP(){return SCRAP},get SEEN(){return SEEN},get INF$1(){return INF$1},get HOP(){return HOP}},"__bck,sight$1,closeWalls,wallShift,bootWalls",`function unpackInsts(q){
 	const n = q[0].length, a = new Float64Array(n * __bcl.I$1);
 	for (let k = 0; k < __bcl.I$1; k++) {
@@ -480,7 +463,7 @@ function spotsFor(cells,open){
 	}
 	return out.filter((l) => l.live);
 }
-const gap$1=(e,x0,y0,z0,x1,y1,z1)=>{return (Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1))
+const gap$2=(e,x0,y0,z0,x1,y1,z1)=>{return (Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1))
 )};
 const same=(a,b)=>{return (Math.abs(a - b) < .05
 )};
@@ -520,7 +503,7 @@ function pick$1(scene,view){
 				const h = V.sees(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11], g[o + 12]);
 				if (h) {
 					how = Math.max(how, h);
-					d = Math.min(d, gap$1(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11]));
+					d = Math.min(d, gap$2(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11]));
 				}
 			}
 			if (!how) continue;
@@ -609,7 +592,7 @@ function pick$1(scene,view){
 			const h = V.sees(e, ...box, b[6]);
 			if (h) {
 				how = Math.max(how, h);
-				d = Math.min(d, Math.max(q * .5, gap$1(e, ...box)));
+				d = Math.min(d, Math.max(q * .5, gap$2(e, ...box)));
 			}
 		}
 		if (!how) continue;
@@ -761,7 +744,7 @@ function sceneOf(layers,index,K){
 	bootWalls(layers, scene);
 	return scene;
 }
-return [unpackInsts,open$1,depsOf,withDeps,boxOf,hashOf,spotsFor,gap$1,same,pick$1,texKeys,coarseOf,sceneOf];`,13,[0],"I$1,STEPS$1,read$1,eyes0,farOf$1,KEEP$1,SCRAP_FROM,SCRAP,SEEN,INF$1,HOP");
+return [unpackInsts,open$1,depsOf,withDeps,boxOf,hashOf,spotsFor,gap$2,same,pick$1,texKeys,coarseOf,sceneOf];`,13,[0],"I$1,STEPS$1,read$1,eyes0,farOf$1,KEEP$1,SCRAP_FROM,SCRAP,SEEN,INF$1,HOP");
 var __bc6=__bcu("load-plan/steady-cover-index",55,()=>[grid],{get WORDS(){return WORDS},get SHADE$2(){return SHADE$2},get PART(){return PART}},"__bck,grid",`const wordRank=(w)=>{
 	if (w in __bcl.WORDS) return __bcl.WORDS[w];
 	const m = /^(?:lod|l)(\\d+)$/.exec(w);
@@ -1014,7 +997,7 @@ const MOUNTS = {
 };
 /** Folders under those that belong to the client build. */
 const CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
-const GAP$2 = 131072, MOST$5 = 16 << 20, KEEP$2 = 48 << 20, WAIT = 8, STREAMS = 8;
+const GAP$2 = 131072, MOST$6 = 16 << 20, KEEP$2 = 48 << 20, WAIT = 8, STREAMS = 8;
 const TYPES = {
 	json: "application/json",
 	webp: "image/webp",
@@ -1147,7 +1130,7 @@ function store(urls, get, stats, wait = 0, slot = gate$1(stats)) {
 		let g = null;
 		for (const q of list) {
 			const [u, at, n] = q.c;
-			if (g && g.u === u && at - g.hi <= GAP$2 && at + n - g.lo <= MOST$5) {
+			if (g && g.u === u && at - g.hi <= GAP$2 && at + n - g.lo <= MOST$6) {
 				g.hi = Math.max(g.hi, at + n);
 				g.m.push(q);
 			} else runs.push(g = {
@@ -1538,7 +1521,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			to = Math.max(to, x1);
 		}
 		const url = urls[addrs[a][0]];
-		if (to - from <= MOST$5 || list.length < 2) {
+		if (to - from <= MOST$6 || list.length < 2) {
 			const b = await slot(() => checked(get, url, from, to, list, stats));
 			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
 			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
@@ -1547,7 +1530,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		}
 		const runs = [];
 		let g = null;
-		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$5)) {
+		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$6)) {
 			g.hi = Math.max(g.hi, x[0] + x[1]);
 			g.list.push(x);
 		} else runs.push(g = {
@@ -1673,7 +1656,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 * In a worker: takes the table the page sent ahead of every other message. Import this first. Other wrappers of
 * fetch set up before the table arrives keep working, because the table is looked up on each call.
 */
-function listen(takes = () => false, G = globalThis) {
+function listen$1(takes = () => false, G = globalThis) {
 	if (typeof G.addEventListener !== "function" || typeof document !== "undefined" || G.__shippedListen) return;
 	G.__shippedListen = true;
 	let inner = G.fetch.bind(G);
@@ -1689,7 +1672,7 @@ function listen(takes = () => false, G = globalThis) {
 		handOver(takes, G, S);
 	});
 }
-const AWAY$1 = "https://uiuc-assets.chokshi.org/";
+const AWAY$2 = "https://uiuc-assets.chokshi.org/";
 const AWAY_NAME = /^p-[0-9a-f]{64}\.bin$/, AWAY_SLOT = "id-away-";
 const LOCAL = [
 	"localhost",
@@ -1717,7 +1700,7 @@ function awayBase(awayAt, lib, href = globalThis.location?.href) {
 		if (localBase(awayAt)) return awayAt;
 		throw fault("away packs need a page or a loopback address");
 	}
-	return AWAY$1;
+	return AWAY$2;
 }
 /** What an away request carries: one Range, and no cookies, referrer or other headers. */
 function awayInit(init) {
@@ -1808,10 +1791,11 @@ const LIST = [
 const names = new Set((Array.isArray(LIST) ? LIST : WORKERS).map((f) => new URL(f, new URL("./ship-list.js", import.meta.url).href).href));
 const takes = (href) => names.has(href);
 // ship-work.js
-listen(takes);
+listen$1(takes);
 // steady-cover-split-plan.js
 let plan$1 = null, of = null, sent = null;
 const memo = /* @__PURE__ */ new Map();
+let paving = null;
 const coverStats$1 = {
 	cells: 0,
 	ms: 0,
@@ -1824,6 +1808,7 @@ function coverPlan(fn) {
 function coverBegin$1(layers, cells, cfg) {
 	memo.clear();
 	sent = cfg?.coverSplit ?? null;
+	pavingBegin(layers, cells, cfg);
 	try {
 		of = plan$1 ? plan$1(layers, cells, cfg) : null;
 	} catch (e) {
@@ -1837,6 +1822,7 @@ function coverJob(c) {
 	if (!c || c.id === void 0 || c.modelBase === void 0 || !of && !sent) return null;
 	if (memo.has(c.id)) return memo.get(c.id);
 	let job = null;
+	const ahead = paving?.get(c.id);
 	try {
 		const r = of ? of(c.id) : sent[c.id];
 		const o = Array.isArray(r) ? { rects: r } : r;
@@ -1845,12 +1831,32 @@ function coverJob(c) {
 			rects: o.rects ?? [],
 			...c.tagged && { tagged: c.tagged }
 		};
+		if (ahead) job = job ? {
+			...job,
+			paving: ahead
+		} : {
+			paving: ahead,
+			uncut: true
+		};
 	} catch (e) {
 		coverStats$1.failed++;
 		coverStats$1.error = String(e?.message ?? e);
 	}
 	memo.set(c.id, job);
 	return job;
+}
+function pavingBegin(layers, cells, cfg) {
+	paving = null;
+	if (!cfg?.paving) return;
+	paving = /* @__PURE__ */ new Map();
+	sent ??= {};
+	let id = 0;
+	(layers ?? []).forEach((L, i) => {
+		for (const c of L.cells ?? []) if (c.len > 0) {
+			if (cfg.paving[i] && c.tier !== "shadow") paving.set(id, cfg.paving[i]);
+			id++;
+		}
+	});
 }
 /** The tags cell `c` is drawn with. */
 const coverTags = (c) => c.coverTagged ?? c.tagged;
@@ -2230,6 +2236,7 @@ function coverIndex(layers) {
 		ownerOf,
 		ground,
 		byName: new Map(L2.map((I) => [I.name, I])),
+		ownerNear: (k) => replaced.has(k),
 		role: (id) => cells[id]?.role ?? "alone",
 		rank: (id) => cells[id]?.rank ?? 0,
 		coarse: (id) => cells[id]?.coarse ?? NONE,
@@ -2325,18 +2332,105 @@ function lastReady(I, id, is, inReach) {
 	return true;
 }
 // steady-cover-plan.js
-const LIVE$15 = 2;
-let I$3 = null, ready = null, gen = null;
-const st = { kept: 0 };
+const LOADING$17 = 1, LIVE$18 = 2;
+let I$3 = null, ready = null, gen = null, plants = null, steer = null, registered = null, refused = null, onRefused = null;
+/** The keeper of rt/steady-keep.js where the planner has one. */
+const keeper$2 = () => globalThis.__steadyKeepOf?.() ?? null;
+const SHRUB = /(^|[-_.:])(plants?|shrubs?|bush(es)?|hedges?|flora|growth|crops?|flowerbeds?|grass|mulch|weeds?|ivy)($|[-_.:])/i;
+/** Opts shrubs in where they are not. The keeper replaces a registration with the next, so one already there stays. */
+function register(K) {
+	if (!K?.register || K.owned === 0 && K.stats && K.stats.refused === void 0) return;
+	const id = plants.probe;
+	if (id < 0 || !K.owns) {
+		if (registered === K) return;
+		if (!globalThis.__steadyShrubs) {
+			K.register("shrub");
+			globalThis.__steadyShrubs = true;
+		}
+		registered = K;
+		return;
+	}
+	if (K.owns(id) || registered === K && id === plants.unowned) return;
+	K.register("shrub");
+	globalThis.__steadyShrubs = true;
+	registered = K;
+	if (!K.owns(id)) plants.unowned = id;
+}
+const st = {
+	kept: 0,
+	plantsKept: 0,
+	plantsAhead: 0
+}, bare = /* @__PURE__ */ new Set();
+const PLANTS = /plant|flora|shrub|bush|hedge|flower/;
+/** Metres beyond its reach that a plant root loads all around, seconds and metres looked ahead, and slack before it goes. */
+const AROUND$3 = 80, SECS = 16, FURTHEST$4 = 390, SLACK$4 = 60, CLOSE$3 = 20;
+/** Metres within which roads, walls and trees load before plants. */
+const FIRST$8 = 120;
+/** Priorities. The governor's reads begin at -20.02, landmarks' end before -20.05 and a landing's at -40. The geometry
+* of a cell reads 0.02 ahead of it, so these stay behind every landmark. */
+const LEAD$1 = -20.029, ROOT = -20.0265, FINE = -20.0225, SPREAD$1 = .0018;
+/** Landmarks with nothing drawn, where the governor alone orders them. Behind the coarsest levels of roam-landmarks.js. */
+const BARE$1 = -20.39, BARE_SPREAD = .05;
+const LANDMARK$2 = /hero|landmark/;
+/** Whether cell `c` of a cover index holds shrubs or flowerbeds. */
+const isPlantCell = (c) => !!c && c.layer.kind === "trees" && !c.part && !c.shade && !c.side && (PLANTS.test(c.tier) || PLANTS.test(String(c.chain ?? "")));
+/** Plant cells of `I`. roots: the coarsest level of each place. up, down: id -> coarser and finer plant cells. */
+function plantCells(I) {
+	const all = /* @__PURE__ */ new Set(), roots = [], up = /* @__PURE__ */ new Map(), down = /* @__PURE__ */ new Map();
+	for (const c of I.cells) if (isPlantCell(c)) all.add(c.id);
+	const walk = (id, next) => {
+		const seen = /* @__PURE__ */ new Set(), todo = [...next(id)];
+		while (todo.length) {
+			const k = todo.pop();
+			if (k === id || seen.has(k) || !all.has(k)) continue;
+			seen.add(k);
+			todo.push(...next(k));
+		}
+		return [...seen];
+	};
+	for (const id of all) {
+		const u = walk(id, I.coarse);
+		up.set(id, u);
+		down.set(id, walk(id, I.fine));
+		if (!u.length) roots.push(id);
+	}
+	return {
+		all,
+		roots,
+		up,
+		down,
+		probe: roots.find((id) => SHRUB.test(I.cells[id].tier) && !I.cells[id].layer.empty && !/indoor|interior|inside|shadow|shade|cast|glow|sign|relief/i.test(`${I.cells[id].layer.name} ${I.cells[id].tier}`)) ?? -1,
+		unowned: -1
+	};
+}
+/** The levels of every landmark, coarsest first. */
+function landmarkLevels$1(I) {
+	const by = /* @__PURE__ */ new Map();
+	for (const c of I.cells) {
+		if (c.part || c.side || !LANDMARK$2.test(c.layer.name ?? "") || !(c.e.len > 0)) continue;
+		const roots = I.root(c.id), k = Math.min(...roots), rank = roots.includes(c.id) ? 1e3 : c.rank;
+		const b = by.get(k) ?? by.set(k, /* @__PURE__ */ new Map()).get(k);
+		(b.get(rank) ?? b.set(rank, []).get(rank)).push(c.id);
+	}
+	return [...by.values()].map((b) => [...b.keys()].sort((p, q) => q - p).map((k) => b.get(k)));
+}
 function coverBegin(layers, on) {
 	I$3 = on ? coverIndex(layers) : null;
 	ready = I$3 && new Uint8Array(I$3.cells.length);
 	gen = I$3 && new Uint32Array(I$3.cells.length);
-	st.kept = 0;
+	plants = I$3 && plantCells(I$3);
+	st.kept = st.plantsKept = st.plantsAhead = 0;
+	steer?.undo();
+	steer = null;
+	refused = I$3 && new Uint8Array(I$3.cells.length);
+	bare.clear();
 	coverPlan(I$3 ? () => (id) => I$3.split(id) : null);
 }
 const coverOf = () => I$3;
-const coverStats = () => ({ kept: st.kept });
+const coverStats = () => {
+	steer?.hurry();
+	return { ...st };
+};
 /** The number of the load of cell `id` the planner sends now. */
 const coverGen = (id) => gen[id];
 /**
@@ -2344,17 +2438,47 @@ const coverGen = (id) => gen[id];
 * Only the main thread knows what is on the GPU. An answer about an earlier load of the cell is ignored.
 */
 function coverTold(m) {
+	if (ready) {
+		const r = m.ready ?? [], g = m.gone ?? [];
+		for (let i = 0; i < r.length; i += 2) if (gen[r[i]] === r[i + 1]) ready[r[i]] = 1;
+		for (let i = 0; i < g.length; i += 2) if (gen[g[i]] === g[i + 1]) ready[g[i]] = 0;
+	}
+	const f = m.refused;
+	const ids = [];
+	for (let i = 0; i < (f?.length ?? 0); i += 2) {
+		const id = f[i];
+		if (ready) {
+			if (gen[id] !== f[i + 1] || refused[id]) continue;
+			refused[id] = 1;
+			ready[id] = 0;
+		} else bare.add(id);
+		ids.push(id);
+	}
+	if (ids.length) onRefused?.(ids);
+	if (m.play === void 0) return;
 	if (!ready) return;
-	const r = m.ready ?? [], g = m.gone ?? [];
-	for (let i = 0; i < r.length; i += 2) if (gen[r[i]] === r[i + 1]) ready[r[i]] = 1;
-	for (let i = 0; i < g.length; i += 2) if (gen[g[i]] === g[i + 1]) ready[g[i]] = 0;
+	if (m.play) heard.released = true;
+	if (!heard.init) {
+		heard.booting = !m.play;
+		heard.scaled = !!m.scaled;
+	}
+	heard.playing = !!m.play && !heard.booting;
+	steer?.hear();
 }
 function coverGone(id) {
-	if (ready) {
-		ready[id] = 0;
-		gen[id]++;
-	}
+	bare.delete(id);
+	if (!ready) return;
+	ready[id] = 0;
+	refused[id] = 0;
+	gen[id]++;
+	steer?.gone(id);
 }
+/** Whether the renderer found no room for cell `id`. */
+const coverRefused = (id) => ready ? !!refused[id] : bare.has(id);
+/** `f(ids)` hears of the cells the renderer found no room for. */
+const coverOnRefused = (f) => {
+	onRefused = f;
+};
 /** Whether cell `id` is ready to draw. */
 const coverReady = (id) => !!ready?.[id];
 /**
@@ -2364,20 +2488,386 @@ const coverReady = (id) => !!ready?.[id];
 function coverLast(id, live, inReach) {
 	return !!I$3 && lastReady(I$3, id, (k) => live(k) && ready[k] === 1, inReach);
 }
-/** Wraps the eviction of the governor. `eye` gives [x, z], `reach` the reach of a cell. */
-function coverGuard(cells, stop, eye, reach) {
+const spot = (x, z) => (Math.round(x * 5) + 1e5) * 2e5 + Math.round(z * 5) + 1e5;
+const gap$6 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
+const whole = (c) => !c.allModels || !c.models || c.models.length >= c.allModels.length;
+/** Where the plants of a loaded cell stand. */
+function spotsOf$1(c) {
+	const a = c.inst;
+	if (!a?.length) return null;
+	if (c.plantSpots?.of === a) return c.plantSpots.set;
+	const set = /* @__PURE__ */ new Set();
+	for (let i = 0; i < a.length; i += 7) set.add(spot(a[i], a[i + 2]));
+	c.plantSpots = {
+		of: a,
+		set
+	};
+	return set;
+}
+/** What the planner was told, kept for every guard made later. */
+const heard = {
+	led: false,
+	chose: -1,
+	worker: false,
+	init: false,
+	staged: false,
+	scaled: false,
+	released: false,
+	booting: true,
+	playing: false,
+	x: 0,
+	z: 0,
+	t: -1,
+	vx: 0,
+	vz: 0
+};
+function moved(x, z, t, jump) {
+	const dt = t - heard.t, d = Math.hypot(x - heard.x, z - heard.z);
+	if (jump || heard.t < 0 || d > 60) heard.vx = heard.vz = 0;
+	else if (dt > .01) {
+		const k = 1 - Math.exp(-dt / .4);
+		heard.vx += ((x - heard.x) / dt - heard.vx) * k;
+		heard.vz += ((z - heard.z) / dt - heard.vz) * k;
+	}
+	heard.x = x;
+	heard.z = z;
+	heard.t = t;
+}
+function hear(m) {
+	if (!m || typeof m !== "object") return;
+	if (m.op === "init") Object.assign(heard, {
+		init: true,
+		staged: !!m.cfg?.opening && !m.cfg.opening.only,
+		scaled: !!m.cfg?.preset,
+		released: false,
+		booting: true,
+		playing: false,
+		x: m.x,
+		z: m.z,
+		t: m.t ?? 0,
+		vx: 0,
+		vz: 0
+	});
+	else if (m.op === "boot-release") {
+		heard.released = true;
+		if (!heard.booting) heard.playing = true;
+	} else if (m.op === "boot") {
+		heard.booting = !!m.on;
+		heard.playing = !heard.booting && (heard.released || !heard.staged);
+	} else if (m.op === "eye") {
+		moved(m.x, m.z, m.t, m.jump || m.hop);
+		if (!heard.playing) return;
+	} else return;
+	steer?.hear();
+}
+/** The planner's messages are read before it acts on them, so that a plan sees the new place. */
+function listen() {
+	if (typeof globalThis.addEventListener !== "function" || typeof globalThis.document !== "undefined") return;
+	globalThis.addEventListener("message", (e) => {
+		if (e.data?.op === "init" && e.data.cfg) heard.worker = true;
+		if (heard.worker) hear(e.data);
+	});
+}
+listen();
+/** Where the planner runs outside a worker, the main thread tells it of the car and of travels. */
+const follow$1 = (x, z, t, on) => {
+	if (heard.init) return;
+	heard.led = true;
+	const jumped = Math.hypot(x - heard.x, z - heard.z) > 60;
+	if (jumped) moved(x, z, t, true);
+	else if (t - heard.t > .01) moved(x, z, t, false);
+	const playing = on && heard.released;
+	if (!jumped && playing === heard.playing && heard.booting === !on && (!playing || t - heard.chose < .1)) return;
+	heard.booting = !on;
+	heard.playing = playing;
+	heard.chose = t;
+	steer?.hear();
+};
+function plantSteer(cells, eye, keepOf) {
+	const P = plants, roots = P.roots.map((id) => cells[id]), fines = [...P.all].filter((id) => P.up.get(id).length).map((id) => cells[id]);
+	const want = new Uint8Array(cells.length), rank = /* @__PURE__ */ new Map(), asked = /* @__PURE__ */ new Set(), leads = [], merged = /* @__PURE__ */ new Set();
+	for (const c of I$3.cells) {
+		if (c.part || c.shade || c.side || P.all.has(c.id)) continue;
+		if ((c.layer.ground || c.layer.kind === "trees" || c.layer.kind === "buildings") && !LANDMARK$2.test(c.layer.name ?? "") && c.chain !== null && (!c.coarse.length || c.layer.kind === "trees" && c.tier === "far")) leads.push(cells[c.id]);
+	}
+	for (const c of fines) if (I$3.cells[c.id].e.clusters > 0 && !(I$3.cells[c.id].e.insts > 0)) merged.add(c.id);
+	let x = 0, z = 0, vx = 0, vz = 0, playing = false, leading = false, at = -1e9;
+	const undo = [];
+	const restore = (c, k, was, v) => {
+		if (was) Object.defineProperty(c, k, "value" in was ? {
+			...was,
+			value: v
+		} : was);
+		else if (v === void 0) delete c[k];
+		else Object.defineProperty(c, k, {
+			configurable: true,
+			enumerable: true,
+			writable: true,
+			value: v
+		});
+		if (was && !("value" in was)) c[k] = v;
+	};
+	const isReady = (k) => cells[k].state === LIVE$18 && ready[k] === 1 && whole(cells[k]);
+	const dist = (c) => gap$6(c, x, z);
+	const along = (c, far) => {
+		const s = Math.hypot(vx, vz) || 1, ux = vx / s, uz = vz / s;
+		const u = Math.max(0, Math.min(far, (c.x - x) * ux + (c.z0 - z) * uz));
+		return Math.min(gap$6(c, x + ux * u, z + uz * u), gap$6(c, x + ux * far, z + uz * far));
+	};
+	const baked = (c) => c.plantReach ?? c.reach;
+	/** Whether another ready level draws every plant of `c` that is in reach. */
+	function replaced(c) {
+		const up = P.up.get(c.id), down = P.down.get(c.id);
+		const others = up.filter(isReady);
+		if (!others.length) {
+			if (!down.length) return false;
+			for (const k of I$3.fine(c.id)) if (P.all.has(k) && !isReady(k) && dist(cells[k]) < baked(cells[k])) return false;
+			others.push(...down.filter(isReady));
+			if (!others.length) return false;
+		}
+		if (!spotsOf$1(c)) return true;
+		const theirs = others.map((k) => spotsOf$1(cells[k])).filter(Boolean);
+		if (!theirs.length) return true;
+		const a = c.inst, far = Math.max(baked(c), ...up.map((k) => baked(cells[k])));
+		for (let i = 0; i < a.length; i += 7) {
+			if (Math.hypot(a[i] - x, a[i + 2] - z) > far) continue;
+			const k = spot(a[i], a[i + 2]);
+			if (!theirs.some((s) => s.has(k))) return false;
+		}
+		return true;
+	}
+	const hold = (c) => {
+		if (refused[c.id]) return false;
+		const root = !P.up.get(c.id).length, K = keepOf();
+		if (K?.overridden?.(c.id)) return false;
+		const shared = !!K?.owns?.(c.id);
+		if (c.state === LOADING$17) return shared ? K.mayDrop?.(c.id, "away") === false : !!want[c.id] && (root || merged.has(c.id));
+		if (c.state !== LIVE$18) return false;
+		if ((dist(c) < baked(c) || P.up.get(c.id).some((k) => dist(cells[k]) < baked(cells[k]))) && (merged.has(c.id) || !replaced(c))) return true;
+		if (shared) return K.mayDrop?.(c.id, "away") === false;
+		if (root && heard.released && !playing && dist(c) < baked(c) + AROUND$3) return true;
+		if (want[c.id] && root) return true;
+		if (root && playing && isReady(c.id) && I$3.cells[c.id].e.insts > 0 && !roots.some((o) => o !== c && I$3.cells[o.id].e.insts > 0 && isReady(o.id))) return true;
+		return dist(c) < baked(c);
+	};
+	const define = (c) => {
+		let prio = c.prio, reach = c.reach, ends = c.ends;
+		const was = [
+			"prio",
+			"reach",
+			"ends"
+		].map((k) => Object.getOwnPropertyDescriptor(c, k));
+		Object.defineProperty(c, "prio", {
+			configurable: true,
+			enumerable: true,
+			get: () => {
+				if (!heard.worker) api.here();
+				return Math.min(prio, rank.get(c.id) ?? 1e400);
+			},
+			set: (v) => {
+				prio = v;
+			}
+		});
+		Object.defineProperty(c, "plantReach", {
+			configurable: true,
+			get: () => reach
+		});
+		Object.defineProperty(c, "reach", {
+			configurable: true,
+			enumerable: true,
+			get: () => {
+				if (!heard.worker) api.here();
+				return want[c.id] && reach > 0 ? Math.max(reach, (dist(c) + 1) * 1.5) : reach;
+			},
+			set: (v) => {
+				reach = v;
+			}
+		});
+		Object.defineProperty(c, "ends", {
+			configurable: true,
+			enumerable: true,
+			get: () => want[c.id] && ends !== void 0 && (c.presetTold || !heard.scaled) ? Math.max(ends, (dist(c) + 1) * 1.5) : ends,
+			set: (v) => {
+				ends = v;
+			}
+		});
+		undo.push(() => {
+			delete c.plantReach;
+			delete c.plantSpots;
+			restore(c, "prio", was[0], prio);
+			restore(c, "reach", was[1], reach);
+			restore(c, "ends", was[2], ends);
+		});
+	};
+	for (const c of roots) define(c);
+	for (const c of fines) define(c);
+	for (const c of leads) {
+		let prio = c.prio;
+		const was = Object.getOwnPropertyDescriptor(c, "prio");
+		Object.defineProperty(c, "prio", {
+			configurable: true,
+			enumerable: true,
+			get: () => {
+				if (!leading) return prio;
+				const d = dist(c);
+				return d < FIRST$8 ? Math.min(prio, LEAD$1 + SPREAD$1 * d / FIRST$8) : prio;
+			},
+			set: (v) => {
+				prio = v;
+			}
+		});
+		undo.push(() => restore(c, "prio", was, prio));
+	}
+	const marks = landmarkLevels$1(I$3).map((l) => l.map((ids) => ids.map((id) => cells[id]))), bare = /* @__PURE__ */ new Map();
+	for (const l of marks) for (const ids of l) for (const c of ids) {
+		if (P.all.has(c.id)) continue;
+		let prio = c.prio;
+		const was = Object.getOwnPropertyDescriptor(c, "prio");
+		Object.defineProperty(c, "prio", {
+			configurable: true,
+			enumerable: true,
+			get: () => prio < 0 && bare.has(c.id) ? Math.min(prio, bare.get(c.id)) : prio,
+			set: (v) => {
+				prio = v;
+			}
+		});
+		undo.push(() => restore(c, "prio", was, prio));
+	}
+	const drawn = (c) => c.state === LIVE$18 && ready[c.id] === 1;
+	function choose() {
+		rank.clear();
+		bare.clear();
+		leading = false;
+		if (!playing) {
+			want.fill(0);
+			return;
+		}
+		keepOf();
+		const far = Math.min(FURTHEST$4, Math.hypot(vx, vz) * SECS);
+		const around = far > 20 ? AROUND$3 : 20;
+		for (const c of roots) {
+			const edge = baked(c) + around + (want[c.id] ? SLACK$4 : 0);
+			const near = Math.abs(c.x - x) - c.half < edge + far && Math.abs(c.z0 - z) - c.half < edge + far && (dist(c) < edge || far > 0 && along(c, far) < edge);
+			want[c.id] = near ? 1 : 0;
+			if (!near || c.state === LIVE$18 || c.state === 3) continue;
+			if (c.state === 0 && keepOf()?.mayStart?.(c.id) === false) {
+				want[c.id] = 0;
+				continue;
+			}
+			const down = P.down.get(c.id);
+			if (down.length && down.every(isReady)) continue;
+			rank.set(c.id, ROOT + SPREAD$1 * Math.min(1, dist(c) / 600));
+			leading = true;
+		}
+		const soon = far * .5;
+		for (const c of fines) {
+			const edge = baked(c) + (far > 20 ? CLOSE$3 : merged.has(c.id) ? 60 : 0) + (want[c.id] ? SLACK$4 * .5 : 0), ahead = merged.has(c.id) ? far : soon;
+			const near = Math.abs(c.x - x) - c.half < edge + ahead && Math.abs(c.z0 - z) - c.half < edge + ahead && (dist(c) < edge || ahead > 0 && along(c, ahead) < edge);
+			const bare = merged.has(c.id) || !P.up.get(c.id).some((k) => cells[k].state === LIVE$18);
+			want[c.id] = near && (bare || want[c.id] && c.state !== 0) ? 1 : 0;
+			if (!near || !bare || c.state === LIVE$18 || c.state === 3) continue;
+			if (c.state === 0 && keepOf()?.mayStart?.(c.id) === false) {
+				want[c.id] = 0;
+				continue;
+			}
+			rank.set(c.id, (merged.has(c.id) ? -20.0247 : FINE) + SPREAD$1 * Math.min(1, dist(c) / 300));
+			leading = true;
+		}
+		if (!leading) return;
+		for (const l of marks) {
+			if (l.some((ids) => ids.every(drawn))) continue;
+			const share = Math.min(...l[0].map((c) => dist(c) / Math.max(c.reach, 1)));
+			if (share >= 1) continue;
+			const next = l.find((ids) => !ids.some((c) => c.state === 3));
+			for (const c of next ?? []) if (c.state !== LIVE$18) bare.set(c.id, BARE$1 + BARE_SPREAD * share);
+		}
+	}
+	const api = {
+		hold,
+		hear() {
+			place();
+			playing = heard.playing;
+			choose();
+		},
+		undo() {
+			for (const f of undo.splice(0)) f();
+		},
+		gone(id) {
+			if (P.all.has(id)) delete cells[id].plantSpots;
+		},
+		/** Models and textures already asked for follow their cell. */
+		hurry() {
+			if (!playing) return;
+			const now = performance.now();
+			if (now - at < 100) return;
+			at = now;
+			place();
+			choose();
+			for (const id of rank.keys()) if (cells[id].state === LOADING$17 && !asked.has(id)) {
+				asked.add(id);
+				st.plantsAhead++;
+			}
+			for (const id of asked) if (!rank.has(id)) asked.delete(id);
+		},
+		here() {
+			if (heard.worker) return;
+			if (!heard.init) {
+				const e = eye();
+				if (Math.hypot(e[0] - x, e[1] - z) > 60) {
+					moved(e[0], e[1], heard.t, true);
+					place();
+					choose();
+					return;
+				}
+			}
+			[x, z] = eye();
+		}
+	};
+	function place() {
+		if (!heard.init && !heard.led && heard.playing) {
+			const e = eye(), t = performance.now() / 1e3;
+			if (heard.t < 0 || t - heard.t > .01) moved(e[0], e[1], t, false);
+		}
+		({vx, vz} = heard);
+		if (heard.init || heard.t >= 0) ({x, z} = heard);
+		else [x, z] = eye();
+	}
+	api.hear();
+	return api;
+}
+/** Wraps the eviction of the governor. `eye` gives [x, z], `reach` the reach of a cell. `keep` is the keeper of
+* rt/steady-keep.js where the planner has one. */
+function coverGuard(cells, stop, eye, reach, keep = null) {
 	if (!I$3) return stop;
-	const live = (k) => cells[k]?.state === LIVE$15;
+	const live = (k) => cells[k]?.state === LIVE$18;
 	const inReach = (k) => {
 		const c = cells[k], e = eye();
 		const dx = Math.max(Math.abs(e[0] - c.x) - c.half, 0), dz = Math.max(Math.abs(e[1] - c.z0) - c.half, 0);
 		return Math.hypot(dx, dz) < reach(c);
 	};
+	const keepOf = () => {
+		const K = keep ?? keeper$2();
+		if (plants.all.size) register(K);
+		return K;
+	};
+	steer?.undo();
+	keepOf();
+	steer = plants.all.size ? plantSteer(cells, eye, keepOf) : null;
+	if (!heard.worker) globalThis.__steadyPlantsFollow = follow$1;
 	const guard = (c) => {
-		if (c.state === LIVE$15 && coverLast(c.id, live, inReach)) {
+		if (steer && plants.all.has(c.id) && (steer.here(), steer.hold(c))) {
+			if (!c.plantKept) {
+				c.plantKept = true;
+				st.plantsKept++;
+			}
 			st.kept++;
 			return false;
 		}
+		if (c.state === LIVE$18 && coverLast(c.id, live, inReach) && !(plants.all.has(c.id) && keepOf()?.overridden?.(c.id))) {
+			st.kept++;
+			return false;
+		}
+		c.plantKept = false;
 		stop(c);
 		return true;
 	};
@@ -2466,9 +2956,9 @@ function readPiece(buf) {
 /** Packs one material description into the 64-byte GPU row. tex(i) maps a layer-local texture index to a texRef. */
 function packMaterial(a0,a1,a2,a3){return (__bc1.h=1,__bc1.c[0])(a0,a1,a2,a3)}
 // boot-keep.js
-const IDLE$14 = 0, LOADING$14 = 1, LIVE$14 = 2, FAILED$6 = 3;
+const IDLE$15 = 0, LOADING$16 = 1, LIVE$17 = 2, FAILED$8 = 3;
 /** Seconds and metres looked ahead for reads that may join a batch. */
-const LOOK$3 = 10, FURTHEST$3 = 240, AROUND$2 = 24;
+const LOOK$6 = 10, FURTHEST$3 = 240, AROUND$2 = 24;
 /** Ranges up to this size stay in memory after their span goes; larger ones only until read. */
 const TINY = 49152, SPARE = 1048576;
 /**
@@ -2533,14 +3023,14 @@ function lookahead(H, scene, I) {
 	/** What cells on their way and queued raises will read next. */
 	const soon = () => {
 		const out = [];
-		for (const c of H.active) if (c.state === LOADING$14 && deps.has(c)) for (const [src, r] of deps.get(c)) {
-			if (r.state === LIVE$14 || r.state === FAILED$6) continue;
-			if (r.type === "tex" ? r.state === IDLE$14 && unread(r) : r.state === IDLE$14) out.push({
+		for (const c of H.active) if (c.state === LOADING$16 && deps.has(c)) for (const [src, r] of deps.get(c)) {
+			if (r.state === LIVE$17 || r.state === FAILED$8) continue;
+			if (r.type === "tex" ? r.state === IDLE$15 && unread(r) : r.state === IDLE$15) out.push({
 				src,
 				owner: c
 			});
 		}
-		for (const t of H.texs) if (t.mp?.busy && t.state === LIVE$14 && unread(t)) out.push({
+		for (const t of H.texs) if (t.mp?.busy && t.state === LIVE$17 && unread(t)) out.push({
 			src: t.bsame ?? t,
 			owner: t
 		});
@@ -2550,7 +3040,7 @@ function lookahead(H, scene, I) {
 		const l = by.get(f);
 		if (!l) return [lo, hi];
 		const [x, z] = H.eye(), reach = 131072 * (1 + pressure), dense = .6 - .2 * pressure, soon = 116;
-		const wanted = (e) => !has(e.off, e.len) && e.cs.some((c) => c.state === IDLE$14 && Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0)) < c.reach + soon);
+		const wanted = (e) => !has(e.off, e.len) && e.cs.some((c) => c.state === IDLE$15 && Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0)) < c.reach + soon);
 		let i = 0, j = l.length;
 		while (i < j) {
 			const m = i + j >> 1;
@@ -2606,7 +3096,7 @@ function lookahead(H, scene, I) {
 		const d = deps.get(c);
 		if (!d) return;
 		out.push(c);
-		for (const [src, r] of d) if (r.state === IDLE$14 && (r.type !== "tex" || unread(r))) out.push(src);
+		for (const [src, r] of d) if (r.state === IDLE$15 && (r.type !== "tex" || unread(r))) out.push(src);
 	};
 	/** Whether t's spots ask for more than the smallest class somewhere along (ax, az). Spots are 7 numbers each. */
 	const rises = (t, x, z, ax, az) => {
@@ -2623,10 +3113,10 @@ function lookahead(H, scene, I) {
 	const likely = () => {
 		const out = [];
 		if (!H.room()) return out;
-		const [x, z] = H.eye(), v = Math.hypot(vx, vz), far = v > 1 ? Math.min(FURTHEST$3, v * LOOK$3) : 0;
+		const [x, z] = H.eye(), v = Math.hypot(vx, vz), far = v > 1 ? Math.min(FURTHEST$3, v * LOOK$6) : 0;
 		const ux = far ? vx / v : 0, uz = far ? vz / v : 0, steps = Math.ceil(far / 24);
 		for (const c of deps.keys()) {
-			if (c.state !== IDLE$14) continue;
+			if (c.state !== IDLE$15) continue;
 			const edge = c.reach + 16, d = gapTo(c, x, z);
 			if (d >= edge + far + AROUND$2) continue;
 			let hit = d < edge + AROUND$2;
@@ -2637,7 +3127,7 @@ function lookahead(H, scene, I) {
 			if (hit) ranges(c, out);
 		}
 		for (const t of low) {
-			if (t.state !== LIVE$14 || t.had > 0) {
+			if (t.state !== LIVE$17 || t.had > 0) {
 				low.delete(t);
 				continue;
 			}
@@ -2650,14 +3140,14 @@ function lookahead(H, scene, I) {
 		const out = [];
 		for (const [c, d] of deps) {
 			const far = gapTo(c, x, z);
-			if (far >= c.reach + 16 || c.state !== IDLE$14 && c.state !== LOADING$14 || only && !only(c)) continue;
+			if (far >= c.reach + 16 || c.state !== IDLE$15 && c.state !== LOADING$16 || only && !only(c)) continue;
 			const rank = Math.max(0, far - c.reach * .5);
-			if (c.state === IDLE$14) out.push({
+			if (c.state === IDLE$15) out.push({
 				src: c,
 				rank,
 				of: c
 			});
-			for (const [src, r] of d) if ((r.state === IDLE$14 || r.state === LOADING$14 && r.type === "tex") && (r.type !== "tex" || unread(r))) out.push({
+			for (const [src, r] of d) if ((r.state === IDLE$15 || r.state === LOADING$16 && r.type === "tex") && (r.type !== "tex" || unread(r))) out.push({
 				src,
 				rank,
 				of: c
@@ -2685,12 +3175,12 @@ function lookahead(H, scene, I) {
 			const r = e.r, was = !!read?.has(e.off);
 			if (r?.type === "tex") {
 				if (H.cached(r)) continue;
-				if (!was && (r.state !== LIVE$14 || r.had < r.cls)) out.push([
+				if (!was && (r.state !== LIVE$17 || r.had < r.cls)) out.push([
 					e.off,
 					e.len,
 					e.len <= TINY
 				]);
-				else if (e.len <= TINY && r.state !== LIVE$14) out.push([
+				else if (e.len <= TINY && r.state !== LIVE$17) out.push([
 					e.off,
 					e.len,
 					true
@@ -2700,7 +3190,7 @@ function lookahead(H, scene, I) {
 				e.len,
 				!e.cell
 			]);
-			else if (!was && (r ? r.state !== LIVE$14 : e.cs.some((c) => c.state !== LIVE$14))) out.push([
+			else if (!was && (r ? r.state !== LIVE$17 : e.cs.some((c) => c.state !== LIVE$17))) out.push([
 				e.off,
 				e.len,
 				false
@@ -2734,8 +3224,8 @@ const AGAIN = 20;
 /** Metres beyond WIDE that the other half of a split level may lie, and that fine levels are kept. */
 const SLACK$3 = 40;
 /** Milliseconds between looks for cells not started, and looks without progress before those are left to play. */
-const LOOK$2 = 250, TRIES$1 = 6;
-const IDLE$13 = 0, LOADING$13 = 1, LIVE$13 = 2;
+const LOOK$5 = 250, TRIES$6 = 6;
+const IDLE$14 = 0, LOADING$15 = 1, LIVE$16 = 2;
 const BUILDINGS$1 = /facade|hero|landmark/;
 const LEVELS$1 = /* @__PURE__ */ new Set([
 	"full",
@@ -2747,7 +3237,7 @@ const LEVELS$1 = /* @__PURE__ */ new Set([
 const COARSE$1 = /far|mid|distant|impostor/;
 /** Order in which the neighbourhood loads: roads, coarse levels, walls, trees, props and signs. Walls come before what hangs on them. */
 function rankOf$1(a0){return (__bc0.h=1,__bc0.c[0])(a0)}
-const gap$4 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+const gap$5 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
 /** Cell -> the cells of the same level of its buildings, itself included. */
 function levelsOf(cells) {
 	const groups = /* @__PURE__ */ new Map(), of = /* @__PURE__ */ new Map();
@@ -2792,7 +3282,7 @@ function nearPlan(H, K) {
 	/** Models of cell `c` that stand within reach of the neighbourhood or show from it. */
 	function modelsOf(c) {
 		const u = c.binst;
-		if (!u || !c.allModels || ahead.has(c) || levels?.(c) || /sign/.test(c.sc?.L?.name ?? "") && gap$4(c, at[0], at[1]) <= 150) return c.allModels ?? [];
+		if (!u || !c.allModels || ahead.has(c) || levels?.(c) || /sign/.test(c.sc?.L?.name ?? "") && gap$5(c, at[0], at[1]) <= 150) return c.allModels ?? [];
 		const f = new Float32Array(u.buffer, u.byteOffset, u.length), out = /* @__PURE__ */ new Set();
 		for (let i = 0; i < u.length; i += 16) {
 			if (u[i + 12] >= c.nModel) continue;
@@ -2815,7 +3305,7 @@ function nearPlan(H, K) {
 		flyingOf.add(w);
 		return () => flyingOf.delete(w);
 	};
-	const alive = ({ o, gen, bgen }) => o.levels ? o.refs !== 0 && o.state !== IDLE$13 && o.bgen === bgen : o.state === LIVE$13 && o.gen === gen;
+	const alive = ({ o, gen, bgen }) => o.levels ? o.refs !== 0 && o.state !== IDLE$14 && o.bgen === bgen : o.state === LIVE$16 && o.gen === gen;
 	const whole = (id, some) => {
 		const m = H.models[id];
 		if (!m) return;
@@ -2838,7 +3328,7 @@ function nearPlan(H, K) {
 		topped.set(c, c.gen ?? 0);
 		const end = fly(c);
 		K.top(c, ids, () => {
-			if (at && c.state === LIVE$13) for (const id of ids) whole(id, some);
+			if (at && c.state === LIVE$16) for (const id of ids) whole(id, some);
 			end();
 			H.changed();
 		});
@@ -2848,10 +3338,10 @@ function nearPlan(H, K) {
 	const count = () => {
 		for (const w of flyingOf) if (!alive(w)) flyingOf.delete(w);
 		let n = flyingOf.size, idle = 0;
-		for (const c of cells) if (c.state === LOADING$13) n++;
-		else if (c.state === IDLE$13) {
+		for (const c of cells) if (c.state === LOADING$15) n++;
+		else if (c.state === IDLE$14) {
 			if (due(c)) idle++;
-		} else if (c.state === LIVE$13 && fresh(c)) n++;
+		} else if (c.state === LIVE$16 && fresh(c)) n++;
 		return {
 			n,
 			idle
@@ -2866,14 +3356,14 @@ function nearPlan(H, K) {
 		look = 0;
 		if (!at || capped) return;
 		const { n, idle } = count();
-		for (const c of cells) if (c.state === LIVE$13 && fresh(c)) top(c);
+		for (const c of cells) if (c.state === LIVE$16 && fresh(c)) top(c);
 		if (idle) {
 			H.plan();
 			const now = count();
 			if (now.n || !now.idle) {
 				tries = 0;
 				refused = false;
-			} else if (++tries >= TRIES$1 && !refused) {
+			} else if (++tries >= TRIES$6 && !refused) {
 				refused = true;
 				st.refused = now.idle;
 				H.changed();
@@ -2883,13 +3373,13 @@ function nearPlan(H, K) {
 			refused = false;
 		}
 		if (n || idle) {
-			look = setTimeout(again, LOOK$2);
+			look = setTimeout(again, LOOK$5);
 			look.unref?.();
 		}
 	}
 	const watch = () => {
 		if (!look && at && !capped) {
-			look = setTimeout(again, LOOK$2);
+			look = setTimeout(again, LOOK$5);
 			look.unref?.();
 		}
 	};
@@ -2927,11 +3417,11 @@ function nearPlan(H, K) {
 				ahead = /* @__PURE__ */ new Set();
 				topped = /* @__PURE__ */ new Map();
 				for (const c of H.cells) {
-					if (gap$4(c, x, z) > 250) continue;
+					if (gap$5(c, x, z) > 250) continue;
 					cells.add(c);
 					const same = levels(c);
 					if (same) {
-						for (const o of same) if (gap$4(o, x, z) <= 290) cells.add(o);
+						for (const o of same) if (gap$5(o, x, z) <= 290) cells.add(o);
 					}
 				}
 				for (const c of cells) if (levels(c) && H.due && !H.due(c)) ahead.add(c);
@@ -2945,7 +3435,7 @@ function nearPlan(H, K) {
 				tries = 0;
 				refused = false;
 				K.reads?.foresee(x, z, levels, void 0, K.close?.map);
-				for (const c of cells) if (c.state === LIVE$13) top(c);
+				for (const c of cells) if (c.state === LIVE$16) top(c);
 			}
 			H.plan();
 			watch();
@@ -2965,10 +3455,10 @@ function nearPlan(H, K) {
 		layers() {
 			const out = {};
 			for (const c of cells) {
-				if (!due(c) && c.state === IDLE$13) continue;
+				if (!due(c) && c.state === IDLE$14) continue;
 				const r = out[c.sc?.L?.name ?? ""] ??= [0, 0];
 				r[1]++;
-				if (c.state === LIVE$13 && !fresh(c)) r[0]++;
+				if (c.state === LIVE$16 && !fresh(c)) r[0]++;
 			}
 			return out;
 		},
@@ -2998,7 +3488,7 @@ function nearPlan(H, K) {
 			return n;
 		},
 		/** Whether `c` is still loading after the wait ran out. */
-		capped: (c) => capped && c.state === LOADING$13 && cells.has(c),
+		capped: (c) => capped && c.state === LOADING$15 && cells.has(c),
 		get left() {
 			const { n, idle } = count();
 			return n + idle;
@@ -3021,7 +3511,7 @@ function nearPlan(H, K) {
 		},
 		/** After the hold, lets go of fine levels the player has left behind. */
 		follow(x, z) {
-			for (const c of ahead) if (gap$4(c, x, z) > 290) ahead.delete(c);
+			for (const c of ahead) if (gap$5(c, x, z) > 290) ahead.delete(c);
 		}
 	};
 }
@@ -7400,7 +7890,7 @@ const WAS = {
 };
 // near-walls-shape.js
 /** Metres from its center beyond which a texture spot of a landmark is ignored. */
-const MOST$4 = 150;
+const MOST$5 = 150;
 /** Metres beyond its farthest wall that the finest level of a hero reaches. */
 const BEYOND = 90;
 /** Share of the radius of a code-built landmark that its reaches hold. */
@@ -7470,7 +7960,7 @@ function ownSpots(g, L, users, radii = null) {
 		if (!Array.isArray(w) || !Array.isArray(w[0])) continue;
 		for (const s of w) {
 			if (!Array.isArray(s) || !Number.isFinite(s[0]) || !Number.isFinite(s[2])) continue;
-			if (Math.hypot(s[0] - g.cx, s[2] - g.cz) >= MOST$4) continue;
+			if (Math.hypot(s[0] - g.cx, s[2] - g.cz) >= MOST$5) continue;
 			const k = `${s[0]},${s[2]},${s[3]}`;
 			if (seen.has(k)) continue;
 			seen.add(k);
@@ -7487,9 +7977,9 @@ function reachRadius(g) {
 	const far = g.far;
 	if (codeBuilt(g) && far >= LOW$1 && far <= 3465) {
 		const r = far < 1288 ? (far - LOW$1) / MARK : far > 3374 ? (far - HIGH$1) / MARK : far / 63.7;
-		return Math.min(MOST$4, Math.max(0, r));
+		return Math.min(MOST$5, Math.max(0, r));
 	}
-	return Math.min(MOST$4, Math.max(0, g.reach - BEYOND));
+	return Math.min(MOST$5, Math.max(0, g.reach - BEYOND));
 }
 /** { shape, r } of a landmark without an outline. `shape` is a convex outline or null. */
 function guess(g, L, users) {
@@ -7508,7 +7998,7 @@ function guess(g, L, users) {
 		for (let i = 0; i < radii.length; i++) far = Math.max(far, Math.hypot(spots[i * 2] - g.cx, spots[i * 2 + 1] - g.cz) + radii[i] * SPREAD);
 		return {
 			shape: null,
-			r: Math.min(MOST$4, Math.max(far, told * ROUND))
+			r: Math.min(MOST$5, Math.max(far, told * ROUND))
 		};
 	}
 	if (!(r > 0)) return {
@@ -7686,7 +8176,7 @@ function markLandmarkWalls(layers, cells) {
 /** Metres from the walls within which nearby road goes first. */
 const STREET$3 = 40;
 /** Priority of close buildings, ahead of every read of the governor (-20.02). */
-const FIRST$3 = -20.9;
+const FIRST$7 = -20.9;
 const G$1 = 16, SEEN$1 = 1;
 const BUILDINGS = /facade|hero|landmark|bldg|build/;
 const HANGS = /furn|sign|prop|detail|dayfront/;
@@ -7810,7 +8300,7 @@ function streetPrio(c, x, z) {
 	const L = c.L ?? c.sc?.L;
 	if (!L || !(L.ground || /road|ground/.test(L.name ?? ""))) return null;
 	const d = square$2(c, x, z);
-	return d <= STREET$3 ? FIRST$3 + .2 * d / STREET$3 : null;
+	return d <= STREET$3 ? FIRST$7 + .2 * d / STREET$3 : null;
 }
 /** Opening cameras further off than this are not followed. */
 const FURTHEST$2 = 160;
@@ -7826,7 +8316,7 @@ const SPANS$1 = {
 };
 const INF$2 = 1e9;
 const farOf$2 = (v) => v > 0 && v < 1e8 ? v : INF$2;
-const gap$3 = (cx, cz, half, x, z) => Math.hypot(Math.max(Math.abs(cx - x) - half, 0), Math.max(Math.abs(cz - z) - half, 0));
+const gap$4 = (cx, cz, half, x, z) => Math.hypot(Math.max(Math.abs(cx - x) - half, 0), Math.max(Math.abs(cz - z) - half, 0));
 /** Order of a cell: its layer's rank in mqnear.js, then distance. Levels loaded ahead come last. */
 const orderOf = (c, d, ahead, close = false) => close ? 20 + d : ahead ? 600 + Math.min(d, 400) : rankOf$1(c) * 100 + Math.min(1, d / 250) * 99;
 const wall = (c, x, z) => bootGap(c.sc ?? c, x, z);
@@ -7897,7 +8387,7 @@ function surveyed(scene, c, f) {
 }
 /** The cells mqnear.js completes around (x, z), in order: [{ c, order, whole }]. `whole` marks building levels. */
 function around(cells, x, z, levels, due, close = null) {
-	const set = /* @__PURE__ */ new Set(), d = (c) => wall(c, x, z), edge = (c) => gap$3(c.x, c.z0 ?? c.z, c.half, x, z);
+	const set = /* @__PURE__ */ new Set(), d = (c) => wall(c, x, z), edge = (c) => gap$4(c.x, c.z0 ?? c.z, c.half, x, z);
 	for (const c of cells) {
 		if (edge(c) > 250) continue;
 		set.add(c);
@@ -8071,7 +8561,7 @@ function afterReads(K) {
 	};
 }
 // roam-landmarks.js
-const IDLE$12 = 0, LOADING$12 = 1, LIVE$12 = 2, FAILED$5 = 3;
+const IDLE$13 = 0, LOADING$14 = 1, LIVE$15 = 2, FAILED$7 = 3;
 /** Bands of priority: behind the landing order of mqlod-land.js and ahead of every read of the governor (-20.02). */
 const ROAD = -20.9, COARSE = -20.8, MID$2 = -20.3, OVERDUE = -20.95, LANDED = -21;
 const LANDMARK = /hero|landmark/, LEVELS = [
@@ -8087,13 +8577,13 @@ const AGE = 3;
 const LONG = 8, 
 /** Mid levels hurried at once, their bytes, seconds looked ahead, metres at most, and seconds between grants. */
 MID_BYTES = 25e5;
-const LOOK$1 = 12, FURTHEST$1 = 350, GAP = .4;
+const LOOK$4 = 12, FURTHEST$1 = 350, GAP = .4;
 /** Bytes a second of the link that mid levels may take, and the share of its reach a mid level may lie aside. */
 const MID_RATE = 3e5, ASIDE = .6;
 /** Bytes between two landmark reads that travel together, bytes of one such read, and bytes not worth cutting off. */
 const BRIDGE = 65536, SHORT = 786432, CRUMB = 32768;
-const gap$2 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
-const on = (c) => c.state === LOADING$12 || c.state === LIVE$12;
+const gap$3 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
+const on = (c) => c.state === LOADING$14 || c.state === LIVE$15;
 const hurried = (w) => !w.dead && w.owner?.prio > LANDED && w.owner.prio < -20.05 && (w.owner.prio > -20.84 || w.owner.prio < -20.93);
 /**
 * The part of span `s` that hurried landmarks need, around the most urgent of them, and what is left on either
@@ -8209,14 +8699,18 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		1e9,
 		1e9
 	];
-	const ready = (c) => c.state === LIVE$12 && (!I || coverReady(c.id));
-	const failed = (c) => c.state === FAILED$5 || c.state === LIVE$12 && !ready(c) && c.list.some((t) => texs[t].state === FAILED$5);
+	const ready = (c) => c.state === LIVE$15 && (!I || coverReady(c.id));
+	const failed = (c) => {
+		if (c.state === FAILED$7) return true;
+		if (c.retrying && !ready(c)) return true;
+		return c.state === LIVE$15 && !ready(c) && c.list.some((t) => texs[t].state === FAILED$7);
+	};
 	const whole = (l) => l.every(ready);
 	const bare = (b) => !b.levels.some(whole);
-	const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? null;
-	const inReach = (b, ex, ez) => b.levels[0].some((c) => gap$2(c, ex, ez) < c.reach);
+	const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? b.levels.find((l) => l.some((c) => c.retrying) && !l.some((c) => c.state === FAILED$7)) ?? null;
+	const inReach = (b, ex, ez) => b.levels[0].some((c) => gap$3(c, ex, ez) < c.reach);
 	/** Whether the coarsest level left can be drawn from here. */
-	const shows = (b, l, ex, ez) => l === b.levels[0] || I ? inReach(b, ex, ez) : l.some((c) => gap$2(c, ex, ez) < c.reach);
+	const shows = (b, l, ex, ez) => l === b.levels[0] || I ? inReach(b, ex, ez) : l.some((c) => gap$3(c, ex, ez) < c.reach);
 	const only = (c, ex, ez) => {
 		const b = of.get(c);
 		if (!live || !b || !on(c) || failed(c)) return false;
@@ -8282,6 +8776,11 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		st.kept++;
 		return true;
 	};
+	G.landmarkWants = (c) => {
+		const b = of.get(c);
+		if (!live || !b || !inReach(b, x, z)) return false;
+		return extra.has(c) || b.levels[0].includes(c) || bare(b) && b.levels.find((l) => !l.some(failed))?.includes(c) === true;
+	};
 	const { plan, keep, ready: landed, gone } = G;
 	G.keep = (c) => keep(c) || keeps(c);
 	G.ready = (c) => {
@@ -8301,7 +8800,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		credit = Math.min(MID_BYTES, credit + Math.max(0, now - paid) * MID_RATE);
 		paid = now;
 		const speed = Math.min(Math.hypot(vx, vz), B.speed ?? 35), moving = !o.hold && speed > 3 && o.lead > 0;
-		const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0, far = Math.min(Math.max(speed, 15) * LOOK$1, FURTHEST$1);
+		const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0, far = Math.min(Math.max(speed, 15) * LOOK$4, FURTHEST$1);
 		for (const b of list) {
 			const l = rootOf(b);
 			if (!l || !shows(b, l, x, z)) {
@@ -8312,7 +8811,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 			}
 			if (bare(b)) {
 				if (b.since < 0) b.since = now;
-				const age = now - b.since, d = gap$2(l[0], x, z) / Math.max(1, b.levels[0][0].reach);
+				const age = now - b.since, d = gap$3(l[0], x, z) / Math.max(1, b.levels[0][0].reach);
 				owed.push({
 					b,
 					l,
@@ -8323,7 +8822,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 			}
 			b.since = -1;
 			const k = b.levels.indexOf(l), mid = b.levels[k + 1];
-			if (!mid || k + 1 === b.levels.length - 1 || mid.some(failed)) {
+			if (!mid || k + 1 === b.levels.length - 1 || mid.some((c) => failed(c) && (!c.retrying || c.state === FAILED$7))) {
 				b.midSince = -1;
 				granted.delete(b);
 				brought.delete(b);
@@ -8331,10 +8830,10 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 			}
 			const c = mid[0], along = (c.x - x) * ux + (c.z0 - z) * uz, side = Math.abs((c.x - x) * uz - (c.z0 - z) * ux);
 			const reach = c.reach + cfg.margin, a = Math.min(along, far);
-			const ahead = moving && along >= -c.half && gap$2(c, Math.min(x1, Math.max(x0, x + ux * a)), Math.min(z1, Math.max(z0, z + uz * a))) < reach;
+			const ahead = moving && along >= -c.half && gap$3(c, Math.min(x1, Math.max(x0, x + ux * a)), Math.min(z1, Math.max(z0, z + uz * a))) < reach;
 			if (b.levels.slice(k + 1).some(whole)) {
 				if (granted.has(b)) brought.add(b);
-				if (brought.has(b) && (ahead || !moving) && gap$2(c, x, z) >= reach) for (const o of mid) extra.add(o);
+				if (brought.has(b) && (ahead || !moving) && gap$3(c, x, z) >= reach) for (const o of mid) extra.add(o);
 				else brought.delete(b);
 				b.midSince = -1;
 				granted.delete(b);
@@ -8364,7 +8863,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		owed.sort((p, q) => p.score - q.score);
 		owed.forEach(({ b, l, age }, i) => {
 			const p = !i && age > LONG ? OVERDUE : COARSE + .4 * i / owed.length;
-			for (const c of l) if (c.state !== LIVE$12) {
+			for (const c of l) if (c.state !== LIVE$15) {
 				prio.set(c, p);
 				extra.add(c);
 			}
@@ -8372,8 +8871,8 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		st.owed = owed.length;
 		st.fell = owed.filter(({ b, l }) => l !== b.levels[0]).length;
 		if (owed.length || mids.length) for (const c of roads) {
-			if (c.state === LIVE$12 || c.state === FAILED$5) continue;
-			const d = Math.min(gap$2(c, x, z), gap$2(c, x + ux * speed * 2, z + uz * speed * 2));
+			if (c.state === LIVE$15 || c.state === FAILED$7) continue;
+			const d = Math.min(gap$3(c, x, z), gap$3(c, x + ux * speed * 2, z + uz * speed * 2));
 			if (d < STREET$2) prio.set(c, ROAD + .05 * d / STREET$2);
 		}
 		mids.sort((p, q) => granted.has(q.b) - granted.has(p.b) || p.score - q.score);
@@ -8388,7 +8887,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 				credit -= w;
 				st.mids++;
 			}
-			for (const c of mid) if (c.state !== LIVE$12) {
+			for (const c of mid) if (c.state !== LIVE$15) {
 				prio.set(c, MID$2 + .1 * n);
 				extra.add(c);
 			}
@@ -8418,14 +8917,14 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		const r = plan(px, py, pz, vx, vz, t, o);
 		const t1 = performance.now();
 		for (const [c, p] of prio) {
-			if (c.state === IDLE$12 && extra.has(c) && !O?.holds?.(c)) {
-				c.d = gap$2(c, x, z);
+			if (c.state === IDLE$13 && extra.has(c) && !O?.holds?.(c)) {
+				c.d = gap$3(c, x, z);
 				c.prio = O?.prio?.(c) ?? p;
 				c.est = c.g.slice();
 				H.start(c);
 				st.forced++;
 			}
-			if (c.state === LOADING$12) {
+			if (c.state === LOADING$14) {
 				lift(c);
 				H.hurry(c);
 			}
@@ -8439,7 +8938,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 };
 // boot-read.js
 /** Requests in the last minute between which this reader trades bytes and waiting for fewer requests. */
-const K = 1024, CALM$2 = 100;
+const K = 1024, CALM$3 = 100;
 const CACHE = 64 << 20, STORE = 24 << 20, AHEAD$3 = 96 << 20, EARLY = 128 << 20;
 /** Over a laid-out scenery part of the cache holds single ranges saved from dropped spans, so that small ones
 * and those fetched ahead outlive the bytes around them. */
@@ -8656,7 +9155,7 @@ async function fetchSpan(url, lo, hi, count) {
 	}
 }
 /** H: { files, S }. */
-function reader(H, base) {
+function reader$1(H, base) {
 	const origin = new URL(base).origin + "/";
 	const own = (src) => src.len > 0 && !!H.files[src.f]?.startsWith(origin);
 	const spans = /* @__PURE__ */ new Map();
@@ -8780,7 +9279,7 @@ function reader(H, base) {
 	function pressure() {
 		const now = performance.now();
 		while (sent.length && now - sent[0] > 6e4) sent.shift();
-		return Math.min(1, Math.max(0, (sent.length - CALM$2) / 200));
+		return Math.min(1, Math.max(0, (sent.length - CALM$3) / 200));
 	}
 	const mix = (a, b) => a + (b - a) * pressure();
 	let routing = false;
@@ -9290,7 +9789,7 @@ function relocate(T, base, H, layers) {
 	for (const t of H.texs) if (!t.was) move(t);
 }
 // steady-gi-borrow.js
-const LOADING$11 = 1, LIVE$11 = 2;
+const LOADING$13 = 1, LIVE$14 = 2;
 /** `acquire(m, prio, then)` claims a model. `open(c)`: whether `c` still has models it has not claimed. */
 function borrowers(acquire, open) {
 	const users = /* @__PURE__ */ new Map();
@@ -9308,12 +9807,12 @@ function borrowers(acquire, open) {
 		},
 		/** Before `m` is released. */
 		before(m) {
-			if (m.type === "tex" || m.refs !== 1 || m.state !== LIVE$11) return;
+			if (m.type === "tex" || m.refs !== 1 || m.state !== LIVE$14) return;
 			const s = users.get(m.id);
 			if (!s) return;
 			users.delete(m.id);
 			for (const c of s) {
-				if (c.state !== LIVE$11 && c.state !== LOADING$11 || !open(c) || c.models.includes(m.id)) continue;
+				if (c.state !== LIVE$14 && c.state !== LOADING$13 || !open(c) || c.models.includes(m.id)) continue;
 				c.models = c.models.concat(m.id);
 				acquire(m, m.prio, () => {});
 				st.kept++;
@@ -9325,7 +9824,7 @@ function borrowers(acquire, open) {
 	};
 }
 // boot-hook.js
-const IDLE$11 = 0, LOADING$10 = 1, LIVE$10 = 2;
+const IDLE$12 = 0, LOADING$12 = 1, LIVE$13 = 2;
 /**
 * F: the coordinator's functions. H: what bootPlan needs, plus `up()`, `active` and `matTex()`.
 * Returns the wrapped functions, `begin(layers)` and `message(m)`.
@@ -9345,12 +9844,12 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 	host.stop = (c) => W.stopCell(c);
 	host.emit = (c, ...b) => F.emit(c, ...b);
 	host.resettle = (t) => {
-		if (t.mp && t.state === LIVE$10) H.up().settle(t);
+		if (t.mp && t.state === LIVE$13) H.up().settle(t);
 	};
-	W.read = (src, owner, done) => B && src.len !== 0 && B.take(src, owner, done) || F.read(src, owner, done);
+	W.read = (src, owner, done) => B && src.len !== 0 && !src.retrying && B.take(src, owner, done) || F.read(src, owner, done);
 	W.release = (r) => {
 		B?.borrow?.(r);
-		if (B && r.refs <= 1 && r.state !== LOADING$10) B.gone(r);
+		if (B && r.refs <= 1 && r.state !== LOADING$12) B.gone(r);
 		return F.release(r);
 	};
 	W.startTex = (t, again) => {
@@ -9376,7 +9875,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		}
 	};
 	W.loadPiece = (src, owner, done, split, known) => {
-		if (!B || src.modelBase === void 0 || src.state !== LOADING$10 || src.piece) return F.loadPiece(src, owner, done, split, known);
+		if (!B || src.modelBase === void 0 || src.state !== LOADING$12 || src.piece) return F.loadPiece(src, owner, done, split, known);
 		const c = src, gen = c.gen;
 		return F.loadPiece(src, owner, (r, e) => {
 			if (gen !== c.gen || !B.active) return done(r, e);
@@ -9400,7 +9899,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		if (B && cmd.op === "cell" && !cmd.more) {
 			const c = H.cells[cmd.id];
 			queueMicrotask(() => {
-				if (c.state === LIVE$10) B.landed(c);
+				if (c.state === LIVE$13) B.landed(c);
 			});
 		}
 	};
@@ -9409,7 +9908,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		if (!B) return F.flush();
 		if (H.land?.on && H.land.booting()) {
 			H.S.opening = B.stats();
-			const was = [...H.active].filter((c) => c.state === LOADING$10), up = H.gov.pending, owed = H.gov.homehop?.owed;
+			const was = [...H.active].filter((c) => c.state === LOADING$12), up = H.gov.pending, owed = H.gov.homehop?.owed;
 			const n = H.land.pending();
 			if (!n) H.land.settleAll();
 			for (const c of was) H.active.delete(c);
@@ -9436,7 +9935,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 			for (const c of past) H.active.add(c);
 		}
 	};
-	const owed = { state: LOADING$10 };
+	const owed = { state: LOADING$12 };
 	W.plan = () => {
 		if (B && H.gov) {
 			const n = H.gov.stats.jumps;
@@ -9448,7 +9947,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		}
 		if (!B?.active) return F.plan();
 		const moved = [];
-		for (const c of H.cells) if (c.state === IDLE$11) {
+		for (const c of H.cells) if (c.state === IDLE$12) {
 			if (B.holds(c)) {
 				moved.push(c, c.reach);
 				c.reach = -1e12;
@@ -9472,7 +9971,11 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 			const up = H.up();
 			H.gov = host.gov = up.admit && up.moves ? up : null;
 			if (H.gov) {
-				const G = H.gov, low = /* @__PURE__ */ new Set(), finish = G.finish;
+				const G = H.gov, low = /* @__PURE__ */ new Set(), finish = G.finish, settle = G.settle;
+				G.settle = (t) => {
+					if (!t.mp.busy && !t.mp.owed && t.had !== void 0) G.texLanded?.(t);
+					settle(t);
+				};
 				host.governed = true;
 				host.moves = (t) => G.moves(t);
 				host.placed = (t) => {
@@ -9514,7 +10017,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 					for (const t of list) {
 						low.delete(t);
 						t.mp.to = 0;
-						t.had = 0;
+						t.had = t.texLost ? -1 : 0;
 					}
 					G.finish = finish;
 					finish();
@@ -9611,7 +10114,7 @@ const SCRAP_FROM = 120, SCRAP = 6e3;
 /** Longest shadow followed from a caster outside the view. */
 const SHADE$1 = 160;
 const farOf$1 = (v) => v > 0 && v < 1e8 ? v : INF$1;
-const gap$1 = (a0,a1,a2,a3,a4,a5,a6)=>{return (__bc5.h=1,__bc5.c[7])(a0,a1,a2,a3,a4,a5,a6)};
+const gap$2 = (a0,a1,a2,a3,a4,a5,a6)=>{return (__bc5.h=1,__bc5.c[7])(a0,a1,a2,a3,a4,a5,a6)};
 const same = (a0,a1)=>{return (__bc5.h=1,__bc5.c[8])(a0,a1)};
 const eyes0 = (view, i) => view.eyes[0]?.[i] ?? 1e400;
 function sight$1(view) {
@@ -9725,9 +10228,9 @@ function keyer(base, moved) {
 }
 /** The scene `pick` reads, from layer descriptions. */
 function sceneOf(a0,a1,a2){return (__bc5.h=1,__bc5.c[12])(a0,a1,a2)}
-const IDLE$10 = 0, LOADING$9 = 1, FAILED$4 = 3;
+const IDLE$11 = 0, LOADING$11 = 1, FAILED$6 = 3;
 /** Milliseconds between looks for close cells not started, and looks without progress before those are left to play. */
-const LOOK = 250, TRIES = 8;
+const LOOK$3 = 250, TRIES$5 = 8;
 function closeBoot(H, lod = 1) {
 	let units = [], close = /* @__PURE__ */ new Map(), street = /* @__PURE__ */ new Map(), at = null, tries = 0, timer = 0, over = false;
 	const st = {
@@ -9737,7 +10240,7 @@ function closeBoot(H, lod = 1) {
 		failed: 0,
 		refused: 0
 	};
-	const owed = (c) => c.state === IDLE$10 || c.state === LOADING$9;
+	const owed = (c) => c.state === IDLE$11 || c.state === LOADING$11;
 	function choose(x, z) {
 		at = [x, z];
 		tries = 0;
@@ -9761,7 +10264,7 @@ function closeBoot(H, lod = 1) {
 	}
 	const idle = () => {
 		let n = 0;
-		for (const c of close.keys()) if (c.state === IDLE$10) n++;
+		for (const c of close.keys()) if (c.state === IDLE$11) n++;
 		return n;
 	};
 	function again() {
@@ -9775,7 +10278,7 @@ function closeBoot(H, lod = 1) {
 		const left = idle();
 		if (left && left >= n) tries++;
 		else tries = 0;
-		if (tries >= TRIES) {
+		if (tries >= TRIES$5) {
 			over = true;
 			st.refused = left;
 			H.changed();
@@ -9785,7 +10288,7 @@ function closeBoot(H, lod = 1) {
 	}
 	function watch() {
 		if (timer || over) return;
-		timer = setTimeout(again, LOOK);
+		timer = setTimeout(again, LOOK$3);
 		timer.unref?.();
 	}
 	return {
@@ -9798,7 +10301,7 @@ function closeBoot(H, lod = 1) {
 		/** Restores the lead of close cells that the governor ranked again. */
 		lift() {
 			for (const [c, d] of close) {
-				if (c.state !== LOADING$9 || !(c.prio > closePrio(d))) continue;
+				if (c.state !== LOADING$11 || !(c.prio > closePrio(d))) continue;
 				c.prio = closePrio(d);
 				for (const i of c.tex ?? []) {
 					const t = H.texs[i];
@@ -9817,8 +10320,8 @@ function closeBoot(H, lod = 1) {
 		/** Close cells still on their way. */
 		left() {
 			let n = 0, f = 0;
-			for (const c of close.keys()) if (c.state === LOADING$9 || c.state === IDLE$10 && !over) n++;
-			else if (c.state === FAILED$4) f++;
+			for (const c of close.keys()) if (c.state === LOADING$11 || c.state === IDLE$11 && !over) n++;
+			else if (c.state === FAILED$6) f++;
 			if (idle()) watch();
 			st.left = n;
 			st.failed = f;
@@ -9826,7 +10329,7 @@ function closeBoot(H, lod = 1) {
 		},
 		/** Close cells that will not come before play. */
 		gone() {
-			return [...close].filter(([c]) => c.state === FAILED$4 || over && c.state === IDLE$10).map(([c]) => c.id);
+			return [...close].filter(([c]) => c.state === FAILED$6 || over && c.state === IDLE$11).map(([c]) => c.id);
 		},
 		release() {
 			street = /* @__PURE__ */ new Map();
@@ -9932,7 +10435,7 @@ function matsIn(p) {
 }
 const instances = (u32) => readPiece(writePiece({ inst: u32 }));
 // boot-plan.js
-const IDLE$9 = 0, LOADING$8 = 1, LIVE$9 = 2;
+const IDLE$10 = 0, LOADING$10 = 1, LIVE$12 = 2;
 const TEX_FLY = 64, GEO_FLY = 16, CELL_FLY = 64;
 const farOf = (v) => v > 0 && v < 1e8 ? v : 1e9;
 function bootPlan(cfg, H) {
@@ -9966,7 +10469,7 @@ function bootPlan(cfg, H) {
 		const src = s.was ?? s;
 		return K.key(H.files[src.f], src.off, src.len);
 	};
-	const fill = reader(H, base);
+	const fill = reader$1(H, base);
 	fill.store(texFile);
 	H.landmarkCut = () => !!H.gov?.landmarkKeeps;
 	if (globalThis.__shipped) fill.store((f) => f === texFile || globalThis.__shipped.apart(H.files[f]));
@@ -10060,7 +10563,7 @@ function bootPlan(cfg, H) {
 		});
 		const tex = (g, rank) => {
 			const t = H.texs[g];
-			if (t && (t.state === IDLE$9 || fill.waits(t)) && !texs.has(t)) {
+			if (t && (t.state === IDLE$10 || fill.waits(t)) && !texs.has(t)) {
 				texs.add(t);
 				add(t.bsame ?? t, rank);
 			}
@@ -10070,7 +10573,7 @@ function bootPlan(cfg, H) {
 		};
 		const model = (id, rank) => {
 			const m = H.models[id];
-			if (!m || models.has(m) || m.state !== IDLE$9 && !partial.has(m)) return;
+			if (!m || models.has(m) || m.state !== IDLE$10 && !partial.has(m)) return;
 			models.add(m);
 			m.levels.forEach((l, k) => {
 				if (!m.bgot?.has(k)) {
@@ -10083,7 +10586,7 @@ function bootPlan(cfg, H) {
 			if (!(H.governed && r.bgoal === 0)) add(r, rank);
 		} else if (r.levels) model(r.id, rank);
 		else {
-			if (r.state === IDLE$9 || H.governed && r.state === LOADING$8) {
+			if (r.state === IDLE$10 || H.governed && r.state === LOADING$10) {
 				add(r, rank);
 				mats(r, r.sc?.s?.m, rank);
 			}
@@ -10136,7 +10639,7 @@ function bootPlan(cfg, H) {
 		for (const s of next.stands) addStand(s);
 		for (const s of [...stands.values()]) if (covered(s)) dropStand(s);
 	}
-	const covered = (s) => s.kind === "group" ? s.fine.state === LIVE$9 && wallsWhole(s.fine, LIVE$9, s.wallKeys) : !!s.fine.m.bgot?.has(s.fine.k) || s.fine.m.state === LIVE$9 && !partial.has(s.fine.m);
+	const covered = (s) => s.kind === "group" ? s.fine.state === LIVE$12 && wallsWhole(s.fine, LIVE$12, s.wallKeys) : !!s.fine.m.bgot?.has(s.fine.k) || s.fine.m.state === LIVE$12 && !partial.has(s.fine.m);
 	function addStand(s) {
 		const key = s.kind === "group" ? `g${s.id}:${s.near}` : `i${s.c.real.id}:${s.i}`;
 		if (stands.has(key)) return;
@@ -10174,7 +10677,7 @@ function bootPlan(cfg, H) {
 		if (t.kind === "group") {
 			t.coarse.stands = [...t.coarse.stands ?? [], t];
 			t.coarse.lends = (t.coarse.lends ?? 0) + 1;
-			if (t.coarse.state === LIVE$9 || t.coarse.piece) {
+			if (t.coarse.state === LIVE$12 || t.coarse.piece) {
 				busy++;
 				H.loadPiece(t.coarse, { prio: -20 }, (r) => {
 					if (r) {
@@ -10236,13 +10739,16 @@ function bootPlan(cfg, H) {
 				continue;
 			}
 			const src = t.c.binst, m = t.coarse.m, l = m.levels[t.coarse.k];
-			if (!src || m.state !== LIVE$9) continue;
+			if (!src || m.state !== LIVE$12) continue;
 			const copy = copies.get(l);
 			if (!copy) {
 				if (!l.breading) {
 					l.breading = true;
 					busy++;
-					H.loadPiece(l, { prio: -20 }, (r) => {
+					H.loadPiece(l, {
+						prio: -20,
+						ghost: true
+					}, (r) => {
 						l.breading = false;
 						busy--;
 						if (r) {
@@ -10372,7 +10878,19 @@ function bootPlan(cfg, H) {
 		if (cells) H.plan();
 		if (!queue.length && !fly.tex && !fly.geo && !fly.cell && !busy) {
 			if (H.governed && !raised) {
-				if (H.cells.some((c) => c.state === LOADING$8)) {
+				if (H.cells.some((c) => c.state === LOADING$10)) {
+					if (!pump.gap) {
+						pump.gap = true;
+						busy++;
+						setTimeout(() => {
+							pump.gap = false;
+							busy--;
+							pump();
+						}, 100);
+					}
+					return;
+				}
+				if (restoring) {
 					if (!pump.gap) {
 						pump.gap = true;
 						busy++;
@@ -10386,13 +10904,13 @@ function bootPlan(cfg, H) {
 				}
 				raised = true;
 				busy++;
-				const list = [...coarse].filter((t) => t.state === LIVE$9 && H.moves(t));
+				const list = [...coarse].filter((t) => t.state === LIVE$12 && H.moves(t));
 				for (const t of list) {
 					coarse.delete(t);
 					roaming?.low.add(t);
 				}
 				H.raise(list, () => {
-					for (const t of list) if (t.kind !== "color" && t.state === LIVE$9 && t.had === 0 && !t.mp.busy) {
+					for (const t of list) if (t.kind !== "color" && t.state === LIVE$12 && t.had === 0 && !t.mp.busy) {
 						coarse.add(t);
 						later("tex", 0, (end) => fillTex(t, end));
 					}
@@ -10403,8 +10921,18 @@ function bootPlan(cfg, H) {
 		}
 		H.changed();
 	}
+	/** Coarse copies the fill left behind go to the governor. */
+	function free(t) {
+		if (!coarse.delete(t)) return;
+		H.unplace?.(t);
+		if (t.mp) delete t.mp.bheld;
+		if (t.state !== LIVE$12) return;
+		if (t.kind !== "color" && t.had === 0 && !t.mp?.busy && !t.texLost) H.startTex(t, () => H.resettle?.(t));
+		else H.resettle?.(t);
+	}
 	function finish() {
 		for (const t of [...stands.values()]) dropStand(t);
+		for (const t of [...coarse]) free(t);
 		phase = "done";
 		copies.clear();
 		for (const id of [...ahead.keys()]) forget(id);
@@ -10430,21 +10958,24 @@ function bootPlan(cfg, H) {
 		H.ended();
 		H.plan();
 	}
+	let restoring = 0;
 	/** Replaces a coarse copy by what the loader wants now. */
 	function fillTex(t, end) {
 		if (rising.has(t)) {
-			rising.get(t).push(end);
+			rising.get(t).push(rising.get(t).restoring ? () => fillTex(t, end) : end);
 			return;
 		}
-		if (!coarse.has(t) || t.state !== LIVE$9) return end();
+		if (!coarse.has(t) || t.state !== LIVE$12) return end();
 		H.unplace?.(t);
 		coarse.delete(t);
+		if (t.mp) delete t.mp.bheld;
 		rising.set(t, [end]);
 		H.startTex(t, () => {
 			const w = rising.get(t) ?? [];
 			rising.delete(t);
-			if (t.state === LIVE$9) H.resettle?.(t);
+			if (t.state === LIVE$12) H.resettle?.(t);
 			for (const f of w) f();
+			if (t.state === LIVE$12) H.resettle?.(t);
 		});
 	}
 	/** Texels across that the spots of a texture ask for from the eye. */
@@ -10458,7 +10989,7 @@ function bootPlan(cfg, H) {
 		return most;
 	}
 	function fillModel(m, end) {
-		if (partial.has(m) && (m.state === LOADING$8 || m.bmore)) {
+		if (partial.has(m) && (m.state === LOADING$10 || m.bmore)) {
 			const was = m.bafter;
 			m.bafter = () => {
 				was?.();
@@ -10466,7 +10997,7 @@ function bootPlan(cfg, H) {
 			};
 			return;
 		}
-		if (!partial.has(m) || m.state !== LIVE$9) return end();
+		if (!partial.has(m) || m.state !== LIVE$12) return end();
 		loadLevels(m, m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k)), () => {
 			partial.delete(m);
 			sweep();
@@ -10474,11 +11005,11 @@ function bootPlan(cfg, H) {
 		});
 	}
 	function fillCell(c, end) {
-		if (trimmed.has(c) && c.state === LOADING$8) {
+		if (trimmed.has(c) && c.state === LOADING$10) {
 			c.bafter = () => fillCell(c, end);
 			return;
 		}
-		if (!trimmed.has(c) || c.state !== LIVE$9) return end();
+		if (!trimmed.has(c) || c.state !== LIVE$12) return end();
 		trimmed.delete(c);
 		if (H.governed && !H.room()) {
 			const have = new Set(c.models);
@@ -10496,7 +11027,7 @@ function bootPlan(cfg, H) {
 		c.freedEnd = end;
 		const done = () => {
 			if (c.freedEnd === end) c.freedEnd = null;
-			if (H.filled && c.state === LIVE$9 && c.models === now) H.filled(c);
+			if (H.filled && c.state === LIVE$12 && c.models === now) H.filled(c);
 			end();
 		};
 		const now = c.models;
@@ -10529,11 +11060,11 @@ function bootPlan(cfg, H) {
 			let n = tex.length + 1;
 			const one = () => {
 				if (--n) return;
-				if (gen !== m.bgen || (first ? !m.refs : m.state !== LIVE$9)) {
+				if (gen !== m.bgen || (first ? !m.refs : m.state !== LIVE$12)) {
 					for (const g of tex) H.release(H.texs[g]);
 					if (first) {
 						m.tex = [];
-						m.state = IDLE$9;
+						m.state = IDLE$10;
 						m.wait = [];
 						m.bgot = null;
 						partial.delete(m);
@@ -10559,7 +11090,7 @@ function bootPlan(cfg, H) {
 					size: levels.reduce((s, l) => s + l.piece.buf.byteLength, 0),
 					tex: m.tex.slice()
 				}, ...levels.map((l) => l.piece.buf));
-				if (first) H.settle(m, LIVE$9);
+				if (first) H.settle(m, LIVE$12);
 				done();
 			};
 			for (const g of tex) H.acquire(H.texs[g], first ? m.prio : w.prio, one);
@@ -10575,7 +11106,7 @@ function bootPlan(cfg, H) {
 	/** Adds what a later look chose to things already loaded. */
 	function topCell(c) {
 		const w = byCell.get(c);
-		if (!w || !trimmed.has(c) || c.state !== LIVE$9) return;
+		if (!w || !trimmed.has(c) || c.state !== LIVE$12) return;
 		for (const id of w) if (!c.models.includes(id)) {
 			c.models = c.models.concat(id);
 			busy++;
@@ -10586,12 +11117,12 @@ function bootPlan(cfg, H) {
 		}
 	}
 	function topModel(m) {
-		if (m.bafter && m.state !== LOADING$8 && !m.bmore) {
+		if (m.bafter && m.state !== LOADING$10 && !m.bmore) {
 			const f = m.bafter;
 			m.bafter = null;
 			return f();
 		}
-		if (phase !== "hold" || !partial.has(m) || m.state !== LIVE$9 || m.bmore) return;
+		if (phase !== "hold" || !partial.has(m) || m.state !== LIVE$12 || m.bmore) return;
 		const ks = [...byModel.get(m) ?? []].filter((k) => !m.bgot.has(k));
 		if (!ks.length) return;
 		busy++;
@@ -10642,7 +11173,7 @@ function bootPlan(cfg, H) {
 			const gen = c.gen;
 			const fin = () => {
 				if (--left) return;
-				if (H.filled && c.state === LIVE$9 && gen === c.gen && !c.freedEnd) H.filled(c);
+				if (H.filled && c.state === LIVE$12 && gen === c.gen && !c.freedEnd) H.filled(c);
 				if (phase !== "done" && stands.size) sweep();
 				done();
 			};
@@ -10658,11 +11189,11 @@ function bootPlan(cfg, H) {
 				m.bnear.push(done);
 				return;
 			}
-			if (m.bmore || m.state === LOADING$8) {
-				const was = m.bafter, first = m.state === LOADING$8;
+			if (m.bmore || m.state === LOADING$10) {
+				const was = m.bafter, first = m.state === LOADING$10;
 				m.bafter = () => {
 					was?.();
-					if (first && !was && phase === "fill" && partial.has(m) && m.state === LIVE$9) {
+					if (first && !was && phase === "fill" && partial.has(m) && m.state === LIVE$12) {
 						later("geo", 0, (end) => fillModel(m, end));
 						pump();
 					}
@@ -10670,7 +11201,7 @@ function bootPlan(cfg, H) {
 				};
 				return;
 			}
-			if (!partial.has(m) || m.state !== LIVE$9) return done();
+			if (!partial.has(m) || m.state !== LIVE$12) return done();
 			const ks = m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k) && (!want || want.has(k)));
 			if (!ks.length) return done();
 			m.bnearKs = new Set(ks);
@@ -10890,7 +11421,7 @@ function bootPlan(cfg, H) {
 		ahead: (c) => near.ahead(c),
 		rank: (c) => phase === "hold" ? near.rank(c) : -1,
 		holds(c) {
-			return c.state === IDLE$9 && (phase === "hold" ? !byCell.has(c) && !near.has(c) : phase === "fill" && !!c.bqueued);
+			return c.state === IDLE$10 && (phase === "hold" ? !byCell.has(c) && !near.has(c) : phase === "fill" && !!c.bqueued);
 		},
 		cellTex: (c) => phase === "hold" && c.sc?.s && !near.has(c) ? [] : c.list,
 		/** Called once a cell's geometry is decoded. Returns the models to wait for. */
@@ -10938,13 +11469,13 @@ function bootPlan(cfg, H) {
 		startTex(t) {
 			if (phase !== "hold") return false;
 			if (!t.blow) return false;
-			t.state = LOADING$8;
+			t.state = LOADING$10;
 			t.gen = (t.gen ?? 0) + 1;
 			H.read(t.blow, t, (bytes) => {
 				const whole = () => {
 					t.blow = null;
 					if (!t.refs) {
-						t.state = IDLE$9;
+						t.state = IDLE$10;
 						t.wait = [];
 						return;
 					}
@@ -10970,7 +11501,7 @@ function bootPlan(cfg, H) {
 						return whole();
 					}
 					if (!t.refs) {
-						t.state = IDLE$9;
+						t.state = IDLE$10;
 						t.wait = [];
 						return;
 					}
@@ -10991,11 +11522,77 @@ function bootPlan(cfg, H) {
 						buf: r.buf,
 						offs: r.offs
 					}, r.buf);
-					H.settle(t, LIVE$9);
+					H.settle(t, LIVE$12);
 					if (phase === "fill" && !(H.governed && !raised && H.moves(t))) {
 						later("tex", 0, (end) => fillTex(t, end));
 						pump();
+					} else if (phase === "done") free(t);
+				});
+			});
+			return true;
+		},
+		/** Sends the coarse copy of `t` again where the renderer lost it. False when `t` is not held coarse. */
+		restore(t, done) {
+			if (rising.has(t)) {
+				rising.get(t).push(done);
+				return true;
+			}
+			if (!coarse.has(t) || !t.blow) return false;
+			const gen = t.gen = (t.gen ?? 0) + 1;
+			rising.set(t, Object.assign([done], {
+				begun: true,
+				restoring: true
+			}));
+			restoring++;
+			const end = (ok) => {
+				const w = rising.get(t) ?? [];
+				rising.delete(t);
+				restoring--;
+				if (!ok && t.gen === gen && t.state === LIVE$12) {
+					coarse.delete(t);
+					H.unplace?.(t);
+					if (t.mp) delete t.mp.bheld;
+				}
+				for (const f of w) f(ok);
+				if (phase === "fill") pump();
+			};
+			H.read(t.blow, t, (bytes) => {
+				if (!bytes) return end(false);
+				const how = {
+					mode: H.mode,
+					mask: t.mask || 15,
+					cut: t.cut,
+					want: t.want === "rgba" ? "rgba" : "bc7",
+					plain: false
+				};
+				H.decode({
+					type: "tex",
+					bytes,
+					cls: 0,
+					kind: t.kind,
+					how
+				}, t, (r) => {
+					if (!r || r.bitmap) {
+						r?.bitmap?.close();
+						return end(false);
 					}
+					if (t.gen !== gen || t.state !== LIVE$12) return end(false);
+					const cls = H.moves(t) ? 0 : Math.max(0, H.kept(t));
+					if (H.moves(t) || t.mp) t.had = cls;
+					t.raw = void 0;
+					H.emit({
+						op: "tex",
+						id: t.id,
+						cls,
+						low: true,
+						kind: t.kind,
+						users: t.packed ??= Int32Array.from(t.users),
+						size: r.size,
+						format: r.format,
+						buf: r.buf,
+						offs: r.offs
+					}, r.buf);
+					end(true);
 				});
 			});
 			return true;
@@ -11011,8 +11608,8 @@ function bootPlan(cfg, H) {
 				return false;
 			}
 			if (!coarse.has(t)) return false;
-			if (phase === "hold") {
-				t.had = H.kept(t);
+			if (phase === "hold" && !t.texLost) {
+				if (t.mp) t.mp.bheld = true;
 				queueMicrotask(done);
 				return true;
 			}
@@ -11026,7 +11623,7 @@ function bootPlan(cfg, H) {
 			}
 			const ks = near.model(m.id) ? new Set(near.some(m.id) ? [...byModel.get(m) ?? [], ...near.some(m.id)] : m.levels.keys()) : byModel.get(m);
 			if (!ks) return false;
-			m.state = LOADING$8;
+			m.state = LOADING$10;
 			m.tex = [];
 			m.bgot = /* @__PURE__ */ new Set();
 			m.bseen = null;
@@ -11047,12 +11644,14 @@ function bootPlan(cfg, H) {
 			if (coarse.delete(r)) {
 				H.unplace?.(r);
 				r.bgoal = void 0;
+				if (r.mp) delete r.mp.bheld;
 			}
 			if (partial.delete(r) || r.bgot) {
 				r.bgot = null;
 				r.bgen = (r.bgen ?? 0) + 1;
 			}
 		},
+		owesModel: (m, k) => !!m.bmore || partial.has(m) && (!m.bgot?.has(k) || !queue.some((q) => q.at === m)),
 		stopped(c) {
 			trimmed.delete(c);
 			c.binst = null;
@@ -11102,12 +11701,12 @@ function bootPlan(cfg, H) {
 			for (const t of stands.values()) if (t.kind === "group") mark(t.fine, -1e3 + (t.fine.walls || t.fine.wallBoxes ? wallDist(t.fine) : dist(t.exact[0], t.exact[1])));
 			else mark(t.fine.m, -1e3 + wallDist(t.c));
 			if (H.governed) {
-				for (const c of H.cells) if (c.state === IDLE$9 && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) {
+				for (const c of H.cells) if (c.state === IDLE$10 && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) {
 					stat.held++;
 					later("none", close.has(c) ? -1e3 + wallDist(c) : wallDist(c) + 200, (end) => end(), c);
 				}
 			} else for (const c of H.cells) {
-				if (c.state !== IDLE$9 || byCell.has(c)) continue;
+				if (c.state !== IDLE$10 || byCell.has(c)) continue;
 				const d = Math.max(0, dist(c.x, c.z0) - c.half);
 				if (d >= c.reach + cfg.margin) continue;
 				stat.held++;
@@ -11116,7 +11715,7 @@ function bootPlan(cfg, H) {
 					c.bqueued = false;
 					c.freedEnd = end;
 					queueMicrotask(() => {
-						if (c.state !== LOADING$8) {
+						if (c.state !== LOADING$10) {
 							c.freedEnd = null;
 							end();
 						}
@@ -11139,7 +11738,7 @@ function bootPlan(cfg, H) {
 				queue = queue.filter((q) => q.kind !== "none");
 				fill.defer();
 				H.plan();
-				foresee(known.filter(([r]) => r.type === "tex" || r.levels || r.state !== IDLE$9));
+				foresee(known.filter(([r]) => r.type === "tex" || r.levels || r.state !== IDLE$10));
 			} else foresee(known);
 			pump();
 		}
@@ -11176,7 +11775,7 @@ const pick = (texels, full) => Math.min(full, classOf(texels));
 // mips-plan.js
 const alias = /* @__PURE__ */ new Map();
 /** Dedupe key of a texture entry. Entries of one source always stay together. */
-function keyOf$1(a0,a1,a2){return (__bc3.h=1,__bc3.c[0])(a0,a1,a2)}
+function keyOf$2(a0,a1,a2){return (__bc3.h=1,__bc3.c[0])(a0,a1,a2)}
 /** Records the plan of entry `t` on loader texture `g`. */
 function note(g, t) {
 	if (g.cls < 0) return;
@@ -11245,7 +11844,7 @@ async function fit(r, to) {
 function promoter(H) {
 	let flying = 0, raised = 0;
 	const queue = [];
-	const off = (t) => t.mp && H.live(t) && t.had !== kept(t);
+	const off = (t) => t.mp && !t.mp.owed && !t.mp.bheld && H.live(t) && t.had !== kept(t);
 	const ask = (t) => {
 		if (!t.mp.up) {
 			t.mp.up = true;
@@ -11306,10 +11905,10 @@ function promoter(H) {
 		}
 	};
 }
-const TILE$1 = 8, STRAY$2 = 300, GRID$1 = 128, LIVE$8 = 2, FAILED$3 = 3;
+const TILE$1 = 8, STRAY$2 = 300, GRID$1 = 128, LIVE$11 = 2, FAILED$5 = 3;
 const square$1 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
 const boxGap = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
-const grow = (b, x, z) => {
+const grow$1 = (b, x, z) => {
 	if (x < b[0]) b[0] = x;
 	if (z < b[1]) b[1] = z;
 	if (x > b[2]) b[2] = x;
@@ -11350,17 +11949,17 @@ function wallsIn(parts, objects) {
 				const b = empty();
 				for (let v = 0; v < 3; v++) {
 					const a = (cu[t + 6] + I[j + v]) * 8;
-					grow(b, vf[a], vf[a + 2]);
+					grow$1(b, vf[a], vf[a + 2]);
 				}
 				const x = (b[0] + b[2]) / 2, z = (b[1] + b[3]) / 2;
 				if (!(Math.hypot(x - ax, z - az) < STRAY$2)) continue;
 				const q = Math.floor(x / TILE$1) * 4096 + Math.floor(z / TILE$1);
 				let tile = w.tiles.get(q);
 				if (!tile) w.tiles.set(q, tile = empty());
-				grow(tile, b[0], b[1]);
-				grow(tile, b[2], b[3]);
-				grow(w.box, b[0], b[1]);
-				grow(w.box, b[2], b[3]);
+				grow$1(tile, b[0], b[1]);
+				grow$1(tile, b[2], b[3]);
+				grow$1(w.box, b[0], b[1]);
+				grow$1(w.box, b[2], b[3]);
 			}
 		}
 		first += n;
@@ -11434,7 +12033,7 @@ function landMids(I, cells) {
 			w = Math.min(w, buildingGap(walls, x, z, 75));
 		}
 		if (known) return w;
-		if (b.roots.some((c) => c.state !== FAILED$3 && c.state !== LIVE$8 && !seen.has(c))) return 1e400;
+		if (b.roots.some((c) => c.state !== FAILED$5 && c.state !== LIVE$11 && !seen.has(c))) return 1e400;
 		let d = 1e400;
 		for (const c of b.fine) {
 			const w = c.wallBoxes;
@@ -11455,7 +12054,7 @@ function landMids(I, cells) {
 	let on = null, seenAt = 0, longAt = "";
 	const seenNow = () => {
 		let n = learned;
-		for (const c of roots) if (c.state === FAILED$3) n++;
+		for (const c of roots) if (c.state === FAILED$5) n++;
 		return n;
 	};
 	const longOf = (long, x, z) => long ? new Set(long.landing(x, z).keys()) : /* @__PURE__ */ new Set();
@@ -11463,8 +12062,8 @@ function landMids(I, cells) {
 	function add(close, x, z, due, skip, had, coarse) {
 		const want = /* @__PURE__ */ new Map();
 		for (const b of grid.get(Math.floor(x / GRID$1) * 4096 + Math.floor(z / GRID$1)) ?? []) {
-			if (b.fine.every((c) => close.has(c) || skip.has(c.id) || c.state === LIVE$8)) continue;
-			if (b.mid.some((c) => c.state === FAILED$3 || !due(c))) continue;
+			if (b.fine.every((c) => close.has(c) || skip.has(c.id) || c.state === LIVE$11)) continue;
+			if (b.mid.some((c) => c.state === FAILED$5 || !due(c))) continue;
 			const d = gap(b, x, z);
 			if (d > 75) continue;
 			for (const c of b.mid) if (!close.has(c) && !coarse?.has(c) && !skip.has(c.id) && !(want.get(c) <= d)) want.set(c, d);
@@ -11531,11 +12130,11 @@ function landMids(I, cells) {
 	};
 }
 /** Behind landmarks with nothing drawn, and ahead of the governor's own order. */
-const FIRST$2 = -20.39, LAST = -20.34;
+const FIRST$6 = -20.39, LAST = -20.34;
 /** The same behind the choices of near-arrive.js, inside its shared band. */
 const SHARED = -20.43, SHARED_LAST = -20.405;
 /** Metres within which trees, props and road are hurried too, and how many of their cells go first. */
-const STREET$1 = 60, AHEAD$2 = 6, IDLE$8 = 0, LOADING$7 = 1, LIVE$7 = 2, FAILED$2 = 3;
+const STREET$1 = 60, AHEAD$2 = 6, IDLE$9 = 0, LOADING$9 = 1, LIVE$10 = 2, FAILED$4 = 3;
 const SCENERY = /trees|furn|detail|signs|prop|veg|shrub|plant/;
 const square = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
 /** `landing()` is the landing of mqlod-land.js. */
@@ -11553,7 +12152,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 	const street = I.cells.filter((c) => !c.shade && !c.layer.owns && (c.layer.ground || SCENERY.test(c.layer.name ?? ""))).map((c) => cells[c.id]).filter(Boolean);
 	const X = landMids(I, cells);
 	let n = 0, at = null, since = 0, timer = 0, planned = 0, lifted = /* @__PURE__ */ new Map(), owedAny = false;
-	const ready = (c) => c.state === LIVE$7 && coverReady(c.id);
+	const ready = (c) => c.state === LIVE$10 && coverReady(c.id);
 	const live = () => !!at && !H.booting() && !landing()?.on && !opening()?.holding;
 	const lift = (c) => {
 		const p = prio.get(c);
@@ -11633,10 +12232,10 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 	function settle() {
 		const now = /* @__PURE__ */ new Map();
 		const mark = (o, p) => {
-			if (o && (o.state === LOADING$7 || o.state === void 0) && !(now.get(o) <= p)) now.set(o, p);
+			if (o && (o.state === LOADING$9 || o.state === void 0) && !(now.get(o) <= p)) now.set(o, p);
 		};
 		for (const [c, p] of prio) {
-			if (c.state !== LOADING$7) continue;
+			if (c.state !== LOADING$9) continue;
 			const q = Math.min(p, c.prio);
 			for (const i of c.list ?? []) {
 				mark(texs[i], q);
@@ -11648,7 +12247,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 			o.afterLand = false;
 			marked.delete(o);
 		}
-		for (const [o, p] of lifted) if (o.state !== LIVE$7 && Math.abs(o.prio - p) < 1e-6) {
+		for (const [o, p] of lifted) if (o.state !== LIVE$10 && Math.abs(o.prio - p) < 1e-6) {
 			const q = now.get(o) ?? -20;
 			if (q > o.prio) o.prio = q;
 		}
@@ -11657,7 +12256,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 		lifted = now;
 	}
 	function letGo() {
-		for (const [c, p] of prio) if (c.state === LOADING$7 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
+		for (const [c, p] of prio) if (c.state === LOADING$9 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
 		prio.clear();
 		settle();
 		at = null;
@@ -11666,7 +12265,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 		st.ahead = [];
 	}
 	function choose(x, z) {
-		const O = opening(), shared = !!G.stats.arrive, from = shared ? SHARED : FIRST$2, to = shared ? SHARED_LAST : LAST;
+		const O = opening(), shared = !!G.stats.arrive, from = shared ? SHARED : FIRST$6, to = shared ? SHARED_LAST : LAST;
 		const list = X.around(x, z).filter(([, d]) => d <= 75).sort((a, b) => a[1] - b[1]);
 		prio.clear();
 		let flying = 0;
@@ -11679,8 +12278,8 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 				}
 				continue;
 			}
-			if (b.fine.some((c) => c.state === FAILED$2 || G.nearYields?.(c) || O?.holds?.(c))) continue;
-			if (!b.fine.every((c) => c.state !== IDLE$8 || G.wants(c, x, z))) continue;
+			if (b.fine.some((c) => c.state === FAILED$4 || G.nearYields?.(c) || O?.holds?.(c))) continue;
+			if (!b.fine.every((c) => c.state !== IDLE$9 || G.wants(c, x, z))) continue;
 			const owed = b.fine.filter((c) => !ready(c) && !prio.has(c));
 			if (!owed.length) continue;
 			const fresh = owed.filter((c) => !done.has(c));
@@ -11692,7 +12291,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 					st.hurried++;
 				}
 				prio.set(c, p);
-				if (c.state !== LIVE$7) flying++;
+				if (c.state !== LIVE$10) flying++;
 				owedAny = true;
 			}
 		}
@@ -11702,7 +12301,7 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 		if (!owedAny || shared) return;
 		const near = [];
 		for (const c of street) {
-			if (c.state === LIVE$7 || c.state === FAILED$2) continue;
+			if (c.state === LIVE$10 || c.state === FAILED$4) continue;
 			const d = square(c, x, z);
 			if (d <= STREET$1 && G.wants(c, x, z)) near.push([c, d]);
 		}
@@ -11738,16 +12337,16 @@ const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H
 		planned = now;
 		const was = new Map(prio);
 		choose(px, pz);
-		for (const [c, p] of was) if (!prio.has(c) && c.state === LOADING$7 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
+		for (const [c, p] of was) if (!prio.has(c) && c.state === LOADING$9 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
 		const t1 = performance.now();
 		const r = plan(px, py, pz, vx, vz, t, o);
 		const t2 = performance.now();
-		for (const c of prio.keys()) if (c.state === LOADING$7) {
+		for (const c of prio.keys()) if (c.state === LOADING$9) {
 			lift(c);
 			H.hurry(c);
 		}
 		const ahead = [];
-		for (const c of H.active) if (c.state !== IDLE$8 && !prio.has(c) && !ready(c) && (c.prio < -20.43 || c.prio < -20.39 && !G.stats.arrive || c.prio <= -19.97 && G.stats.arrive)) ahead.push(c.id);
+		for (const c of H.active) if (c.state !== IDLE$9 && !prio.has(c) && !ready(c) && (c.prio < -20.43 || c.prio < -20.39 && !G.stats.arrive || c.prio <= -19.97 && G.stats.arrive)) ahead.push(c.id);
 		st.ahead = ahead;
 		settle();
 		if (owedAny) opening()?.escape?.();
@@ -12041,7 +12640,7 @@ function fitPlan(P, base, texs, tell) {
 	};
 }
 // scale-index.js
-const IDLE$7 = 0;
+const IDLE$8 = 0;
 /** Furthest the planner looks ahead, and how far the eye may move before the candidates are gathered again. */
 const AHEAD$1 = 400, DRIFT = 128;
 /** Below this many cells a plain scan is as good. */
@@ -12077,9 +12676,9 @@ function nearby(cells, active, margin) {
 	return (x, z, O) => {
 		if (!(Math.abs(x - ax) < DRIFT && Math.abs(z - az) < DRIFT)) gather(x, z);
 		extra.length = 0;
-		for (const c of active) if (c.slot !== void 0 && !mark[c.slot] && c.state !== IDLE$7) extra.push(c.slot);
+		for (const c of active) if (c.slot !== void 0 && !mark[c.slot] && c.state !== IDLE$8) extra.push(c.slot);
 		if (O?.holding) {
-			for (let i = 0; i < n; i++) if (!mark[i] && cells[i].state === IDLE$7 && O.wants?.(cells[i])) extra.push(i);
+			for (let i = 0; i < n; i++) if (!mark[i] && cells[i].state === IDLE$8 && O.wants?.(cells[i])) extra.push(i);
 		}
 		if (!extra.length) return list;
 		const key = extra.join();
@@ -12240,8 +12839,99 @@ function keeper$1(find, models) {
 	};
 	return K;
 }
+/** Seconds the arenas must have had room. */
+const STEADY = 2;
+/** Share of the whole budget returned by a step, and kept free in the arenas. */
+const STEP$1 = .02;
+const MARGIN = .04;
+/** Seconds a reading of the arenas holds. */
+const FRESH = 3;
+/** Metres between the player and the place of the last relapse. The one distance used here. */
+const gap$1 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+function crampRecovery(whole) {
+	const st = {
+		steps: 0,
+		relapses: 0,
+		tries: 0,
+		wait: 6,
+		room: 0,
+		stopped: false
+	};
+	const place = {
+		x: 0,
+		z0: 0,
+		half: 0
+	};
+	let quiet = 6, crampedAt = -1e9, steppedAt = -1e9, calm = -1, cap = whole, gave = false;
+	let seen = null, seenAt = -1e9, cramps = -1, x = 0, z = 0;
+	const forget = () => {
+		quiet = 6;
+		cap = whole;
+		st.tries = 0;
+		st.stopped = false;
+	};
+	function cramped(space, now, left) {
+		if (gave && now - steppedAt <= 90) {
+			cap = Math.max(left + whole * STEP$1, Math.min(cap, space - whole * STEP$1));
+			quiet = Math.min(60, quiet * 2);
+			st.relapses++;
+			st.tries++;
+			st.stopped = st.tries >= 3;
+			place.x = x;
+			place.z0 = z;
+		}
+		gave = false;
+		calm = -1;
+		crampedAt = now;
+		st.wait = quiet;
+	}
+	return {
+		stats: st,
+		cramped,
+		/** [bytes used, usable free bytes, cramps, bytes sent and not yet uploaded]. */
+		told(r, now) {
+			if (!Array.isArray(r) || r.length < 3 || !r.every(Number.isFinite)) return;
+			if (cramps >= 0 && r[2] > cramps) {
+				crampedAt = now;
+				calm = -1;
+			}
+			cramps = r[2];
+			seen = r;
+			seenAt = now;
+		},
+		/** The budget at `now`. `held`: bytes the governor plans for. `owed`: of those, bytes still loading. */
+		recover(space, now, held, owed, ex, ez) {
+			x = ex;
+			z = ez;
+			if (st.tries && gap$1(place, x, z) > 250) {
+				cap = whole;
+				st.tries = 0;
+				st.stopped = false;
+			}
+			if (gave && now - steppedAt > 90) {
+				gave = false;
+				if (space >= whole) forget();
+			}
+			if (space >= whole) return whole;
+			if (st.stopped || !seen || now - seenAt > FRESH) return space;
+			const limit = Math.min(whole, cap, held - owed - (seen[3] ?? 0) + seen[1] - whole * MARGIN);
+			st.room = Math.max(0, limit - space);
+			const to = Math.min(whole, space + whole * STEP$1);
+			if (to > limit) {
+				calm = -1;
+				return space;
+			}
+			if (calm < 0) calm = now;
+			if (now - crampedAt < quiet || now - calm < STEADY || now - steppedAt < 2) return space;
+			steppedAt = now;
+			gave = true;
+			st.steps++;
+			return to;
+		}
+	};
+}
 // roam-plan.js
-const IDLE$6 = 0, LOADING$6 = 1, LIVE$6 = 2;
+const IDLE$7 = 0, LOADING$8 = 1, LIVE$9 = 2;
 /** Share of each geometry arena filled; the rest absorbs fragmentation. */
 const FILL = .9;
 /** Share of the texture budget planned for, and the share below which trimming ends. */
@@ -12254,11 +12944,11 @@ const SOON$1 = 3.5, FURTHEST = 80, REST = 6;
 */
 const STICK = 2, KEEP = 3, ENTER = 1.1;
 /** Seconds before unneeded detail goes, and the share of the budget below which it stays. */
-const PATIENCE$1 = 10, CALM$1 = .9;
+const PATIENCE$1 = 10, CALM$2 = .9;
 /** Extra demand taken when a texture is raised, so that it is raised less often. */
 const AHEAD = 1.3;
 /** Raises under way at once, and raises and bytes per second. */
-const FLYING$2 = 16, RATE$1 = 120, FLOW = 8e7;
+const FLYING$5 = 16, RATE$1 = 120, FLOW = 8e7;
 /** Seconds between looks at demand, and metres moved before one is due. */
 const EVERY$2 = 1, STEP = 5;
 /** Steps by which level distances are drawn in when geometry runs short, before any cell is given up. */
@@ -12343,6 +13033,7 @@ function govern$1(H, B, cfg, opening) {
 	let budget = B.tex;
 	const room = B.geo.map((n) => n * FILL), whole = (B.space ?? sum(B.geo)) * FILL;
 	let space = whole;
+	const uncramp = crampRecovery(whole);
 	const st = {
 		raised: 0,
 		lowered: 0,
@@ -12465,7 +13156,7 @@ function govern$1(H, B, cfg, opening) {
 		return s;
 	};
 	const clsOf = (t) => t.cls < 0 ? -1 : Math.min(t.cls, t.mp.to);
-	const held = (t) => t.refs > 0 || t.state === LOADING$6;
+	const held = (t) => t.refs > 0 || t.state === LOADING$8;
 	const need = (t, s = 1) => B.fixed || t.whole ? t.cls : Math.min(t.cls, classOf(want[t.id] * focal * s));
 	/** How much it would show to give up class c of a texture. */
 	const shows = (t, c) => (t.whole || pin.own(t) ? 8 : Math.min(6, want[t.id] * focal / CLASSES[c - 1])) * vis[t.id];
@@ -12491,7 +13182,7 @@ function govern$1(H, B, cfg, opening) {
 		n.fill(0);
 		extra = 0;
 		for (const c of active) {
-			if (c.state !== LOADING$6 && c.state !== LIVE$6) continue;
+			if (c.state !== LOADING$8 && c.state !== LIVE$9) continue;
 			const e = c.est ??= [
 				0,
 				0,
@@ -12499,7 +13190,7 @@ function govern$1(H, B, cfg, opening) {
 				0
 			];
 			for (let i = 0; i < 4; i++) geo[i] += e[i] = gOf(c, i);
-			if (c.state === LOADING$6 && !c.piece && c.uses) for (const m of c.uses) {
+			if (c.state === LOADING$8 && !c.piece && c.uses) for (const m of c.uses) {
 				const M = models[m];
 				if (!M.refs && M.mark !== mark) {
 					M.mark = mark;
@@ -12541,7 +13232,7 @@ function govern$1(H, B, cfg, opening) {
 	const reachAt$1 = (c, s) => fixed ? reachAt(c, s, fixed) : s === 1 ? c.reach : Math.min(c.reach, c.ends === void 0 ? c.reach / s : c.ends / s + c.past);
 	const R = (c) => reachAt$1(c, lods[li]);
 	const rank = (c) => pin.has(c) ? 0 : c.d / Math.max(R(c), 1);
-	const on = (c) => c.state === LOADING$6 || c.state === LIVE$6;
+	const on = (c) => c.state === LOADING$8 || c.state === LIVE$9;
 	function endsOf(c) {
 		if (!c.band) return;
 		let f = c.band.far;
@@ -12591,7 +13282,7 @@ function govern$1(H, B, cfg, opening) {
 		seen.fill(0);
 		const [x, y, z] = eye;
 		for (const c of active) {
-			if (!c.rows || c.state !== LOADING$6 && c.state !== LIVE$6) continue;
+			if (!c.rows || c.state !== LOADING$8 && c.state !== LIVE$9) continue;
 			if (c.ix?.R !== c.rows) c.ix = index(c.rows);
 			const I = c.ix, b = I.b;
 			const d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
@@ -12640,29 +13331,92 @@ function govern$1(H, B, cfg, opening) {
 		move(t, c, to);
 		t.mp.to = to;
 		t.mp.since = -1;
-		if (t.state !== LIVE$6) return;
+		if (t.state !== LIVE$9) return;
 		st.lowered++;
 		if (H.lower) {
-			t.had = to;
+			if (!t.texLost) t.had = to;
 			H.lower(t, to);
-		} else ask(t);
+		} else if (!t.texLost) ask(t);
 	}
+	const heldOff = /* @__PURE__ */ new Set(), asks = /* @__PURE__ */ new WeakMap();
 	function ask(t) {
 		t.mp.busy = true;
+		if (asks.get(t) === true) return;
+		asks.set(t, true);
 		queue.push(t);
 	}
+	/** Counts `t` at the class it shows. */
+	function texKept(t) {
+		const c = clsOf(t);
+		if (c < 0 || !(t.had >= 0) || c === t.had || B.fixed) return;
+		move(t, c, t.had);
+		t.mp.to = t.had;
+		t.mp.since = -1;
+		t.mp.short = true;
+	}
+	/** A queued raise that cannot start now is given back, so that it is chosen again. */
+	function putOff(t) {
+		if (t.state !== LIVE$9 || t.had === clsOf(t)) return;
+		texKept(t);
+		heldOff.add(t);
+		st.putOff = (st.putOff ?? 0) + 1;
+	}
+	function lookOff() {
+		for (const t of heldOff) {
+			if (t.state !== LIVE$9 || !t.refs) {
+				heldOff.delete(t);
+				continue;
+			}
+			if (coarse(t) || t.mp.busy) continue;
+			heldOff.delete(t);
+			if (t.had < 0 || B.fixed) {
+				ask(t);
+				pump();
+			}
+			owed = true;
+		}
+	}
+	function landed(t) {
+		if (t.state !== LIVE$9 || t.mp.owed || t.texLost) return;
+		const c = clsOf(t);
+		if (t.had === c) {
+			t.mp.short = false;
+			return;
+		}
+		if (t.had < 0 || t.had > c && !H.lower) {
+			ask(t);
+			return;
+		}
+		if (t.had > c) {
+			H.lower(t, c);
+			t.had = c;
+			return;
+		}
+		texKept(t);
+	}
 	function pump() {
-		const most = H.booting() ? 48 : FLYING$2;
+		const most = H.booting() ? 48 : FLYING$5;
 		while (flying < most && queue.length) {
 			const t = queue.shift();
-			if (t.state !== LIVE$6 || t.had === clsOf(t) || coarse(t)) {
+			if (t.texLost || t.state !== LIVE$9 || t.had === clsOf(t) || coarse(t)) {
 				t.mp.busy = false;
+				asks.delete(t);
+				if (!t.texLost) putOff(t);
+				H.idle?.(t);
 				continue;
 			}
 			flying++;
+			H.raising?.(t);
+			const mine = {};
+			asks.set(t, mine);
 			H.reload(t, () => {
 				flying--;
-				t.mp.busy = false;
+				if (asks.get(t) === mine) {
+					asks.delete(t);
+					t.mp.busy = false;
+					landed(t);
+					H.idle?.(t);
+				}
 				owed = true;
 				pump();
 				H.changed();
@@ -12721,7 +13475,7 @@ function govern$1(H, B, cfg, opening) {
 		const free = full <= budget * (k < 1 && !hard ? LOOSE$1 : HIGH);
 		m.fill(0);
 		for (const t of live) {
-			const p = t.mp, c = clsOf(t), res = t.state === LIVE$6 || t.state === LOADING$6 && !p.waiting;
+			const p = t.mp, c = clsOf(t), res = t.state === LIVE$9 || t.state === LOADING$8 && !p.waiting;
 			p.res = res ? c : -1;
 			let g = p.need;
 			if (res && c > g && !hard) g = Math.min(c, need(t, STICK));
@@ -12769,16 +13523,21 @@ function govern$1(H, B, cfg, opening) {
 		const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
 		for (const t of live) weigh(t);
 		trim(live, hard && !keep);
-		const roomy = k === 1 && alloc(n) < budget * CALM$1;
+		const roomy = k === 1 && alloc(n) < budget * CALM$2;
 		const ups = [], idle = [];
 		for (const t of live) {
 			const p = t.mp, c = clsOf(t), goal = p.goal;
-			if (t.state === LOADING$6) {
+			if (t.state === LOADING$8) {
 				if (goal < c && !p.waiting) lower(t, goal);
 				continue;
 			}
-			if (t.state !== LIVE$6 || p.busy || coarse(t)) continue;
-			if (p.hold > now && goal > c) continue;
+			if (t.texLost) {
+				if (t.state === LIVE$9 && !p.busy && !coarse(t) && goal < c) lower(t, goal);
+				continue;
+			}
+			if (t.state !== LIVE$9 || p.busy || coarse(t)) continue;
+			if ((p.hold > now || p.owed) && goal > c) continue;
+			if (p.owed && goal < c && !H.lower) continue;
 			const due = t.whole ? goal : Math.min(goal, classOf(here[t.id] * focal * .7));
 			if (!hard && c < due) {
 				if (!p.late) {
@@ -12787,11 +13546,13 @@ function govern$1(H, B, cfg, opening) {
 					if (now - (p.freed ?? -99) < 3) st.back++;
 				}
 			} else p.late = false;
+			if (p.hold > 0 && p.hold <= now) p.hold = 0;
 			if (goal > c) {
 				p.since = -1;
 				ups.push(t);
 				continue;
 			}
+			p.short = false;
 			if (goal === c) {
 				p.since = -1;
 				continue;
@@ -12847,6 +13608,7 @@ function govern$1(H, B, cfg, opening) {
 			if (!hard) flow -= size(t, to) - size(t, c);
 			ask(t);
 		}
+		H.chose?.();
 		st.short = 0;
 		for (const t of live) if (clsOf(t) < t.mp.need) st.short++;
 		st.scale = +k.toFixed(3);
@@ -12866,6 +13628,52 @@ function govern$1(H, B, cfg, opening) {
 		moves: (t) => !B.fixed && t.cls >= 0,
 		pending: () => flying + queue.length,
 		raised: () => st.raised,
+		texKept,
+		/** Takes back a queued raise of lost `t`. */
+		texUnqueue(t) {
+			if (asks.get(t) !== true) return;
+			asks.delete(t);
+			queue = queue.filter((q) => q !== t);
+			t.mp.busy = false;
+		},
+		texRoom: () => ({
+			ok: alloc(n) <= budget * .98,
+			used,
+			freed: st.lowered + (st.unheld ?? 0)
+		}),
+		texLanded(t) {
+			if (!asks.has(t) && !coarse(t)) {
+				landed(t);
+				if (queue.length) pump();
+			}
+		},
+		texRetry() {
+			owed = true;
+			looked = -1e9;
+		},
+		texWhole(t) {
+			if (t.state !== LIVE$9 || t.mp.busy) {
+				H.unraised?.(t);
+				return;
+			}
+			t.mp.busy = true;
+			flying++;
+			const mine = {};
+			asks.set(t, mine);
+			H.reload(t, () => {
+				flying--;
+				if (asks.get(t) === mine) {
+					asks.delete(t);
+					t.mp.busy = false;
+					landed(t);
+					H.idle?.(t);
+				}
+				owed = true;
+				pump();
+				H.changed();
+			});
+		},
+		texHeld: coarse,
 		/** A texture is about to load for the first time. */
 		admit(t) {
 			if (t.cls < 0) return;
@@ -12884,7 +13692,16 @@ function govern$1(H, B, cfg, opening) {
 			t.mp.since = -1;
 			t.mp.late = false;
 			t.mp.busy = false;
+			t.mp.short = false;
+			if (asks.get(t) !== true) asks.delete(t);
+			heldOff.delete(t);
 			take(t, c, 1);
+		},
+		/** Failed `t` is read again for the users it has. */
+		readmit(t) {
+			if (t.cls < 0) return;
+			take(t, clsOf(t), -1);
+			t.mp.surveyed = false;
 		},
 		/** The class a texture should have on arrival. */
 		landing(t, c) {
@@ -12903,8 +13720,16 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** The arenas are too broken up for what was planned. */
 		cramp() {
+			const was = space;
 			space = Math.max(whole * .8, space - whole * .04);
+			uncramp.cramped(was, now, space);
 			st.cramped = (st.cramped ?? 0) + 1;
+			st.space = space;
+			st.uncramp = uncramp.stats;
+		},
+		/** Room in the arenas, for giving back what cramp() took. */
+		arena(r) {
+			uncramp.told(r, now);
 		},
 		zoom(f) {
 			if (f > 0 && Math.abs(f - focal) > focal * .1) {
@@ -12914,7 +13739,7 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** The renderer stored another class than asked. */
 		kept(t, c) {
-			if (t.state === LIVE$6) {
+			if (t.state === LIVE$9 && !t.texLost) {
 				t.had = t.mp.to = c;
 				t.mp.hold = now + 10;
 				st.refused = (st.refused ?? 0) + 1;
@@ -12922,11 +13747,12 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** The renderer could not lower a texture in place. */
 		again(t) {
-			if (t.state === LIVE$6 && !t.mp.busy) {
+			if (t.texLost) return;
+			if (t.state === LIVE$9 && !t.mp.busy) {
 				t.had = -1;
 				ask(t);
 				pump();
-			} else if (t.state === LIVE$6) t.had = -1;
+			} else if (t.state === LIVE$9) t.had = -1;
 		},
 		/** A cell's geometry is in. */
 		measured(c, r) {
@@ -12969,6 +13795,31 @@ function govern$1(H, B, cfg, opening) {
 				scan(place(/* @__PURE__ */ new Float32Array(0), mine, () => m.levels, c.grid), eye[0], eye[1], eye[2], ax, az, want, here);
 			}
 		},
+		/** Whether missing levels of a model that cell c uses fit now. */
+		modelRoom(c, g, counted) {
+			if (opening?.()?.holding || H.full(c)) return false;
+			if (reach < 1 && !pin.has(c) && rank(c) >= reach * .97) return false;
+			if (!counted) count();
+			return fits(g);
+		},
+		/** Level k of model m came back. */
+		modelMend(m, k, r) {
+			const l = m.levels[k];
+			if (r.rows) l.rows = r.rows;
+			if (r.ends) l.ends = r.ends.far;
+			if (r.g && m.real) for (let i = 0; i < 3; i++) m.g[i] += r.g[i];
+			for (const c of active) {
+				if (!c.placed || !c.inst?.length || !c.models?.includes(m.id)) continue;
+				rowsOf(c);
+				if (c.rows) scan(c.rows, eye[0], eye[1], eye[2], ax, az, want, here);
+			}
+			dirty = owed = true;
+		},
+		/** The renderer holds nothing of level k of model m. */
+		modelLost(m, k) {
+			const g = m.levels[k].g;
+			if (g && m.real) for (let i = 0; i < 3; i++) m.g[i] = Math.max(0, m.g[i] - g[i]);
+		},
 		uses(c, m) {
 			(m.by ??= /* @__PURE__ */ new Set()).add(c);
 		},
@@ -12994,7 +13845,7 @@ function govern$1(H, B, cfg, opening) {
 				return false;
 			}
 			if (!over()) return true;
-			const V = [...active].filter((v) => v !== c && (v.state === LOADING$6 || v.state === LIVE$6) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+			const V = [...active].filter((v) => v !== c && (v.state === LOADING$8 || v.state === LIVE$9) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
 			while (V.length && over()) {
 				for (let j = 0; j < 4 && V.length; j++) {
 					const v = V.shift();
@@ -13024,6 +13875,7 @@ function govern$1(H, B, cfg, opening) {
 			dirty = true;
 		},
 		gone(c) {
+			st.unheld = (st.unheld ?? 0) + 1;
 			c.counted = false;
 			for (const m of c.models ?? []) models[m].by?.delete(c);
 		},
@@ -13033,7 +13885,7 @@ function govern$1(H, B, cfg, opening) {
 		fresh: (c) => !c.own,
 		/** Chooses the shared scale before held-back textures load. */
 		survey() {
-			for (const c of active) if (c.state === LOADING$6 && c.inst?.length) rowsOf(c);
+			for (const c of active) if (c.state === LOADING$8 && c.inst?.length) rowsOf(c);
 			look();
 			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
 			for (const t of live) weigh(t);
@@ -13073,7 +13925,7 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** `survey` before the geometry is in, over what is held and `more`. Returns the textures it chose for. */
 		foresee(more) {
-			for (const c of active) if (c.state === LOADING$6 && c.inst?.length) rowsOf(c);
+			for (const c of active) if (c.state === LOADING$8 && c.inst?.length) rowsOf(c);
 			look();
 			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3), set = new Set(live), out = [];
 			for (const t of more) if (!set.has(t) && t.cls >= 0 && t.state !== 3) {
@@ -13084,7 +13936,7 @@ function govern$1(H, B, cfg, opening) {
 			for (const t of live) weigh(t);
 			if (!B.fixed) {
 				trim(live, true);
-				for (const t of live) if (t.mp.waiting || t.state === IDLE$6 || t.parked) {
+				for (const t of live) if (t.mp.waiting || t.state === IDLE$7 || t.parked) {
 					t.mp.surveyed = true;
 					out.push(t);
 				}
@@ -13097,7 +13949,7 @@ function govern$1(H, B, cfg, opening) {
 			count();
 			look(true);
 			if (k < 1) {
-				for (const t of texs) if (t.refs > 0 && t.state === LIVE$6 && t.cls >= 0 && !(t.lsoft && t.raw === void 0)) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
+				for (const t of texs) if (t.refs > 0 && t.state === LIVE$9 && t.cls >= 0 && !(t.lsoft && t.raw === void 0) && !t.mp.short && !t.mp.owed) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
 			}
 			choose(true, k < 1);
 			count();
@@ -13136,11 +13988,17 @@ function govern$1(H, B, cfg, opening) {
 			az = clampZ(z + uz * soon) - z;
 			if (!moving) ax = az = 0;
 			const start = [], spare = [];
+			if (space < whole) {
+				let owed = 0;
+				for (const c of active) if (c.state === LOADING$8) owed += sum(cost(c));
+				space = uncramp.recover(space, now, sum(geo), owed, x, z);
+				st.space = space;
+			} else if (st.cramped) uncramp.recover(space, now, 0, 0, x, z);
 			const roomy = li === 0 && reach === 1 && sum(geo) < space * ROOMY && geo[3] < room[3] * ROOMY;
 			const O = opening();
 			let some = around(x, z, O);
 			if (pin.on) {
-				const more = [...pin.cells.keys()].filter((c) => c.state === IDLE$6 && !some.includes(c));
+				const more = [...pin.cells.keys()].filter((c) => c.state === IDLE$7 && !some.includes(c));
 				if (more.length) some = some.concat(more);
 			}
 			for (let i = 0; i < some.length; i++) {
@@ -13148,7 +14006,7 @@ function govern$1(H, B, cfg, opening) {
 				const pinned = pin.has(c);
 				if (!pinned && O?.holds?.(c)) continue;
 				const wanted = pinned || !!O?.wants?.(c);
-				if (!wanted && c.state === IDLE$6 && !O?.ahead?.(c) && (Math.abs(x - c.x) - c.half >= edge + most || Math.abs(z - c.z0) - c.half >= edge + most)) continue;
+				if (!wanted && c.state === IDLE$7 && !O?.ahead?.(c) && (Math.abs(x - c.x) - c.half >= edge + most || Math.abs(z - c.z0) - c.half >= edge + most)) continue;
 				const d = c.d = dist$2(c, x, z);
 				let near = d, hit = d < edge || wanted ? 0 : -1, lag = 0;
 				if (moving && d < edge + most) {
@@ -13160,12 +14018,12 @@ function govern$1(H, B, cfg, opening) {
 						if (hit < 0 && q < edge) hit = a;
 					}
 				}
-				if (hit < 0 && O?.ahead?.(c) && (c.state === IDLE$6 || li === 0 && reach === 1)) hit = 0;
+				if (hit < 0 && O?.ahead?.(c) && (c.state === IDLE$7 || li === 0 && reach === 1)) hit = 0;
 				if (hit >= 0) {
 					c.prio = d < far ? -20 + rank(c) : moving ? (hit + cfg.margin) / pace - lag : .5;
-					if (c.state === IDLE$6) start.push(c);
-					else if (c.state === LOADING$6) H.hurry(c);
-				} else if (c.state !== IDLE$6) {
+					if (c.state === IDLE$7) start.push(c);
+					else if (c.state === LOADING$8) H.hurry(c);
+				} else if (c.state !== IDLE$7) {
 					const along = (c.x - x) * ux + (c.z0 - z) * uz;
 					let keep = cfg.margin + (moving && along < 0 ? cfg.behind : cfg.keep);
 					if (roomy) keep = Math.max(keep, cfg.margin + Math.max(LINGER, far * LINGER_SHARE));
@@ -13194,13 +14052,14 @@ function govern$1(H, B, cfg, opening) {
 			}
 			if (O?.prio) for (const c of start) c.prio = O.prio(c) ?? c.prio;
 			start.sort((a, b) => a.prio - b.prio);
+			if (heldOff.size) lookOff();
 			const due = jump || now - looked > EVERY$2 || Math.hypot(x - lx, z - lz) > STEP || (dirty || owed) && now - looked > .3;
 			const hard = jump;
 			const load = () => Math.max(sum(geo) / space, geo[3] / room[3]);
 			while (over() && shed());
 			while (over() && coarsen());
 			if (over()) {
-				const V = [...active].filter((c) => c.state === LOADING$6 || c.state === LIVE$6).sort((p, q) => rank(q) - rank(p));
+				const V = [...active].filter((c) => c.state === LOADING$8 || c.state === LIVE$9).sort((p, q) => rank(q) - rank(p));
 				let i = 0;
 				while (load() > .97 && i < V.length) {
 					for (let j = 0; j < 4 && i < V.length; j++, i++) if (H.stop(V[i]) !== false) {
@@ -13217,7 +14076,7 @@ function govern$1(H, B, cfg, opening) {
 				easedG = now - 2;
 			} else if (li > 0 && reach === 1 && now - lodAt > 5 && shown === lods[li]) {
 				let more = 0;
-				for (const c of some) if (c.state === IDLE$6) {
+				for (const c of some) if (c.state === IDLE$7) {
 					if (dist$2(c, x, z) < reachAt$1(c, lods[li - 1]) + cfg.margin) more += sum(cost(c));
 				}
 				if (sum(geo) + more < space * .92) {
@@ -13257,7 +14116,7 @@ function govern$1(H, B, cfg, opening) {
 				if (!fits(cost(c), share)) {
 					if (must || !O?.ahead?.(c)) st.held++;
 					if (must && c.d < R(c)) {
-						const V = [...active].filter((v) => (v.state === LOADING$6 || v.state === LIVE$6) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+						const V = [...active].filter((v) => (v.state === LOADING$8 || v.state === LIVE$9) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
 						if (!V.length) {
 							reach = Math.max(.1, Math.min(reach, rank(c)));
 							easedG = now;
@@ -13298,11 +14157,11 @@ function govern$1(H, B, cfg, opening) {
 			st.reach = +reach.toFixed(2);
 			if (shown > lods[li]) {
 				let wait = false;
-				for (const c of active) if (c.state === LOADING$6 && c.d < R(c)) {
+				for (const c of active) if (c.state === LOADING$8 && c.d < R(c)) {
 					wait = true;
 					break;
 				}
-				if (!wait && !start.some((c) => c.state === IDLE$6 && c.d < R(c))) show(lods[li]);
+				if (!wait && !start.some((c) => c.state === IDLE$7 && c.d < R(c))) show(lods[li]);
 			}
 			if (due && !hold) {
 				if (start.length) count();
@@ -13322,7 +14181,530 @@ function govern$1(H, B, cfg, opening) {
 	}
 }
 govern$1 = landmarks(govern$1);
-const libOf = (a0)=>{return (__bc4.h=1,__bc4.c[2])(a0)};
+/** Metres for cells that no coarser level can stand in for. */
+const BARE = 100;
+/** Metres from the walls of a landmark within which its mid level is waited for. */
+const MID = 100;
+/** Metres from the walls within which the finest level of a landmark is always waited for. */
+const BESIDE = 25;
+const gap = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** Metres to the walls of a landmark, or to the edge of any other cell. */
+const nearGap = wallGap;
+/** Whether `c` is the mid level of a landmark, which stands in while its finest level loads. */
+const midLevel = (c) => c.wallsRank > 0 && c.wallsRank < c.walls.levels - 1;
+/** The shared index, or one of its own where the rule is off. */
+function landingIndex(layers, cells = []) {
+	if (cells.length) markLandmarkWalls(layers, cells);
+	const I = coverOf() ?? coverIndex(layers);
+	const halves = /* @__PURE__ */ new Map(), of = [];
+	for (const c of I.cells) {
+		const key = c.e.id !== void 0 ? `${c.layer.name}|${c.e.id}` : null;
+		of.push(key);
+		if (key) (halves.get(key) ?? halves.set(key, []).get(key)).push(c.id);
+	}
+	return {
+		on: !!coverOf(),
+		role: I.role,
+		root: I.root,
+		owners: I.owners,
+		halves: (id) => halves.get(of[id]) ?? [],
+		ground: (id) => !!I.cells[id]?.layer.ground,
+		mids: cells.length ? landMids(I, cells) : null
+	};
+}
+/** The landmark whose walls are nearest to (x, z). */
+function nearestLandmark$1(cells, x, z, due) {
+	let best = null, far = 1e400;
+	for (const c of cells) {
+		if (!c.walls || c.wallsRank !== 0 || !due(c)) continue;
+		const d = wallGap(c, x, z);
+		if (d < far) {
+			far = d;
+			best = c.walls;
+		}
+	}
+	return best;
+}
+/**
+* The cells a landing at (x, z) waits for. `due(c)`: whether `c` is in its own reach.
+* Returns { coarse: Set, close: Set }.
+*/
+function landingSet(cells, index, x, z, due) {
+	const coarse = /* @__PURE__ */ new Set(), close = /* @__PURE__ */ new Set();
+	const add = (id) => {
+		const c = cells[id];
+		if (c && due(c)) coarse.add(c);
+	};
+	const nearest = nearestLandmark$1(cells, x, z, due);
+	const fine = (c, d) => gap(c, x, z) <= 50 || d <= BESIDE || c.walls === nearest || c.walls.levels < 3;
+	for (const c of cells) {
+		const d = wallGap(c, x, z);
+		if (d > 250 || !due(c)) continue;
+		const role = index.role(c.id);
+		if (role === "level") {
+			const roots = index.root(c.id);
+			for (const id of roots) add(id);
+			if (!roots.length || roots.includes(c.id) || !index.on && d <= BARE) coarse.add(c);
+		} else if (role === "alone" && d <= BARE) coarse.add(c);
+		if (c.walls && !midLevel(c) && !fine(c, d)) continue;
+		if (d <= 50 || d <= MID && midLevel(c)) close.add(c);
+	}
+	for (const c of [...close]) for (const id of index.owners(c.id)) for (const r of index.root(id)) add(r);
+	for (const set of [coarse, close]) for (const c of [...set]) for (const id of index.halves(c.id)) if (due(cells[id])) set.add(cells[id]);
+	index.mids?.add(close, x, z, due, index.long, coarse);
+	for (const c of coarse) close.delete(c);
+	return {
+		coarse,
+		close
+	};
+}
+// steady-models.js
+const LIVE$8 = 2, 
+/** Milliseconds before the first try and the longest wait, tries of one model, and models tried at once. */
+FIRST$4 = 2e3, LONGEST$5 = 3e4;
+/** Tries of a level the host does not have. */
+const FINAL = 1;
+/** Milliseconds a model must have been whole before its tries are forgotten, and between looks at waiting models. */
+const CALM$1 = 2e4, LOOK$2 = 1e3;
+/** Longest wait between looks at waiting models while the player stands still. */
+const STILL = 4e3;
+const HOPELESS = /: 4(?!08|29)\d\d$|empty range/, GONE = "no longer wanted";
+const waitFor = (n) => Math.min(LONGEST$5, FIRST$4 * 2 ** n);
+/** Metres from (x, z) to cell c. The one place that measures it. */
+const cellGap = (c, x, z) => (nearGap ?? gap)(c, x, z);
+/** Metres from (x, z) to the nearest use of model m in cell c. */
+function useGap(c, m, x, z) {
+	const I = c.inst, k = m.id - c.modelBase;
+	let d = 1e400;
+	if (I) {
+		for (let i = 0; i < I.length; i += 7) if (I[i + 4] === k) d = Math.min(d, Math.hypot(I[i] - x, I[i + 2] - z));
+	}
+	return d < 1e400 ? d : cellGap(c, x, z);
+}
+/**
+* H: { models, texs, active, gov, guess(level), load(level, m, done), texOf(m, mats, into), acquire, release,
+*      emit, eye(), changed(), frozen(), held(), owes(m, k), now?() }
+*/
+function modelMend(H) {
+	const now = H.now ?? (() => performance.now());
+	const owner = /* @__PURE__ */ new Map(), pieceOf = /* @__PURE__ */ new WeakMap(), broke = /* @__PURE__ */ new Map(), live = /* @__PURE__ */ new Map(), tries = /* @__PURE__ */ new WeakMap();
+	const st = {
+		failed: 0,
+		refused: 0,
+		asked: 0,
+		mended: 0,
+		gaveUp: 0,
+		renewed: 0,
+		waited: 0,
+		owed: 0,
+		timer: 0
+	};
+	let queued = false, timer = 0, due = 1e400, flying = 0, gen = 0, looked = -1e9, still = LOOK$2, owedGeo = [
+		0,
+		0,
+		0,
+		0
+	];
+	const gave = /* @__PURE__ */ new Set();
+	for (const m of H.models) m.levels.forEach((l, k) => owner.set(l, [m, k]));
+	function arm(at) {
+		if (timer && due <= at) return;
+		clearTimeout(timer);
+		due = at;
+		timer = setTimeout(run, Math.max(0, at - now()));
+		timer.unref?.();
+		st.timer = 1;
+	}
+	function disarm() {
+		clearTimeout(timer);
+		timer = 0;
+		due = 1e400;
+		st.timer = 0;
+	}
+	const count = () => {
+		st.owed = 0;
+		for (const e of live.values()) if (e.lost.size) st.owed++;
+	};
+	const triesOf = (m) => {
+		const t = tries.get(m);
+		if (t && (t.whole !== null && now() - t.whole > CALM$1 || t.away !== null && now() - t.away >= 6e4)) {
+			tries.delete(m);
+			if (t.away !== null) st.renewed++;
+			return {
+				n: 0,
+				whole: null,
+				away: null
+			};
+		}
+		return t ?? {
+			n: 0,
+			whole: null,
+			away: null
+		};
+	};
+	const leave = (m) => {
+		const t = tries.get(m);
+		if (t) t.away ??= now();
+	};
+	const bound = (e) => [...e.lost.values()].every((w) => HOPELESS.test(w)) ? FINAL : 5;
+	const reachOf = (m) => Math.min(250, Math.max(...m.levels.map((l) => l.far)));
+	const inUse = (m) => m.state === LIVE$8 && !m.parked && m.refs > 0;
+	/** Models that wait look again by themselves, since nothing may be planned while the player stands still. */
+	function again() {
+		if (H.frozen()) return;
+		for (const [m, e] of live) if (e.waiting && inUse(m)) {
+			arm(now() + still);
+			return;
+		}
+	}
+	function schedule(m, e) {
+		const t = triesOf(m);
+		if (!e.lost.size) {
+			e.at = 0;
+			e.waiting = false;
+			e.gave = false;
+			gave.delete(m);
+			if (t.n) t.whole ??= now();
+			count();
+			return;
+		}
+		t.whole = null;
+		if (t.n >= bound(e)) {
+			if (!e.gave) {
+				e.gave = true;
+				st.gaveUp++;
+			}
+			gave.add(m);
+			e.at = 0;
+			e.waiting = false;
+			count();
+			return;
+		}
+		e.gave = false;
+		gave.delete(m);
+		e.at = now() + waitFor(t.n);
+		e.waiting = false;
+		count();
+		if (!H.frozen()) arm(e.at);
+	}
+	function drop(m) {
+		const e = live.get(m);
+		if (!e) return;
+		live.delete(m);
+		gave.delete(m);
+		leave(m);
+		if (e.job) cancel(e);
+		count();
+		if (![...live.values()].some((o) => o.at && !o.waiting)) {
+			disarm();
+			queued = false;
+			again();
+		}
+	}
+	/** Follows models that gave up and stayed loaded, and gives their tries back after a long absence. */
+	function follow() {
+		if (!gave.size) return;
+		const near = nearest(new Set([...gave].map((m) => m.id)));
+		for (const m of [...gave]) {
+			const e = live.get(m);
+			if (!inUse(m) || !(near.get(m.id)?.d <= reachOf(m))) {
+				leave(m);
+				continue;
+			}
+			const t = triesOf(m);
+			t.away = null;
+			if (t.n < bound(e)) schedule(m, e);
+		}
+	}
+	function cancel(e) {
+		const j = e.job;
+		e.job = null;
+		j.dead = true;
+		for (const r of j.reads) if (r) r.dead = true;
+		for (const t of j.tex) H.release(H.texs[t]);
+		j.tex = [];
+		flying--;
+		owedGeo = owedGeo.map((v, i) => Math.max(0, v - j.geo[i]));
+		if (queued) arm(now());
+	}
+	function nearest(ids) {
+		const [x, z] = H.eye(), out = /* @__PURE__ */ new Map();
+		for (const c of H.active) {
+			const uses = c.allModels ?? c.models;
+			if (c.state !== LIVE$8 || !uses?.length) continue;
+			for (const id of uses) {
+				if (!ids.has(id)) continue;
+				const d = useGap(c, H.models[id], x, z);
+				if (!(out.get(id)?.d <= d)) out.set(id, {
+					d,
+					c
+				});
+			}
+		}
+		return out;
+	}
+	function run() {
+		disarm();
+		queued = false;
+		if (H.frozen()) return;
+		const t = now(), list = [], ids = /* @__PURE__ */ new Set();
+		for (const [m, e] of live) {
+			if (!e.at || e.job) continue;
+			if (e.at > t) {
+				arm(e.at);
+				continue;
+			}
+			if (!inUse(m) || H.held() || [...e.lost.keys()].some((k) => H.owes(m, k))) {
+				e.waiting = true;
+				continue;
+			}
+			ids.add(m.id);
+		}
+		const near = ids.size ? nearest(ids) : null;
+		for (const id of ids) {
+			const m = H.models[id], e = live.get(m), n = near.get(id);
+			if (!n || n.d > reachOf(m)) {
+				leave(m);
+				e.waiting = true;
+				continue;
+			}
+			triesOf(m).away = null;
+			list.push({
+				m,
+				e,
+				...n
+			});
+		}
+		list.sort((a, b) => a.d - b.d);
+		let counted = false, began = false;
+		for (const { m, e, c } of list) {
+			if (flying >= 6) {
+				queued = true;
+				break;
+			}
+			const ks = [...e.lost.keys()].sort((a, b) => a - b), geo = [
+				0,
+				0,
+				0,
+				0
+			];
+			for (const k of ks) (m.levels[k].g ?? H.guess(m.levels[k])).forEach((v, i) => {
+				geo[i] += v;
+			});
+			if (!H.gov.modelRoom(c, geo.map((v, i) => v + owedGeo[i]), counted)) {
+				counted = true;
+				if (!e.waiting) st.waited++;
+				e.waiting = true;
+				continue;
+			}
+			counted = began = true;
+			e.waiting = false;
+			start(m, e, ks, geo);
+		}
+		again();
+		still = began ? LOOK$2 : Math.min(STILL, still * 2);
+	}
+	function start(m, e, ks, geo) {
+		const t = triesOf(m);
+		tries.set(m, {
+			n: t.n + 1,
+			whole: null,
+			away: null
+		});
+		st.asked++;
+		const j = e.job = {
+			dead: false,
+			reads: [],
+			tex: [],
+			geo
+		};
+		flying++;
+		owedGeo = owedGeo.map((v, i) => v + geo[i]);
+		e.at = 0;
+		const got = [];
+		let left = ks.length;
+		const end = () => {
+			if (j.dead) return;
+			e.job = null;
+			flying--;
+			owedGeo = owedGeo.map((v, i) => Math.max(0, v - geo[i]));
+			if (got.length) {
+				got.sort((a, b) => a[0] - b[0]);
+				m.tex = m.tex.concat(j.tex);
+				j.tex = [];
+				for (const [k, r] of got) {
+					H.gov.modelMend(m, k, r);
+					e.lost.delete(k);
+					e.have.add(k);
+				}
+				st.mended += got.length;
+				const levels = got.map(([k, r]) => ({
+					piece: r.parts[0],
+					near: m.levels[k].near,
+					far: m.levels[k].far,
+					k
+				}));
+				H.emit({
+					op: "boot-levels",
+					id: m.id,
+					matBase: m.matBase,
+					levels,
+					size: levels.reduce((s, l) => s + l.piece.buf.byteLength, 0),
+					tex: m.tex.slice(),
+					mgen: e.gen
+				}, ...levels.map((l) => l.piece.buf));
+			}
+			schedule(m, e);
+			if (queued) arm(now());
+			H.changed();
+		};
+		const landed = () => {
+			const have = new Set(m.tex), more = /* @__PURE__ */ new Set();
+			for (const [, r] of got) H.texOf(m, r.mats, more);
+			j.tex = [...more].filter((x) => !have.has(x));
+			let n = j.tex.length + 1;
+			const one = () => {
+				if (!--n) end();
+			};
+			for (const x of j.tex) H.acquire(H.texs[x], -19, one);
+			one();
+		};
+		for (const k of ks) {
+			const r = H.load(m.levels[k], m, (r, err) => {
+				if (j.dead) return;
+				if (r) got.push([k, r]);
+				else e.lost.set(k, String(err ?? "failed"));
+				broke.get(m)?.delete(k);
+				if (!--left) landed();
+			});
+			j.reads.push(r);
+		}
+	}
+	return {
+		stats: st,
+		/** What a read of a level gave. */
+		read(src, r, err, by) {
+			const o = owner.get(src);
+			if (!o) return;
+			const [m, k] = o;
+			if (r) {
+				pieceOf.set(r.parts[0], k);
+				if (r.g) src.g = r.g;
+				broke.get(m)?.delete(k);
+			} else if (err !== GONE && !by?.ghost && m.refs > 0) {
+				if (!broke.has(m)) broke.set(m, /* @__PURE__ */ new Map());
+				broke.get(m).set(k, String(err ?? "failed"));
+			}
+		},
+		/** Watches what goes to the renderer. */
+		sent(cmd) {
+			if (cmd.op === "cell" && !cmd.more && st.owed) {
+				this.planned();
+				return;
+			}
+			if (cmd.op === "boot-done" && st.owed) {
+				this.planned(true);
+				return;
+			}
+			if (cmd.op === "unmodel") {
+				const m = H.models[cmd.id];
+				drop(m);
+				broke.delete(m);
+				return;
+			}
+			if (cmd.op !== "model" && cmd.op !== "boot-levels") return;
+			const m = H.models[cmd.id];
+			if (cmd.op === "model") {
+				drop(m);
+				triesOf(m).away = null;
+				live.set(m, {
+					gen: ++gen,
+					have: /* @__PURE__ */ new Set(),
+					lost: /* @__PURE__ */ new Map(),
+					at: 0,
+					waiting: false,
+					job: null,
+					gave: false
+				});
+			}
+			const e = live.get(m);
+			if (!e) return;
+			cmd.mgen = e.gen;
+			for (const l of cmd.levels) {
+				l.k ??= pieceOf.get(l.piece);
+				if (l.k === void 0) continue;
+				e.have.add(l.k);
+				e.lost.delete(l.k);
+			}
+			const b = broke.get(m);
+			if (b) {
+				for (const [k, why] of b) if (!e.have.has(k) && !e.lost.has(k)) {
+					e.lost.set(k, why);
+					st.failed++;
+				}
+				broke.delete(m);
+				if (!e.job) schedule(m, e);
+			} else if (!e.job && !e.lost.size && (e.at || e.gave)) schedule(m, e);
+			else if (!e.job && e.waiting) this.planned(true);
+		},
+		/** Model m is about to be loaded anew. */
+		begins(m) {
+			broke.delete(m);
+		},
+		/** The renderer refused levels ks of model id. */
+		refused(id, g, ks) {
+			const m = H.models[id], e = live.get(m);
+			if (!e || e.gen !== g) return;
+			for (const k of ks) {
+				if (!e.have.delete(k)) continue;
+				e.lost.set(k, "refused");
+				H.gov.modelLost(m, k);
+				st.refused++;
+			}
+			if (!e.job) schedule(m, e);
+		},
+		/** Model m was let go or kept for a return. */
+		left(m) {
+			if (live.has(m) && !inUse(m)) leave(m);
+		},
+		/** Model m is in use again. */
+		back(m) {
+			const e = live.get(m);
+			if (!e || !inUse(m)) return;
+			const was = tries.get(m)?.away != null;
+			if (!was && !e.waiting) return;
+			if (was) {
+				const t = triesOf(m);
+				t.away = null;
+				if (e.gave && t.n < bound(e)) schedule(m, e);
+			}
+			if (e.waiting && !H.frozen()) {
+				still = LOOK$2;
+				arm(Math.max(e.at, now()));
+			}
+		},
+		/** The governor planned: models that waited may be due now. */
+		planned(force) {
+			if (H.frozen()) return;
+			const t = now();
+			if (!force && t - looked < LOOK$2) {
+				for (const [m, e] of live) if (e.waiting && inUse(m)) {
+					arm(looked + LOOK$2);
+					break;
+				}
+				return;
+			}
+			looked = t;
+			follow();
+			for (const [m, e] of live) if (e.at && !e.job && inUse(m)) arm(Math.max(e.at, t));
+		},
+		frozen(on) {
+			if (on) disarm();
+			else this.planned(true);
+		}
+	};
+}
+const libOf = (t) => Array.isArray(t?.lib) && typeof t.lib[0] === "string" && t.lib[0] ? t.lib : null;
 const away = /* @__PURE__ */ new Map(), taken = /* @__PURE__ */ new WeakSet();
 let over = null;
 /** Sends this thread's reads of the away packs in `table` where they are kept, whichever reader asks. */
@@ -13339,7 +14721,301 @@ function takeAway(table, G = globalThis) {
 	}
 }
 /** [address, offset, length] of a texture's range, or null. */
-function locate(a0,a1){return (__bc4.h=1,__bc4.c[3])(a0,a1)}
+function locate(table, t) {
+	const l = libOf(t);
+	if (l && globalThis.__shipped) return globalThis.__shipped.lib(l[0], l[1] ?? 0, t.len);
+	const p = l && table?.[l[0]];
+	if (!p) return null;
+	if (p[3]) takeAway(table);
+	const inner = l[1] ?? 0, len = t.len > 0 ? t.len : p[2] - inner;
+	return inner >= 0 && len > 0 && inner + len <= p[2] ? [
+		p[0],
+		p[1] + inner,
+		len
+	] : null;
+}
+// load-heal.js
+/** Milliseconds before the first replacement and the longest wait. */
+const FIRST$3 = 1e3, LONGEST$4 = 16e3, 
+/** Milliseconds between looks, of silence before a worker counts as hung, to start, and without a finished job. */
+LOOK$1 = 2e3, SILENT = 15e3;
+const KILLED$1 = "worker: the job killed its decode workers";
+const sources = /* @__PURE__ */ new WeakMap();
+/** Notes where `bytes` were read, so that they can be read again. */
+function noteSource(bytes, src) {
+	if (bytes && src) sources.set(bytes, src);
+}
+const sourceOf = (bytes) => sources.get(bytes);
+const keyOf = (j) => {
+	const s = j.src, { type, cls, how, gpu } = j.job;
+	return `${type} ${s.f}:${s.off}:${s.len}${type === "tex" ? ` ${cls} ${how?.keep ?? ""} ${how?.want ?? ""} ${gpu ? 1 : 0}` : ""}`;
+};
+/**
+* H: { pool, jobs, spawn(slot), reread(src, owner, done), queue(j), dispatch(), cancelled(j), drop(j), changed() }.
+* `spawn` returns the new worker or throws.
+*/
+function healer(H, clock = () => performance.now()) {
+	const st = {
+		lost: 0,
+		hung: 0,
+		replaced: 0,
+		retired: 0,
+		retried: 0,
+		recovered: 0,
+		killed: 0,
+		givenUp: 0,
+		waiting: 0
+	};
+	const due = /* @__PURE__ */ new Map(), killers = /* @__PURE__ */ new Set(), reading = /* @__PURE__ */ new Set();
+	let timer = 0, dog = 0, looked = 0, longest = 0, pinged = false, lostAt = -1e400, wake = 0, verdicts = [];
+	function arm() {
+		clearTimeout(timer);
+		timer = 0;
+		let next = 1e400;
+		for (const at of due.values()) next = Math.min(next, at);
+		st.waiting = due.size;
+		if (next === 1e400) return;
+		timer = setTimeout(replace, Math.max(0, next - clock()));
+		timer.unref?.();
+	}
+	function replace() {
+		timer = 0;
+		const now = clock();
+		for (const [s, at] of [...due]) {
+			if (at > now) continue;
+			due.delete(s);
+			s.total++;
+			try {
+				H.spawn(s);
+			} catch {
+				plan(s);
+				continue;
+			}
+			st.replaced++;
+		}
+		arm();
+		H.dispatch();
+		H.changed();
+	}
+	function plan(s) {
+		if (s.row >= 5 || s.total >= 12) {
+			st.givenUp++;
+			return;
+		}
+		due.set(s, clock() + Math.min(LONGEST$4, FIRST$3 * 2 ** s.row++));
+	}
+	function watch() {
+		if (dog || !H.jobs.size) return;
+		looked = clock();
+		dog = setTimeout(look, LOOK$1);
+		dog.unref?.();
+	}
+	function look() {
+		dog = 0;
+		const now = clock(), gap = now - looked;
+		looked = now;
+		const paused = gap > 5e3 ? gap : 0;
+		for (const w of [...H.pool]) {
+			if (!w.n) continue;
+			if (paused) {
+				w.heard += paused;
+				w.moved += paused;
+				continue;
+			}
+			if (!pinged) continue;
+			const silent = now - w.heard, still = now - w.moved;
+			if (silent > (w.alive ? Math.max(15e3, longest * 3) : 3e4) || still > Math.max(6e4, longest * 4)) {
+				st.hung++;
+				lose(w, "worker hung");
+				continue;
+			}
+		}
+		if (H.jobs.size) {
+			dog = setTimeout(look, LOOK$1);
+			dog.unref?.();
+		}
+	}
+	function later() {
+		if (wake) return;
+		wake = setTimeout(() => {
+			wake = 0;
+			const now = clock(), left = [];
+			for (const j of verdicts) {
+				if (now - j.verdict < 500) {
+					left.push(j);
+					continue;
+				}
+				if (j.src) killers.add(keyOf(j));
+				st.killed++;
+				fail(j, `${KILLED$1}: ${j.err}`);
+			}
+			verdicts = left;
+			if (left.length || now - lostAt < 500) later();
+			H.dispatch();
+			H.changed();
+		}, 250);
+		wake.unref?.();
+	}
+	function fail(j, err) {
+		j.w = null;
+		j.job.bytes = j.job.bitmap = null;
+		j.done(null, err);
+	}
+	function again(j, err) {
+		if (H.cancelled(j)) return H.drop(j);
+		if (!j.src) return fail(j, err);
+		j.w = null;
+		j.lost = true;
+		j.job.bytes = j.job.bitmap = null;
+		let back = false;
+		const r = H.reread(j.src, j.owner, (bytes, e) => {
+			back = true;
+			reading.delete(j);
+			j.reread = null;
+			if (H.cancelled(j)) return H.drop(j);
+			if (!bytes) return fail(j, e ?? err);
+			if (j.bitmap) {
+				delete j.job.bitmap;
+				delete j.job.w;
+				delete j.job.h;
+				j.job.gpu = j.bitmap = false;
+			}
+			j.job.bytes = bytes;
+			st.retried++;
+			H.queue(j);
+			H.dispatch();
+		});
+		if (!back) {
+			j.reread = r;
+			reading.add(j);
+		}
+	}
+	function lose(w, err) {
+		const at = H.pool.indexOf(w);
+		if (at < 0) return;
+		H.pool.splice(at, 1);
+		w.w.onmessage = w.w.onerror = w.w.onmessageerror = null;
+		w.w.terminate();
+		st.lost++;
+		const held = [];
+		for (const [id, j] of H.jobs) if (j.w === w) {
+			H.jobs.delete(id);
+			held.push(j);
+		}
+		w.n = 0;
+		w.alone = false;
+		plan(w.slot);
+		arm();
+		const now = clock(), together = now - lostAt < 500, blamed = w.alive || !pinged;
+		lostAt = now;
+		if (together) for (const j of verdicts.splice(0)) {
+			j.losses--;
+			again(j, `worker: ${j.err}`);
+		}
+		later();
+		for (const j of held) {
+			if (blamed && !together) {
+				j.losses = (j.losses ?? 0) + 1;
+				if (j.alone || j.losses >= 3) {
+					j.verdict = now;
+					j.err = err;
+					j.w = null;
+					j.job.bytes = j.job.bitmap = null;
+					verdicts.push(j);
+					continue;
+				}
+				j.suspect = true;
+			} else if (together && blamed) {
+				j.suspect = true;
+				if ((j.shared = (j.shared ?? 0) + 1) > 3) {
+					fail(j, `worker: ${err}`);
+					continue;
+				}
+			}
+			again(j, `worker: ${err}`);
+		}
+		if (!H.jobs.size) {
+			clearTimeout(dog);
+			dog = 0;
+		}
+		H.dispatch();
+		H.changed();
+	}
+	return {
+		stats: st,
+		/** A worker that was given its tables. */
+		joined(w, s = {
+			row: 0,
+			total: 0
+		}) {
+			w.slot = s;
+			w.alive = w.alone = false;
+			w.done = 0;
+			w.heard = w.moved = clock();
+		},
+		/** Whether a replacement is on its way. */
+		waiting: () => due.size > 0,
+		/** Whether this job killed workers before. */
+		killer: (j) => killers.size > 0 && !!j.src && killers.has(keyOf(j)),
+		/** Whether `w` may take another job. */
+		free: (w) => !w.alone,
+		/** Whether `j` may go to `w`. */
+		fits: (j, w) => !j.suspect || !w.n && clock() - lostAt >= 500 && !verdicts.length && !H.pool.some((o) => o.alone),
+		sent(w, j) {
+			const now = clock();
+			j.alone = !!j.suspect;
+			w.alone = j.alone;
+			j.at = now;
+			if (w.n === 1) {
+				w.moved = now;
+				if (w.alive) w.heard = now;
+			}
+			if (j.job.bitmap) j.bitmap = true;
+			j.job.alive = LOOK$1;
+			watch();
+		},
+		heard(w) {
+			w.heard = clock();
+			w.alive = pinged = true;
+		},
+		finished(w, j, ok) {
+			const now = clock();
+			w.heard = w.moved = now;
+			w.alive = true;
+			w.alone = false;
+			if (ok) {
+				longest = Math.min(SILENT, Math.max(longest, now - j.at));
+				if (++w.done >= 16) w.slot.row = 0;
+				if (j.lost) st.recovered++;
+			}
+			if (!H.jobs.size) {
+				clearTimeout(dog);
+				dog = 0;
+			}
+		},
+		/** Gives up reading again for jobs nobody wants. */
+		sweep() {
+			for (const j of reading) {
+				if (!j.reread || !H.cancelled(j)) continue;
+				j.reread.dead = true;
+				j.reread = null;
+				reading.delete(j);
+				H.drop(j);
+			}
+		},
+		lose,
+		/** Ends an idle worker on purpose. It does not count as lost and is not replaced. The last worker stays. */
+		retire(w) {
+			const at = H.pool.indexOf(w);
+			if (at < 0 || w.n || H.pool.length < 2) return false;
+			H.pool.splice(at, 1);
+			w.w.onmessage = w.w.onerror = w.w.onmessageerror = null;
+			w.w.terminate();
+			st.retired++;
+			return true;
+		}
+	};
+}
 new URL("../decode/decode.js", import.meta.url).href, Object.assign(() => {
 	"use strict";
 	const SLATE = 827608147, FC1 = 3228486;
@@ -14369,88 +16045,11 @@ new URL("../decode/decode.js", import.meta.url).href, Object.assign(() => {
 		}
 	};
 }, { one: true });
-const codecOf = (a0,a1)=>{return (__bc4.h=1,__bc4.c[4])(a0,a1)};
-/** Metres for cells that no coarser level can stand in for. */
-const BARE = 100;
-/** Metres from the walls of a landmark within which its mid level is waited for. */
-const MID = 100;
-/** Metres from the walls within which the finest level of a landmark is always waited for. */
-const BESIDE = 25;
-const gap = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
-/** Metres to the walls of a landmark, or to the edge of any other cell. */
-const nearGap = wallGap;
-/** Whether `c` is the mid level of a landmark, which stands in while its finest level loads. */
-const midLevel = (c) => c.wallsRank > 0 && c.wallsRank < c.walls.levels - 1;
-/** The shared index, or one of its own where the rule is off. */
-function landingIndex(layers, cells = []) {
-	if (cells.length) markLandmarkWalls(layers, cells);
-	const I = coverOf() ?? coverIndex(layers);
-	const halves = /* @__PURE__ */ new Map(), of = [];
-	for (const c of I.cells) {
-		const key = c.e.id !== void 0 ? `${c.layer.name}|${c.e.id}` : null;
-		of.push(key);
-		if (key) (halves.get(key) ?? halves.set(key, []).get(key)).push(c.id);
-	}
-	return {
-		on: !!coverOf(),
-		role: I.role,
-		root: I.root,
-		owners: I.owners,
-		halves: (id) => halves.get(of[id]) ?? [],
-		ground: (id) => !!I.cells[id]?.layer.ground,
-		mids: cells.length ? landMids(I, cells) : null
-	};
-}
-/** The landmark whose walls are nearest to (x, z). */
-function nearestLandmark$1(cells, x, z, due) {
-	let best = null, far = 1e400;
-	for (const c of cells) {
-		if (!c.walls || c.wallsRank !== 0 || !due(c)) continue;
-		const d = wallGap(c, x, z);
-		if (d < far) {
-			far = d;
-			best = c.walls;
-		}
-	}
-	return best;
-}
-/**
-* The cells a landing at (x, z) waits for. `due(c)`: whether `c` is in its own reach.
-* Returns { coarse: Set, close: Set }.
-*/
-function landingSet(cells, index, x, z, due) {
-	const coarse = /* @__PURE__ */ new Set(), close = /* @__PURE__ */ new Set();
-	const add = (id) => {
-		const c = cells[id];
-		if (c && due(c)) coarse.add(c);
-	};
-	const nearest = nearestLandmark$1(cells, x, z, due);
-	const fine = (c, d) => gap(c, x, z) <= 50 || d <= BESIDE || c.walls === nearest || c.walls.levels < 3;
-	for (const c of cells) {
-		const d = wallGap(c, x, z);
-		if (d > 250 || !due(c)) continue;
-		const role = index.role(c.id);
-		if (role === "level") {
-			const roots = index.root(c.id);
-			for (const id of roots) add(id);
-			if (!roots.length || roots.includes(c.id) || !index.on && d <= BARE) coarse.add(c);
-		} else if (role === "alone" && d <= BARE) coarse.add(c);
-		if (c.walls && !midLevel(c) && !fine(c, d)) continue;
-		if (d <= 50 || d <= MID && midLevel(c)) close.add(c);
-	}
-	for (const c of [...close]) for (const id of index.owners(c.id)) for (const r of index.root(id)) add(r);
-	for (const set of [coarse, close]) for (const c of [...set]) for (const id of index.halves(c.id)) if (due(cells[id])) set.add(cells[id]);
-	index.mids?.add(close, x, z, due, index.long, coarse);
-	for (const c of coarse) close.delete(c);
-	return {
-		coarse,
-		close
-	};
-}
+const codecOf = (L, p) => L.codec && p.codec !== null ? String(L.codec) : "";
 // land-wake.js
-const LOADING$5 = 1;
+const LOADING$7 = 1;
 /** Whether `r` is on its way: loading, or kept and waking. */
-const coming = (r) => !!r && (r.state === LOADING$5 || !!r.waking);
+const coming = (r) => !!r && (r.state === LOADING$7 || !!r.waking);
 function tex(t, p) {
 	if (!coming(t)) return 0;
 	let n = 0;
@@ -14484,13 +16083,13 @@ function hurryCell(c, p, texs, models) {
 		const m = models[id];
 		if (!m) continue;
 		if (m.waking) n += hurryWaking(m, p, texs);
-		else if (m.state === LOADING$5) for (const g of m.tex ?? []) n += tex(texs[g], p);
+		else if (m.state === LOADING$7) for (const g of m.tex ?? []) n += tex(texs[g], p);
 	}
 	return n;
 }
 /** Priority of those raises, behind the coarse level and beside the nearest detail. */
 const PRIO = -30;
-const IDLE$5 = 0, LOADING$4 = 1, LIVE$5 = 2;
+const IDLE$6 = 0, LOADING$6 = 1, LIVE$7 = 2;
 /** The cells of the landmark nearest to (x, z) among `set`, its finest level first. */
 function nearestLandmark(set, x, z) {
 	let best = null, d = 1e400;
@@ -14509,7 +16108,7 @@ function nearestLandmark(set, x, z) {
 function sharpFirst(H, K) {
 	let cells = [], timer = 0, flying = 0, owed = false, away = 60;
 	const tried = /* @__PURE__ */ new Set(), hurried = /* @__PURE__ */ new Map(), freed = /* @__PURE__ */ new Set();
-	const copy = (t) => t.state === LIVE$5 && t.lsoft && t.raw === void 0;
+	const copy = (t) => t.state === LIVE$7 && t.lsoft && t.raw === void 0;
 	function textures() {
 		const out = /* @__PURE__ */ new Set(), uses = K.uses();
 		for (const c of cells) {
@@ -14519,7 +16118,7 @@ function sharpFirst(H, K) {
 		}
 		return [...out].filter(copy).sort((a, b) => (b.kind === "color") - (a.kind === "color"));
 	}
-	const fineOwed = () => cells.some((c) => c.wallsRank === 0 && (c.state === LOADING$4 || c.state === IDLE$5 && K.waits(c)));
+	const fineOwed = () => cells.some((c) => c.wallsRank === 0 && (c.state === LOADING$6 || c.state === IDLE$6 && K.waits(c)));
 	function clear() {
 		clearTimeout(timer);
 		timer = 0;
@@ -14545,7 +16144,7 @@ function sharpFirst(H, K) {
 		const list = textures();
 		if (!list.length) return;
 		if (fineOwed()) {
-			if (cells.some((c) => c.wallsRank === 0 && c.state === LOADING$4)) soon();
+			if (cells.some((c) => c.wallsRank === 0 && c.state === LOADING$6)) soon();
 			return;
 		}
 		let now = false;
@@ -14567,20 +16166,20 @@ function sharpFirst(H, K) {
 		for (const t of list) {
 			if (flying >= 8) break;
 			if (t.mp.busy || tried.has(t) || !copy(t)) continue;
-			if (!cells.some((c) => c.state === LIVE$5 && c.tex?.includes(t.id))) continue;
+			if (!cells.some((c) => c.state === LIVE$7 && c.tex?.includes(t.id))) continue;
 			tried.add(t);
 			t.mp.busy = true;
 			flying++;
 			H.reload(t, () => {
 				flying--;
 				t.mp.busy = false;
-				if (t.state === LIVE$5) H.gov.settle(t);
+				if (t.state === LIVE$7) H.gov.settle(t);
 				if (copy(t) && t.kind !== "color") K.back?.(t);
 				soon();
 				H.changed();
 			});
 		}
-		if (list.some((t) => !tried.has(t)) && cells.some((c) => c.state === LOADING$4)) soon();
+		if (list.some((t) => !tried.has(t)) && cells.some((c) => c.state === LOADING$6)) soon();
 	}
 	function soon() {
 		if (timer || !cells.length) return;
@@ -14629,7 +16228,7 @@ const TIGHT = {
 };
 /** Longest the neighbourhood keeps the link to itself after a capped wait, in ms. */
 const TAIL = 1e4;
-const IDLE$4 = 0, LOADING$3 = 1, LIVE$4 = 2;
+const IDLE$5 = 0, LOADING$5 = 1, LIVE$6 = 2;
 /**
 * H: { cells, models, texs, active, stop, hurry, changed, plan(), opening(), openGate(), margin, eye(), layers,
 *      rate(), gov, read, decode, emit, settle, reload, mode, cached(t) }
@@ -14668,7 +16267,7 @@ function landing(H) {
 		get active() {
 			return !!inner?.active;
 		},
-		holds: (c) => c.state === IDLE$4 && (!near(c) || !opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) || !!inner?.holds?.(c),
+		holds: (c) => c.state === IDLE$5 && (!near(c) || !opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) || !!inner?.holds?.(c),
 		wants: (c) => !!inner?.wants?.(c),
 		keeps: (c) => !!inner?.keeps?.(c),
 		ahead: (c) => !!inner?.ahead?.(c),
@@ -14685,7 +16284,7 @@ function landing(H) {
 		const seen = /* @__PURE__ */ new Set();
 		let n = 0;
 		const add = (r) => {
-			if (seen.has(r) || r.state !== IDLE$4 || r.parked) return;
+			if (seen.has(r) || r.state !== IDLE$5 || r.parked) return;
 			seen.add(r);
 			if (r.type === "tex") {
 				if (!H.cached(r)) n += Math.max(0, r.len);
@@ -14693,7 +16292,7 @@ function landing(H) {
 		};
 		const want = pick(x, z);
 		for (const c of [...want.coarse, ...want.close]) {
-			if (c.state !== IDLE$4) continue;
+			if (c.state !== IDLE$5) continue;
 			n += c.len;
 			for (const g of c.list) add(H.texs[g]);
 			for (const r of uses(c) ?? []) add(r);
@@ -14704,13 +16303,13 @@ function landing(H) {
 	function sharpen() {
 		while (sharpening < SHARPEN && later.length && !at) {
 			const t = later.shift();
-			if (t.state !== LIVE$4 || t.raw !== void 0 || t.mp.busy) continue;
+			if (t.state !== LIVE$6 || t.raw !== void 0 || t.mp.busy) continue;
 			t.mp.busy = true;
 			sharpening++;
 			H.reload(t, () => {
 				sharpening--;
 				t.mp.busy = false;
-				if (t.state === LIVE$4) H.gov.settle(t);
+				if (t.state === LIVE$6) H.gov.settle(t);
 				sharpen();
 				H.changed();
 			});
@@ -14727,7 +16326,7 @@ function landing(H) {
 	});
 	function hand() {
 		for (const t of soft) {
-			if (t.state !== LIVE$4 || t.raw !== void 0) continue;
+			if (t.state !== LIVE$6 || t.raw !== void 0) continue;
 			H.opening()?.land?.low(t);
 			if (t.kind !== "color") later.push(t);
 			fresh = true;
@@ -14736,13 +16335,13 @@ function landing(H) {
 		sharp.lead(later);
 	}
 	const wanted = (c) => H.gov?.wants ? H.gov.wants(c, at[0], at[1]) : gap(c, at[0], at[1]) < c.reach;
-	const owes = (c) => c.state === LOADING$3 || fills.has(c) || c.state === LIVE$4 && !!c.models?.some((id) => fills.has(H.models[id]));
+	const owes = (c) => c.state === LOADING$5 || fills.has(c) || c.state === LIVE$6 && !!c.models?.some((id) => fills.has(H.models[id]));
 	/** Cells due here that are still idle: held back by the opening fill, or not yet asked for. */
 	function idle() {
 		const O = H.opening(), g = H.gov?.stats, short = !!g && (g.held > 0 || g.reach < 1);
 		let held = 0, due = 0;
 		for (const c of set) {
-			if (c.state !== IDLE$4 || !wanted(c)) continue;
+			if (c.state !== IDLE$5 || !wanted(c)) continue;
 			if (!opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) {
 				held++;
 				continue;
@@ -14754,7 +16353,7 @@ function landing(H) {
 	}
 	const loading = () => {
 		let n = 0;
-		for (const c of set) if (c.state === LOADING$3) n++;
+		for (const c of set) if (c.state === LOADING$5) n++;
 		return n;
 	};
 	function left() {
@@ -14790,12 +16389,12 @@ function landing(H) {
 	function hurry(c) {
 		const p = Math.min(-25, c.prio);
 		const raise = (r) => {
-			if (r.state === LOADING$3 && r.prio > p) r.prio = p;
+			if (r.state === LOADING$5 && r.prio > p) r.prio = p;
 		};
 		for (const g of c.tex) raise(H.texs[g]);
 		for (const id of c.models) {
 			const m = H.models[id];
-			if (m.state === LOADING$3) {
+			if (m.state === LOADING$5) {
 				raise(m);
 				for (const g of m.tex) raise(H.texs[g]);
 			}
@@ -14817,8 +16416,8 @@ function landing(H) {
 		L.urgent = false;
 		if (began) return;
 		const poll = () => {
-			if (mine === turn && F.owes(o) && (o.levels || o.state === LIVE$4 || o.state === LOADING$3)) {
-				if (!o.levels && o.state === LIVE$4) hurry(o);
+			if (mine === turn && F.owes(o) && (o.levels || o.state === LIVE$6 || o.state === LOADING$5)) {
+				if (!o.levels && o.state === LIVE$6) hurry(o);
 				setTimeout(poll, 100).unref?.();
 			} else end();
 		};
@@ -14826,7 +16425,7 @@ function landing(H) {
 	}
 	function fill(F, c) {
 		start(F, c);
-		if (c.state === LIVE$4) hurry(c);
+		if (c.state === LIVE$6) hurry(c);
 		for (const id of c.allModels) start(F, H.models[id]);
 	}
 	const L = {
@@ -14892,11 +16491,11 @@ function landing(H) {
 		/** Loads `t` as its small copy when the landing is lean. */
 		copy(t, whole) {
 			if (!at || !lean || !copies(t)) return false;
-			t.state = LOADING$3;
+			t.state = LOADING$5;
 			t.gen = (t.gen ?? 0) + 1;
 			const back = () => {
 				if (!t.refs) {
-					t.state = IDLE$4;
+					t.state = IDLE$5;
 					t.wait = [];
 					return;
 				}
@@ -14923,7 +16522,7 @@ function landing(H) {
 						return back();
 					}
 					if (!t.refs) {
-						t.state = IDLE$4;
+						t.state = IDLE$5;
 						t.wait = [];
 						return;
 					}
@@ -14946,7 +16545,7 @@ function landing(H) {
 						buf: r.buf,
 						offs: r.offs
 					}, r.buf);
-					H.settle(t, LIVE$4);
+					H.settle(t, LIVE$6);
 					if (!at || tail) {
 						hand();
 						fresh = false;
@@ -14969,7 +16568,7 @@ function landing(H) {
 			at = [x, z];
 			({coarse, close} = pick(x, z));
 			sharp.set(nearestLandmark(close, x, z), x, z);
-			opened = [...coarse].filter((c) => c.state !== LIVE$4 || index.on && !coverReady(c.id)).length <= coarse.size * .15;
+			opened = [...coarse].filter((c) => c.state !== LIVE$6 || index.on && !coverReady(c.id)).length <= coarse.size * .15;
 			set = [...coarse, ...close];
 			st.coarse = coarse.size;
 			st.close = close.size;
@@ -14999,7 +16598,7 @@ function landing(H) {
 			hand();
 			lean = heavy(x, z);
 			if (lean) st.lean++;
-			for (const c of [...H.active]) if (c.state === LOADING$3 && !near(c)) {
+			for (const c of [...H.active]) if (c.state === LOADING$5 && !near(c)) {
 				H.stop(c);
 				st.held++;
 			}
@@ -15016,14 +16615,14 @@ function landing(H) {
 				mids();
 				const now = performance.now(), n = left(), spent = now - began;
 				if (n) {
-					for (const c of set) if (c.state === LOADING$3) {
+					for (const c of set) if (c.state === LOADING$5) {
 						c.prio = Math.min(c.prio, order(c, at[0], at[1]));
 						hurry(c);
 					}
 					H.opening()?.land?.wake?.();
 				}
-				for (const c of fills) if (c.state === LIVE$4 && !c.levels) hurry(c);
-				const bare = st.coarseLeft > 0 || [...coarse].some((c) => c.state === IDLE$4 && wanted(c));
+				for (const c of fills) if (c.state === LIVE$6 && !c.levels) hurry(c);
+				const bare = st.coarseLeft > 0 || [...coarse].some((c) => c.state === IDLE$5 && wanted(c));
 				if (!opened && (st.coarseLeft <= coarse.size * .3 || spent > 1500)) {
 					opened = true;
 					H.plan();
@@ -15061,14 +16660,14 @@ function landing(H) {
 					finish();
 					return;
 				}
-				for (const c of set) if (c.state === LOADING$3) {
+				for (const c of set) if (c.state === LOADING$5) {
 					c.prio = order(c, at[0], at[1]);
 					H.hurry(c);
 				}
 				return;
 			}
 			for (const c of set) {
-				if (c.state !== LOADING$3) continue;
+				if (c.state !== LOADING$5) continue;
 				c.prio = order(c, at[0], at[1]);
 				H.hurry(c);
 				hurryCell(c, Math.min(-25, c.prio), H.texs, H.models);
@@ -15081,7 +16680,7 @@ function landing(H) {
 					F.tight(true);
 					F.plan(...L.ahead(F.around, at[0], at[1], TIGHT));
 				}
-				for (const c of set) if (c.allModels && (c.state === LIVE$4 || c.state === LOADING$3)) fill(F, c);
+				for (const c of set) if (c.allModels && (c.state === LIVE$6 || c.state === LOADING$5)) fill(F, c);
 			}
 		},
 		/** Textures of the cells held back, so that the budget is shared out with them in mind. */
@@ -15089,7 +16688,7 @@ function landing(H) {
 			const out = [];
 			if (!at || !uses) return out;
 			for (const c of H.cells) {
-				if (c.state !== IDLE$4 || near(c) || gap(c, at[0], at[1]) >= c.reach + H.margin) continue;
+				if (c.state !== IDLE$5 || near(c) || gap(c, at[0], at[1]) >= c.reach + H.margin) continue;
 				for (const g of c.list) out.push(H.texs[g]);
 				for (const r of uses(c) ?? []) if (r.type === "tex") out.push(r);
 			}
@@ -15153,7 +16752,7 @@ function landing(H) {
 	return L;
 }
 // cuthop-plan.js
-const IDLE$3 = 0, LOADING$2 = 1, FAILED$1 = 3;
+const IDLE$4 = 0, LOADING$4 = 1, FAILED$3 = 3;
 /** Share of a settle's cells whose contents must be known ahead. */
 const KNOWN = .9;
 /** Metres within which a settle counts as the one expected. */
@@ -15174,7 +16773,7 @@ function cuthop(H) {
 	let on = false, holds = [], marked = [];
 	function end() {
 		on = false;
-		for (const t of marked) if (t.state === IDLE$3 || t.parked) t.mp.surveyed = false;
+		for (const t of marked) if (t.state === IDLE$4 || t.parked) t.mp.surveyed = false;
 		marked = [];
 		const was = holds;
 		holds = [];
@@ -15196,10 +16795,10 @@ function cuthop(H) {
 			const tex = /* @__PURE__ */ new Map(), mods = /* @__PURE__ */ new Map();
 			let cells = 0, told = 0;
 			const note = (m, r, p) => {
-				if (r.state !== FAILED$1 && !(m.get(r) <= p)) m.set(r, p);
+				if (r.state !== FAILED$3 && !(m.get(r) <= p)) m.set(r, p);
 			};
 			for (const c of H.active) {
-				if (c.state !== LOADING$2 || c.piece) continue;
+				if (c.state !== LOADING$4 || c.piece) continue;
 				cells++;
 				for (const g of c.list) note(tex, H.texs[g], c.prio);
 				const u = O.uses(c);
@@ -15226,17 +16825,17 @@ function cuthop(H) {
 					st.early++;
 					H.startTex(t);
 				} else {
-					t.state = IDLE$3;
+					t.state = IDLE$4;
 					t.wait = [];
 				}
 			}
 			gate.list = wait;
 			st.held += wait.length;
-			for (const [m, p] of mods) if (m.state === IDLE$3 || m.parked) {
+			for (const [m, p] of mods) if (m.state === IDLE$4 || m.parked) {
 				st.models++;
 				take(m, p - .01);
 			}
-			for (const [t, p] of tex) if ((t.state === IDLE$3 || t.parked) && known(t)) {
+			for (const [t, p] of tex) if ((t.state === IDLE$4 || t.parked) && known(t)) {
 				st.early++;
 				take(t, p);
 			}
@@ -15255,8 +16854,32 @@ function cuthop(H) {
 		}
 	};
 }
+/** Adds the measures of the pieces in `cmds` to their transfer list. */
+function moveAhead(cmds, move, packed) {
+	let seen = null;
+	const add = (a) => {
+		if (!a?.buffer.byteLength) return;
+		seen ??= new Set(move);
+		if (!seen.has(a.buffer)) {
+			seen.add(a.buffer);
+			move.push(a.buffer);
+		}
+	};
+	const one = (p) => {
+		if (!p || p instanceof ArrayBuffer) return;
+		add(p.ahead);
+		add(p.aheadRuns);
+		if (packed) add(p.geopack?.ahead);
+	};
+	for (const c of cmds) if (c.levels) for (const l of c.levels) one(l.piece);
+	else one(c.piece);
+}
+/** Where the extents of the runs of a split piece are kept until the next piece is split. */
+let now = /* @__PURE__ */ new Float32Array(4096), next = /* @__PURE__ */ new Float32Array(4096);
+new Uint32Array(now.buffer);
+new Uint32Array(next.buffer);
 // homehop-keep.js
-const IDLE$2 = 0, LIVE$3 = 2;
+const IDLE$3 = 0, LIVE$5 = 2;
 const chain = (c, plain) => {
 	let n = 0;
 	for (let e = CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
@@ -15340,7 +16963,7 @@ function keeper(G, H, B, cfg, K) {
 	}
 	function evict(r) {
 		unpark(r);
-		r.state = IDLE$2;
+		r.state = IDLE$3;
 		r.parkTex = null;
 		K.emit({
 			op: r.type === "tex" ? "untex" : "unmodel",
@@ -15414,7 +17037,7 @@ function keeper(G, H, B, cfg, K) {
 		wakeLater();
 		fit();
 	}
-	const keepable = (t) => t.cls >= 0 && t.had >= 0 && t.had === Math.min(t.cls, t.mp.to) && t.raw !== void 0 && !t.mp.busy && !t.mp.hold && !K.opening()?.coarse?.(t);
+	const keepable = (t) => t.cls >= 0 && t.had >= 0 && t.had === Math.min(t.cls, t.mp.to) && t.raw !== void 0 && !t.mp.busy && !t.mp.hold && !t.mp.owed && !K.opening()?.coarse?.(t);
 	/** The last reference to live `r` goes. True when it is kept. */
 	function park(r) {
 		if (!on()) return false;
@@ -15462,7 +17085,7 @@ function keeper(G, H, B, cfg, K) {
 		if (want <= had) {
 			if (want < had) {
 				if (H.lower) {
-					t.had = want;
+					if (!t.texLost) t.had = want;
 					H.lower(t, want);
 				} else t.mp.to = had;
 			}
@@ -15535,7 +17158,7 @@ function keeper(G, H, B, cfg, K) {
 				r.refs--;
 				return true;
 			}
-			if (r.refs !== 1 || r.state !== LIVE$3) return false;
+			if (r.refs !== 1 || r.state !== LIVE$5) return false;
 			r.refs = 0;
 			if (park(r)) return true;
 			r.refs = 1;
@@ -15594,9 +17217,9 @@ function keeper(G, H, B, cfg, K) {
 	};
 }
 // mqpool-retry.js
-const LIVE$2 = 2;
+const LIVE$4 = 2;
 /** Milliseconds before the first retry and the longest wait; retries under way at once. */
-const FIRST = 2e3, LONGEST = 3e4, FLYING = 8;
+const FIRST$2 = 2e3, LONGEST$2 = 3e4, FLYING$2 = 8;
 /** `again(t)` has the governor load t whole again, or let go of it if nothing uses it. `packs`: BC7 is available. */
 function retries(again, stats = () => null, packs = false) {
 	const waiting = /* @__PURE__ */ new Map();
@@ -15612,7 +17235,7 @@ function retries(again, stats = () => null, packs = false) {
 		const now = performance.now();
 		let sent = 0, next = 1e400;
 		for (const [t, { at, gen }] of waiting) {
-			if (t.state !== LIVE$2 || t.gen !== gen || t.mp.busy) {
+			if (t.state !== LIVE$4 || t.gen !== gen || t.mp.busy) {
 				waiting.delete(t);
 				continue;
 			}
@@ -15620,7 +17243,7 @@ function retries(again, stats = () => null, packs = false) {
 				next = Math.min(next, at - now);
 				continue;
 			}
-			if (sent >= FLYING) {
+			if (sent >= FLYING$2) {
 				next = Math.min(next, 250);
 				continue;
 			}
@@ -15633,7 +17256,7 @@ function retries(again, stats = () => null, packs = false) {
 	return { 
 	/** The renderer holds nothing of t. */
 lost(t) {
-		if (!t?.mp || t.state !== LIVE$2) return;
+		if (!t?.mp || t.state !== LIVE$4) return;
 		const st = stats();
 		if (st) st.lost = (st.lost ?? 0) + 1;
 		t.had = -1;
@@ -15645,12 +17268,12 @@ lost(t) {
 			again(t);
 			return;
 		}
-		const now = performance.now(), was = tries.get(t), n = was && now - was.at < LONGEST * 2 ? was.n + 1 : 1;
+		const now = performance.now(), was = tries.get(t), n = was && now - was.at < LONGEST$2 * 2 ? was.n + 1 : 1;
 		tries.set(t, {
 			n,
 			at: now
 		});
-		const ms = Math.min(LONGEST, FIRST * 2 ** (n - 1));
+		const ms = Math.min(LONGEST$2, FIRST$2 * 2 ** (n - 1));
 		waiting.set(t, {
 			at: now + ms,
 			gen: t.gen
@@ -15659,8 +17282,374 @@ lost(t) {
 			clearTimeout(timer);
 			timer = 0;
 		}
-		arm(Math.min(ms, FIRST));
+		arm(Math.min(ms, FIRST$2));
 	} };
+}
+// steady-retry.js
+const IDLE$2 = 0, LOADING$3 = 1, LIVE$3 = 2, FAILED$2 = 3, 
+/** Milliseconds before the first retry and the longest wait, retries of one cell, and retries under way at once. */
+FIRST$1 = 2e3, LONGEST$1 = 6e4;
+/** Milliseconds between looks at retries under way, and how long one holds its place. */
+const LOOK = 250, PLACE$1 = 15e3;
+/** Metres beyond its reach that count as having left a cell, and the longest wait for a landing to end. */
+const LEFT = 8, SETTLE = 15e3, 
+/** Retries a refused cell gets once room has returned, and the first and longest wait before it may. */
+ROOM_WAIT$1 = 4e3, ROOM_LONGEST = 6e4;
+/** Metres from (x, z) to cell `c`. Every distance here goes through it. */
+const retryGap = (c, x, z) => (nearGap ?? gap)(c, x, z);
+const retryWait = (n) => Math.min(LONGEST$1, FIRST$1 * 2 ** n);
+const bytesOf = (c) => c.g ? c.g[0] * 32 + c.g[1] * 4 + c.g[2] * 64 + c.g[3] * 64 : c.size ?? 0;
+const roomOf = (s, geo, took) => ({
+	geo,
+	space: s.space ?? 0,
+	reach: s.reach ?? 1,
+	lod: s.lod ?? 1,
+	held: s.held ?? 0,
+	took
+});
+/** Whether the governor has more room now than in `was`, enough for a cell of `bytes`. */
+function roomReturned(was, now, bytes) {
+	const need = Math.max(bytes, was.geo * .02, 1);
+	return was.geo - now.geo >= need || now.space - was.space >= need || now.reach > was.reach || now.lod < was.lod || was.held > 0 && !now.held || now.took > was.took;
+}
+/** K: { plan(), emit }. `opening` gives the staged first load. */
+function steadyRetry(G, H, K, cfg = {}, opening = () => null, clock = () => performance.now()) {
+	const st = {
+		failed: 0,
+		refused: 0,
+		retried: 0,
+		recovered: 0,
+		waiting: 0,
+		gaveUp: 0,
+		resumed: 0,
+		timer: false
+	};
+	const due = /* @__PURE__ */ new Map(), tries = /* @__PURE__ */ new Map(), flying = /* @__PURE__ */ new Map();
+	const margin = cfg.margin ?? 16;
+	let timer = 0, timerAt = 1e400, x = 0, z = 0, vx = 0, vz = 0, queued = false, stopped = false, marked = false, settling = -1, took = 0;
+	const near = (c) => {
+		const edge = c.reach + margin;
+		if (retryGap(c, x, z) < edge || opening()?.wants?.(c) || G.landmarkWants?.(c)) return true;
+		return (vx !== 0 || vz !== 0) && retryGap(c, x + vx * 3, z + vz * 3) < edge;
+	};
+	const left = (c) => retryGap(c, x, z) >= c.reach + margin + LEFT && !near(c);
+	/** A settle that is under way does not wait for retries. */
+	const settles = (now) => {
+		if (!H.booting?.()) {
+			settling = -1;
+			return false;
+		}
+		if (settling < 0) settling = now;
+		return now - settling < SETTLE;
+	};
+	const broken = (c) => c.state === FAILED$2 || c.state === LIVE$3 && coverRefused(c.id);
+	const whole = (c) => c.state === LIVE$3 && !coverRefused(c.id);
+	const stop = () => {
+		clearTimeout(timer);
+		timer = 0;
+		timerAt = 1e400;
+		st.timer = false;
+	};
+	const arm = (ms) => {
+		if (stopped) return;
+		const at = clock() + ms;
+		if (timer && timerAt <= at) return;
+		clearTimeout(timer);
+		timerAt = at;
+		st.timer = true;
+		timer = setTimeout(look, Math.max(0, ms));
+		timer.unref?.();
+	};
+	/** Gives back what a refused cell holds. The coarser level is drawn in its place. */
+	function drop(c) {
+		if (H.stop(c) === false) return;
+		c.state = FAILED$2;
+		H.active.add(c);
+		K.emit?.({
+			op: "cover-fail",
+			id: c.id
+		});
+	}
+	function started(t) {
+		if (!t.sent) return;
+		t.sent = false;
+		t.n++;
+		st.retried++;
+	}
+	function held(c, t, now) {
+		started(t);
+		t.cut = false;
+		if (!t.ok) {
+			t.ok = now;
+			st.recovered++;
+		}
+		if (c.retrying && (!coverOf() || coverReady(c.id))) {
+			c.retrying = false;
+			if (t.refused) took++;
+		}
+	}
+	/** Retries under way do not count, so that one refused again is not taken for room. */
+	function room() {
+		let geo = 0;
+		for (const c of H.active) {
+			if (c.state !== LOADING$3 && c.state !== LIVE$3) continue;
+			const t = tries.get(c);
+			if (!t?.refused || t.ok) geo += bytesOf(c);
+		}
+		return roomOf(G.stats, geo, took);
+	}
+	function note(c) {
+		if (stopped || due.get(c)?.gen === c.gen || !broken(c)) return;
+		due.delete(c);
+		const refused = c.state === LIVE$3, now = clock();
+		if (!marked && nearGap && K.layers) {
+			marked = true;
+			landingIndex(K.layers, H.cells);
+		}
+		flying.delete(c);
+		let t = tries.get(c);
+		if (t?.ok && now - t.ok > 12e4) t = null;
+		if (!t) tries.set(c, t = {
+			n: 0,
+			ok: 0,
+			most: 5,
+			rounds: 0,
+			was: null,
+			refused: false,
+			out: false,
+			sent: false,
+			counted: 0,
+			seen: false,
+			cut: false
+		});
+		else if (t.ok) {
+			if (refused) st.recovered--;
+			t.ok = 0;
+		}
+		started(t);
+		t.cut = false;
+		if (refused) {
+			if (!(t.counted & 2)) st.refused++;
+			t.counted |= 2;
+			if (coverOf()) {
+				drop(c);
+				t.dropped = c.gen;
+			}
+		} else {
+			if (!(t.counted & 1)) st.failed++;
+			t.counted |= 1;
+		}
+		t.refused = refused;
+		if (t.n >= t.most) {
+			if (!t.out) {
+				t.out = true;
+				st.gaveUp++;
+			}
+			if (refused) {
+				t.seen ||= near(c);
+				t.was = room();
+				t.until = now + Math.min(ROOM_LONGEST, ROOM_WAIT$1 * 2 ** t.rounds);
+			}
+			return;
+		}
+		const ms = retryWait(t.rounds ? t.n - t.most + 2 : t.n);
+		due.set(c, {
+			at: now + ms,
+			gen: c.gen
+		});
+		st.waiting = due.size;
+		if (near(c)) {
+			t.seen = true;
+			arm(ms);
+		}
+	}
+	function look() {
+		stop();
+		const now = clock();
+		let alone = false, next = 1e400;
+		for (const [c, at] of flying) {
+			const t = tries.get(c);
+			if (c.state === LOADING$3 && now - at < PLACE$1) {
+				alone ||= t.refused;
+				continue;
+			}
+			flying.delete(c);
+			if (broken(c)) note(c);
+			else if (whole(c)) held(c, t, now);
+			else t.cut = true;
+		}
+		const list = [], wait = settles(now);
+		for (const [c, d] of due) {
+			if (!broken(c) || d.gen !== c.gen) {
+				due.delete(c);
+				continue;
+			}
+			if (!near(c)) continue;
+			if (d.at <= now && !wait) list.push(c);
+		}
+		list.sort((a, b) => retryGap(a, x, z) - retryGap(b, x, z) || b.reach - a.reach);
+		const sent = [];
+		for (const c of list) {
+			if (flying.size >= 4) break;
+			const t = tries.get(c);
+			if (t.refused && t.n > 0 && alone) continue;
+			if (H.stop(c) === false) {
+				due.set(c, {
+					at: now + FIRST$1,
+					gen: c.gen
+				});
+				continue;
+			}
+			due.delete(c);
+			alone ||= t.refused;
+			c.retrying = t.sent = t.seen = true;
+			flying.set(c, now);
+			sent.push(c);
+		}
+		if (sent.length) {
+			K.plan?.();
+			for (const c of sent) {
+				const t = tries.get(c);
+				if (!t || !flying.has(c)) continue;
+				if (c.state === IDLE$2) {
+					flying.delete(c);
+					continue;
+				}
+				started(t);
+				if (broken(c)) note(c);
+				else if (whole(c)) {
+					flying.delete(c);
+					held(c, t, now);
+				}
+			}
+		}
+		st.waiting = due.size;
+		if (flying.size) next = LOOK;
+		for (const [c, d] of due) if (near(c) && (d.at > now || !flying.size)) next = Math.min(next, Math.max(wait ? LOOK : 0, d.at - now));
+		if (next < 1e400) arm(next);
+		H.changed?.();
+	}
+	/** A refused cell whose tries were used up gets a few more once room has returned. */
+	function resume(c, t, now) {
+		const is = room();
+		t.was.geo = Math.max(t.was.geo, is.geo);
+		t.was.space = Math.min(t.was.space, is.space);
+		t.was.reach = Math.min(t.was.reach, is.reach);
+		t.was.lod = Math.max(t.was.lod, is.lod);
+		t.was.held = Math.max(t.was.held, is.held);
+		if (now < t.until || !near(c) || !roomReturned(t.was, is, bytesOf(c))) return;
+		t.was = null;
+		t.out = false;
+		t.rounds++;
+		t.most = t.n + 2;
+		st.resumed++;
+		due.set(c, {
+			at: now,
+			gen: c.gen
+		});
+	}
+	/** Forgets what the player left, and wakes what came into reach. */
+	function sweep() {
+		if (!tries.size) return;
+		const now = clock();
+		let awake = flying.size > 0;
+		for (const [c, t] of tries) {
+			if (flying.has(c)) continue;
+			if (c.state === IDLE$2 && !near(c)) {
+				tries.delete(c);
+				due.delete(c);
+				c.retrying = false;
+				continue;
+			}
+			if (t.seen && broken(c) && left(c)) {
+				t.n = t.rounds = 0;
+				t.most = 5;
+				t.was = null;
+				t.out = t.seen = t.sent = false;
+				due.set(c, {
+					at: now,
+					gen: c.gen
+				});
+			}
+			if (whole(c)) {
+				if (t.sent || t.cut) held(c, t, now);
+				if (c.retrying && (!coverOf() || coverReady(c.id))) {
+					c.retrying = false;
+					if (t.refused) took++;
+				}
+				if (t.ok && now - t.ok > 12e4) {
+					tries.delete(c);
+					c.retrying = false;
+				}
+				continue;
+			}
+			if (c.state === LOADING$3) {
+				started(t);
+				continue;
+			}
+			if (t.out && t.was && broken(c)) resume(c, t, now);
+			if (broken(c) && due.get(c)?.gen !== c.gen && !t.out) note(c);
+			const d = due.get(c);
+			if (!d) continue;
+			if (!broken(c) || d.gen !== c.gen) {
+				due.delete(c);
+				continue;
+			}
+			if (near(c)) {
+				awake = t.seen = true;
+				arm(Math.max(0, d.at - now));
+			}
+		}
+		st.waiting = due.size;
+		if (!awake) stop();
+	}
+	const { plan, gone } = G;
+	G.plan = (px, py, pz, ux, uz, ...rest) => {
+		x = px;
+		z = pz;
+		vx = ux ?? 0;
+		vz = uz ?? 0;
+		const r = plan(px, py, pz, ux, uz, ...rest);
+		sweep();
+		return r;
+	};
+	if (gone) G.gone = (c) => {
+		gone(c);
+		const gen = c.gen;
+		queueMicrotask(() => {
+			if (c.gen === gen && c.state === FAILED$2 && tries.get(c)?.dropped !== gen) note(c);
+		});
+	};
+	coverOnRefused((ids) => {
+		let any = false;
+		for (const id of ids) {
+			const c = H.cells[id];
+			if (c?.state !== LIVE$3 || !coverRefused(id)) continue;
+			note(c);
+			any = true;
+		}
+		if (any && !queued) {
+			queued = true;
+			queueMicrotask(() => {
+				queued = false;
+				K.plan?.();
+				H.changed?.();
+			});
+		}
+	});
+	G.stats.retry = st;
+	return {
+		stats: st,
+		look,
+		note,
+		stop() {
+			stopped = true;
+			stop();
+			due.clear();
+			tries.clear();
+			flying.clear();
+		}
+	};
 }
 // homehop-sight.js
 const INF = 1e9;
@@ -15918,7 +17907,7 @@ function sight(view) {
 	};
 }
 // homehop-plan.js
-const IDLE$1 = 0, LOADING$1 = 1, LIVE$1 = 2;
+const IDLE$1 = 0, LOADING$2 = 1, LIVE$2 = 2;
 /** Metres from the planned landing within which a settle belongs to it. */
 const SAME = 40;
 /**
@@ -15937,7 +17926,7 @@ const INSIDE = {
 /** Milliseconds between looks while the rest follows, and the longest it waits to be told to begin. */
 const TICK = 100, PATIENCE = 3e4;
 /** Priority of what follows, behind anything needed now. */
-const LATER = 1.5;
+const LATER$1 = 1.5;
 const dist$1 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
 /** `make(H, B, cfg, opening)` builds the governor. `K`: { layers, plan() }. Returns that governor with `homehop` on it. */
 function homehop(make, H, B, cfg, opening, K) {
@@ -16009,7 +17998,7 @@ function homehop(make, H, B, cfg, opening, K) {
 	};
 	const start = (c) => {
 		if (open.delete(c)) {
-			c.prio = LATER + Math.min(.9, c.d / 1e3);
+			c.prio = LATER$1 + Math.min(.9, c.d / 1e3);
 			going.add(c);
 		}
 		later.delete(c);
@@ -16049,6 +18038,16 @@ function homehop(make, H, B, cfg, opening, K) {
 		keep?.clear();
 		retry.lost(t);
 	};
+	const retryLost = retry.lost;
+	retry.lost = (t) => {
+		if (t.parked || !K.lost) return retryLost(t);
+		G.stats.lost = (G.stats.lost ?? 0) + 1;
+		if (!B.plain && t.raw) {
+			t.want = "bc7";
+			t.raw = false;
+		}
+		K.lost(t);
+	};
 	function end() {
 		clearTimeout(timer);
 		timer = 0;
@@ -16084,7 +18083,7 @@ function homehop(make, H, B, cfg, opening, K) {
 		timer = 0;
 		if (phase === "wait") {
 			to("fill");
-			for (const t of soft) if (t.state === LIVE$1) {
+			for (const t of soft) if (t.state === LIVE$2) {
 				t.mp.late = true;
 				G.settle(t);
 			}
@@ -16092,7 +18091,7 @@ function homehop(make, H, B, cfg, opening, K) {
 		}
 		if (phase !== "fill") return;
 		let n = 0, bytes = 0;
-		for (const c of going) if (c.state === LOADING$1) {
+		for (const c of going) if (c.state === LOADING$2) {
 			n++;
 			bytes += c.len;
 		} else going.delete(c);
@@ -16202,7 +18201,454 @@ function homehop(make, H, B, cfg, opening, K) {
 		/** While the rest follows, two decode workers do it, or half of them once the player is out. */
 		rests: (pool, w) => phase === "fill" && !w.n && pool.length > 2 && pool.indexOf(w) >= (out ? Math.max(2, pool.length >> 1) : 2)
 	};
+	steadyRetry(G, H, K, cfg, opening);
 	return G;
+}
+// near-tex-retry.js
+const LOADING$1 = 1, LIVE$1 = 2, FAILED$1 = 3, 
+/** Milliseconds before the first retry and the longest wait, retries of one texture, and retries under way at once. */
+FIRST = 1e3, LONGEST = 16e3;
+/** Milliseconds a texture has to hold before an earlier failure is forgotten. */
+const RECOVERED = 6e4;
+/** Milliseconds before a retry that had to wait is looked at again. */
+const LATER = 250, 
+/** Milliseconds before a retry that ran out of tries for lack of room may start again, and how often it may. */
+ROOM_WAIT = 1e4;
+/** Milliseconds a retry may hold its place among those under way. */
+const PLACE = 15e3, BACKED = 5e3;
+/** What the decode pool answers for a texture that keeps killing its workers. */
+const KILLED = "worker: the job killed its decode workers";
+/** Metres from (x, z) to cell `c`. The one distance these retries use: to the walls of a landmark where that is known. */
+const texGap = (c, x, z) => (nearGap ?? gap)(c, x, z);
+const backoff = (n) => Math.min(LONGEST, FIRST * 2 ** n);
+/** Textures that two or more levels of one landmark share, so that losing one hides all of those levels. */
+function sharedTex(layers, cells) {
+	const out = /* @__PURE__ */ new Set(), by = /* @__PURE__ */ new Map();
+	let i = 0;
+	for (const L of layers) for (const e of L.cells ?? []) {
+		if (!(e.len > 0)) continue;
+		const c = cells[i++];
+		if (!c || !/hero|landmark/.test(L.name ?? "") || e.id === void 0 || /shadow/.test(e.tier ?? "")) continue;
+		const key = `${L.name}|${String(e.id).replace(/\.[^.]+$/, "")}`;
+		let g = by.get(key);
+		if (!g) by.set(key, g = /* @__PURE__ */ new Map());
+		if (!g.has(e.tier)) g.set(e.tier, /* @__PURE__ */ new Set());
+		for (const t of c.list ?? []) g.get(e.tier).add(t);
+	}
+	for (const g of by.values()) {
+		const seen = /* @__PURE__ */ new Set();
+		for (const l of g.values()) for (const t of l) {
+			if (seen.has(t)) out.add(t);
+			seen.add(t);
+		}
+	}
+	return out;
+}
+/**
+* H: { active, models, eye(), gov(), margin(), read(t), reload(t, done), plan(), changed(), waits(), coarse(t), shared(), restore(t), wanted(c) }
+* `read(t)` loads failed `t` again for the users it has. `waits()` is true while nothing should be retried.
+*/
+function texRetries(H, clock = () => performance.now()) {
+	const st = {
+		failed: 0,
+		raises: 0,
+		lost: 0,
+		retried: 0,
+		recovered: 0,
+		gaveUp: 0,
+		waited: 0,
+		again: 0,
+		waiting: 0,
+		flying: 0,
+		timers: 0,
+		tracked: 0,
+		parked: 0
+	};
+	const due = /* @__PURE__ */ new Map(), flying = /* @__PURE__ */ new Map(), past = /* @__PURE__ */ new WeakMap(), parked = /* @__PURE__ */ new Map();
+	let timer = 0, timerAt = 1e400;
+	const report = () => {
+		st.waiting = due.size;
+		st.flying = flying.size;
+		st.timers = timer ? 1 : 0;
+		st.parked = parked.size;
+		st.tracked = due.size + flying.size + parked.size;
+		H.changed();
+	};
+	const disarm = () => {
+		if (timer) clearTimeout(timer);
+		timer = 0;
+		timerAt = 1e400;
+	};
+	const arm = (at) => {
+		if (timer && timerAt <= at) return;
+		disarm();
+		timerAt = at;
+		timer = setTimeout(look, Math.max(0, at - clock()));
+		timer.unref?.();
+	};
+	const rearm = () => {
+		let at = 1e400;
+		for (const d of due.values()) if (!d.away && !d.asked) at = Math.min(at, d.at);
+		if (at === 1e400) disarm();
+		else arm(at);
+	};
+	const hold = (t, on) => {
+		if (t.mp) t.mp.owed = on;
+	};
+	function schedule(t, kind, err) {
+		const now = clock(), was = past.get(t), on = was && (was.open || now - was.at < RECOVERED);
+		const n = on ? was.n : 0, rounds = on ? was.rounds : 0;
+		flying.delete(t);
+		due.delete(t);
+		parked.delete(t);
+		past.set(t, {
+			n,
+			rounds,
+			at: now,
+			open: true,
+			hurried: !!on && was.hurried
+		});
+		if (kind !== "read") hold(t, true);
+		const hopeless = err === "empty range" || t.len === 0 || String(err).startsWith(KILLED);
+		if (n >= 6 || hopeless) {
+			st.gaveUp++;
+			t.texGaveUp = true;
+			if (kind === "lost" && !hopeless && rounds < 3) parked.set(t, {
+				at: now + ROOM_WAIT * 2 ** rounds,
+				room: H.room?.()
+			});
+			report();
+			return;
+		}
+		due.set(t, {
+			kind,
+			at: now + backoff(n),
+			since: now + backoff(n),
+			gen: t.gen,
+			away: false,
+			asked: false
+		});
+		rearm();
+		report();
+	}
+	/** Distance of each texture in `ids` to the player. Textures used only out of reach are left out. */
+	function gaps(ids) {
+		const [x, z] = H.eye(), margin = H.margin(), out = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Set();
+		const note = (id, d) => {
+			if (!ids.has(id)) return;
+			seen.add(id);
+			if (Number.isFinite(d) && d < (out.get(id) ?? 1e400)) out.set(id, d);
+		};
+		for (const c of H.active) {
+			if (c.state !== LOADING$1 && c.state !== LIVE$1) continue;
+			const g = texGap(c, x, z), d = g < c.reach + margin || H.wanted?.(c) ? g : 1e400;
+			for (const id of c.tex ?? []) note(id, d);
+			for (const m of c.models ?? []) for (const id of H.models[m].tex ?? []) note(id, d);
+		}
+		for (const id of ids) if (!seen.has(id)) out.set(id, 0);
+		return out;
+	}
+	const stuck = (t, d) => t.refs > 0 && (d.kind === "read" ? t.state === FAILED$1 && t.gen === d.gen : t.state === LIVE$1 && (d.kind !== "lost" || !!t.texLost));
+	function start(t) {
+		const p = past.get(t);
+		p.n++;
+		p.at = clock();
+		flying.set(t, p.at);
+		st.retried++;
+	}
+	function retryRead(t) {
+		start(t);
+		t.had = -1;
+		if (t.mp) t.mp.busy = false;
+		H.read(t);
+	}
+	function retryRaise(t, d) {
+		const G = H.gov();
+		hold(t, false);
+		if (!G) {
+			start(t);
+			H.reload(t);
+			return false;
+		}
+		if (H.whole(t)) {
+			start(t);
+			H.reload(t);
+			return false;
+		}
+		d.asked = true;
+		return true;
+	}
+	function look() {
+		timer = 0;
+		timerAt = 1e400;
+		try {
+			run();
+		} finally {
+			rearm();
+			report();
+		}
+	}
+	function run() {
+		const now = clock(), ready = [];
+		for (const [t, d] of due) {
+			if (!stuck(t, d)) {
+				drop(t, d);
+				continue;
+			}
+			if (d.asked && !t.mp.busy) {
+				due.delete(t);
+				hold(t, false);
+				continue;
+			}
+			if (!d.asked && d.at <= now) ready.push(t);
+		}
+		for (const [t, at] of flying) {
+			if (t.state === LOADING$1 || t.mp?.busy) continue;
+			if (now - at < LATER) continue;
+			if (t.state === FAILED$1) schedule(t, "read");
+			else if (t.texLost) schedule(t, "lost");
+			else flying.delete(t);
+		}
+		if (ready.length && H.waits()) {
+			for (const t of ready) due.get(t).at = now + LATER;
+			rearm();
+			return;
+		}
+		let ask = false;
+		if (ready.length) {
+			const at = gaps(new Set(ready.map((t) => t.id)));
+			const [x, z] = H.eye();
+			const shared = H.shared?.(), rank = (t) => due.get(t).kind === "raise" ? 2 : shared?.has(t.id) ? 0 : 1;
+			ready.sort((a, b) => rank(a) - rank(b) || (at.get(a.id) ?? 1e400) - (at.get(b.id) ?? 1e400));
+			let open = 4;
+			for (const at of flying.values()) if (now - at < PLACE) open--;
+			for (const d of due.values()) if (d.asked) open--;
+			for (const t of ready) {
+				const d = due.get(t);
+				d.away = !Number.isFinite(at.get(t.id));
+				if (d.away) {
+					d.x = x;
+					d.z = z;
+					d.users = t.refs;
+					continue;
+				}
+				if (d.kind === "lost" && t.mp?.busy) H.unqueue?.(t);
+				if (t.mp?.busy || d.kind === "raise" && H.coarse(t)) {
+					if (!d.busy) {
+						d.busy = true;
+						st.waited++;
+					}
+					d.at = now + LATER;
+					continue;
+				}
+				if (open <= 0 || d.kind === "raise" && H.backed?.() && now - d.since < BACKED) {
+					d.at = now + LATER;
+					continue;
+				}
+				open--;
+				if (d.kind === "read") {
+					due.delete(t);
+					retryRead(t);
+				} else if (d.kind === "lost") {
+					due.delete(t);
+					start(t);
+					H.restore(t);
+				} else if (retryRaise(t, d)) ask = true;
+				else due.delete(t);
+			}
+		}
+		if (ask) {
+			H.gov().texRetry();
+			H.plan();
+			for (const [t, d] of due) if (d.asked && !t.mp.busy) {
+				d.asked = false;
+				d.at = now + LATER;
+				hold(t, true);
+			}
+		}
+	}
+	/** Lost textures that ran out of tries get another round once the renderer has room again. */
+	function roomBack() {
+		const now = clock(), room = H.room?.();
+		if (!room) return;
+		let any = false;
+		for (const [t, k] of parked) {
+			if (!t.texLost || !t.refs || t.state !== LIVE$1) {
+				parked.delete(t);
+				any = true;
+				continue;
+			}
+			if (now < k.at || !room.ok || !(room.freed > k.room.freed || room.used < k.room.used)) continue;
+			parked.delete(t);
+			const p = past.get(t);
+			p.n = 0;
+			p.rounds++;
+			delete t.texGaveUp;
+			due.set(t, {
+				kind: "lost",
+				at: now,
+				gen: t.gen,
+				away: false,
+				asked: false
+			});
+			st.again++;
+			any = true;
+		}
+		if (!any) return;
+		rearm();
+		report();
+	}
+	/** One retry worked, so the others may too. Each texture is hurried once, so that a run of failures keeps its tries. */
+	function hurry(t) {
+		const soon = clock() + FIRST;
+		for (const [q, d] of due) {
+			const p = past.get(q);
+			if (q === t || d.kind === "lost" || d.away || d.asked || d.at <= soon || p.hurried) continue;
+			p.hurried = true;
+			d.at = soon;
+		}
+	}
+	function drop(t, d) {
+		due.delete(t);
+		if (d.kind !== "read") hold(t, false);
+	}
+	function forget(t) {
+		const d = due.get(t);
+		if (d) drop(t, d);
+		flying.delete(t);
+		parked.delete(t);
+		hold(t, false);
+		past.delete(t);
+		delete t.texGaveUp;
+		delete t.texLost;
+		if (t.mp) delete t.mp.owed;
+		rearm();
+		report();
+	}
+	return {
+		stats: st,
+		/** The read of `t` failed. */
+		failed(t, err) {
+			st.failed++;
+			if (t.refs > 0) schedule(t, "read", err);
+			else forget(t);
+		},
+		/** A reload of live `t` failed. `t` still shows what it showed. */
+		unraised(t, err) {
+			if (t.texLost) {
+				if (t.refs > 0) schedule(t, "lost", err);
+				else forget(t);
+				return;
+			}
+			st.raises++;
+			H.gov()?.texKept(t);
+			if (t.refs > 0) schedule(t, "raise", err);
+			else forget(t);
+		},
+		/** The renderer holds nothing of live `t`. */
+		lost(t) {
+			st.lost++;
+			t.texLost = true;
+			t.had = -1;
+			if (t.refs > 0) schedule(t, "lost");
+			else forget(t);
+		},
+		/** The governor is about to start a reload of `t`. */
+		raising(t) {
+			if (!due.get(t)?.asked) return false;
+			due.delete(t);
+			start(t);
+			report();
+			return true;
+		},
+		/** The governor chose. What it left as it was is left to it. */
+		chose() {
+			let any = false;
+			for (const [t, d] of due) {
+				if (!d.asked || t.mp.busy) continue;
+				due.delete(t);
+				hold(t, false);
+				any = true;
+			}
+			if (!any) return;
+			if (due.size) arm(clock());
+			report();
+		},
+		/** A read or reload of `t` arrived. */
+		landed(t) {
+			delete t.texLost;
+			if (flying.has(t)) hold(t, false);
+			if (!flying.delete(t)) {
+				const d = due.get(t);
+				if (!d && !t.texGaveUp) return;
+				if (d) drop(t, d);
+				hold(t, false);
+				delete t.texGaveUp;
+			}
+			parked.delete(t);
+			const p = past.get(t);
+			if (p) {
+				p.open = false;
+				p.at = clock();
+			}
+			st.recovered++;
+			hurry(t);
+			if (due.size) arm(clock());
+			report();
+		},
+		/** A reload of `t` ended without arriving or failing. */
+		ended(t) {
+			if (!flying.delete(t)) return;
+			const p = past.get(t);
+			if (p && p.n > 0) p.n--;
+			if (t.refs > 0 && t.state === LIVE$1) {
+				hold(t, true);
+				due.set(t, {
+					kind: t.texLost ? "lost" : "raise",
+					at: clock() + LATER,
+					since: clock() + LATER,
+					gen: t.gen,
+					away: false,
+					asked: false
+				});
+			} else {
+				forget(t);
+				return;
+			}
+			rearm();
+			report();
+		},
+		/** Nothing uses `t` any more. */
+		gone(t) {
+			if (due.has(t) || flying.has(t) || past.has(t) || t.mp?.owed || t.texLost) forget(t);
+		},
+		/** Retries put off for distance are looked at again once the player has moved. */
+		/** The reload of `t` is over. */
+		idle(t) {
+			const d = due.get(t);
+			if (d?.busy && !d.away) {
+				d.busy = false;
+				d.at = clock();
+				arm(d.at);
+			} else if (d?.asked && !t.mp?.busy) {
+				due.delete(t);
+				hold(t, false);
+				arm(clock());
+				report();
+			}
+		},
+		moved() {
+			if (parked.size) roomBack();
+			if (!due.size) return;
+			const [x, z] = H.eye();
+			let any = false;
+			for (const [t, d] of due) if (d.away && (Math.hypot(x - d.x, z - d.z) >= 8 || t.refs !== d.users)) {
+				d.away = false;
+				any = true;
+			}
+			if (any) rearm();
+		}
+	};
 }
 // load-plan.js
 let opening = null;
@@ -16323,6 +18769,7 @@ function flush() {
 		pending = up.pending();
 	}
 	if (gov && !booting) pending -= up.pending();
+	moveAhead(out, move, !!cfg?.geopack);
 	postMessage({
 		cmds: out,
 		ack,
@@ -16543,61 +18990,127 @@ function early(t, prio) {
 const pool = [], jobs = /* @__PURE__ */ new Map();
 const geoQ = [], texQ = [];
 let jobId = 0;
-function spawn(n) {
-	for (let i = 0; i < n; i++) {
-		const w = {
-			w: new Worker(new URL("./load-work.js", new URL("./load-plan.js", import.meta.url).href), { type: "module" }),
-			n: 0,
-			since: 0
-		};
-		w.w.onmessage = ({ data }) => {
-			const j = jobs.get(data.id), now = performance.now();
-			jobs.delete(data.id);
-			w.n--;
-			S.workerMs += now - w.since;
-			w.since = now;
-			S.chainMs += data.chainMs ?? 0;
-			j.done(data.error ? null : data, data.error);
-			dispatch();
-		};
-		w.w.onerror = (e) => {
-			e.preventDefault();
-			pool.splice(pool.indexOf(w), 1);
-			w.w.terminate();
-			for (const [id, j] of jobs) if (j.w === w) {
-				jobs.delete(id);
-				j.done(null, `worker: ${e.message}`);
-			}
-			dispatch();
-		};
-		coded.forEach((spec, codec) => w.w.postMessage({
-			type: "codec",
-			codec,
-			spec
-		}));
-		tables.forEach((table, layer) => {
-			if (table) w.w.postMessage({
-				type: "table",
-				layer,
-				table
-			});
+const heal = healer({
+	pool,
+	jobs,
+	spawn: (s) => spawnOne(s),
+	reread: (src, owner, done) => src.type === "tex" ? readImage(src, done) : read(src, owner, done),
+	queue: (j) => (j.job.type === "piece" ? geoQ : texQ).push(j),
+	dispatch: () => dispatch(),
+	cancelled: (j) => !!j.cancelled?.(),
+	drop: (j) => j.done(null, "cancelled"),
+	changed: () => flushSoon()
+});
+S.heal = heal.stats;
+function spawnOne(s) {
+	const w = {
+		w: new Worker(new URL("./load-work.js", new URL("./load-plan.js", import.meta.url).href), { type: "module" }),
+		n: 0,
+		since: 0
+	};
+	w.w.onmessage = ({ data }) => {
+		if (data.pong) return heal.heard(w);
+		const j = jobs.get(data.id), now = performance.now();
+		if (!j || j.w !== w) return data.bitmap?.close();
+		jobs.delete(data.id);
+		w.n--;
+		S.workerMs += now - w.since;
+		w.since = now;
+		S.chainMs += data.chainMs ?? 0;
+		heal.finished(w, j, !data.error);
+		j.done(data.error ? null : data, data.error);
+		dispatch();
+	};
+	w.w.onerror = (e) => {
+		e.preventDefault();
+		heal.lose(w, e.message);
+	};
+	w.w.onmessageerror = () => heal.lose(w, "unreadable answer");
+	const post = w.w.postMessage.bind(w.w);
+	w.w.postMessage = (m, ...r) => {
+		if (m.id !== void 0) heal.sent(w, jobs.get(m.id));
+		return post(m, ...r);
+	};
+	coded.forEach((spec, codec) => w.w.postMessage({
+		type: "codec",
+		codec,
+		spec
+	}));
+	tables.forEach((table, layer) => {
+		if (table) w.w.postMessage({
+			type: "table",
+			layer,
+			table
 		});
-		pool.push(w);
-	}
+	});
+	heal.joined(w, s);
+	pool.push(w);
+	return w;
 }
-function decode(job, owner, done) {
+function spawn(n) {
+	for (let i = 0; i < n; i++) spawnOne();
+}
+const lost = (j) => j.lost;
+function decode(job, owner, done, cancelled) {
 	if (cfg.wcrown && job.type === "piece" && owner?.levels) {
 		const k = cfg.wcrown.find(([a, b]) => owner.id >= a && owner.id < b);
 		if (k) job.wcrown = k[2];
 	}
 	if (cfg.gl?.codec && job.how) job.how.codec = cfg.gl.codec;
-	(job.type === "piece" ? geoQ : texQ).push({
+	const j = {
 		job,
 		owner,
-		done
-	});
+		done,
+		src: sourceOf(job.bytes) ?? (owner?.type === "tex" ? owner : null),
+		cancelled
+	};
+	if (heal.killer(j)) {
+		job.bitmap?.close();
+		return queueMicrotask(() => done(null, KILLED$1));
+	}
+	(job.type === "piece" ? geoQ : texQ).push(j);
 	dispatch();
 }
+const dispatch0 = dispatch;
+dispatch = () => {
+	if (!pool.length) {
+		if (!heal.waiting()) return dispatch0();
+		for (const q of [geoQ, texQ]) for (let i = q.length - 1; i >= 0; i--) if (q[i].cancelled?.()) q.splice(i, 1)[0].done(null, "cancelled");
+		return;
+	}
+	if (!pool.some((w) => w.alone) && !geoQ.some(lost) && !texQ.some(lost)) return dispatch0();
+	const held = [], suspects = [];
+	for (const q of [geoQ, texQ]) {
+		let k = 0;
+		for (const j of q) if (j.lost && j.cancelled?.()) j.done(null, "cancelled");
+		else if (j.suspect) suspects.push(j);
+		else q[k++] = j;
+		q.length = k;
+	}
+	suspects.sort((a, b) => a.owner.prio - b.owner.prio);
+	const one = suspects[0], free = one && pool.find((w) => heal.fits(one, w));
+	if (free) {
+		suspects.shift();
+		free.since = performance.now();
+		one.job.id = ++jobId;
+		one.w = free;
+		jobs.set(jobId, one);
+		free.n++;
+		if (one.job.gpu && !onGpu(one.job.how)) one.job.gpu = false;
+		free.w.postMessage(one.job, [one.job.bytes ?? one.job.bitmap]);
+	}
+	const kept = suspects.length && !pool.some((w) => w.alone) ? pool.find((w) => !w.n) ?? pool.find(heal.free) : null;
+	for (const w of pool) if (w.alone || w === kept) {
+		held.push([w, 2 - w.n]);
+		w.n = 2;
+	}
+	try {
+		dispatch0();
+	} finally {
+		for (const [w, k] of held) w.n -= k;
+		for (const j of suspects) (j.job.type === "piece" ? geoQ : texQ).push(j);
+	}
+};
 function take(q) {
 	if (q === geoQ && !booting) q = decodeSoon(geoQ, texQ);
 	let b = 0;
@@ -16625,8 +19138,10 @@ function dispatch() {
 	}
 }
 function loadPiece(src, owner, done, split = 0, known = false) {
-	return read(src, owner, (bytes, err) => {
+	const gen = src.gen, cell = src.modelBase !== void 0 && src.state === LOADING && !src.piece;
+	const h = read(src, owner, (bytes, err) => {
 		if (!bytes) return done(null, err);
+		noteSource(bytes, src);
 		const job = {
 			type: "piece",
 			bytes,
@@ -16645,8 +19160,12 @@ function loadPiece(src, owner, done, split = 0, known = false) {
 			job.grid = src.grid;
 			if (src.told) job.told = true;
 		}
-		decode(job, owner, done);
+		decode(job, owner, cell ? (r, e) => {
+			if (e !== "cancelled") done(r, e);
+			else if (src.read === h) src.read = null;
+		} : done, cell ? () => src.gen !== gen : null);
 	});
+	return h;
 }
 let gpu = null, gpuOpen = false, gpuBusy = 0, gpuBytes = 0, gpuWait = null, gpuSeen = 0;
 const gpuJobs = /* @__PURE__ */ new Map();
@@ -16776,6 +19295,7 @@ function settle(r, state) {
 	r.state = state;
 	const w = r.wait;
 	r.wait = [];
+	if (state === LIVE && r.type === "tex") texRetry.landed(r);
 	for (const f of w) f();
 	if (!r.refs) {
 		r.refs = 1;
@@ -16784,13 +19304,20 @@ function settle(r, state) {
 }
 /** Cells carry the hysteresis, so what no cell uses goes at once. A load still running finishes first. */
 function release(r) {
-	if (gov?.homehop?.release(r)) return;
+	if (gov?.homehop?.release(r)) {
+		if (r.parked && r.type === "tex") texRetry.gone(r);
+		return;
+	}
 	if (--r.refs > 0 || r.state === LOADING) return;
 	if (r.state === LIVE) emit({
 		op: r.type === "tex" ? "untex" : "unmodel",
 		id: r.id
 	});
 	r.state = IDLE;
+	if (r.type === "tex") {
+		texRetry.gone(r);
+		delete r.shown;
+	}
 	if (r.type !== "tex") {
 		for (const t of r.tex) release(texs[t]);
 		r.tex = [];
@@ -16802,17 +19329,65 @@ let up = promoter({
 	reload: (t, end) => startTex(t, end),
 	changed: () => flushSoon()
 });
+const texRetry = texRetries({
+	active,
+	models,
+	eye: () => [ex, ez],
+	gov: () => gov,
+	margin: () => cfg.margin,
+	plan: () => {
+		if (!frozen) plan();
+	},
+	changed: () => flushSoon(),
+	waits: () => frozen || !!gate,
+	backed: () => unapplied > HOLD,
+	coarse: (t) => !!(gov?.texHeld ? gov.texHeld(t) : opening?.coarse?.(t)),
+	whole: (t) => !gov.moves(t) || t.had < 0 || t.raw === void 0 && t.kind !== "color",
+	shared: () => shared ??= sharedTex(cfg.homehop?.layers ?? [], cells),
+	wanted: (c) => !!opening?.wants?.(c) || !!gov?.landmarkKeeps?.(c, ex, ez),
+	restore: texRestore,
+	unqueue: (t) => gov?.texUnqueue(t),
+	room: () => gov?.texRoom(),
+	read(t) {
+		if (unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+		gov?.readmit(t);
+		startTex(t);
+	},
+	reload(t) {
+		if (unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+		if (gov) gov.texWhole(t);
+		else {
+			t.mp.busy = true;
+			startTex(t, () => {
+				t.mp.busy = false;
+				if (t.state === LIVE) up.settle(t);
+				flushSoon();
+			});
+		}
+	}
+});
+let shared = null;
+S.texRetry = texRetry.stats;
+const forgetImage = (t) => {
+	const b = images.get(t);
+	if (b) {
+		images.delete(t);
+		keptBytes -= b.byteLength;
+	}
+};
 /** With `again`, replaces a live texture by one of another class. */
 function startTex(t, again, whole) {
 	if (!again) {
 		gov?.admit(t);
 		t.state = LOADING;
 	}
+	whole ||= t.shown !== void 0;
 	const gen = t.gen = (t.gen ?? 0) + 1;
 	let keep = kept(t);
 	const dropped = () => {
 		if (again) {
 			if (t.gen === gen && t.state === LIVE) return false;
+			if (t.gen === gen) texRetry.ended(t);
 			again();
 			again = () => {};
 			return true;
@@ -16820,18 +19395,23 @@ function startTex(t, again, whole) {
 		if (t.refs) return false;
 		t.state = IDLE;
 		t.wait = [];
+		texRetry.gone(t);
 		return true;
 	};
 	readImage(t, (bytes, err) => {
 		if (dropped()) return;
 		if (gov) keep = kept(t);
+		const unwanted = () => !!again && (t.gen !== gen || t.state !== LIVE);
 		const done = (r, e) => {
 			if (gov && r && t.cls >= 0) keep = gov.landing(t, keep);
 			if (r?.only && (keep < r.cls || t.had !== r.cls - r.only)) r = {
 				...r,
 				stale: true
 			};
-			if (r && t.mp && keep < r.cls) return fit(r, keep).then((q) => land(q), (x) => land(null, x));
+			if (r && t.mp && keep < r.cls) return fit(r, keep).then((q) => land(q), (x) => {
+				r.bitmap?.close();
+				land(null, x);
+			});
 			land(r, e);
 		};
 		const land = (r, e) => {
@@ -16840,15 +19420,25 @@ function startTex(t, again, whole) {
 				return;
 			}
 			if (r?.stale) {
-				if (keep === t.had) return again();
+				if (keep === t.had) {
+					texRetry.ended(t);
+					again();
+					if (!t.mp?.busy) texRetry.idle(t);
+					return;
+				}
 				return startTex(t, again, true);
 			}
+			if (!r && bytes) forgetImage(t);
 			if (!r && again) {
-				t.had = keep;
-				return again();
+				if (t.had < 0 && t.shown >= 0 && !t.texLost) t.had = t.shown;
+				texRetry.unraised(t, e);
+				again();
+				if (!t.mp?.busy) texRetry.idle(t);
+				return;
 			}
 			if (!r) {
 				fail(`texture ${files[t.f]}@${t.off}`, e);
+				texRetry.failed(t, e);
 				return settle(t, FAILED);
 			}
 			if (gov && t.cls < 0) {
@@ -16858,6 +19448,14 @@ function startTex(t, again, whole) {
 			if (gov) t.raw = !!r.bitmap || !r.format.startsWith("bc");
 			if (t.mp) t.had = r.cls;
 			else t.cls = r.cls;
+			if (again) {
+				if (t.texLost) {
+					t.mp.short = true;
+					gov?.texRetry();
+				}
+				texRetry.landed(t);
+			}
+			delete t.shown;
 			S.texels += r.w * r.h;
 			if (r.db) {
 				if (r.db < 36) {
@@ -16890,7 +19488,12 @@ function startTex(t, again, whole) {
 					emit(c, r.buf, r.spare.buf);
 				} else emit(c, r.buf);
 			}
-			if (again) return again();
+			if (again) {
+				again();
+				if (gov && t.state === LIVE && !t.mp.busy) gov.texLanded(t);
+				if (!t.mp?.busy) texRetry.idle(t);
+				return;
+			}
 			settle(t, LIVE);
 			if (t.mp) up.settle(t);
 		};
@@ -16914,7 +19517,7 @@ function startTex(t, again, whole) {
 			cls: t.cls,
 			kind: t.kind,
 			how
-		}, t, done);
+		}, t, done, unwanted);
 		decode({
 			type: "tex",
 			bytes,
@@ -16934,7 +19537,7 @@ function startTex(t, again, whole) {
 				h: r.h,
 				kind: t.kind,
 				how
-			}, t, done);
+			}, t, done, unwanted);
 			if (dropped()) {
 				r.bitmap.close();
 				return;
@@ -16953,7 +19556,7 @@ function startTex(t, again, whole) {
 					cls: r.cls,
 					kind: t.kind,
 					how
-				}, t, done) : done(null, err))
+				}, t, done, unwanted) : done(null, err))
 			});
 			gpu.postMessage({
 				id,
@@ -16965,8 +19568,56 @@ function startTex(t, again, whole) {
 				kind: t.kind,
 				how
 			}, [r.bitmap]);
-		});
+		}, unwanted);
 	});
+}
+/** Loads `t` again where the renderer holds nothing of it, coarse while it is held coarse. */
+function texRestore(t) {
+	const whole = () => {
+		if (gov) gov.texWhole(t);
+		else {
+			t.mp.busy = true;
+			startTex(t, () => {
+				t.mp.busy = false;
+				if (t.state === LIVE) up.settle(t);
+				flushSoon();
+			});
+		}
+	};
+	if (unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+	if (!opening?.restore) return whole();
+	t.mp.busy = true;
+	if (!opening.restore(t, (ok) => {
+		t.mp.busy = false;
+		if (t.state !== LIVE) {
+			texRetry.gone(t);
+			return;
+		}
+		if (ok) {
+			texRetry.landed(t);
+			t.mp.short = true;
+		}
+		if (!t.texLost) {
+			gov?.settle(t);
+			flushSoon();
+			return;
+		}
+		if (ok === false) {
+			whole();
+			return;
+		}
+		texRetry.ended(t);
+	})) {
+		t.mp.busy = false;
+		whole();
+	}
+}
+/** The renderer threw on a reload of `t` and kept class `cls`. */
+function texThrew(t, cls) {
+	if (t.state !== LIVE || !t.mp) return;
+	t.had = cls;
+	if (!t.mp.busy) texRetry.unraised(t, "upload failed");
+	flushSoon();
 }
 function startModel(m) {
 	m.state = LOADING;
@@ -17133,6 +19784,8 @@ function stopCell(c) {
 		dropDeps(c);
 	} else if (c.state === LOADING) {
 		if (c.read) c.read.dead = true;
+		heal.sweep();
+		if (!pool.length && heal.waiting()) queueMicrotask(dispatch);
 		if (c.piece) S.held -= c.size;
 		c.piece = null;
 		dropDeps(c);
@@ -17189,6 +19842,7 @@ function plan() {
 			hold: holding && !booting
 		});
 		leapt = false;
+		texRetry.moved();
 		land?.planned();
 		if (fresh && gate && hop) {
 			hop.begin();
@@ -17237,6 +19891,7 @@ function plan() {
 		}
 	}
 	start.sort((a, b) => a.prio - b.prio);
+	texRetry.moved();
 	for (const c of start) {
 		if (S.held > HOLD && c.prio > -10) {
 			deferred = true;
@@ -17303,7 +19958,10 @@ function govern(layers) {
 		acquire: (r, p, f) => acquire(r, p, f),
 		release: (r) => release(r),
 		reload: (t, f) => startTex(t, f),
-		gated: () => !!gate
+		gated: () => !!gate,
+		lost: (t) => {
+			if (t.state === LIVE) texRetry.lost(t);
+		}
 	};
 	const stop0 = stopCell;
 	if (guard) stopCell = guard;
@@ -17322,6 +19980,12 @@ function govern(layers) {
 			t.prio = Math.min(t.prio, 1);
 			startTex(t, done);
 		},
+		raising: (t) => {
+			if (texRetry.raising(t) && unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+		},
+		chose: texRetry.chose,
+		unraised: texRetry.ended,
+		idle: texRetry.idle,
 		full: (c) => {
 			if (S.held > HOLD && c.prio > -10) {
 				deferred = true;
@@ -17419,14 +20083,25 @@ onmessage = ({ data: m }) => {
 			break;
 		case "retex":
 			if (gov && m.whole) gov.stats.whole++;
-			if (m.lost) gov?.lost?.(texs[m.id]);
-			else gov?.again(texs[m.id]);
+			if (m.lost) {
+				delete texs[m.id].shown;
+				if (gov) gov.lost?.(texs[m.id]);
+				else if (texs[m.id].mp && texs[m.id].state === LIVE) texRetry.lost(texs[m.id]);
+			} else if (m.threw) texThrew(texs[m.id], m.cls);
+			else {
+				if (m.cls >= 0) texs[m.id].shown = m.cls;
+				gov?.again(texs[m.id]);
+			}
 			break;
 		case "kept":
+			delete texs[m.id].shown;
 			gov?.kept(texs[m.id], m.cls);
 			break;
 		case "cuthop":
 			if (!frozen && !booting) hop?.expect(m.x, m.z);
+			break;
+		case "model-lost":
+			models2?.refused(m.id, m.gen, m.ks);
 			break;
 		case "cramped":
 			gov?.cramp();
@@ -17448,6 +20123,26 @@ onmessage = ({ data: m }) => {
 				dir = m.dir ?? null;
 				leapt = true;
 			}
+			if (gov && !cfg.gl) S.models = (models2 = modelMend({
+				models,
+				texs,
+				active,
+				gov,
+				guess: (l) => guessGeo(l, cfg.geopack),
+				load: (l, m, f) => {
+					m.prio = Math.min(m.prio, -19);
+					return loadPiece(l, m, f);
+				},
+				texOf,
+				acquire: (r, p, f) => acquire(r, p, f),
+				release: (r) => release(r),
+				emit: (c, ...b) => emit(c, ...b),
+				eye: () => [ex, ez],
+				changed: flushSoon,
+				frozen: () => frozen,
+				held: () => booting || !!staged?.holding,
+				owes: (m, k) => !!staged?.owesModel?.(m, k)
+			})).stats;
 			spawn(cfg.workers);
 			openGpu();
 			const geo = new Float32Array(cells.length * 4);
@@ -17484,6 +20179,7 @@ onmessage = ({ data: m }) => {
 					dir = m.dir ?? dir;
 					holding = !!m.hold;
 					if (m.over) gov.overhead(m.over);
+					if (m.arena) gov.arena?.(m.arena);
 					if (m.jump) leapt = true;
 				}
 				plan();
@@ -17509,12 +20205,14 @@ onmessage = ({ data: m }) => {
 				land?.end();
 			}
 			if (!m.on && cfg.freeze) frozen = true;
+			if (!m.on) models2?.planned(true);
 			if (!m.on) S.rate = Math.min(S.rate, 6e6);
 			closeGpu();
 			pumpSoon();
 			break;
 		case "freeze":
 			frozen = m.on;
+			models2?.frozen(frozen);
 			if (!m.on) {
 				vx = vz = speed = 0;
 				et = -1;
@@ -17528,6 +20226,35 @@ onmessage = ({ data: m }) => {
 			unapplied -= m.bytes;
 			if (reads.length) pumpSoon();
 	}
+};
+let models2 = null;
+const piece0 = loadPiece, emit0 = emit, model0 = startModel, plan0 = plan, release0 = release, acquire0 = acquire;
+loadPiece = (src, owner, done, split, known) => piece0(src, owner, models2 && src.modelBase === void 0 ? (r, e) => {
+	models2.read(src, r, e, owner);
+	done(r, e);
+} : done, split, known);
+emit = (c, ...b) => {
+	models2?.sent(c);
+	emit0(c, ...b);
+};
+startModel = (m) => {
+	models2?.begins(m);
+	model0(m);
+};
+release = (m) => {
+	release0(m);
+	if (models2 && m.levels && !m.refs) {
+		if (!m.parked) models2.begins(m);
+		models2.left(m);
+	}
+};
+acquire = (r, p, f) => {
+	acquire0(r, p, f);
+	if (models2 && r.levels) models2.back(r);
+};
+plan = () => {
+	plan0();
+	models2?.planned();
 };
 const unstaged = onmessage;
 onmessage = (e) => {
@@ -17573,6 +20300,11 @@ onmessage = (e) => {
 			backed: () => unapplied > HOLD
 		});
 		({read, release, startTex, startModel, startCell, stopCell, loadPiece, emit, flush, plan} = K.W);
+		const inner = read;
+		read = K.W.read = (src, owner, done) => inner(src, owner, (b, e) => {
+			noteSource(b, src);
+			done(b, e);
+		});
 		plan = () => {
 			staged = K.begin(m.layers);
 			plan = K.W.plan;

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { watchVeoRescue } from '../companions/encounters.ts';
 import type { XZ } from '../../../core/data.ts';
 import { yawForward, yawFromDir } from '../../../core/geo.ts';
 import { GROUP, groups, RAPIER } from '../../../core/physics.ts';
@@ -17,9 +18,11 @@ import { away, segDist } from '../packs/veo/rules.ts';
 import { kit, type Plan, type Step } from '../plan.ts';
 import { keepTurns } from '../play-fix/orient/turns.ts';
 import { questWorld } from '../play-world/index.ts';
-import { carryOn, placeOf, Riders, thinAhead, type Kept } from '../play-world/orient/riders.ts';
+import { seatLook } from '../play-uniforms/gender.ts';
+import { personaFor, personLook, type Stamped } from '../persona.ts';
+import { carryOn, placeOf, riderLook, Riders, thinAhead, type Kept } from '../play-world/orient/riders.ts';
 import { makeBattery, makeLoad } from './battery.ts';
-import { CALLS, CHEERS, Deck, fill, FINALES, LATE, OPENERS, RIDERS, THANKS, WOBBLES } from './chatter.ts';
+import { CALLS, CHEERS, Deck, fill, FINALES, LATE, OPENERS, RiderDeck, THANKS, WOBBLES, type Rider } from './chatter.ts';
 import { allowance, BANK, CLEAN_PAY, Dispatch, GOLD_AT, heading, LAST, NEED, nextGoal, payFor, RUSH_PAY, RUSH_TIME, rushWindow, scoreFor, type Call, type CallKind, type Stop } from './dispatch.ts';
 import { rounded } from './lanes.ts';
 
@@ -59,12 +62,13 @@ function ahead(h: PackHost, b: Vehicle, reach: number) {
 
 type Phase = 'wait' | 'board' | 'go';
 class Stranded implements Kept {
-  call: Call; readonly who: string; readonly place: string;
+  call: Call; readonly who: string; readonly rider: Rider; readonly place: string;
   bike: Vehicle | null = null; person: Person | null = null; rover: Rover | null = null;
   phase: Phase = 'wait'; t = 0; staged = false; waved = false;
   spot: XZ;
+  look?: Stamped;
   private run: Scene; private sure = true; private legs = 0; private side = 1; private yaw = 0;
-  constructor(run: Scene, call: Call, who: string) { this.run = run; this.call = call; this.who = who; this.spot = call.kind === 'rolling' && call.onward ? call.onward.sample(0).at : call.stop.at; this.place = placeOf(this.rolling, call.stop.at); }
+  constructor(run: Scene, call: Call, who: Rider) { this.run = run; this.call = call; this.rider = who; this.who = who.name; this.spot = call.kind === 'rolling' && call.onward ? call.onward.sample(0).at : call.stop.at; this.place = placeOf(this.rolling, call.stop.at); }
 
   get at(): XZ { return this.bike ? xz(this.bike) : this.spot; }
   get rolling() { return this.call.kind === 'rolling'; }
@@ -94,11 +98,11 @@ class Stranded implements Kept {
     const b = this.bike;
     b.setKinematic(true);
     if (way) { this.rover = new Rover(s.ctx, b, way, 0); this.rover.accel = 2.5; this.rover.brake = 5; this.rover.reroute(way); }
+    const look = (this.look ??= personLook(riderLook(S.characters, this.who, personLook(kit.student(this.run.rng), this.rider, S.characters)), this.rider, S.characters));
+    seatLook(S.characters, b, look);
     if (this.rolling) return;
     b.unoccupied = true;
     const stand = off(at, yaw, side * 0.9, 0.2);
-    const look = S.characters?.resolve?.(kit.student(this.run.rng)) ?? kit.student(this.run.rng);
-    S.characters?.setDriver?.(b, look);
     this.person = new Person(s.ctx, s.ctx.scene, this.who, stand, yawTo(stand, c.route.sample(c.route.length - 15).at), look, c.kind === 'rush' && S.characters?.clipInfo?.('check_watch') ? 'check_watch' : 'phone');
   }
 
@@ -133,7 +137,7 @@ class Stranded implements Kept {
     this.phase = this.rolling ? 'go' : 'board'; this.t = 0;
     const s = this.run.h;
     if (this.person) { this.person.say(line); this.person.gesture('cheer'); }
-    else s.ctx.events.emit('ped:say', { text: line, x: this.at[0], y: s.ground(this.at).y + 1.9, z: this.at[1], name: this.who, kind: 'greet' });
+    else s.ctx.events.emit('ped:say', { text: line, x: this.at[0], y: s.ground(this.at).y + 1.9, z: this.at[1], name: this.who, kind: 'greet', gender: this.rider.gender, voice: personaFor(this.rider).voice });
   }
 
   rest() {
@@ -163,7 +167,7 @@ class Stranded implements Kept {
     }
     return !(d > 140 || (this.t > 4 && d > 15) || (this.t > 30 && d > 8));
   }
-  private mount() { if (!this.bike) return; this.bike.unoccupied = false; this.bike.driver = 'ai'; this.phase = 'go'; this.t = 0; }
+  private mount() { if (!this.bike) return; if (this.look) seatLook(this.run.h.ctx.services.characters, this.bike, this.look); this.bike.unoccupied = false; this.bike.driver = 'ai'; this.phase = 'go'; this.t = 0; }
 
   clear() {
     this.person?.remove(); this.person = null;
@@ -173,7 +177,7 @@ class Stranded implements Kept {
   }
 }
 
-function riderFor(riders: Riders, run: Scene, call: Call, who: string) {
+function riderFor(riders: Riders, run: Scene, call: Call, who: Rider) {
   const old = call.kind === 'rolling' ? undefined : riders.find<Stranded>(placeOf(false, call.stop.at));
   if (!old) return new Stranded(run, call, who);
   old.again(run, call); riders.hold(old);
@@ -202,11 +206,11 @@ export class Run {
   private age = 0; private again = 0; private out = 0; private due = 0; private flash = 0; private title = '';
   private clean = true; private earned = 0; private fretted = false; private held = 0;
   private prev: XZ; private unmark?: () => void; private over = false;
-  private names: Deck<string>;
+  private names: RiderDeck;
   private calls: Record<CallKind, Deck<string>>; private thanks: Record<CallKind, Deck<string>>;
   private looked = 0; private unlook?: () => void;
 
-  constructor(s: Session, rides: Rides, d: Dispatch, step: Step, first: Call, who: string, names: Deck<string>, rng: () => number, turn: number, early?: { riders: Riders; n: Stranded }) {
+  constructor(s: Session, rides: Rides, d: Dispatch, step: Step, first: Call, who: Rider, names: RiderDeck, rng: () => number, turn: number, early?: { riders: Riders; n: Stranded }) {
     this.s = s; this.rides = rides; this.d = d; this.step = step; this.rng = rng; this.turn = turn;
     const decks = (o: Record<CallKind, string[]>) => ({ swap: new Deck(o.swap, rng), rush: new Deck(o.rush, rng), rolling: new Deck(o.rolling, rng) });
     this.names = names; this.calls = decks(CALLS); this.thanks = decks(THANKS);
@@ -474,8 +478,8 @@ export function rescueJob(net: Network, big: boolean, get: () => Rides | undefin
       const r = get(), start = d.origin(from);
       const first = d.next(start, null, 0, [], rng, n);
       if (!first) return null;
-      const names = new Deck(RIDERS, rng), who = names.draw();
-      step.at = first.stop.at; step.text = goalText(first, who);
+      const names = new RiderDeck(rng), who = names.draw();
+      step.at = first.stop.at; step.text = goalText(first, who.name);
       let run: Run | undefined, early: { riders: Riders; n: Stranded } | undefined;
       step.script = { tick: (_s, dt) => { run?.tick(dt); return false; }, hide: () => !!run?.aboard, draw: (_s, fx) => run?.draw(fx) };
       return {
@@ -528,3 +532,5 @@ export function offerRescue(h: PackHost, get: () => Rides | undefined) {
     run: () => h.start(RESCUE),
   });
 }
+
+watchVeoRescue(Run.prototype);

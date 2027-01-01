@@ -1,5 +1,6 @@
 import type { Ctx } from '../../../core/types.ts';
 import type { SoundHandle } from '../../audio/api.ts';
+import { borrowing } from '../../../core/peaceful-borrow/borrow.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 
 const RINGS = 6, QUIET = 25;
@@ -21,7 +22,7 @@ export class CarAlarm {
 
   trip(v: Vehicle) {
     const now = this.ctx.time ?? 0;
-    if (this.v || v.indicator || v.driver !== 'none' || v.health <= 0) return false;
+    if (borrowing() || this.v || v.indicator || v.driver !== 'none' || v.health <= 0) return false;
     if (!this.always && (now < this.again || this.rung.has(v) || !fitted(v))) return false;
     const st = this.ctx.services.vehicles?.status?.(v);
     if (st && (!st.drivable || st.flipped)) return false;

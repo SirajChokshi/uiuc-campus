@@ -22,6 +22,8 @@ import type { Sites } from '../../sites.ts';
 import { adoptCar, adoptPerson, type Adopted } from '../hooks.ts';
 import { questWorld, type After, type Area, type Keep, type QuestSet, type QuestWorld, type SetOpts } from '../index.ts';
 import { UNLOAD } from '../world.ts';
+import { castLook, driverOf, fitsLook, seedOf } from '../persona.ts';
+import { storyCast } from '../story/persona.ts';
 
 export interface Lot {
   ctx: Ctx;
@@ -264,7 +266,8 @@ export class Patch {
   }
   where(e: Extra): XZ { return e.out ? xz(e.out.ped) : e.p.at ?? e.home; }
 
-  private spawn(who: Who, at: XZ, pose: Anim, face: XZ): Person {
+  private spawn(c: Who, at: XZ, pose: Anim, face: XZ): Person {
+    const who = storyCast(this.ctx.services.characters, c);
     if (this.st) return this.st.cast(who, at, pose, face);
     const p = new Person(this.lot.crowd, who, at, kit.yawTo(at, face), pose);
     p.face(face);
@@ -290,6 +293,7 @@ export class Patch {
       },
       alive: (e) => !!e.out || !e.p.retired,
       reuse: (e) => {
+        if (!fitsLook(e.p.look, castLook(storyCast(this.ctx.services.characters, who).look, { name: who.name }, this.ctx.services.characters))) return false;
         if (e.out) {
           const a = e.out.release();
           e.out = null;
@@ -369,6 +373,7 @@ export class Patch {
         const v = attempt(() => (S.vehicles?.spawn ? S.vehicles.spawn(kind, at[0], at[1], yaw, opts) : this.st?.s.spawn(kind, at, yaw, opts))) ?? null;
         if (!v) return null as unknown as Jam;
         spare(v);
+        if (opts.driver === 'ai') driverOf(S.characters, v, { seed: seedOf(`wake:${id}`), outfit: 'casual', backpack: false });
         const j: Jam = { id, v, home: [at[0], at[1]], yaw, y: v.position.y, wait: -1, off: false, taken: false, used: true };
         park(j);
         return j;

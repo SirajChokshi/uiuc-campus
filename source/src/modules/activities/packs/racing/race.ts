@@ -9,12 +9,13 @@ import { Getaway } from '../../play-speed/getaway.ts';
 import type { Path } from '../../graph.ts';
 import type { Session } from '../../packs.ts';
 import { kit, type Plan, type Step } from '../../plan.ts';
+import { handRoles, issue, keepLook } from '../../play-uniforms/gender.ts';
 import type { Sites } from '../../sites.ts';
 import { Driver, type Body, type Field } from './driver.ts';
 import { Ladder, Pacemaker, rangeOf, type Duel } from './duel.ts';
 import { offerRematch } from './rematch.ts';
 import { showResults, type Outcome } from './results.ts';
-import { Banter, Mouth, type Cue, type Racer } from './roster.ts';
+import { Banter, Mouth, seatRival, type Cue, type Racer } from './roster.ts';
 import { CUT_COLOR, Shortcuts } from './shortcuts.ts';
 import { styleName, Stunts, type Stunt } from './stunts.ts';
 import { awardFor, order, styleForm, ordinal, pacing, prize, slots, sprintEdge, type Pace } from './rules.ts';
@@ -89,7 +90,7 @@ const body = (): Body => ({ s: 0, o: 0, v: 0, vo: 0, halfW: 0, halfL: 0 });
 export function racePlan(sites: Sites, spec: RaceSpec): Plan {
   const t = (spec.track ??= makeTrack(sites, spec.course, spec.bike));
   const grid = gridSlots(t, spec.field.length + 1), mine = grid[grid.length - 1], g0 = t.at(mine.s, mine.o);
-  const stock = (spec.steps ?? kit.raceSteps(spec.course, !spec.bike)).map((q) => ({ ...q }));
+  const stock = (spec.steps ?? kit.raceSteps(spec.course, !spec.bike)).map((q) => (q.npc ? { ...q, npc: { ...q.npc, appearance: issue(keepLook(q.npc.appearance, 'race marshal')) } } : { ...q }));
   const total = grid.length;
   let race: Race | undefined, list: Gate[] = [];
 
@@ -104,7 +105,7 @@ export function racePlan(sites: Sites, spec: RaceSpec): Plan {
       crowd: spec.bike ? 0.1 : 0.2,
       countdown: 3,
       timeout: 'You ran out of time',
-      stage(w, h, ahead) { stageGrid(w, h, venueOf(t, spec.bike, spec.field), ahead); },
+      stage(w, h, ahead) { handRoles(h?.ctx?.services?.pedestrians); stageGrid(w, h, venueOf(t, spec.bike, spec.field), ahead); },
       begin(s) {
         const why = blocked(s);
         if (why) { s.fail(why); return; }
@@ -194,6 +195,7 @@ class Race {
     held.rivals.forEach((one, i) => {
       if (!one) return;
       const { v, who } = one, slot = grid[i], q = t.at(slot.s, slot.o);
+      seatRival(s.ctx.services.characters, v, who);
       const d = new Driver(v, t, new Float32Array(t.n).fill(10), slot.s, slot.o);
       d.extra = spec.bike ? 8 : 14;
       d.getaway = new Getaway(!spec.duel);

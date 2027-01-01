@@ -1,6 +1,8 @@
 import { refused } from '../peaceful-cops/seal.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Anim } from '../../characters/api.ts';
+import type { Anim, Character, Gender } from '../../characters/api.ts';
+import { readFrom } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import type { Agent } from '../../pedestrians/agent.ts';
 import { LOWEST } from '../../pedestrians/levels.ts';
 import type { Reaction } from '../../pedestrians/api.ts';
@@ -10,13 +12,14 @@ import type { Sim } from '../../pedestrians/sim.ts';
 import type { OfficerInfo, PoliceService } from '../api.ts';
 
 const STEP = 0.1, LANE = 1.8, CLEAR = 2.5;
-const LINES = ['Sorry, officer!', 'Whoa! Go ahead!', 'Coming through, I guess!', 'Careful!', 'Don\'t mind me, officer!'];
+const LINES = ['Sorry, officer! Go ahead, {address}.', 'Whoa! Go ahead!', 'Coming through, I guess!', 'Careful!', 'Don\'t mind me, officer!'];
 const DROP: ReadonlySet<Reaction> = new Set(['glance', 'meet', 'shelter', 'play', 'aside', 'avoid', 'watch', 'point', 'startle']);
 const KEEP: ReadonlySet<Reaction> = new Set(['report', 'film', 'gawk', 'gape']);
 
 interface Cop { o: OfficerInfo; x: number; z: number; ux: number; uz: number; sp: number; seen: number }
 
 export class MakeWay {
+  gender: (o: OfficerInfo) => Gender | null = (o) => readFrom(null, (o as { ch?: Character }).ch?.appearance, (o as { ch?: Character }).ch) ?? o.gender ?? null;
   private c: Crowd;
   private police: () => PoliceService | undefined;
   private wait = 0;
@@ -92,7 +95,7 @@ export class MakeWay {
         act.px = -k.uz * s * push; act.pz = k.ux * s * push;
       }
       c.walk(a, act, to, speed);
-      if (a.dist < 14 && c.now > this.sayAt && c.say(a, LINES[a.id % LINES.length], 'annoyed')) this.sayAt = c.now + 10;
+      if (a.dist < 14 && c.now > this.sayAt && c.say(a, pronouns(LINES[a.id % LINES.length], this.gender(k.o)), 'annoyed')) this.sayAt = c.now + 10;
     }
   }
 
@@ -131,6 +134,7 @@ export class MakeWay {
 export function makeWayForOfficers(ctx: Ctx, sim: Sim) {
   if (refused('makeWayForOfficers')) return;
   const c = sim.crowd, o = new MakeWay(c, () => ctx.services.police), up = c.update.bind(c);
+  o.gender = (k) => { const ch = (k as { ch?: Character }).ch; return readFrom(ctx.services.characters, ch?.appearance, ch) ?? k.gender ?? null; };
   c.update = (dt, vehicles) => {
     up(dt, vehicles);
     if (sim.wanted > 0) o.update(dt);

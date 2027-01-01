@@ -1,5 +1,8 @@
 import { makeRng } from '../../core/load.ts';
 import type { Appearance } from './api.ts';
+import { drawnGender, femaleShare, retiredGender, savedGender, type Gender } from './gender/index.ts';
+export { femaleShare, oldGender } from './gender/index.ts';
+import { appearanceGender, askedGender, isOfficer } from './identity/gender.ts';
 
 export type Outfit = NonNullable<Appearance['outfit']>;
 export const OUTFITS: Outfit[] = ['casual', 'student', 'police', 'staff', 'athlete', 'player'];
@@ -21,7 +24,7 @@ export interface Look {
   sleeve: number; legs: number; hem: number; loose: number; style: number; beard: number; denim: number; eye: number;
   parts: number; print: number; backPrint: number; variant: number;
 }
-export interface Person { seed: number; hero: boolean; base: Outfit; mirror?: boolean }
+export interface Person { seed: number; hero: boolean; base: Outfit; mirror?: boolean; gender?: Gender }
 
 const SKIN = ['#dcae8e', '#d2a07e', '#c49070', '#b07c58', '#9c6a46', '#83563a', '#6c4630', '#5a3a29'];
 const HAIR_LIGHT = ['#2a1c14', '#3d2819', '#5a3b22', '#7a5230', '#8f6c44', '#a68a5e', '#6e3822', '#1c1512'];
@@ -35,24 +38,27 @@ const PACKS = ['#26292e', '#2f3e57', '#5a2328', '#3d5a45', '#6e7278', '#a38249',
 export function makeLook(a: Appearance, seed: number, who?: Person): Look {
   const id = a.seed ?? who?.seed ?? seed;
   const idr = makeRng(id, 'person');
-  const outfit = outfitOf(a, idr());
-  const hero = who ? who.hero && (a.seed === undefined || a.seed === who.seed) : outfit === 'player';
-  const base = who?.base ?? outfit;
+  const dressed = outfitOf(a, idr());
+  const hero = who ? who.hero && (a.seed === undefined || a.seed === who.seed) : dressed === 'player';
+  const base = who?.base ?? dressed;
+  const outfit = !hero && dressed !== 'player' && isOfficer(a.occupation) ? 'police' : dressed;
   const r = makeRng(id, `clothes:${outfit}`);
   const tools = (g: () => number) => ({ pick: <T>(l: readonly T[]) => l[Math.floor(g() * l.length)], chance: (p: number) => g() < p, range: (x: number, y: number) => x + (y - x) * g() });
   const me = tools(idr), { pick, chance } = tools(r);
 
-  const female = !hero && me.chance(base === 'police' ? 0.3 : 0.5);
+  const usual = drawnGender(hero ? 0 : idr(), base, hero);
+  const gender = askedGender(a) ?? who?.gender ?? appearanceGender(a, id, savedGender(a.identity) ?? retiredGender(a.model) ?? usual, femaleShare(base));
+  const female = gender === 'female';
   const tone = hero ? 3 : Math.floor(Math.pow(idr(), 1.2) * SKIN.length);
   const faces = tone >= 5 ? [0, 3, 6] : tone >= 2 ? [1, 4, 6, 7, 3] : [2, 5, 7, 1];
   const older = !hero && (base === 'staff' || base === 'casual' || base === 'police') && me.chance(0.22);
   const fit = base === 'athlete';
   const L: Look = {
     outfit, female,
-    height: hero ? 1.79 : female ? me.range(1.56, 1.75) + (fit ? 0.04 : 0) : me.range(1.68, 1.89) + (fit ? 0.04 : 0),
+    height: hero ? (female ? 1.68 : 1.79) : female ? me.range(1.56, 1.75) + (fit ? 0.04 : 0) : me.range(1.68, 1.89) + (fit ? 0.04 : 0),
     fem: female ? me.range(0.9, 1.05) : me.range(0, 0.1),
     weight: hero ? 0 : fit ? me.range(-0.3, 0.2) : me.range(-0.5, older ? 0.9 : 0.7),
-    muscle: hero ? 0.5 : fit ? me.range(0.6, 1) : base === 'police' ? me.range(0.3, 0.7) : me.range(0, 0.4),
+    muscle: hero ? (female ? 0.2 : 0.5) : fit ? me.range(0.6, 1) : base === 'police' ? me.range(0.3, 0.7) : me.range(0, 0.4),
     face: hero ? 6 : me.pick(faces), faceW: me.range(0.6, 1.1),
     skin: SKIN[tone],
     hair: hero ? '#2a1c14' : older && me.chance(0.6) ? me.pick(['#8d8a86', '#aaa7a2', '#5f5a55']) : tone <= 1 ? me.pick(HAIR_LIGHT) : tone <= 3 && me.chance(0.3) ? me.pick(HAIR_LIGHT.slice(0, 4)) : me.pick(HAIR_DARK),
@@ -142,7 +148,7 @@ export function makeLook(a: Appearance, seed: number, who?: Person): Look {
   let capped = (L.parts & bit('policeCap')) !== 0;
   if (!hero && chance(hat)) { add('cap'); capped = true; }
   const curly = tone >= 5;
-  const hair: Part | null = hero ? 'hairQuiff' : female
+  const hair: Part | null = hero ? (female ? 'hairPony' : 'hairQuiff') : female
     ? me.pick<Part>(curly ? ['hairAfro', 'hairCurly', 'hairBun', 'hairPony', 'hairLong'] : ['hairLong', 'hairLong', 'hairBob', 'hairPony', 'hairPony', 'hairBun', 'hairCurly'])
     : older && me.chance(0.25) ? null : me.pick<Part>(curly ? ['hairCrop', 'hairAfro', 'hairCurly', 'hairCrop'] : ['hairCrop', 'hairCrop', 'hairQuiff', 'hairQuiff', 'hairCurly']);
   if (hair) add(capped && ['hairAfro', 'hairCurly', 'hairQuiff', 'hairBun'].includes(hair) ? (female ? 'hairPony' : 'hairCrop') : hair);

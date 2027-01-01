@@ -1,6 +1,7 @@
 import type { Line } from '../../packs/story/cast.ts';
 import { Patience, ramp, type Felt, type Mood } from '../../play-patience/patience.ts';
 import type { Perk } from './contract.ts';
+import { ofMo } from './mo.ts';
 
 export const RATTLED = 95;
 
@@ -19,7 +20,7 @@ export function holdUp(mo: Patience, now: number, wide: number, speed: number): 
 
 export const HOLD_LINES: Record<Mood, Line[]> = {
   easy: ['Sal: Oop, missed that one. Mo will hold up if you want to go back for it.', 'Sal: Box back there. Mo’s dawdling for us.'],
-  sore: ['Sal: Another one behind us. Mo’s tapping the wheel, but he’s waiting.', 'Sal: We dropped another. Mo’s sighing in Morse code.'],
+  sore: [ofMo('Sal: Another one behind us. Mo’s tapping the wheel, but {he}’s waiting.'), 'Sal: We dropped another. Mo’s sighing in Morse code.'],
   cross: ['Sal: Mo’s really itching to go. Grab that one quick.', 'Sal: Mo’s honking with feeling. Hurry back for it.'],
   done: ['Sal: Mo’s done waiting. Onward.'],
 };

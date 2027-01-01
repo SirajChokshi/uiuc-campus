@@ -4,13 +4,14 @@ import type { Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { coursePlan } from '../../ndoor1/courserun.ts';
 import { rngFrom } from '../../sites.ts';
+import { HOSTS } from './people.ts';
 import { describeSpot, type Gazetteer } from './gazetteer.ts';
 import { Outing, outingPlan, type Beat, type Goal } from './outing.ts';
 import type { Prop } from './props.ts';
 import { along, bearing, degText, orientScore, ORIENT, roundTo, turn, wrap360 } from './rules.ts';
 
 export const ORIENT_REWARD = kit.wage(150);
-const HOST = 'Mikko';
+const HOST = HOSTS.compass.name;
 export interface Control { at: XZ; from: XZ; deg: number; len: number; where: string; code: number; decoy?: { at: XZ; code: number } }
 
 export function layCourse(G: Gazetteer, start: XZ, rng: () => number): Control[] {
@@ -55,7 +56,7 @@ class OrientRun extends Outing {
 
   constructor(s: Session, c: Control[], par: number, limit: number, again: boolean) {
     super(s); this.c = c; this.par = par; this.limit = limit; this.from = s.here;
-    const m = this.person(HOST, s.sites.nearby(s.here, 2.5, 4, s.ctx.services.player.yaw + 0.8), { seed: 7781, outfit: 'athlete' });
+    const m = this.person(HOST, s.sites.nearby(s.here, 2.5, 4, s.ctx.services.player.yaw + 0.8), HOSTS.compass.look);
     m.stand(s.here); m.gesture('wave');
     this.say(HOST, again ? 'New course today. Off you go!' : `Welcome! No markers on this course. Find ${c.length} flags by compass and pace count.`);
     this.music(0.45, 'quest');

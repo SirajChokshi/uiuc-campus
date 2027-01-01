@@ -10,6 +10,7 @@ import type { Sites } from '../../sites.ts';
 import type { Place, PlaceKind } from './api.ts';
 import { placeAt } from './places.ts';
 import { kerbSpots, onRoute } from './route.ts';
+import { castLook, groupOf } from '../persona.ts';
 
 export interface Fans { name: string; short: string; line: string; at: PlaceKind[] }
 export const FANS: Fans[] = [
@@ -59,7 +60,9 @@ export function layCrowds(sites: Sites, path: Path, from: number, to: number, n:
 
 export function fanLook(c: Crowd, i: number, rng: Rng): Appearance {
   const k = fansOf(c.fans.short), seed = Math.floor(rng() * 1e6);
-  return { seed, outfit: k.outfit, backpack: false, ...(k.occupation && i % 2 ? { occupation: k.occupation } : { shirt: k.shirt }) };
+  const visiting = /^(Alum|Proud parent|Tourist)$/.test(c.fans.short);
+  const group = groupOf(c.fans.name, true) ?? (visiting ? null : groupOf(c.place?.name, false));
+  return castLook({ seed, outfit: k.outfit, backpack: false, ...(k.occupation && i % 2 ? { occupation: k.occupation } : { shirt: k.shirt }) }, { role: visiting ? 'spectator' : 'onlooker', group });
 }
 export const fanIdle = (c: Crowd, i: number): Anim => { const k = fansOf(c.fans.short); return k.idle[i % k.idle.length]; };
 export const fanJoy = (c: Crowd, i: number): Anim => { const k = fansOf(c.fans.short); return k.joy[i % k.joy.length]; };

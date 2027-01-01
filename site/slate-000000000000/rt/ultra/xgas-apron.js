@@ -4,6 +4,8 @@
 // to a few millimetres above it; the rest of the apron follows its lowered neighbours, so the sheet stays smooth.
 
 import { readPiece } from '../format.js';
+import { repackMoved } from '../big-cells-moved.js';
+import { dropAhead } from '../big-cells-records.js';
 
 export const APRON = {
   keep: 0.005,   // metres left between apron and paving
@@ -17,29 +19,30 @@ const NONE = 0, UNDER = 1, OVER = 2;
 /** What a material is to the settling. */
 export const roleOf = (fam, param) => (fam === 17 && param === 2 ? OVER : fam === 16 || fam === 17 ? UNDER : NONE);
 
-/** Lowers apron vertices of piece `p` in place. `role(material)` gives roleOf. Returns how many moved. */
-export function settle(p, role) {
+/** Lowers apron vertices of piece `p` in place. `role(material)` gives roleOf. Returns how many moved. `mark` gets 1 at each. */
+export function settle(p, role, mark = null, roles = null) {
   const nv = p.vert?.count ?? 0, nc = p.cluster?.count ?? 0;
   if (!nv || !nc) return 0;
   const f = new Float32Array(p.buf, p.vert.off, nv * 8), u = new Uint32Array(p.buf, p.vert.off, nv * 8);
   const C = new Uint32Array(p.buf, p.cluster.off, nc * 12), I = new Uint32Array(p.buf, p.index.off, p.index.count);
   const roleAt = (v) => role(u[v * 8 + 7] & 0xffff);
   let any = false;
-  for (let v = 0; v < nv && !any; v++) any = roleAt(v) === OVER;
+  if (roles) { for (let v = 0; v < nv && !any; v++) any = roles[u[v * 8 + 7] & 0xffff] === OVER; }
+  else for (let v = 0; v < nv && !any; v++) any = roleAt(v) === OVER;
   if (!any) return 0;
   const R = new Uint8Array(nv), F = new Float32Array(p.buf, p.cluster.off, nc * 12);
   for (let v = 0; v < nv; v++) R[v] = roleAt(v);
-  const over = [], under = [];
+  const over = [], later = [];
   for (let c = 0; c < nc * 12; c += 12) {
     // Beyond the reach of screen occlusion the step does not show.
     if ((C[c + 7] & 3) !== 0 || F[c + 8] > APRON.far) continue;
     const b = C[c + 6];
     for (let i = C[c + 4], e = i + C[c + 5] - 2; i < e; i += 3) {
       const r = R[b + I[i]];
-      if (r !== NONE) (r === OVER ? over : under).push(b + I[i], b + I[i + 1], b + I[i + 2]);
+      if (r === OVER) over.push(b + I[i], b + I[i + 1], b + I[i + 2]); else if (r === UNDER) later.push(b, i);
     }
   }
-  if (!over.length || !under.length) return 0;
+  if (!over.length || !later.length) return 0;
 
   // Apron vertices, welded by place so that split copies move together.
   const weld = new Map(), node = new Int32Array(nv).fill(-1), X = [], Y = [], Z = [], edges = [], tris = [];
@@ -59,8 +62,8 @@ export function settle(p, role) {
   const gw = Math.floor((x1 - x0) / S) + 1, gh = Math.floor((z1 - z0) / S) + 1;
   if (gw * gh > 1 << 18) return 0;
   const bins = new Array(gw * gh);
-  for (let i = 0; i < under.length; i += 3) {
-    const a = under[i] * 8, d = under[i + 1] * 8, g = under[i + 2] * 8;
+  for (let i = 0; i < later.length; i += 2) {
+    const b = later[i], j = later[i + 1], a = (b + I[j]) * 8, d = (b + I[j + 1]) * 8, g = (b + I[j + 2]) * 8;
     const lo = Math.min(f[a], f[d], f[g]), hi = Math.max(f[a], f[d], f[g]), lz = Math.min(f[a + 2], f[d + 2], f[g + 2]), hz = Math.max(f[a + 2], f[d + 2], f[g + 2]);
     if (hi < x0 || lo > x1 || hz < z0 || lz > z1) continue;
     const i0 = Math.max(0, Math.floor((lo - x0) / S)), i1 = Math.min(gw - 1, Math.floor((hi - x0) / S)), j0 = Math.max(0, Math.floor((lz - z0) / S)), j1 = Math.min(gh - 1, Math.floor((hz - z0) / S));
@@ -111,7 +114,7 @@ export function settle(p, role) {
   }
 
   let moved = 0;
-  for (let v = 0; v < nv; v++) { const k = node[v]; if (k >= 0 && drop[k] > 0) { f[v * 8 + 1] -= drop[k]; moved++; } }
+  for (let v = 0; v < nv; v++) { const k = node[v]; if (k >= 0 && drop[k] > 0) { f[v * 8 + 1] -= drop[k]; moved++; if (mark) mark[v] = 1; } }
   return moved;
 }
 
@@ -138,9 +141,17 @@ export function settleAprons(app) {
     done.add(piece.buf);
     const t = performance.now();
     try {
-      const m = settle(piece, (i) => roles[i] ?? NONE);
+      const pre = piece.geopack ?? piece.repack, mark = pre?.ahead ? new Uint8Array(piece.vert.count) : null;
+      const m = settle(piece, (i) => roles[i] ?? NONE, mark, roles);
       // A layout packed ahead holds the old heights.
-      if (m) { piece.geopack = undefined; stats.pieces++; stats.moved += m; }
+      if (m) {
+        const whole = !!piece.geopack;
+        piece.geopack = piece.repack = undefined;
+        dropAhead(piece);
+        stats.pieces++; stats.moved += m;
+        const g = mark ? repackMoved(piece, pre, mark) : null;
+        if (g) piece[whole ? 'geopack' : 'repack'] = g;
+      }
     } catch (e) { console.warn('xgas: apron left as baked', e); }
     stats.ms += performance.now() - t;
     return piece;

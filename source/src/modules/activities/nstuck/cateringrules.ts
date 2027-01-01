@@ -92,7 +92,7 @@ export function crowdSpots(home: XZ, from: XZ, want: number, fits: (p: XZ) => bo
 
 export interface Group { name: string; look: Partial<Appearance>; waits: Anim[]; call: string[]; joy: string[] }
 
-const G = (name: string, look: Partial<Appearance>, waits: Anim[], call: string[], joy: string[]): Group => ({ name, look: { backpack: false, ...look }, waits, call, joy });
+const G = (name: string, look: Partial<Appearance>, waits: Anim[], call: string[], joy: string[]): Group => ({ name, look: { backpack: false, role: name, ...look }, waits, call, joy });
 
 export const GROUPS: Record<string, Group> = {
   'Committee chair': G('committee member', { outfit: 'staff', shirt: '#5b6b8c' }, ['talk', 'check_watch', 'hands_on_hips'], ['Motion to take a tray!', 'I’ll second that tray!'], ['All in favour!', 'Carried unanimously!']),

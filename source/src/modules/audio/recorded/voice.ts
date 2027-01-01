@@ -1,17 +1,20 @@
 import type { SayKind } from '../../pedestrians/api.ts';
-import type { Register } from '../mixer.ts';
+import { decideGender, type Gender } from '../../characters/api.ts';
+import { lineSpeaker, speakerFor, type Speaker } from '../voice/speakers.ts';
 
-export function speaker(id: number): { voice: Register; pitch: number } {
-  const h = Math.imul(Math.abs(Math.trunc(id)) + 1, 0x9e3779b1) >>> 0;
-  return { voice: (h >>> 16) & 1 ? 'high' : 'low', pitch: 0.95 + ((h >>> 20) % 11) * 0.01 };
-}
+export const speaker = (id: number, who?: Gender | object | null): Speaker => speakerFor(id, who);
 
 const LAUGH = /(^|[^a-z])(ha){2,}h?\b|^ha[!,.]/i;
 
 export const spacing = (kind: SayKind | undefined, roll: number) => (kind === 'chatter' ? 3 + roll * 4 : 1 + roll * 0.8);
 
-export function spoken(text: string, kind: SayKind | undefined, id: number, roll = 1): { name: string; voice: Register; pitch: number; volume: number; range: number } {
-  const who = speaker(id);
+const lineOf = (p: object) => {
+  const { gender, voice } = p as { gender?: Gender; voice?: unknown };
+  return { ped: p, gender, voice };
+};
+
+export function spoken(text: string, kind: SayKind | undefined, of: Speaker | number, roll = 1, person?: object): Speaker & { name: string; volume: number; range: number } {
+  const who = typeof of !== 'number' ? of : person ? lineSpeaker(undefined, lineOf(person), null, of) : speaker(of, decideGender({ seed: of }));
   if (kind === 'panic' && roll < 0.3) return { name: 'scream', ...who, volume: 1, range: 8 };
   if (LAUGH.test(text)) return { name: 'life_laugh', ...who, volume: kind === 'chatter' ? 0.7 : 1.1, range: 5 };
   const volume = kind === 'chatter' ? 0.75 : kind === 'greet' || !kind ? 0.85 : 1.05;

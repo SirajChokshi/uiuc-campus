@@ -7,6 +7,7 @@ import type { Figure } from '../../../packs/jobs/shift.ts';
 import { kit } from '../../../plan.ts';
 import { GOLD, RIVALS, type Host, type Incident, type Spot } from '../api.ts';
 import { CAP, Finale, follow, sloppy } from './stage.ts';
+import { castLook } from '../../persona.ts';
 
 interface Pest { s: number; at: XZ; post: XZ; f: Figure | null; pals: Figure[]; boss: boolean; big: boolean; state: 'wait' | 'on' | 'won' | 'lost'; fuse: number; max: number; need: number; hits: number; cool: number; off?: () => void }
 
@@ -82,10 +83,10 @@ export function stand(h: Host, spot: Spot): Incident {
     prepare() {
       for (const p of pests) {
         if (h.seen(p.at) || h.sh.s.sites.onRoadway(p.at)) continue;
-        p.f = h.person(p.at, kit.yawTo(p.at, p.post), kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), 'idle', { role: 'foe', name: RIVALS.short, judge: () => true });
+        p.f = h.person(p.at, kit.yawTo(p.at, p.post), castLook(kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), { role: 'prankster' }), 'idle', { role: 'foe', name: RIVALS.short, judge: () => true });
         p.f?.play('hands_on_hips', 'idle');
         for (const q of h.kerb(p.s, 8).filter((k) => dist(k, p.at) > 1 && dist(k, p.at) < 5).slice(0, (p.boss ? 3 : p.big ? 2 : 1) - (h.sh.low ? 1 : 0))) {
-          const pal = h.person(q, kit.yawTo(q, p.post), kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), 'idle', { role: 'foe', name: RIVALS.short, judge: () => true });
+          const pal = h.person(q, kit.yawTo(q, p.post), castLook(kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), { role: 'prankster' }), 'idle', { role: 'foe', name: RIVALS.short, judge: () => true });
           if (pal) p.pals.push(pal);
         }
         const side = local(p.at, kit.yawTo(p.at, p.post), -1, 1.4);

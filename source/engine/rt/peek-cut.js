@@ -35,7 +35,7 @@ const hash = (k) => { const h = Math.imul(k ^ (k >>> 16), 0x2c1b3c6d) >>> 0; ret
 
 const way = (k) => {
   const s = `(h + ${k * SLOT}u)`;
-  return `  mask |= select(0u, T[${s} + 3u], (T[${s}] == e.first) & (T[${s} + 1u] == e.base) & (T[${s} + 2u] == e.count));`;
+  return `  mask |= select(0u, T[${s} + 3u], (T[${s}] == e.first) & (T[${s} + 1u] == e.base) & (T[${s} + 2u] == e.count + select(0u, (e.key >> 24u) * 3u, e.key != 0xffffffffu)));`;
 };
 
 const code = (L) => {
@@ -65,12 +65,13 @@ fn one(i: u32, lane: u32) {
       let b0 = ctr[bk * 8u + 2u];
       let end = b0 + ctr[bk * 8u];
       var o = e.out + b0;
-      if ((kind < 5u) & (e.key != 0xffffffffu)) { o = e.out + ctr[${bin}u + e.key * 2u + 1u]; }
+      if ((kind < 5u) & (e.key != 0xffffffffu)) { o = e.out + ctr[${bin}u + (e.key & 0xffffu) * 2u + 1u]; }
       let cnt = min(min(e.count, end - min(o, end)), 384u) / 3u;
       for (var t = lane; t < cnt; t += 16u) {
         let at = o + t * 3u;
         let a = dst[at];
-        let bit = (T[mask + (t >> 5u)] >> (t & 31u)) & 1u;
+        let q = t + select(0u, (e.key >> 16u) & 127u, e.key != 0xffffffffu);
+        let bit = (T[mask + (q >> 5u)] >> (q & 31u)) & 1u;
         // The high bits of an index name the entry that wrote it.
         if ((bit == 1u) & ((a >> 10u) == i)) {
           dst[at + 1u] = a;

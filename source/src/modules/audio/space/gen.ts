@@ -28,9 +28,10 @@ const GLOTTIS = Float32Array.from({ length: 1025 }, (_, i) => {
 });
 
 export class Canvas {
+  readonly voices: Synth['voices'];
   readonly b: Float32Array; readonly n: number; readonly rate: number; readonly rng: Rng; readonly w: () => number; readonly wrap: boolean;
   constructor(s: Synth | Canvas, wrap = true) {
-    this.rate = s.rate; this.rng = s.rng; this.w = white(s.rng); this.wrap = wrap;
+    this.voices = s.voices; this.rate = s.rate; this.rng = s.rng; this.w = white(s.rng); this.wrap = wrap;
     this.b = s instanceof Canvas ? new Float32Array(s.n) : s.buf; this.n = this.b.length;
   }
   get dur() { return this.n / this.rate; }
@@ -165,7 +166,7 @@ export interface Talk { pitch: number; amp: number; rate?: number; exc?: number;
 
 export function voice(c: Canvas, t: number, segs: Seg[], o: Talk) {
   const rate = c.rate, total = segs.reduce((s, g) => s + g.d, 0), i0 = c.at(t), m = c.len(i0, total);
-  const sc = o.scale ?? (o.pitch > 165 ? 1.15 : 1), exc = o.exc ?? 0.3;
+  const sc = o.scale ?? c.voices.formants(o.pitch), exc = o.exc ?? 0.3;
   const F1 = new Svf(rate), F2 = new Svf(rate), F3f = new Svf(rate), N = new Svf(rate, 3000, 1);
   let f1 = segs[0].f[0], f2 = segs[0].f[1], f3 = segs[0].f[2], g1 = 0, gn = 0, ph = c.rng(), si = 0, left = segs[0].d, j = i0, inc = 0, jit = 0, nf = 0;
   const slew = 0.28, rise = o.rise ?? -0.12, accent = c.r(0.15, 0.5), tilt = 0.5 + exc * 0.7;
@@ -218,12 +219,12 @@ export function speak(c: Canvas, t: number, dur: number, o: Talk) {
   voice(c, t, segs, { rise: c.rng() < 0.15 ? 0.1 : -c.r(0.06, 0.16), ...o });
 }
 
-export const somePitch = (c: Canvas) => (c.rng() < 0.5 ? c.r(98, 140) : c.r(180, 250));
+export const somePitch = (c: Canvas) => c.voices.voiceHz(c.rng());
 
 export function babbleCrowd(c: Canvas, voices: number, o: { dur?: number; exc?: number; duty?: number; spread?: number } = {}) {
   const dur = o.dur ?? c.dur;
   for (let k = 0; k < voices; k++) {
-    const pitch = somePitch(c), amp = 1 - c.rng() * (o.spread ?? 0.6), rate = c.r(4.2, 5.8), scale = (pitch > 165 ? 1.15 : 1) * c.r(0.95, 1.05);
+    const pitch = somePitch(c), amp = 1 - c.rng() * (o.spread ?? 0.6), rate = c.r(4.2, 5.8), scale = c.voices.formants(pitch) * c.r(0.95, 1.05);
     let t = c.r(0, 2);
     const end = t + dur;
     while (t < end - 0.8) {
@@ -249,14 +250,14 @@ export function laugh(c: Canvas, t: number, pitch: number, amp: number) {
     const g = 1 - (i / n) * 0.7;
     segs.push({ d: 0.07, f: v, v: 0.05, n: 0.9 * g, nf: 1400, nq: 0.8 }, vow(c.r(0.08, 0.11), v, g), vow(0.05 + i * 0.008, v, 0));
   }
-  voice(c, t, segs, { pitch: pitch * 1.35, amp, exc: 0.8, rise: -0.15, scale: pitch > 165 ? 1.15 : 1 });
+  voice(c, t, segs, { pitch: c.voices.shoutHz(pitch), amp, exc: 0.8, rise: -0.15, scale: c.voices.formants(pitch) });
   return c;
 }
 
 export function call(c: Canvas, t: number, pitch: number, amp: number, vowels: string[], len = 0.3) {
   const segs: Seg[] = [];
   for (const v of vowels) segs.push(vow(len, V[v]), vow(len * 0.25, V[v], 0.15));
-  voice(c, t, segs, { pitch: pitch * 1.4, amp, exc: 1, rise: -0.1, scale: pitch > 165 ? 1.18 : 1.02 });
+  voice(c, t, segs, { pitch: c.voices.shoutHz(pitch), amp, exc: 1, rise: -0.1, scale: c.voices.formants(pitch) + 0.02 });
 }
 
 

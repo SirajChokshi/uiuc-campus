@@ -70,12 +70,12 @@ export class Member {
     const { who: w, look } = this.p, body = 'object' in who;
     const o: PersonOpts = {
       role: roleFor(w, this.activity?.id), name: w.name, source: this.activity?.kind === 'intro' ? 'opening' : 'story',
-      activity: this.activity,
+      activity: this.activity, look,
       seize: () => this.hold(),
       resume: (at, yaw) => { if (!taken(this.ctx, this.person)) this.free(at, yaw); },
       judge: (e) => this.judge(e),
       touchable: () => !shielded(this.stage),
-      ...(body ? { look, touchable: () => !this.p.seat && !shielded(this.stage) } : {}),
+      ...(body ? { touchable: () => !this.p.seat && !shielded(this.stage) } : {}),
     };
     for (const q of [...this.real.people]) if (q.name === w.name && q.alive && (q.released || gone.has(q))) q.banish?.();
     this.held = false;

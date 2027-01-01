@@ -15,6 +15,7 @@ export interface Goal {
   id: string;
   role: 'goal' | 'waypoint' | 'mark';
   name: string; text: string;
+  company?: string;
   at: XZ; color: string; icon: string; glyph?: string;
   level: number | null;
   path?: XZ[];
@@ -62,12 +63,14 @@ export interface Inputs { goal: XZ | null; goalColor: string; path?: readonly XZ
 
 export function goalsFor(ctx: Ctx, I: Indoor, o: Inputs): Goal[] {
   const out: Goal[] = [], S = ctx.services, obj = S.activities?.objective as (Objective & Placed) | null | undefined;
-  const guide = I.kind !== 'home' ? indoorGuide(ctx, o.goal) : null;
+  const guide = I.kind !== 'home' && !obj?.companyLead ? indoorGuide(ctx, o.goal) : null;
   if (o.goal || (obj && guide && !guide.name)) {
     const text = obj?.text ?? '', name = obj?.title || 'Objective', g: Goal = { id: 'goal', role: 'goal', name, text, at: o.goal ?? guide!.at, color: o.goalColor, icon: 'target', level: null };
+    if (obj?.company) g.company = obj.company;
     const told = obj && (fin(obj.level) || fin(obj.y) || !!obj.buildingId);
     const led = guide && !guide.name ? guide : null;
-    if (led && o.goal) Object.assign(g, { at: led.at, level: led.level, via: led.via, path: led.path });
+    if (obj?.companyLead) g.level = !obj.buildingId ? null : fin(obj.y) || !ours(I, obj.buildingId) ? levelFor(I, g.at, obj) : levelFor(I, g.at);
+    else if (led && o.goal) Object.assign(g, { at: led.at, level: led.level, via: led.via, path: led.path });
     else if (led) Object.assign(g, { level: led.level });
     else if (told) g.level = levelFor(I, g.at, obj!);
     else if (/^Head outside\b/.test(text)) g.level = null;

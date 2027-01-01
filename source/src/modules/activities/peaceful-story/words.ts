@@ -1,21 +1,22 @@
+import { about } from '../play-story/people.ts';
 import type { Cue, Wayside } from '../packs/story/enroute.ts';
 import type { PropKind } from '../packs/story/props.ts';
 import { partAllowed, partOr, peacefulStory } from './gate.ts';
 
 const SAID: Record<string, string> = {
-  'Chip’s grabbing our table for his Networking Network!': 'Chip wants that table for his Networking Network. He says first one there gets it!',
+  [about('Chip', 'Chip’s grabbing our table for {his} Networking Network!')]: about('Chip', 'Chip wants that table for {his} Networking Network. {He} says first one there gets it!'),
   'Out of my way! That table is synergy-critical.': 'Race you there! That table is synergy-critical.',
-  'Chip got there first. Good thing Bea’s still talking.': 'Chip got there first. Good thing he said we could share.',
-  'His club has 200 members. We’re here to learn how.': 'His club has 200 members. He invited us to learn how.',
-  'Operation Brunch begins. Stay close, but not eager. Gerald has dignity.': 'Operation Brunch begins. Follow his tour, but not too eagerly. Gerald has dignity.',
-  'He’s stealing my scene! After him!': 'He’s upstaging me! Let’s catch up!',
+  'Chip got there first. Good thing Bea’s still talking.': about('Chip', 'Chip got there first. Good thing {he} said we could share.'),
+  [about('Chip', '{His} club has 200 members. We’re here to learn how.')]: about('Chip', '{His} club has 200 members. {He} invited us to learn how.'),
+  'Operation Brunch begins. Stay close, but not eager. Gerald has dignity.': about('Chip', 'Operation Brunch begins. Follow {his} tour, but not too eagerly. Gerald has dignity.'),
+  [about('Chip', '{He}’s stealing my scene! After {him}!')]: about('Chip', '{He}’s upstaging me! Let’s catch up!'),
   'After this morning, a car chase feels restful.': 'After this morning, a friendly race feels restful.',
   'Chip drives like a villain in act two. Catch us!': 'Chip drives like a hero in act two. Catch us!',
   'Unattended stock becomes free stock!': 'Our customers are waiting!',
   'Quickly! Unattended stock becomes free stock!': 'Quickly! Our customers are waiting!',
   'Finders keepers, legally!': 'Another happy return!',
-  'Sal chases shiny things. Wave a pennant and keep him close!': 'Sal loves shiny things. Wave a pennant and keep him close!',
-  'She’s monologuing again! Join in, or bribe the crowd with muffins.': 'She’s monologuing again! Join in, or treat the crowd to muffins.',
+  [about('Sal', 'Sal chases shiny things. Wave a pennant and keep {him} close!')]: about('Sal', 'Sal loves shiny things. Wave a pennant and keep {him} close!'),
+  [about('Bea', '{She}’s monologuing again! Join in, or bribe the crowd with muffins.')]: about('Bea', '{She}’s monologuing again! Join in, or treat the crowd to muffins.'),
   'Exeunt, pursued by a hatchback.': 'Exeunt, in a very pink hatchback.',
   'The wind took my flyers. Chip’s members think they’re napkins!': 'The wind took my flyers. Chip’s members are here to help!',
   'My flyers are touring without me. Hungry people are following.': 'My flyers are touring without me. Chip’s members are following.',

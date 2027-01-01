@@ -15,11 +15,11 @@ export function leadToCars(ctx: object) { desks.set(ctx, { now: null }); }
 
 const spot = (c: Car): XZ => [c.position.x, c.position.z];
 
-export function leadToCar(ctx: Ctx, car: Car, name: string): boolean {
+export function leadToCar(ctx: Ctx, car: Car, name: string, far = FAR): boolean {
   const d = desks.get(ctx);
   if (!d) return false;
   const p = ctx.services.player.position, at = spot(car), w = ctx.state.waypoint;
-  d.now = dist(at, [p.x, p.z]) > FAR ? { car, at, name, kept: isXZ(w) ? [w[0], w[1]] : null } : null;
+  d.now = dist(at, [p.x, p.z]) > far ? { car, at, name, kept: isXZ(w) ? [w[0], w[1]] : null } : null;
   return true;
 }
 

@@ -1,3 +1,4 @@
+import { storyWho } from './persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward } from '../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../core/physics.ts';
@@ -164,7 +165,7 @@ function stage(st: Stage, people: Char[], piece: Setpiece, cheer: (i: number) =>
   const crew: Person[] = all.map((w, i) => {
     const p = st.get(w), a = p?.at ?? L.mid, q = left.reduce((m, o) => (dist(o, a) < dist(m, a) ? o : m));
     left.splice(left.indexOf(q), 1);
-    if (!p) return st.enter(w, q, cheer(i), L.eye);
+    if (!p) return st.enter(storyWho(w, st.ctx.services.characters), q, cheer(i), L.eye);
     st.send(p, q, cheer(i), L.eye, clamp(dist(p.at, q) / 2, 4.5, 8), true);
     return p;
   });

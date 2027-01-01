@@ -1,34 +1,28 @@
 import { peacefulStarts } from '../../player/peaceful-start/start.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Anim, Appearance, Recurring } from '../../characters/api.ts';
+import { fillPronouns, type Anim } from '../../characters/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Fighter, MeleeEnd } from '../../player/api.ts';
 import { progressKey } from '../../player/keys-fight/cues.ts';
 import { calledOff, calmBout, maySpar } from '../peaceful-people/staged.ts';
 import { spares } from '../peaceful-people/rules.ts';
 import { dist } from '../graph.ts';
-import { lasting } from '../missions/regulars.ts';
+import type { GenderedRegular } from '../play-uniforms/gender.ts';
 import type { GaugePanel, Session } from '../packs.ts';
 import { kit, type Plan, type Step } from '../plan.ts';
 import { RING, type Ground } from './ground.ts';
 import type { PackHost } from '../packs.ts';
 import { questSet, type QuestSet } from '../play-world/index.ts';
 import { fixRing, keepRing, member, ringSet } from '../play-world/quad/ring.ts';
-import { BOUTS, COACH, STOP, grade, left, type Bout, type Boxer } from './ladder.ts';
+import { BOUTS, clubLook, COACH, FANS, STOP, grade, left, type Bout, type Boxer } from './ladder.ts';
 import { sparAllowed } from '../peaceful-encounters/rules.ts';
 
-const FANS: Recurring[] = [{ name: 'Club member', id: 'sparring:fan1', sex: 'male', outfit: 'athlete', backpack: false, shirt: '#13294b' }, { name: 'Club member', id: 'sparring:fan2', sex: 'female', outfit: 'student', backpack: false }];
-const TROUPE = [COACH, ...BOUTS.flatMap((b) => b.boxers.map((x) => x.who)), ...FANS];
 export const BREATHER = 30;
 const OUT = 6;
 
 export const canSpar = (ctx: Ctx) => peacefulStarts() && typeof ctx.services.player?.melee?.engage === 'function' && !!ctx.services.pedestrians?.spawnActor;
 const xz = (a: { position: { x: number; z: number } }): XZ => [a.position.x, a.position.z];
-
-function look(ctx: Ctx, who: Recurring): Appearance {
-  return lasting(ctx.services.characters, who, { seed: 6100 + TROUPE.indexOf(who) * 17, outfit: 'athlete', shirt: who.shirt, backpack: false });
-}
 
 function spots(g: Ground) {
   const d = dist(g.marker, g.at) || 1, x = (g.at[0] - g.marker[0]) / d, z = (g.at[1] - g.marker[1]) / d;
@@ -40,9 +34,12 @@ function spots(g: Ground) {
 function gather(set: QuestSet, ctx: Ctx, g: Ground, bout: Bout) {
   if (!maySpar() || !sparAllowed(bout.id)) return { coach: null, waiting: bout.boxers.map(() => null), fans: [] };
   const { at, edge } = spots(g);
-  const one = (who: Recurring, p: XZ, anim: Anim, safe: boolean) => member(set, ctx, g.at, {
+  const one = (who: GenderedRegular, p: XZ, anim: Anim, safe: boolean) => member(set, ctx, g.at, {
     id: who.id ?? who.name, at: p, anim,
-    make: (unseen) => ctx.services.pedestrians?.spawnActor?.(p, kit.yawTo(p, g.at), { name: who.name, appearance: look(ctx, who), anim, indoor: false, greet: false, invulnerable: safe, crime: false, unseen }) ?? null,
+    make: (unseen) => {
+      const look = clubLook(ctx.services.characters, who);
+      return ctx.services.pedestrians?.spawnActor?.(p, kit.yawTo(p, g.at), { name: who.name, appearance: look, gender: look.gender, role: look.role, anim, indoor: false, greet: false, invulnerable: safe, crime: false, unseen }) ?? null;
+    },
   });
   const coach = one(COACH, edge(0.9, 1.2), 'hands_on_hips', true);
   const waiting = bout.boxers.map((b, i) => one(b.who, i ? edge(-0.9, 1.3) : at(2.5), 'guard', false));
@@ -62,6 +59,7 @@ class Card {
   private fans: Actor[] = [];
   private waiting: (Actor | null)[];
   private axis: XZ;
+  private now = 0;
   thrown = 0; defended = 0; taken = 0;
   private tips = new Set<string>();
 
@@ -83,8 +81,8 @@ class Card {
     s.on('melee:evade', (e) => { if (mine(e)) { this.defended++; this.cheer(); } });
     s.on('melee:hit', (e) => {
       if (!mine(e)) return;
-      if (e.by === 'opponent') { this.taken += e.damage; if (e.outcome === 'blocked') this.defended++; else if (this.taken > 20) this.tip('hurt', 'Stop swinging into them! Slip the punch first.'); }
-      else if (e.outcome === 'blocked') this.tip('guard', 'Their guard’s up. Make them miss, then counter.');
+      if (e.by === 'opponent') { this.taken += e.damage; if (e.outcome === 'blocked') this.defended++; else if (this.taken > 20) this.tip('hurt', 'Stop swinging into {him}! Slip the punch first.'); }
+      else if (e.outcome === 'blocked') this.tip('guard', '{His} guard’s up. Make {him} miss, then counter.');
     });
   }
 
@@ -92,13 +90,14 @@ class Card {
 
   private edge(turn: number, out: number) { return this.at(Math.cos(turn) * (RING + out), Math.sin(turn) * (RING + out)); }
 
-  private tip(k: string, line: string) { if (this.tips.has(k)) return; this.tips.add(k); this.s.say(COACH.name, line); }
+  private tip(k: string, line: string) { if (this.tips.has(k)) return; this.tips.add(k); this.s.say(COACH.name, fillPronouns(line, this.bout.boxers[this.now].who.gender)); }
   private cheer() { if (this.defended % 2 === 1) { this.coach?.play('clap', 1.2); this.fans[(this.defended >> 1) % 2]?.play('cheer_pump', 1.4); } }
 
   round(i: number, step: Step) {
     if (spares('spar')) return calledOff(this.s);
     const s = this.s, b: Boxer = this.bout.boxers[i], P = s.ctx.services.player, M = P.melee!, name = b.who.name;
     const who = this.waiting[i];
+    this.now = i;
     if (!who) { s.fail('Nobody turned up to spar'); return () => false; }
     if (!peacefulStarts()) { s.fail('The bout was called off'); return () => false; }
     if (i > 0) P.heal(BREATHER);

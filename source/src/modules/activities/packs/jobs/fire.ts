@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { Action } from '../../../../core/input.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { roleGender, type Anim, type Appearance } from '../../../characters/api.ts';
 import type { FxEmitter } from '../../../fx/api.ts';
 import { engineBay } from '../../../fx/driving/model.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
@@ -25,6 +25,7 @@ import { publish } from '../../play-jobs/fire/events.ts';
 import { guard, safely } from '../../play-jobs/fire/guard.ts';
 import { withinReach } from '../../play-jobs/fire/hard-play-pad/reach.ts';
 import { Tactics } from '../../play-jobs/fire/hose/tactics.ts';
+import { bystander, settleCall, watcher } from '../../play-jobs/fire/people.ts';
 import { DEFS } from '../../play-jobs/fire/registry.ts';
 import { victims } from '../../play-jobs/fire/rescue/victims.ts';
 import { bindLive } from '../../play-jobs/fire/scout/ground.ts';
@@ -42,6 +43,8 @@ import { kit } from '../../plan.ts';
 import { pick, type Sites } from '../../sites.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import { BAD, COOL, GOOD, WARN, type Bar } from './panel.ts';
+import { roleAmong } from '../../persona.ts';
+import { readSaves, sure } from './people.ts';
 import { Stream, prop } from './props.ts';
 import { at, local, type Rng, type Roads } from './roads.ts';
 import { Tank, clamp, toward } from './rules.ts';
@@ -49,11 +52,17 @@ import { inView, Shift, type Fader, type Figure, type Setup } from './shift.ts';
 
 expose(() => allowedKinds('jobs-fire', Object.fromEntries(KINDS.map((k) => [k, DEFS[k].variants]))) as Record<(typeof KINDS)[number], readonly string[]>);
 
-export const bindFire = (sites: Sites, ctx: Ctx) => { bindWorld(sites, ctx); bindLive(sites, ctx.services); };
+const saves = new WeakMap<Sites, () => void>();
+export const bindFire = (sites: Sites, ctx: Ctx) => {
+  const read = () => readSaves(ctx.services.characters, () => ctx.state?.flags);
+  saves.set(sites, read); read();
+  bindWorld(sites, ctx); bindLive(sites, ctx.services);
+};
 
 export function planFire(roads: Roads, from: XZ, level: number, rng: Rng, rough: boolean): Setup<FirePlan> | null {
   if (rough) return sampleShift(roads, from, level, rng);
   settleSamples(roads);
+  saves.get(roads.sites)?.();
   const q = !forcedCall() ? readForced(pageCtx()) : null, asked = q ?? forcedCall(), tag = asked ? JSON.stringify(asked) : '';
   if (q) { force(q); try { return planInWorld(roads, from, level, rng, tag, (r) => planShift(roads, from, level, r, rough)); } finally { force(null); } }
   return planInWorld(roads, from, level, rng, tag, (r) => planShift(roads, from, level, r, rough));
@@ -85,6 +94,8 @@ export class FireShift extends Shift<FirePlan> implements Crew {
 
   constructor(s: Session, c: Setup<FirePlan>, v: Vehicle) {
     keepPlanned('jobs-fire', c.plan.scenes);
+    readSaves(s.ctx.services.characters, () => s.ctx.state?.flags);
+    c.plan.scenes.forEach((sc) => settleCall(sc, s.ctx.services.characters));
     super(s, c, v); this.verb = 'fire engine';
     this.world = FireWorld.of(this);
     this.tank = new Tank(this.L.tank);
@@ -108,7 +119,9 @@ export class FireShift extends Shift<FirePlan> implements Crew {
   mark(key: object, where: V3, icon: Icon) { this.icon(key, where, clamp(dist(this.here, [where.x, where.z]) * 0.022, 0.45, 3), icon); }
   actor(p: XZ, yaw: number, anim: Anim = 'idle', look?: Partial<Appearance>): Figure | null {
     if (this.over || !this.s.live || this.crowd.length >= MOST_ACTORS) return null;
-    const f = this.world ? this.world.actor(this, p, yaw, anim, look) : this.person(p, yaw, kit.student(this.rng, { backpack: false, ...look }), anim, 'idle');
+    const who = look?.gender ? sure(look, look.occupation ?? 'bystander', null, this.S.characters) : watcher(this.scene, look, roleAmong(look?.role, look?.occupation) ?? 'bystander', `${p[0]}:${p[1]}`);
+    const f = this.world ? this.world.actor(this, p, yaw, anim, who) : this.person(p, yaw, kit.student(this.rng, { backpack: false, ...who }), anim, 'idle');
+    if (f && look?.gender && f.ch?.gender && (f.ch.gender !== who.gender || (roleGender(who.role) && f.ch.appearance?.role !== who.role))) f.ch.setAppearance(who);
     if (f) this.crowd.push(f);
     return f;
   }
@@ -216,6 +229,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
   private next() {
     this.clearScene();
     const sc = this.L.scenes[++this.i];
+    settleCall(sc, this.S.characters);
     this.arrived = false; this.engaged = false; this.filling = false; this.tank.water = this.tank.size; this.lowWarned = false; this.onScene = 0; this.approach = new Approach(); this.idle = 0; this.ticked = -1; this.framed = false; this.toTap = false; this.focus = null;
     this.ride.siren = true;
     this.world?.next(this, this.i);
@@ -224,7 +238,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
     sc.recipe.spots.forEach((_, i) => this.stage1(i));
     for (const d of sc.decor ?? []) if (d.form === 'car') this.vehicle(d.car?.kind ?? 'sedan', d.at, d.yaw, { modelId: d.car?.model, color: d.car?.color }); else this.prop(d.form, d.at, d.yaw);
     if (!sc.hydrant.mapped) this.prop('hydrant', sc.hydrant.at, sc.hydrant.yaw);
-    for (const p of sc.crowd ?? []) { const f = this.actor(p, kit.yawTo(p, sc.stop.lane), 'wave'); if (f) this.bystanders.push(f); }
+    for (const p of sc.crowd ?? []) { const f = this.actor(p, kit.yawTo(p, sc.stop.lane), 'wave', bystander(sc, p)); if (f) this.bystanders.push(f); }
     this.tactics = new Tactics(this); this.glad = sc.lines.bye; this.began = this.s.elapsed;
     const staged = !!this.s.ctx.input;
     const join = (what: string, make: () => Behaviour | undefined) => { const b = safely(what, make, undefined); if (b) this.live.push(guard(what, b)); };

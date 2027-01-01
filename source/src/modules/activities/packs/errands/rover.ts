@@ -1,3 +1,4 @@
+import { about } from '../../play-story/people.ts';
 import type { Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { yawForward } from '../../../../core/geo.ts';
@@ -18,8 +19,8 @@ const BOOKS = ['“Intro to Napping”', '“Advanced Snacks”', '“Calculus f
 const ZOOM = ['WHEEE. FREEDOM MODE ENGAGED.', 'CAN’T RETURN BOOKS. AM READING THEM.', 'BEEP BOOP. NICE LEGS. TOO SLOW.'];
 const PUFF = ['OVERHEATING. NEED TINY FAN.', 'SYSTEMS TOASTY. PLEASE WAIT.', 'RUNNING… OUT… OF… SASS.'];
 const HALT = ['OBSTACLE DETECTED. RUDE.', 'AMBUSHED. FILING COMPLAINT.'];
-const HOMEWARD = ['Biscuit now wants to major in literature.', 'He follows anything that moves. Like a duckling.', 'Tell Hollis the wheel marks are modern art.', 'I promise the next update adds brakes.'];
-const SIGNED = ['One overdue robot, returned. No fines this time.', 'Tell Ines next time she can use the book drop.', 'All accounted for. Even “Advanced Snacks.”'];
+const HOMEWARD = ['Biscuit now wants to major in literature.', about('Biscuit', '{He} follows anything that moves. Like a duckling.'), 'Tell Hollis the wheel marks are modern art.', 'I promise the next update adds brakes.'];
+const SIGNED = ['One overdue robot, returned. No fines this time.', about('Ines', 'Tell Ines next time {she} can use the book drop.'), 'All accounted for. Even “Advanced Snacks.”'];
 const DARING = ['Vaulting? Okay, show-off. Have a bonus.', 'Full parkour for library books. Respect.'];
 
 interface Spec { at: XZ; path: Path; home: Site; time: number; par: number; reward: number; n: number }
@@ -51,8 +52,8 @@ class Chase extends Stage {
     this.pos = q.at; this.yaw = heading(q.dx, q.dz);
     this.bot = this.props.rover();
     this.draw3();
-    this.maker = this.person(MAKER, this.beside(this.pos, 1.8, this.yaw + 1.57), this.cast(17, 'female'), 'kneel', this.pos);
-    this.clerk = this.person(CLERK, this.onWay(home.at), this.cast(26, 'male', 'grown'), 'hands_on_hips', at);
+    this.maker = this.person(MAKER, this.beside(this.pos, 1.8, this.yaw + 1.57), this.cast(17, undefined, 'young', MAKER), 'kneel', this.pos);
+    this.clerk = this.person(CLERK, this.onWay(home.at), this.cast(26, undefined, 'grown', CLERK), 'hands_on_hips', at);
     this.P.focusCamera?.({ x: this.maker.body.x, y: this.maker.body.y + 1, z: this.maker.body.z }, { seconds: 1.2 });
     this.offer(`Check on ${BOT}`, this.maker, 5, () => this.release(), () => !this.loose);
     this.offer(`Hit ${BOT}’s stop button`, () => this.bot.g.position, ROVER.reach + 0.6, () => this.grab(), () => this.chasing && grabbable(this.brain), { why: () => (this.chasing && !grabbable(this.brain) ? 'Too quick! Wait for it to overheat' : '') });
@@ -92,14 +93,14 @@ class Chase extends Stage {
       this.brain.mood = 'blocked'; this.brain.speed = 0;
       this.sound('checkpoint');
       this.s.ctx.services.audio?.setIntensity?.(null);
-      this.tell(`Text from ${MAKER}`, `Got him! Walk him to ${CLERK}${this.c.home.name.toLowerCase().includes('library') ? ' at the library' : ''}.`, true);
+      this.tell(`Text from ${MAKER}`, about('Biscuit', `Got {him}! Walk {him} to ${CLERK}${this.c.home.name.toLowerCase().includes('library') ? ' at the library' : ''}.`), true);
       return;
     }
     this.drop();
     const st = this.s.ctx.state; st.stamina = Math.max(st.stamina, 80);
     bolt(this.brain, 1.5);
     this.brain.charge = 0.8;
-    if (this.hits === 1) this.tell(`Text from ${MAKER}`, 'Keep at him! Cut him off to stop him faster.', true);
+    if (this.hits === 1) this.tell(`Text from ${MAKER}`, about('Biscuit', 'Keep at {him}! Cut {him} off to stop {him} faster.'), true);
     else this.tell(BOT, this.hits === this.need - 1 ? 'BATTERY LOW. TELL MY CHARGER I LOVE IT.' : 'STOP BUTTON IS MOSTLY DECORATIVE.', true);
     this.s.hud.toast(`${this.hits}/${this.need} · ${BOT} broke free`, 2.5); this.sound('waypoint', 0.8);
   }
@@ -160,7 +161,7 @@ class Chase extends Stage {
       else if (b.mood === 'boost' && gap > 6 && this.props.fine) this.fx('dust', { x: p.x, y: this.y + 0.2, z: p.z }, { count: 1, scale: 0.35 });
     }
     if (this.t > 4 && !this.drops.length) { this.drop(); this.s.hud.toast('Books overboard! Scoop them up for extra cash', 2.5); }
-    if (gap > 55) this.quip('far', `Text from ${MAKER}`, 'Cut across! He only knows one route.', 15);
+    if (gap > 55) this.quip('far', `Text from ${MAKER}`, about('Biscuit', 'Cut across! {He} only knows one route.'), 15);
     this.panel!.aside = `${'●'.repeat(this.hits)}${'○'.repeat(this.need - this.hits)}`;
     this.panel!.gauges[0].value = b.charge;
     this.panel!.line = STATUS[b.mood];
@@ -252,5 +253,5 @@ export function planChase(g: Ground, c: { path: Path; at: XZ }, n: number, rng: 
       r.s.step.progress = r.blocked() || undefined;
       r.go(r.clerk.at, true, false, 2.8);
     } },
-  ], { reward, script: { timeout: `${BOT} ran off to start his own book club`, crowd: 0.5, traffic: 0.5 } });
+  ], { reward, script: { timeout: about('Biscuit', `${BOT} ran off to start {his} own book club`), crowd: 0.5, traffic: 0.5 } });
 }

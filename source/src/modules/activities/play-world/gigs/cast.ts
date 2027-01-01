@@ -9,6 +9,8 @@ import type { Plan } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
 import { adoptPerson, type Adopted } from '../hooks.ts';
 import type { QuestSet, QuestWorld } from '../index.ts';
+import { fitsRole } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 export const DRAWN = 115, AHEAD = 170;
 export const LINGER = 8;
@@ -50,6 +52,7 @@ const doorstep = (d: Door): XZ => { const [fx, fz] = yawForward(d.yaw); return [
 
 export interface Part {
   at: XZ; yaw: number; anim: Anim;
+  look?: Stamped;
   make(unseen: boolean): Actor | null;
   now?: boolean;
   bye?: Bye;
@@ -95,7 +98,7 @@ export class Cast {
   get(id: string, part: Part): Actor | null {
     const ctx = this.ctx, set = this.set;
     const old = set.get<Member>(id);
-    if (old && old.phase !== 'on' && !this.canReturn(old, part)) {
+    if (old && ((old.phase !== 'on' && !this.canReturn(old, part)) || (part.look && !fitsRole(old.a, part.look)))) {
       this.shelve(old);
     }
     const m = set.keep<Member | null>(id, {

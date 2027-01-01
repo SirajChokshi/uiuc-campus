@@ -2,6 +2,7 @@ import { wrapAngle } from '../../../core/geo.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { comfort } from '../../player/nsave/calm.ts';
+import { heroOf, isVocal, voiceFor } from '../occupant.ts';
 import { keepWay } from '../carin/state.ts';
 import type { DoorGrip } from '../dooranim/api.ts';
 import { Rock } from '../entry-jackfeel/rock.ts';
@@ -131,7 +132,10 @@ export class Forcing {
     this.grip?.release(); this.rock.end();
   }
 
-  private sound(name: string, volume: number, pitch = 1) { this.f.ctx.services.audio?.play(name, { volume, pitch: pitch * (0.96 + this.rng() * 0.08) }); }
+  private sound(name: string, volume: number, pitch = 1) {
+    const S = this.f.ctx.services, o = { volume, pitch: pitch * (0.96 + this.rng() * 0.08), ...(isVocal(name) ? voiceFor(heroOf(S.characters, this.f.ctx.config?.seed ?? 0, S.player?.character)) : {}) };
+    S.audio?.play(name, o);
+  }
   private buzz(k: number, ms: number) { this.f.ctx.input?.rumble?.(k, ms); }
   private shove(side: number, k: number, sink = 0) {
     const v = this.f.v;

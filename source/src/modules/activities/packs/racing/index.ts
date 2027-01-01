@@ -4,6 +4,7 @@ import { tendDash, watchDashes } from '../../play-world/racing/dash.ts';
 import { keepGrid, tendGrids, venueOf, type Venue } from '../../play-world/racing/grid.ts';
 import { definePack, leanings, type PackWorld } from '../../packs.ts';
 import { kit, type Activity, type Plan } from '../../plan.ts';
+import { handRoles } from '../../play-uniforms/gender.ts';
 import { rngFrom } from '../../sites.ts';
 import { watchCooldown, tickCooldown } from '../../nrace/cooldown.ts';
 import { baseForm, makeTrack, racePlan, type RaceSpec } from './race.ts';
@@ -82,6 +83,7 @@ export default definePack({
   patch: upgrade,
   setup(h) {
     const { ctx } = h;
+    handRoles(ctx.services?.pedestrians);
     watchCooldown(ctx); watchDashes(h);
     ctx.events.on('activity:start', () => { hideResults(); dropRematch(); clearLeavers(); });
   },

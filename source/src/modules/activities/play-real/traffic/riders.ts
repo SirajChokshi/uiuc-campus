@@ -1,3 +1,5 @@
+import { voiceOf } from '../../../characters/api.ts';
+import { shownGender } from '../../play-story/people.ts';
 import { ridersMayBeRunOver } from '../../../vehicles/peaceful-riders/rules.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { Character } from '../../../characters/api.ts';
@@ -23,6 +25,7 @@ export function watchRiders(ctx: Ctx) {
     last.set(v, now);
     const p = v.position, q = mine.position;
     (v as Vehicle & { rider?: Character | null }).rider?.impact?.({ x: q.x, y: q.y + 1, z: q.z }, Math.min(1, 0.5 + e.force / 10));
-    ctx.events.emit('ped:say', { text: GRIPES[n++ % GRIPES.length], x: p.x, y: p.y + 2, z: p.z, kind: 'annoyed' });
+    const gender = shownGender({ look: (v as Vehicle & { rider?: Character | null }).rider?.appearance ?? { seed: v.id * 7919 } });
+    ctx.events.emit('ped:say', { text: GRIPES[n++ % GRIPES.length], x: p.x, y: p.y + 2, z: p.z, kind: 'annoyed', gender, voice: voiceOf(gender, v.id * 7919) });
   });
 }

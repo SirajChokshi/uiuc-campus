@@ -10,16 +10,19 @@ import { foleyOf } from '../../audio/gamefx/index.ts';
 import { SOUNDS, type SoundDef } from '../../audio/library.ts';
 import type { Mixer, PlayOpts, Variant, Voice } from '../../audio/mixer.ts';
 import { withSlice } from '../../audio/samples.ts';
-import type { Appearance } from '../../characters/api.ts';
+import { GENDERS, type Appearance, type Character, type Gender } from '../../characters/api.ts';
 import type { OfficerInfo, PoliceService } from '../api.ts';
-import { call, hash, MOODS, transmission, Voices, type Mood } from './airwaves.ts';
+import { deskOf, driverOf, personaFor, type PolicePersona } from '../people-cops/persona.ts';
+import { isAiring, speakerOf, spokenBy, type Desk, type Spoken } from '../people-cops/speakers.ts';
+import { signOf } from '../tactics/radio.ts';
+import { call, MOODS, transmission, Voices, type Mood } from './airwaves.ts';
 import { BODIES, LOUD, makeCue, PLAIN, type Cue, type Source } from './cues.ts';
 import { ingredient, RATE, type Made } from './kit.ts';
 import { dangerOf, moodOf, Watch, type Moment, type Reading } from './watch.ts';
 
 type Say = (who: string, text: string, force?: boolean) => void;
-type Line = { who: string; text: string; at: number; mood?: Mood };
-type Cop = OfficerInfo & { sees?: boolean; ch?: { appearance?: Appearance } };
+type Line = { who: string; text: string; at: number; mood?: Mood; by?: Spoken };
+type Cop = OfficerInfo & { sees?: boolean; ch?: Pick<Character, 'appearance' | 'gender'>; look?: Appearance };
 
 const LOOK = 0.1;
 const AFTER = 4;
@@ -72,6 +75,7 @@ export class Room {
 
 export class ChaseSound {
   readonly heard: string[] = [];
+  readonly spoke: { who: string; seed: string | number; gender: Gender; voice: Gender }[] = [];
   readonly watch = new Watch();
   readonly room: Room;
   voices: Voices;
@@ -120,11 +124,24 @@ export class ChaseSound {
     ev.on('police:tactic', (e) => { if (e?.at && e.tactic !== 'intercept' && e.tactic !== 'flank') this.threat = { at: { x: e.at[0], y: m.listener.y, z: e.at[1] }, t: this.now }; });
     ev.on('player:died', () => this.guard(() => this.hush()));
     const play = m.play.bind(m);
-    m.play = (def, o) => (this.on && !this.broken && def.name === 'police_radio' ? this.stand(o) : play(def, o));
+    m.play = (def, o) => (!this.broken && def.name === 'police_radio' && (this.on || (!!this.police && isAiring(this.police))) ? this.stand(o) : play(def, o));
+    this.tap();
     if ((this.police?.level ?? 0) > 0) this.open();
   }
 
   private stand(o?: PlayOpts) {
+    if (!this.on) {
+      const by = spokenBy(this.police!) ?? undefined;
+      const go = () => this.guard(() => {
+        if (this.on) return;
+        this.line = { who: by?.who.role === 'dispatch' ? 'Dispatch' : 'Unit', text: 'x'.repeat(40), at: this.now, by, mood: 'calm' };
+        this.hold = this.busy = 0;
+        this.speak();
+        this.room.release();
+      });
+      if (this.voices.list.length) go(); else void this.prepare().then(go);
+      return null;
+    }
     if (!this.tapped || o?.at) this.guard(() => { if (!this.line) this.line = { who: 'Unit', text: 'x'.repeat(40), at: this.now }; });
     return null;
   }
@@ -142,7 +159,7 @@ export class ChaseSound {
       hud.subtitle = (w, t, s) => { got = [w, t]; return show.call(hud, w, t, s); };
       try { say(who, text, force); } finally { hud.subtitle = show; }
       const g = got as [string, string] | null;
-      if (g?.[1]) this.line = { who: g[0], text: g[1], at: this.now };
+      if (g?.[1]) this.line = { who: g[0], text: g[1], at: this.now, by: spokenBy(f) ?? undefined };
     };
   }
 
@@ -177,10 +194,7 @@ export class ChaseSound {
       this.ready = true;
       void this.warm();
       await talk;
-      if (!this.voices.list.length) for (let i = 0; i < 4; i++) {
-        const v = await this.synth(i < 2 ? 'police_radio' : 'chatter');
-        if (v) this.voices.add(copy(v.buffer), i < 2, i % 2 === 1);
-      }
+      for (const g of GENDERS) this.voices.fill(g);
     })().catch((e) => { this.broken = !this.ready; console.warn('[audio] chase', e); }));
   }
 
@@ -213,13 +227,13 @@ export class ChaseSound {
         const r = await assets.fetch(e.path);
         if (!r.ok) continue;
         const all = await ac.decodeAudioData(await r.arrayBuffer());
-        const takes = (e.extra!.takes as { start: number; length: number; voice?: string }[]).filter((t) => t && t.start >= 0 && t.length > 0.8 && t.length < 10);
+        const takes = (e.extra!.takes as { start: number; length: number; voice?: string; gender?: string }[]).filter((t) => t && t.start >= 0 && t.length > 0.8 && t.length < 10);
         const n = Math.min(KEEP, takes.length);
         for (let i = 0; i < n; i++) {
           const t = takes[Math.floor((i * takes.length) / n)], a = Math.round(t.start * all.sampleRate), len = Math.min(all.length - a, Math.round(t.length * all.sampleRate));
           if (len <= 0) continue;
-          const wired = name === 'police_radio';
-          this.voices.add(withSlice(all, 0, a, len, (x) => ingredient(x, all.sampleRate)), wired, wired ? i % 2 === 1 : t.voice === 'high');
+          const kept = this.voices.add(withSlice(all, 0, a, len, (x) => ingredient(x, all.sampleRate)), name === 'police_radio', t);
+          if (!kept) continue;
           this.recorded = true;
           if (i % 4 === 3) await new Promise((ok) => setTimeout(ok, 0));
         }
@@ -275,7 +289,7 @@ export class ChaseSound {
     if (this.quietFor < gap || this.line || r.state === 'responding') return;
     this.quietFor = -this.rng() * 3;
     const u = this.police!.units.find((q) => q.siren);
-    if (u || r.searching) this.line = { who: u ? `unit${u.id}` : 'Dispatch', text: 'x'.repeat(20), at: this.now, mood };
+    if (u || r.searching) this.line = { who: u ? signOf(u.id) : 'Dispatch', text: 'x'.repeat(20), at: this.now, mood, by: { who: u ? this.aboard(u) : deskOf('Dispatch') } };
   }
 
   private get seated() { return !!this.ctx.services.player?.vehicle; }
@@ -344,9 +358,25 @@ export class ChaseSound {
     return best;
   }
 
-  private high(o: Cop) {
-    const id = o.ch?.appearance?.model, sex = id ? this.ctx.services.characters?.models?.('police').find((q) => q.id === id)?.sex : undefined;
-    return sex ? sex === 'female' : hash(`${o.id}`) % 4 === 0;
+  private aboard(v: PoliceService['units'][number]): PolicePersona {
+    const C = this.ctx.services.characters, crews = (this.police as unknown as Desk).crews;
+    return personaFor(C, crews && C ? crews.driver(C, v) : driverOf(C, v));
+  }
+
+  private high(o: Cop) { return personaFor(this.ctx.services.characters, o.ch?.appearance ?? o.look, o.ch, o.id).voice.register === 'high'; }
+
+  private speaker(l: Line): Spoken {
+    if (l.by) return l.by;
+    const f = this.police as unknown as Desk;
+    if (f.cops && f.cars) return speakerOf(f, l.who, signOf);
+    const o = l.who === 'Officer' ? this.nearest(false)?.cop : undefined;
+    return o ? { who: personaFor(this.ctx.services.characters, o.ch?.appearance ?? o.look, o.ch, o.id), cop: o } : { who: deskOf(l.who) };
+  }
+
+  private other(s: Spoken): PolicePersona | null {
+    const u = this.police?.units.find((q) => q.siren && q !== s.car?.v);
+    if (u) return this.aboard(u);
+    return s.who.role === 'dispatch' ? null : deskOf('Dispatch');
   }
 
   private speak() {
@@ -357,15 +387,16 @@ export class ChaseSound {
     if (now < this.busy && !lent) { if (now - l.at > PATIENCE) this.line = null; return; }
     this.line = null; this.lent = null;
     const mood = l.mood ?? lent ?? moodOf(this.reading);
-    const by = l.who === 'Officer' ? this.nearest(false) : null;
+    const s = this.speaker(l), by = s.cop as Cop | undefined;
     const far = by ? this.m.dist(by.position) : Infinity;
-    const aloud = !!by?.cop && far < 45 && !this.seated;
-    const c = aloud ? call(this.voices, by!.cop!.id, this.high(by!.cop!), mood, this.rng) : transmission(this.voices, this.src, l.who === 'Officer' ? `officer${by?.cop?.id ?? 0}` : l.who, mood, this.rng, l.text.length);
-    if (!c) return;
+    const aloud = !!by && far < 45 && !this.seated;
+    const c = aloud ? call(this.voices, s.who, mood, this.rng) : transmission(this.voices, this.src, s.who, mood, this.rng, l.text.length, l.who === 'Dispatch', this.other(s));
     this.voice?.stop(0.08);
     const from = aloud ? this.lean(0, by!.position) : {};
-    const volume = (this.seated ? SEATED : 1) * (this.recorded ? 1 : 0.6) * (l.mood ? 0.7 : 1) * (from.at ? 1.6 * (1 - 0.25 * clamp(far / 45)) : 1);
-    this.voice = this.start(aloud ? 'chase_officer' : 'chase_radio', this.variant(c, this.recorded), { ...from, volume });
+    const volume = (this.seated ? SEATED : 1) * (c.made ? 0.6 : 1) * (l.mood ? 0.7 : 1) * (from.at ? 1.6 * (1 - 0.25 * clamp(far / 45)) : 1);
+    this.voice = this.start(aloud ? 'chase_officer' : 'chase_radio', this.variant(c, !c.made), { ...from, volume });
+    this.spoke.push({ who: l.who, seed: s.who.seed, gender: s.who.gender, voice: c.gender });
+    if (this.spoke.length > 60) this.spoke.shift();
     this.busy = now + c.seconds + 1; this.quietFor = Math.min(this.quietFor, 0);
     this.room.dip(l.mood ? 4 : 7, c.seconds);
     this.m.ducking.event({ name: 'police_radio', bus: 'sfx', dur: c.seconds, level: l.mood ? 0.5 : 1 });

@@ -1,3 +1,4 @@
+import { HOSTS } from '../../play-world/explore/outings.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { SoundHandle } from '../../../audio/api.ts';
 import { footpaths } from '../../footpath.ts';
@@ -17,8 +18,12 @@ import type { Style } from './debug.ts';
 import type { Leg, Meet, Walk } from './layout.ts';
 import { burnFor, spare, costOf, cutsThrough, darkRate, PACE, PRICE, rate, refilled, score, worthIt, type Tally } from './model.ts';
 import { FORK_LINES } from './nights.ts';
+import { castLook, spawning } from '../persona.ts';
+import { HOSTS_KEPT, outingPerson, outingRegular } from '../outing-cast.ts';
 
 export const HOST = 'Luz';
+export const HOST_LOOK = castLook({ seed: 6120, outfit: 'casual', backpack: false }, { role: 'lantern keeper', name: HOST });
+for (const h of Object.values(HOSTS)) if (h.name === HOST) { h.look = { ...HOST_LOOK }; HOSTS_KEPT.add(HOST); }
 const WARM = 0xffa94d, BLUE = 0x6fa8ff, EMBER = 0xff7a2a;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const num = (v: number) => String(Math.round(v * 2) / 2);
@@ -31,7 +36,8 @@ function meetOf(w: Grounds, walk: Walk, start: XZ, seed: number, i: number) {
   const m = walk.legs[i]?.meet;
   if (!m) return null;
   const from = startOf(walk, start, i), at = m.kind === 'vigil' ? m.stand : m.at;
-  const who = w.person(m.who.name, at, kit.student(rngFrom(`meet${seed}:${i}`), { backpack: false, ...m.who.look }), from, { id: w.slot(m.who.name, walk.legs.slice(0, i).filter((l) => l.meet?.who.name === m.who.name).length), fixed: m.kind === 'share' });
+  const id = w.slot(m.who.name, walk.legs.slice(0, i).filter((l) => l.meet?.who.name === m.who.name).length), C = w.ctx.services.characters;
+  const who = outingPerson((n, look) => spawning(w.ctx.services.pedestrians, () => w.person(n, at, look, from, { id, fixed: m.kind === 'share' })), m.who.name, outingRegular(m.who.name, kit.student(rngFrom(`meet${seed}:${i}`), { backpack: false, ...m.who.look }), 'walker', C), w, id, C);
   const lamp = m.kind === 'vigil' ? w.prop('post', m.at, kit.yawTo(m.at, from), WARM)
     : m.kind === 'share' ? w.prop('hand', [at[0] + 0.6, at[1] + 0.3], 0, WARM, { after: 'leave' }) : undefined;
   return { m, who, lamp };
@@ -65,7 +71,7 @@ export class WalkRun extends Outing {
     this.hand = this.props.make('hand', this.P.position, 0, WARM); this.hand.o.visible = false;
     const greet = () => {
       this.world.unveil();
-      const host = this.person(HOST, s.sites.nearby(this.laid.start, 2.5, 4, 0.7), { seed: 6120, outfit: 'casual', backpack: false });
+      const host = this.person(HOST, s.sites.nearby(this.laid.start, 2.5, 4, 0.7), HOST_LOOK);
       host.stand(this.here); host.gesture('wave');
       this.walk.legs.forEach((_, i) => { this.posts[i] = postOf(this.world, this.walk, i); this.stage(i); });
     };
@@ -85,6 +91,10 @@ export class WalkRun extends Outing {
       this.fading = true;
       void s.hud.fade(1, 0.8).then(() => { if (s.live) env.setTime(21.5); this.fading = false; void s.hud.fade(0, 1.2); go(); });
     } else go();
+  }
+  override person(...a: Parameters<Outing['person']>) {
+    const C = this.ctx.services.characters, w = Grounds.of(this.s), id = w?.slot(a[0], this.people.filter((q) => q.name === a[0]).length) ?? a[0];
+    return outingPerson((n, look) => spawning(this.ctx.services.pedestrians, () => super.person(n, a[1], look, a[3])), a[0], outingRegular(a[0], a[2], 'walker', C), w, id, C, a[1]);
   }
   private get world() { return Grounds.of(this.s)!; }
   private get laid(): { start: XZ; seed: number } { return this.world.set.data.walk; }
@@ -110,7 +120,7 @@ export class WalkRun extends Outing {
     const m = this.walk.legs[i]?.meet;
     if (!m || this.staged.has(i)) return;
     const w = this.world, { start, seed } = this.laid, { who, lamp } = meetOf(w, this.walk, start, seed, i)!;
-    this.person(m.who.name, who.at, {});
+    this.person(m.who.name, who.at, { ...m.who.look });
     who.stand(startOf(this.walk, start, i));
     const cost = costOf(m.kind, this.night);
     const label = m.kind === 'share' ? `Share your flame (−${pct(cost)})` : m.kind === 'guide' ? `Walk ${m.who.name} to the lantern (−${pct(cost)})` : `Light the ${m.kind === 'vigil' ? m.who.what : 'lamp'} (−${pct(cost)})`;

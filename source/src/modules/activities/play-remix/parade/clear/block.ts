@@ -8,7 +8,8 @@ import { clamp, mix } from '../../../packs/jobs/rules.ts';
 import type { Figure } from '../../../packs/jobs/shift.ts';
 import { kit } from '../../../plan.ts';
 import { kind, MARSHAL, type Place, type Rail } from '../api.ts';
-import { announce, board, choose, driveOff, friendly, go, hasty, quick, look, loose, other, pavement, send, sideOf, slide, spotAt, stand, stay, stretch, tap, timely, within, type Fit } from './kit.ts';
+import { announce, board, choose, driveOff, type Fit, friendly, go, hasty, look, loose, other, pavement, quick, recastTale, send, sideOf, slide, spotAt, stand, stay, stretch, tap, timely, within } from './kit.ts';
+import { groupOf, seatDriver } from '../../persona.ts';
 
 interface Tale extends Fit {
   car: VehicleKind; color: string; what: string; who: string; shirt: string; pose: Anim; load: string; loadIs: string;
@@ -49,7 +50,8 @@ export const block = kind<Plan>({
     return post ? spotAt(p, q, v, 20, { post, side: sideOf(q, post) }) : null;
   },
   make(h, spot) {
-    const T = BLOCKS[spot.variant], { post, side } = spot.data, sh = h.sh;
+    const moving = spot.variant === 'moving', role = moving ? 'resident' : 'delivery driver', group = moving ? groupOf(spot.place?.name, false) : null;
+    const T = recastTale(BLOCKS[spot.variant], role, group), { post, side } = spot.data, sh = h.sh;
     let r: Rail | null = null, f: Figure | null = null;
     const load: THREE.Object3D[] = [];
     let phase: 'find' | 'pack' | 'back' | 'go' = 'find', rushed = false, packed = 0, t = 0, wait = 0, arrived = false;
@@ -95,7 +97,9 @@ export const block = kind<Plan>({
         r.v.indicator = 'hazard'; r.v.unoccupied = true;
         const back = r.v.size.z / 2 + 1.2;
         for (let i = 0; i < need; i++) load.push(loose(h, T.load, h.on(spot.s - back - (i >> 1) * 1.4, (i & 1 ? 0.7 : -0.7)).at, i * 0.8, T.loadIs, { kind: 'exempt' }));
-        f = stand(h, post, spot.at, look(h, T.shirt, 'staff'), T.pose, friendly(h, T.who));
+        const who = look(h, T.shirt, 'staff', T.who, role, group);
+        seatDriver(sh.S.characters, r.v, who);
+        f = stand(h, post, spot.at, who, T.pose, friendly(h, T.who));
       },
       begin() { h.hold(spot.s - 26); announce(h, 'Road blocked!', spot.place, T.call(spot.place)); },
       tick(dt) {

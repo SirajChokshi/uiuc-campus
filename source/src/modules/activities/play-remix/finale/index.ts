@@ -1,5 +1,5 @@
 import { talk } from '../../packs/story/beats.ts';
-import { extra, type Line } from '../../packs/story/cast.ts';
+import type { Line } from '../../packs/story/cast.ts';
 import { via, type Base, type Chapter, type Script, type World } from '../../packs/story/chapter.ts';
 import { waitingSpot } from '../../packs/story/framing.ts';
 import { allowanceFor } from '../../packs/story/pacing.ts';
@@ -15,6 +15,7 @@ import { chain, nest } from './nest.ts';
 import { copyLedger, fillTo, forced, layOut, readForced, ridersOf, type Posts } from './plan.ts';
 import { chipAgain, of, Run } from './run.ts';
 import { sal } from './sal/index.ts';
+import { castCrew, extra, guardStage } from '../story-cast.ts';
 
 export const MEMBERS: Record<CrewId, Member> = { arlo, bea, sal };
 const LAST = ['Sherman Hall', 'Illini Tower', 'Krannert Center for the Performing Arts'];
@@ -41,10 +42,11 @@ hook.finale = {
 export function grounds(w: World, base: Base, next: Base): Grounds {
   const { A } = w, home = A.finish(via(w, base.stop, next, 600, LAST)[1]);
   const gate = home.to, lawn = A.sites.nearby(gate.curb, 55, 70, kit.yawTo(gate.center, gate.curb)), facing = kit.yawTo(lawn, gate.curb);
-  return { w, A, base, gate, lawn, facing, back: A.beside(lawn, 6, facing + Math.PI), fans: [extra('Kofi', 3118, 'male'), extra('Ines', 9127, 'female')] };
+  return { w, A, base, gate, lawn, facing, back: A.beside(lawn, 6, facing + Math.PI), fans: [extra('Kofi', 3118, 'fan'), extra('Ines', 9127, 'fan')] };
 }
 
 function script(told: Chapter, w: World, base: Base, next: Base, retry: boolean): Script {
+  castCrew();
   const old = told.script(w, base, next, retry), { A, fair } = w, g = grounds(w, base, next);
   if (!retry || !held) held = { seed: forced.seed ?? (Math.floor(Math.random() * 1e6) + 1), at: new Map() };
   const mem = held, posts: Posts = layOut(A, base.stop, g.gate, Object.values(MEMBERS), mem.seed);
@@ -116,6 +118,7 @@ function script(told: Chapter, w: World, base: Base, next: Base, retry: boolean)
   return {
     ...old, steps,
     setup(st) {
+      guardStage(st);
       old.setup?.(st);
       const r = (live = new Run(st, g, posts, MEMBERS, { seed: mem.seed, done: [] }));
       r.steps = marks;

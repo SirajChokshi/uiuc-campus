@@ -1,5 +1,6 @@
 import type { RoughMark } from '../../core/peaceful-keys/block.ts';
 import type { XZ } from '../../core/data.ts';
+import type { Gender } from '../characters/api.ts';
 import type { Trip, TripCover } from './travelui/trip.ts';
 
 export type { Trip, TripCover };
@@ -19,7 +20,7 @@ export interface MenuOptions {
 export interface HudService {
   toast(text: string, seconds?: number): void;
   banner(title: string, subtitle?: string): void;
-  subtitle(speaker: string, text: string, seconds?: number): void;
+  subtitle(speaker: string, text: string, seconds?: number, gender?: Gender): void;
   addMarker(m: Marker): () => void;
   menu(title: string, items: MenuItem[], opts?: MenuOptions): void;
   fade(to: number, seconds?: number): Promise<void>;

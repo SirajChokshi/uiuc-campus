@@ -18,6 +18,8 @@ import { gap } from '../area.ts';
 import { adoptCar } from '../hooks.ts';
 import { questWorld } from '../index.ts';
 import { UNLOAD } from '../world.ts';
+import { stampStage } from '../encounters/persona.ts';
+import { driverOf, seedOf } from '../persona.ts';
 
 export const inWorld = (ctx: Ctx | undefined) => !!ctx?.services?.questWorld;
 
@@ -70,6 +72,7 @@ export class Scene {
 
   constructor(st: Stage, kind: string, opts: SetOpts, rng: Rng) {
     this.st = st; this.kind = kind; this.rng = rng;
+    stampStage(st, kind === 'lift' ? 'passenger' : kind === 'stranded' ? 'driver' : 'stranger');
     this.w = questWorld(st.ctx);
     let key = opts.key;
     for (let n = 2; this.w.find(key); n++) key = `${opts.key}#${n}`;
@@ -132,6 +135,7 @@ export class Scene {
 
   car(id: string, v: Vehicle) {
     const S = this.st.ctx.services;
+    if (v.driver === 'ai') driverOf(S.characters, v, { seed: seedOf(`${id}:${v.id}`), outfit: 'casual', backpack: false });
     this.add({ id, it: v, at: () => xz(v), size: 3, alive: () => this.st.alive(v) && v.driver !== 'player',
       drop: () => { S.traffic?.release(v); this.st.removeCar(v); } });
     return v;

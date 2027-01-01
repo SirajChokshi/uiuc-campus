@@ -2,6 +2,7 @@ import type { Ctx } from '../../../core/types.ts';
 import type { Ped } from '../../pedestrians/api.ts';
 import { heedChases } from '../../police/njam/oncoming.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
+import { driverOf, saidBy, speakerFor } from '../../vehicles/occupant.ts';
 import { BIKE } from '../graph.ts';
 import { hostRiders } from '../ndoor1/pass.ts';
 import { collect } from '../nstuck/bender.ts';
@@ -88,8 +89,8 @@ export class LifeHost {
     const t = this.ctx.time;
     if (t - this.saidAt < (force ? 4 : 9) || this.dist(v.position.x, v.position.z) > 17 || v.kind === 'police') return;
     this.saidAt = t;
-    const ped: Ped = { id: v.id, position: v.position, state: 'drive' };
-    this.ctx.events.emit('ped:say', { text, x: v.position.x, y: v.position.y + v.size.y + 0.6, z: v.position.z, ped, kind });
+    const who = driverOf(this.ctx.services.characters, v), ped: Ped = speakerFor(v.id, v.position, who);
+    this.ctx.events.emit('ped:say', { text, x: v.position.x, y: v.position.y + v.size.y + 0.6, z: v.position.z, ped, ...saidBy(who), kind });
   }
 
   crashed(v: Vehicle, a: Agent, impact: number, by: Vehicle | undefined, severe: boolean) {

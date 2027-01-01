@@ -15,6 +15,8 @@ import { adoptCar, adoptPerson, type Adopted } from '../hooks.ts';
 import { questWorld, type Keep, type QuestSet } from '../index.ts';
 import { gap } from '../area.ts';
 import { reachOf } from '../sight.ts';
+import { driverOf, fitsRole, seedOf, suitsName } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 export const xz = (o: { position: { x: number; z: number } }): XZ => [o.position.x, o.position.z];
 export const spotKey = (p: XZ) => `${Math.round(p[0])},${Math.round(p[1])}`;
@@ -55,6 +57,7 @@ export function driveOff(ctx: Ctx, v: Vehicle) {
     if (T.info?.(v) || T.driver?.(v)) return true;
     T.release(v);
     v.indicator = null; v.unoccupied = false; v.driver = 'ai';
+    driverOf(ctx.services.characters, v, { seed: seedOf(`garage:${v.id}`), outfit: 'casual', backpack: false });
     if (adoptCar(ctx, v)) return true;
     if (T.cruise?.(v)) return true;
     if (T.flee) { driveAway(T, v, () => me(ctx), { speed: 12 }); return !T.driver || !!T.driver(v); }
@@ -287,11 +290,15 @@ export interface FolkKeep {
   reach?: number;
   rest?: (a: Actor) => void;
   ahead?: boolean;
+  name?: string;
+  look?: Stamped;
 }
 
 export function keepFolk(ctx: Ctx, set: QuestSet, id: string, at: XZ, yaw: number, make: () => Actor | null, o: FolkKeep = {}): Actor | null {
   const old = set.get<One>(id);
-  if (old?.open && old.ahead && !o.ahead) { old.ahead = false; old.o = o; return old.a; }
+  const fits = (a: Actor) => suitsName(a, o.name) && (!o.look || fitsRole(a, o.look));
+  if (old?.open && old.ahead && !o.ahead && (!old.a || fits(old.a))) { old.ahead = false; old.o = o; return old.a; }
+  if (old && old.a && !fits(old.a)) { old.open = false; old.off = true; }
   if (old && !old.open && old.a && (old.off || old.a.vehicle || dist(xz(old.a), at) > (o.reach ?? 40))) {
     const a = old.a;
     old.a = null;

@@ -5,6 +5,7 @@ import '../../police/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { CabbyCar, CabbyDrive, CabbyEvent, CabbyService, DriverProfile, DrivePhase, DriveState, Earnings, Hotspot, LiveRide, Receipt, RideOffer } from '../cabby-core/api.ts';
 import { addEarnings, CABBY_COLOR, noEarnings, type CabbyDeps, type Judge, type Standing, type Verdict } from '../cabby-core/parts.ts';
+import { keepOffer } from '../cabby-core/gender.ts';
 import { Signal } from '../cabby-core/store.ts';
 import { dist } from '../graph.ts';
 import type { PackHost, Session } from '../packs.ts';
@@ -202,7 +203,7 @@ export function createCabby(h: PackHost, d: CabbyDeps): Cabby {
 
   const prepare = (dr: Draft, job: Activity, car: Vehicle): Run => {
     const o = dr.offer, judge = d.judge(o, standing());
-    dr.cast = calmCast(dr.cast);
+    dr.cast = calmCast(keepOffer(o, dr.cast));
     keepOwn(ctx, car);
     const live: LiveRide = { offer: o, metresLeft: o.pickupMetres, secondsLeft: o.pickupSeconds, progress: 0, quality: judge.quality ?? 1, stars: judge.stars ?? 5, gauges: judge.gauges ?? [], viaDone: false };
     const r: Run = { draft: dr, job, car, judge, live, plan: { steps: [], reward: 0 }, seconds: 0, away: 0, aboard: false, over: false };
@@ -251,7 +252,7 @@ export function createCabby(h: PackHost, d: CabbyDeps): Cabby {
   const bill = (r: Run): Receipt => {
     const { offer: o, cast } = r.draft, v = r.verdict ?? r.judge.verdict();
     const secs = r.session?.elapsed || r.seconds;
-    return { id: o.id, rider: o.rider.name, seed: o.rider.seed, tier: o.tier, from: o.pickup.name, to: o.dropoff.name, metres: o.tripMetres, seconds: secs,
+    return { id: o.id, rider: o.rider.name, gender: o.rider.gender, role: o.rider.role, seed: o.rider.seed, tier: o.tier, from: o.pickup.name, to: o.dropoff.name, metres: o.tripMetres, seconds: secs,
       fare: v.fare, tip: v.tip, bonus: v.bonus, total: v.total, stars: v.stars, review: calm(cast.lines.review?.[v.stars >= 5 && !(o.via && !r.live.viaDone) ? 0 : v.stars >= 3 ? 1 : 2] ?? '', 'Good ride.'), badges: [...(v.badges ?? [])], hour: h.hour };
   };
 

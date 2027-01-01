@@ -1,4 +1,5 @@
 import { group, loopGroup } from '../catalog.ts';
+import { shoutHz, voiceHz } from '../voice/synth.ts';
 import { TAU, midiHz, pick, type Synth } from '../dsp.ts';
 import { Canvas, babbleCrowd, bird, call, laugh, mass, somePitch, speak, step, voice, VOWELS, type Bird } from './gen.ts';
 
@@ -106,7 +107,7 @@ def('amb_roof_patter', 'Rain drumming on a car roof', 4, (s) => {
 def = loopGroup('Placed soundscape sources (loops)', { bus: 'ambience', level: 0.03, range: 6, rate: 14000 });
 
 def('amb_group', 'A few people in conversation nearby', 10, (s) => {
-  const c = L(s), who = [c.r(100, 135), c.r(185, 240), somePitch(c), somePitch(c)];
+  const c = L(s), who = [voiceHz(c.rng(), 'male'), voiceHz(c.rng(), 'female'), somePitch(c), somePitch(c)];
   let t = 0;
   while (t < 9) { const d = Math.min(c.r(1.2, 2.8), 9.8 - t); speak(c, t, d, { pitch: pick(c.rng, who), amp: c.r(0.7, 1), rate: c.r(4.5, 5.8), exc: 0.4 }); if (t > 1 && c.rng() < 0.5) speak(c, t + d * 0.6, 1, { pitch: pick(c.rng, who), amp: 0.5 }); t += d + c.r(-0.1, 0.35); }
   c.filter('lp', 3200);
@@ -234,12 +235,12 @@ one('bowl_roar', 'Stadium crowd roaring', 5, (s) => {
   const c = O(s), env = (u: number) => Math.min(1, u / 0.15) * (1 - u) ** 1.2;
   mass(c, 0.5, 1.5, env);
   const v = c.child();
-  for (let i = 0; i < 12; i++) call(v, c.r(0, 0.6), somePitch(c) * 1.1, c.r(0.5, 1), [pick(c.rng, ['e', 'a', 'ae'])], c.r(1.2, 2));
+  for (let i = 0; i < 12; i++) call(v, c.r(0, 0.6), somePitch(c), c.r(0.5, 1), [pick(c.rng, ['e', 'a', 'ae'])], c.r(1.2, 2));
   c.add(v, 0.35).verb(2, 0.6);
 }, { range: 60, rate: 11000, level: 0.06, vars: 2, gap: 3 });
 one('bowl_chant', 'Call and response chant between two stands', 5, (s) => {
   const c = O(s), syl = (t: number, v: string, end: string, len: number) => {
-    for (let i = 0; i < 8; i++) voice(c, t + c.r(0, 0.06), [{ d: len * 0.6, f: VOWELS[v], v: 1, n: 0, nf: 3000, nq: 1 }, { d: len * 0.4, f: VOWELS[end], v: 0.8, n: 0, nf: 3000, nq: 1 }], { pitch: c.r(150, 260), amp: 0.5, exc: 1, rise: -0.04 });
+    for (let i = 0; i < 8; i++) voice(c, t + c.r(0, 0.06), [{ d: len * 0.6, f: VOWELS[v], v: 1, n: 0, nf: 3000, nq: 1 }, { d: len * 0.4, f: VOWELS[end], v: 0.8, n: 0, nf: 3000, nq: 1 }], { pitch: shoutHz(somePitch(c)), amp: 0.5, exc: 1, rise: -0.04 });
   };
   const chant: [number, string, string][] = [[0.05, 'a', 'i'], [0.6, 'e', 'er'], [1.15, 'e', 'er'], [2.3, 'a', 'i'], [2.85, 'e', 'e'], [3.4, 'a', 'i']];
   for (const [t, a, b] of chant) syl(t, a, b, 0.4);

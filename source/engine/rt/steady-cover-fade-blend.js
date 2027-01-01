@@ -2,6 +2,7 @@
 
 
 import { Gpu } from './shade-gpu.js';
+import { landmarkDepth } from './steady-exit-depth.js';
 
 export const GW = 12, GH = 8;
 const HEAD = 8, BYTES = (HEAD + GW * GH) * 16, NEAR = 0.2, C = new Float32Array(24);
@@ -106,6 +107,7 @@ export function coverBlend(app) {
       was = on;
     },
   };
+  landmarkDepth(api, GW, GH);
   api.clear();
   return api;
 }

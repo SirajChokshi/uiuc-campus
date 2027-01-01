@@ -8,6 +8,7 @@ import { LINES } from './lines.ts';
 import { picker } from './picker.ts';
 import { Scheduler, veteran, type Saved } from './scheduler.ts';
 import { watch } from './watch.ts';
+import { openingAhead } from '../../../activities/free-roam/waits/state.ts';
 
 const KEY = 'life';
 
@@ -45,7 +46,7 @@ export default plugin({
     const sched = new Scheduler({
       now,
       free: () => phone.idle && !phone.isOpen && !S.homes?.busy && !inTransit(ctx) && !S.player?.melee?.hostile?.length && !((S.police?.level ?? 0) > 0),
-      intro: () => { const A = acts(); return A?.active?.kind === 'intro' || (typeof A?.introAt === 'number' && A.introAt >= 0); },
+      intro: () => openingAhead(ctx),
       open: (who, idle) => chat.open(who, idle),
       moods: () => (phone.prefs.quiet ? null : moods()),
       send: (x, vars) => chat.start(x, vars),

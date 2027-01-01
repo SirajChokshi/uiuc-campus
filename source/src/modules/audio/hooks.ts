@@ -41,7 +41,9 @@ import { fitDoorways } from './nsound/doorways.ts';
 import { cabSound } from './entry-jackfeel/cabsound.ts';
 import { Director } from './space/director.ts';
 import { coverFor } from './nroad/cover.ts';
-import { spacing, speaker, spoken } from './recorded/voice.ts';
+import { spacing, spoken } from './recorded/voice.ts';
+import type { Gender } from '../characters/api.ts';
+import { asked, heroSpeaker, lineSpeaker, speakerOf, unnamed } from './voice/speakers.ts';
 
 export const LIMITS: Record<Quality, { voices: number; engines: number; sirens: number; reverb: boolean; hrtf: boolean }> = {
   low: { voices: 20, engines: 3, sirens: 2, reverb: false, hrtf: false },
@@ -209,6 +211,20 @@ export class Hooks {
 
   private bind() {
     const ctx = this.ctx;
+    this.on('ped:say', (e) => {
+      if (this.m.takes?.tuning('chatter')) {
+        if (!e.text || e.kind === 'pain' || ctx.time - this.chatted < spacing(e.kind, this.loose) || this.m.dist(e) > 30) return;
+        this.chatted = ctx.time; this.loose = this.rng();
+        const { name, ...o } = spoken(e.text, e.kind, lineSpeaker(ctx.services, e, e, e.ped?.id ?? e.name ?? Math.floor(this.rng() * 64)), this.rng());
+        this.auto(name, { ...this.from(e), ...o });
+        return;
+      }
+      if (!e.text || e.kind === 'pain' || ctx.time - this.chatted < 0.8 || this.m.dist(e) > 30) return;
+      this.chatted = ctx.time;
+      const id = e.ped?.id ?? Math.floor(this.rng() * 8), who = lineSpeaker(ctx.services, e, e, e.ped?.id ?? e.name ?? id);
+      const loud = e.kind === 'panic' || e.kind === 'annoyed';
+      this.auto(e.kind === 'panic' && id % 3 === 0 ? 'scream' : 'chatter', { ...this.from(e), volume: loud ? 1.3 : e.kind === 'chatter' ? 0.5 : 0.9, ...who });
+    });
     this.amb.externalThunder = !!this.s.env?.uniforms;
     this.blocked = ctx.input.blocked;
     this.wanted = allows('police') ? this.s.police?.level ?? 0 : 0; this.health = ctx.state.health;
@@ -227,24 +243,10 @@ export class Hooks {
       if (byCar && (e.speed ?? 10) < 3) { this.auto('impact_soft', this.from(up(at), e.byPlayer)); return; }
       const name = byCar ? 'crash_body' : e.byPlayer && this.combo >= 2 && ctx.time - this.attackT < 0.6 ? 'punch_heavy' : 'punch';
       this.auto(name, this.from(up(at, 1.2), e.byPlayer));
-      this.auto('grunt', { ...this.from(up(at, 1.6)), delay: 0.04, ...(this.m.takes?.tuning('grunt') ? speaker(e.ped?.id ?? 0) : { pitch: 0.85 + ((e.ped?.id ?? 0) % 7) * 0.1 }) });
+      this.auto('grunt', { ...this.from(up(at, 1.6)), delay: 0.04, ...speakerOf(ctx.services, e, at, e.ped?.id ?? 0) });
       if (byCar) this.auto('body_fall', { ...this.from(at), delay: 0.6 });
     });
-    this.on('ped:say', (e) => {
-      if (this.m.takes?.tuning('chatter')) {
-        if (!e.text || e.kind === 'pain' || ctx.time - this.chatted < spacing(e.kind, this.loose) || this.m.dist(e) > 30) return;
-        this.chatted = ctx.time; this.loose = this.rng();
-        const { name, ...o } = spoken(e.text, e.kind, e.ped?.id ?? Math.floor(this.rng() * 64), this.rng());
-        this.auto(name, { ...this.from(e), ...o });
-        return;
-      }
-      if (!e.text || e.kind === 'pain' || ctx.time - this.chatted < 0.8 || this.m.dist(e) > 30) return;
-      this.chatted = ctx.time;
-      const id = e.ped?.id ?? Math.floor(this.rng() * 8), pitch = 0.85 + ((id * 7) % 8) * 0.06;
-      const loud = e.kind === 'panic' || e.kind === 'annoyed';
-      this.auto(e.kind === 'panic' && id % 3 === 0 ? 'scream' : 'chatter', { ...this.from(e), volume: loud ? 1.3 : e.kind === 'chatter' ? 0.5 : 0.9, pitch });
-    });
-    this.on('player:damaged', (e) => { if ((e.amount ?? 1) >= 1 && !/drown|fire|burn/i.test(e.source ?? '')) this.auto('hurt', { volume: 0.6 + clamp(e.amount / 30) * 0.5 }); });
+    this.on('player:damaged', (e) => { if ((e.amount ?? 1) >= 1 && !/drown|fire|burn/i.test(e.source ?? '')) this.auto('hurt', { volume: 0.6 + clamp(e.amount / 30) * 0.5, ...heroSpeaker(ctx.services) }); });
     this.on('player:died', () => { this.quietT = ctx.time; this.setTv(null); this.auto('death'); });
     this.on('player:respawn', () => this.auto('heal', { volume: 0.7 }));
     this.on('player:teleport', () => { this.scanT = 0; });
@@ -342,7 +344,7 @@ export class Hooks {
 
     this.on('police:level', (e) => this.setWanted(e.level));
     this.on('police:escaped', () => this.auto('wanted_clear'));
-    this.on('police:search', (e) => { if (e.searching) this.auto('police_radio', { volume: 0.8 }); });
+    this.on('police:search', (e) => { if (e.searching) this.auto('police_radio', { volume: 0.8, gender: unnamed(ctx.services, { name: 'police_radio' }, null), ...asked(ctx.services, { gender: (e as { gender?: Gender }).gender, voice: (e as { voice?: unknown }).voice }) }); });
     this.on('police:busted', (e) => { if (!e?.staged) this.auto('handcuffs'); this.auto('busted', { delay: 0.2 }); this.quietT = ctx.time; });
     this.on('game:pause', (e) => { this.pauseT = ctx.time; this.auto(e.paused ? 'pause' : 'unpause'); });
     this.on('env:hour', (e) => {

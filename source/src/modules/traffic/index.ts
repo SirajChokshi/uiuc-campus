@@ -24,6 +24,7 @@ import { Sim, type Agent, type Body, type Limits } from './sim.ts';
 import { hobble, hobbling } from './drive-jams/hobble.ts';
 import { hooks } from './drive-hooks/index.ts';
 import { chauffeur } from './cabby-chauffeur/index.ts';
+import { ridersKept, ridersOpen, ridersOpenNear, ridersTrafficBorrow } from './peaceful-borrow/borrow.ts';
 
 const LIMITS: Record<Quality, Limits> = {
   low: { radius: 200, cars: 40, bikes: 6, view: 180 },
@@ -107,6 +108,7 @@ export default defineModule({
       const c: Car = { v, a, own, was, health: v.health, asked: -9, seen: 0, gx: NaN, gz: NaN, stride: 0.25 };
       a.body = c;
       cars.set(v, c);
+      ridersOpen(v);
       place(c);
       return c;
     };
@@ -131,7 +133,7 @@ export default defineModule({
       remove(a) {
         const c = a.body as Car;
         cars.delete(c.v);
-        S.vehicles.remove(c.v);
+        if (!ridersKept(c.v)) S.vehicles.remove(c.v);
       },
       honk(a) {
         if (Math.hypot(a.x - sim.focus.x, a.z - sim.focus.z) < 120 && ctx.time - lastHorn > 0.6) horn((a.body as Car).v);
@@ -164,6 +166,7 @@ export default defineModule({
 
     const stolen = (c: Car) => {
       unbind(c);
+      if (ridersKept(c.v)) return;
       ctx.events.emit('traffic:handover', { vehicle: c.v, reason: 'stolen' });
     };
 
@@ -261,7 +264,7 @@ export default defineModule({
         wrecks.delete(v);
       },
       clear(x = 0, z = 0, r = Infinity) {
-        for (const c of [...cars.values()]) if (c.a.ambient && Math.hypot(c.a.x - x, c.a.z - z) <= r) { unbind(c); S.vehicles.remove(c.v); }
+        for (const c of [...cars.values()]) if (c.a.ambient && Math.hypot(c.a.x - x, c.a.z - z) <= r) { unbind(c); if (!ridersKept(c.v)) S.vehicles.remove(c.v); }
       },
       shareMiddle: (x, z, hold) => shareMiddle(sim, x, z, hold),
       info(v) {
@@ -293,11 +296,12 @@ export default defineModule({
     };
 
     const rescue = responders(ctx, sim, cars, surface, fit, bind, giveBack);
+    ridersTrafficBorrow(ctx.services.traffic, (v) => crew.has(v) || (cars.has(v) && !v.unoccupied), () => rescue.call);
     const ev = ctx.events;
     ev.on('vehicle:enter', ({ vehicle }) => {
       const c = cars.get(vehicle);
       if (c) stolen(c);
-      else if (vehicle === released) ctx.events.emit('traffic:handover', { vehicle, reason: 'stolen' });
+      else if (vehicle === released && !ridersKept(vehicle)) ctx.events.emit('traffic:handover', { vehicle, reason: 'stolen' });
       released = null;
       wrecks.delete(vehicle);
     });
@@ -397,7 +401,7 @@ export default defineModule({
     const tidyWrecks = () => {
       for (const w of wrecks.values()) {
         const { v } = w, age = ctx.time - w.since;
-        if (!S.vehicles.all.includes(v) || v.driver === 'player' || v.owner !== 'traffic') { wrecks.delete(v); continue; }
+        if (!S.vehicles.all.includes(v) || v.driver === 'player' || v.owner !== 'traffic' || ridersKept(v)) { wrecks.delete(v); continue; }
         if (v.health <= 0 || v.health < w.health * 0.5) w.severe = true;
         if (!w.severe && age > life.delay(v) && Math.abs(v.speed) < 1) {
           const h = rejoinPushed(sim, v, age - life.delay(v));
@@ -434,7 +438,7 @@ export default defineModule({
       if (S.env) sim.setWeather(S.env.weather, S.env.wetness);
       for (const c of cars.values()) {
         const { v, a } = c;
-        if (c.seen !== frame) { unbind(c); continue; }
+        if (c.seen !== frame || ridersKept(v)) { unbind(c); continue; }
         if (v.driver === 'player' || (S.player.vehicle === v && S.player.mode === 'drive')) { stolen(c); continue; }
         if (v.driver !== 'ai') { unbind(c); continue; }
         if (c.own && v.owner !== 'traffic' && a.ambient) { unbind(c); continue; }
@@ -458,6 +462,7 @@ export default defineModule({
       }
       if (wrecks.size) tidyWrecks();
       rescue.update(dt);
+      ridersOpenNear(ctx);
     };
   },
   update(dt) { step(dt); },

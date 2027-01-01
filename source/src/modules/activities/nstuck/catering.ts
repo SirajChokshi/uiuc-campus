@@ -1,3 +1,4 @@
+import { roleAt } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { keyLabel } from '../../../core/keymap.ts';
 import type { GameEvents } from '../../../core/types.ts';
@@ -218,7 +219,7 @@ class Haul {
   }
   private cast = 0;
   private person(q: XZ, face: XZ, anim: Anim) {
-    const yaw = kit.yawTo(q, face), pose = this.pose(anim, 'idle'), look = kit.student(this.rng, this.group.look);
+    const yaw = kit.yawTo(q, face), pose = this.pose(anim, 'idle'), look = kit.student(this.rng, this.group.look, { role: roleAt(this.group.name, this.step.site?.name, this.c.who) });
     return enlist(this.h.d, `catering${this.run.plan.steps.indexOf(this.step)}.${this.cast++}`, q, yaw, pose, () => walkOn(this.h.d, q, yaw, look, pose, false));
   }
 

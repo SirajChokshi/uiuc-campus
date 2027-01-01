@@ -13,6 +13,8 @@ import { once } from '../../play-fix/road/fixes.ts';
 import { dropProp, held, stageProp } from '../../play-real/sweep/encounters.ts';
 import { nudge } from './early.ts';
 import { ahead, claim, claimed, earlyOf, hostOf, noticed, placeKey, Scene } from './scene.ts';
+import { seatDriver, shownLook, stampLook } from '../persona.ts';
+import { lookOf } from '../../packs/encounters/common.ts';
 
 export interface Breakdown { k: Kerb; kit: XZ | null; place: string; who: string; kind: VehicleKind; len: number }
 
@@ -65,13 +67,14 @@ export function wreck(l: Breakdown, st: Stage, e: Env, look: () => Appearance, k
     const car = st.car(l.kind, l.k.park, l.k.yaw, { kinematic: false });
     if (!car) return null;
     sc = new Scene(st, 'stranded', { key: placeKey('stranded', l.k.park), area: area(l.k), layout: `${l.kind}` }, e.rng);
-    const L = car.size.z / 2, W = car.size.x / 2, dressed = look(), spot = local(car, W + 1.1, L - 1.6);
+    const L = car.size.z / 2, W = car.size.x / 2, asked = look(), dressed = stampLook(asked, { name: l.who, gender: lookOf(l.who, asked).gender, role: 'driver' }, st.ctx.services.characters), spot = local(car, W + 1.1, L - 1.6);
     const home = e.sites.blocked(spot, 0.3) ? l.k.walk : spot;
-    st.ctx.services.characters?.setDriver?.(car, dressed);
+    seatDriver(st.ctx.services.characters, car, dressed, { name: l.who, role: 'driver' });
     sc.car('car', car);
     sc.person('driver', st.person(l.who, home, l.k.yaw, dressed, 'phone'));
     const m: Memo = { l, home, steam: null, spots: new Map(), kit: l.kit ? { at: l.kit, place: l.place, len: l.len } : kitFor() };
     sc.memo = m;
+    sc.memo.look = dressed;
     put(sc, m, 'triangle', triangle(), local(car, 0, -L - 7), l.k.yaw);
     put(sc, m, 'cone', trafficCone(), local(car, -0.5, -L - 2.5), 0);
   }
@@ -138,6 +141,7 @@ function depart(sc: Scene, car: Vehicle, driver: Person, W: number) {
   if (sc.has('kit')) sc.leave('kit');
   driver.stop().play('cheer');
   const climbing = () => Object.prototype.hasOwnProperty.call(driver, 'update');
+  seatDriver(st.ctx.services.characters, car, shownLook(driver.actor ?? driver.ch, sc.memo.look, { name: driver.name, role: 'driver' }, st.ctx.services.characters), { name: driver.name, role: 'driver' });
   const go = once((climbed) => {
     for (const id of ['triangle', 'cone']) sc.leave(id);
     car.indicator = null;

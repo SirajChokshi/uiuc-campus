@@ -40,9 +40,9 @@ export interface Posts {
 }
 
 const LINES = {
-  pass: ['Going round the skater to get ahead!', 'I will pass them and cut them off.', 'Pulling ahead of the skateboarder.'],
-  come: ['Coming in ahead of the skater.', 'I have them in front of me. Setting up here.', 'Heading them off up the street.'],
-  out: ['Out of the car! Grab the skater!', 'On foot ahead of them. Stop that board!'],
+  pass: ['Going round the skater to get ahead!', 'I will pass {him} and cut {him} off.', 'Pulling ahead of the skateboarder.'],
+  come: ['Coming in ahead of the skater.', 'I have {him} in front of me. Setting up here.', 'Heading {him} off up the street.'],
+  out: ['Out of the car! Grab the skater!', 'On foot ahead of {him}. Stop that board!'],
 };
 
 export const wearFor = (level: number, hot: number) => Math.min(0.85, SKATE.wear[level] + SKATE.more * clamp((hot - 25) / 30, 0, 1));

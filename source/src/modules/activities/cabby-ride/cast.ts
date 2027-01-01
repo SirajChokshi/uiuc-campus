@@ -2,7 +2,7 @@ import { ridersMayBeHurt } from '../peaceful-cabby/index.ts';
 import { shield, shielded, shieldPerson } from '../peaceful-cabby/safe.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Character } from '../../characters/api.ts';
+import type { Appearance, Character } from '../../characters/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { ActivityInfo } from '../api.ts';
 import type { Passengers } from '../cabby-core/parts.ts';
@@ -18,6 +18,7 @@ export interface Watch {
   name: string;
   party: number;
   seeds: readonly number[];
+  looks?: readonly Appearance[];
   shut(): boolean;
   over(): boolean;
   bumped(o: Offence): void;
@@ -69,11 +70,13 @@ export class Riders {
     const who = (p.actor ?? p.body) as Actor | Character | null;
     if (p.role === 'exempt') shield(p.actor);
     if (!this.real || !who || !p.alive || p.released || p.role === 'exempt' || p.role === 'foe' || this.people.includes(p)) return;
-    const was: PersonOpts = { ...p.opts }, w = this.w, first = !this.people.length;
+    const was: PersonOpts = { ...p.opts }, w = this.w, at = p.look?.seed === undefined ? -1 : w.seeds.indexOf(p.look.seed);
+    const first = at >= 0 ? at === 0 : !this.people.length, look = w.looks?.[at >= 0 ? at : first ? 0 : this.people.length];
     this.people.push(p);
     const opts: PersonOpts = {
       role: was.role ?? 'client',
       name: p.name || (first ? w.name : `${w.name}’s friend`),
+      ...(look ? { look: p.look && p.look.gender === look.gender && p.look.role === look.role ? p.look : { ...p.look, ...look } } : {}),
       activity: was.activity ?? w.activity,
       touchable: () => ridersMayBeHurt() && (w.over() || !w.shut()) && (!was.touchable || was.touchable()),
       judge: (o) => {

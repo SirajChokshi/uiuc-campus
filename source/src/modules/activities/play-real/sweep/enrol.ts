@@ -4,6 +4,8 @@ import type { Ctx } from '../../../../core/types.ts';
 import type { Appearance, Character } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { ActivityInfo } from '../../api.ts';
+import { roleAmong } from '../../persona.ts';
+import { ahead } from '../cast/gender.ts';
 import type { Offence, Person, PersonOpts, RealService, Role, Thing, ThingOpts } from '../api.ts';
 
 export interface Casting {
@@ -53,7 +55,8 @@ export class Roster {
     const h = new Hold(cast), body = 'object' in who ? who as Character : null;
     const o: PersonOpts = { role: cast.role, source: cast.source };
     const look = body?.appearance ?? cast.look;
-    if (look) o.look = look;
+    if (look) o.look = ahead(look, cast.name, cast.role, undefined, cast.source === 'encounters');
+    if (look && cast.look?.gender && cast.look.role) o.look = ahead({ ...look, gender: body?.gender ?? look.gender ?? cast.look.gender, role: roleAmong(cast.look.role, look.role) }, cast.name, cast.role, undefined, cast.source === 'encounters');
     if (cast.name) o.name = cast.name;
     if (cast.activity !== undefined) o.activity = cast.activity;
     if (cast.judge) o.judge = cast.judge;

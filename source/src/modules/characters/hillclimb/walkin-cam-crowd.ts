@@ -1,7 +1,7 @@
 
 import * as THREE from 'three/webgpu';
 import { sides } from '../../../core/hillclimb/walkin-cam-sides.ts';
-import { Hooks } from '../../../core/hillclimb/walkin-hooks.ts';
+import { Hooks, link } from '../../../core/hillclimb/walkin-hooks.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { Contact } from '../crowds/contact.ts';
 import type { Crowds } from '../crowds/index.ts';
@@ -14,6 +14,15 @@ const SHADOWS = 128;
 type Open = { [K in keyof Crowds]: Crowds[K] } & { flock: Flock | null; apart: Apart | null; contact: Contact; root: THREE.Group };
 export const crowdsOf = (ctx: Ctx) => (ctx.services.characters?.drawn?.()?.crowds as Open | null | undefined) ?? null;
 interface Lent { near?: { busy?: THREE.Group[] } | null }
+
+function follow<K extends 'drawIn' | 'end'>(H: Hooks, C: Open, k: K, make: (was: Open[K]) => Open[K]) {
+  const own = Object.hasOwn(C, k), was = C[k], up = Object.getPrototypeOf(C) as Open;
+  const L = { under: was, own };
+  const now = ((...a: unknown[]) => ((L.own ? L.under : up[k]) as (...a: unknown[]) => unknown).apply(C, a)) as Open[K];
+  const mine = make(now);
+  link(mine, L);
+  H.put(C, k, mine);
+}
 
 export type Within = (x: number, y: number, z: number) => boolean;
 
@@ -61,12 +70,12 @@ export class Split {
       this.turn(sides.split);
       if (this.now) this.before();
     });
-    H.wrap(C, 'end', (end) => () => {
+    follow(H, C, 'end', (end) => () => {
       end();
       this.flock.end(); this.contact.end();
       if (this.now) this.borrow();
     });
-    H.wrap(C, 'drawIn', (draw) => (f, m, e, d, seen, full, was, x = 0, y = 0, z = 0, yaw, live, own) => {
+    follow(H, C, 'drawIn', (draw) => (f, m, e, d, seen, full, was, x = 0, y = 0, z = 0, yaw, live, own) => {
       if (!this.now) return draw(f, m, e, d, seen, full, was, x, y, z, yaw, live, own);
       const w = f.world.elements;
       if (!this.within(w[0] * x + w[4] * y + w[8] * z + w[12], w[1] * x + w[5] * y + w[9] * z + w[13], w[2] * x + w[6] * y + w[10] * z + w[14])) return draw(f, m, e, d, seen, full, was, x, y, z, yaw, live, own);

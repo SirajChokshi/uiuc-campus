@@ -1,5 +1,6 @@
 import { yawFromDir } from '../../core/geo.ts';
 import type { Ctx } from '../../core/types.ts';
+import { ridersBusKept, ridersOpenBus } from './peaceful-borrow/borrow.ts';
 import type { Vehicle } from '../vehicles/api.ts';
 import { pose } from './path.ts';
 import type { Sim } from './sim.ts';
@@ -33,7 +34,7 @@ export class Paratransit {
       if (traffic && traffic.density > 0 && this.sim.period !== 'late') this.start();
       return;
     }
-    if (!vehicles.all.includes(v)) { this.gone(); return; }
+    if (!vehicles.all.includes(v) || ridersBusKept(v)) { this.gone(); return; }
     const d = Math.hypot(v.position.x - p.x, v.position.z - p.z);
     this.rest = v.speed < 0.5 ? this.rest + dt : 0;
     if (d > 450 || (this.rest > (this.idle ? 8 : 40) && !this.seen(v.position.x, v.position.z))) { this.remove(); return; }
@@ -44,6 +45,7 @@ export class Paratransit {
     const v = this.van;
     if (!v) return;
     this.gone();
+    if (ridersBusKept(v)) return;
     this.ctx.services.traffic.release(v);
     this.ctx.services.vehicles.remove(v);
   }
@@ -71,6 +73,7 @@ export class Paratransit {
     const v = vehicles.spawn('bus', q.x, q.z, yawFromDir(q.dx, q.dz), { owner: 'transit', kinematic: true, driver: 'ai', enterable: false, body: 'cutaway' });
     if (!v) return;
     if (v.size.z > LONGEST) { vehicles.remove(v); this.none = true; return; }
+    ridersOpenBus(v);
     this.van = v; this.next(v);
   }
 

@@ -303,7 +303,7 @@ export class Company {
   }
   private shout(ped: Ped, text: string) {
     const { x, y, z } = ped.position;
-    this.d.ctx.events.emit('ped:say', { text, x, y: y + 1.95, z, ped, kind: 'greet' });
+    this.d.ctx.events.emit('ped:say', { text, x, y: y + 1.95, z, ped, kind: 'greet', ...(ped.gender && { gender: ped.gender, voice: ped.voice }) });
   }
   private bystander(lines: readonly string[], secs: number, urgent = false) {
     const peds = this.d.ctx.services.pedestrians, [x, z] = this.d.here();

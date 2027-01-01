@@ -5,6 +5,7 @@ import type { Course } from '../traffic/api.ts';
 import { Glance, nextJunction } from './thrift.ts';
 import type { SpawnOpts, Vehicle } from '../vehicles/api.ts';
 import type { Bus } from './api.ts';
+import { ridersBusKept, ridersOpenBus, ridersOpenBuses, ridersWatchBuses } from './peaceful-borrow/borrow.ts';
 import { rect, touches, type Blob } from './clutter.ts';
 import { timeAt, type Pattern, type Stop } from './network.ts';
 import { ACCEL, DECEL, pose, type Junction } from './path.ts';
@@ -157,10 +158,12 @@ export class Fleet {
   }
 
   update(dt: number) {
+    ridersWatchBuses(this.byVehicle);
+    ridersOpenBuses(this.ctx);
     this.scan -= dt;
     if (this.scan <= 0) { this.scan = 0.5; this.stream(); }
     for (const b of [...this.buses]) {
-      if (!this.ctx.services.vehicles.all.includes(b.vehicle) || b.vehicle.driver === 'player') { this.drop(b, false); continue; }
+      if (!this.ctx.services.vehicles.all.includes(b.vehicle) || b.vehicle.driver === 'player' || ridersBusKept(b.vehicle)) { this.drop(b, false); continue; }
       if (b.vehicle.kinematic === false) b.vehicle.setKinematic(true);
       this.drive(b, dt);
       if (b.done) this.drop(b);
@@ -238,6 +241,8 @@ export class Fleet {
       if (tr.pattern.calls[tr.i] && this.hooks.wanted(b, tr.i)) b.v = Math.min(b.v, stopSpeed(Math.max(0, b.toCall(tr.i) - 3), 1.6));
     }
     this.buses.push(b); this.byVehicle.set(v, b);
+    ridersWatchBuses(this.byVehicle);
+    ridersOpenBus(v);
     this.place(b);
     return b;
   }
@@ -246,7 +251,7 @@ export class Fleet {
     const i = this.buses.indexOf(b);
     if (i < 0) return;
     this.buses.splice(i, 1); this.byVehicle.delete(b.vehicle);
-    if (remove) this.ctx.services.vehicles.remove(b.vehicle);
+    if (remove && !ridersBusKept(b.vehicle)) this.ctx.services.vehicles.remove(b.vehicle);
     this.release(b.trip);
   }
 

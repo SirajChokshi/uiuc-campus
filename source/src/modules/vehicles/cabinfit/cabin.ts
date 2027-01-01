@@ -1,3 +1,4 @@
+import { addOwnPassenger, borrowed, removeOwnPassenger } from '../../../core/peaceful-borrow/borrow.ts';
 import * as THREE from 'three';
 import { carriedAcross, stopAcross } from '../../characters/animcarin/across.ts';
 import type { Appearance, CabinHold, CabinSpace, SeatPrep } from '../../characters/api.ts';
@@ -221,12 +222,13 @@ export class CarCabin implements Cabin {
     this.sync();
     let c = this.claims.get(who);
     if (!c) {
+      if (this.car.driver === 'player' && borrowed(this.car)) addOwnPassenger(this.car, who);
       const near = this.toward(wish); this.claims.set(who, (c = { role, near, model: this.car.model, seat: this.free(role, near) }));
       if (c.seat && prep) anticipate(this.car, c.seat.index, 1, true, true);
     }
     return c.seat;
   }
-  release(who: object) { this.claims.delete(who); }
+  release(who: object) { this.claims.delete(who); removeOwnPassenger(this.car, who); }
   shift(who: object, seat: CabinSeat) {
     this.sync();
     const c = this.claims.get(who), s = this.seats[seat.index];
@@ -247,6 +249,7 @@ export class CarCabin implements Cabin {
   }
   sit(body: THREE.Object3D, seat: CabinSeat, o: { who?: object; keep?: boolean; mirror?: boolean; sliding?: boolean } = {}) {
     const v = this.car, h = hold(this, seat.index, o.keep ? 'loose' : 'placed');
+    body.userData.borrowWho = o.who; body.userData.borrowDriver = seat.index === 0;
     h.who = o.who; h.mirror = o.mirror; h.sliding = o.sliding; holds.set(body, h); stopAcross(body);
     if (o.keep) return;
     const back = !!v.rear && !!v.trailer && seat.at.z > v.trailer.joint.z, to = back ? v.rear! : v.object;

@@ -1,7 +1,9 @@
+import { genderHash } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import { yawFromDir } from '../../../../../core/geo.ts';
 import { GROUP } from '../../../../../core/physics.ts';
 import { keepCompany } from '../../../../traffic/peaceful-chase/block.ts';
+import { variantAllowed } from '../../../peaceful-friendly/variants.ts';
 import type { Ctx } from '../../../../../core/types.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
 import { dist, Path } from '../../../graph.ts';
@@ -14,6 +16,7 @@ import { inSight } from '../../../packs/story/sight.ts';
 import { worldOf } from '../../../play-world/trips/cast.ts';
 import type { Tour } from '../api.ts';
 import type { Guide } from './guides.ts';
+import { recurringLook, seatDriver } from '../../persona.ts';
 
 const PAST = 35;
 
@@ -157,6 +160,7 @@ export class Van {
   }
 
   follow(gap: number, pace: number) {
+    if (!variantAllowed('roadtrips-scenic', 'rival:copycat')) return;
     this.tailGap = gap; this.tailPace = pace;
     if (this.tailing) return;
     this.tailing = true; this.goal = null;
@@ -187,7 +191,7 @@ export class Van {
     this.car = v; p = xz(v);
     S.vehicles.setDamageRules?.(v, { floor: 90 });
     const C = S.characters;
-    attempt(() => { if (C?.castFor) C.setDriver?.(v, C.castFor({ name: this.g.name, sex: this.g.sex, age: this.g.age })); });
+    seatDriver(C, v, recurringLook(C, { name: this.g.name, gender: this.g.gender, age: this.g.age }, { seed: genderHash(this.g.name) % 100000, outfit: 'casual', backpack: false }, 'tour guide'));
     const trip = this.t.trip as { phase?: string };
     linger((dt) => {
       if (this.gone || !this.alive) return false;

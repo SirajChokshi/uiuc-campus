@@ -8,6 +8,7 @@ import { ownerOut } from '../../nfollow/wheel.ts';
 import { wheelSide } from '../../entry-cast/owner.ts';
 import { kit } from '../../plan.ts';
 import { convoy, drive, driveRate, enterCar, follow, footRate, gather, go, leader, meet, pause, regroup, retire, skippable, stageLeader, talk, type Common } from './beats.ts';
+import { about } from '../../play-story/people.ts';
 import { CHIP_CAR, extra, type Line } from './cast.ts';
 import { detour, kerbside, onward, scenic, via, type Base, type Chapter, type Place, type World } from './chapter.ts';
 import { pos } from './driver.ts';
@@ -124,7 +125,7 @@ export const CHAPTERS: Chapter[] = [
       };
       const stunts: Mischief = {
         close: ['Junie: I could read that bumper sticker!'], curb: ['Junie: A shortcut! Technically that’s landscaping.'],
-        slide: ['Junie: Who taught you that? Can they join too?'], air: ['Junie: Gerald’s flying! He wasn’t built for feelings!'],
+        slide: ['Junie: Who taught you that? Can they join too?'], air: [about('Gerald', 'Junie: Gerald’s flying! {He} wasn’t built for feelings!')],
       };
       return {
         timeout: 'Chip took your table',
@@ -135,7 +136,7 @@ export const CHAPTERS: Chapter[] = [
           st.lend(out.from);
           st.reactWith({
             crash: ['Junie: Gerald felt that.', 'Junie: That dent was mostly there already.', 'Junie: I would like to formally object.'],
-            fast: ['Junie: Gerald has never gone this fast. He sounds emotional.'],
+            fast: [about('Gerald', 'Junie: Gerald has never gone this fast. {He} sounds emotional.')],
           });
         },
         steps: [
@@ -175,11 +176,11 @@ export const CHAPTERS: Chapter[] = [
             way: { title: 'Buying time', label: 'Chaos', cues: ['smash', 'honk', 'smash'], prop: 'parcel', bonus: 2, yays: { smash: 'Squashed!', honk: 'Stalled!' },
               hint: { smash: 'Flatten cardboard Chip!' },
               intro: { smash: 'Junie: Cardboard Chips! Flatten every last one!', honk: 'Text from Bea: My drama friends are out there. Honk and they’ll go stall Chip!' },
-              praise: { smash: ['Arlo: I itemized that as community service.', 'Text from Chip: Whoever is hitting my cutouts, please network respectfully.'], honk: ['Junie: Go do a monologue at him!'] },
+              praise: { smash: ['Arlo: I itemized that as community service.', 'Text from Chip: Whoever is hitting my cutouts, please network respectfully.'], honk: [about('Chip', 'Junie: Go do a monologue at {him}!')] },
               miss: ['Arlo: That’s fine. I didn’t budget those seconds anyway.'],
-              cheers: ['I’ll bore Chip to tears!', 'On my way to overact!', 'Chip won’t know what hit him!'] },
+              cheers: ['I’ll bore Chip to tears!', 'On my way to overact!', about('Chip', 'Chip won’t know what hit {him}!')] },
             enter(st) { st.reactWith({ crash: ['Arlo: That will cost about nine dollars.', 'Arlo: My calculator and I disagree with that turn.'], fast: ['Arlo: This is faster than I budgeted for.'] }); stakeTable(st, home.to); },
-            lines: ['Arlo: Chip’s grabbing our table for his Networking Network!'],
+            lines: [about('Chip', 'Arlo: Chip’s grabbing our table for {his} Networking Network!')],
             calls: [[0.45, ['Arlo: Worst case, the club meets in my dorm. Someone sits in the closet.']]],
           })),
           saveTable(home.to),
@@ -190,7 +191,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     ...PLACES[1], id: 'story-2', host: 'arlo', title: 'Returns Department', secs: 220,
-    about: 'Arlo has a backlog of lost property. Follow him to the stash, lend a hand, and get a very fragile club mascot across campus in one piece.',
+    about: about('Arlo', 'Arlo has a backlog of lost property. Follow {him} to the stash, lend a hand, and get a very fragile club mascot across campus in one piece.'),
     invite: 'I need help with inventory. Please bring two hands.',
     script(w, base, next, retry) {
       const { A } = w;
@@ -198,7 +199,7 @@ export const CHAPTERS: Chapter[] = [
       const [out, home] = second(w, base, next);
       const ahead = kit.yawTo(base.host, stash);
       const bits = [A.beside(stash, 11, ahead), A.sites.nearby(stash, 16, 20, ahead - 2.2)];
-      const kofi = extra('Kofi', 3118, 'male'), ines = extra('Ines', 9127, 'female');
+      const kofi = extra('Kofi', 3118), ines = extra('Ines', 9127);
       let guitar: ReturnType<Stage['prop']> | undefined;
       const shelf = A.beside(A.along(home.to, 30, 8), 10, kit.yawTo(home.to.center, home.to.curb));
       return {
@@ -221,9 +222,9 @@ export const CHAPTERS: Chapter[] = [
             stops: [[0.1, ['Arlo: Where’s my pen? …Behind my ear. As always.'], 0]] }),
           gather({ enter: (st) => { st.follow('arlo'); }, text: 'Find Sir Acorn’s missing bits', spots: bits, prop: 'acorn', labels: ['Sir Acorn’s cap', 'Sir Acorn’s hand'], named: true, sound: 'impact_wood',
             gusty: { which: [1, 0], toward: stash, line: 'Arlo: Squirrels! Or wind. I’d rather blame squirrels.' },
-            lines: ['Arlo: His cap and one hand escaped. Don’t ask how.'],
-            each: ['Arlo: That’s his cap. Handle with reverence.', 'Arlo: That’s his hand. He waves again.'] }),
-          go({ to: ines, at: stash, act: 'Give Ines her guitar', text: 'Return Ines’s guitar', radius: 4.5,
+            lines: [about('Sir Acorn', 'Arlo: {His} cap and one hand escaped. Don’t ask how.')],
+            each: [about('Sir Acorn', 'Arlo: That’s {his} cap. Handle with reverence.'), about('Sir Acorn', 'Arlo: That’s {his} hand. {He} waves again.')] }),
+          go({ to: ines, at: stash, act: about('Ines', 'Give Ines {his} guitar'), text: 'Return Ines’s guitar', radius: 4.5,
             done: (st) => handOver(st, guitar, ines, 'quad_strum'), then: ['Ines: My guitar! I’d been humming my solo. For a week.'] }),
           talk({ at: stash, with: ['arlo'], text: 'Break the tie on the budget',
             lines: [`Arlo: We have $28 left for ${w.fair}. Junie wants tires. Bea wants balloons.`],
@@ -231,8 +232,8 @@ export const CHAPTERS: Chapter[] = [
               { label: 'Better tires for Gerald.', detail: `Extra time on the clock at ${w.fair}`, reply: ['Arlo: Sensible. Plus a racing flag, for morale.'] },
               { label: 'A grander table.', detail: `A balloon arch and tips at ${w.fair}`, reply: ['Arlo: Balloons. So many balloons. Bea will weep.'] },
             ] } }),
-          enterCar({ at: out.from.lane, text: 'Load up Gerald and get in', riders: ['arlo'], done: (st) => st.load('rider'), lines: ['Arlo: Kofi needs his umbrella. Fourth time this year.'] }),
-          drive({ to: out.to, handoff: kofi, text: 'Get Kofi his umbrella. Again.',
+          enterCar({ at: out.from.lane, text: 'Load up Gerald and get in', riders: ['arlo'], done: (st) => st.load('rider'), lines: [about('Kofi', 'Arlo: Kofi needs {his} umbrella. Fourth time this year.')] }),
+          drive({ to: out.to, handoff: kofi, text: about('Kofi', 'Get Kofi {his} umbrella. Again.'),
             way: { title: 'Loose pieces', label: 'Repairs', cues: ['grab', 'honk'], prop: 'acorn', every: 130, yays: { grab: 'Spare part!', honk: 'Adored!' },
               hint: { grab: 'Grab a spare acorn!' },
               intro: { grab: 'Arlo: Spare acorns! Grab them as we pass.', honk: 'Arlo: Honk. Sir Acorn has fans. One fan, at least.' },
@@ -243,22 +244,22 @@ export const CHAPTERS: Chapter[] = [
             hint: { grab: 'Grab one more spare, gently' },
             praise: { easy: ['Arlo: Smooth. Like a balanced spreadsheet.'], grab: ['Arlo: One more. We’ll have two Sir Acorns at this rate.'] },
             intro: { easy: 'Arlo: Glue’s still wet. Ease off over the bumps.', grab: 'Arlo: Another spare acorn. Gently does it.' } }, text: 'Get Sir Acorn to Bea in one piece',
-            fragile: { label: 'Sir Acorn', fail: 'Sir Acorn is confetti now', hits: ['Arlo: That was a crack. An acorn crack.', 'Arlo: Sir Acorn has seen things.', 'Arlo: I am holding him together with belief.'] },
+            fragile: { label: 'Sir Acorn', fail: 'Sir Acorn is confetti now', hits: ['Arlo: That was a crack. An acorn crack.', 'Arlo: Sir Acorn has seen things.', about('Sir Acorn', 'Arlo: I am holding {him} together with belief.')] },
             lines: [`Arlo: Now ${home.to.name}. Drive like there’s soup on the roof.`],
             enter: (st) => { st.enter('bea', shelf, 'wave'); },
-            calls: [[0.4, ['Arlo: He took a week. My homework took an hour. Don’t tell.']]],
+            calls: [[0.4, [about('Sir Acorn', 'Arlo: {He} took a week. My homework took an hour. Don’t tell.')]]],
             then: ['Arlo: We made it. Mostly.'] })),
           go({ to: 'bea', at: shelf, par: footRate(dist(home.to.lane, shelf), 1), text: 'Rush Sir Acorn to Bea', icon: 'dash', enter: (st) => st.load(null), lines: ['Arlo: The glue is setting crooked! Run!'], with: ['arlo'] }),
-          coda({ text: 'Save Sir Acorn', at: shelf, people: ['arlo', 'bea'], piece: () => ({ at: shelf, prop: 'trophy' }), lines: ['Bea: Quick, the varnish! Nobody breathe on him.'],
+          coda({ text: 'Save Sir Acorn', at: shelf, people: ['arlo', 'bea'], piece: () => ({ at: shelf, prop: 'trophy' }), lines: [about('Sir Acorn', 'Bea: Quick, the varnish! Nobody breathe on {him}.')],
             gathered: (st) => { st.sound('spray', 0.5); const k: number = st.s.data.intact ?? 80; if (k >= 95) st.carry(['Arlo: Not a scratch. I’m framing the receipt.']); else if (k < 60) st.carry(['Bea: Dented? Darling, that’s character.']); } }),
         ],
-        finale: ['Bea: He’s perfect. Slightly lopsided. Like all great stars.'],
+        finale: [about('Sir Acorn', 'Bea: {He}’s perfect. Slightly lopsided. Like all great stars.')],
       };
     },
   },
   {
     ...PLACES[2], id: 'story-3', host: 'bea', title: 'Operation Brunch', secs: 210,
-    about: 'Rival club president Chip has invited Bea and you on a tour of campus. Keep a polite distance behind his spotless SUV and find out what makes his club tick.',
+    about: about('Chip', 'Rival club president Chip has invited Bea and you on a tour of campus. Keep a polite distance behind {his} spotless SUV and find out what makes {his} club tick.'),
     invite: 'Chip invited us to a mystery outing. I need backup. Bring charm.',
     script(w, base, next, retry) {
       const { A } = w;
@@ -284,18 +285,18 @@ export const CHAPTERS: Chapter[] = [
           meet({ who: 'bea', at: base.host, text: 'Rendezvous with Bea', call: 'Psst. Act relaxed.' }),
           talk({ at: base.host, with: ['bea'], text: 'Join Bea’s brunch scheme',
             lines: pick(retry, ['Bea: Chip invited us on a “synergy drive.” I said yes before thinking.'], ['Bea: Take two. Same drive, more synergy.']),
-            then: ['Bea: His club has 200 members. We’re here to learn how.'] }),
-          enterCar({ at: leg.from.lane, text: 'Take Gerald undercover', riders: ['bea'], lines: ['Bea: His is the spotless white SUV. Ours is… pink.'] }),
+            then: [about('Chip', 'Bea: {His} club has 200 members. We’re here to learn how.')] }),
+          enterCar({ at: leg.from.lane, text: 'Take Gerald undercover', riders: ['bea'], lines: [about('Chip', 'Bea: {Hers} is the spotless white SUV. Ours is… pink.')] }),
           convoy({ path, ride: CHIP_CAR, who: 'Chip', lead, speed: 15, near: 13, reach: 65, text: 'Tail Chip. Casually.',
             lines: ['Bea: Operation Brunch begins. Stay close, but not eager. Gerald has dignity.'],
-            close: 'Bea: Too eager! Give him some mystery!', far: 'Bea: He’s leaving us behind! Hurry. Casually.',
+            close: about('Chip', 'Bea: Too eager! Give {him} some mystery!'), far: about('Chip', 'Bea: {He}’s leaving us behind! Hurry. Casually.'),
             lost: 'You lost Chip’s tour',
             tricks: { surge: 'Text from Chip: Watch this acceleration! Keep up!', crawl: 'Text from Chip: Slowing down so you can admire my SUV.',
               reply: { ask: 'Text from Chip: Honk back if you’re feeling aligned!', yes: 'Text from Chip: Incredible alignment. Adding you to my newsletter.', no: 'Bea: A silent treatment. Very chic.' },
               swag: { title: 'Swag caught', label: 'Swag', cues: ['grab'], prop: 'bag', icon: 'bag', hint: { grab: 'Snag Chip’s swag!' }, intro: { grab: 'Bea: Promo swag out the window! Grab it. For research.' },
                 say: ['Bea: Branded socks. These are good socks.', 'Bea: A stress ball shaped like Chip.', 'Text from Chip: Merchandise is love, team!'], miss: ['Bea: Let it go. We have standards. Low ones.'] } },
             calls: [[0.1, ['Bea: I played an ambassador once. Fired in act one. Boldly.']],
-              [0.55, ['Bea: What if he has a bounce house? Nobody beats a bounce house.']],
+              [0.55, [about('Chip', 'Bea: What if {he} has a bounce house? Nobody beats a bounce house.')]],
               [0.8, ['Text from Chip: Great convoy energy so far, team!']]],
             then: ['Bea: We’re here. Look impressive.'] }),
           regroup({ who: 'chip', with: ['bea'], at: leg.to.curb, text: 'Go schmooze with Chip' }),
@@ -306,7 +307,7 @@ export const CHAPTERS: Chapter[] = [
               { label: 'Say “please” first.', reply: ['Chip: Please. There. I networked.'] },
             ] } }),
           gather({ text: 'Round up Chip’s business cards', spots: cards, prop: 'cards', sound: 'paper', labels: ['Business cards', 'Business cards', 'Business cards'],
-            gusty: { which: [1], size: 1.3, line: 'Bea: Even his cards are trying to network.' },
+            gusty: { which: [1], size: 1.3, line: about('Chip', 'Bea: Even {his} cards are trying to network.') },
             lines: ['Chip: I’ll get the muffins. The cards are embossed!'],
             enter: (st) => {
               st.follow('bea'); const p = st.get('chip');
@@ -314,8 +315,8 @@ export const CHAPTERS: Chapter[] = [
               const hop = () => { if (st.get('chip') !== p || !p || p.mode !== 'walk' || st.d(spot) < 30) return; if (st.sees(p.at, 200)) st.after(1, hop); else st.exit('chip'); };
               st.after(1, hop);
             },
-            each: ['Bea: “Chip. Future CEO.” Humble.', 'Bea: His title is “Chief Handshake Officer.”', 'Bea: Last stack. He has a headshot on the back.'] }),
-          checkpoint({ at: A.beside(cards[2], 4), crew: ['bea'], setup: (st) => { const d = leader(st); if (d) st.dismiss(d); waits(st); } }, go({ to: 'chip', at: stand, act: 'Give Chip his cards', text: snack.id === 'stroll' ? 'Rush Chip his cards' : `Rush to Chip at ${/Quad$/.test(snack.name) ? 'the ' : ''}${snack.name}`, par: footPar(A.walk(cards[2], stand).length + 2, 2), start: 2, icon: 'dash', radius: 4,
+            each: ['Bea: “Chip. Future CEO.” Humble.', about('Chip', 'Bea: {His} title is “Chief Handshake Officer.”'), about('Chip', 'Bea: Last stack. {He} has a headshot on the back.')] }),
+          checkpoint({ at: A.beside(cards[2], 4), crew: ['bea'], setup: (st) => { const d = leader(st); if (d) st.dismiss(d); waits(st); } }, go({ to: 'chip', at: stand, act: about('Chip', 'Give Chip {his} cards'), text: snack.id === 'stroll' ? about('Chip', 'Rush Chip {his} cards') : `Rush to Chip at ${/Quad$/.test(snack.name) ? 'the ' : ''}${snack.name}`, par: footPar(A.walk(cards[2], stand).length + 2, 2), start: 2, icon: 'dash', radius: 4,
             lines: ['Text from Chip: Sprinted ahead. Like a leader. Hurry, my parking’s almost up!'],
             enter: (st) => { muffins = st.prop('muffins', brunch, kit.yawTo(brunch, cards[2])); const p = st.get('chip'), q = st.beside(stand, 0, 1.8); if (p && dist(p.at, q) > 8) { if (!st.sees(q) && !st.sees(p.at)) p.place(q); else p.walk(st.walkRoute(p.at, q), 8); } }, with: ['bea'] })),
           talk({ at: stand, with: ['chip', 'bea'], text: 'Learn Chip’s big secret',
@@ -328,7 +329,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     ...PLACES[3], id: 'story-4', host: 'sal', title: 'Wake Up, Sal', secs: 240,
-    about: 'Sal founded the club and has been napping ever since. Wake him with a coffee, then chase down the club’s boxes as they tumble out of his roommate’s pickup.',
+    about: about('Sal', 'Sal founded the club and has been napping ever since. Wake {him} with a coffee, then chase down the club’s boxes as they tumble out of {his} roommate’s pickup.'),
     invite: 'hey. sal. founder. come by. might be asleep.',
     script(w, base, next, retry) {
       const { A } = w;
@@ -336,7 +337,7 @@ export const CHAPTERS: Chapter[] = [
       const counter = A.beside(cafe.at, 5);
       const [leg, last] = detour(w, kerb, next, 1150, 650, [['Icon', 'Bromley Hall'], ['Wolfe School', 'Bromley Hall'], ['Presby Hall']], () => otherRoutes(w)), home = A.finish(last);
       const path = A.lanePath(leg.path), lead = 30;
-      const truck = { owner: extra('Mo', 4470, 'male'), name: 'Mo’s pickup', kind: 'pickup' as const, color: '#2f8f5b' };
+      const truck = { owner: extra('Mo', 4470), name: 'Mo’s pickup', kind: 'pickup' as const, color: '#2f8f5b' };
       let held = 0;
       const noLeader = (st: Stage) => { const d = leader(st); if (d) st.dismiss(d); };
       return {
@@ -364,7 +365,7 @@ export const CHAPTERS: Chapter[] = [
             done: (st) => st.sound('drink') }),
           talk({ at: counter, with: ['sal'], text: 'Wait for Sal’s brain to boot',
             enter: (st) => st.get('sal')?.gesture('drink', 2.5),
-            lines: ['Sal: Oh! My roommate Mo is hauling them in the green pickup.', 'Sal: He’s late for practice. Did either of us shut the tailgate?'] }),
+            lines: ['Sal: Oh! My roommate Mo is hauling them in the green pickup.', about('Mo', 'Sal: {He}’s late for practice. Did either of us shut the tailgate?')] }),
           enterCar({ at: leg.from.lane, text: 'Get in Gerald with Sal', riders: ['sal'], lines: ['Text from Mo: Can’t stop here. Stay behind me, I’m taking my secret route!'] }),
           checkpoint({ car: leg.from, crew: ['sal'] }, spill({ path, road: leg.path, ride: truck, who: 'Mo', lead, speed: 14, count: 10, text: 'Grab the boxes flying off Mo’s pickup',
             lost: 'Mo got too far ahead', fail: 'Too many boxes left in the street',
@@ -378,7 +379,7 @@ export const CHAPTERS: Chapter[] = [
             streak: 'Sal: I’m a natural. I should try sports. Or not.',
             roller: 'Sal: That’s my suitcase! Why is it so fast?',
             caught: 'Sal: Got it! Most cardio I’ve watched all year.',
-            far: 'Sal: We’re losing him. And all our stuff.',
+            far: about('Mo', 'Sal: We’re losing {him}. And all our stuff.'),
             calls: [[0.35, ['Sal: Mo says this route is a shortcut. Based on what, Mo?']], [0.6, ['Sal: Hope that one wasn’t full of glitter.']], [0.75, ['Sal: Remind me to teach Mo what a knot is.']]],
             then: ['Mo: Why didn’t you call about the tailgate?', 'Sal: I did. Nine times.'] })),
           pause({ at: leg.to.lane, text: 'Catch the last box from Mo', lines: ['Mo: Oops. My phone’s in one of those boxes.'],
@@ -410,7 +411,7 @@ export const CHAPTERS: Chapter[] = [
       const [out, last] = via(w, base.stop, next, 600, LAST), home = A.finish(last);
       const lawn = A.sites.nearby(home.to.curb, 55, 70, kit.yawTo(home.to.center, home.to.curb));
       const facing = kit.yawTo(lawn, home.to.curb);
-      const fans = [extra('Kofi', 3118, 'male'), extra('Ines', 9127, 'female')];
+      const fans = [extra('Kofi', 3118), extra('Ines', 9127)];
       const crew: Char[] = ['junie', 'arlo', 'sal', 'bea', 'chip'];
       const back = A.beside(lawn, 6, facing + Math.PI);
       let loser: ReturnType<typeof lastPlace> = null;
@@ -471,7 +472,7 @@ export const CHAPTERS: Chapter[] = [
           },
             calls: [[0.2, ['Junie: Between us? I almost shut the club down last spring.', 'Junie: I’m really glad you walked past.']], [0.7, ['Text from Chip: Right behind you! My SUV has lane assist. Gerald has vibes.']]],
             then: ['Arlo: Sir Acorn is buckled in.', 'Sal: I got here early. I’m as shocked as you.'] }),
-          checkpoint({ car: home.from, crew: ['junie', 'arlo', 'sal'], setup: shadowAgain }, drive({ to: home.to, rush: true, par: driveRate(home), stunts: { curb: ['Sal: Shortcut. I respect a shortcut.'], close: ['Arlo: For once, I approve of the risk.'], slide: ['Sal: Sir Acorn sends his regards.'], air: ['Sal: Oh look. Altitude.'] },
+          checkpoint({ car: home.from, crew: ['junie', 'arlo', 'sal'], setup: shadowAgain }, drive({ to: home.to, rush: true, par: driveRate(home), stunts: { curb: ['Sal: Shortcut. I respect a shortcut.'], close: ['Arlo: For once, I approve of the risk.'], slide: [about('Sir Acorn', 'Sal: Sir Acorn sends {his} regards.')], air: ['Sal: Oh look. Altitude.'] },
             way: { title: 'Confetti run', label: 'Hype', cues: ['smash', 'honk'], prop: 'parcel', bonus: 2, yays: { smash: 'Confetti!', honk: 'Crowd goes wild!' },
               hint: { smash: 'Pop cardboard Chip!' },
               intro: { smash: 'Text from Chip: Leftover cutouts, stuffed with confetti! Drive through them!', honk: 'Arlo: Honk for the crowd. Hype is an asset now.' },
@@ -493,7 +494,7 @@ export const CHAPTERS: Chapter[] = [
               loser = lastPlace(st, crew, lawn);
               st.sound('applause', 0.8);
               if (st.s.data.fund === PARTY) { st.s.bonus += 75; st.s.hud.toast('Tips from the crowd: +$75', 4); st.burst(lawn, 60); st.carry(['Bea: Behold the arch! Whoever voted for balloons is a genius!']); }
-              else if (st.s.data.fund === TIRES) st.carry(['Junie: And Gerald, in his racing flag, takes a bow!']);
+              else if (st.s.data.fund === TIRES) st.carry([about('Gerald', 'Junie: And Gerald, in {his} racing flag, takes a bow!')]);
               closing.splice(0, closing.length, ...(loser ? [loser.line] : []), ...farewell);
               if (loser) st.sound('bowl_brass', 0.7);
             },

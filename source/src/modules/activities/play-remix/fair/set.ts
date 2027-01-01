@@ -37,7 +37,7 @@ function balloons(p: Parts, x: number, y: number, z: number, a: number, b: numbe
 }
 
 export function raise(A: Arena, kind: Kind, club: { short: string; color: string }, rival?: { short: string; color: number }) {
-  const k = A.kit, F = A.field, mine = hex(club.color), props = k.parts(10), keepers: { x: number; z: number; side: number }[] = [];
+  const k = A.kit, F = A.field, mine = hex(club.color), props = k.parts(10), keepers: { x: number; z: number; side: number; club: string }[] = [];
   let n = 0;
   for (const side of [-1, 1]) for (const z of [2.5, -2.5, 7.5, -7.5]) {
     const own = side === -1 && z === HOME.z, foe = !!rival && side === 1 && z === ACROSS.z, x = side * (AISLE.half + 1.8), y = A.floor(x, z), turn = side < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -49,7 +49,7 @@ export function raise(A: Arena, kind: Kind, club: { short: string; color: string
     const sign = k.panel(g, 2.7, 0.4, (c, w, h) => { c.fillStyle = css(a); c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${h * 0.72}px ${DISPLAY}`; c.fillText(name, w / 2, h * 0.55, w * 0.92); }, { px: 512, lit: 0.15 });
     sign.position.set(0, 2.02, 1.53);
     if (own || foe) { balloons(props, x - side * 1.4, y, z - 1.4, a, own ? 0xf2c230 : 0xf4f4f4); A.lamp(x - side, y + 3, z, 5, 12); }
-    else if (k.fine && Math.abs(z) < 5) keepers.push({ x: x + side * 0.2, z: z + 0.4, side });
+    else if (k.fine && Math.abs(z) < 5) keepers.push({ x: x + side * 0.2, z: z + 0.4, side, club: name });
   }
   const flags = [hex(kind.flag[0]), CREAM, hex(kind.flag[1]), mine];
   for (const x of [-4.6, 4.6]) {

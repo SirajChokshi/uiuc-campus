@@ -1,4 +1,6 @@
 import { peacefulSpares, peacefulStarts } from '../player/peaceful-start/start.ts';
+import { isActorHeld, keptLook, newcomer, noteDrawn, onlyDrawn, redress, settledNpc, spokenBy } from './people-pdata9/persona.ts';
+import { fitsSpot, houseRole, join } from './people-pdata9/members.ts';
 import { street as walkedStreet } from '../../core/hillclimb/walkin-street.ts';
 import { hornAnswer, hornRush } from './ncross/horn.ts';
 import { isSeatActivity } from '../characters/climb/indoor/names.ts';
@@ -195,7 +197,7 @@ export class Sim {
       get weather() { return sim.weather; }, get doors() { return sim.doors; }, get spots() { return sim.localSpots; },
       steer: (a, x, z, v, dt) => this.steer(a, x, z, v, dt), move: (a, dt) => this.move(a, dt), halt: (a, dt) => this.halt(a, dt),
       rejoin: (a) => { if (a.far >= 0) this.far.promote(a, 4); this.rejoin(a); }, setEdge: (a, e, dir, s) => { if (a.far >= 0) this.far.promote(a, 4); a.goal = null; a.avoid = a.veer = 0; this.setEdge(a, e, dir, s); }, flee: (a, x, z, t) => this.startFlee(a, x, z, t), release: (a) => this.interrupt(a),
-      make: (x, z, ch, m) => this.make(x, z, ch, m), threshold: (d) => this.threshold(d),
+      make: (x, z, ch, m, role) => this.make(x, z, ch, m, false, role), threshold: (d) => this.threshold(d),
       quip: (a, t, k) => this.quip(a, t, k, false), topic: (a) => this.topic(a), inDanger: (x, z) => this.inDanger(x, z), visible: (x, z) => this.visible(x, z),
       stacked: layered(this.levels, this.net, (x, z, y) => world.groundY(x, z, y)), trees: (x, z, r) => world.around?.trees?.(x, z, r) ?? [],
       quiet: (t) => { this.chatT = Math.max(this.chatT, t); },
@@ -492,8 +494,8 @@ export class Sim {
     return { seed, outfit: r() < 0.06 ? 'athlete' : 'casual', backpack: r() < 0.1 };
   }
 
-  private make(x: number, z: number, ch: Channel, m: Float32Array, jog = false) {
-    const a = new Agent(this.nextId++, this.appearance(ch, m, jog));
+  private make(x: number, z: number, ch: Channel, m: Float32Array, jog = false, role?: string | null) {
+    const a = new Agent(this.nextId++, newcomer(this.appearance(ch, m, jog), role, jog));
     a.ch = ch;
     a.position.x = x; a.position.z = z; a.position.y = a.ground = this.floorY(x, z);
     a.jogger = jog;
@@ -547,7 +549,8 @@ export class Sim {
     const social = ch === 'night' ? 0.65 : ch === 'leisure' || ch === 'food' ? 0.45 : ch === 'work' ? 0.15 : 0.32;
     let size = !jog && this.rng() < social ? (this.rng() < 0.7 ? 2 : this.rng() < 0.75 ? 3 : 4) : 1;
     if (size > 2 && ch !== 'night') { const w = bandAt(e, dir > 0 ? s : e.len - s, dir, band); if (w.max - w.min < (size === 3 ? 2.4 : 3.4) || w.hi - w.lo < 1.4) size = 2; }
-    const lead = this.make(q.x, q.z, ch, m, jog);
+    const role = e.through ? this.spots.houses.at(q.x, q.z) : null;
+    const lead = this.make(q.x, q.z, ch, m, jog, role);
     lead.lane = size > 1 ? range(this.rng, 0.7, 1) : this.rng() < 0.2 ? range(this.rng, 0, 0.4) : range(this.rng, 0.35, 1);
     this.setEdge(lead, e, dir, dir > 0 ? s : e.len - s);
     this.placeOnLane(lead);
@@ -556,7 +559,7 @@ export class Sim {
       const g: Group = { members: [lead], leader: lead };
       lead.group = g;
       for (let k = 1; k < size; k++) {
-        const b = this.make(lead.position.x, lead.position.z, ch, m);
+        const b = this.make(lead.position.x, lead.position.z, ch, m, false, role);
         b.group = g; g.members.push(b); b.pace = lead.pace;
         if (k === 1) { b.slotX = -0.8; b.slotZ = range(this.rng, -0.25, 0.1); }
         else if (k === 2) { b.slotX = -1.55; b.slotZ = -0.15; }
@@ -578,7 +581,7 @@ export class Sim {
     const m = this.demand.mix(d.x, d.z);
     if (wave < 0 && this.rng() > this.demand.level(m) / 8) return;
     if (!this.threshold(d) || !this.classChange.doors.opens(d)) return;
-    const a = wave < 0 ? this.make(d.x, d.z, this.demand.dominant(m), m) : this.make(d.x + Math.cos(wave * 2) * 0.4, d.z + Math.sin(wave * 2) * 0.4, 'night', m);
+    const role = houseRole(d.building), a = wave < 0 ? this.make(d.x, d.z, this.demand.dominant(m), m, false, role) : this.make(d.x + Math.cos(wave * 2) * 0.4, d.z + Math.sin(wave * 2) * 0.4, 'night', m, false, role);
     a.yaw = a.face = yawFromDir(d.ax - d.x, d.az - d.z);
     a.goal = { x: d.ax, z: d.az, then: 'route' };
     this.classChange.doors.through.comeOut(a, d, Math.max(0, wave) * 0.7);
@@ -616,9 +619,9 @@ export class Sim {
     }
     if (slots.length < Math.min(2, s.slots.length) && s.kind !== 'bus' && s.kind !== 'queue' && !s.anchor) return;
     for (let i = 0; i < Math.min(n, slots.length) && this.count < this.budget.max; i++) {
-      const slot = slots[i], a = this.make(slot.x, slot.z, s.ch, m);
-      if (s.kind === 'play' && !s.custom) a.look = { seed: a.look.seed, outfit: 'athlete', backpack: false };
-      if (s.kind === 'lawn') a.look = { seed: a.look.seed, outfit: 'student', backpack: false };
+      const slot = slots[i], a = this.make(slot.x, slot.z, s.ch, m, false, s.role);
+      if (s.kind === 'play' && !s.custom) redress(a, { outfit: 'athlete', backpack: false });
+      if (s.kind === 'lawn') redress(a, { outfit: 'student', backpack: false });
       this.settle(a, s, slot, life + range(this.rng, 0, 6), i === 0);
       a.yaw = a.face = slot.yaw;
     }
@@ -639,6 +642,7 @@ export class Sim {
   }
 
   private settle(a: Agent, s: Spot, slot: Spot['slots'][number], life: number, speaker: boolean) {
+    keptLook(a); join(a, s);
     a.spot = s; a.slot = slot; slot.taken = true;
     a.goal = null; a.edge = null; a.next = null;
     a.position.x = slot.x; a.position.z = slot.z; a.position.y = a.ground = slot.y ?? this.floorY(slot.x, slot.z); a.gx = 1e9;
@@ -1170,6 +1174,7 @@ export class Sim {
   private seats: SeatHost = {
     vacant: (s, q) => (s.anchor ? this.vacant(q) : s.kind === 'seat' || this.open(s, q)),
     way: (a, s, q) => {
+      if (!fitsSpot(a, s)) return null;
       const p = a.position, goal: Agent['goal'] = { x: q.x, z: q.z, then: 'spot', free: s.anchor && s.prop };
       if (s.anchor !== 'seat') return this.obs.clearLine(p.x, p.z, q.x, q.z, 0.25, s.prop) ? goal : null;
       const f = this.front(s, q, p.x, p.z);
@@ -1195,7 +1200,7 @@ export class Sim {
     if (roll < 0.65 && !a.group) {
       let tries = 0;
       for (const s of this.localSpots) {
-        if (Math.abs(s.x - p.x) > 14 || Math.abs(s.z - p.z) > 14 || s.kind === 'play' || skipPassed(a, s.x, s.z)) continue;
+        if (Math.abs(s.x - p.x) > 14 || Math.abs(s.z - p.z) > 14 || s.kind === 'play' || !fitsSpot(a, s) || skipPassed(a, s.x, s.z)) continue;
         const slot = freeSlot(this.focus.seat, s);
         if (!slot || this.rng() > this.spots.appeal(s) + 0.1) continue;
         if (a.spot?.mode === 'photo' || s.mode === 'pair') continue;
@@ -1898,7 +1903,7 @@ export class Sim {
   }
 
 
-  say(a: Agent, text: string, kind: SayKind) { if (a.far >= 0) this.far.sync(a); a.lastSaid = this.time; this.overhearing.note(text, this.time); this.crowd.heard(a, kind); this.world.onSay(a, text, kind); }
+  say(a: Agent, text: string, kind: SayKind) { text = spokenBy(a, text); if (a.far >= 0) this.far.sync(a); a.lastSaid = this.time; this.overhearing.note(text, this.time); this.crowd.heard(a, kind); this.world.onSay(a, text, kind); }
 
   private complain(a: Agent, t: Topic, kind: SayKind, urgent = false) {
     if (a.dist > 18 || this.time - a.lastSaid < (urgent ? 3 : 8)) return;
@@ -1992,7 +1997,11 @@ export class Sim {
   host() { return { world: this.world, levels: this.levels, ensure: (e: WEdge) => this.ensure(e) }; }
 
   spawnNpc(at: V3, yaw: number, opts: NpcOptions = {}): Agent {
-    const a = new Agent(this.nextId++, { seed: Math.floor(this.rng() * 1e9), outfit: 'casual', ...opts.appearance });
+    const seed = Math.floor(this.rng() * 1e9);
+    const mine = isActorHeld(opts), own: Appearance | null = mine ? { seed, outfit: 'casual', ...opts.appearance } : null;
+    if (!mine) opts = settledNpc(opts, opts.appearance?.seed ?? seed);
+    const a = new Agent(this.nextId++, { ...(own ?? opts.appearance!) });
+    if (own) a.owned(own); else if (onlyDrawn(opts)) noteDrawn(a);
     const inside = this.focus.building, b = inside && inPolygon(inside.polygon, at.x, at.z) ? inside : this.obs.buildingAt(at.x, at.z);
     const y = Number.isFinite(at.y) ? at.y : this.world.groundY(at.x, at.z, Math.hypot(at.x - this.focus.x, at.z - this.focus.z) < 60 ? this.focus.y : LOWEST);
     const anim = opts.anim ?? 'idle';

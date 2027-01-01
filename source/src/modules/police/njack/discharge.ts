@@ -3,7 +3,9 @@ import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Anim, Character } from '../../characters/api.ts';
+import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import { newOfficer, settle, shownBy, suspectGender } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import type { CameraPose } from '../../player/api.ts';
 import { clamp, dist } from '../nav.ts';
 import type { Station } from '../stations.ts';
@@ -13,7 +15,7 @@ export const HOURS = [0, 1, 1.5, 2, 3, 4];
 const LINGER = 0.5, SWING = 1.3, MOST = 7;
 
 export const PARTING = {
-  first: ['First time? Let us keep it the last.', 'Off you go. Read the pamphlet.', 'You are free. Try the library next time.'],
+  first: ['First time? Let us keep it the last.', 'Off you go, {address}. Read the pamphlet.', 'You are free. Try the library next time.'],
   again: ['Back again? We are not a coffee shop.', 'I kept your chair warm. Please do not need it.', 'Same time tomorrow? That was a joke.'],
   often: ['At this point you should get a staff badge.', 'We named a bench after you. Go away.', 'The front desk knows your order now.'],
   grave: ['That was a long night of paperwork. For both of us.', 'Half the force chased you. Go home.', 'Do not make me see your face again today.'],
@@ -32,6 +34,7 @@ interface Sendoff {
 }
 
 export class Discharge {
+  private face: Appearance | null = null;
   private ctx: Ctx;
   private rng: () => number;
   private level = 0;
@@ -122,7 +125,8 @@ export class Discharge {
     for (const k of [side, -side]) for (const off of [1.4, 1.1]) {
       const [x, z] = this.spot(s, 0.5, k * off), y = this.floor(x, z, s.from.y);
       if (Math.abs(y - s.from.y) > 0.5 || !this.open({ x: s.from.x, y: s.from.y + 1, z: s.from.z }, { x, y: y + 1, z })) continue;
-      const ch = C.create({ outfit: 'police', seed: Math.floor(this.rng() * 1e6), backpack: false });
+      const asked = (this.face ??= settle(C, newOfficer(C, Math.floor(this.rng() * 1e6)))), ch = C.create(asked);
+      this.face = shownBy(C, ch, asked) ?? asked;
       ch.object.position.set(x, y, z); ch.object.rotation.y = s.yaw;
       ch.play(this.clip('hands_on_hips', 'idle')); ch.update(0.5);
       this.ctx.scene.add(ch.object);
@@ -142,7 +146,7 @@ export class Discharge {
     if (P.dead || (S.police?.level ?? 0) > 0 || S.interiors?.inside || dist(p.x, p.z, s.from.x, s.from.z) > 60) { this.end(); return; }
     if (!s.said && s.t > 0.5) {
       s.said = true;
-      S.hud?.subtitle('Officer', s.line, 3.4);
+      S.hud?.subtitle('Officer', pronouns(s.line, suspectGender(S)), 3.4);
       if (s.guard) { s.guard.ch.play('talk'); s.guard.ch.lookAt?.(() => ({ x: p.x, y: p.y + 1.6, z: p.z })); }
     }
     if (!s.cut) {

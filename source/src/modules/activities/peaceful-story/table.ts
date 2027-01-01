@@ -1,3 +1,4 @@
+import { about } from '../play-story/people.ts';
 import type { Object3D } from 'three/webgpu';
 import type { Char } from '../packs/story/stage.ts';
 import type { PropKind } from '../packs/story/props.ts';
@@ -8,7 +9,7 @@ export const TABLE = {
   hang: 'Hang the club’s banner',
   ready: 'Junie: Now hang our banner!',
   cheers: [['junie', 'Welcoming!'], ['arlo', 'On budget!'], ['bea', 'And scene!']] as [Char, string][],
-  end: ['Bea: I kept Chip company with a dramatic monologue. He stayed for all of it.', 'Text from Chip: Fair race. Muffins are on me!'],
+  end: [about('Chip', 'Bea: I kept Chip company with a dramatic monologue. {He} stayed for all of it.'), 'Text from Chip: Fair race. Muffins are on me!'],
   signs: ['pennant', 'pennant', 'pennant'] as PropKind[],
 };
 export const signsUp = (n: number, of: number) => `${n}/${of} signs up`;

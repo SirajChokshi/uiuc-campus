@@ -1,7 +1,7 @@
 import type { Pcm } from '../dsp.ts';
 import { BLOW_RATE, mixBlow, ready, split, type BlowKind, type Layer, type Layers } from './blows.ts';
-import type { Register } from '../mixer.ts';
-import { DRILL, RECIPES, TIMBRES, brightness, colour, leveled, plainCry, render, type Cry, type Ingredient, type Sound, type Takes } from './sounds.ts';
+import { fitting, genderOfRegister, type Register } from '../voice/register.ts';
+import { DRILL, RECIPES, TIMBRES, brightness, colour, leveled, plainCry, render, within, type Cry, type Ingredient, type Sound, type Takes } from './sounds.ts';
 
 export const EACH = 3;
 export const KINDS: Cry[] = ['hurt', 'effort', 'heavy'];
@@ -26,7 +26,7 @@ const usable = (l: Raw[]) => l.flatMap((r) => { const x = leveled(r.x); return x
 export class Forge {
   private takes: Takes = {};
   private cries = {} as Record<Cry, Record<Register, Float32Array[]>>;
-  private recorded = false;
+  private recorded = { low: false, high: false };
   private layers: Record<Layer, Float32Array[]> | null = null;
   private real = false;
 
@@ -37,12 +37,12 @@ export class Forge {
         return {};
       case 'cries': {
         const got = new Map(j.cries.map(([c, l]) => [c, usable(l)] as const).filter(([, l]) => l.length));
-        this.recorded = got.size > 0;
+        const same = (v: Register) => [...got.values()].map((l) => fitting(l, v)).find((l) => l.length) ?? [];
+        this.recorded = { low: same('low').length > 0, high: same('high').length > 0 };
         for (const c of KINDS) {
-          const l = got.get(c) ?? [...got.values()][0] ?? [];
           const of = (v: Register) => {
-            const mine = l.filter((t) => t.voice === v), use = mine.length ? mine : l;
-            return use.length ? use.map((t) => [brightness(t.x), t.x] as const).sort((a, b) => a[0] - b[0]).map((t) => t[1]) : [0, 1, 2].map((i) => plainCry(c, v === 'high', i));
+            const mine = fitting(got.get(c) ?? [], v), use = mine.length ? mine : same(v);
+            return use.length ? use.map((t) => [brightness(t.x), t.x] as const).sort((a, b) => a[0] - b[0]).map((t) => t[1]) : [0, 1, 2].map((i) => plainCry(c, genderOfRegister(v), i));
           };
           this.cries[c] = { low: of('low'), high: of('high') };
         }
@@ -59,8 +59,8 @@ export class Forge {
         return { pcm: a, recorded: r.needs.some((p) => this.takes[p]) };
       }
       case 'cry': {
-        const set = j.drill ? DRILL : TIMBRES, v = set[j.slot % set.length], x = share(this.cries[j.cry][j.reg], v.lean, j.each)[j.i];
-        return x ? { pcm: colour(x, j.cry, v, j.drill, j.i), recorded: this.recorded } : {};
+        const set = j.drill ? DRILL : TIMBRES, v = within(set[j.slot % set.length], genderOfRegister(j.reg)), x = share(this.cries[j.cry][j.reg], v.lean, j.each)[j.i];
+        return x ? { pcm: colour(x, j.cry, v, j.drill, j.i), recorded: this.recorded[j.reg] } : {};
       }
       default: { const never: never = j; throw new Error(never); }
     }

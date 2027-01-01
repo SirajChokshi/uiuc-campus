@@ -1,15 +1,18 @@
 import * as THREE from 'three/webgpu';
+import { watchFireRescue } from '../../../companions/jobs.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../../../core/geo.ts';
-import type { Anim, Appearance, Recurring } from '../../../../characters/api.ts';
+import type { Anim, Recurring } from '../../../../characters/api.ts';
 import type { FxEmitter } from '../../../../fx/api.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
 import { dist } from '../../../graph.ts';
+import { castLook, seedFor, type Look } from '../../../packs/jobs/people.ts';
 import { at as xz, local } from '../../../packs/jobs/roads.ts';
 import { clamp, toward } from '../../../packs/jobs/rules.ts';
 import type { Figure, Shift } from '../../../packs/jobs/shift.ts';
 import { inWorld } from '../../../play-world/fire/lean.ts';
-import type { Behaviour, Crew, V3 } from '../api.ts';
+import type { Behaviour, Crew, Place, V3 } from '../api.ts';
+import { settleCall, settleVictims } from '../people.ts';
 import { FREE_AT, type Victim } from '../sim/sim.ts';
 import { ALONE, PLEA, THANKS, type Part } from './cast.ts';
 import { bulk, groundOf, refuge, type Dressing } from './layout.ts';
@@ -29,13 +32,9 @@ const JOBS: [RegExp, Partial<Recurring>][] = [
   [/driver|commuter|neighbo|owner|parent/i, { outfit: 'casual', age: 'adult' }],
 ];
 
-function lookOf(sh: Shift<unknown>, all: Victim[]): Appearance[] { return victimLooks(sh.S.characters, all); }
-export function victimLooks(C: Shift<unknown>['S']['characters'] | undefined, all: Victim[]): Appearance[] {
-  const troupe: Recurring[] = all.map((v) => partOf(v)?.cast ?? { name: v.name, id: `fire-${v.name}-${v.role}`, backpack: false, outfit: 'student', ...JOBS.find(([r]) => r.test(v.role ?? ''))?.[1] });
-  return troupe.map((who) => {
-    try { const a = C?.castFor?.(who, troupe); if (a) return a; } catch {   }
-    return { outfit: who.outfit ?? 'student', occupation: who.jobs?.[0], backpack: false };
-  });
+export function victimLooks(C: Shift<unknown>['S']['characters'] | undefined, all: Victim[], place?: Place): Look[] {
+  const troupe = settleVictims(all, place, C, (v) => JOBS.find(([r]) => r.test(v.role ?? ''))?.[1]);
+  return troupe.map((who) => castLook(C, who, { seed: seedFor(who.id ?? who.name), outfit: who.outfit ?? 'student', occupation: who.jobs?.[0], backpack: false }, troupe));
 }
 
 const carBlock = (v: Vehicle, fear = 0): Block => ({ at: xz(v.position), yaw: v.yaw, hw: v.size.x / 2, hl: v.size.z / 2, fear });
@@ -465,7 +464,8 @@ export function victims(crew: Crew): Behaviour {
   let made = 0;
   const stage = () => {
     if (made >= sim.victims.length) return;
-    const looks = lookOf(sc.sh, sim.victims);
+    settleCall(crew.call, sc.sh.S?.characters, sim.victims);
+    const looks = victimLooks(sc.sh.S.characters, sim.victims, crew.call.place);
     for (; made < sim.victims.length; made++) {
       const v = sim.victims[made], s = crew.call.stop.center;
       const f = crew.actor(v.at, yawFromDir(s[0] - v.at[0], s[1] - v.at[1]), 'cower', looks[made]);
@@ -492,3 +492,5 @@ export function victims(crew: Crew): Behaviour {
     end,
   };
 }
+
+watchFireRescue(Person.prototype);

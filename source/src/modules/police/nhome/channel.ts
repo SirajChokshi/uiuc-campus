@@ -3,9 +3,12 @@ import { may } from '../../audio/peaceful-audio/sounds.ts';
 import type { Building, XZ } from '../../../core/data.ts';
 import { centroid } from '../../../core/geo.ts';
 import type { Ctx } from '../../../core/types.ts';
+import type { Gender } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Crime } from '../api.ts';
 import { ESCALATE, LINES } from '../chatter.ts';
+import { suspectGender } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import { callsign, compass, ON_FOOT, shortStreet, type Scene } from '../tactics/radio.ts';
 import type { Wanted } from '../wanted.ts';
 import { BANK, FAREWELL } from './lines.ts';
@@ -48,19 +51,19 @@ const ANSWERED = new Set(['visual', 'found', 'turn', 'fast', 'wrongWay', 'bail',
 const WAITS = new Set(['visual', 'spot', 'intercept', 'roadblock', 'chopper', 'slip', 'letGo', 'stopNow', 'lose']);
 const REST = 600;
 
-export interface Moment { tags: Set<string>; vars: Record<string, string | undefined> }
+export interface Moment { tags: Set<string>; vars: Record<string, string | undefined>; gender?: Gender | null }
 
 const split = (l: string): [string[], string] => { const i = l.indexOf('|'); return i < 0 ? [[], l] : [l.slice(0, i).split(','), l.slice(i + 1)]; };
 
 export function fits(line: string, m: Moment) {
   const [need, text] = split(line);
   if (!need.every((t) => m.tags.has(t))) return false;
-  for (const [, k] of text.matchAll(/\{(\w+?)_?\}/g)) if (!m.vars[k]) return false;
+  for (const [, k] of pronouns(text, null).matchAll(/\{(\w+?)_?\}/g)) if (!m.vars[k]) return false;
   return true;
 }
 
 export function render(line: string, m: Moment) {
-  const out = split(line)[1].replace(/\{(\w+?)(_?)\}/g, (_, k: string, cap: string) => { const v = m.vars[k] ?? ''; return cap ? v[0].toUpperCase() + v.slice(1) : v; })
+  const out = pronouns(split(line)[1], m.gender).replace(/\{(\w+?)(_?)\}/g, (_, k: string, cap: string) => { const v = m.vars[k] ?? ''; return cap ? v[0].toUpperCase() + v.slice(1) : v; })
     .replace(/\ba (?=[aeio]|hour|SUV)/g, 'an ').replace(/\bA (?=[aeio]|SUV)/g, 'An ');
   return out[0].toUpperCase() + out.slice(1);
 }
@@ -104,7 +107,7 @@ const NAMES: Record<string, string> = { suv: 'SUV', sports: 'sports car', police
 const plain = (v: Vehicle) => NAMES[v.kind] ?? (v.name || v.kind).toLowerCase();
 
 interface Speaker {
-  ctx: Ctx; wanted: Wanted; known: XZ; knownVel: XZ; talkT: number;
+  ctx: Ctx; wanted: Wanted; known: XZ; knownVel: XZ; talkT: number; spotted?: boolean; seen?: boolean;
   cars: { mode: string; v: Vehicle }[]; cops: { state: string }[];
   say(who: string, text: string, force?: boolean): void;
 }
@@ -114,7 +117,7 @@ export class Channel {
   private deck: Deck;
   private rng: () => number;
   private until = -99;
-  private reply: { at: number; text: string; who: string; life: number; any?: boolean } | null = null;
+  private reply: { at: number; text: string; who: string; life: number; any?: boolean; by?: object | null } | null = null;
   private began = -99;
   private replied = -99;
   private level = 1;
@@ -123,6 +126,9 @@ export class Channel {
   private places: { name: string; at: XZ; r: number }[] | null = null;
   private passing = false;
   private held = 2.4;
+  private gender: Gender | null = null;
+  unit: object | null = null;
+  by: object | null = null;
 
   constructor(f: Speaker) { this.f = f; this.rng = f.ctx.rng('police-channel'); this.deck = new Deck(this.rng); }
 
@@ -135,6 +141,12 @@ export class Channel {
     let best: string | undefined, gap = 60;
     for (const p of this.places) { const d = Math.hypot(p.at[0] - x, p.at[1] - z) - p.r * 0.6; if (d < gap) { gap = d; best = p.name; } }
     return best;
+  }
+
+  suspect() {
+    const now = suspectGender(this.f.ctx.services);
+    if (!this.gender || !this.f.wanted.level || this.f.spotted || this.f.seen) this.gender = now;
+    return this.gender;
   }
 
   moment(said?: Said): Moment {
@@ -175,7 +187,7 @@ export class Channel {
       if (o.kind === 'police') tags.add('stolen');
       if (o.kind === 'sports') tags.add('quick');
     }
-    return { tags, vars: {
+    return { tags, gender: this.suspect(), vars: {
       street: said ? said.s.street : shortStreet(S.world?.streetName?.(x, z)), dir: heading?.replace(/bound$/, ''), look: bike ? plain(v!) : look,
       mph: mph >= 25 ? String(Math.round(mph / 5) * 5) : undefined, where: said?.s.cross ?? said?.s.where ?? said?.s.street,
       what: said?.crime ? WHAT[said.crime] : undefined, place: this.place(x, z),
@@ -183,6 +195,7 @@ export class Channel {
   }
 
   speak(who: string, text: string): [string, string, number] | null {
+    if (!this.passing) this.unit = null;
     if (!may('police', 'line:police')) return null;
     const now = this.f.ctx.time;
     if (this.passing) return [who, text, this.held];
@@ -190,14 +203,14 @@ export class Channel {
     let topic = said?.topic === 'footVisual' ? 'spot' : said?.topic ?? STOCK.get(text);
     if (topic === 'report' || (topic?.startsWith('up') && this.f.ctx.time - this.began > 30)) this.begin();
     const pool0 = topic && BANK[topic];
-    if (!topic || !pool0) { this.began = now; this.until = now + 2.5; this.reply = null; return [who, text, 3.2]; }
+    if (!topic || !pool0) { this.began = now; this.until = now + 2.5; this.reply = null; return [who, pronouns(text, this.suspect()), 3.2]; }
     const m = this.moment(said);
     if (!said && m.tags.has('car')) {
       topic = ({ chase: 'chase', spot: 'visual', found: 'found' } as Record<string, string>)[topic] ?? topic;
     }
     if (who === 'Officer' && m.tags.has('car') && (topic === 'chase' || topic === 'visual' || topic === 'found')) {
       const c = this.f.cars.find((o) => o.mode === 'chase' || o.mode === 'search');
-      if (c) who = callsign(c.v.id);
+      if (c) { who = callsign(c.v.id); this.unit = c; }
     }
     if (topic === 'found' && !m.tags.has('car')) topic = 'foundFoot';
     if (topic === 'chase' && !m.tags.has('car')) topic = 'foot';
@@ -207,11 +220,11 @@ export class Channel {
     if (!line) {
       if (routine) return null;
       this.until = now + 2.5;
-      return [who, text, 3.2];
+      return [who, pronouns(text, m.gender), 3.2];
     }
     const life = Math.min(4.2, Math.max(2.6, 1.2 + line.length * 0.05));
     if (WAITS.has(topic) && now - this.began < 1.6 && this.f.wanted.level) {
-      this.reply = { at: this.began + 1.8, text: line, who, life, any: true };
+      this.reply = { at: this.began + 1.8, text: line, who, life, any: true, by: this.unit ?? this.by };
       this.until = this.began + 1.8 + life * 0.8;
       return null;
     }
@@ -225,7 +238,7 @@ export class Channel {
     return [who, line, life];
   }
 
-  begin() { this.look = undefined; this.lookOf = null; this.reply = null; }
+  begin() { this.look = undefined; this.lookOf = null; this.reply = null; this.gender = null; }
 
   tick() {
     const r = this.reply;
@@ -234,7 +247,7 @@ export class Channel {
     if ((this.f.wanted.searching && !r.any) || this.f.ctx.time - r.at > 2) return;
     const keep = this.f.talkT;
     this.began = this.f.ctx.time; this.held = r.life;
-    this.passing = true; this.f.say(r.who, r.text, true); this.passing = false;
+    this.passing = true; this.unit = r.by ?? null; this.f.say(r.who, r.text, true); this.passing = false; this.unit = null;
     this.f.talkT = Math.max(keep, 4);
   }
 

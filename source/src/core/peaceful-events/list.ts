@@ -1,4 +1,5 @@
 import { allows, type Rough } from '../peaceful.ts';
+import { borrowEvent } from './borrow.ts';
 
 interface Told {
   level?: number; searching?: boolean; beat?: string; state?: string; phase?: string; losing?: boolean;
@@ -83,6 +84,7 @@ export const BLOCKED: ReadonlyMap<string, Rule> = new Map<string, Rule>([
 
 export function blocked(name: string, payload: unknown) {
   const r = BLOCKED.get(name);
+  if (payload && !allows('theft') && borrowEvent(name, payload)) return true;
   return !!r && !r.calm && !allows(r.what) && !r.keeps?.((payload ?? {}) as Told);
 }
 

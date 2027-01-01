@@ -6,7 +6,8 @@ import { Circuit } from '../../packs/errands/places.ts';
 import type { Props } from '../../packs/errands/props.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { kindOf, spotKey, xz, type Member, type Scene } from './scene.ts';
-import { addVenue, inWorld, type Bound, type Survey } from './venues.ts';
+import { addVenue, errandGender, errandLook, errandModels, inWorld, type Bound, type Survey } from './venues.ts';
+import { decideGender, pickModel } from '../../../characters/api.ts';
 
 const ID = 'errands-rover', EYES = 0x7fe7ff;
 type Bot = ReturnType<Props['rover']>;
@@ -55,7 +56,7 @@ export function roverVenue(c: { path: Path; at: XZ }) {
   const track = new Circuit(c.path), q = track.at(track.path.project(c.at).s + 9), yaw = yawFromDir(q.dx, q.dz);
   addVenue({
     id: ID, at: c.at, area: { at: c.at, r: 40 },
-    host: { name: 'Ines', seed: 17, sex: 'female', pose: 'kneel', hail: 'Careful! Biscuit’s about to bolt again.' },
+    host: { name: 'Ines', seed: 17, pose: 'kneel', hail: 'Careful! Biscuit’s about to bolt again.' },
     post: (g) => { const at = g.beside(q.at, 1.8, yaw + 1.57); return { at, yaw: kit.yawTo(at, q.at) }; },
     furnish: (sc, g) => { keepBot(sc, g, q.at, yaw); },
   });
@@ -67,7 +68,9 @@ export function roverLayout(plan: Plan, at: XZ, course: { id: string; path: Path
     layout: `${course.id}>${spotKey(home)}`, area: { path: pts, r: 30 },
     stage(sc, g) {
       const spot = g.onWay(home);
-      sc.person({ id: 'who:Hollis', name: 'Hollis', at: spot, yaw: kit.yawTo(spot, at), look: g.cast(26, 'male', 'grown'), anim: 'hands_on_hips', named: true, slack: 6, reach: 120 });
+      const gender = decideGender({ gender: errandGender({}, 'Hollis', 26), role: 'clerk', name: 'Hollis', seed: 26 });
+      const look = errandLook(sc.ctx, sc, { name: 'Hollis', seed: 26, gender, role: 'clerk' }, pickModel(errandModels(sc.ctx, sc, 'grown'), gender, 26), 'grown');
+      sc.person({ id: 'who:Hollis', name: 'Hollis', at: spot, yaw: kit.yawTo(spot, at), look, anim: 'hands_on_hips', named: true, slack: 6, reach: 120 });
     },
   });
 }

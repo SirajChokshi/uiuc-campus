@@ -1,4 +1,5 @@
 import type { PedestriansService } from './api.ts';
+import { settleNpcs, useCrowdLooks } from './people-pdata9/persona.ts';
 import { refuseBy } from '../../core/peaceful-vehicles.ts';
 import { borrow } from './ncrowd/borrow.ts';
 import '../nature/api.ts';
@@ -75,6 +76,7 @@ export default defineModule({
   order: 85,
   init(ctx) {
     const q = QUALITY[ctx.config.quality] ?? QUALITY.high, s = ctx.services;
+    useCrowdLooks(() => s.characters);
     const R = ctx.physics.R, mask = groups(GROUP.all, GROUP.static | GROUP.prop);
     let harvest: ReturnType<typeof harvester> | undefined;
     const hurry = new Hurry<ReturnType<typeof ctx.physics.addBox>>();
@@ -132,7 +134,7 @@ export default defineModule({
       },
       onSay: (a, text, kind) => {
         const { x, y, z } = a.position;
-        ctx.events.emit('ped:say', { text, x, y: y + (lowPose(a) ? 0.7 : a.grounded ? 1.15 : a.anim === 'sit' ? 1.5 : 1.95), z, ped: a, name: a.name, kind });
+        ctx.events.emit('ped:say', { text, x, y: y + (lowPose(a) ? 0.7 : a.grounded ? 1.15 : a.anim === 'sit' ? 1.5 : 1.95), z, ped: a, name: a.name, kind, gender: a.gender, voice: a.voice });
       },
       onRemove: (a) => { view.release(a); if (talkTarget === a) talkTarget = null; },
       onLand: (a, speed) => { if (speed > 2.5) s.fx?.burst('dust', { ...a.position }, { count: 8, scale: 0.6 }); },
@@ -167,6 +169,7 @@ export default defineModule({
       addFloor: (v, i, indoors) => { sim.obs.floors.add(v, i, (x, z) => (s.world ? s.world.groundY(x, z, LOWEST) : ctx.geo.height(x, z)), indoors, -0.1); },
       get classChange() { return sim.crowd.living.rushing; },
     };
+    settleNpcs(svc);
     actors = installActors(ctx, svc, sim, view);
     ctx.services.pedestrians = svc;
     new Sheltered(ctx, sim, view);

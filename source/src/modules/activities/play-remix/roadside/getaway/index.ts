@@ -1,7 +1,8 @@
+import type { Gender } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import { dist } from '../../../graph.ts';
 import type { Gauge } from '../../../packs.ts';
-import { draft, names } from '../../../packs/encounters/common.ts';
+import { draft } from '../../../packs/encounters/common.ts';
 import { local, type Person } from '../../../packs/encounters/stage.ts';
 import { kit } from '../../../plan.ts';
 import { Ambush, COOL } from '../ambush.ts';
@@ -13,8 +14,9 @@ import { clamp, HOW_NOTE, Nerve, type How } from '../rules.ts';
 import { blow, ramp } from '../temper.ts';
 import { BAKER, Cake, CHAPTERS, comeOn, hacking, judge, leadPace, LOOT, racePace, spillAt, type Loot, type Way } from './loot.ts';
 import { forkOf, moreRoad, onShortcut, onTail, planGetaway, suits } from './plan.ts';
+import { roadsideCast, roadsideLook } from '../people.ts';
 
-interface L extends Layout<Loot> { from: Launch; cut: Cutoff; fork: number; who: string; thief: string }
+interface L extends Layout<Loot> { from: Launch; cut: Cutoff; fork: number; who: string; thief: string; genders?: [Gender, Gender] }
 const PAY = kit.wage(50, 1.1);
 const GOLD = '#ffc23d';
 
@@ -208,16 +210,16 @@ const getaway: Spec<Loot, L> = {
   layout(e, v) {
     const p = planGetaway(e, v);
     if (!p) return null;
-    const [who, thief] = names(e.rng, 2);
-    return { v, ...p, fork: forkOf(p.cut), who, thief };
+    const [who, thief] = roadsideCast(e.rng, ['owner', 'driver']);
+    return { v, ...p, fork: forkOf(p.cut), who: who.name, thief: thief.name, genders: [who.gender, thief.gender] };
   },
   draft: (l) => draft(PAY, [`Stop ${l.thief} before ${l.cut.goal.name}`, l.cut.goal.at]),
   stage(l, sc) {
     const { from, who, v } = l;
-    const r = sc.car({ kind: v.car, at: from.park, yaw: from.yaw, name: l.thief, color: v.color });
+    const r = sc.car({ kind: v.car, at: from.park, yaw: from.yaw, name: l.thief, color: v.color, look: roadsideLook(l.thief, 'driver', Math.floor(sc.rng() * 1e6), l.genders?.[1]) });
     if (!r) return null;
     r.wait(l.cut.theirs, roomOn(l.cut.s));
-    const owner = sc.person(who, from.walk!, from.yaw + Math.PI / 2, { pose: 'wave', role: 'client' });
+    const owner = sc.person(who, from.walk!, from.yaw + Math.PI / 2, { look: roadsideLook(who, 'owner', Math.floor(sc.rng() * 1e6), l.genders?.[0]), pose: 'wave', role: 'client' });
     owner.face = () => sc.me;
     return {
       at: () => owner.pos, label: `Help ${who} get the ${v.thing} back`, reach: 65,

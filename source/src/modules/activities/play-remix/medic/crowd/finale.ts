@@ -6,6 +6,7 @@ import { legTime } from '../model.ts';
 import { spread } from '../places.ts';
 import { behind, dispatch, fill, nearby, ownDest, setBack, stage } from './layout.ts';
 import { RUSHES, type Rush } from './tales.ts';
+import { patientRole } from '../people.ts';
 
 type Need = 'urgent' | 'sore' | 'keen' | 'tender';
 interface Who { need: Need; name: string; wave: number; stop: Stop; at: XZ }
@@ -37,7 +38,7 @@ function plan(c: PlanCtx) {
   const rest = spots.length - 1;
   const placed = waves.flatMap((w, wave) => w.map((need, i) => ({ need, wave, k: !wave || !rest ? 0 : 1 + (i % rest) })));
   const room = spots.map((s, k) => spread(c.roads, s, placed.filter((q) => q.k === k).length, 2.5));
-  const who = placed.map(({ need, wave, k }): Who => ({ need, wave, name: c.name(), stop: spots[k], at: setBack(c.roads, spots[k], room[k].shift()!) }));
+  const who = placed.map(({ need, wave, k }): Who => ({ need, wave, name: c.name(patientRole(rush.id, venue.name, rush.outfit)), stop: spots[k], at: setBack(c.roads, spots[k], room[k].shift()!) }));
   const { at, pitch: _pitch, ...o } = rush.own;
   const back = c.drive(main.center, clinic), trip = legTime(Math.min(back, 340));
   const own = ownDest(c, main.center, at, spots.map((s) => s.center), { ...o, id: 'rush', kind: 'other' }, Math.max(200, Math.min(280, back)));

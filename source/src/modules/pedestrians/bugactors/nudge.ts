@@ -1,4 +1,5 @@
 import type { Vehicle } from '../../vehicles/api.ts';
+import { personaOn, spoken } from '../actors/persona.ts';
 import type { Agent } from '../agent.ts';
 import type { HitCause } from '../api.ts';
 import { rising } from '../nreact/rise.ts';
@@ -11,7 +12,7 @@ const FULL = 28;
 const SPREE = 3, SPELL = 20;
 
 const SCOLD = {
-  bike: ['Hey! Watch where you ride!', 'Get off the bike if you can\'t steer!', 'You just ran right into them!', 'Slow down, this is a sidewalk!'],
+  bike: ['Hey! Watch where you ride!', 'Get off the bike if you can\'t steer!', 'You just ran right into {her}!', 'Slow down, this is a sidewalk!'],
   car: ['Hey! You just hit someone!', 'Watch where you\'re driving!', 'Are you serious? Stop the car!', 'Eyes on the road!'],
 };
 const SORE = {
@@ -86,7 +87,7 @@ export class Nudges {
         const act = c.start(b, 'startle', c.r(3, 5), cross ? 'angry' : 'idle', { look: cross ? driver : a.position });
         if (!act) return;
         c.flash(act, cross ? 'point' : d < 5 ? 'gasp' : 'shake_head');
-        if (cross) c.after(1.4, b, () => { if (b.mind?.act === act) c.say(b, pick(c.rng, bike ? SCOLD.bike : SCOLD.car), 'annoyed', true); });
+        if (cross) c.after(1.4, b, () => { if (b.mind?.act === act) c.say(b, spoken(pick(c.rng, bike ? SCOLD.bike : SCOLD.car), personaOn(a)), 'annoyed', true); });
         else if (!scolded) c.after(1.6, b, () => { if (b.mind?.act === act && c.every('nudgeCare', 6)) c.say(b, pick(c.rng, CARE), 'greet'); });
       });
     }

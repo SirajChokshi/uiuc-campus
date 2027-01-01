@@ -15,6 +15,8 @@ import { offPavement, spare } from '../../play-fix/finale/parting.ts';
 import { enlistProp, rehome } from '../../play-real/story/index.ts';
 import { kit } from '../../plan.ts';
 import { questWorld, type After, type Keep, type QuestSet, type QuestWorld } from '../index.ts';
+import { castLook, fitsLook } from '../persona.ts';
+import { storyCast } from '../story/persona.ts';
 
 const xz = (o: THREE.Object3D): XZ => [o.position.x, o.position.z];
 const me = (ctx: Ctx): XZ => { const p = ctx.services.player?.position; return p ? [p.x, p.z] : [0, 0]; };
@@ -85,7 +87,7 @@ function recall(w: QuestWorld, b: Body, at: XZ, pose: Anim, face: XZ | undefined
 }
 
 export function person(set: QuestSet, st: Stage, id: string, c: Who, at: XZ, pose: Anim = 'idle', face?: XZ, after: After = 'leave'): Person {
-  const ctx = st.ctx, w = questWorld(ctx), who = cast(c), watch = pose !== 'sit_ground';
+  const ctx = st.ctx, w = questWorld(ctx), who = storyCast(ctx.services.characters, cast(c)), watch = pose !== 'sit_ground';
   const b = set.keep<Body>(`p:${id}`, {
     after, size: 1, at: (q) => q.p.at,
     build: () => {
@@ -93,7 +95,7 @@ export function person(set: QuestSet, st: Stage, id: string, c: Who, at: XZ, pos
       return { p, st, home: at, pose, face, watch, t: 0, n: 0 };
     },
     alive: (q) => !q.p.retired,
-    reuse: (q) => recall(w, q, at, pose, face, watch),
+    reuse: (q) => fitsLook(q.p.look, castLook(who.look, { name: who.name }, ctx.services.characters)) && recall(w, q, at, pose, face, watch),
     rest: (q) => {
       unhook(q);
       if (after !== 'stay') { q.t = 0; wander(ctx, q); return; }

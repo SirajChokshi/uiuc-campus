@@ -1,7 +1,9 @@
+import { addOwnPassenger, isOwnPassenger, ownPassengerBoards, removeOwnPassenger, watchAboard, watchDriver } from '../../../core/peaceful-borrow/borrow.ts';
 import { peacefulSpares } from '../../player/peaceful-start/start.ts';
 import { nearDoor } from '../../vehicles/entry-hands/grip.ts';
 import { mayHarm, refuseBy } from '../../../core/peaceful-vehicles.ts';
 import { yawFromDir } from '../../../core/geo.ts';
+import { actorHeld } from '../people-pdata9/persona.ts';
 import { peacefulUnreported } from '../../player/peaceful-start/start.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { V3 } from '../../../core/physics.ts';
@@ -38,6 +40,7 @@ import { arrange, pursue, slot, swing } from './follow.ts';
 import { attend, company, setOut, spare, watcherFor } from '../entry-pal/hook.ts';
 import type { Watcher } from '../entry-pal/watch.ts';
 import { toPt, type ActorControl, type Borrower, type Loan, type ActorEnv, type Climb, type Pt, type Rider } from './host.ts';
+import { keepPersona, keptPersona, onRecast, personaOn, recastPersona, spoken, type ActorPersona, type Recast } from './persona.ts';
 import { legAt, Router, type Leg, type Route } from './router.ts';
 import { Passage, type Threshold } from './threshold.ts';
 import { vacant, man } from '../nfollow/vacant.ts';
@@ -116,6 +119,8 @@ export class Cast {
   private surveyed = { x: 1e9, z: 1e9 };
 
   constructor(sim: Sim, rng: Rng, env: ActorEnv = {}) {
+    watchAboard((v) => this.list.filter((c) => c.borrowSeat(v)));
+    watchDriver((v) => this.list.some((c) => c.borrowSeat(v) === 'driver'));
     const h = sim.host();
     this.sim = sim; this.world = h.world; this.levels = h.levels; this.rng = rng; this.env = env; this.ensure = h.ensure;
     this.router = new Router(sim.net, sim.obs, h.levels, h.world, env.route);
@@ -155,9 +160,9 @@ export class Cast {
     yaw = Number.isFinite(yaw) ? yaw : 0;
     const shy = !!opts.unseen && this.sees(x, y, z);
     const cover = shy && !(opts.anim && STILL.has(opts.anim)) ? this.coverFor({ x, y, z }, indoor ? room : null) : null;
-    const a = this.sim.spawnNpc(cover ?? { x, y, z }, cover ? yawFromDir(x - cover.x, z - cover.z) : yaw, {
+    const a = this.sim.spawnNpc(cover ?? { x, y, z }, cover ? yawFromDir(x - cover.x, z - cover.z) : yaw, actorHeld({
       ...opts, indoor, greet: opts.greet ?? !!opts.lines?.length, anim: 'idle',
-    });
+    }));
     if (indoor && room) a.npc!.building = f.inside ?? a.npc!.building;
     const c = new ActorBody(this, a, opts, indoor ? room : null);
     a.npc!.actor = c;
@@ -309,12 +314,49 @@ export class ActorBody implements Actor, ActorControl {
   private lastEdge: WEdge | null = null;
 
   constructor(cast: Cast, a: Agent, opts: ActorOptions, inside: string | null) {
-    this.cast = cast; this.body = a; this.opts = opts; this.inside = inside;
+    this.cast = cast; this.body = a; this.inside = inside;
+    const persona = personaOn(a, opts);
+    this.lines = opts.lines;
+    onRecast(a, () => this.recastNow());
+    this.opts = { ...opts, gender: persona.gender };
+    if (persona.role !== undefined) this.opts.role = persona.role;
+    if (a.name) this.opts.name = a.name;
+    if (opts.sex) this.opts.sex = persona.gender;
+    if (opts.lines?.some((l) => l.includes('{'))) this.opts.lines = opts.lines.map((l) => spoken(l, persona));
+    if (a.npc) {
+      a.npc.opts.gender = persona.gender;
+      if (persona.role !== undefined) a.npc.opts.role = persona.role;
+      if (a.name) a.npc.opts.name = a.name;
+      if (this.opts.lines) a.npc.opts.lines = this.opts.lines;
+    }
     this.idleAnim = 'idle';
     if (opts.anim) this.play(opts.anim);
     a.anim = this.gesture ?? this.idleAnim;
   }
 
+  get persona(): ActorPersona { return keptPersona(this.body)!; }
+  get gender() { return this.persona.gender; }
+  get role() { return this.persona.role; }
+  get name() { return this.body.name; }
+  get pronouns() { return this.persona.pronouns; }
+  get voice() { return this.persona.voice; }
+  get appearance() { return keepPersona(this.body); }
+  recast(role: string, o?: Recast) { recastPersona(this.body, role, o); }
+  private lines: string[] | undefined;
+  private recastNow() {
+    const a = this.body, p = this.persona;
+    this.opts.gender = p.gender;
+    this.opts.role = p.role;
+    if (a.name) this.opts.name = a.name;
+    if (this.opts.sex) this.opts.sex = p.gender;
+    if (this.opts.appearance) this.opts.appearance = a.look;
+    if (this.lines?.some((l) => l.includes('{'))) {
+      this.opts.lines = this.lines.map((l) => spoken(l, p));
+      if (a.npc) a.npc.opts.lines = this.opts.lines;
+    }
+    this.ride?.rider?.dress?.(a.look);
+    this.afterglow?.rider?.dress?.(a.look);
+  }
   get position(): V3 { return this.body.position; }
   get yaw() { return this.body.yaw; }
   get speed() { return this.body.speed; }
@@ -484,7 +526,7 @@ export class ActorBody implements Actor, ActorControl {
     const { p, done } = promise();
     const order: Extract<Order, { kind: 'lead' }> = {
       kind: 'lead', to: { ...to }, speed: o?.speed ? num(o.speed, JOG, 0.3, 12) : undefined, run: !!o?.run,
-      within: num(o?.within, 0.4, 0.15, 100), leash: num(o?.leash, 12, 3, 500), who: o?.follower, lines: o?.lines ?? URGES, waiting: false, nag: 4, done, waited: 0,
+      within: num(o?.within, 0.4, 0.15, 100), leash: num(o?.leash, 12, 3, 500), who: o?.follower, lines: (o?.lines ?? URGES).map((l) => spoken(l, this.persona)), waiting: false, nag: 4, done, waited: 0,
     };
     if (this.ride) { this.alight(order); return p; }
     this.begin(order);
@@ -530,7 +572,7 @@ export class ActorBody implements Actor, ActorControl {
     const chaser = typeof from === 'function';
     const order: Order = { kind: 'flee', who, speed: num(o?.speed, 5.4, 0.5, 12), dist: num(o?.distance, chaser ? 80 : 60, 3, 2000), time: num(o?.time, chaser ? 60 : 40, 0.5, 3600), replan: 0, done };
     if (this.ride) this.alight(order); else this.begin(order);
-    if (o?.line) this.cast.sim.say(this.body, o.line, 'panic');
+    if (o?.line) this.cast.sim.say(this.body, spoken(o.line, this.persona), 'panic');
     return p;
   }
 
@@ -550,6 +592,7 @@ export class ActorBody implements Actor, ActorControl {
     if (!anim || (this.going && this.going.delay <= 0)) return;
     const info = this.cast.env.clip?.(anim);
     if (this.cast.env.clip && !info && anim !== 'walk' && anim !== 'run' && anim !== 'sprint' && this.cast.env.clip('idle')) return;
+    if (STILL.has(anim) || seated(anim)) keepPersona(this.body);
     const once = seconds !== undefined && seconds > 0 || anim !== 'down' && (info ? !info.loop : ONCE[anim] !== undefined);
     if (once && this.moving && this.cast.env.gesture?.(this.body, anim, seconds)) return;
     if (this.aside) { if (!once) this.aside.idle = anim; return; }
@@ -561,7 +604,7 @@ export class ActorBody implements Actor, ActorControl {
 
   say(text: string) {
     if (!this.alive || !text) return;
-    this.cast.sim.say(this.body, String(text), this.opts.tone?.(String(text)) ?? 'greet');
+    this.cast.sim.say(this.body, spoken(String(text), this.persona), this.opts.tone?.(String(text)) ?? 'greet');
     this.talk = clamp(1 + String(text).length / 16, 1.5, 5);
     if (this.moving) this.cast.env.gesture?.(this.body, 'talk', Math.min(this.talk, 2.5));
   }
@@ -644,6 +687,8 @@ export class ActorBody implements Actor, ActorControl {
       if (seat === 'passenger') return Promise.resolve(false);
     } else if (taken.length >= 4) return Promise.resolve(false);
     let index = this.freeSeat(v, seat, o?.role);
+    ownPassengerBoards(v, this, seat === 'driver', back?.kind === 'follow' && back.ride);
+    this.borrowOwn = isOwnPassenger(v, this) ? v : null;
     if (o?.instant) { this.board(v, seat, index, back); return Promise.resolve(true); }
     let way = this.doorway(v, seat, index);
     const spare = !way && this.claimed === v && this.watchable(v, 5) ? otherSeat(v, this, index, (i) => !!(way = this.doorway(v, 'passenger', i))) : null;
@@ -694,7 +739,7 @@ export class ActorBody implements Actor, ActorControl {
     this.settled(r);
     r.out = () => {};
     const v = r.v, sp = Math.abs(v.speed || 0);
-    if (r.seat === 'driver' && !r.rider && vacant(v)) { r.tried = true; r.rider = this.cast.env.seat?.(v, this.body.look, r.seat, r.index, undefined, this) ?? null; }
+    if (r.seat === 'driver' && !r.rider && vacant(v)) { r.tried = true; r.rider = this.cast.env.seat?.(v, this.appearance, r.seat, r.index, undefined, this) ?? null; }
     if (!r.rider?.climbOut || sp > 4.5 || !this.watchable(v, 5)) { this.leave(); return; }
     if (sp > 0.6) { r.brake = 0; return; }
     this.climbOut(r);
@@ -731,6 +776,15 @@ export class ActorBody implements Actor, ActorControl {
     if (!r.out) r.swing = 0;
     if (done && r.seat === 'driver' && vacant(r.v)) r.v.unoccupied = false;
     done?.(true);
+  }
+  borrowOwn: Vehicle | null = null;
+  borrowSeat(v: object) {
+    const k = this.seatIn(v as Vehicle);
+    if (!k) return null;
+    if (k.seat === 'driver') return k.seat;
+    if (this.borrowOwn === v) addOwnPassenger(v, this);
+    else if (isOwnPassenger(v, this)) this.borrowOwn = v as Vehicle;
+    return k.seat;
   }
   private seatIn(v: Vehicle) {
     if (this.ride) return this.ride.v === v ? this.ride : null;
@@ -785,7 +839,7 @@ export class ActorBody implements Actor, ActorControl {
     this.ride = r;
     if (done) {
       const c: Climb = { y: a.position.y, hurry: hurry || auto, seconds: 0 };
-      r.tried = true; r.rider = this.cast.env.seat?.(v, a.look, seat, index, c, this) ?? null;
+      r.tried = true; r.rider = this.cast.env.seat?.(v, this.appearance, seat, index, c, this) ?? null;
       if (r.rider && c.seconds > 0) { r.swing = c.seconds; r.pending = done; } else { this.quickDoor(v, index, false); done(true); }
     }
     const i = this.cast.sim.npcs.indexOf(a);
@@ -842,7 +896,7 @@ export class ActorBody implements Actor, ActorControl {
     if (r.auto && this.cast.env.vehicle?.() !== v) { if ((r.left += dt) > 0.3) { this.alight(); return; } } else r.left = 0;
     const own = !(r.seat === 'driver' && v.driver !== 'none');
     if (own && a.dist < 70) {
-      if (!r.tried) { r.tried = true; r.rider = this.cast.env.seat?.(v, a.look, r.seat, r.index, undefined, this) ?? null; }
+      if (!r.tried) { r.tried = true; r.rider = this.cast.env.seat?.(v, this.appearance, r.seat, r.index, undefined, this) ?? null; }
       r.rider?.update(dt);
     } else this.unseat();
   }
@@ -855,8 +909,10 @@ export class ActorBody implements Actor, ActorControl {
     if (!stood && !r.climbs && r.rider && !r.pending && this.watchable(v) && this.exists(v)) this.quickDoor(v, r.index, true);
     if (stood && this.cast.env.drawn) this.afterglow = { rider: r.rider!, t: 0.6 };
     else this.unseat();
-    this.ride = null; this.unclaim();
+    const gone = this.afterglow?.rider?.body?.object; if (this.borrowOwn === v && gone) gone.userData.borrowLeft = v;
+    this.ride = null; this.unclaim(); this.borrowOwn = null; removeOwnPassenger(v, this);
     if (r.seat === 'driver' && v.driver === 'ai' && this.exists(v)) v.unoccupied = true;
+    keepPersona(this.body);
     const at = stood ?? this.door(v, r.seat, r.index) ?? { x: v.position.x, z: v.position.z };
     const a = this.body;
     if (!this.cast.sim.npcs.includes(a)) this.cast.sim.npcs.push(a);
@@ -1061,8 +1117,11 @@ export class ActorBody implements Actor, ActorControl {
     const loan = (this.loan = { who, state: 'idle' as ActorState });
     const room = this.inside ? null : this.cast.room(p.x, p.z);
     const edge = this.inside || room ? null : this.edgeHere(), leg: Leg | null = edge ? { from: 0, to: 0, edge, s0: 0, dir: 1 } : null;
+    keepPersona(a);
+    const self = this;
     return sparing({
       body: a, crime: this.opts.crime !== false,
+      get gender() { return self.gender; }, get role() { return self.role; }, get pronouns() { return self.pronouns; }, get voice() { return self.voice; },
       move: (vx, vz, dt) => {
         if (this.loan !== loan) return;
         a.velocity.x = vx; a.velocity.z = vz;
@@ -1087,6 +1146,7 @@ export class ActorBody implements Actor, ActorControl {
     if (!loan) return;
     const a = this.body, keep = this.lent;
     this.loan = null; this.lent = null;
+    keepPersona(a);
     this.crowd = [];
     a.velocity.x = a.velocity.y = a.velocity.z = a.speed = 0; a.state = 'npc'; a.anim = this.gait = 'idle'; a.face = a.yaw; this.spin = 0;
     if (keep && why !== 'replaced' && why !== 'removed') this.begin(keep);
@@ -1100,6 +1160,7 @@ export class ActorBody implements Actor, ActorControl {
       }
     }
     try { loan.who.ended(why); } catch (e) { console.warn('[actors]', e); }
+    keepPersona(a);
   }
 
 
@@ -1247,6 +1308,7 @@ export class ActorBody implements Actor, ActorControl {
   tick(dt: number) {
     const a = this.body, f = this.cast.sim.focus, p = a.position;
     a.dist = Math.hypot(p.x - f.x, p.z - f.z);
+    if (a.look.gender !== this.persona.gender || (a.look.role || undefined) !== this.persona.role || (a.npc?.opts.role || undefined) !== this.persona.role) keepPersona(a);
     if (this.ride) { this.carry(dt); return; }
     if (this.kept) return;
     if (this.afterglow) {

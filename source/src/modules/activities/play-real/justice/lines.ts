@@ -1,4 +1,6 @@
 import type { Mood, Voice } from '../../play-patience/patience.ts';
+import { fillPronouns } from '../../../characters/api.ts';
+import { shownGender } from '../../play-story/people.ts';
 import type { Offence, Person, Thing } from '../api.ts';
 
 type Pick = () => number;
@@ -39,7 +41,7 @@ export type Slight = 'shove' | 'bump' | 'stray' | 'blow' | 'car';
 type Grade = Record<Exclude<Mood, 'done'>, readonly string[]>;
 interface Tongue extends Grade { stray?: readonly string[]; seen?: readonly string[]; gear?: readonly string[]; off?: string }
 
-const CAST: Record<string, Tongue> = {
+export const CAST: Record<string, Tongue> = {
   Junie: {
     easy: ['Whoa! Save that energy for the club!', 'Oof! Enthusiasm noted.'],
     sore: ['Hey! That’s not in the bylaws!', 'Ow! I’m your president!'],
@@ -70,7 +72,7 @@ const CAST: Record<string, Tongue> = {
   Sal: {
     easy: ['Mm. Rude.', 'Easy. I was half asleep.'],
     sore: ['Ow. Okay. I’m awake and annoyed.', 'Dude. My whole vibe.'],
-    cross: ['I’m a chill guy. Was. Past tense.', 'Seriously. Knock it off, man.'],
+    cross: ['I’m a chill {gal|guy}. Was. Past tense.', 'Seriously. Knock it off, man.'],
     stray: ['Whoa. Friendly. Very friendly.', 'Other guy. Hit the other guy.'],
     seen: ['Not cool. Deeply not cool.', 'Hey, what did they do to you?'],
     gear: ['Mm. That was load-bearing.', 'I’m not picking that up.'],
@@ -164,7 +166,7 @@ export function react(p: Person, kind: string, how: Slight, mood: Mood, v: Voice
     if (how === 'shove' && m === 'easy') return v.say(SHOVE);
     if ((how === 'bump' || how === 'car') && t !== COP && t !== MEDIC) return v.say(CAR[m]);
   }
-  return v.say(t[m]);
+  return fillPronouns(v.say(t[m]), shownGender(p));
 }
 
 export const saw = (p: Person, kind: string, v: Voice) => v.say(tongue(p, kind).seen ?? ALLY.seen!);

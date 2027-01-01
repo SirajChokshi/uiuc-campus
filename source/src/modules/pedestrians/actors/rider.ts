@@ -6,6 +6,7 @@ import { vacant } from '../nfollow/vacant.ts';
 import { coverRobbed } from '../../vehicles/peaceful-cover/off.ts';
 import { clamp } from '../util.ts';
 import type { Climb, Rider } from './host.ts';
+import { lookFor, personaFor } from './persona.ts';
 import { hurryDoor } from '../../vehicles/entry-riders/pace.ts';
 import { farOff, squeezed } from '../../vehicles/entry-riders/squeeze.ts';
 import { cabDrop, offTruck, truckCab } from '../../vehicles/entry-riders/trucks.ts';
@@ -58,9 +59,11 @@ export function rider(ch: CharactersService | undefined, v: Vehicle, look: Appea
   const at = place(ch, v, seat, index);
   if (!at || !ch) return null;
   const { anim } = at;
-  const c: Character = ch.create(look);
+  let p = personaFor({ gender: look.gender, role: look.role, appearance: look }, look, look.seed ?? 0, null, ch), c: Character = ch.create(lookFor(look, p));
+  c.object.userData.gender = p.gender;
   c.object.position.set(at.x, at.y, at.z);
   c.object.userData.actor = true;
+  c.object.userData.borrowWho = who; c.object.userData.borrowDriver = seat === 'driver';
   v.object.add(c.object);
   const cabin = at.s && v.cabin, shape = () => v.cabin?.seats;
   let laid = cabin && shape();
@@ -97,7 +100,12 @@ export function rider(ch: CharactersService | undefined, v: Vehicle, look: Appea
   if (!climb || !start(climb, false)) { c.play(anim, 0); c.update(1.5); }
   let sliding: { x: number; t: number; len: number } | null = null;
   return {
-    body: c,
+    body: c, get gender() { return p.gender; }, get role() { return p.role; },
+    dress: (l) => {
+      p = personaFor({ gender: l.gender, role: l.role, appearance: l }, l, l.seed ?? 0, null, ch);
+      c.setAppearance(lookFor(l, p));
+      c.object.userData.gender = p.gender;
+    },
     slide: (seconds) => {
       const s = cabin && who ? cabin.claim(who) : null;
       if (!cabin || !s) return;

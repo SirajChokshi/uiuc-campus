@@ -13,10 +13,10 @@ interface Bet { way: Path; fx: number; fz: number; s: number; off: number; foile
 interface Run extends Bet { c: Cop; at: XZ; t: number; crew: boolean; mark: ChaseMark }
 interface Ride extends Bet { c: Car; k: Kerb; t: number; still: number; mark: ChaseMark }
 
-const ROUND_LINES = ["I'll go round the block and cut them off!", 'Keep them coming. I am taking the other side!', 'Going round the back. Push them my way!', 'I will head them off at the next corner!'];
-const DROP_LINES = ['Heading up the road to get in front of the runner.', 'We will get ahead of them and set up on foot.', 'Cutting round to drop off in front of the suspect.'];
-const OUT_LINES = ['We are in position ahead of the runner.', 'Out on foot in front of them. Send them this way.'];
-const FOIL_LINES = ['They doubled back! I am on the wrong side.', 'Lost my angle. They turned off!', 'They changed direction. I overshot!'];
+const ROUND_LINES = ["I'll go round the block and cut {him} off!", 'Keep {him} coming. I am taking the other side!', 'Going round the back. Push {him} my way!', 'I will head {him} off at the next corner!'];
+const DROP_LINES = ['Heading up the road to get in front of the runner.', 'We will get ahead of {him} and set up on foot.', 'Cutting round to drop off in front of the suspect.'];
+const OUT_LINES = ['We are in position ahead of the runner.', 'Out on foot in front of {him}. Send {him} this way.'];
+const FOIL_LINES = ['{She} doubled back! I am on the wrong side.', 'Lost my angle. {She} turned off!', '{She} changed direction. I overshot!'];
 
 export class Intercepts {
   readonly runs: Run[] = [];

@@ -5,8 +5,10 @@ import { dist } from '../../../graph.ts';
 import { local } from '../../../packs/jobs/roads.ts';
 import { NAMES, shuffled } from '../../../packs/jobs/shift.ts';
 import { clamp, hardness, mix } from '../../../packs/jobs/rules.ts';
+import { decideGender, personaOf, roleGender } from '../../../../characters/api.ts';
 import type { Call, Facade, Form, Place, PlanCtx, Recipe, SpotSpec, VictimSpec } from '../api.ts';
 import { frontageOf, frontageWidth } from '../hard-fire-scout/frontage.ts';
+import { fireRoleAt, recurringNames, victimName, victimPart } from '../people.ts';
 import { ALONE, PLEA, type Part } from '../rescue/cast.ts';
 import { fits as fitOf } from '../scout/facade.ts';
 import { thingsNear, touches } from '../scout/ground.ts';
@@ -28,6 +30,7 @@ class Draft {
   wave = 0;
   c: PlanCtx; p: Place; g: number; k: number;
   private cast: (readonly [string, string])[];
+  private used: string[];
   private taken: XZ[] = [];
   private thanks: string[];
   constructor(c: PlanCtx, p: Place, id: FinaleId) {
@@ -35,7 +38,8 @@ class Draft {
     this.k = 1.08 + (slack(c.level) - 1.1) * 0.5;
     const used = new Set(c.before.flatMap((b) => (b.recipe.victims ?? []).map((v) => v.name)));
     this.thanks = shuffled(SCRIPTS[id].thanks, c.rng);
-    this.cast = shuffled(SCRIPTS[id].cast.filter(([n]) => !used.has(n)), c.rng);
+    this.used = [...used];
+    this.cast = SCRIPTS[id].cast.filter(([n]) => !used.has(n));
   }
   lit(s: SpotSpec, heat = 1) { return this.put({ ...s, lit: heat, ...(this.wave ? { wave: this.wave } : {}) }); }
   idle(s: SpotSpec) { return this.put(s); }
@@ -47,11 +51,17 @@ class Draft {
   stakes(at: number, fuse: number, what: string, catches?: number) { this.r.stakes.push({ at, fuse: this.fuse(fuse), what, catches }); }
   surge(at: number, catches: number[]) { this.r.surges.push({ at, catches }); }
   victim(at: XZ, blockers: number[], fuse: number, how: VictimSpec['how']) {
-    const [name, role] = this.cast.shift() ?? [NAMES[Math.floor(this.c.rng() * NAMES.length)], 'Bystander'];
+    const seed = Math.floor(this.c.rng() * 1e6), spare = this.cast.length ? null : victimName(seed, fireRoleAt('Bystander', this.p), NAMES, this.used);
+    const roleOf = (r: string) => fireRoleAt(r, this.p);
+    const gender = decideGender({ role: this.cast.map(([, r]) => roleOf(r)).find((r) => roleGender(r)), seed });
+    const drawn = personaOf({ gender, seed, names: recurringNames(this.cast, gender, (n, r) => `fire-${n}-${r}`, roleOf) }).name;
+    const [name, role] = spare ? [spare.name, 'Bystander'] : this.cast.splice(Math.max(0, this.cast.findIndex(([n]) => n === drawn)), 1)[0];
     const n = this.r.victims.length, [escape, alone] = ALONE[how][n % ALONE[how].length];
     const job: Partial<Part['cast']> = /cook|chef|baker/i.test(role) ? { outfit: 'staff', age: 'adult', jobs: ['food_service'] } : /fan|alum/i.test(role) ? { outfit: 'casual', jobs: ['fan'] } : {};
-    const rescue: Part = { cast: { name, id: `fire-${name}-${role}`, backpack: false, outfit: 'student', ...job }, thanks: this.thanks[n % this.thanks.length], alone, escape, plea: PLEA[how][n % PLEA[how].length] };
-    this.r.victims.push({ name, role, at, safe: this.refuge(at), blockers, fuse: this.fuse(fuse), how, extra: { rescue } });
+    const cast = victimPart({ name, role, gender: spare?.gender }, this.p, job);
+    this.used.push(cast.name);
+    const rescue: Part = { cast, thanks: this.thanks[n % this.thanks.length], alone, escape, plea: PLEA[how][n % PLEA[how].length] };
+    this.r.victims.push({ name: cast.name, gender: cast.gender, role, at, safe: this.refuge(at), blockers, fuse: this.fuse(fuse), how, extra: { rescue, part: cast.role, ...(cast.name !== name ? { was: [name] } : {}), ...(spare ? { drawn: true } : {}) } });
   }
   private refuge(at: XZ): XZ {
     const s = this.p.stop, sites = this.c.roads.sites, side = sideOf(s, at), n = this.r.victims.length;

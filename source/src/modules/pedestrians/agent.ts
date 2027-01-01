@@ -1,4 +1,6 @@
 import type { V3 } from '../../core/physics.ts';
+import { pronounsOf, type Gender, type GenderVoice, type Persona, type Pronouns } from '../characters/api.ts';
+import { keptOn, pedGender, pedPersona, stamped } from './people-pdata9/persona.ts';
 import type { Anim, Appearance } from '../characters/api.ts';
 import type { ActorControl } from './actors/host.ts';
 import type { NpcOptions, Ped, Reaction } from './api.ts';
@@ -29,7 +31,18 @@ export class Agent implements Ped {
   yaw = 0;
   face = 0;
   name?: string;
-  look: Appearance;
+  private worn: Appearance;
+  get look() { return this.worn; }
+  set look(l: Appearance) { this.worn = keptOn(this, this.worn, l); }
+  become(l: Appearance) { if (Object.hasOwn(this, 'look')) this.look = l; else this.worn = l; }
+  owned(l: Appearance) { this.worn = l; }
+  get gender(): Gender { return pedGender(this); }
+  set gender(_g: Gender) {}
+  get role(): string | undefined { return this.worn.role; }
+  set role(_r: string | undefined) {}
+  get pronouns(): Pronouns { return pronounsOf(pedGender(this)); }
+  get voice(): GenderVoice { return pedPersona(this).voice; }
+  get persona(): Persona { return pedPersona(this); }
   anim: Anim = 'idle';
   speed = 0;
   ch: Channel = 'home';
@@ -98,5 +111,5 @@ export class Agent implements Ped {
 
   get grounded() { return this.state === 'sit' && this.spot?.kind === 'lawn'; }
 
-  constructor(id: number, look: Appearance) { this.id = id; this.look = look; }
+  constructor(id: number, look: Appearance) { this.id = id; this.worn = stamped(look); }
 }

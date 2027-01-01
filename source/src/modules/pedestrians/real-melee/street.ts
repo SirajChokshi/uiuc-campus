@@ -1,4 +1,5 @@
 import { peacefulStarts } from '../../player/peaceful-start/start.ts';
+import { become, shownGender } from '../people-pdata9/persona.ts';
 import type { V3 } from '../../../core/physics.ts';
 import { refuse } from '../../../core/peaceful-vehicles.ts';
 import type { Anim, Appearance, Character } from '../../characters/api.ts';
@@ -194,8 +195,9 @@ export class CastStreet extends Street implements CastBrawls {
     this.client = client;
   }
   double(d: CastDouble, look?: Appearance, name?: string): Ped {
-    const id = this.next++, a = new Agent(id, { outfit: 'casual', ...look, seed: look?.seed ?? id * 7919 });
-    a.position = d.position; a.yaw = d.yaw; a.state = 'npc'; a.name = name || undefined;
+    const id = this.next++, worn = { outfit: 'casual' as const, ...look, seed: look?.seed ?? id * 7919 }, a = new Agent(id, { ...worn }), body = d.character();
+    a.position = d.position; a.yaw = d.yaw; a.state = 'npc';
+    become(a, worn, { name: name || undefined, gender: shownGender(worn, body) });
     a.npc = { yaw: d.yaw, anim: 'idle', opts: {}, indoor: false, greeted: -100, look: 0, hidden: false, react: 0, reactAnim: 'hit' };
     this.doubles.set(a, d);
     return a;

@@ -1,17 +1,13 @@
-import type { ModelInfo } from '../../../characters/api.ts';
+import { authoredGender, decideGender, firstName, nameFits, type Gender, type ModelInfo } from '../../../characters/api.ts';
 
-export interface Persona { name: string; style: string; top: string }
+export interface Persona { name: string; style: string; top: string; gender?: Gender }
 
 const KNOWN: Record<string, Persona> = {
   chr_player_f: { name: 'Nora', style: 'Jacket and jeans', top: 'Jacket' },
   chr_player_m: { name: 'Owen', style: 'Hoodie and jeans', top: 'Hoodie' },
   chr_player_varsity: { name: 'Caleb', style: 'Varsity jacket', top: 'Jacket' },
 };
-const NAMES = {
-  female: ['Tessa', 'Clara', 'Ivy', 'Hazel', 'Maren', 'Lucia'],
-  male: ['Silas', 'Jonah', 'Elliot', 'Adrian', 'Ruben', 'Callum'],
-  any: ['Parker', 'Devon', 'Harper', 'Sasha', 'Kendall', 'Blair'],
-};
+const NAMES = ['Tessa', 'Clara', 'Ivy', 'Hazel', 'Maren', 'Lucia', 'Silas', 'Jonah', 'Elliot', 'Adrian', 'Ruben', 'Callum', 'Parker', 'Devon', 'Harper', 'Sasha', 'Kendall', 'Blair'];
 const TOPS: [RegExp, string][] = [
   [/\bhood(ie|ed)\b/, 'Hoodie'], [/\bovershirt\b/, 'Overshirt'], [/\b(jacket|blazer|bomber|varsity)\b/, 'Jacket'], [/\b(coat|parka)\b/, 'Coat'],
   [/\b(sweater|jumper|cardigan|sweatshirt|fleece)\b/, 'Sweater'], [/\b(t-shirt|tee|shirt|polo|blouse)\b/, 'Shirt'],
@@ -25,17 +21,20 @@ const worn = (name: string) => /\b(?:in|wearing)\s+(?:an?\s+)?([^()]+?)\s*\)?\s*
 export function castOf(models: ModelInfo[], entry: (id: string) => { tags?: string[]; extra?: Record<string, unknown> } | undefined): Persona[] {
   const taken = new Set(models.flatMap((m) => (KNOWN[m.id] ? [KNOWN[m.id].name] : [])));
   return models.map((m, i) => {
-    if (KNOWN[m.id]) return KNOWN[m.id];
     const e = entry(m.id), tags = e?.tags ?? [], label = (m.name || '').toLowerCase(), words = `${label} ${tags.join(' ')} ${m.id.replace(/_/g, ' ')}`.toLowerCase();
-    const sex = m.sex ?? (/\b(female|woman|girl)\b|_f$/.test(`${words} ${m.id}`) ? 'female' : /\b(male|man|guy)\b|_m$/.test(`${words} ${m.id}`) ? 'male' : 'any');
-    const given = e?.extra?.display_name, pool = NAMES[sex], k = hash(m.id) % pool.length;
-    const name = typeof given === 'string' && given.trim() && !taken.has(given.trim()) ? given.trim()
-      : [...pool.slice(k), ...pool.slice(0, k), ...(sex === 'any' ? [] : NAMES.any)].find((n) => !taken.has(n)) ?? `Student ${i + 1}`;
+    const shown = authoredGender({ ...m, gender: m.gender ?? e?.extra?.gender, sex: m.sex ?? e?.extra?.sex, tags });
+    if (KNOWN[m.id]) return { ...KNOWN[m.id], ...(shown && { gender: shown }) };
+    const given = e?.extra?.display_name;
+    const gender = decideGender({ model: shown, name: typeof given === 'string' ? given : null, seed: m.id });
+    const pool = NAMES.filter((n) => !taken.has(n));
+    const drawn = firstName(gender, hash(m.id), pool);
+    const name = typeof given === 'string' && given.trim() && !taken.has(given.trim()) && nameFits(given.trim(), gender) ? given.trim()
+      : pool.includes(drawn) ? drawn : `Student ${i + 1}`;
     taken.add(name);
     const top = (TOPS.find(([re]) => re.test(label)) ?? TOPS.find(([re]) => re.test(words)))?.[1];
     const said = worn(m.name || ''), bottom = BOTTOMS.exec(words)?.[1];
     let style = cap(said.length <= 28 ? said : '') || top || '';
     if (style && bottom && !BOTTOMS.test(style.toLowerCase())) style += ` and ${bottom}`;
-    return { name, style, top: top ?? 'Top' };
+    return { name, style, top: top ?? 'Top', ...(shown && { gender: shown }) };
   });
 }

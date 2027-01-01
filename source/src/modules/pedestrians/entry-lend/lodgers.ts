@@ -13,6 +13,7 @@ import { rise, type Riser } from '../../player/entry-lend/rise.ts';
 import type { Foe } from '../../player/melee/foe.ts';
 import type { EngageOptions, FighterState, MeleeBody, MeleeEnd } from '../../player/melee/api.ts';
 import type { ActorControl, Borrower, Loan } from '../actors/host.ts';
+import { keepPersona, keptPersona, lendPersona, ownedPersona, useLooks, type ActorPersona } from '../actors/persona.ts';
 import type { Agent } from '../agent.ts';
 import type { Actor, HitCause, NpcOptions, Ped } from '../api.ts';
 import { line } from '../chatter.ts';
@@ -49,7 +50,15 @@ class Guest implements Lendable {
   L: Lodging; who: Lodger;
   opts: EngageOptions = { nerve: 'reels', vehicles: false, crime: true };
   off: (() => void) | null = null;
-  constructor(host: House, a: Agent, L: Lodging, who: Lodger) { this.host = host; this.a = this.key = a; this.L = L; this.who = who; }
+  constructor(host: House, a: Agent, L: Lodging, who: Lodger) {
+    this.host = host; this.a = this.key = a; this.L = L; this.who = who;
+    ownedPersona(a, who.gender, who.role);
+  }
+  get persona(): ActorPersona { return keptPersona(this.a)!; }
+  get gender() { return this.persona.gender; }
+  get role() { return this.persona.role; }
+  get pronouns() { return this.persona.pronouns; }
+  get voice() { return this.persona.voice; }
   get position() { return this.a.position; }
   character() { return drawn(this.a); }
   open() { return this.host.open(this); }
@@ -87,6 +96,10 @@ class Roused implements ActorControl {
     this.opts = this.a.npc!.opts;
   }
   get ped() { return this.a; }
+  get gender() { return this.g.persona.gender; }
+  get role() { return this.g.persona.role; }
+  get pronouns() { return this.g.persona.pronouns; }
+  get voice() { return this.g.persona.voice; }
   get position() { return this.a.position; }
   get state() { return this.loan?.state ?? (this.phase === 'held' ? 'hurt' : 'walk'); }
   hit(_vx: number, _vz: number, byPlayer: boolean, cause: HitCause, speed: number) {
@@ -98,8 +111,11 @@ class Roused implements ActorControl {
     if (this.loan || this.over || !peacefulStarts()) return null;
     const a = this.a, loan = (this.loan = { who, state: 'idle' as 'idle' | 'walk' | 'hurt' | 'down' });
     a.velocity.x = a.velocity.z = a.speed = 0;
+    keepPersona(a);
+    const self = this;
     return {
       body: a, crime: true,
+      get gender() { return self.gender; }, get role() { return self.role; }, get pronouns() { return self.pronouns; }, get voice() { return self.voice; },
       move: (vx, vz, dt) => { if (this.loan === loan) this.g.host.step(this, vx, vz, dt); },
       report: (cause, byPlayer, speed, crime = true) => { if (crime) this.g.host.sim.host().world.onHit(a, byPlayer, cause, speed); },
       show: (s) => { loan.state = s; },
@@ -107,7 +123,9 @@ class Roused implements ActorControl {
         if (this.loan !== loan) return;
         this.loan = null;
         a.velocity.x = a.velocity.y = a.velocity.z = a.speed = 0; a.state = 'idle'; a.anim = 'idle'; a.face = a.yaw;
+        keepPersona(a);
         who.ended('back');
+        keepPersona(a);
       },
     };
   }
@@ -127,6 +145,7 @@ export class House implements Lodgers {
     this.ctx = ctx; this.sim = sim;
     this.floor = new Floor((o, d, max, mask) => ctx.physics.raycast(o, d, max, mask));
     const S = ctx.services;
+    useLooks(() => S.characters);
     this.brawl = new Brawl<Roused>({
       sim, me: () => this.me,
       open: () => peacefulStarts() && S.player.mode === 'foot' && !S.player.dead && sim.wanted < 3 && !S.activities?.active && !(S.player.melee?.hostile ?? []).some((f) => f.scripted || f.body?.officer),
@@ -301,6 +320,7 @@ export class House implements Lodgers {
       const who = this.houses.has(g.L) ? g.L.lodger(a) : null;
       if (!who) { this.withdraw(g); return null; }
       g.who = who;
+      ownedPersona(a, who.gender, who.role);
       let door: V3 = { ...p };
       if (!n.actor) {
         const y = who.floor ?? (sits(n.anim) ? me.y : p.y);
@@ -314,6 +334,7 @@ export class House implements Lodgers {
       r = new Roused(g, door);
       if (!r.own) { n.actor = r; n.react = 0; n.opts = { ...n.opts, greet: false }; }
     }
+    keepPersona(a);
     const body = S.take(a, true) as Lent | null;
     if (!body) {
       if (fresh && !r.own) { n.actor = undefined; n.opts = r.opts; }
@@ -322,6 +343,7 @@ export class House implements Lodgers {
     if (fresh) { this.away.set(a, r); r.who.taken?.(); }
     a.anim = 'idle';
     body.person = a; body.walker = r.own ?? undefined;
+    lendPersona(body, a);
     return { r, body, up };
   }
 
@@ -354,7 +376,7 @@ export class House implements Lodgers {
       r.out ??= this.brawl.verdict(r);
       return r.out ? 'gave_up' : null;
     };
-    b.back = (why) => { back.call(b, why); if (r.body === b) { r.body = null; this.after(r, why); } };
+    b.back = (why) => { back.call(b, why); keepPersona(a); if (r.body === b) { r.body = null; this.after(r, why); } };
     if (fights && !r.joined) c.after(0.5, a, () => { if (r.body === b) c.say(a, 'standUp', 'annoyed', true); });
   }
 
@@ -505,7 +527,9 @@ export class House implements Lodgers {
     const a = r.a;
     if (!r.own) this.restore(r);
     else if (a.alive && !brawling(a) && r.own.state === 'idle') { a.velocity.x = a.velocity.z = a.speed = 0; a.state = 'npc'; a.anim = 'idle'; a.face = a.yaw; }
+    keepPersona(a);
     try { r.who.back?.(); } catch (e) { console.warn('[lodgers]', e); }
+    keepPersona(a);
   }
 }
 

@@ -8,6 +8,7 @@ import { measured, packable, packed } from './hillclimb/mem-sfx-pack.ts';
 import type { Clip, ClipSource } from './mixer.ts';
 import { STATIONS } from './music.ts';
 import { OWN_STINGERS } from './score/stingers.ts';
+import { byRegister, entryRegister, hasVoices } from './voice/register.ts';
 
 interface Slot { entries: AssetEntry[]; clips: Clip[]; loading: Promise<void> | null; settled: boolean }
 
@@ -31,6 +32,17 @@ function engineKinds(e: AssetEntry): (VehicleKind | 'bus_electric' | 'car_electr
   if (cyl === 8) return ['pickup', 'police', 'suv', 'van'];
   const named = kinds.filter((k) => words.has(k));
   return named.length || cyl ? named : light;
+}
+
+function kept(name: string, entries: AssetEntry[]) {
+  if (entries.length <= 6 || !hasVoices({ name, group: 'Assets' })) return entries.slice(0, 6);
+  const tagged = byRegister(entries.map((e) => ({ e, voice: entryRegister(e) })), 3).map((t) => t.e);
+  return [...tagged, ...entries.filter((e) => !tagged.includes(e))].slice(0, 6);
+}
+
+function isImpact(e: AssetEntry) {
+  const words = `${e.id} ${e.name ?? ''} ${Array.isArray(e.tags) ? e.tags.join(' ') : ''}`;
+  return /impact|punch|hit/i.test(words) && !/voice|grunt|groan|ouch|scream|pain|cry|yell/i.test(words);
 }
 
 export function indexClips(entries: Iterable<AssetEntry>) {
@@ -74,7 +86,7 @@ export class Clips implements ClipSource {
 
   constructor(ac: BaseAudioContext, assets: Pick<Assets, 'fetch'>, index: Map<string, AssetEntry[]>, extra: Map<string, SoundDef>) {
     this.ac = ac; this.assets = assets; this.extra = extra;
-    for (const [k, entries] of index) this.slots.set(k, { entries: entries.slice(0, k.startsWith('music:') ? 1 : 6), clips: [], loading: null, settled: false });
+    for (const [k, entries] of index) this.slots.set(k, { entries: k.startsWith('music:') ? entries.slice(0, 1) : kept(k, entries), clips: [], loading: null, settled: false });
     for (const [k, f] of Object.entries(FALLBACK)) if (!this.slots.has(k) && this.slots.has(f)) this.slots.set(k, { ...this.slots.get(f)!, clips: [] });
   }
 
@@ -104,7 +116,9 @@ export class Clips implements ClipSource {
         const rpm = Number(e.extra?.rpm ?? e.extra?.base_rpm) || undefined;
         const speed = Number(e.extra?.speed_mps) || undefined;
         const title = typeof e.extra?.title === 'string' ? e.extra.title : e.name;
-        return gain > 0 ? { buffer, gain, rpm, speed, title } : null;
+        const voice = name.startsWith('music:') ? undefined : entryRegister(e);
+        const impact = !voice && name === 'hurt' && isImpact(e);
+        return gain > 0 ? { buffer, gain, rpm, speed, title, ...(voice && { voice }), ...(impact && { impact }) } : null;
       } catch { return null; }
     })).then((list) => { s.clips = list.filter((c): c is Clip => !!c).sort((a, b) => (a.rpm ?? 0) - (b.rpm ?? 0)); s.settled = true; });
     return s.loading.then(() => s.clips);

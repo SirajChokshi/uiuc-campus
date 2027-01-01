@@ -75,7 +75,7 @@ export const VIP = [
     ['Skybox-tier service.', 'Upper deck, but pleasant.', 'Bleacher quality.'],
   ], { at: 'stadium', look: LOOKS.sharp, say: { slow: 'Gently! One does not rush toward shrimp.' } }),
 
-  S('parent-dropin', 'Surprise parent', 'Holding a care package and opinions', [
+  S('parent-dropin', 'Surprise {mom}', 'Holding a care package and opinions', [
     ['Dropping in unannounced on my sophomore.', 'They find my visits “a lot.”'],
     'Yoo-hoo! Driver!',
     '{to}, please. Smoothly. I brought soup.',

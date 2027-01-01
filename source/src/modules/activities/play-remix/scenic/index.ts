@@ -8,7 +8,6 @@ import { findSights, SCENIC, scenicTrip as original } from '../../packs/roadtrip
 import { tripPlan, variants } from '../../packs/roadtrips/trip.ts';
 import { recall } from '../../play-fix/roadtrips/outing.ts';
 import { kit } from '../../plan.ts';
-import { GUESTS } from '../../packs/roadtrips/voices.ts';
 import { staged } from '../../play-world/trips/cast.ts';
 import { awaitGuest, scenicWorld } from '../../play-world/trips/scenic.ts';
 import { KINDS, type Kind, type SurpriseDef } from './api.ts';
@@ -21,6 +20,7 @@ import { rival } from './rival/index.ts';
 import { Drive, lately } from './tour.ts';
 import { scenicAllowed } from '../../peaceful-missions/intro-guard.ts';
 import { orientWords } from '../../peaceful-missions/intro-words.ts';
+import { GUESTS } from './people.ts';
 
 export const SURPRISES: readonly SurpriseDef[] = [pair, closing, lost, rival];
 

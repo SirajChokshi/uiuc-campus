@@ -51,10 +51,10 @@ export class IndoorLegs {
     const S = this.ctx.services, life = S.indoorlife;
     if (this.broken || !S.interiors?.inside || !life?.legTo) return this.set(false, []);
     const A = S.activities, o = A?.objective, G = A?.indoorGuide, g = G?.guidance;
-    const led = !!g && !!G?.place && isXZ(g.at) && !G.chosen && !!this.goal.target && dist(this.goal.target, g.at) <= 2;
+    const led = !!g && !!G?.place && isXZ(g.at) && !G.chosen && !o?.companyLead && !!this.goal.target && dist(this.goal.target, g.at) <= 2;
     const lead = !!g && !!G?.chosen && !o && isXZ(g.at);
     if (!this.nav.target && !this.goal.target && !lead) return this.set(false, []);
-    const sig = `${this.nav.target}|${this.goal.target}|${S.interiors.inside.level}|${lead}`;
+    const sig = `${this.nav.target}|${this.goal.target}|${S.interiors.inside.level}|${lead}|${!!o?.companyLead}`;
     if (sig === this.sig && (this.wait -= dt) > 0) return false;
     this.sig = sig;
     try {
@@ -107,6 +107,7 @@ export class IndoorLegs {
   private floorOf(to: XZ): number | null | undefined {
     const S = this.ctx.services, o = shownGoal(S.activities), id = S.interiors.inside!.building?.id;
     if (!o) return undefined;
+    if (o.companyLead && !o.buildingId) return null;
     if (o.buildingId && o.buildingId !== id) return null;
     if (Number.isFinite(o.level)) return o.level!;
     if (Number.isFinite(o.y)) {
@@ -118,6 +119,7 @@ export class IndoorLegs {
       }
       return null;
     }
+    if (o.companyLead) return o.buildingId ? S.interiors.inside!.level : undefined;
     if (/^Head outside\b/.test(o.text ?? '')) return null;
     if (/^Walk to the counter\b/.test(o.text ?? '')) return S.interiors.inside!.level;
     return o.buildingId ? S.interiors.inside!.level : undefined;

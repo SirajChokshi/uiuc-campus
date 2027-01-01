@@ -1,6 +1,8 @@
 import type { Interaction } from '../../../core/interactions.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { borrowed, borrowLabel, mayBorrow } from '../../../core/peaceful-borrow/borrow.ts';
 import type { Cabin, CabinSeat, Vehicle } from '../../vehicles/api.ts';
+import { borrowedRide } from '../peaceful-missions/borrow.ts';
 import { mayBeStolen, policeMatters } from './index.ts';
 
 export interface OwnCar { readonly car: Vehicle | null; call(): boolean; recover(): boolean; is(v: Vehicle | null | undefined): boolean }
@@ -20,19 +22,38 @@ type Fleet = Ctx['services']['vehicles'] & { life?: Life; own?: OwnCar | null };
 const booked = new WeakSet<object>(), own = new WeakSet<object>(), guarded = new WeakSet<object>(), wraps = new WeakSet<object>();
 const boarding = new WeakMap<object, (v: Vehicle) => void>();
 
-export const isBooked = (v: Vehicle | null | undefined) => !!v && v.owner !== 'own' && (booked.has(v) || v.owner === 'cabby');
+const unlocks = new WeakMap<object, (v: Vehicle) => void>(), held = new Set<Vehicle>(), hiring = new Set<Vehicle>();
+const jobs = new WeakMap<object, { job?: { v: Vehicle } | null }>(), owners = new WeakMap<object, { job?: { v: Vehicle } | null }>();
+const active = (v: Vehicle) => {
+  if (hiring.has(v)) return true;
+  const r = owners.get(v);
+  return r ? r.job?.v === v : v.owner === 'cabby';
+};
+export function isBooked(v: Vehicle | null | undefined) {
+  if (!v || v.owner === 'own' || !booked.has(v)) return false;
+  if (active(v) || !mayBorrow(v)) return true;
+  booked.delete(v);
+  held.delete(v);
+  unlocks.get(v)?.(v);
+  unlocks.delete(v);
+  return false;
+}
 export const ownCar = (ctx: Ctx): OwnCar | null => {
   const o = mayBeStolen() ? null : (ctx.services.vehicles as Fleet | undefined)?.own;
   return o && typeof o.call === 'function' && typeof o.recover === 'function' ? o : null;
 };
-const mine = (ctx: Ctx, v: Vehicle) => own.has(v) || v.owner === 'garage' || v.owner === 'own' || !!ownCar(ctx)?.is?.(v);
-export const theftOf = (v: Vehicle, ctx?: Ctx) => mayBeStolen() || !(isBooked(v) || own.has(v) || (!!ctx && mine(ctx, v)));
+const mine = (ctx: Ctx, v: Vehicle) => !borrowed(v) && (own.has(v) || v.owner === 'garage' || v.owner === 'own' || !!ownCar(ctx)?.is?.(v));
+export const theftOf = (v: Vehicle, ctx?: Ctx) => mayBeStolen() || !(isBooked(v) || own.has(v) || borrowedRide(v) || (!!ctx && mine(ctx, v)));
 
 export function keepBooked(ctx: Ctx, v: Vehicle) {
   if (mayBeStolen()) return;
   booked.add(v);
+  held.add(v);
+  const r = jobs.get(ctx);
+  if (r) owners.set(v, r);
   guard(ctx);
   ctx.services.vehicles?.setLocked?.(v, true, { hidden: true });
+  unlocks.set(v, (q) => ctx.services.vehicles?.setLocked?.(q, false));
   wrap(v.doors, 'use', (use) => function (this: NonNullable<Vehicle['doors']>, seat: Parameters<typeof use>[0], o?: Parameters<typeof use>[1]) {
     return seat === 'driver' && isBooked(v) ? null : use.call(this, seat, o);
   });
@@ -40,7 +61,7 @@ export function keepBooked(ctx: Ctx, v: Vehicle) {
 
 export function keepOwn(ctx: Ctx, v: Vehicle) {
   if (mayBeStolen()) return;
-  own.add(v);
+  if (!borrowed(v)) own.add(v);
   guard(ctx);
 }
 
@@ -71,6 +92,10 @@ export function guard(ctx: Ctx, board?: (v: Vehicle) => void) {
     if (isBooked(v)) lock.call(this, v, true, { hidden: true });
     else lock.call(this, v, on, o);
   });
+  wrap(V, 'status', (status) => function (this: Fleet, v: Vehicle) {
+    if (booked.has(v)) isBooked(v);
+    return status.call(this, v);
+  });
   wrap(life, 'board', (go) => function (this: Life, v: Vehicle) {
     if (isBooked(v)) { boarding.get(ctx)?.(v); return; }
     go.call(this, v);
@@ -81,13 +106,13 @@ export function guard(ctx: Ctx, board?: (v: Vehicle) => void) {
     entered.call(this, v, false);
   });
   wrap(life, 'label', (label) => function (this: Life, v: Vehicle) {
+    if (booked.has(v)) isBooked(v);
     const said = label.call(this, v);
-    return theftOf(v, ctx) || !said.startsWith('Steal ') ? said : `Drive ${said.slice(6)}`;
+    return theftOf(v, ctx) || !said.startsWith('Steal ') ? said : borrowLabel(v, said.slice(6));
   });
   wrap(life, 'kept', (kept) => function (this: Life, v: Vehicle) {
-    if (!isBooked(v) || v.owner !== 'vehicles' || v.driver !== 'none') return kept.call(this, v);
-    const l = this.lives?.get?.(v);
-    return !!l?.hold || !!l?.rules;
+    if (booked.has(v)) isBooked(v);
+    return kept.call(this, v);
   });
   wrap(life?.breakIns, 'board', (go) => function (this: NonNullable<Life['breakIns']>, v: Vehicle) { return theftOf(v, ctx) && go.call(this, v); });
   wrap(life?.breakIns, 'label', (label) => function (this: NonNullable<Life['breakIns']>, v: Vehicle) { return theftOf(v, ctx) ? label.call(this, v) : null; });
@@ -157,4 +182,25 @@ export function ignorePolice(rides: object, ctx: Ctx) {
     },
   });
   Object.defineProperty(rides, 'S', { get: () => seen, configurable: true });
+  const r = rides as { job?: { v: Vehicle } | null; hire?(v: Vehicle, ...a: never[]): unknown; update?(dt: number): void; free?(v: Vehicle, tier: never): boolean };
+  jobs.set(ctx, r);
+  wrap(r, 'hire', (hire) => function (this: typeof r, v: Vehicle, ...a: never[]) {
+    if (borrowed(v)) return null;
+    hiring.add(v);
+    try { return hire.call(this, v, ...a); } finally { hiring.delete(v); }
+  });
+  wrap(r, 'update', (update) => function (this: typeof r, dt: number) {
+    update.call(this, dt);
+    for (const v of held) if (ctx.services.vehicles?.all.includes(v)) isBooked(v); else held.delete(v);
+  });
+  const left = rides as { gone?: { v: Vehicle }[]; tidy?(dt: number): void };
+  wrap(left, 'tidy', (tidy) => function (this: typeof left, dt: number) {
+    if (this.gone?.some((q) => borrowed(q.v))) this.gone = this.gone.filter((q) => {
+      if (!borrowed(q.v)) return true;
+      ctx.services.traffic?.release(q.v);
+      return false;
+    });
+    tidy.call(this, dt);
+  });
+  wrap(r, 'free', (free) => function (this: typeof r, v: Vehicle, tier: never) { return !borrowed(v) && free.call(this, v, tier); });
 }

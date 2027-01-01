@@ -1,4 +1,6 @@
 
+import type { Gender } from '../../characters/api.ts';
+import { formants, voiceHz, inVoice } from '../voice/synth.ts';
 import { renderSound, type SoundDef } from '../catalog.ts';
 import { Biquad, Synth, TAU, clamp, loopFilter, loopHz, loudness, mulberry, normalize, peakOf, type Pcm } from '../dsp.ts';
 import { hiss, strike } from '../action/impact-sound.ts';
@@ -164,19 +166,21 @@ export const DRILL: readonly Timbre[] = [
   { pitch: 0.82, colour: [240, 1.3], top: 3200, floor: 90, grit: 1.8, lean: 0 },
 ];
 
+export const within = (v: Timbre, g: Gender): Timbre => ({ ...v, pitch: g === 'female' ? Math.max(0.95, v.pitch) : Math.min(1.08, v.pitch) });
+
 export function brightness(x: Float32Array) {
   let d = 0, e = 1e-9;
   for (let i = 1; i < x.length; i++) { const v = x[i] - x[i - 1]; d += v * v; e += x[i] * x[i]; }
   return d / e;
 }
 
-export function plainCry(cry: Cry, high: boolean, i: number): Float32Array {
-  const rng = mulberry(i, cry);
-  const dur = cry === 'effort' ? 0.16 : cry === 'hurt' ? 0.24 : 0.4, s = new Synth(dur, rng, RATE), f = (high ? 250 : 135) * s.rand(0.93, 1.07);
+export function plainCry(cry: Cry, g: Gender, i: number): Float32Array {
+  const rng = mulberry(i, cry), high = g === 'female';
+  const dur = cry === 'effort' ? 0.16 : cry === 'hurt' ? 0.24 : 0.4, s = new Synth(dur, rng, RATE), f = inVoice(g, () => voiceHz(high ? 0.3 + s.rng() * 0.7 : s.rng() * 0.8));
   const l = s.layer(dur);
-  l.tone(f, { wave: 'saw', to: f * (cry === 'effort' ? 0.95 : 0.75), dur, a: 0.02, r: dur * 0.5, vib: [28, 0.03] });
+  l.tone(f, { wave: 'saw', to: f * (cry === 'effort' ? 0.97 : high ? 0.95 : 0.85), dur, a: 0.02, r: dur * 0.5, vib: [28, 0.03] });
   l.noise({ f: 1000, dur, amp: 0.15, a: 0.02, r: dur * 0.5 });
-  const up = high ? 1.2 : 1;
+  const up = formants(f);
   s.mix(s.layer(dur).mix(l).filter('bp', 650 * up, 2.5), 0, 1.2);
   s.mix(l.filter('bp', 1150 * up, 3), 0, 0.8);
   return s.buf;

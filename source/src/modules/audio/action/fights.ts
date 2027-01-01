@@ -4,6 +4,8 @@ import { apart, keepLatest } from '../backlog.ts';
 import type { AssetEntry, Assets } from '../../../core/assets.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Services } from '../../../core/types.ts';
+import { isGender, type Appearance, type Gender } from '../../characters/api.ts';
+import { lookGender } from '../../player/voice/gender.ts';
 import { clamp } from '../dsp.ts';
 import { firstRefusal, jackVoices } from '../entry-jackfeel/voices.ts';
 import { SOUNDS } from '../library.ts';
@@ -13,10 +15,11 @@ import { FightVoices, HERO, heroBlow, meleeVoices, pedBlow, type Bark } from './
 import { overFights, takesGrunt } from '../entry-fraysound/index.ts';
 import { Melee } from './melee.ts';
 import { IDLE } from './reels.ts';
+import { REGISTERS, entryRegister, genderOfRegister, takeRegister, type Register } from '../voice/register.ts';
+import { heroSpeaker, speakerFor, speakerOf, type Speaker } from '../voice/speakers.ts';
 import type { Part, Stage } from './stage.ts';
 
-type Register = 'low' | 'high';
-interface Take { start: number; length: number; voice?: Register; trim_db?: number }
+interface Take { start: number; length: number; voice?: Register; gender?: string; trim_db?: number }
 interface Voice { entry: AssetEntry; level: number; clips: Record<Register, Clip[]> | null; loading: Promise<void> | null; failed: boolean; last: Clip | null }
 
 const LEVEL: Record<string, number> = { grunt_effort: 0.07, grunt_heavy: 0.09 };
@@ -24,15 +27,18 @@ const EACH = 8;
 const REF = 0.04;
 const fin = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : d);
 
-export function speaker(id: number): { voice: Register; pitch: number } {
-  const h = Math.imul(Math.abs(Math.trunc(id)) + 1, 0x9e3779b1) >>> 0;
-  return { voice: (h >>> 16) & 1 ? 'high' : 'low', pitch: 0.95 + ((h >>> 20) % 11) * 0.01 };
-}
-export function heroVoice(s: Partial<Services>): Register {
-  const c = s.characters, a = s.homes?.appearance;
-  const named = a?.model ? c?.models?.().find((m) => m.id === a.model) : undefined;
-  const look = a?.skin ? undefined : named ?? (!a?.outfit || a.outfit === 'player' ? c?.models?.('player')[0] : undefined);
-  return look?.sex === 'female' ? 'high' : 'low';
+export const speaker = (id: number, who?: Gender | object | null): Speaker => speakerFor(id, who);
+export const heroVoice = (s: Partial<Services>): Register => heroSpeaker(s).voice;
+
+interface Looked { look?: unknown; ped?: Looked; fighter?: Looked; actor?: Looked; body?: Looked }
+
+export function fighterLook(e: unknown, s?: Partial<Services>): Gender | undefined {
+  const k = e as Looked | undefined;
+  for (const p of [k?.ped, k?.fighter?.ped, k?.fighter?.actor, k?.fighter?.body, k]) {
+    const look = p?.look as Appearance | null | undefined;
+    if (look && isGender(look.gender)) return lookGender(look, s?.characters) ?? look.gender;
+  }
+  return undefined;
 }
 
 export class Grunts {
@@ -68,8 +74,9 @@ export class Grunts {
     if (!r.ok) return null;
     const all = await new OfflineAudioContext(1, 1, Math.round(fin(s.entry.extra?.decode_rate, 22050, 16000, 48000))).decodeAudioData(await r.arrayBuffer());
     const sr = all.sampleRate, out: Record<Register, Clip[]> = { low: [], high: [] };
-    for (const reg of ['low', 'high'] as const) {
-      const mine = (s.entry.extra!.takes as Take[]).filter((t) => t?.voice === reg), step = Math.max(1, mine.length / EACH);
+    const whole = entryRegister(s.entry);
+    for (const reg of REGISTERS) {
+      const mine = (s.entry.extra!.takes as Take[]).filter((t) => t && (takeRegister(t) ?? whole) === reg), step = Math.max(1, mine.length / EACH);
       for (let i = 0; i < mine.length; i += step) {
         const t = mine[Math.floor(i)], a = Math.round(fin(t.start, 0, 0, all.duration) * sr), n = Math.min(all.length - a, Math.round(fin(t.length, 0, 0, 5) * sr));
         if (n < sr * 0.05) continue;
@@ -80,7 +87,7 @@ export class Grunts {
           buffer.copyToChannel(d, 0);
         });
         const gain = (matchGain(buffer, REF, false) / REF) * 10 ** (fin(t.trim_db, 0, -24, 12) / 20) * s.level;
-        if (gain > 0) out[reg].push({ buffer, gain });
+        if (gain > 0) out[reg].push({ buffer, gain, voice: reg });
         await new Promise((ok) => setTimeout(ok, 0));
       }
     }
@@ -88,14 +95,14 @@ export class Grunts {
   }
 
   say(name: string, voice: Register, o: PlayOpts) {
-    if (takesGrunt(this.m, name, o)) return true;
+    if (takesGrunt(this.m, name, { ...o, voice })) return true;
     const s = this.sets.get(name);
-    if (!s?.clips) return false;
-    const list = s.clips[voice].length ? s.clips[voice] : s.clips[voice === 'low' ? 'high' : 'low'];
+    const list = s?.clips?.[voice];
+    if (!s || !list?.length) return false;
     const pool = list.length > 1 ? list.filter((c) => c !== s.last) : list;
     const c = (s.last = pool[Math.floor(this.m.rng() * pool.length)]);
     this.used = this.m.ac.currentTime;
-    this.m.start(SOUNDS.get(name)!, { ...c, authored: true }, { ...o, range: 8, pitch: clamp(o.pitch ?? 1, 0.9, 1.1) * (0.97 + this.m.rng() * 0.06) });
+    this.m.start(SOUNDS.get(name)!, { ...c, authored: true }, { ...o, voice, gender: genderOfRegister(voice), range: 8, pitch: clamp(o.pitch ?? 1, 0.9, 1.1) * (0.97 + this.m.rng() * 0.06) });
     return true;
   }
 }
@@ -104,9 +111,9 @@ export const fights = (s: Stage): Part | null => (allows('fight') ? overFights(s
 function plainFights({ ctx, m, shot, out, on, queue, held }: Stage): Part | null {
   const melee = new Melee(ctx, m, out, on, queue, held);
   const voices = new FightVoices(ctx.rng('fight-voices')), grunts = new Grunts(m, ctx.assets);
-  const due: { b: Bark; id: number; at?: V3 }[] = [];
+  const due: { b: Bark; id: number; at?: V3; who: Speaker }[] = [];
   let combo = 0, swung = -9, look = 0;
-  const say = (b: Bark | null, id = HERO, at?: V3) => { if (b) keepLatest(due, { b, id, at }); };
+  const say = (b: Bark | null, id = HERO, at?: V3, e?: unknown) => { if (b) keepLatest(due, { b, id, at, who: at ? speakerOf(ctx.services, e, at, id, fighterLook(e, ctx.services)) : heroSpeaker(ctx.services) }); };
   const drop = (id: number) => { const n = due.length; for (let i = n - 1; i >= 0; i--) if (due[i].id === id && due[i].b.name !== 'grunt_effort') due.splice(i, 1); return n > due.length; };
   const bus = { on } as unknown as typeof ctx.events;
   meleeVoices(bus, voices, () => ctx.time, say, drop);
@@ -122,7 +129,7 @@ function plainFights({ ctx, m, shot, out, on, queue, held }: Stage): Part | null
     const car = e.cause ? e.cause === 'vehicle' : e.byPlayer && ctx.services.player.mode === 'drive';
     if (!at || car || voices.covered(id, ctx.time)) return;
     const b = pedBlow(e.ped, !!e.byPlayer && combo >= 2 && ctx.time - swung < 0.6, false, e.speed);
-    say(voices.hurt(id, b.force, b.heavy, ctx.time), id, { x: at.x, y: at.y, z: at.z });
+    say(voices.hurt(id, b.force, b.heavy, ctx.time), id, { x: at.x, y: at.y, z: at.z }, e);
   });
   on('player:damaged', (e) => {
     if (e.source !== 'fight' || (e.amount ?? 1) < 1 || voices.covered(HERO, ctx.time)) return;
@@ -130,22 +137,21 @@ function plainFights({ ctx, m, shot, out, on, queue, held }: Stage): Part | null
     const b = heroBlow(e.amount ?? 1);
     say(voices.hurt(HERO, b.force, b.heavy, ctx.time));
   });
-  const jacked = jackVoices(ctx, grunts, shot, on, () => heroVoice(ctx.services), speaker);
+  const jacked = jackVoices(ctx, grunts, shot, on, () => heroVoice(ctx.services), (seed, driver) => speaker(seed, driver));
   return firstRefusal(jacked, {
     request(def, o) { melee.request(def, o); return false; },
     update(dt) { melee.follow(dt); if ((look -= dt) <= 0) { look = 5; grunts.trim(); } },
     settle() {
       apart(() => melee.update());
-      for (const { b, id, at } of due.splice(0)) apart(() => {
-        const who = at ? speaker(id) : { voice: heroVoice(ctx.services), pitch: 1 };
-        const o: PlayOpts = { ...(at ? { at: { x: at.x, y: at.y + 1.6, z: at.z } } : {}), volume: b.volume, delay: b.delay || undefined, pitch: who.pitch * b.pitch };
+      for (const { b, at, who } of due.splice(0)) apart(() => {
+        const o: PlayOpts = { ...(at ? { at: { x: at.x, y: at.y + 1.6, z: at.z } } : {}), volume: b.volume, delay: b.delay || undefined, pitch: who.pitch * b.pitch, voice: who.voice, gender: who.gender };
         if (at && m.dist(at) > 30) return;
         if (grunts.say(b.name, who.voice, o)) {
           if (at && b.name === 'grunt_heavy') for (let i = queue.length - 1; i >= 0; i--) { const q = queue[i]; if (q.def.name === 'grunt' && q.o.at?.x === at.x && q.o.at?.z === at.z) queue.splice(i, 1); }
           return;
         }
         if (b.name === 'grunt_effort') return;
-        shot('grunt', { ...o, voice: who.voice } as PlayOpts);
+        shot('grunt', o);
       });
     },
   });

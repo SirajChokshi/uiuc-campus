@@ -1,17 +1,21 @@
 import * as THREE from 'three/webgpu';
+import { watchFair } from '../../companions/games.ts';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { Action } from '../../../../core/input.ts';
 import { GROUP, type V3 } from '../../../../core/physics.ts';
 import type { ScoreMood, SoundHandle } from '../../../audio/api.ts';
-import type { Anim, Appearance, Character } from '../../../characters/api.ts';
+import { roleGender, type Anim, type Appearance, type Character } from '../../../characters/api.ts';
+import { bodyGender, genderLook, keepLook } from '../../play-uniforms/gender.ts';
+import type { Stamped } from '../../persona.ts';
 import type { FxKind, FxOpts } from '../../../fx/api.ts';
 import type { PlayerService } from '../../../player/api.ts';
 import type { Markers } from '../../fx.ts';
 import { dist } from '../../graph.ts';
 import { LeaveHint } from '../../nplay/leave.ts';
 import type { Session } from '../../packs.ts';
-import { borrow } from '../../play-world/quad/venue.ts';
+import { hostOf } from '../../play-remix/fair/people.ts';
+import { borrow, leadNow } from '../../play-world/quad/venue.ts';
 import { Board } from './board.ts';
 import { Kit } from './mesh.ts';
 import { held, noteCast, regroup } from '../../play-real/sweep/quadlife.ts';
@@ -27,6 +31,7 @@ export const toward = (dx: number, dz: number) => yawFromDir(dx, dz);
 export class Cast {
   c: Character; x: number; z: number; y: number; turn: number; lift = 0;
   rest: Anim = 'idle'; cheer = true;
+  look?: Stamped;   who?: string;
   v = 0;
   post: [number, number, number] | null = null;
   private hx = 0; private hz = 0;
@@ -290,15 +295,30 @@ export abstract class Arena {
   accent(k: number) { this.kickA = Math.max(this.kickA, k); }
 
   has(a: Anim) { return CORE.has(a) || !!this.s.ctx.services.characters?.clipInfo?.(a); }
-  person(x: number, z: number, look: Appearance, turn = 0) {
+  person(x: number, z: number, look: Appearance, turn = 0, who?: string) {
     const ch = this.s.ctx.services.characters;
     if (!ch) return null;
-    const had = borrow(x, z);
-    const c = had ? new Cast(this, had.c, had.x, had.z, had.turn) : new Cast(this, ch.create({ backpack: false, ...look }), x, z, turn);
-    if (had) { had.c.lookAt?.(null); had.c.fitRide?.(null); c.post = [x, z, turn]; }
+    const named = this as Arena & { hostName?: string; club?: { name: string; short: string; color: string }; round?: { rival?: { name: string } | null } };
+    if (!who && named.hostName && named.club) {
+      const lead = leadNow(), club = named.club;
+      if (lead === 'rival') who = named.round?.rival?.name;
+      else if (!lead && look.shirt === club.color && look.role === hostOf(club, club.color).look.role) who = named.hostName;
+    }
+    const asked = keepLook({ backpack: false, ...look }, 'quad visitor', ch, who);
+    const had = borrow(x, z, { look: asked, who, gender: who ? asked.gender : roleGender(asked.role) ?? undefined });
+    const c = had ? new Cast(this, had.c, had.x, had.z, had.turn) : new Cast(this, ch.create(asked), x, z, turn);
+    let kept = asked;
+    if (had) {
+      const was = had.c.appearance ?? had.cast.look ?? asked, gender = bodyGender(had.c, ch, was) ?? asked.gender;
+      const role = was.role && !roleGender(was.role) && !roleGender(asked.role) ? was.role : asked.role;
+      kept = genderLook({ ...was, role }, { role, name: who, gender }, ch);
+      if (kept.gender !== gender || (who && had.cast.who !== who && asked.identity)) { kept = asked; had.c.setAppearance?.(asked); }
+      had.c.lookAt?.(null); had.c.fitRide?.(null); c.post = [x, z, turn];
+    }
+    c.look = kept; c.who = who;
     this.field.add(c.c.object);
     c.place(); c.set('idle');
-    this.cast.push(c); noteCast(c, look);
+    this.cast.push(c); noteCast(c, kept, who);
     return c;
   }
 
@@ -367,3 +387,5 @@ export abstract class Arena {
   }
   screen(v: V3) { const q = this.v3.set(v.x, v.y, v.z).project(this.s.ctx.camera); return { x: (q.x + 1) / 2, y: (1 - q.y) / 2, front: q.z < 1, on: q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05 }; }
 }
+
+watchFair(Arena.prototype);

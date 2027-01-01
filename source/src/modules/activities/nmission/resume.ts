@@ -2,7 +2,12 @@ import type { XZ } from '../../../core/data.ts';
 import { yawForward } from '../../../core/geo.ts';
 import type { VehicleKind } from '../../vehicles/api.ts';
 import type { Bridge, LiveRun } from '../missions/flow.ts';
+import { opening } from '../free-roam/api.ts';
+import { freeRoam, type Roam } from '../free-roam/index.ts';
+import { wished } from '../free-roam/gate.ts';
 import { idAllowed } from '../peaceful-missions/saves.ts';
+import { castPlan, type KeptPerson } from '../missions/cast.ts';
+import { castSteps } from '../packs/resume/cast.ts';
 import { definePack, type Pack, type PackHost } from '../packs.ts';
 import { kit, type Activity, type Plan, type PlannerCtx, type Step } from '../plan.ts';
 import type { Director } from '../session.ts';
@@ -16,6 +21,7 @@ export interface Kept {
   i: number; total: number; type: string; text: string;
   gems: string[]; had: string[];
   bonus: number;
+  cast?: unknown;
 }
 
 export function readKept(raw: unknown): Kept | null {
@@ -45,7 +51,7 @@ export function rideFor(steps: readonly Step[], first: number): VehicleKind | un
   return /bike|cycle/i.test(ask.text) ? 'bike' : /scooter/i.test(ask.text) ? 'scooter' : 'hatchback';
 }
 
-interface Try { a: Activity; from: XZ; n: number; seed: string }
+interface Try { a: Activity; from: XZ; n: number; seed: string; cast?: KeptPerson[] }
 type Run = LiveRun & { looked?: number };
 interface Loop {
   d: Director; b: Bridge; guided: boolean; attempt?: Try;
@@ -99,39 +105,39 @@ export class Resume {
     if (!this.waiting && idAllowed('intro') && ctx.state.flags[`activities.${KEY}`] !== undefined) this.forget();
     const plan = f.plan.bind(f), began = f.began.bind(f), entered = f.entered.bind(f);
     f.plan = (a, here, n, kitchen) => {
-      this.next = undefined;
+      if (a.id === 'intro') this.next = undefined;
       const k = a.id === 'intro' ? this.waiting : null;
       if (k) {
         try {
           const got = rebuild(a, k, pc);
-          if (got) { this.next = { ...got, k }; return { plan: got.plan, t: { a, from: k.from, yaw: ctx.services.player.yaw, n: k.n, seed: k.seed, outdoors: true, claimed: new Set(), retried: false, debut: 0 } as Try }; }
+          if (got) {
+            castSteps(got.plan.steps, ctx.state.flags, undefined, ctx.services.characters, k.cast);
+            this.next = { ...got, k };
+            return { plan: got.plan, t: { a, from: k.from, yaw: ctx.services.player.yaw, n: k.n, seed: k.seed, outdoors: true, claimed: new Set(), retried: false, debut: 0, cast: castPlan(got.plan, undefined, ctx.services.characters) } as Try };
+          }
         } catch (e) { console.warn('[activities] resume', e); }
       }
       return plan(a, here, n, kitchen);
     };
     f.began = (r, seated) => { began(r, seated); if (r.a.id === 'intro') this.begin(r); };
     f.entered = (s) => { entered(s); if (this.now && f.b.run() === this.now.r) this.note(); };
-    ev.on('game:ready', () => {
-      const q = ctx.config.params;
-      if (!this.waiting || !(q.has('intro') || (!q.has('at') && !q.has('nointro') && !ctx.config.capture))) { this.waiting = null; return; }
-      this.schedule(1.5, inner);
-    });
-    ev.on('activity:start', ({ activity }) => {
-      this.due = -1;
-      if (activity.id !== 'intro' && this.waiting) { this.waiting = null; this.forget(); }
-    });
+    opening.saved = () => !!this.waiting;
+    ev.on('game:ready', () => { if (this.waiting && wished(inner)) this.schedule(1.5, inner); });
+    ev.on('activity:start', () => { this.due = -1; });
     ev.on('activity:end', ({ activity, success, cause }) => {
       if (activity.id !== 'intro') return;
       this.now = undefined;
-      const k = !success && cause === 'down' ? readKept(ctx.state.flags[`activities.${KEY}`]) : null;
-      if (k) { this.waiting = k; this.schedule(4, inner); } else this.forget();
+      const k = !success && cause !== 'quit' ? readKept(ctx.state.flags[`activities.${KEY}`]) : null;
+      if (k) this.waiting = k; else this.forget();
     });
   }
+
+  saved(a: Activity) { return this.waiting ? rebuild(a, this.waiting, this.pc)?.plan ?? null : null; }
 
   private schedule(secs: number, inner: Inner) {
     if (typeof inner.introAt === 'number') inner.introAt = this.h.ctx.time + secs;
     this.due = this.h.ctx.time + secs;
-    pack.update = () => { this.update(); if (this.due < 0) delete pack.update; };
+    pack.update = (dt) => { this.update(); roam?.update(dt); if (this.due < 0) pack.update = roam?.update; };
   }
 
   private forget() { if (this.h.ctx.state.flags[`activities.${KEY}`] !== undefined) this.h.eco.set(KEY, undefined); }
@@ -144,6 +150,9 @@ export class Resume {
     const k: Kept = next ? { ...next.k, i: next.i, total: steps.length }
       : { from: [t.from[0], t.from[1]], seed: t.seed, n: t.n, i: 0, total: steps.length, type: '', text: '', bonus: 0,
         gems: steps.flatMap((s) => (s.type === 'collect' && s.site ? [s.site.id] : [])), had: HANDOUTS.filter((w) => this.pc.given?.(w)) };
+    castSteps(steps, this.h.ctx.state.flags, this.h.eco, this.h.ctx.services.characters, k.cast);
+    t.cast = castPlan(r.plan, undefined, this.h.ctx.services.characters);
+    delete k.cast;
     this.now = { r, k };
     if (!next) return;
     r.i = next.i;
@@ -203,10 +212,15 @@ export function lateInvite(h: PackHost, id: string, success: boolean, chapter: s
   return true;
 }
 
+let roam: Roam | null = null;
+
 export const pack: Pack & { resume?: Resume } = definePack({
   patch(_list, w) { if (w.ctx) watchPlanner(w.pc); },
   setup(h) {
     const f = (h.ctx.services.activities as { flow?: Loop } | undefined)?.flow;
+    roam = freeRoam(h, (a) => pack.resume?.saved(a) ?? null);
     pack.resume = f?.guided && planner ? new Resume(f, h, planner) : undefined;
+    if (!pack.resume) opening.saved = () => false;
+    if (roam) pack.update = roam.update;
   },
 });

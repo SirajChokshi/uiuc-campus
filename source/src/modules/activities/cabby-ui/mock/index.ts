@@ -1,12 +1,13 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { ActiveGig, BookingPlace, BookingQuote, BookingState, CabbyBooking, CabbyCar, CabbyDrive, CabbyEvent, CabbyService, DriverProfile, DrivePhase, DriveState, Gig, GigEvent, GigsService, GigStats, Receipt, RideOffer, RideStop } from '../../cabby-core/api.ts';
 import { addEarnings, noEarnings } from '../../cabby-core/parts.ts';
+import { DRIVER, RIDER, whoGender } from '../../cabby-core/gender.ts';
 import { Signal } from '../../cabby-core/store.ts';
 
 export function mockCabby(me: XZ = [-300, -250], phase: DrivePhase = 'offline', empty = false): CabbyService & { set(p: DrivePhase): void } {
   const at = (x: number, z: number): XZ => [me[0] + x, me[1] + z];
   const stop = (name: string, street: string, p: XZ): RideStop => ({ name, street, at: p, curb: p, yaw: 0, door: p });
-  const offer: RideOffer = { id: 'r1', tier: 'comfort', rider: { name: 'Maya', rating: 4.87, trips: 212, seed: 41, mood: 'hurry', tag: 'Running late', hint: 'Speed matters most', party: 1, note: 'Red jacket, by the bike racks' },
+  const offer: RideOffer = { id: 'r1', tier: 'comfort', rider: { name: 'Maya', gender: whoGender({ name: 'Maya', seed: 41 }), role: RIDER, rating: 4.87, trips: 212, seed: 41, mood: 'hurry', tag: 'Running late', hint: 'Speed matters most', party: 1, note: 'Red jacket, by the bike racks' },
     pickup: stop('Illini Union', 'Green Street', at(120, -90)), dropoff: stop('Grainger Engineering Library', 'Springfield Avenue', at(260, -520)),
     pickupMetres: 210, pickupSeconds: 24, tripMetres: 640, tripSeconds: 66, fare: 96, surge: 1.4, tipUpTo: 30, expires: 11, window: 15 };
   const cars: CabbyCar[] = [
@@ -15,7 +16,7 @@ export function mockCabby(me: XZ = [-300, -250], phase: DrivePhase = 'offline', 
     { id: 3, name: 'SUV', kind: 'suv', paint: '#24613a', health: 0, tiers: ['standard', 'comfort', 'xl'], seats: 4, out: false, driving: false, callFee: 125, blocked: 'Needs repairs' },
   ];
   const names = ['Dev', 'Priya', 'Marcus', 'Lena', 'Omar', 'Grace', 'Theo'];
-  const history: Receipt[] = empty ? [] : names.map((n, i) => ({ id: `h${i}`, rider: n, seed: i * 17 + 3, tier: i % 3 ? 'standard' : 'comfort', from: 'Main Library', to: i % 2 ? 'Memorial Stadium' : 'Illinois Terminal', metres: 400 + i * 90, seconds: 60 + i * 12,
+  const history: Receipt[] = empty ? [] : names.map((n, i) => ({ id: `h${i}`, rider: n, gender: whoGender({ name: n, seed: i * 17 + 3 }), role: RIDER, seed: i * 17 + 3, tier: i % 3 ? 'standard' : 'comfort', from: 'Main Library', to: i % 2 ? 'Memorial Stadium' : 'Illinois Terminal', metres: 400 + i * 90, seconds: 60 + i * 12,
     fare: 60 + i * 9, tip: 10 + ((i * 7) % 20), bonus: i % 2 ? 8 : 0, total: 70 + i * 9 + ((i * 7) % 20) + (i % 2 ? 8 : 0), stars: i === 3 ? 3 : i === 5 ? 4 : 5, review: i === 3 ? 'Took the long way.' : 'Super smooth ride, great playlist!', badges: i === 3 ? [] : ['Smooth driver', 'Quick pickup'], hour: 16 - i }));
   const life = history.reduce(addEarnings, noEarnings()), session = history.slice(0, 3).reduce(addEarnings, noEarnings());
   const sig = new Signal<CabbyEvent>();
@@ -42,7 +43,7 @@ export function mockCabby(me: XZ = [-300, -250], phase: DrivePhase = 'offline', 
   };
   const places: BookingPlace[] = [{ id: 'home', name: 'Home', at: at(-500, -200) as [number, number], note: 'Home' }, { id: 'u', name: 'Illini Union', at: at(300, -100) as [number, number], note: 'Recent' },
     { id: 's', name: 'Memorial Stadium', at: at(-400, 900) as [number, number] }, { id: 't', name: 'Illinois Terminal', at: at(-900, -700) as [number, number] }, { id: 'k', name: 'Krannert Center', at: at(700, 300) as [number, number] }];
-  const driver = { name: 'Andre', rating: 4.94, trips: 1830, car: 'Silver sedan', paint: '#a7aaad', plate: 'CU 4821', seed: 9 };
+  const driver = { name: 'Andre', gender: whoGender({ name: 'Andre', seed: 9 }), role: DRIVER, rating: 4.94, trips: 1830, car: 'Silver sedan', paint: '#a7aaad', plate: 'CU 4821', seed: 9 };
   const idle: BookingState = { phase: 'idle', refusal: '', driver: null, quote: null, pickup: null, car: null, metresLeft: 0, secondsLeft: 0, stopFare: 0, summary: 'Book a Cabby', last: null };
   let bs = { ...idle };
   const bsig = new Signal<void>();

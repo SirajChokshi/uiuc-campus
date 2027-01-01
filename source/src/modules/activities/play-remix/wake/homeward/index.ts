@@ -5,7 +5,7 @@ import type { XZ } from '../../../../../core/data.ts';
 import { dist, type Path } from '../../../graph.ts';
 import type { GaugePanel } from '../../../packs.ts';
 import { beat, driveRate, reached, type Common } from '../../../packs/story/beats.ts';
-import { CHIP_CAR, extra, type Line, type Who } from '../../../packs/story/cast.ts';
+import { CHIP_CAR, type Line, type Who } from '../../../packs/story/cast.ts';
 import { Stunts } from '../../../packs/story/mayhem.ts';
 import type { Person } from '../../../packs/story/person.ts';
 import { clamp, driveHint, hop, toPath, turnHint, turnsOf, type Turn } from '../../../packs/story/rules.ts';
@@ -23,7 +23,9 @@ import { fineFor, GAUNTLET, RATTLED, SAL_LINES, salvaged, slipCost, STARTLED_LIN
 import { across, arrows, COLORS, Shout, spare } from '../kit.ts';
 import { corridor, during, lotOf, Patch, spotKey, type Extra, type Jam, type Later, type Lot, type Thing } from '../../../play-world/wake/ground.ts';
 import { pileLater, type Pile } from '../../../play-world/wake/pile.ts';
-import { cheersFor, clearSpot, clockFor, GIFT, MOST_HEAD, KINDS, edgeOf, FRIENDS, homecoming, homeMark, opening, paid, PAY, planFor, prizeFor, sprintTime, wayId, WEIGHT, WORDS, type Edge, type Kind, type Plan, type Prize, type Slot, type Way } from './plan.ts';
+import { cheersFor, clearSpot, clockFor, GIFT, MOST_HEAD, KINDS, edgeOf, friendNamer, homecoming, homeMark, opening, paid, PAY, planFor, prizeFor, sprintTime, wayId, WEIGHT, WORDS, type Edge, type Kind, type Plan, type Prize, type Slot, type Way } from './plan.ts';
+import { crowdExtra, keepStory, storyLook } from '../../story-cast.ts';
+import { driverLook, namesLeft, seatDriver } from '../../persona.ts';
 
 const R = 3.2, FINISH = 13, SEE = 230, NOTICE = 170;
 const JAM_PAINT = ['#8a94a3', '#b5523b', '#4d6b57', '#c9b28a'];
@@ -100,6 +102,7 @@ export const homeward: MakeHomeward = ({ A, home, leg, forks, rng, force }) => {
     return ground;
   };
 
+  const friends = new Set<string>();
   function make(st: Stage, slot: Slot, i: number, path = slot.on === 'side' ? split.full : road): Cue {
     const s = slot.s;
     let kind = wakeKind(slot.kind), lane = laneFor(st, path, s, i), at = across(path, s, lane), block: XZ | undefined;
@@ -111,7 +114,7 @@ export const homeward: MakeHomeward = ({ A, home, leg, forks, rng, force }) => {
       else kind = wakeKind('crew', 'roof');
     }
     const q: Cue = { kind, on: slot.on, risky: slot.risky, i, s0: s, path, s, lane, at, y: st.set.crowd.height(at), cars: [], block, t: 0, stop: s, told: false, end: '', k: 0, hit: false, laid: false };
-    if (kind === 'rally') q.fan = extra(FRIENDS[i % FRIENDS.length], 5200 + i * 41);
+    if (kind === 'rally') { if (!namesLeft(friendNamer, friends)) friends.clear(); q.fan = crowdExtra(friendNamer, 5200 + i * 41, 'friend', friends); }
     return q;
   }
 
@@ -123,7 +126,11 @@ export const homeward: MakeHomeward = ({ A, home, leg, forks, rng, force }) => {
     const g = ground, id = `${q.kind}${q.i}`, d = q.path.sample(q.s);
     if (q.kind === 'crew' && wakeAllows('crew')) q.stack = pileLater(g, id, q.at, q.y, Math.atan2(d.dx, d.dz), split.lanes && q.on === 'side' ? () => started && live(q) && st.d(q.at) < 80 : undefined);
     if (q.kind === 'jam') jamUp(st, q);
-    if (q.fan) q.pal = g.personLater(id, q.fan, q.at, 'wave', d.at, false, () => started && live(q) && st.d(q.at) < 150);
+    if (q.fan) {
+      const C = st.ctx.services.characters, fan = storyLook(q.fan, C, 'friend'), was = g.set?.get?.<Extra>(id);
+      if (was?.p && !keepStory(was.p, fan, C)) was.p.remove();
+      q.pal = g.personLater(id, fan, q.at, 'wave', d.at, false, () => started && live(q) && st.d(q.at) < 150);
+    }
   }
 
   function jamUp(st: Stage, q: Cue) {
@@ -141,7 +148,14 @@ export const homeward: MakeHomeward = ({ A, home, leg, forks, rng, force }) => {
     q.cars = [];
   }
 
-  function greet(q: Cue) {
+  const seated = new WeakSet<object>();
+  function greet(q: Cue, st: Stage) {
+    q.cars.forEach((c, j) => {
+      const v = c.it?.v;
+      if (!v || seated.has(v)) return;
+      seated.add(v);
+      seatDriver(st.ctx.services.characters, v, driverLook(6100 + q.i * 7 + j, 'driver'));
+    });
     if (!q.who && q.pal?.it) { q.who = q.pal.it.p; ground?.enlist(q.pal.it); }
   }
 
@@ -372,7 +386,7 @@ export const homeward: MakeHomeward = ({ A, home, leg, forks, rng, force }) => {
         continue;
       }
       if (q.stack?.it && st.d(q.at) < SEE) q.stack.it.sway(t);
-      greet(q);
+      greet(q, st);
       if (q.who) spare(st, q.who);
       if (!live(q)) continue;
       if (q.stack && !q.stack.it && !q.told && ahead < 130) { q.stack.cancel(); q.stack = undefined; q.kind = 'roof'; }

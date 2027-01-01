@@ -7,10 +7,11 @@ export function wrap(o: Any, k: string, make: (was: Any) => Any): () => void {
   const mine = make(was);
   const outer = function (this: Any, ...a: Any[]) { return (live ? mine : was).apply(this, a); };
   o[k] = outer;
+  const put = o[k];
   return () => {
     if (!live) return;
     live = false;
-    if (o[k] !== outer) return;
+    if (o[k] !== outer && (put === was || o[k] !== put)) return;
     if (own) o[k] = was; else delete o[k];
   };
 }

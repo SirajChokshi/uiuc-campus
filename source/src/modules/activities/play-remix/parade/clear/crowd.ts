@@ -9,6 +9,7 @@ import { Patience, ramp } from '../../../play-patience/patience.ts';
 import { kind, type Place } from '../api.ts';
 import { voice } from '../temper.ts';
 import { announce, choose, clearOff, friendly, go, hasty, quick, look, other, pavement, present, spotAt, stand, stay, stretch, tap, timely, within, type Fit } from './kit.ts';
+import { groupOf } from '../../persona.ts';
 
 interface Tale extends Fit {
   who: string; group: string; shirts: string[]; outfit: Appearance['outfit']; poses: Anim[];
@@ -100,7 +101,7 @@ export const crowd = kind<Plan>({
             : h.on(spot.s + Math.floor(i / 3) * 1.8, ((i % 3) - 1) * Math.min(1.8, half)).at;
           const to = V === 'tour' ? exits[1][i % exits[1].length] : exit;
           const face = V === 'tour' ? to : wait;
-          const f = stand(h, c, face, look(h, T.shirts[i % 3], T.outfit), T.poses[i % T.poses.length], friendly(h, i ? undefined : T.who, (q) => { knocks = Math.max(knocks, q.k); if (q.k > 0.25 || q.mood !== 'easy') scared = true; }, {}, T.who));
+          const f = stand(h, c, face, look(h, T.shirts[i % 3], T.outfit, i ? undefined : T.who, i ? 'group member' : T.who.toLowerCase(), i && V === 'photo' ? groupOf(spot.place?.name, false) : null), T.poses[i % T.poses.length], friendly(h, i ? undefined : T.who, (q) => { knocks = Math.max(knocks, q.k); if (q.k > 0.25 || q.mood !== 'easy') scared = true; }, {}, T.who));
           if (f) folk.push({ f, exit: to, gone: false });
         }
       },

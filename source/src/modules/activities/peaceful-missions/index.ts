@@ -1,5 +1,6 @@
 import { allows } from '../../../core/peaceful.ts';
 import { ENCOUNTER_STEPS, ENCOUNTERS } from './encounters.ts';
+import { HOSTILE_STEPS, HOSTILE_WORDS } from '../casey-hostile/words.ts';
 import { FRIENDLY, FRIENDLY_STEPS } from './friendly.ts';
 import { INTRO, INTRO_STEPS } from './intro.ts';
 import { JOB_STEPS, JOBS } from './jobs.ts';
@@ -11,7 +12,7 @@ import { STORY, STORY_STEPS } from './story.ts';
 export type { Mission, Rough, Verdict } from './kinds.ts';
 
 const TABLE = { ...PEOPLE, ...OFFERS, ...FRIENDLY, ...STORY, ...JOBS, ...ENCOUNTERS, ...INTRO };
-const STEPS: StepRule[] = [...INTRO_STEPS.filter((s) => s.verdict === 'friendly'), ...STORY_STEPS, ...JOB_STEPS, ...ENCOUNTER_STEPS, ...FRIENDLY_STEPS, ...INTRO_STEPS.filter((s) => s.verdict !== 'friendly'), ...OFFER_STEPS, ...PEOPLE_STEPS];
+const STEPS: StepRule[] = [...INTRO_STEPS.filter((s) => s.verdict === 'friendly'), ...STORY_STEPS, ...JOB_STEPS, ...ENCOUNTER_STEPS, ...HOSTILE_STEPS, ...FRIENDLY_STEPS, ...INTRO_STEPS.filter((s) => s.verdict !== 'friendly'), ...OFFER_STEPS, ...PEOPLE_STEPS];
 const PREFIXES = Object.keys(TABLE).filter((k) => k.endsWith('*')).map((k) => k.slice(0, -1)).sort((a, b) => b.length - a.length);
 
 const WORDS: [RegExp, Verdict][] = [
@@ -21,6 +22,7 @@ const WORDS: [RegExp, Verdict][] = [
   [/(^|[-_:])(getaway|escape|evade|fugitive|evasion)([-_:]|$)/, 'getaway'],
   [/(^|[-_:])(raid|raiders|ambush|assault|siege|raider)([-_:]|$)/, 'raid'],
   [/(^|[-_:])(mayhem|rampage|demolition|smash|vandal\w*|sabotage|kidnap\w*|hitman|assassin|demolition_derby|road_rage)([-_:]|$)/, 'harm'],
+  ...HOSTILE_WORDS,
 ];
 
 const ASKED: [RegExp, Verdict][] = [

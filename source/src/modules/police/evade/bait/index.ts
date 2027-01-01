@@ -21,11 +21,11 @@ const RANK = 30, NAME = 'bait';
 export type Kind = keyof typeof CREDIT;
 
 const WORDS: Record<Kind, { name: string; lines: string[] }> = {
-  parked: { name: 'Baited into a crash', lines: ['I hit a parked car! Where did that come from?', 'They swerved and I did not. Give me a minute!'] },
-  traffic: { name: 'Baited into traffic', lines: ['Collision! They led me right into traffic!', 'I am in a pile-up here. Somebody else take it!'] },
+  parked: { name: 'Baited into a crash', lines: ['I hit a parked car! Where did that come from?', '{She} swerved and I did not. Give me a minute!'] },
+  traffic: { name: 'Baited into traffic', lines: ['Collision! {She} led me right into traffic!', 'I am in a pile-up here. Somebody else take it!'] },
   wall: { name: 'Baited into a wall', lines: ['That wall came out of nowhere!', 'I found the wall. My car needs a moment.'] },
   turn: { name: 'Too fast for the turn', lines: ['Took that turn too hot! I am stuck.', 'Missed the corner. Missed it completely.'] },
-  spin: { name: 'Spun them out', lines: ['Spun out! Lost them on that turn.', 'Too fast for that corner. I am facing the wrong way.'] },
+  spin: { name: 'Spun them out', lines: ['Spun out! Lost {him} on that turn.', 'Too fast for that corner. I am facing the wrong way.'] },
   pair: { name: 'Double pile-up', lines: ['We hit each other! Whose idea was that?', 'Two units down. We, uh, met in the middle.'] },
 };
 

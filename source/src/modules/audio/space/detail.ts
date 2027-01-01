@@ -1,23 +1,32 @@
 import type { V3 } from '../../../core/physics.ts';
 import { clamp, pick, smoothstep, type Rng } from '../dsp.ts';
 import { rainOf, windOf, type Surroundings } from '../model.ts';
+import { placeGender, roleGender, type Gender } from '../../characters/api.ts';
+import { knownVoice, personGender, seedOf, sharedGender } from '../../player/voice/gender.ts';
 import type { Register } from '../mixer.ts';
 import { standIn } from '../recorded/tuning.ts';
-import { speaker } from '../recorded/voice.ts';
-import { isWalking, type CrowdState } from './crowd.ts';
+import { speaker, unseenSpeaker } from '../voice/speakers.ts';
+import { isWalking, type CrowdState, type Person } from './crowd.ts';
 import { gameOn, goodWeather, hours, nightlife, type Scene } from './scene.ts';
 import type { Source } from './zones.ts';
 
-export interface Cue { name: string; at: V3; volume: number; range?: number; pitch?: number; voice?: Register; carry?: number; cutoff?: number }
+export interface Cue { name: string; at: V3; volume: number; range?: number; pitch?: number; voice?: Register; gender?: Gender; carry?: number; cutoff?: number }
 interface Option { w: number; make: () => Cue }
 
-export interface DetailWorld { l: V3; tree?: () => V3 | null; last: Map<string, number>; now: number;   real?: (name: string) => boolean }
+export interface DetailWorld { l: V3; tree?: () => V3 | null; last: Map<string, number>; now: number;   real?: (name: string) => boolean; gender?: (p: Person) => Gender }
 
 const SPORT: [RegExp, string][] = [[/basketball/, 'sport_dribble'], [/tennis|pickleball/, 'sport_rally'], [/baseball|softball/, 'sport_bat'], [/soccer|football|hockey|volleyball|multi/, 'sport_calls'], [/running|athletics/, 'sport_calls']];
 
 const VARIED: Record<string, string> = { talk: 'life_talk', laugh: 'life_laugh', whoop: 'life_whoop', bird: 'bird', crow: 'crow', sparrows: 'campus_sparrows', geese: 'campus_geese', owl: 'owl', waterfowl: 'duck', frogs: 'frog', bar: 'life_laugh', window: 'life_laugh', dog: 'dog_bark', roar: 'bowl_roar' };
 
 const nearer = <P extends { position: V3 }>(l: V3, a: P, b: P): P => (Math.hypot(a.position.x - l.x, a.position.z - l.z) <= Math.hypot(b.position.x - l.x, b.position.z - l.z) ? a : b);
+
+const teamVoice = (s: Source) => { const g = placeGender(s.name, s.kind) ?? roleGender(s.kind); return g ? { gender: g } : {}; };
+function barVoice(s: Source, rng: Rng) {
+  const g = placeGender(s.name);
+  if (rng() < 0.5) return { name: 'life_whoop', ...(g && { gender: g }) };
+  return { name: 'life_laugh', ...unseenSpeaker(s.id, g) };
+}
 
 export function chooseDetail(s: Surroundings, sc: Scene, crowd: CrowdState | null, rng: Rng, w: DetailWorld): Cue | null {
   const real = w.real ?? (() => false);
@@ -43,13 +52,18 @@ export function chooseDetail(s: Surroundings, sc: Scene, crowd: CrowdState | nul
 
   const talkers = crowd ? crowd.groups.flatMap((g) => g.talkers) : [];
   if (talkers.length && crowd!.alarm < 0.4) {
-    const who = () => { const p = w.real ? nearer(l, pick(rng, talkers), pick(rng, talkers)) : pick(rng, talkers); return { at: { x: p.position.x, y: p.position.y + 1.6, z: p.position.z }, ...(w.real ? speaker(p.id) : { pitch: 0.92 + ((p.id * 7) % 9) * 0.025 }) }; };
+    const of = w.gender ?? ((p: Person) => personGender(p));
+    const who = () => { const p = w.real ? nearer(l, pick(rng, talkers), pick(rng, talkers)) : pick(rng, talkers); return { at: { x: p.position.x, y: p.position.y + 1.6, z: p.position.z }, ...speaker(seedOf(p) ?? p.id, of(p), knownVoice(p, of(p))) }; };
+    const group = () => {
+      const p = pick(rng, talkers), g = crowd!.groups.find((k) => k.talkers.includes(p)), all = sharedGender((g?.members ?? [p]).map(of));
+      return { at: { x: p.position.x, y: p.position.y + 1.6, z: p.position.z }, ...(all && { gender: all }) };
+    };
     const busy = clamp(0.4 + talkers.length / 12), lively = 0.3 + 0.7 * Math.max(z.quad, z.dorm, z.street, z.stadium * day);
     const talk = real('life_talk'), laugh = real('life_laugh');
     opt((w.real ? 0.9 : 1.6) * busy, 'talk', () => ({ name: 'life_talk', ...who(), volume: talk ? r(0.85, 1.1) : 0.75, range: talk ? 7 : 5 }), w.real ? 6 : 1.5);
     opt((w.real ? 0.3 : 0.55) * busy * lively * (0.6 + 0.6 * evening), 'laugh', () => ({ ...who(), name: 'life_laugh', volume: laugh ? r(0.7, 0.9) : 0.7, range: laugh ? 9 : undefined }), w.real ? 30 : 10);
-    if (offered('life_call')) opt(0.25 * lively * awake, 'call', () => ({ name: 'life_call', at: who().at, volume: 0.6 }), 20);
-    opt(0.3 * evening * Math.max(z.street, z.dorm), 'whoop', () => ({ name: 'life_whoop', at: who().at, volume: w.real ? 0.55 : 0.6 }), w.real ? 35 : 30);
+    if (offered('life_call')) opt(0.25 * lively * awake, 'call', () => ({ name: 'life_call', ...who(), volume: 0.6 }), 20);
+    opt(0.3 * evening * Math.max(z.street, z.dorm), 'whoop', () => ({ name: 'life_whoop', ...group(), volume: w.real ? 0.55 : 0.6 }), w.real ? 35 : 30);
   }
   const walker = crowd?.near.filter(isWalking)[0];
   if (walker && z.quad < 0.5) opt(w.real ? 0.3 : 0.5, 'passer', () => ({ name: 'life_passer', at: { x: walker.position.x, y: walker.position.y + 0.2, z: walker.position.z }, volume: 0.7 }), w.real ? 10 : 6);
@@ -78,7 +92,7 @@ export function chooseDetail(s: Surroundings, sc: Scene, crowd: CrowdState | nul
   }
 
   if (a.patio) opt(0.6 * awake * fair * (1 - a.patio.dist / 45), 'clatter', () => ({ name: 'city_clatter', at: jitter(a.patio!, 3), volume: 0.7, carry: 1 }), 8);
-  if (a.bar) opt(0.6 * nightlife(s.hour), 'bar', () => ({ name: rng() < 0.5 ? 'life_whoop' : 'life_laugh', at: jitter(a.bar!, 2), volume: w.real ? 0.7 : 0.8, range: 12, carry: 1, cutoff: 3000 }), w.real ? 18 : 12);
+  if (a.bar) opt(0.6 * nightlife(s.hour), 'bar', () => ({ ...barVoice(a.bar!, rng), at: jitter(a.bar!, 2), volume: w.real ? 0.7 : 0.8, range: 12, carry: 1, cutoff: 3000 }), w.real ? 18 : 12);
   opt(0.1 * Math.max(z.street, city * 0.5) * awake * fair, 'roll', () => ({ name: 'city_rolling', at: around(15, 25, -1), volume: 0.6 }), 40);
   if (a.road) {
     const rd = a.road, along = () => { const o = r(-60, 60); return { x: rd.at.x + rd.dx * o, y: rd.at.y, z: rd.at.z + rd.dz * o }; };
@@ -91,7 +105,7 @@ export function chooseDetail(s: Surroundings, sc: Scene, crowd: CrowdState | nul
   if (a.works && s.hour > 8 && s.hour < 17.5) opt(0.4 * day, 'hammer', () => ({ name: 'hammer', at: jitter(a.works!, 8), volume: 0.7 }), 12);
 
   opt(0.12 * z.quad * fair * hours(s.hour, 12, 20) * (crowd && crowd.count < 4 ? 0 : 1), 'strum', () => ({ name: 'quad_strum', at: talkers.length ? { x: talkers[0].position.x, y: talkers[0].position.y + 1, z: talkers[0].position.z } : around(15, 25), volume: 0.7 }), 60);
-  if (a.window) opt(0.2 * z.dorm * evening * fair, 'window', () => ({ name: 'life_laugh', at: jitter(a.window!, 5), volume: 0.6, range: 14, carry: 1, cutoff: 1800 }), 25);
+  if (a.window) opt(0.2 * z.dorm * evening * fair, 'window', () => ({ name: 'life_laugh', ...unseenSpeaker(a.window!.id, placeGender(a.window!.name)), at: jitter(a.window!, 5), volume: 0.6, range: 14, carry: 1, cutoff: 1800 }), 25);
   opt(0.12 * z.homes * (1 - rain), 'dog', () => ({ name: 'dog_bark', at: around(50, 100), volume: 0.6 }), 30);
   opt(0.15 * z.homes * clamp(wind * 3), 'chime', () => ({ name: 'yard_windchime', at: around(15, 25, 1), volume: 0.8 }), 30);
   if (sc.season !== 'winter') opt(0.06 * z.homes * fair * hours(s.hour, 10, 17), 'mower', () => ({ name: 'yard_mower', at: around(50, 80), volume: 0.7, carry: 0.5 }), 90);
@@ -111,7 +125,7 @@ export function chooseDetail(s: Surroundings, sc: Scene, crowd: CrowdState | nul
   const play = a.pitch && SPORT.find(([re]) => re.test(a.pitch!.kind));
   if (play && !(v && v.inside) && (!v || v.dist > 50 || play[1] !== 'sport_calls')) {
     const on = hours(s.hour, 14, 20, 1) * fair * (0.5 + 0.5 * Math.max(z.dorm, crowd ? crowd.level : 0.5));
-    opt(0.6 * on, 'sport', () => ({ name: play[1], at: jitter(a.pitch!, 10), volume: play[1] === 'sport_bat' ? 0.8 : 0.7 }), 10);
+    opt(0.6 * on, 'sport', () => ({ name: play[1], ...teamVoice(a.pitch!), at: jitter(a.pitch!, 10), volume: play[1] === 'sport_bat' ? 0.8 : 0.7 }), 10);
   }
 
   if (!opts.length) return null;

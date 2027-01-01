@@ -7,7 +7,9 @@ import type { Person } from '../../../packs/encounters/stage.ts';
 import { cue } from '../../../packs/veo/feedback.ts';
 import { LIMIT, Voice } from '../../../play-patience/patience.ts';
 import { goodwill, REACT } from '../temper.ts';
-import { AMBER, type BikeCtx, type BikeRun, type CastOpts, type Meter, type PilotHint } from '../api.ts';
+import { AMBER, type BikeCtx, type BikeRun, type CastOpts, LEAD, type Meter, type PilotHint } from '../api.ts';
+import { castLook } from '../../persona.ts';
+import { leadLook } from '../robin.ts';
 
 export const GOOD = '#5dffa0', BAD = '#ff6b5e';
 export const REACH = 3.4;
@@ -76,7 +78,8 @@ export class Task {
     return q;
   }
 
-  cast(name: string, at: XZ, o: CastOpts = {}) { return (this.host = this.b.person(name, at, { role: 'extra', own: true, ...o })); }
+  cast(name: string, at: XZ, o: CastOpts = {}) { const { gender, role } = name === LEAD ? leadLook(o.look ?? {}) : castLook(o.look ?? {}, { role: o.look?.role || 'bystander', name, gender: o.look?.gender, seed: name });
+    return (this.host = this.b.person(name, at, { role: 'extra', own: true, ...o, look: { ...o.look, gender, role } })); }
   get upset() { return !!this.host && this.b.busy(this.host); }
   emote(a: Anim) { if (this.host && !this.upset) this.host.gesture(a); }
   pose(a: Anim) { if (this.host && !this.upset) this.host.play(a); }

@@ -4,10 +4,10 @@ import type { Ground } from '../../packs/errands/places.ts';
 import { shuffle } from '../../packs/errands/rules.ts';
 import { roamWhy, shortLink } from '../../play-fix/errands/mail.ts';
 import type { Site } from '../../sites.ts';
-import { BULKY, CHAINS, FEUDS, HELPERS, PEOPLE, ROAM_WHY, RUSH, SIGNED, type Who } from './cast.ts';
+import { BULKY, CHAINS, FEUDS, HELPERS, PEOPLE, residentAt, ROAM_WHY, RUSH, SIGNED, type Helper, type Who } from './cast.ts';
 import { press, schedule, solve, type Kind, type Parcel, type Spec } from './rules.ts';
 
-export interface Spot { at: XZ; name: string; site?: Site;   who?: Who; helper?: { name: string; sex: 'male' | 'female' }; cart?: boolean }
+export interface Spot { at: XZ; name: string; site?: Site;   who?: Who; helper?: Helper; cart?: boolean }
 export interface Label { what: string; thanks: string; tag: string }
 export interface Layout { spec: Spec; spots: Spot[]; labels: Label[]; why: string; roam: Record<number, string> }
 
@@ -23,7 +23,7 @@ export function layOut(g: Ground, post: XZ, kind: Kind, n: number, rng: () => nu
   const free = [...sites];
   const take = (score: (s: Site) => number = () => rng()) => { free.sort((a, b) => score(a) - score(b)); return free.shift(); };
   const add = (s: Site, extra: Partial<Spot> = {}) => spots.push({ at: s.at, name: s.name, site: s, ...extra }) - 1;
-  const door = (s = take()) => add(s!, { who: crew.shift() });
+  const door = (s = take()) => add(s!, { who: residentAt(crew, s!.name) });
   const help = (s: Site, cart = false) => add(s, { helper: helpers.shift(), cart });
   const send = (to: number, o: Partial<Parcel> = {}, l?: { what: string; thanks: string }, tag = '') => {
     const who = spots[to].who!;

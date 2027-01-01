@@ -1,4 +1,6 @@
 
+import { keepObjective, resetObjective, roomKey, underPrompts, watchPrompts } from '../casey-objective/room.ts';
+
 const GAP = 10;
 const COMFY = 0.85;
 const LEAST = 0.55;
@@ -26,7 +28,7 @@ export function fitColumn(hud: HTMLElement) {
   css.textContent = `.gc-tl [${FOLD}]{display:none!important}.gc-tl.gc-cut{overflow:hidden}`;
   hud.append(css);
   let seen = '', folded = false, held = 0, heldFor = '';
-  const key = () => `${col.offsetHeight}|${low.offsetTop}|${low.offsetHeight}|${hud.clientHeight}|${hud.clientWidth}|${hud.parentElement?.style.getPropertyValue('--scale')}`;
+  const key = () => `${col.offsetHeight}|${low.offsetTop}|${low.offsetHeight}|${hud.clientHeight}|${hud.clientWidth}|${hud.parentElement?.style.getPropertyValue('--scale')}|${roomKey(hud, col)}`;
   const size = (k: number) => { col.style.fontSize = k < 1 ? `${(k * 100).toFixed(1)}%` : ''; };
   const fold = (on: boolean) => {
     const rows = [...col.querySelectorAll<HTMLElement>('.gcr-row')];
@@ -36,24 +38,25 @@ export function fitColumn(hud: HTMLElement) {
   };
   const fit = () => {
     if (!hud.clientHeight || key() === seen) return;
-    col.classList.remove('gc-cut'); col.style.maxHeight = ''; size(1); fold(false);
+    col.classList.remove('gc-cut'); col.style.maxHeight = ''; size(1); resetObjective(col); fold(false);
     const turn = low.querySelector<HTMLElement>(':scope > .gc-turn'), owner = `${hud.clientHeight}|${hud.parentElement?.style.getPropertyValue('--scale')}|${col.querySelector('.gc-obj')?.firstElementChild?.textContent}`;
     if (owner !== heldFor) { heldFor = owner; held = 0; }
     if (turn && !turn.hidden) held = Math.max(held, turn.offsetHeight);
     const spare = turn?.hidden ? held : 0;
     const hang = (hud.parentElement?.parentElement ?? document).querySelector<HTMLElement>('.leave-hint')?.offsetHeight ?? 0;
-    const room = low.offsetHeight ? low.offsetTop - spare - col.offsetTop - GAP - (hang ? hang + 8 : 0) : Infinity;
+    const room = underPrompts(hud, col, low.offsetHeight ? low.offsetTop - spare - col.offsetTop - GAP - (hang ? hang + 8 : 0) : Infinity);
     let need = col.offsetHeight;
     if (fitScale(need, room) < COMFY) { fold(true); need = col.offsetHeight; }
     let k = fitScale(need, room);
     size(k);
     for (let i = 0; i < 3 && k > LEAST && col.offsetHeight > room; i++) { k = Math.max(LEAST, Math.floor(k * (room / col.offsetHeight) * 100 - 0.5) / 100); size(k); }
-    if (col.offsetHeight > room) { col.style.maxHeight = `${Math.max(0, Math.floor(room))}px`; col.classList.add('gc-cut'); }
+    if (col.offsetHeight > room) { const cut = keepObjective(col, room); if (col.offsetHeight > cut) { col.style.maxHeight = `${Math.max(0, Math.ceil(cut))}px`; col.classList.add('gc-cut'); } }
     seen = key();
   };
   let due = 0;
   const ro = new ResizeObserver(() => { due ||= requestAnimationFrame(() => { due = 0; fit(); }); });
   for (const e of [col, low, hud]) ro.observe(e);
+  watchPrompts(hud, ro, col, () => { due ||= requestAnimationFrame(() => { due = 0; fit(); }); });
   new MutationObserver((list) => { if (folded && list.some((m) => (m.target as HTMLElement).classList?.contains('gcr-row'))) fold(true); })
     .observe(col, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }

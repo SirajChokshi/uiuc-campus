@@ -64,7 +64,7 @@ export class BusRiders {
         make = false; spare--;
         const k = l.riders.length, seat = l.picks[k];
         const bus = v.kind === 'bus';
-        const ch = C.create(bus ? { seed: v.id * 7919 + 101 + k * 37, outfit: mix(v.id * 13 + k) < 0.65 ? 'student' : 'casual', backpack: false } : passengerLook(v, k));
+        const ch = passengerLook.body(C, v, k);
         if (!bus && !seat.rear) noteFront(v, true);
         ch.object.userData.actor = true;
         v.cabin!.sit(ch.object, seat);

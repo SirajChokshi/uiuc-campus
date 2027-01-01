@@ -1,5 +1,7 @@
+import { GENDERS } from '../characters/api.ts';
 import type { VehicleKind } from '../vehicles/api.ts';
 import { loopGroup } from './catalog.ts';
+import { voiceHz } from './voice/synth.ts';
 import { Biquad, Synth, TAU, crossfadeLoop, loopFilter, loopHz, type FilterKind } from './dsp.ts';
 import { COIN, DRUMS, METAL, babble, chirp } from './instruments.ts';
 
@@ -23,7 +25,7 @@ function drops(s: Synth, dur: number, n: number, lo: number, hi: number, amp: nu
 function crowd(s: Synth, dur: number, voices: number, amp: number, cutoff = 1800) {
   const l = s.layer();
   for (let v = 0; v < voices; v++) {
-    const p = s.rand(95, 240), g = s.rand(0.3, 1) * amp;
+    const p = voiceHz(s.rng()), g = s.rand(0.3, 1) * amp;
     let t = s.rand(0, dur / 2);
     const end = t + dur;
     while (t < end - 0.6) { const d = Math.min(s.rand(0.8, 2.5), end - t); if (s.rng() < 0.8) babble(l, t, d, p, g, s.rand(3.5, 5.5)); t += d + s.rand(0.2, 1.2); }
@@ -309,6 +311,6 @@ def('amb_gym', 'Gym with bouncing balls', 8, (s) => {
 def = loopGroup('Home (loops)', { level: 0.025, range: 3, rate: 16000 });
 def('typing_loop', 'Continuous keyboard typing', 6, (s) => { let t = 0; while (t < 6) { s.noise({ t, f: s.rand(2000, 3500), q: 2, amp: s.rand(0.4, 0.8), d: 0.005 }); s.bell(500, [[1, 0.15, 0.015]], t); t += s.rng() < 0.08 ? 0.6 : s.rand(0.07, 0.18); } }, 'wrap', { rate: 24000, level: 0.02 });
 const tv = (s: Synth, f: (l: Synth) => void) => { const l = s.layer(); f(l); s.mix(l.filter('hp', 300).filter('lp', 3500)); };
-def('tv_talk', 'Television talk or news', 8, (s) => tv(s, (l) => { for (let i = 0; i < 3; i++) babble(l, i * 2.7, 2.4, i === 1 ? 200 : 120, 1, 4.5); }), 'wrap');
-def('tv_sports', 'Televised sports commentary and crowd', 8, (s) => tv(s, (l) => { bed(l, 8, (b) => modNoise(b, 900, 0.5, 1, 0.4, 1.2)); babble(l, 0.2, 3.4, 170, 1, 7); babble(l, 4, 3.6, 190, 1, 7); }), 'wrap');
-def('tv_nature', 'Television nature programme', 8, (s) => tv(s, (l) => { bed(l, 8, (b) => modNoise(b, 1200, 0.2, 1.5)); babble(l, 0.5, 3, 110, 1, 4); for (let i = 0; i < 4; i++) chirp(l, s.rand(3.6, 7.5), 2500, 3200, 0.12, 0.15); }), 'wrap');
+def('tv_talk', 'Television talk or news', 8, (s) => tv(s, (l) => { for (let i = 0; i < 3; i++) babble(l, i * 2.7, 2.4, voiceHz(i / 3, GENDERS[(i + 1) % GENDERS.length]), 1, 4.5); }), 'wrap');
+def('tv_sports', 'Televised sports commentary and crowd', 8, (s) => tv(s, (l) => { bed(l, 8, (b) => modNoise(b, 900, 0.5, 1, 0.4, 1.2)); babble(l, 0.2, 3.4, voiceHz(0.8, 'male'), 1, 7); babble(l, 4, 3.6, voiceHz(0.2, 'female'), 1, 7); }), 'wrap');
+def('tv_nature', 'Television nature programme', 8, (s) => tv(s, (l) => { bed(l, 8, (b) => modNoise(b, 1200, 0.2, 1.5)); babble(l, 0.5, 3, voiceHz(0.3, 'male'), 1, 4); for (let i = 0; i < 4; i++) chirp(l, s.rand(3.6, 7.5), 2500, 3200, 0.12, 0.15); }), 'wrap');

@@ -1,0 +1,1 @@
+import{i,n}from"./wall-cut-DuaYHSSd.js";var t=(i,n)=>i.length?(t,r,e)=>i.some(i=>i.has(t,r+1,e))?null:n(t,r,e):n,r=t=>n(t).flatMap(n=>i(n)??[]);export{t as outsideRecesses,r as recessWays};

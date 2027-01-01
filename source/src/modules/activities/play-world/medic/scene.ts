@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { yawFromDir } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
 import { wanderOff } from '../../../pedestrians/people-pop/onward.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
@@ -22,6 +22,9 @@ import { overlap } from '../area.ts';
 import { questWorld } from '../index.ts';
 import { reachOf, type Reach } from '../sight.ts';
 import { callKey, isTent, spotKey, surround, tentKey, type Standing } from './memory.ts';
+import { fitsLook, settledLook, shownLook, stampLook } from '../persona.ts';
+import { patientRole } from '../../play-remix/medic/people.ts';
+import type { Stamped } from '../../persona.ts';
 
 const JOB_PROPS = new Set(['tent', 'box', 'balloons', 'cake', 'dishes', 'dresser', 'bookshelf', 'fishtank', 'tv', 'pallets']);
 const SIZE: Record<string, number> = { tent: 3, prop_table_picnic_wood: 1.5 };
@@ -31,7 +34,13 @@ const PER_FRAME = 2;
 const LOUD = new Set<string>(['wave', 'cheer', 'cheer_pump', 'cheer_jump', 'clap', 'dance', 'cower', 'interact', 'run', 'walk']);
 
 const yawTo = (a: XZ, b: XZ) => yawFromDir(b[0] - a[0], b[1] - a[1]);
-const same = (a: Appearance, b: Appearance) => a.seed === b.seed && a.outfit === b.outfit;
+const same = (a: Appearance, b: Appearance) => a.seed === b.seed && a.outfit === b.outfit && a.gender === b.gender;
+
+export function medicLook(C: CharactersService | undefined, look: Appearance, role: Role, name?: string, place?: string, variant = ''): Stamped {
+  if (settledLook(look, name)) return stampLook(look, { name, role: look.role }, C);
+  const patient = role !== 'ally';
+  return stampLook(look, { name, role: patient ? patientRole(variant, place, look.outfit) : look.occupation || 'medic', keepsName: true }, C);
+}
 
 export interface Crew {
   sh: Shift<unknown>;
@@ -160,7 +169,7 @@ export class Scene implements Ahead {
     }
   }
 
-  private uniform(d: Dest) { return tentMedic(this.sh.s.ctx.services.characters, d.kind === 'tent' ? 5120 : 7311); }
+  private uniform(d: Dest) { const C = this.sh.s.ctx.services.characters; return stampLook(tentMedic(C, d.kind === 'tent' ? 5120 : 7311), { role: 'medic' }, C); }
 
   rng(spec: CallSpec) { return rngFrom(`${callKey(spec)}:${spec.variant}`); }
   far(p: XZ) { return dist(p, this.cast.me) > this.cast.reach.unload; }
@@ -215,7 +224,7 @@ export class Scene implements Ahead {
   }
 
   private enrol(f: Figure, look: Appearance, set: QuestSet, id: string, home: XZ, pose: Anim): One {
-    const o: One = { f, look, set, id, home: [home[0], home[1]], pose, mode: 'busy', t: 0, until: 0 };
+    const o: One = { f, look: look.gender && look.role ? look : shownLook(f.ch, look, { role: 'patient' }, this.sh.s.ctx.services.characters), set, id, home: [home[0], home[1]], pose, mode: 'busy', t: 0, until: 0 };
     const was = set.get<One>(id);
     if (was) { this.rehome(was); if (set.get(id) !== undefined) o.id = `${id}#${++this.cast.n}`; }
     this.cast.people.set(f, o);
@@ -263,11 +272,12 @@ export class Scene implements Ahead {
     return null;
   }
 
-  body(c: Open, id: string, at: XZ, yaw: number, look: Appearance, pose: Anim, role: Role, name?: string): Body | null {
+  body(c: Open, id: string, at: XZ, yaw: number, asked: Appearance, pose: Anim, role: Role, name?: string): Body | null {
     const from = this.entry; this.entry = null;
+    const look = medicLook(this.sh.s.ctx.services.characters, asked, role, name, c.spec.stop?.name, c.spec.variant);
     const set = this.setOf(c), old = this.spare(set, id);
     let o: One;
-    if (old && same(old.look, look)) {
+    if (old && same(old.look, look) && fitsLook(old.f.ch, look)) {
       o = old;
       this.crew.adopt(o.f, look, role, name);
       o.look = look; o.mode = 'busy'; o.t = 0; o.home = [at[0], at[1]]; o.pose = pose;
@@ -360,7 +370,7 @@ export class Scene implements Ahead {
       set = this.w.sets.find((s) => s !== not && s.held && s.key.startsWith('medic:') && overlap(s.area, area));
       if (!set) late.push((set = this.w.take({ key: `medic:drop:${spotKey(at)}`, area })));
     }
-    const o = this.enrol(f, f.ch.appearance ?? {}, set, `g${++this.cast.n}`, at, 'idle');
+    const o = this.enrol(f, shownLook(f.ch, undefined, { role: 'patient' }, this.sh.s.ctx.services.characters), set, `g${++this.cast.n}`, at, 'idle');
     if (this.closed) for (const s of late) s.done(true);
     return o;
   }
@@ -368,7 +378,7 @@ export class Scene implements Ahead {
   arrived(f: Figure, to: Stop, i: number, ride: Vehicle) {
     const tent = this.tents.find((t) => t.dest.stop === to || dist(t.dest.stop.lane, to.lane) < 2);
     const sites = this.roads.sites;
-    const o = tent?.set?.held ? this.enrol(f, f.ch.appearance ?? {}, tent.set, `g${++this.cast.n}`, tent.at, 'idle') : this.stray(f, to.curb);
+    const o = tent?.set?.held ? this.enrol(f, shownLook(f.ch, undefined, { role: 'patient' }, this.sh.s.ctx.services.characters), tent.set, `g${++this.cast.n}`, tent.at, 'idle') : this.stray(f, to.curb);
     o.mode = 'rest'; o.t = 0; o.until = 60;
     const spot = local(to.curb, to.yaw, i * 1.6 - 1.6);
     const onward = () => {
@@ -424,6 +434,7 @@ export class Scene implements Ahead {
     set.clear({ parked: true }, set.data.bay);
     const post = local(t.at, t.yaw, -2.2, 2.5), look = this.uniform(t.dest);
     let o = this.spare(set, 'nurse');
+    if (o && !fitsLook(o.f.ch, look)) { this.cast.sendOff(o, 'idle', 0.5); o = undefined; }
     if (o) { this.crew.adopt(o.f, look, 'ally', 'Nurse'); this.settle(o.f, post, t.yaw + Math.PI, 'idle'); }
     else {
       const f = this.crew.make(post, t.yaw + Math.PI, look, 'idle', 'ally', 'Nurse');

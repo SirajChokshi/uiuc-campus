@@ -2,7 +2,8 @@ import { ownRides } from '../../../core/hillclimb/gpuloss/glrecover-owners.ts';
 import { inTransit } from '../../../core/seamless/lock.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { covered } from '../../../core/warmup.ts';
-import { leadToCar } from '../../hud/move-guide/tocar.ts';
+import { carErrand, dropCar, leadToCar } from '../../hud/move-guide/tocar.ts';
+import { CAR_NEAR, CarWelcome } from '../../activities/free-roam/waits/car.ts';
 import type { SpawnSpot, Vehicle, VehicleKind } from '../api.ts';
 import { holdGround } from '../njobs/held.ts';
 import { peace, type OwnCar, type PeacePart } from '../peaceful-own/seam.ts';
@@ -42,6 +43,7 @@ export class FreeCar implements OwnCar {
   private moving = false;
   private started = false;
   private told = false;
+  private roamer?: CarWelcome;
   private anchor = '';
   private hooks: () => void;
   private kept = 0;
@@ -253,15 +255,18 @@ export class FreeCar implements OwnCar {
     this.hooks();
     this.cool -= dt;
     const v = this.car;
-    if (v && this.F.current === v) this.hide(); else this.mark();
+    if (v && this.F.current === v) { this.hide(); if (!this.told) { this.told = true; (this.roamer ??= new CarWelcome(this.ctx)).found(); } } else this.mark();
     if ((this.look -= dt) > 0) return;
     this.look = LOOK;
     const p = this.ctx.services.player?.position;
     if (!p || this.moving) return;
     if (!v) { this.bring(...this.stand(), 'auto'); return; }
-    if (!this.told && this.foot && !this.ctx.services.activities?.active) {
+    if (this.roamer?.stale(LOOK) && carErrand(this.ctx)?.car === (v as Any)) dropCar(this.ctx);
+    if (!this.told && this.foot && !this.ctx.services.activities?.active && (this.roamer ??= new CarWelcome(this.ctx)).due(LOOK)) {
       this.told = true;
-      this.toast(`Your car is ${Math.round(this.gap(v))} m away. Press {key:vehicle@foot} on foot to call it for free.`);
+      const lead = this.roamer.lead();
+      this.toast(lead && this.gap(v) <= 10 ? CAR_NEAR : `Your car is ${Math.round(this.gap(v))} m away. Press {key:vehicle@foot} on foot to call it for free.`);
+      if (lead) leadToCar(this.ctx, v as Any, 'Your car', 10);
     }
     const at = this.place();
     if (!at) { this.anchor = ''; return; }

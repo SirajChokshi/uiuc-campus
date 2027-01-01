@@ -5,7 +5,7 @@ import { dist } from '../../graph.ts';
 import type { Session } from '../../packs.ts';
 import { pick } from '../../sites.ts';
 import { pranksters } from '../../missions/regulars.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { fillPronouns, type Appearance } from '../../../characters/api.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { caughtOut } from '../../entry-cast/figure.ts';
 import { BAD, COOL, GOOD, GREY, WARN, type Bar } from './panel.ts';
@@ -13,6 +13,8 @@ import { ahead, Roamer } from './roamer.ts';
 import { at, local, type Rng, type Roads } from './roads.ts';
 import { bumpPressure, chaseScore, chaseTime, clamp, driveTime, ease, fleeSpeed, hardness, mix, pressureRate, pursuitLevel, toward, type PursuitLevel } from './rules.ts';
 import { dropPointer, pointer, tintPointer } from './props.ts';
+import { roleAmong } from '../../persona.ts';
+import { castLook, part, wear, type Look } from './people.ts';
 import { inView, Shift, shuffled, wageFor, type Setup, type Figure } from './shift.ts';
 import { chaseJudged, leg } from '../../nplay/goals.ts';
 
@@ -25,10 +27,12 @@ const SUSPECTS = [
   { name: 'the Donut Getaway', what: 'bolted with the club fair’s donuts', bolt: 'These are glazed. I earned them!', order: 'Step away from the sprinkles!', back: 'I joined forty clubs for these!', ouch: 'That jelly donut just exploded!', fret: 'We’re down to the plain ones!', yield: 'Eleven left! Wait. Ten and a half.' },
   { name: 'the Couch Joyrider', what: 'took the lounge couch for a spin', bolt: 'This couch has never seen the sun!', order: 'The couch has a curfew!', back: 'It’s my emotional support sofa!', ouch: 'There are crumbs with tenure in here!', fret: 'I can’t find reverse under the cushions!', yield: 'We found $3 in the couch. Take it. Take all of it.' },
   { name: 'the Trivia Bandit', what: 'swiped the trivia night trophy', bolt: 'Final answer: goodbye!', order: 'Category: pulling over!', back: 'Can I phone a faster friend?', ouch: 'That question was unfair!', fret: 'Who knows how brakes work?!', yield: 'A triangle has four sides. In my heart.' },
-  { name: 'the Speed King', what: 'crowned himself fastest driver on campus', bolt: 'Behold! Zero to sixty, eventually!', order: 'Race is over, Your Majesty!', back: 'My mom says I’m extremely fast!', ouch: 'Not the fuzzy dice!', fret: 'The check engine light is judging me!', yield: 'I waive my title. Keep the cardboard crown.' },
+  { name: 'the Speed King', what: 'crowned {himself} fastest driver on campus', bolt: 'Behold! Zero to sixty, eventually!', order: 'Race is over, Your Majesty!', back: 'My mom says I’m extremely fast!', ouch: 'Not the fuzzy dice!', fret: 'The check engine light is judging me!', yield: 'I waive my title. Keep the cardboard crown.' },
 ];
-const PRANKSTERS = pranksters(SUSPECTS.map((q) => q.name));
-const WORRY = ['They’re getting away. I will be so disappointed.', 'Moss here. You’re supposed to be closer than that.', 'Catch up before this becomes a campus legend.'];
+export const PRANKSTERS = pranksters(SUSPECTS.map((q) => q.name)).map((p) => part(p, roleAmong(p.role, p.name) ?? p.name));
+export const PRANKS = SUSPECTS.map((s, i) => ({ ...s, name: PRANKSTERS[i].name, what: fillPronouns(s.what, PRANKSTERS[i].gender) }));
+export const prankLook = (i: number, plain: Appearance): Look => wear(plain, { name: PRANKSTERS[i].name, gender: PRANKSTERS[i].gender, role: PRANKSTERS[i].role });
+const WORRY = ['{He}’s getting away. I will be so disappointed.', 'Moss here. You’re supposed to be closer than that.', 'Catch up before this becomes a campus legend.'];
 type Twist = 'spoil' | 'boost';
 const RELOAD = 12;
 const PAINTS = ['#e0a000', '#7d3cff', '#16a085', '#ff4fa0', '#ff5f05', '#2fbf4a'];
@@ -37,14 +41,14 @@ const ORDERS = [(c: string) => `${cap(c)}! Pull over before I use my serious voi
 
 const COMEBACKS = ['Can’t hear you over the consequences!', 'Can’t stop, I’m late for discussion!', 'Make me! Wait, don’t make me!'];
 
-interface Plan { l: PursuitLevel; list: { who: (typeof SUSPECTS)[number]; kind: VehicleKind; color: string; look: Appearance; from: number; twist: Twist }[]; time: number }
+interface Plan { l: PursuitLevel; list: { who: (typeof SUSPECTS)[number]; kind: VehicleKind; color: string; look: Look; from: number; twist: Twist }[]; time: number }
 
 export function planPursuit(roads: Roads, from: XZ, level: number, rng: Rng): Setup<Plan> | null {
   if (!jobAllowed('jobs-pursuit')) return null;
   const start = roads.origin(from);
   if (!start || !ahead(roads.sites, start.lane, start.yaw, 90, 180, rng)) return null;
   const l = pursuitLevel(level);
-  const list = shuffled(SUSPECTS, rng).slice(0, l.targets).map((who, i) => ({ who, twist: (l.burst && i % 2 === 0 ? 'boost' : 'spoil') as Twist, kind: pick(l.cars, rng) as VehicleKind, color: pick(PAINTS, rng), from: Math.floor(rng() * 3), look: { seed: Math.floor(rng() * 1e6), outfit: 'casual' as const, shirt: pick(PAINTS, rng), backpack: false } }));
+  const list = shuffled(PRANKS, rng).slice(0, l.targets).map((who, i) => ({ who, twist: (l.burst && i % 2 === 0 ? 'boost' : 'spoil') as Twist, kind: pick(l.cars, rng) as VehicleKind, color: pick(PAINTS, rng), from: Math.floor(rng() * 3), look: prankLook(PRANKS.indexOf(who), { seed: Math.floor(rng() * 1e6), outfit: 'casual', shirt: pick(PAINTS, rng), backpack: false }) }));
   return { level, start, rng, roads, pay: wageFor(l.targets * mix(60, 75, hardness(level)), level), plan: { l, list, time: driveTime(220, level, 7.5, 10, 25) } };
 }
 
@@ -57,7 +61,8 @@ export class PursuitShift extends Shift<Plan> {
   private held = ''; private griped = false; private loot: { at: XZ; y: number; t: number }[] = []; private lootLeft = 0; private lootFor = 0; private grabbed = 0;
   private pending: { run: Roamer; fn: () => void }[] = [];
 
-  constructor(s: Session, c: Setup<Plan>, v: Vehicle) { super(s, c, v); this.verb = 'patrol car'; }
+  constructor(s: Session, c: Setup<Plan>, v: Vehicle) { super(s, c, v); this.verb = 'patrol car';
+    for (const t of this.L.list) { const i = SUSPECTS.findIndex((q, k) => q.name === t.who.name || PRANKS[k].name === t.who.name); t.who = PRANKS[i]; t.look = castLook(this.S.characters, PRANKSTERS[i], t.look, PRANKSTERS); } }
 
   start() {
     if (!jobAllowed('jobs-pursuit')) { this.s.fail('Nothing to do here right now'); return; }
@@ -67,7 +72,7 @@ export class PursuitShift extends Shift<Plan> {
     this.s.cleanup(() => dropPointer(this.arrow));
     this.s.on('traffic:handover', (e) => { if (e.vehicle === this.v && e.reason === 'hit' && this.run) { if (this.gap < 12) this.crashed(4, e.vehicle); if (this.run && this.run.stun <= 0) this.run.hit(1); } });
     const reach = this.L.l.range + 10;
-    this.action({ label: () => 'Order them to pull over', ready: () => !!this.v && this.engaged && this.cooldown <= 0 && this.gap < reach, run: () => this.order(),
+    this.action({ label: () => this.about('Order {him} to pull over'), ready: () => !!this.v && this.engaged && this.cooldown <= 0 && this.gap < reach, run: () => this.order(),
       soon: () => this.engaged && this.cooldown <= 0.45 && this.gap < reach + Math.max(0, this.ride.speed - (this.v?.speed ?? 0)) * 0.45,
       refusal: () => (!this.v ? '' : this.cooldown > 0 ? `Loudhailer ready in ${Math.ceil(this.cooldown)}s` : 'Too far away to be heard') });
     this.next();
@@ -75,6 +80,7 @@ export class PursuitShift extends Shift<Plan> {
 
   get gap() { return this.v ? dist(this.here, at(this.v.position)) : Infinity; }
   get who() { return this.L.list[this.i].who; }
+  private about(text: string) { return fillPronouns(text, this.L.list[Math.max(0, this.i)].look.gender); }
 
   private next() {
     const t = this.L.list[++this.i], ctx = this.s.ctx, eye = at(ctx.camera.position);
@@ -83,7 +89,7 @@ export class PursuitShift extends Shift<Plan> {
     if (spot && !seen(spot.at)) this.S.traffic?.clear?.(spot.at[0], spot.at[1], 30);
     const v = (this.v = spot && this.car(t.kind, spot.at, spot.yaw, { color: t.color, driver: 'ai', kinematic: true }));
     if (!v || !spot) { this.v = null; this.s.fail('The driver slipped away'); return; }
-    t.look = ctx.services.characters?.castFor?.(PRANKSTERS[SUSPECTS.indexOf(t.who)], PRANKSTERS) ?? t.look;
+    t.look = castLook(ctx.services.characters, PRANKSTERS[PRANKS.findIndex((s) => s.name === t.who.name)], t.look, PRANKSTERS);
     ctx.services.characters?.setDriver?.(v, t.look);
     this.run = new Roamer(ctx, this.s.sites, v, this.rng, () => this.here, 6, this.L.l.twisters);
     this.run.home = this.c.start.center;
@@ -174,19 +180,19 @@ export class PursuitShift extends Shift<Plan> {
       this.stillFor = v.speed < 3 && gap < 16 ? this.stillFor + dt : 0;
       this.pressure = clamp(this.pressure + pressureRate(l, gap, alongside, v.speed) * dt);
       this.along = toward(this.along, alongside ? 1 : 0, (alongside ? 2 : 1) * dt);
-      if (this.along >= 1 && !this.called) { this.called = true; this.panel.callout('Cutting them off', GOOD, 'Pressure builds faster', true); this.sound('select', 0.6); this.feel(0.2); }
+      if (this.along >= 1 && !this.called) { this.called = true; this.panel.callout(this.about('Cutting {him} off'), GOOD, 'Pressure builds faster', true); this.sound('select', 0.6); this.feel(0.2); }
       if (this.along <= 0) this.called = false;
       this.alongside = alongside;
       if (!this.rushed && this.pressure > 0.35 && gap < l.range && (this.pressure > 0.5 || (!this.replying && this.silence > -3)) && v.speed > 6) this.twist(v);
       else if (!this.halfway && this.pressure > 0.75) {
-        this.halfway = true; this.panel.callout('Almost got them', GOOD, '', true); this.sound('notify', 0.7);
+        this.halfway = true; this.panel.callout(this.about('Almost got {him}'), GOOD, '', true); this.sound('notify', 0.7);
         this.chat(bare(this.who.name), this.who.fret, -2.5);
       }
       this.rush = Math.max(0, this.rush - dt);
       this.spill(v, dt);
       run.speed = fleeSpeed(l, this.level, gap, this.pressure, this.pace) * (1 + l.burst * ease(this.rush / 1.5));
       this.lost = gap > l.leash ? this.lost + dt : Math.max(0, this.lost - dt * 2);
-      if (this.lost > 0.5 && !this.warned) { this.warned = true; this.alarm('Losing them!', 'Close the gap or they get away'); this.remark('lost', WHO, WORRY, 10); }
+      if (this.lost > 0.5 && !this.warned) { this.warned = true; this.alarm(this.about('Losing {him}!'), this.about('Close the gap or {he} gets away')); this.remark('lost', WHO, WORRY.map((w) => this.about(w)), 10); }
       if (this.lost <= 0) this.warned = false;
       if (this.lost >= l.escape) { this.s.fail(`${cap(this.who.name)} got away`); return; }
       if (this.pressure >= 1) { this.caught(); return; }
@@ -207,7 +213,7 @@ export class PursuitShift extends Shift<Plan> {
       { label: 'Loudhailer', value: 1 - this.cooldown / RELOAD, color: this.cooldown > 0 ? GREY : COOL, text: this.cooldown > 0 ? `${Math.ceil(this.cooldown)}s` : 'Ready' }];
     if (this.lost > 0) bars.push({ label: 'Escaping in', value: 1 - this.lost / l.escape, color: BAD, text: `${Math.ceil(l.escape - this.lost)}s`, urgent: true });
     this.panel.bars(bars);
-    this.panel.say(gap > l.range ? 'Out of range. Close in to apply pressure' : this.alongside ? 'Alongside: pressure builds fast' : this.stillFor > 0.5 ? 'Boxed in: hold them there' : this.rush > 0 ? 'Hang on through their burst of speed' : this.loot.length ? 'Drive through the loot to rattle them' : 'Tail them, pull alongside or bump them');
+    this.panel.say(gap > l.range ? 'Out of range. Close in to apply pressure' : this.alongside ? 'Alongside: pressure builds fast' : this.stillFor > 0.5 ? this.about('Boxed in: hold {him} there') : this.rush > 0 ? this.about('Hang on through {his} burst of speed') : this.loot.length ? this.about('Drive through the loot to rattle {him}') : this.about('Tail {him}, pull alongside or bump {him}'));
   }
 
   private blurt(who: string, text: string) {
@@ -225,11 +231,11 @@ export class PursuitShift extends Shift<Plan> {
     const kind = this.L.list[this.i].twist, who = bare(this.who.name);
     switch (kind) {
       case 'boost':
-        this.rush = 5; this.alarm('Panic boost!', 'Stay with them', 'timer_tick');
+        this.rush = 5; this.alarm('Panic boost!', this.about('Stay with {him}'), 'timer_tick');
         this.sound('boost_surge', 1, v.position); this.burst('smoke', this.tail(v), { count: 10, scale: 0.8 });
         this.blurt(who, 'Emergency espresso! For the car!'); this.music(0.95, 'chase'); break;
       case 'spoil':
-        this.lootLeft = 3; this.lootFor = 0; this.panel.callout('Loot overboard!', '#ffc23c', 'Drive through it to rattle them');
+        this.lootLeft = 3; this.lootFor = 0; this.panel.callout('Loot overboard!', '#ffc23c', this.about('Drive through it to rattle {him}'));
         this.sound('notify', 0.8); this.blurt(who, 'Ack! My loot is falling out!'); break;
       default: { const never: never = kind; void never; }
     }

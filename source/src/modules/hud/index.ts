@@ -1,3 +1,5 @@
+import { bodyGender } from '../activities/phone-offers/people.ts';
+import { barkName, speakerGender, spoken } from './phone-messages/dialogue.ts';
 import { hasParked } from '../../core/peaceful-saves/index.ts';
 import { followControls } from './keys-text/follow.ts';
 import { keymap } from '../../core/keymap.ts';
@@ -6,6 +8,7 @@ import { hintTrip, OWN } from '../../core/seamless/tripready-stash.ts';
 import { guideTo } from './nsave/guide.ts';
 import { showUnits } from './move-guide/units.ts';
 import { fitColumn } from './move-guide/column.ts';
+import { companionTags } from './companions/tags.ts';
 import { shareLayout } from './move-layout/layout.ts';
 import { pointToCar } from './move-guide/tocarview.ts';
 import { Lessons } from './move-guide/lessons.ts';
@@ -60,6 +63,7 @@ import { covers } from './travelui/cover.ts';
 import { FadeClock } from './seamless/tripflow-pace.ts';
 import { UpdateNotice } from './update.ts';
 import { Vista } from './vista.ts';
+import { ROAM_WORDS, RoamLessons } from '../activities/free-roam/waits/lessons.ts';
 import { PadHold } from './move-popin/hold.ts';
 
 let frame: (dt: number) => void = () => {};
@@ -336,15 +340,20 @@ function create(ctx: Ctx) {
     if (visited.size <= 1500) st.flags['hud.visitedIds'] = [...visited].join(',');
   });
   ev.on('interior:exit', () => { map.forgetPlan(); overlay.relocated(); app.nav.reset(); app.goal.reset(); });
-  ev.on('ped:say', ({ text, x, y, z, name, kind, ped }) => {
-    if (text && dist([x, z], me()) < (name ? 20 : kind === 'chatter' ? 9 : 18)) overlay.say(text, x, y, z, name, ped?.position);
+  ev.on('ped:say', ({ text, x, y, z, name, kind, ped, gender }) => {
+    if (text && dist([x, z], me()) < (name ? 20 : kind === 'chatter' ? 9 : 18)) { const g = gender ?? bodyGender(ped, S.characters) ?? (name ? speakerGender(ctx, name) : null); overlay.speakerGender = g; overlay.say(spoken(ctx, text, g, name), x, y, z, barkName(name, g), ped?.position); overlay.speakerGender = null; }
   });
   ev.on('game:ready', () => { hooks.baseScale ||= S.env?.timeScale ?? 0; last = me(); overlay.relocated(); app.places.addLandmarks(); });
-  const lessons = new Lessons();
+  const lessons = new Lessons(), roam = new RoamLessons(ctx);
   const mouse = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
   function teach(dt: number) {
     const o = shownGoal(S.activities);
-    if (S.activities?.active?.kind !== 'intro' || !o) return overlay.teach(false, false);
+    if (S.activities?.active?.kind !== 'intro' || !o) {
+      if (stack.includes(phone)) roam.did('phone');
+      if (stack.includes(map)) roam.did('map');
+      const l = roam.tick(dt, !vista && !stack.length && S.player.mode === 'foot' && !S.interiors?.inside && !S.homes?.current, device.pad || mouse);
+      return overlay.teach(l === 'look', l === 'map', l && l !== 'look' && l !== 'map' ? [l, ROAM_WORDS[l]] : undefined);
+    }
     const l = lessons.tick(dt, o, !vista && S.player.mode === 'foot' && !S.interiors?.inside);
     overlay.teach(l.look && (device.pad || mouse), l.map);
   }
@@ -396,7 +405,12 @@ function create(ctx: Ctx) {
     banner(title, sub) {
       billing.raise(title, sub);
     },
-    subtitle: (who, t, sec) => overlay.subtitle(who, t, sec),
+    subtitle(who, t, sec, gender) {
+      const g = gender ?? (who ? speakerGender(ctx, who) : null);
+      overlay.speakerGender = g;
+      overlay.subtitle(who, t ? spoken(ctx, String(t), g, who) : t, sec);
+      overlay.speakerGender = null;
+    },
     addMarker(m: Marker) {
       for (const o of app.markers) if (o.id === m.id) app.markers.delete(o);
       app.markers.add(m); overlay.map.invalidate();
@@ -426,6 +440,7 @@ function create(ctx: Ctx) {
   }
 
   const news = capture ? null : new UpdateNotice(app, overlay.noticeSpot, canSave);
+  const company = companionTags(ctx, overlay.el, () => stack.length > 0 || wheel.open || travelling || !started);
   let wall = performance.now(), foreign = false;
   frame = (dt) => {
     ticks++;
@@ -488,6 +503,7 @@ function create(ctx: Ctx) {
       !S.activities?.objective && !(shownLevel(S.police) > 0) && S.player?.mode !== 'locked' && !S.player?.dead);
     if (dt > 0) input.stepLatches?.(dt);
     overlay.update(dt, !overlay.el.hidden);
+    company(dt);
     shared?.tick(dt);
     blackout.update(dt, fadeTo > 0.5);
   };

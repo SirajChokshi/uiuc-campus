@@ -1,6 +1,7 @@
 import type { Ctx } from '../../../core/types.ts';
 import type { Car } from '../vehicle.ts';
 import { upness, type FleetHost } from '../roadlife/state.ts';
+import { stillFree } from '../peaceful-borrow-keep/keep.ts';
 import { coverMayWalk } from '../peaceful-cover/wheel.ts';
 
 export const DARK = 0.15, LIGHT = 0.35;
@@ -32,7 +33,7 @@ export class Righting {
     const go = this.go!, S = this.ctx.services, P = S.player;
     this.v = null; this.go = null;
     try {
-      if (v.alive && !v.disabled && !this.host.current && P.mode === 'foot' && Math.hypot(P.position.x - v.position.x, P.position.z - v.position.z) < 15) {
+      if (stillFree(v) && v.alive && !v.disabled && !this.host.current && P.mode === 'foot' && Math.hypot(P.position.x - v.position.x, P.position.z - v.position.z) < 15) {
         if (upness(v) < 0.5) this.host.recover(v);
         S.audio?.play('impact_soft', { volume: 1.2, pitch: 0.7, at: v.position });
         this.going = true;

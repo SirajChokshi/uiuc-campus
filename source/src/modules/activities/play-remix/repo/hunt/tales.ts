@@ -1,7 +1,8 @@
-import type { Anim } from '../../../../characters/api.ts';
+import { type Anim, firstName, type Gender, nameFor } from '../../../../characters/api.ts';
 import type { VehicleKind } from '../../../../vehicles/api.ts';
 import type { Icon } from '../../../icons.ts';
 import type { Setting } from '../contract.ts';
+import { type Namer } from '../../persona.ts';
 
 export const tint = (p: string) => (/^(Illini|Illinois)/.test(p) ? p : p.toLowerCase());
 export const fill = (t: string, w: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => w[k] ?? m);
@@ -51,6 +52,7 @@ export const LOST: LostTale[] = [
 ];
 
 export const SELLERS = ['Valet Vince', 'Nosy Nora', 'Gary'];
+export const sellerNamer: Namer = (g, s, used) => firstName(g, s, SELLERS.filter((n) => !used.has(n)));
 export const SELL = ['Psst. I know where every car on this block is. For a cut.', 'Looking for a car? I keep notes. Notes cost money.'];
 export const SOLD = ['Pleasure doing business. It’s right over there.', 'Marked it for you. Tell no one about my notebook.'];
 
@@ -112,3 +114,5 @@ export const BOXED: BoxedTale[] = [
 ];
 
 export const NAMES = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena', 'Ravi', 'Tess', 'Marco', 'Ivy'];
+export const witnessNamer: Namer = (g, s, used) => firstName(g, s, NAMES.filter((n) => !used.has(n)));
+export const witnessName = (g: Gender, n: string, used: readonly string[]) => nameFor(g, n, n, NAMES.filter((q) => !used.includes(q)));

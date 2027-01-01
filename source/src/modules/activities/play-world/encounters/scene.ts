@@ -10,6 +10,7 @@ import { adoptPerson } from '../hooks.ts';
 import type { Keep } from '../api.ts';
 import { questWorld, type After, type Area, type Clearing, type QuestSet } from '../index.ts';
 import { visible } from './cover.ts';
+import { stampStage } from './persona.ts';
 
 const CELL = 120;
 export const setKey = (id: string, at: XZ) => `encounter:${id}@${Math.floor(at[0] / CELL)},${Math.floor(at[1] / CELL)}`;
@@ -43,7 +44,7 @@ export class Scene {
   private n = 0;
   private tag = ++serial;
 
-  constructor(st: Stage, id: string, at: XZ) { this.st = st; this.id = id; this.at = [at[0], at[1]]; st.world = this; }
+  constructor(st: Stage, id: string, at: XZ) { this.st = st; this.id = id; this.at = [at[0], at[1]]; st.world = this; stampStage(st); }
 
   private open() {
     if (this.set?.held) return this.set;

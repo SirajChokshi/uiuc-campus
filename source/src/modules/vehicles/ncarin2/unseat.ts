@@ -3,7 +3,7 @@ import type { Ctx } from '../../../core/types.ts';
 import { throwFrom } from '../../characters/animseat/thrown.ts';
 import type { Anim, Appearance, Character } from '../../characters/api.ts';
 import type { Vehicle } from '../api.ts';
-import { occupantOf } from '../occupant.ts';
+import { driverOf } from '../occupant.ts';
 import { Fall } from '../twowheel/fall.ts';
 import { smooth } from '../twowheel/model.ts';
 import type { Car } from '../vehicle.ts';
@@ -15,7 +15,7 @@ export const keepFrames = (ctx: Ctx, f: Frames) => { frames.set(ctx, f); };
 
 export const canUnseat = (ctx: Ctx, v: Vehicle) => frames.has(ctx) && !!(v as Car).spec?.two && !!ctx.services.characters?.create;
 
-export const riderLook = (ctx: Ctx, v: Vehicle): Appearance => ctx.services.characters?.driver?.(v, occupantOf(v as Car)) ?? occupantOf(v as Car);
+export const riderLook = (ctx: Ctx, v: Vehicle): Appearance => driverOf(ctx.services.characters, v as Car);
 
 export interface Leaving {
   who: Character;

@@ -10,6 +10,7 @@ import { accent, at, type ExtraHost } from '../missions/gigs/extras.ts';
 import type { Job } from '../missions/jobs.ts';
 import type { Meter } from '../missions/meter.ts';
 import { COLORS, kit, type Plan, type Step } from '../plan.ts';
+import { handRoles } from '../play-uniforms/gender.ts';
 
 export type Arrival = 'quick' | 'hello' | 'calm';
 
@@ -55,6 +56,7 @@ export class Arrivals {
 
   enter(h: ArrivalHost, plan: Plan, s: Step, job: Job | undefined, way: () => Path | undefined, n: number) {
     this.end();
+    handRoles(h.d.ctx.services?.pedestrians);
     const i = plan.steps.indexOf(s), down = plan.steps[i + 1], c = down && job?.deals.get(down), k = c?.soul?.rider;
     if (i < 0 || !c || !k || job!.deals.has(s) || s.type !== 'stop') return;
     const leg = i >> 1, span = dist(h.d.here(), s.at);

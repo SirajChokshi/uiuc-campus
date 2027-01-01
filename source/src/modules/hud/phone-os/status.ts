@@ -1,5 +1,6 @@
 import { readAt, type Reading } from '../phone-apps/settings/backdrop.ts';
 import { inkFor, luma, needsHalo, onBlack, type Ink, type RGBA } from '../phone-apps/settings/ink.ts';
+import { OBJECTIVE } from '../phone-apps/settings/live.ts';
 import { beforeIsland, compactText, compactWidth, fraction, IDLE_WIDTH, inIsland, shapeOf, textWidth, type Shown } from '../phone-apps/settings/live.ts';
 import type { Glyph, LiveActivity } from './api.ts';
 import { glyph } from './glyphs.ts';
@@ -192,7 +193,7 @@ export class StatusBar {
     })) : null);
     const go = app ? div('ph-sb-go', div('', `Open ${app.name}`), glyph('chevron')) : null;
     P.foot = div('ph-sb-foot', P.bar, go);
-    I.replaceChildren(div('ph-sb-card', head, div('ph-sb-main', badge, div('ph-sb-text', P.title, P.detail), P.value), P.foot));
+    I.replaceChildren(div(s.key === OBJECTIVE ? 'ph-sb-card gc-whole' : 'ph-sb-card', head, div('ph-sb-main', badge, div('ph-sb-text', P.title, P.detail), P.value), P.foot));
   }
 
   private mark(a: LiveActivity, size: number): Element {

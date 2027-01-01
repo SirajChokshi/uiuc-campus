@@ -5,6 +5,8 @@ import { roomIn, type HeroLevel, type HeroSpec } from '../../interiors/hero-spec
 import { normKind } from '../../interiors/kinds.ts';
 import type { Actor, Ped } from '../../pedestrians/api.ts';
 import type { Lodger, Lodging } from '../../pedestrians/entry-lend/api.ts';
+import { authoredLook } from '../people-hours9/gender-authored.ts';
+import { atStand, isHost } from '../people-hours9/wcs-stand.ts';
 import { isBar, temperIn, walks } from './temper.ts';
 
 interface Walker { f: Figure; actor: Actor }
@@ -14,6 +16,7 @@ const SHUT = /^(pool|swimming_pool|ice_rink|stage|climbing_wall|servery)$/;
 const CLOSED = new Set<string>(['stairs', 'elevator', 'kitchen_pro', 'mechanical', 'storage', 'reserved']);
 
 export function fair(f: Figure, host: string) {
+  if (isHost(f.p)) return false;
   if (f.p.outfit === 'staff' || f.opts?.appearance?.outfit === 'staff' || f.opts?.appearance?.outfit === 'police' || f.p.occupation) return false;
   if (/^work_/.test(f.opts?.anim ?? f.p.anim)) return false;
   const raw = (f.room?.room.kind ?? '').toLowerCase();
@@ -57,12 +60,14 @@ export class CrowdScuffles<W extends Walker> implements Lodging {
     let l = this.known.get(id);
     if (!l) {
       const room = f.room?.room, kind = room ? normKind(room.kind, this.spec.layout.kind) : '';
-      l = { temper: temperIn(kind, this.bar || isBar(room?.kind, room?.name)), floor: f.p.y, ...(w && { taken: () => this.tend.taken(w), back: () => this.tend.back(w) }) };
+      const { gender, role } = authoredLook(this.spec, f, f.opts?.appearance ?? { seed: f.seed }, this.ctx.services.characters);
+      l = { temper: temperIn(kind, this.bar || isBar(room?.kind, room?.name)), gender, role, floor: f.p.y, ...(w && { taken: () => this.tend.taken(w), back: () => this.tend.back(w) }) };
       this.known.set(id, l);
     }
     return l;
   }
   open(x: number, z: number, y?: number) {
+    if (atStand(x, z, y ?? this.level?.y ?? 0)) return false;
     let l = this.level;
     if (l && y !== undefined && Math.abs(l.y - y) > 1.5) l = this.spec.levels.reduce((b, q) => (Math.abs(q.y - y!) < Math.abs(b.y - y!) ? q : b), l);
     const r = l && roomIn(l, x, z, y);

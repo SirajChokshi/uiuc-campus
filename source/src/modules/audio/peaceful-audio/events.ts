@@ -3,6 +3,7 @@ import { friendlyNow } from './friendly.ts';
 import { guard, quietNow } from './guard.ts';
 import { maySay } from './lines.ts';
 import { may } from './sounds.ts';
+import { borrowAlarm } from '../../../core/peaceful-theft/borrow.ts';
 
 const FAMILIES: [RegExp, Rough][] = [
   [/^(melee|fight\w*|brawl\w*|combat|fray|spar\w*|attack\w*|takedown|grapple|clinch|shove\w*)$/, 'fight'],
@@ -42,6 +43,7 @@ export function roughEvent(name: string, e?: Told | null): Rough | null {
 
 export function mayAnswer(name: string, e?: unknown) {
   const t = (e ?? {}) as Told;
+  if (borrowAlarm(name) && name !== 'vehicle:carjack' && !/^(?:activity|fire|mission)/.test(name)) return may('theft', name);
   if (name === 'ped:say' || name === 'characters:speak') return maySay(t.text ?? '', t.kind, t.name);
   return may(roughEvent(name, t), name);
 }

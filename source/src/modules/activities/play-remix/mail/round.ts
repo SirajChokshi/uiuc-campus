@@ -14,10 +14,12 @@ import { kit, type Plan } from '../../plan.ts';
 import { enrolled } from '../../play-real/jobs/enrol.ts';
 import { laidSpot } from '../../play-world/errands/mail.ts';
 import { clock } from '../../store.ts';
-import { CAUGHT, fill, HUNCHES, LEADS, MISSES, ROUNDS } from './cast.ts';
+import { CAUGHT, fill, HUNCHES, LEADS, MISSES, resident, residentRole, ROUNDS, stopHelper } from './cast.ts';
 import { extrasFor, type Extras } from './extras.ts';
 import type { Layout } from './plan.ts';
 import { Ledger, mark, roundScore, suggest, type Move } from './rules.ts';
+import { spawning } from '../persona.ts';
+import { clearErrand, errandLook, errandWearer } from '../errand-cast.ts';
 
 export const CLERK = 'Odalys';
 const HUES = ['#f0a35e', '#7fd1ae', '#c79bf2', '#f48fb1'], HELP = '#5aa9ff', GREY = '#8a94a3';
@@ -67,9 +69,17 @@ export class MailRound extends Stage {
     this.offer(label, who, 6.5, run, () => this.taken && open() && !!this.s.car, { mounted: true });
   }
 
+  override person(...a: Parameters<Stage['person']>) {
+    const C = this.s.ctx.services.characters, look = errandWearer(a[0], a[2], C);
+    clearErrand(this.world, a[0], look, !this.people.length, C);
+    return spawning(this.s.ctx.services.pedestrians, () => super.person(a[0], a[1], look, a[3], a[4], a[5]));
+  }
+  private lookOf(seed: number, name: string, role: string, age: 'young' | 'grown', gender?: unknown) {
+    return errandLook(seed, name, role, age, gender, this.s.ctx.services.characters);
+  }
   begin() {
     const { L } = this, first = L.spots[L.spec.parcels[0].to].at, yaw = kit.yawTo(L.spots[0].at, first);
-    this.clerk = this.greeter(CLERK, this.cast(51, 'female', 'grown'));
+    this.clerk = this.greeter(CLERK, this.lookOf(51, CLERK, 'clerk', 'grown'));
     const c = this.clerk.at, side = kit.yawTo(this.here, c);
     this.place(this.props.mailCart(), this.beside(c, 1.4, side + 1.57), side + 1.57);
     if (!this.riding) {
@@ -78,15 +88,15 @@ export class MailRound extends Stage {
       if (v) { vs.setDamageRules?.(v, { floor: 60 }); this.s.cleanup(() => { if (vs.all.includes(v)) vs.setDamageRules?.(v, null); }); }
     }
     this.stops = this.P_.map((p, i) => {
-      const sp = L.spots[p.to], w = sp.who!, what = L.labels[i].what;
-      const who = this.person(w.name, this.onWay(sp.at), this.cast(w.seed, w.sex, w.role), p.lost ? 'talk' : 'phone', L.spots[0].at);
+      const sp = L.spots[p.to], w = (sp.who = resident(sp.who!, sp.name, sp.who!.seed)), what = L.labels[i].what;
+      const who = this.person(w.name, this.onWay(sp.at), this.lookOf(w.seed, w.name, residentRole(sp.name), w.role, w.gender), p.lost ? 'talk' : 'phone', L.spots[0].at);
       const q: Stop = { i, who, spec: w, what, hue: HUES[i % 4], due: p.due, done: false, late: false, greeted: false, nudged: false, warned: false, home: this.world ? this.world.home(who) : who.at, roam: p.roams ? 'wait' : 'none', since: 0 };
       this.offerAt(() => (p.lost ? `Get ${w.name}’s signature` : this.book.cantGive(i) ? `Talk to ${w.name}` : `Hand over: ${what}`), who, () => this.deliver(q), () => !q.done && true);
       return q;
     });
     L.spots.forEach((sp, node) => {
       if (!sp.helper) return;
-      const on = this.onWay(sp.at), laid = laidSpot(this.world?.sc, sp.at), at = laid?.at ?? this.beside(on, 3, kit.yawTo(on, L.spots[0].at) + 1.57), who = this.person(sp.helper.name, at, this.cast(2300 + node * 17, sp.helper.sex), 'idle', L.spots[0].at);
+      const on = this.onWay(sp.at), laid = laidSpot(this.world?.sc, sp.at), at = laid?.at ?? this.beside(on, 3, kit.yawTo(on, L.spots[0].at) + 1.57), who = this.person(sp.helper.name, at, this.lookOf(2300 + node * 17, sp.helper.name, 'helper', 'young', stopHelper(sp.helper).gender), 'idle', L.spots[0].at);
       const real = enrolled(who.actor);
       if (real) real.role = 'ally';
       if (sp.cart) { const y = kit.yawTo(at, L.spots[0].at); this.place(this.props.mailCart(), laid?.cart ?? this.beside(at, 1.6, y + 1.57), y + 1.57); }

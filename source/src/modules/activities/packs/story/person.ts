@@ -4,12 +4,15 @@ import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { V3 } from '../../../../core/physics.ts';
-import type { Anim, Appearance, Character } from '../../../characters/api.ts';
+import { fillPronouns, type Anim, type Appearance, type Character, type Gender, type GenderVoice } from '../../../characters/api.ts';
+import { actorOf, keepCast, recastActor, roleOn, stamp, voiceFor } from '../../play-story/people.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { climbLate } from '../../entry-cast/cast.ts';
+import { watchStoryCast } from '../../companions/story.ts';
 import type { LateClimb } from '../../entry-cast/late.ts';
 import { takeWheel } from '../../entry-cast/owner.ts';
 import { dist, type Path } from '../../graph.ts';
+import { storyWho } from '../../nstory/persona.ts';
 import { kit } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
 import { dress, type Who } from './cast.ts';
@@ -50,13 +53,14 @@ export class Person {
   private play: Anim | '' = '';
   private sent: { at: XZ; t: number } = { at: [0, 0], t: 0 };
   private v3: V3 = { x: 0, y: 0, z: 0 };
-  private shadow = { id: -1, position: this.v3, state: 'npc' };
+  private shadow: { id: number; position: V3; state: string; gender?: Gender; role?: string; appearance?: Appearance; voice?: GenderVoice } = { id: -1, position: this.v3, state: 'npc' };
   private gone = false;
   top = 7;
   escort: Escort | null = null;
   private aimAt: () => XZ = () => (this.escort ? (this.actor ? this.escort.glide : this.escort.aim) : this.at);
 
   constructor(w: Crowd, who: Who, at: XZ, yaw: number, pose: Anim = 'idle') {
+    if (who.kept && who.name === 'Casey') who = storyWho(who, w.ctx.services.characters);
     this.w = w; this.who = who; this.at = [at[0], at[1]]; this.yaw = yaw; this.pose = pose;
     this.y = w.height(at);
     this.look = dress(who, w.ctx.services.characters);
@@ -65,7 +69,10 @@ export class Person {
   }
 
   private adopt() {
-    const a = spawnActor(this.w.ctx, [this.at[0], this.at[1]], this.yaw, { appearance: this.look, anim: this.pose, name: this.who.name, indoor: false, greet: false, invulnerable: true });
+    stamp(this.look, { name: this.who.name, role: roleOn(this.look, this.who.role), gender: this.who.gender ?? this.who.sex }, this.w.ctx.services.characters);
+    Object.assign(this.shadow, { gender: this.look.gender, role: this.look.role, appearance: this.look, voice: voiceFor(this.look, this.who.name) });
+    keepCast(this.who.name, this.look.gender!);
+    const a = spawnActor(this.w.ctx, [this.at[0], this.at[1]], this.yaw, { ...actorOf(this.look, this.who.role), anim: this.pose, name: this.who.name, indoor: false, greet: false, invulnerable: true });
     if (!a) return;
     const p: XZ | undefined = a.position && [a.position.x, a.position.z];
     if (!p || !(dist(p, this.at) < 6)) { attempt(() => a.remove()); return; }
@@ -112,7 +119,8 @@ export class Person {
   bark(text: string) {
     text = friendly(text);
     if (this.actor) { attempt(() => this.actor!.say(text)); return; }
-    this.w.ctx.events.emit('ped:say', { text, x: this.v3.x, y: this.v3.y + 1.95, z: this.v3.z, ped: this.shadow, name: this.who.name, kind: 'greet' });
+    if (this.shadow.gender) text = fillPronouns(text, this.shadow.gender);
+    this.w.ctx.events.emit('ped:say', { text, x: this.v3.x, y: this.v3.y + 1.95, z: this.v3.z, ped: this.shadow, name: this.who.name, kind: 'greet', gender: this.shadow.gender, voice: this.shadow.voice });
   }
 
   walk(to: XZ | Path, pace = 1.7, arrive?: () => void, exact = false) {
@@ -241,7 +249,7 @@ export class Person {
   }
   recast(w: Crowd, a?: Actor | null) {
     this.w = w; this.top = 7; this.watch = true; this.briefly = null; this.halted = false; this.climbing = null;
-    if (a) { this.actor = a; this.gone = false; this.at = [a.position.x, a.position.z]; this.y = a.position.y; this.yaw = a.yaw; enlist(w, this, a); this.sync(); }
+    if (a) { recastActor(a, this.look, this.who.name); this.actor = a; this.gone = false; this.at = [a.position.x, a.position.z]; this.y = a.position.y; this.yaw = a.yaw; enlist(w, this, a); this.sync(); }
     else if (this.actor) enlist(w, this, this.actor);
     this.stand('idle');
   }
@@ -465,3 +473,5 @@ export class Person {
     this.play = anim;
   }
 }
+
+watchStoryCast(Person.prototype);

@@ -1,4 +1,5 @@
-import type { Appearance } from '../../../characters/api.ts';
+import { fillPronouns, nameFor, type Appearance, type Gender, type Recurring } from '../../../characters/api.ts';
+import { fits, part, wear, type Look, type Part } from '../jobs/people.ts';
 import type { Haul } from './props.ts';
 import type { Fault, Move, Wish } from './rules.ts';
 
@@ -6,10 +7,12 @@ type L = readonly string[];
 export type Cue = 'arrive' | 'miss' | 'air' | 'shortcut' | 'drift' | 'fast' | 'bump' | 'crash' | 'horn' | 'idle' | 'after' | 'lost' | 'back';
 
 export interface Guest {
-  name: string; sex: 'male' | 'female'; look: Appearance;
+  name: string; look: Look; who: Part;
+  readonly sex: Gender;
   thrill: boolean;
   part: RegExp;
-  friend?: 'male' | 'female';
+  pal: Part;
+  readonly friend: Gender;
   station: string; genre: string;
   haul: { goal: string; shape: Haul };
   hello: L; again: L; first: L; next: L; bye: L; sour: L;
@@ -19,9 +22,9 @@ export interface Guest {
   wishes: Record<Wish, { ask: string; thanks: string }>;
 }
 
-export const GUESTS: Guest[] = [
+const WRITTEN: (Omit<Guest, 'sex' | 'who' | 'look' | 'friend' | 'pal'> & { look: Appearance; role: string; friend: [name: string, role: string] })[] = [
   {
-    name: 'Imogen', sex: 'female', look: { seed: 3301, outfit: 'student', backpack: false }, part: /denim|student/, thrill: true, friend: 'female', station: 'synth', genre: 'synthwave',
+    name: 'Imogen', role: 'prospective student', look: { seed: 3301, outfit: 'student', backpack: false }, part: /denim|student/, thrill: true, friend: ['Chloe', 'cousin'], station: 'synth', genre: 'synthwave',
     haul: { goal: 'Grab club flyers', shape: 'flyer' },
     hello: ['Hi! This is college number nine. Wait, ten. Let’s go before I change my mind!', 'You’re my tour? Amazing. I’m picking a major by lunchtime.', 'Hi, I’m Imogen! Future undecided. Show me everything!'],
     again: ['Okay, take two. Still undecided!'],
@@ -57,7 +60,7 @@ export const GUESTS: Guest[] = [
     },
     wishes: {
       tune: { ask: 'Can we get something dreamy on? Hit {R}!', thanks: 'Yes. This is my montage music.' },
-      honk: { ask: 'My cousin goes here! She’s up ahead. Honk ({H}) so she knows I’m fun!', thanks: 'She waved! I’m officially cool.' },
+      honk: { ask: 'My cousin goes here! {She}’s up ahead. Honk ({H}) so {she} knows I’m fun!', thanks: '{She} waved! I’m officially cool.' },
       brisk: { ask: 'Floor it! I want to feel like I have direction!', thanks: 'Woo! Direction achieved!' },
       cruise: { ask: 'Slower for a sec, I’m texting my mom my entire future.', thanks: 'Sent. She replied “k.”' },
       grab: { ask: 'Club flyers on the road! Grab three. I collect commitment.', thanks: 'Three more clubs! I’m president of one now.' },
@@ -65,7 +68,7 @@ export const GUESTS: Guest[] = [
     },
   },
   {
-    name: 'Uncle Walt', sex: 'male', look: { seed: 7720, outfit: 'casual', backpack: false }, part: /older/, thrill: false, friend: 'male', station: 'jazz', genre: 'jazz',
+    name: 'Uncle Walt', role: 'alumnus', look: { seed: 7720, outfit: 'casual', backpack: false }, part: /older/, thrill: false, friend: ['Hank', 'golf buddy'], station: 'jazz', genre: 'jazz',
     haul: { goal: 'Grab pennants', shape: 'pennant' },
     hello: ['Walt! Retired Tuesday. I now have nowhere to be, and I’m early.', 'Howdy! Forty years in insurance. Let’s not make a claim today.', 'Uncle Walt! First time in town. Got my camera and my thermos.'],
     again: ['Second attempt. I brought more snacks.'],
@@ -101,7 +104,7 @@ export const GUESTS: Guest[] = [
     },
     wishes: {
       tune: { ask: 'Put on a little jazz, would you? Tap {R}.', thanks: 'Ahh. Smooth as freshly poured asphalt.' },
-      honk: { ask: 'That’s my old golf buddy ahead! Give him a toot ({H}).', thanks: 'Ha! Still owes me twenty bucks.' },
+      honk: { ask: 'That’s my old golf buddy ahead! Give {him} a toot ({H}).', thanks: 'Ha! Still owes me twenty bucks.' },
       brisk: { ask: 'Go on, open her up a little. Don’t tell your aunt.', thanks: 'Whoo-ee! My cardiologist never needs to know.' },
       cruise: { ask: 'Gentle for a bit. I’m pouring coffee from the thermos.', thanks: 'Not a drop. A triumph of engineering.' },
       grab: { ask: 'Souvenir pennants! Snag three. The grandkids expect tribute.', thanks: 'Fine haul! Grandpa delivers.' },
@@ -109,7 +112,7 @@ export const GUESTS: Guest[] = [
     },
   },
   {
-    name: 'Rosalind', sex: 'female', look: { seed: 5190, outfit: 'casual', backpack: false }, part: /professor/, thrill: false, friend: 'female', station: 'folk', genre: 'folk',
+    name: 'Rosalind', role: 'critic', look: { seed: 5190, outfit: 'casual', backpack: false }, part: /professor/, thrill: false, friend: ['Vera', 'rival critic'], station: 'folk', genre: 'folk',
     haul: { goal: 'Grab postcards', shape: 'postcard' },
     hello: ['Darling! I’m reviewing architecture for a magazine I started this morning.', 'Rosalind. Critic. Visionary. Please don’t brake near my scarf.', 'Rosalind. Foreign correspondent. Well, from two towns over. Inspire me.'],
     again: ['A second viewing. How avant-garde.'],
@@ -145,7 +148,7 @@ export const GUESTS: Guest[] = [
     },
     wishes: {
       tune: { ask: 'Folk music, please. Something with yearning. Press {R}.', thanks: 'Mm. Acoustic integrity.' },
-      honk: { ask: 'A rival critic ahead! Honk ({H}), tastefully.', thanks: 'She looked rattled. Perfection.' },
+      honk: { ask: 'A rival critic ahead! Honk ({H}), tastefully.', thanks: '{She} looked rattled. Perfection.' },
       brisk: { ask: 'A burst of speed, darling. I need catharsis.', thanks: 'Cleansed! Absolutely cleansed.' },
       cruise: { ask: 'Slow down. Let the streetscape breathe.', thanks: 'Exquisite pacing.' },
       grab: { ask: 'Postcards adrift on the road! Rescue three. For the archive.', thanks: 'Archived. History thanks you.' },
@@ -153,7 +156,7 @@ export const GUESTS: Guest[] = [
     },
   },
   {
-    name: 'Bram', sex: 'male', look: { seed: 9044, outfit: 'casual', backpack: false }, part: /grad_student/, thrill: true, station: 'rock', genre: 'rock',
+    name: 'Bram', role: 'vlogger', look: { seed: 9044, outfit: 'casual', backpack: false }, part: /grad_student/, thrill: true, friend: ['Riley', 'superfan'], station: 'rock', genre: 'rock',
     haul: { goal: 'Grab snack bags', shape: 'snack' },
     hello: ['What is UP. Welcome to Bram’s Road Bites. Huge day for the channel.', 'Yo! I’m filming “One Tank, No Plan.” You’re the plan.', 'Bram here. And we’re live! Technically recording. Anyway, hi!'],
     again: ['Bloopers happen, chat. Rolling again!'],
@@ -197,6 +200,51 @@ export const GUESTS: Guest[] = [
     },
   },
 ];
+
+const CAST: Record<string, Partial<Recurring>> = {
+  Imogen: { likes: ['denim', 'student'] },
+  'Uncle Walt': { age: 'older', likes: ['older'] },
+  Rosalind: { age: 'adult', jobs: ['professor'], likes: ['professor'] },
+  Bram: { jobs: ['grad_student'], likes: ['grad'] },
+};
+
+export const GUESTS: Guest[] = WRITTEN.map(({ role, look: plain, friend: [pal, what], ...g }) => {
+  const friend = part({ name: pal, id: `trip:${g.name}:${pal}`, backpack: false }, what);
+  const who = part({ name: g.name, id: `trip:${g.name}`, outfit: plain.outfit === 'student' ? 'student' : 'casual', backpack: false, ...CAST[g.name] }, role), look = wear(plain, { name: g.name, role: who.role, gender: who.gender });
+  const { ask, thanks } = g.wishes.honk;
+  return { ...g, name: who.name, look, who, sex: look.gender, pal: friend, friend: friend.gender, wishes: { ...g.wishes, honk: { ask: fillPronouns(ask, friend.gender), thanks: fillPronouns(thanks, friend.gender) } } };
+});
+
+export function renamed(text: string, names: ReadonlyMap<string, string>) {
+  for (const [a, b] of names) text = text.replace(new RegExp(`\\b${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'), b);
+  return text;
+}
+
+export function guestBack(g: Guest): Guest {
+  if (!g.who || !g.pal) return g;
+  const look = wear(g.look, { name: g.name, role: g.look.role || g.who.role });
+  const pal = part(g.pal, g.pal.role);
+  if (fits(g.name, look.gender) && look.gender === g.sex && pal.name === g.pal.name && pal.gender === g.friend) return g;
+  const name = nameFor(look.gender, look.seed ?? 0, g.name), names = new Map(name === g.name ? [] : [[g.name, name]]);
+  const say = (l: readonly string[]) => l.map((t) => renamed(t, names));
+  const cues = { ...g.cues };
+  for (const k of Object.keys(cues) as Cue[]) cues[k] = say(cues[k]);
+  const wishes = Object.fromEntries(Object.entries(g.wishes).map(([k, w]) => [k, { ask: renamed(w.ask, names), thanks: renamed(w.thanks, names) }])) as Guest['wishes'];
+  const honk = WRITTEN.find((w) => w.name === g.name || `trip:${w.name}` === g.who.id)?.wishes.honk ?? wishes.honk;
+  wishes.honk = { ask: fillPronouns(honk.ask, pal.gender), thanks: fillPronouns(honk.thanks, pal.gender) };
+  const who = part({ ...g.who, name, gender: look.gender, role: look.role }, look.role);
+  return { ...g, name, look, who, sex: look.gender, pal, friend: pal.gender, cues, wishes, hello: say(g.hello), again: say(g.again), first: say(g.first), next: say(g.next),
+    bye: say(g.bye), sour: say(g.sour), chat: say(g.chat), campus: g.campus.map(([a, b]) => [a, renamed(b, names)] as const) };
+}
+
+const host = (name: string, role: string, plain: Appearance, more: Partial<Recurring>) => {
+  const who = part({ name, id: `trip:${name}`, outfit: 'casual', shirt: plain.shirt, backpack: false, ...more }, role);
+  return { name: who.name, who, look: wear(plain, { name, role: who.role, gender: who.gender }) };
+};
+export const EXAMINER = host('Mr. Okafor', 'driving examiner', { seed: 8123, outfit: 'casual', shirt: '#5a6b7d', backpack: false }, { age: 'older', jobs: ['professor'] });
+export const COACH = host('Coach Vega', 'parking coach', { seed: 4410, outfit: 'casual', shirt: '#2f7fe0', backpack: false }, { gender: 'female', outfit: 'athlete', jobs: ['jogger'], likes: ['jogger', 'athlete'] });
+export const TRIP_CAST: readonly Part[] = [...GUESTS.map((g) => g.who), EXAMINER.who, COACH.who];
+export const hostOf = (seed?: number) => [...GUESTS, EXAMINER, COACH].find((h) => h.look.seed === seed)?.who;
 
 export const SIGHTS: { lore: RegExp; say: string }[] = [
   { lore: /basement with bowling/, say: 'The Union! Food court, hotel, AND bowling in the basement. You could just never leave.' },

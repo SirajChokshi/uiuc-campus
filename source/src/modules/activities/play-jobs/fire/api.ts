@@ -1,7 +1,7 @@
 import type * as THREE from 'three/webgpu';
 import type { Building, XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, Gender } from '../../../characters/api.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
 import type { Icon } from '../../icons.ts';
@@ -88,6 +88,7 @@ export interface StakesSpec { at: number; fuse: number; what: string; catches?: 
 export interface SurgeSpec { at: number; catches: number[]; extra?: Extra }
 export interface VictimSpec {
   name: string;
+  gender?: Gender;
   role: string;
   at: XZ;
   safe: XZ;

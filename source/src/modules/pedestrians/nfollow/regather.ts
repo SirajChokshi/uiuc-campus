@@ -1,4 +1,5 @@
 import type { Agent } from '../agent.ts';
+import { fitsSpot } from '../people-pdata9/members.ts';
 import { far, type Crowd } from '../reactions/crowd.ts';
 import type { Slot, Spot } from '../spots.ts';
 
@@ -84,9 +85,10 @@ export class Regather {
         const d = far(a.position, s.x, s.z);
         if (d > ASIDE || a.state !== 'walk' || a.goal) continue;
         let who: Agent[] = a.group ? a.group.members : [a];
+        if (s.role && !who.every((b) => fitsSpot(b, s))) continue;
         if (who.length > room) { if (taken || who.length > room + 1) continue; }
         if (circle(s) && !taken && who.length < 2) {
-          const b = walkers.find((q) => q !== a && !q.group && !q.goal && far(q.position, s.x, s.z) < ASIDE && far(q.position, a.position.x, a.position.z) < 14);
+          const b = walkers.find((q) => q !== a && !q.group && !q.goal && fitsSpot(q, s) && far(q.position, s.x, s.z) < ASIDE && far(q.position, a.position.x, a.position.z) < 14);
           if (!b) continue;
           who = [a, b];
         }

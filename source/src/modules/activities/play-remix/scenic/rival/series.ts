@@ -1,7 +1,7 @@
 import type { Row } from '../../../packs/roadtrips/ui.ts';
 import { clockText, type Hint, type Reaction, type Stop, type Tag, type Tour } from '../api.ts';
 import { BAD, Contest, free, go, GOOD, open, roads } from './contest.ts';
-import { DOT } from './guides.ts';
+import { DOT, ofDot } from './guides.ts';
 import { wanted } from './race.ts';
 import { Van } from './van.ts';
 
@@ -66,12 +66,12 @@ export class Series extends Contest {
     if (this.hers >= 2) {
       this.settle(this.mine ? 0.35 : 0, 5);
       this.t.cheer(-0.06);
-      this.t.announce(`Dot wins ${this.hers}–${this.mine}`, `She checked off ${l.s.name}`, BAD);
+      this.t.announce(`Dot wins ${this.hers}–${this.mine}`, ofDot(`{She} checked off ${l.s.name}`), BAD);
       this.shout(DOT.gloat, l.s.name, true);
       this.guest(this.voice.beaten);
       return;
     }
-    this.t.announce(`Dot takes ${l.s.name}`, `${this.tally} · next she’s due at ${this.legs.find((q) => !q.by)?.s.name ?? ''}`, BAD);
+    this.t.announce(`Dot takes ${l.s.name}`, ofDot(`${this.tally} · next {she}’s due at ${this.legs.find((q) => !q.by)?.s.name ?? ''}`), BAD);
     this.shout(DOT.gloat, l.s.name);
     const before = this.plan;
     this.advance();

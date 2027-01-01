@@ -1,6 +1,8 @@
+import { firstName, type Gender, nameFor } from '../../../characters/api.ts';
 import { dist } from '../../graph.ts';
 import type { Setting } from './api.ts';
 import type { Campus, Stop } from './ground.ts';
+import { castGender, drawNamed, groupOf, groupRole, type Namer } from '../persona.ts';
 
 export type DemandKind = 'rush' | 'order' | 'surge';
 export type Shape = 'bell' | 'peak' | 'twin' | 'chain';
@@ -25,7 +27,10 @@ export interface Board extends Plan3 { home: Stop; leg: Leg }
 
 export const OVERHEAD = 10;
 export const FADE = 18;
-export const NAMES = ['Priya', 'Marcus', 'Lena', 'Theo', 'Imani', 'Owen', 'Sofia', 'Dev', 'Nadia', 'Wes'];
+export const NAMES = ['Priya', 'Marcus', 'Lena', 'Theo', 'Imani', 'Owen', 'Sofia', 'Dev', 'Nadia', 'Wes', 'Jules', 'Sam'];
+export const riderNamer: Namer = (g, s, used) => firstName(g, s, NAMES.filter((n) => !used.has(n)));
+export const riderName = (g: Gender, n: string) => nameFor(g, n, n, NAMES);
+export const hubRole = (stop: Stop) => groupRole(stop.setting === 'sport' ? 'player' : 'rider', groupOf(stop.setting === 'sport' || stop.setting === 'dorm' ? stop.name : null, stop.setting === 'sport'));
 
 const EVENTS: Record<Setting, string[]> = {
   class: ['class lets out', 'the exam ends', 'the lecture ends', 'office hours end'],
@@ -66,7 +71,7 @@ const between = (easy: number, hard: number) => Math.round(Math.max(easy + 9 + e
 const roomy = (t: number) => Math.round(t * 1.12 + 12);
 
 export function demands(shape: Shape, stops: Stop[], leg: Leg, rng: () => number): Plan3 {
-  const who = pick(NAMES, rng);
+  const draw = rng(), who = drawNamed(riderNamer, draw, { role: 'rider' }).name;
   const swap = (o: number[]) => (shape === 'peak' ? { bold: [o[0], o[2], o[1]], key: o[1] } : shape === 'chain' ? { bold: [o[2], o[0], o[1]], key: o[0] } : { bold: [o[1], o[0], o[2]], key: o[0] });
   const ranked = ORDERS.map((o) => {
     const { bold, key } = swap(o), gap = schedule(leg, bold)[key] - schedule(leg, o)[key];
@@ -74,10 +79,13 @@ export function demands(shape: Shape, stops: Stop[], leg: Leg, rng: () => number
     return { o, k: cost * (1 + rng() * 0.2) + far * 4 + Math.max(0, gap - 34) * 1.5 + Math.max(0, 16 - gap) * 3 + Math.max(0, 4 - detour) * 3 };
   }).sort((p, q) => p.k - q.k);
   const safe = ranked[0].o, [x, y, z] = safe, S = schedule(leg, safe);
-  const make = (h: number, kind: DemandKind, due: number, floor: number, tip = 5, from = 0, until = due): Demand => ({
-    kind, stop: stops[h], due, floor, tip, from: Math.round(from), until: Math.round(until), who,
-    event: kind === 'order' ? `${who} walks off` : kind === 'surge' ? 'the last riders leave' : eventAt(stops[h], rng),
-  });
+  const make = (h: number, kind: DemandKind, due: number, floor: number, tip = 5, from = 0, until = due): Demand => {
+    const role = hubRole(stops[h]), name = riderName(castGender({ role, name: who, seed: who }), who);
+    return {
+    kind, stop: stops[h], due, floor, tip, from: Math.round(from), until: Math.round(until), who: name,
+    event: kind === 'order' ? `${name} walks off` : kind === 'surge' ? 'the last riders leave' : eventAt(stops[h], rng),
+    };
+  };
   const out: Demand[] = [];
   let bold: number[];
   switch (shape) {

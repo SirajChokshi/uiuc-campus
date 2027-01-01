@@ -7,8 +7,10 @@ import { clamp, ease, mix } from '../../../packs/jobs/rules.ts';
 import type { Figure } from '../../../packs/jobs/shift.ts';
 import { GOLD, type Result } from '../api.ts';
 import { announce, clearSpot, LIMIT, Approach, batter, burst, eitherKerb, go, helper, here, inLine, lane, lost, made, near, other, pose, prop, RepairKit, sfx, sized, slide, stay, straight, tap, through, verge, won, type Hazard } from './common.ts';
+import { castGender, speakOf } from '../../persona.ts';
 
 const WHO = 'Crew chief Odalys';
+const ofOdalys = (t: string) => speakOf(t, castGender({ role: 'float crew', name: WHO }));
 export const salvaging = (hard: number) => mix(6, 7, hard);
 export const RUSH = 15;
 
@@ -124,7 +126,7 @@ export const cart: Hazard<{ post: XZ; side: number }> = {
           else if (kit.got || ((t > 9 || h.age > LIMIT - 3 || !near(h, kit.at ?? spot.at, 80)) && kit.stow(dt))) h.done(kit.add(kit.got ? { ...result, note: 'Confetti refilled · repair kit collected' } : result));
         } else if (t > 1.1) h.done(result);
       },
-      goal: () => (phase === 'saved' ? (paradeFights() ? 'Grab the repair kit, or drive on' : 'Lead the parade on') : phase === 'work' ? (paradeFights() ? 'Guard Odalys while she saves the supplies' : 'Stay with Odalys while she saves the supplies') : `Deal with the toppled cart by ${name}`),
+      goal: () => (phase === 'saved' ? (paradeFights() ? 'Grab the repair kit, or drive on' : 'Lead the parade on') : phase === 'work' ? (paradeFights() ? ofOdalys('Guard Odalys while {she} saves the supplies') : ofOdalys('Stay with Odalys while {she} saves the supplies')) : `Deal with the toppled cart by ${name}`),
       hint() {
         switch (phase) {
           case 'ask': return close() ? `[E] save supplies${paradeFights() ? ' and a repair kit' : ''} · [H] dump it to gain time` : 'Save the supplies, or dump the cart to gain time';

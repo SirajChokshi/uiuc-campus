@@ -13,7 +13,7 @@ import { elapsed, endOf, follows, freshOffer, layout, leads, offerKey, offerSig,
 
 const readAt = new WeakMap<Message, number>();
 const POP = spring(20, 0.26), GLIDE = spring(16, 0.08), BOUNCE = spring(20, 0.36);
-const look = (c: Contact) => `${c.id}|${c.name}|${c.about ?? ''}|${c.color ?? ''}|${c.emoji ?? ''}|${JSON.stringify(c.glyph ?? '')}|${(c.members ?? []).join(',')}`;
+const look = (c: Contact) => `${c.id}|${c.name}|${c.about ?? ''}|${c.color ?? ''}|${c.emoji ?? ''}|${c.gender ?? ''}|${JSON.stringify(c.glyph ?? '')}|${(c.members ?? []).join(',')}`;
 
 interface Item { el: HTMLElement; col: HTMLElement; part: HTMLElement; stamp?: HTMLElement; stampKey: string; name?: HTMLElement; side?: HTMLElement; whoKey: string; react?: HTMLElement; reactKey: string; fit: boolean; bubble?: HTMLElement; media?: HTMLElement; mediaKey: string }
 

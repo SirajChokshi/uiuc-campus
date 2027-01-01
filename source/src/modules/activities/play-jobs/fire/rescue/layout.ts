@@ -80,10 +80,10 @@ function wall(c: PlanCtx, p: Place): Wall | null {
   };
 }
 
-function person(w: ReturnType<typeof castFor>[number], rng: Rng, v: Omit<VictimSpec, 'name' | 'role' | 'fuse'>, more: Record<string, unknown> = {}): VictimSpec {
+function person(w: ReturnType<typeof castFor>[number], rng: Rng, v: Omit<VictimSpec, 'name' | 'gender' | 'role' | 'fuse'>, more: Record<string, unknown> = {}): VictimSpec {
   const [escape, alone] = pick(ALONE[v.how], rng);
   const rescue: Part = { cast: w.cast, thanks: pick(THANKS[v.how], rng), alone, escape, plea: pick(PLEA[v.how], rng) };
-  return { ...v, name: w.name, role: w.role, fuse: 12, extra: { ...more, rescue } };
+  return { ...v, name: w.cast.name, gender: w.cast.gender, role: w.role, fuse: 12, extra: { ...more, rescue, part: w.cast.role, ...(w.was ? { was: [w.was] } : {}) } };
 }
 
 const pane = (w: Wall, s: number, floor: number, label: string, tough: number, more: Partial<SpotSpec> = {}) =>
@@ -139,7 +139,7 @@ function door(c: PlanCtx, p: Place, lax: boolean): Call | null {
   else if (edge + d * side > 3) { spots.push(pane(w, d - side * Math.min(3.5, edge + d * side), up, 'Hall window', 3.5 * g)); row.push(3); }
   const safe = refuge(c.roads.sites, at, w.way(-side, 0.5), blocksOf(spots));
   if (!safe) return null;
-  const [who] = castFor('door', p.setting, c.rng);
+  const [who] = castFor('door', p.setting, c.rng, 1, p);
   const recipe = timeIt({ spots, chains: [{ row, every: 12, hold: 16 }], victims: [person(who, c.rng, { at, safe, blockers: [1], how: 'door' }, { out: w.f.out })] },
     [{ what: 'victim', n: 0 }, { what: 'chain', n: 0, more: 1 }], c.level);
   return finish(c, 'door', p, recipe, rescueLines('door', p, [who.name], c.rng));
@@ -166,7 +166,7 @@ function cook(c: PlanCtx, p: Place, lax: boolean): Call | null {
   ];
   const safe = refuge(sites, at, w.way(-1, 1.2), blocksOf(spots, dressing));
   if (!safe) return null;
-  const [who] = castFor('cook', p.setting, c.rng);
+  const [who] = castFor('cook', p.setting, c.rng, 1, p);
   const recipe = timeSwitch({
     spots, stakes: [{ at: 1, fuse: 20, what: 'Save the kitchen', catches: 2 }],
     victims: [person(who, c.rng, { at, safe, blockers: [0], how: 'cornered' }, { out: w.f.out })], extra: { dressing },
@@ -195,7 +195,7 @@ function pair(c: PlanCtx, p: Place): Call | null {
   const sa = refuge(c.roads.sites, pa, w.way(-side, 0.6), blocks);
   const sb = sa && refuge(c.roads.sites, pb, w.way(side, 0.6), blocks, [sa]);
   if (!sa || !sb) return null;
-  const [x, y] = castFor('pair', p.setting, c.rng, 2);
+  const [x, y] = castFor('pair', p.setting, c.rng, 2, p);
   const recipe = timeIt({
     spots, victims: [
       person(x, c.rng, { at: pa, safe: sa, blockers: [1], how: 'door' }, { out: w.f.out }),
@@ -240,7 +240,7 @@ function driver(c: PlanCtx, p: Place): Call | null {
   const exit = local(mine.at, mine.yaw, 0.2, -1.6);
   const safe = refuge(c.roads.sites, exit, r.kerb ? r.street + Math.PI + 0.9 : r.ahead, blocksOf(spots));
   if (!safe) return null;
-  const [who] = castFor('driver', p.setting, c.rng);
+  const [who] = castFor('driver', p.setting, c.rng, 1, p);
   const recipe = timeIt({
     spots, hazards: [{ at: 2, source: 1, fuse: 12, ...(catches !== undefined ? { catches } : {}) }],
     victims: [person(who, c.rng, { at: mine.at, safe, blockers: [1], how: 'car', car })],
@@ -267,7 +267,7 @@ function roof(c: PlanCtx, p: Place): Call | null {
   const car = spots.push(auto(van, 'Delivery van', 5 * g, { kind: 'van', model: 'veh_car_van_cargo' })) - 1;
   const safe = refuge(sites, land, r.kerb ? r.ahead - 0.5 : r.street, blocksOf(spots));
   if (!safe) return null;
-  const [who] = castFor('roof', p.setting, c.rng), risk = `Save the ${prize[0]}`;
+  const [who] = castFor('roof', p.setting, c.rng, 1, p), risk = `Save the ${prize[0]}`;
   const recipe = timeIt({
     spots, stakes: [{ at: 1, fuse: 10, what: risk, catches: 2 }],
     victims: [person(who, c.rng, { at: local(van.at, van.yaw, -0.8), safe, blockers: [0], how: 'roof', car, up: 2.5 }, { land })],

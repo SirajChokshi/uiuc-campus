@@ -2,6 +2,7 @@ import type { XZ } from '../../../../core/data.ts';
 import { local } from '../../packs/jobs/roads.ts';
 import { driveTime } from '../../packs/jobs/rules.ts';
 import type { Ask, Call, Kind, Lines, Place, PlanCtx, Recipe, Setting } from './api.ts';
+import { settleCall } from './people.ts';
 import { hydrantFor, scout, sideOf } from './scout/scout.ts';
 import { Sim } from './sim/sim.ts';
 
@@ -15,5 +16,5 @@ export function makeCall(c: PlanCtx, kind: Kind, variant: string, place: Place, 
   const crowd: XZ[] = [];
   for (const u of [-6, 6, -10]) { const p = c.roads.verge(local(s.center, s.yaw, u), s.yaw, s.width, side, 0.6); if (p && crowd.length < 2) crowd.push(p); }
   const time = driveTime(s.leg, c.level, 10.5, 12, 8) + Math.ceil(10 + Sim.effort(recipe) * 1.3);
-  return { kind, variant, place, stop: s, time, recipe, lines, hydrant: hydrantFor(c.roads, s), crowd, ...more };
+  return settleCall({ kind, variant, place, stop: s, time, recipe, lines, hydrant: hydrantFor(c.roads, s), crowd, ...more });
 }

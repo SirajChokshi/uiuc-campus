@@ -326,6 +326,7 @@ export function coverIndex(layers) {
   const byName = new Map(L2.map((I) => [I.name, I]));
   return {
     cells, layers: L2, bare, ownerOf, ground, byName,
+    ownerNear: (k) => replaced.has(k),
     role: (id) => cells[id]?.role ?? 'alone',
     rank: (id) => cells[id]?.rank ?? 0,
     coarse: (id) => cells[id]?.coarse ?? NONE,

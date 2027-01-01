@@ -18,6 +18,7 @@ export interface Others {
   heads: (room: Place) => number;
   seen?: (q: XZ) => boolean;
   shun?: Set<number>;
+  clear?: (q: XZ) => boolean;
 }
 
 export function visitable(p: Place | undefined) {
@@ -28,7 +29,7 @@ const INTO = /^(office|open_office|meeting|classroom|lecture|lab|computer_lab|li
 
 export function onward(H: Hall, w: Walker, o: Others, rnd: () => number, reach = 30): Trip | null {
   const W = H.W, [fx, fz] = beside([0, 0], w.yaw, 1);
-  const clear = (q: XZ) => dist(q, o.me) > 2.5 && o.busy.every((b) => Math.abs(b[0] - q[0]) > 1.4 || dist(b, q) > 1.4);
+  const clear = (q: XZ) => dist(q, o.me) > 2.5 && (o.clear?.(q) ?? true) && o.busy.every((b) => Math.abs(b[0] - q[0]) > 1.4 || dist(b, q) > 1.4);
   const hidden = (q: XZ) => !!o.seen && dist(q, o.me) > 5 && !o.seen(q);
   const doors: { q: Seam; there: Place; score: number }[] = [], walked = new Map<number, number>([[w.place.i, 0]]);
   const todo: { p: Place; at: XZ; d: number }[] = [{ p: w.place, at: w.at, d: 0 }];
@@ -37,7 +38,7 @@ export function onward(H: Hall, w: Walker, o: Others, rnd: () => number, reach =
     for (const q of p.ways) {
       const there = H.places[q.a === p.i ? q.b : q.a], far = d + dist(at, q.at);
       if (!there || far > reach || o.taken.has(q) || (narrow(q) && dist(q.at, o.me) < 3)) continue;
-      if (passing(there)) { if (!walked.has(there.i)) { walked.set(there.i, far); todo.push({ p: there, at: q.at, d: far }); } continue; }
+      if (passing(there)) { if (!walked.has(there.i) && !o.shun?.has(there.i)) { walked.set(there.i, far); todo.push({ p: there, at: q.at, d: far }); } continue; }
       if (o.shun?.has(there.i) || far < 4) continue;
       const l = dist(w.at, q.at) || 1, on = ((q.at[0] - w.at[0]) * fx + (q.at[1] - w.at[1]) * fz) / l;
       doors.push({ q, there, score: on * 1.5 + rnd() * 1.5 - Math.abs(far - 12) * 0.06 - (w.was && dist(q.at, w.was) < 6 ? 3 : 0) });
@@ -74,7 +75,7 @@ export function onward(H: Hall, w: Walker, o: Others, rnd: () => number, reach =
 }
 
 export function choose(H: Hall, w: Walker, o: Others, rnd: () => number, span = 12, reach = 24): Trip | null {
-  const fresh = (q: XZ) => !w.was || dist(q, w.was) > 3;
+  const fresh = (q: XZ) => (!w.was || dist(q, w.was) > 3) && (o.clear?.(q) ?? true);
   const sameRoom = (p: Place, from: XZ, far: number, near = 3, fits: (q: XZ) => boolean = () => true): Trip | null => {
     const list = H.stations(p), ok = (q: XZ) => dist(q, from) > near && dist(q, from) < far && dist(q, o.me) > 2 && fresh(q) && fits(q) && o.busy.every((b) => Math.abs(b[0] - q[0]) > 1.4 || dist(b, q) > 1.4);
     const start = Math.floor(rnd() * list.length);
@@ -95,7 +96,7 @@ export function choose(H: Hall, w: Walker, o: Others, rnd: () => number, span = 
     const [fx, fz] = beside([0, 0], w.yaw, 1);
     const doors = here.ways.filter((q) => {
       const there = H.places[q.a === here.i ? q.b : q.a], d = dist(w.at, q.at);
-      return d < span + 4 && visitable(there) && !passing(there) && !o.taken.has(q) && dist(q.at, o.me) < reach && (!narrow(q) || dist(q.at, o.me) > 3);
+      return d < span + 4 && !o.shun?.has(there.i) && visitable(there) && !passing(there) && !o.taken.has(q) && dist(q.at, o.me) < reach && (!narrow(q) || dist(q.at, o.me) > 3);
     }).map((q) => {
       const there = H.places[q.a === here.i ? q.b : q.a], d = dist(w.at, q.at) || 1;
       const on = ((q.at[0] - w.at[0]) * fx + (q.at[1] - w.at[1]) * fz) / d;

@@ -1,3 +1,4 @@
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Appearance } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
@@ -7,8 +8,8 @@ import type { Figure, Shift } from '../packs/jobs/shift.ts';
 import { freeDoor, taken } from './door.ts';
 import { parked, watched } from './view.ts';
 
-export function caughtOut(sh: Shift<unknown>, v: Vehicle, look: Appearance, done: (f: Figure) => void): Figure | null {
-  const ctx = sh.s.ctx;
+export function caughtOut(sh: Shift<unknown>, v: Vehicle, given: Appearance, done: (f: Figure) => void): Figure | null {
+  const ctx = sh.s.ctx, look = personLook(given, { role: given.role ?? 'driver' }, ctx.services.characters);
   const own = carDoor(ctx, v), hemmed = !!own && taken(ctx, v, [own.at.x, own.at.z]) && watched(ctx, v.position);
   const out = hemmed ? null : driverOut(sh, v, look, done);
   if (out || !parked(ctx, v) || !watched(ctx, v.position)) return out;

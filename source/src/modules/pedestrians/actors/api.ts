@@ -1,6 +1,6 @@
 import type { XZ } from '../../../core/data.ts';
 import type { V3 } from '../../../core/physics.ts';
-import type { Anim } from '../../characters/api.ts';
+import type { Anim, Appearance, Gender, GenderVoice, Persona, Pronouns } from '../../characters/api.ts';
 import type { CabinSeat, SeatRole, Vehicle } from '../../vehicles/api.ts';
 import type { HitCause, NpcOptions, Ped, SayKind } from '../api.ts';
 
@@ -67,6 +67,14 @@ export interface Actor {
   readonly yaw: number;
   readonly state?: ActorState;
   readonly speed?: number;
+  readonly gender?: Gender;
+  readonly role?: string;
+  readonly name?: string;
+  readonly pronouns?: Pronouns;
+  readonly voice?: GenderVoice;
+  readonly persona?: Persona;
+  readonly appearance?: Appearance;
+  recast?(role: string, o?: { name?: string; gender?: Gender }): void;
   readonly ped?: Ped;
   readonly vehicle?: Vehicle | null;
   readonly cabinSeat?: CabinSeat | null;

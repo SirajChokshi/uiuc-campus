@@ -3,12 +3,12 @@ import { wrapAngle, yawFromDir } from '../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { throwFrom } from '../../characters/animseat/thrown.ts';
-import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import type { Anim, Character } from '../../characters/api.ts';
 import { beHeard } from '../../hud/njack/heard.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import { awaitShove, waits } from '../entry-mount/grab.ts';
 import { handOn, keepsPose, shove, shovedAlong, stumbleOn } from '../entry-mount/shoved.ts';
-import { occupantOf } from '../occupant.ts';
+import { bodyFor, driverOf, noteWalker, seatDriver, seenPerson, type Person, onFoot } from '../occupant.ts';
 import { frame, spot } from '../roadlife/state.ts';
 import { clamp, smooth } from '../twowheel/model.ts';
 import type { Car } from '../vehicle.ts';
@@ -24,7 +24,7 @@ const BIKE = ['Hey! Get off my bike!', 'That\'s my ride!', 'I was using that!', 
 const SCOOTER = ['Hey! That\'s on my account!', 'I was riding that!', 'Get your own scooter!'];
 
 interface Pulled {
-  c: Character; look: Appearance; from: V3; to: V3; yaw0: number; yaw: number; t: number; rate: number;
+  c: Character; look: Person; from: V3; to: V3; yaw0: number; yaw: number; t: number; rate: number;
   eject: () => void; kind: string; n: number;
   swap: number; who: { readonly position: V3 } | null;
 }
@@ -55,7 +55,7 @@ export function pullOff(ctx: Ctx, v: Car, eject: () => void) {
   if (!ridersMayBeHit() || !v.spec?.two || v.unoccupied || v.kind === 'police' || !S.pedestrians?.spawnActor || !C?.create || !C.clipInfo?.('stumble') || !ctx.scene || !ctx.physics?.raycast || !me) { eject(); return; }
   const to = landing(ctx, v, me);
   if (!to) { eject(); return; }
-  const ask = occupantOf(v), look = C.driver?.(v, ask) ?? ask, c = C.create(look);
+  const asked = driverOf(C, v), c = bodyFor(C, asked), look = seatDriver(C, v, seenPerson(C, c, asked, asked.role, true));
   const from = spot(v, 0, 0, v.seat.z);
   from.y = floor(ctx, from.x, from.z, v.position.y);
   const yaw = v.yaw + clamp(wrapAngle(yawFromDir(to.x - from.x, to.z - from.z) - v.yaw), -1.4, 1.4);
@@ -74,11 +74,12 @@ export function pullOff(ctx: Ctx, v: Car, eject: () => void) {
 function handOver(ctx: Ctx, p: Pulled) {
   const P = ctx.services.pedestrians, npc = P.spawnNpc, actor = P.spawnActor!, at = { ...p.to };
   const clip = (a: Anim, or: Anim) => (ctx.services.characters?.clipInfo?.(a) ? a : or);
-  P.spawnActor = (_at, _yaw, o) => { const a = actor(at, p.yaw, o); if (a) p.who = a; return a; };
+  P.spawnActor = (_at, _yaw, o) => { const a = actor(at, p.yaw, { ...o, ...onFoot(p.look), ...(o?.sex ? { sex: p.look.gender } : {}) }); if (a) { p.who = a; noteWalker(ctx.services.characters, a, p.look); } return a; };
   P.spawnNpc = (_at, _yaw, o) => {
-    const a: Actor | null = actor(at, p.yaw, { appearance: o?.appearance ?? p.look, anim: 'idle', greet: false, indoor: false, tone: () => 'annoyed' });
-    if (!a) { p.who = { position: at }; return npc(at, p.yaw, o); }
+    const a: Actor | null = actor(at, p.yaw, { ...onFoot(p.look), anim: 'idle', greet: false, indoor: false, tone: () => 'annoyed' });
+    if (!a) { p.who = { position: at }; return npc(at, p.yaw, { ...o, ...onFoot(p.look), ...(o?.sex ? { sex: p.look.gender } : {}) }); }
     p.who = a;
+    noteWalker(ctx.services.characters, a, p.look);
     const lines = p.kind === 'scooter' ? SCOOTER : BIKE, thief = ctx.services.player?.position;
     if (thief) a.face({ x: thief.x, y: thief.y, z: thief.z });
     if (a.ped) beHeard(a.ped.position);

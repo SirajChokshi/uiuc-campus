@@ -1,6 +1,8 @@
+import type { Appearance, Character } from '../../characters/api.ts';
 import type { OfficerInfo } from '../api.ts';
+import { personaFor } from '../people-cops/persona.ts';
 
-interface Follower { readonly position: { x: number; y: number; z: number }; readonly yaw: number; readonly n: number; readonly sees: boolean; readonly down?: boolean }
+interface Follower { readonly position: { x: number; y: number; z: number }; readonly yaw: number; readonly n: number; readonly sees: boolean; readonly down?: boolean; readonly ch?: Character; readonly look?: Appearance }
 
 const NONE: readonly OfficerInfo[] = Object.freeze([]);
 const views = new WeakMap<Follower, OfficerInfo>();
@@ -13,6 +15,9 @@ function view(r: Follower): OfficerInfo {
     views.set(r, (v = Object.freeze({
       id: -1 - r.n,
       position: Object.freeze({ get x() { return o.x; }, get y() { return o.y; }, get z() { return o.z; } }),
+      get gender() { return personaFor(null, r.ch?.appearance ?? r.look, r.ch, -1 - r.n).gender; },
+      get name() { return personaFor(null, r.ch?.appearance ?? r.look, r.ch, -1 - r.n).name; },
+      get look() { return r.ch?.appearance ?? r.look; },
       get yaw() { return r.yaw; },
       get state() { return r.down ? 'down' : r.sees ? 'chase' : 'search'; },
     })));

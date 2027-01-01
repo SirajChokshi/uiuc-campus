@@ -1,5 +1,7 @@
+import type { Gender } from '../../../../characters/api.ts';
 import type { VehicleKind } from '../../../../vehicles/api.ts';
 import type { Mood, Temper } from '../../../play-patience/patience.ts';
+import { castGender, speakOf } from '../../persona.ts';
 
 export interface Guide {
   name: string;
@@ -7,7 +9,7 @@ export interface Guide {
   firm: string;
   kind: VehicleKind;
   color: string;
-  sex: 'male' | 'female';
+  gender: Gender;
   age: 'young' | 'adult' | 'older';
   hello: string[];
   heckle: string[];
@@ -18,8 +20,10 @@ export interface Guide {
   sulk: string[];
 }
 
+const guideGender = (name: string) => castGender({ role: 'tour guide', name });
+
 export const MARV: Guide = {
-  name: 'Megaphone Marv', short: 'Marv', firm: 'Marv’s Marvels', kind: 'van', color: '#ff5d8f', sex: 'male', age: 'older',
+  name: 'Megaphone Marv', short: 'Marv', firm: 'Marv’s Marvels', kind: 'van', color: '#ff5d8f', gender: guideGender('Megaphone Marv'), age: 'older',
   hello: ['TESTING! {TO} belongs to Marv’s Marvels now!', 'Folks, on your left, a slowpoke. On your right, soon, {TO}!'],
   heckle: ['My van has cupholders AND history!', 'Is that your tour or a driving lesson?', 'Folks, wave at the amateurs!', 'I wrote three facts about this road. Two are true!', 'Marv’s Marvels: now with seatbelts!'],
   honk: ['Honk all you want! I’m louder!', 'That honk was off-key!'],
@@ -33,7 +37,7 @@ export const MARV: Guide = {
 };
 
 export const DOT: Guide = {
-  name: 'Clipboard Dot', short: 'Dot', firm: 'Dot’s Precision Tours', kind: 'suv', color: '#e879f9', sex: 'female', age: 'adult',
+  name: 'Clipboard Dot', short: 'Dot', firm: 'Dot’s Precision Tours', kind: 'suv', color: '#e879f9', gender: guideGender('Clipboard Dot'), age: 'adult',
   hello: ['Three stops. One clipboard. First to two wins. Starting at {TO}.', 'I have scheduled your defeat. It begins at {TO}.'],
   heckle: ['You are four seconds behind my projections.', 'I laminated this route. Did you?', 'Spontaneity is just poor planning.', 'My guests clap on the minute.'],
   honk: ['Noted. In red ink.', 'Horns are not on the itinerary.'],
@@ -47,7 +51,7 @@ export const DOT: Guide = {
 };
 
 export const KIP: Guide = {
-  name: 'Copycat Kip', short: 'Kip', firm: 'Kip’s Original Tours', kind: 'hatchback', color: '#ff6f91', sex: 'male', age: 'young',
+  name: 'Copycat Kip', short: 'Kip', firm: 'Kip’s Original Tours', kind: 'hatchback', color: '#ff6f91', gender: guideGender('Copycat Kip'), age: 'young',
   hello: ['Don’t mind me! I’m just… going the same way.', 'Lead on! Whatever you pick, I thought of first.'],
   heckle: ['Great turn. I invented that turn.', 'I’m not following you. I’m inspired.', 'Love your route. It’s mine now.', 'Kip’s Original Tours! Est. four seconds ago!'],
   honk: ['Beep beep! See, I can do that too.', 'I was about to honk first!'],
@@ -61,3 +65,7 @@ export const KIP: Guide = {
 };
 
 export const FOOLED = ['Behold, {TO}! Truly the jewel of… wait. What is this?', '{TO}! My greatest find! …Is this a parking spot?'];
+
+export const ofMarv = (t: string) => speakOf(t, MARV.gender);
+export const ofDot = (t: string) => speakOf(t, DOT.gender);
+export const ofKip = (t: string) => speakOf(t, KIP.gender);

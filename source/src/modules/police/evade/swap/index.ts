@@ -30,8 +30,8 @@ export const ALIKE = 0.55;
 
 const LINES = {
   found: ['I have eyes on the {old}. It is parked up.', 'Found the {old}! Moving in to check it.', 'That looks like our {old}. Nobody at the wheel.'],
-  empty: ['The {old} is empty. They may have switched cars.', 'Nobody in the {old}. Check every car leaving the area.', 'Engine is still warm in the {old}. Look at passing traffic.'],
-  leak: ['Caller says the suspect switched cars. Keep an eye on traffic.', 'A witness saw them change cars. Look twice at everyone.'],
+  empty: ['The {old} is empty. {She} may have switched cars.', 'Nobody in the {old}. Check every car leaving the area.', 'Engine is still warm in the {old}. Look at passing traffic.'],
+  leak: ['Caller says the suspect switched cars. Keep an eye on traffic.', 'A witness saw {him} change cars. Look twice at everyone.'],
   robbed: ['Report of a stolen car in the search area. Could be our suspect.', 'Someone just had their car taken nearby. Check that out.'],
   wary: ['That {new} is acting odd. Taking a closer look.', 'Hang on. Something is off about that {new}.', 'Keep an eye on the {new}.'],
   passed: ['Just a {new}. Not our car.', 'Negative, that {new} is clean.', 'Only a {new} going by. Still looking.'],

@@ -1,4 +1,5 @@
 import { length } from '../../controls/units.ts';
+import { watchPastimes } from '../../companions/games.ts';
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
@@ -349,3 +350,5 @@ export abstract class Stage {
   face(t: V3) { return yawFromDir(t.x - this.P.position.x, t.z - this.P.position.z); }
   screen(v: V3) { const q = this.tmp.set(v.x, v.y, v.z).project(this.s.ctx.camera); return { x: (q.x + 1) / 2, y: (1 - q.y) / 2, on: q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95 }; }
 }
+
+watchPastimes(Stage.prototype);

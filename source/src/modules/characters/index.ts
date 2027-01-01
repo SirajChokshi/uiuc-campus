@@ -21,6 +21,7 @@ import { extend, type MotionExtension } from './motionfx/registry.ts';
 import { standIn } from './hillclimb/walkin-folk-stand.ts';
 import { underfoot } from './animcrowd/footing.ts';
 import { loadBody } from './body.ts';
+import type { Gender } from './gender/index.ts';
 import { bodiesAhead } from './hillclimb/fzdrive-body.ts';
 import { Ahead } from './cabinfit/ahead.ts';
 import { BUDGETS, Crowds } from './crowds/index.ts';
@@ -100,7 +101,7 @@ function sync(cam: THREE.Camera) {
   roster.flush();
 }
 
-const empty = (): Character => { const object = new THREE.Group(); return { object, height: 1.72, play() {}, update() {}, setAppearance() {}, dispose: () => object.removeFromParent() }; };
+const empty = (gender: Gender): Character => { const object = new THREE.Group(); return { object, height: 1.72, gender, drawnGenders: () => ({ now: null, near: null, mid: null, far: null, impostor: null, levels: [] }), play() {}, update() {}, setAppearance() {}, dispose: () => object.removeFromParent() }; };
 
 export default defineModule({
   name: 'characters',
@@ -171,6 +172,7 @@ export default defineModule({
         const now = roster.people.driver(v, who, fresh, true), sat = steering.get(v);
         if (sat && singles.has(sat) && sat.appearance.identity !== now.identity) sat.setAppearance(now);
       },
+      genderOf: (a = {}) => (Hero.wants(a) ? roster.hero.genderOf(a) : roster.people.genderOf(a)),
       models: (outfit) => wardrobe.list(outfit),
       clipInfo(anim) {
         const c = roster.clips.clips.get(anim)?.clip;
@@ -181,7 +183,7 @@ export default defineModule({
       prepareSeat: (soon) => roster.cabins.ahead?.prepare(soon),
       create(a = {}) {
         const c = Single.make(roster, tier, a, Math.floor(rng() * 2 ** 31));
-        if (!c) return empty();
+        if (!c) return empty(Hero.wants(a) ? roster.hero.genderOf(a) : roster.people.genderOf(a));
         const dispose = c.dispose.bind(c);
         c.dispose = () => { singles.delete(c); dispose(); };
         singles.add(c);
@@ -197,6 +199,8 @@ export default defineModule({
         return h;
       },
     };
+    const resolve = ctx.services.characters.resolve!;
+    ctx.services.characters.resolve = (a = {}, opts) => (Hero.wants(a) ? roster.hero.resolve(a) : resolve(a, opts));
     const before = ctx.scene.onBeforeRender;
     ctx.scene.onBeforeRender = function (...args) {
       before.apply(this, args);

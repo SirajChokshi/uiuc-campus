@@ -17,6 +17,8 @@ import { cone, DISPLAY, halo, pin, region, surround } from './look/marks.ts';
 import { arrivals, frequency, MTD_CREDIT } from './phone.ts';
 import { MapBrowse } from './ninput/mapbrowse.ts';
 import { addressList, lotSpaces } from './lookup.ts';
+import { syncMapCompany } from './casey-objective/line.ts';
+import { goalTag } from './casey-objective/tag.ts';
 import { CATEGORIES, type Category, type Label, type Spot } from './places.ts';
 import { clamp, dist, distance, hours, money, plainName, shortAddress, shortStreet, stopBase, timer, type Line } from './util.ts';
 
@@ -516,6 +518,7 @@ export class BigMap implements Screen {
   frame(dt: number) {
     if (this.inside) { this.plan!.frame(dt); return; }
     if (VW() !== this.w || VH() !== this.hgt) this.resize();
+    if (syncMapCompany(this.nav.el, this.app.ctx.services.activities, say, this.app.goal.color || MAP.objective)) this.dirty = true;
     if (this.held.size) this.pan(dt);
     this.steer.frame(dt);
     const t = this.app.ctx.config.capture ? 1 : 1 - Math.exp(-dt * 16);
@@ -610,6 +613,7 @@ export class BigMap implements Screen {
       const [x, y] = to(r.target);
       boxes.push([x - 10, y - 10, x + 10, y + 10]);
       const name = r === app.goal ? S.activities?.objective?.title || 'Objective' : r.name;
+      if (r === app.goal) { const t = goalTag(g, S.activities, name, x, y, [this.inset(), this.inset() || this.side.offsetParent === null || getComputedStyle(this.side).visibility === 'hidden' ? 0 : this.side.offsetTop + this.side.offsetHeight + 12, w, H], app.goal.color || MAP.objective, (s) => width(s, 600, 12)); boxes.push(t.room); later.push(t.draw); continue; }
       if (name && !(r === app.nav && this.selected && this.isWaypoint(this.selected))) tag(name, x, y + (r === app.goal ? 22 : 14), r === app.goal ? app.goal.color || MAP.objective : '#dcb0ff', true);
     }
 

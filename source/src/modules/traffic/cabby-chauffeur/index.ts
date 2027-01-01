@@ -1,5 +1,6 @@
 import type { Ctx } from '../../../core/types.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
+import { ridersKept } from '../peaceful-borrow/borrow.ts';
 import { startHeight } from '../ground.ts';
 import type { Agent, Sim } from '../sim.ts';
 import type { Chauffeur } from './api.ts';
@@ -25,7 +26,7 @@ export function chauffeur<C extends Bound>(ctx: Ctx, sim: Sim, host: Host<C>): C
   const sweep = () => { for (const h of holds) if (ctx.time > h.until) { h.off(); holds.delete(h); } };
   return new Chauffeurs(sim, {
     agent: (v) => host.cars.get(v)?.a ?? null,
-    usable: (v) => v.driver !== 'player' && v.kind !== 'bike' && v.kind !== 'scooter' && v.health > 0 && S.vehicles.all.includes(v),
+    usable: (v) => v.driver !== 'player' && !ridersKept(v) && v.kind !== 'bike' && v.kind !== 'scooter' && v.health > 0 && S.vehicles.all.includes(v),
     take(v, make) {
       host.crew.release(v, true);
       host.wrecks.delete(v);

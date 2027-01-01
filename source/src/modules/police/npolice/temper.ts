@@ -79,14 +79,14 @@ export function blame(me: Body, o: Body, vx: number, vz: number, force: number, 
 }
 
 const WARNS = [[''], [''],
-  ['This pursuit is getting out of hand. Requesting authority to stop them.'],
+  ['This pursuit is getting out of hand. Requesting authority to stop {him}.'],
   ['We cannot contain this. I may need every unit in town.'],
   ['Dispatch, get the helicopter ready. We may need it.'],
 ];
 const SEEN: Record<Offence, string[]> = {
   traffic: ['Another car wrecked. This is getting dangerous.'],
-  cruiser: ['They just smashed straight into a cruiser!'],
-  walker: ['They clipped a pedestrian! This has to stop.'],
+  cruiser: ['{She} just smashed straight into a cruiser!'],
+  walker: ['{She} clipped a pedestrian! This has to stop.'],
 };
 
 export class Temper {

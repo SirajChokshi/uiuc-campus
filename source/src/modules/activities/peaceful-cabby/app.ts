@@ -1,4 +1,5 @@
 import { peaceful } from '../../../core/peaceful.ts';
+import { aboutRider } from '../cabby-core/gender.ts';
 import type { CabbyBooking, CabbyDrive, CabbyEvent, CabbyService, DriveState, Receipt, RideOffer } from '../cabby-core/api.ts';
 import { allowed, calm, calmLines, calmMood, calmOffer, calmRefusal, calmStop, friendly, knowPlaces } from './index.ts';
 
@@ -8,7 +9,7 @@ function offer(o: RideOffer): RideOffer {
   if (calmOffer(o)) return o;
   const r = o.rider;
   return {
-    ...o, rider: { ...r, mood: calmMood(r.mood), tag: calm(r.tag, 'Easygoing'), hint: calm(r.hint, 'Easygoing rider. Just get them there'), ...(r.note ? { note: calm(r.note) } : {}) },
+    ...o, rider: { ...r, mood: calmMood(r.mood), tag: calm(r.tag, 'Easygoing'), hint: calm(r.hint, aboutRider('Easygoing rider. Just get {him} there', r)), ...(r.note ? { note: calm(r.note) } : {}) },
     ...(o.via ? { via: { ...o.via, ask: calm(o.via.ask, 'Could we stop for a coffee on the way?'), thanks: calm(o.via.thanks, 'Perfect. Thank you!') } } : {}),
   };
 }

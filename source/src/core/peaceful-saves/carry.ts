@@ -1,5 +1,6 @@
 import type { XZ } from '../data.ts';
 import { allows } from '../peaceful.ts';
+import { borrowMayReturn } from '../peaceful-borrow/borrow.ts';
 import { calms, moneyOf, readSave, waypointOf, type Flags } from './index.ts';
 import { isModeKey, isRec, stripMode } from './mode.ts';
 import { isTempName } from './rules.ts';
@@ -19,6 +20,7 @@ const OPEN = new Set(['vehicles', 'traffic', 'police', 'veo']);
 
 export function rideMayReturn(r: Ride) {
   if (r.owner && !OPEN.has(r.owner)) return true;
+  if (borrowMayReturn(r)) return true;
   if (r.kind === 'police' || r.owner === 'police') return allows('police') && allows('theft');
   return !r.stolen || allows('theft');
 }

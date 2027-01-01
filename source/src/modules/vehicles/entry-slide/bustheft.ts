@@ -15,6 +15,7 @@ import { keptPlan } from '../carin/state.ts';
 import type { DoorGrip } from '../dooranim/api.ts';
 import { pressed } from '../entry-struggle/haste.ts';
 import { drivesAlone } from '../ngarage/alone.ts';
+import { bodyFor, driverOf, leavingPassenger, noteBody, noteWalker, personOf, seatedPassenger, seenPerson, saidBy, speakerFor, type Person, onFoot } from '../occupant.ts';
 import type { Car } from '../vehicle.ts';
 import { floorOf, placesFor, Route, soften, type Doorway, type Floor, type Places } from './busfloor.ts';
 import { act, unact, type Act, type Hands } from './buspose.ts';
@@ -54,9 +55,9 @@ class Leaver {
   readonly at: P2 = { x: 0, z: 0 };
   y = 0; yaw = 0; d = 0; pace = 0; ground: number;
   wait: number; rise: number; t = 0; up = false; done = false;
-  look: Appearance; actor: Actor | null = null; swap = 0; n = 0;
+  look: Person; actor: Actor | null = null; swap = 0; n = 0;
   hold = Infinity;
-  constructor(v: Car, c: Character, seat: CabinSeat, route: Route, door: Doorway, sill: number, ground: number, wait: number, rise: number, look: Appearance) {
+  constructor(v: Car, c: Character, seat: CabinSeat, route: Route, door: Doorway, sill: number, ground: number, wait: number, rise: number, look: Person) {
     this.c = c; this.seat = seat; this.route = route; this.door = door; this.sill = sill; this.ground = ground; this.wait = wait; this.rise = rise; this.look = look;
     this.k = act(c.object, v.object);
     this.k.seat = { x: seat.at.x, y: seat.at.y, z: seat.at.z, yaw: seat.yaw || 0 };
@@ -122,13 +123,16 @@ export function leavesBus(v: Car, look: Appearance): Climb | null {
   inner[inner.length - 1] = { x: Math.min(inner[inner.length - 1].x, floor.front.top), z: s.door };
   const route = new Route([...soften(inner), ...places.exit]);
   let c = !v.riderMine && v.rider ? v.rider : null;
-  if (c) v.rider = null; else { c = C.create(look); c.play('drive', 0); c.update(0.5); }
+  const seated = !c && look.gender ? personOf(C, look, 'bus_driver', look, true) : driverOf(C, v);
+  if (c) v.rider = null; else { c = bodyFor(C, seated); c.play('drive', 0); c.update(0.5); }
+  const who = seenPerson(C, c, seated, 'bus_driver', true);
+  noteBody(c, who);
   c.lookAt?.(null);
   ctx.scene.add(c.object);
   c.object.visible = true;
   v.cabin!.sit(c.object, seat, { keep: true });
   const m = MANNER[temper];
-  const driver = new Leaver(v, c, seat, route, floor.front, route.near({ x: s.hw, z: s.door }), places.landY - s.y, m.sit, m.rise, look);
+  const driver = new Leaver(v, c, seat, route, floor.front, route.near({ x: s.hw, z: s.door }), places.landY - s.y, m.sit, m.rise, who);
   const door: Door = { at: s.world(places.land, places.landY), side: 'right', lx: places.land.x, lz: places.land.z };
   const climb: Climb = { c, t: 0, dur: LIMIT + 1, door, clip: null, rate: 1, sx: seat.at.x, sy: driver.y, sz: seat.at.z };
   const approach = new Route(places.approach);
@@ -175,7 +179,7 @@ export function busStep(k: Climb, dt: number) {
 function say(sc: Scene, l: Leaver, text: string, kind: SayKind) {
   const at = l.c.object.position;
   beHeard(at);
-  sc.ctx.events?.emit('ped:say', { text, x: at.x, y: at.y + 2.1, z: at.z, ped: { id: sc.v.id * 8 + l.n, position: at, state: 'drive' }, kind });
+  sc.ctx.events?.emit('ped:say', { text, x: at.x, y: at.y + 2.1, z: at.z, ped: speakerFor(sc.v.id * 8 + l.n, at, l.look), ...saidBy(l.look), kind });
 }
 
 function show(k: Act, hands: Hands, on: number, dt: number) {
@@ -441,7 +445,7 @@ export function coachRiders(ctx: Ctx, cars: readonly Car[], budget: number, dt: 
   }
   const { v } = l, hour = ctx.services.env?.time ?? 12, k = l.riders.length;
   if (k < Math.min(l.picks.length, budget < 4 || hour < 6 || hour >= 22 ? 1 : 2)) {
-    const c = C.create({ seed: v.id * 7919 + 101 + k * 37, outfit: (v.id + k) % 3 ? 'student' : 'casual', backpack: false });
+    const c = seatedPassenger(C, v, k);
     c.object.userData.actor = true;
     v.cabin!.sit(c.object, l.picks[k]);
     c.play('drive', 0); c.update(1.5);
@@ -454,9 +458,9 @@ export function ridersLeave(v: Car, riders: readonly Character[], seats: readonl
   if (coverTheftOff()) return false;
   const sc = now;
   if (!sc || sc.v !== v || sc.over || !sc.live || !riders.length) return false;
-  const { s, floor } = sc, order = riders.map((c, i) => ({ c, seat: seats[i] })).filter((r) => r.seat).sort((a, b) => a.seat.at.z - b.seat.at.z);
+  const { s, floor } = sc, order = riders.map((c, i) => ({ c, seat: seats[i], k: i })).filter((r) => r.seat).sort((a, b) => a.seat.at.z - b.seat.at.z);
   const queue = new Map<Doorway, number>();
-  order.forEach(({ c, seat }, n) => {
+  order.forEach(({ c, seat, k }, n) => {
     const a = seat.at, stand = seat.yaw ? { x: a.x * 0.55, z: a.z } : { x: a.x * 0.6, z: a.z - 0.3 };
     let door = floor.front;
     for (const d of floor.more) if (Math.abs(d.z - a.z) < Math.abs(door.z - a.z) + 1.5 && s.room({ x: s.hw + 1.4, z: d.z + 0.8 }, sc.w.low)) door = d;
@@ -475,7 +479,7 @@ export function ridersLeave(v: Car, riders: readonly Character[], seats: readonl
     sc.ctx.scene.add(c.object);
     c.object.visible = true;
     v.cabin!.sit(c.object, seat, { keep: true });
-    const r = new Leaver(v, c, seat, route, door, route.near({ x: s.hw, z: door.z }), landY - s.y, 0.3 + n * 0.22, 0.4, c.appearance ?? { seed: v.id * 7919 + 101 + n * 37, outfit: 'casual', backpack: false });
+    const r = new Leaver(v, c, seat, route, door, route.near({ x: s.hw, z: door.z }), landY - s.y, 0.3 + n * 0.22, 0.4, leavingPassenger(sc.ctx.services.characters, v, k, c));
     r.n = n + 1;
     if (front) r.hold = Math.max(0, route.near({ x: lane, z: door.z - dir * 0.95 }) - nth * 0.75);
     put(sc, r);
@@ -519,8 +523,9 @@ function setDown(sc: Scene, r: Leaver, atOnce = false) {
   r.done = true;
   unact(r.c.object);
   const end = r.route.pts[r.route.pts.length - 1], at = sc.s.world(end, sc.s.y + r.ground), yaw = sc.s.yaw + r.route.yaw(r.route.len);
-  const a = (r.actor = sc.ctx.services.pedestrians?.spawnActor?.(at, yaw, { appearance: r.look, anim: 'idle', greet: false, indoor: false, tone: () => 'panic' }) ?? null);
+  const a = (r.actor = sc.ctx.services.pedestrians?.spawnActor?.(at, yaw, { ...onFoot(r.look), anim: 'idle', greet: false, indoor: false, tone: () => 'panic' }) ?? null);
   if (a) {
+    noteWalker(sc.ctx.services.characters, a, r.look);
     const off = () => { if (a.dismiss) void a.dismiss({ run: true }); else a.remove(); };
     const line = sc.said ? undefined : RIDERS[Math.abs(sc.v.id) % RIDERS.length];
     sc.said = true;

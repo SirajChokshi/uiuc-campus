@@ -7,9 +7,9 @@ import type { Cruiser, Host, Officer } from '../tactics/host.ts';
 import type { Indoors } from '../tactics/indoors.ts';
 import { delayFor, entryFor, gripFor, type Entry } from './rules.ts';
 
-const CHECK_LINES = ['Check the building by the scene. They may have ducked in.', 'One officer, take a look inside that entrance. Just in case.'];
+const CHECK_LINES = ['Check the building by the scene. {She} may have ducked in.', 'One officer, take a look inside that entrance. Just in case.'];
 const TURN_LINES = ['Nothing inside. Must have kept going.', 'Lobby is clear. I will leave it at that.'];
-const ONE_LINE = ['Suspect went inside. One officer is following them in.', 'They ducked indoors. Going in after them, and mind the revolving door.'];
+const ONE_LINE = ['Suspect went inside. One officer is following {him} in.', '{She} ducked indoors. Going in after {him}, and mind the revolving door.'];
 
 export class Doors {
   private ctx: Ctx;
@@ -118,7 +118,7 @@ export class Doors {
   over(I: Indoors) {
     const why = I.halls.over, w = this.h.wanted;
     if (!why) return false;
-    this.say('Officer', why === 'turned' ? this.pick(TURN_LINES) : 'Lost them in here. Pulling out.');
+    this.say('Officer', why === 'turned' ? this.pick(TURN_LINES) : 'Lost {him} in here. Pulling out.');
     this.ctx.services.hud?.toast(why === 'turned' ? 'The officer missed you. Lay low' : 'Lay low inside until the heat dies down', 3);
     this.h.known = I.door; this.h.knownVel = [0, 0]; this.h.lostTrail = true;
     w.grace = 0; w.unseen = w.memory; w.searching = true;

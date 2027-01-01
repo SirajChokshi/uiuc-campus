@@ -1,5 +1,6 @@
 import { allows } from '../peaceful.ts';
 import { friendly, offered, running } from './missions.ts';
+import { borrowCharge } from './borrow.ts';
 import { theftProceeds } from './words.ts';
 
 type Flags = Record<string, number | string | boolean>;
@@ -56,7 +57,7 @@ export function keepPurse(s: Purse) {
   let money = s.money, flags = wrap(s.flags);
   Object.defineProperty(s, 'money', {
     configurable: false, enumerable: true, get: () => money,
-    set: (v: number) => { if (shut() && !(v <= money)) return; money = v; },
+    set: (v: number) => { if (shut() && (!(v <= money) || (v < money && !paying && driving()))) return; money = v; },
   });
   Object.defineProperty(s, 'flags', {
     configurable: false, enumerable: true, get: () => flags,
@@ -87,6 +88,12 @@ export function earningsRefused(reason: string): boolean {
   return !friendly(offered(reason) ?? running());
 }
 
+let near = () => false, driving = () => false, paying = 0;
+export const watchBorrowPurse = (n: () => boolean, d: () => boolean) => { near = n; driving = d; };
+export const chargeWaived = (reason: string) => borrowCharge(reason, near()) && !friendly(running());
+
+function lawfullyPaid<T>(f: () => T) { paying++; try { return f(); } finally { paying--; } }
+
 const itemRefused = (k: string) => !allows('theft') && ITEM.test(k) && STOLEN.test(k) && !friendly(running());
 
 const ecos = new WeakSet<object>();
@@ -101,7 +108,8 @@ export function keepEconomy(e: Economy, s?: Purse) {
       Object.defineProperty(e, k, { configurable: true, enumerable: true, get: () => now, set: (g: NonNullable<Inner[K]>) => { if (g !== now) now = f(g); } });
     };
     wrap('earn', (earn) => (a, reason) => { if (!earningsRefused(String(reason ?? ''))) lawfully(() => earn.call(e, a, reason)); });
-    wrap('change', (change) => (d, reason) => { if (d <= 0 || !earningsRefused(String(reason ?? ''))) lawfully(() => change.call(e, d, reason)); });
+    wrap('pay', (pay) => (a, reason) => chargeWaived(String(reason ?? '')) || lawfullyPaid(() => pay.call(e, a, reason)));
+    wrap('change', (change) => (d, reason) => { if (d < 0 && chargeWaived(String(reason ?? ''))) return; if (d <= 0 || !earningsRefused(String(reason ?? ''))) lawfully(() => change.call(e, d, reason)); });
     wrap('set', (set) => (k, v) => { if (!itemRefused(k) || count(v) <= count(s?.flags[`activities.${k}`])) lawfully(() => set.call(e, k, v)); });
     wrap('bump', (bump) => (k, by) => (itemRefused(k) && (by ?? 1) > 0 ? count(s?.flags[`activities.${k}`]) : lawfully(() => bump.call(e, k, by))));
   }

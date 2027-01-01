@@ -1,13 +1,14 @@
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../../core/data.ts';
 import { yawForward } from '../../../../../core/geo.ts';
-import type { Anim } from '../../../../characters/api.ts';
+import { type Anim, firstName, personaOf } from '../../../../characters/api.ts';
 import { dist, type Path } from '../../../graph.ts';
 import { Kit } from '../../../packs/quadlife/mesh.ts';
-import { extra, type Who } from '../../../packs/story/cast.ts';
+import { type Who } from '../../../packs/story/cast.ts';
 import { pos } from '../../../packs/story/driver.ts';
 import { anim, attempt } from '../../../packs/story/hooks.ts';
 import type { Person } from '../../../packs/story/person.ts';
+import { guest as fairGuest } from '../../../play-world/finale/keep.ts';
 import { makeProp, type PropKind } from '../../../packs/story/props.ts';
 import { segDist } from '../../../packs/story/rules.ts';
 import { kit as game } from '../../../plan.ts';
@@ -17,9 +18,17 @@ import { PARTY, type CrewId, type Fair } from '../contract.ts';
 import { groupsFor, place, signFor, type Built, type Thing } from './layout.ts';
 import { build } from './pieces.ts';
 import { tierOf } from './shape.ts';
+import { extra, keepStory, storyLook } from '../../story-cast.ts';
+import { type Namer } from '../../persona.ts';
 
 const BUILT = new Set<string>(['tent', 'counter', 'flag', 'sign', 'easel', 'stage', 'speaker', 'lamp', 'rope', 'rug', 'beanbag', 'lights', 'floor', 'cooler', 'balloons', 'plinth']);
-const NAMES = ['Ivy', 'Gus', 'Maya', 'Jonah', 'Lucia', 'Rory', 'Hana', 'Rafael', 'Esme', 'Caleb', 'Zara', 'Owen', 'Talia', 'Milo'];
+export const NAMES = ['Ivy', 'Gus', 'Maya', 'Jonah', 'Lucia', 'Rory', 'Hana', 'Rafael', 'Esme', 'Caleb', 'Zara', 'Owen', 'Talia', 'Milo'];
+export const guestNamer: Namer = (g, s, used) => firstName(g, s, NAMES.filter((n) => !used.has(n)));
+const GUESTS = NAMES.map((name, k) => personaOf({ role: 'fairgoer', seed: 7300 + k * 131, name }));
+export const guestAt = (n: number, seed: number): Who => {
+  const who = GUESTS[n % GUESTS.length];
+  return extra(who.name, seed, 'fairgoer', who.gender);
+};
 const WELCOME: Record<CrewId, string[]> = { arlo: ['The sale’s this way!', 'Bargains ahead!'], bea: ['The stars are here!', 'Break a leg!'], sal: ['Lounge is that way!', 'Almost horizontal!'] };
 
 export interface Visitor { p: Person; pose: Anim; say?: string; greeted: boolean }
@@ -36,7 +45,10 @@ export function dress(f: Fair) {
   const look = lookOf(f.host, tier, groupsFor(f).map((g) => g.id), f.past.fund === PARTY);
   raiseFair(st, f, look, (set) => lay(f, set.root), (b, people, set) => {
     b.marks.forEach((m, i) => {
-      const p = people[i];
+      const w = storyLook(m.who, sv.characters, 'fairgoer');
+      m.who = w;
+      let p = people[i];
+      if (p && !keepStory(p, w, sv.characters)) { p.remove(); p = people[i] = fairGuest(set, st, `g${i}`, w, m.at, m.pose, m.face, 'stay'); }
       if (m.pose === 'sit_ground') p.watch = false;
       (m.greeter ? out.greeters : out.guests).push({ p, pose: m.pose, say: m.say, greeted: false });
     });
@@ -110,7 +122,7 @@ function lay(f: Fair, root: THREE.Group): Standing {
 
   let n = 0;
   const guest = (at: XZ, face: XZ, pose: Anim, say?: string, greeter = false): Mark => {
-    const who: Who = extra(NAMES[n % NAMES.length], 7300 + n * 131 + (f.ledger.seed % 50)); n++;
+    const who: Who = storyLook(guestAt(n, 7300 + n * 131 + (f.ledger.seed % 50)), st.ctx.services.characters, 'fairgoer'); n++;
     return { who, at, face, pose, say, greeter };
   };
 

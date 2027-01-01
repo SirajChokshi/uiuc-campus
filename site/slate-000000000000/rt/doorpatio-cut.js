@@ -62,7 +62,7 @@ fn run(g: u32, groups: u32, from_: u32) {
     if (kind == 0u) { continue; }
     let b0 = ctr[bk * 8u + 2u];
     var o = e.out;
-    if (kd < 5u && e.key != NONE) { o += ctr[CBIN + e.key * 2u + 1u]; } else { o += b0; }
+    if (kd < 5u && e.key != NONE) { o += ctr[CBIN + (e.key & 0xffffu) * 2u + 1u]; } else { o += b0; }
     let end = b0 + ctr[bk * 8u];
     if (o >= end) { continue; }
     let cnt = min(e.count, end - o);

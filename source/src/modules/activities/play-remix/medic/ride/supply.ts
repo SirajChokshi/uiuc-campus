@@ -5,6 +5,7 @@ import type { Bar, CallDef, Desk, Errand, Icon, Outfit, PlanCtx, Setting, Venue 
 import { legTime } from '../model.ts';
 import { spread } from '../places.ts';
 import { find, firstFit, paced } from './common.ts';
+import { helperRole } from '../people.ts';
 
 interface Run {
   id: string; trade: 'source' | 'order' | 'fragile'; title: string; cargo: string; icon: Icon;
@@ -32,12 +33,12 @@ function lay(c: PlanCtx, run: Run, loose: boolean): Data | null {
   const A = a.stop.center;
   if (run.trade === 'fragile') {
     const b = find(c, { settings: run.to, from: A, near: 250, far: 400, avoid: [A] }, loose);
-    return b && { run, who: c.name(), a, b, c: null, legs: [L(a, b)] };
+    return b && { run, who: c.name(helperRole(b.name, run.outfit)), a, b, c: null, legs: [L(a, b)] };
   }
   if (run.trade === 'order') {
     const b = find(c, { settings: run.to, from: A, near: 130, far: 240, avoid: [A] }, loose);
     const e = b && find(c, { settings: run.to, from: A, near: 160, far: 280, avoid: [A, b.stop.center], accept: (v) => dist(v.stop.center, b.stop.center) > 100 && L(b, v) < 320 && L(v, b) < 340 }, loose);
-    return b && e ? { run, who: c.name(), a, b, c: e, legs: [L(a, b), L(a, e), L(b, e), L(e, b)] } : null;
+    return b && e ? { run, who: c.name(helperRole(b.name, run.outfit)), a, b, c: e, legs: [L(a, b), L(a, e), L(b, e), L(e, b)] } : null;
   }
   const b = find(c, { settings: run.to, from: A, near: 150, far: 280, avoid: [A] }, loose);
   if (!b) return null;
@@ -45,7 +46,7 @@ function lay(c: PlanCtx, run: Run, loose: boolean): Data | null {
   const e = find(c, { settings: run.from, from: A, near: 140, far: 340, avoid: [A, b.stop.center], accept: (v) => { const x = c.drive(c.from, v.stop.center) + L(v, b) - short; return x > 80 && x < 240 && dist(v.stop.center, b.stop.center) > 100; } }, loose);
   if (!e) return null;
   const other = c.drive(c.from, e.stop.center) + L(e, b), [q, full] = other < short ? [e, a] : [a, e];
-  return { run, who: c.name(), a: q, b, c: full, legs: [L(q, b), L(full, b), Math.max(0, c.drive(c.from, full.stop.center) - c.drive(c.from, q.stop.center))] };
+  return { run, who: c.name(helperRole(b.name, run.outfit)), a: q, b, c: full, legs: [L(q, b), L(full, b), Math.max(0, c.drive(c.from, full.stop.center) - c.drive(c.from, q.stop.center))] };
 }
 
 export const supply: CallDef<Data> = {
@@ -72,7 +73,7 @@ export const supply: CallDef<Data> = {
 
     const post = (v: Venue, outfit: Outfit, name?: string) => {
       const [x, y] = spread(d.roads, v.stop, 2, 3);
-      folk.set(v, d.extra(x, { outfit, face: v.stop.lane, pose: 'idle', name, role: 'ally' }));
+      folk.set(v, d.extra(x, { outfit, face: v.stop.lane, pose: 'idle', name, role: 'ally', group: v.name }));
       d.prop(run.prop === 'box' || v !== b ? 'box' : run.prop, y, v.stop.yaw);
     };
     const wave = (v: Venue) => { const f = folk.get(v); f?.dismiss('cheer'); folk.delete(v); };

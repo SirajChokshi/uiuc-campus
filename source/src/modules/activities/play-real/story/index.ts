@@ -1,3 +1,5 @@
+import { actorOpts, ahead } from '../cast/gender.ts';
+import { SEEDED, stamp } from '../../play-story/people.ts';
 import type { Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import type { V3 } from '../../../../core/physics.ts';
@@ -26,7 +28,8 @@ export const install: Install = (ctx, real) => {
   worlds.set(ctx.services, w);
   const peds = ctx.services.pedestrians, spawn = peds?.spawnActor;
   if (spawn) peds.spawnActor = (at, yaw, o) => {
-    const who = spawn.call(peds, at, yaw, o);
+    const look = o?.appearance && o.greet ? ahead(o.appearance, o.name, o.role || 'host', ctx.services.characters, false, o.gender) : undefined;
+    const who = spawn.call(peds, at, yaw, look ? actorOpts(o, look) : o);
     if (who && o?.greet && o.invulnerable && o.unseen !== undefined && !real.activity()) {
       enlistHost(ctx, who, { at: Array.isArray(at) ? [at[0], at[1]] : [at.x, at.z], yaw, role: { idle: o.anim ?? 'idle' } });
     }
@@ -88,15 +91,14 @@ function tend(w: World, k: Post, dt: number) {
   return true;
 }
 
-const NAMES: Record<number, string> = { 4127: 'Casey', 900: 'Tour guide', 901: 'Tour guide', 902: 'Tour guide', 5150: 'Study buddy', 9077: 'Zip', 7311: 'Classmate' };
 
 export function greeter(ctx: Ctx, at: V3, off: (() => void) | undefined, seed?: number) {
   const w = of(ctx);
   if (!w || !off) return off;
   const p = w.real.near(at.x, at.z, 1).filter((q) => q.actor && !q.released).at(-1);
   if (!p) return off;
-  const a = w.real.activity(), name = seed === undefined ? undefined : NAMES[seed];
-  w.real.person(p.actor!, { role: greeterRole(a?.kind), ...(name ? { name } : {}), ...(a?.kind === 'intro' ? { source: 'opening' } : {}) });
+  const a = w.real.activity(), known = seed === undefined ? undefined : SEEDED[seed], name = known?.name;
+  w.real.person(p.actor!, { role: greeterRole(a?.kind), ...(name ? { name } : {}), ...(known && p.look ? { look: stamp(p.look, { name, role: known.role, gender: known.gender }) } : {}), ...(a?.kind === 'intro' ? { source: 'opening' } : {}) });
   return () => { off(); gone.add(p); w.left = { p, seed }; };
 }
 

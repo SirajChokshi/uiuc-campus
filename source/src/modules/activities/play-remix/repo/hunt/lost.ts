@@ -1,3 +1,4 @@
+import type { Gender } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
 import type { Markers } from '../../../fx.ts';
@@ -10,9 +11,11 @@ import { gigDef, type Folk, type Gig, type Hint, type Offer, type Run } from '..
 import { clamp, mix, mmss, paceScore } from '../rules.ts';
 import { areaAround, bearing, fit, hideNear, pathOf, standNear, type Hide } from './layout.ts';
 import { due, Flasher, settle, up, where } from './live.ts';
-import { fill, LOST, tint, NAMES, SELL, SELLERS, SOLD, type LostTale } from './tales.ts';
+import { fill, LOST, tint, witnessNamer, SELL, sellerNamer, SOLD, type LostTale } from './tales.ts';
+import { drawNamed, nthNamed } from '../../persona.ts';
+import { friendLook } from '../people.ts';
 
-interface Lead { at: XZ; name: string }
+interface Lead { at: XZ; name: string; gender?: Gender }
 interface Data { hide: Hide; way: XZ[]; leads: Lead[]; seller: Lead; par: number; fee: number }
 
 export const FOB = 110, SPOT = 14, PING = 26;
@@ -61,8 +64,8 @@ class Lost implements Gig {
     const r = this.r;
     r.goal(`Meet ${this.o.client.name} at ${this.o.place.name}`, this.o.place.curb);
     const s = this.d.seller;
-    r.expect?.(s.at, kit.yawTo(s.at, this.o.place.curb), { name: s.name, anim: 'hands_on_hips', role: 'extra', look: kit.student(r.rng, { outfit: 'casual', backpack: false }) });
-    if (this.tale.id === 'forgot') this.d.leads.forEach((l, i) => r.expect?.(l.at, r.rng() * 6.28, { name: l.name, anim: i ? 'look_around' : 'phone', role: 'extra' }));
+    r.expect?.(s.at, kit.yawTo(s.at, this.o.place.curb), { name: s.name, anim: 'hands_on_hips', role: 'extra', look: { ...kit.student(r.rng, { outfit: 'casual', backpack: false }), ...friendLook(this.d.seller.name, undefined, 'seller') } });
+    if (this.tale.id === 'forgot') this.d.leads.forEach((l, i) => r.expect?.(l.at, r.rng() * 6.28, { name: l.name, look: friendLook(l.name, undefined, 'witness', 0, l.gender), anim: i ? 'look_around' : 'phone', role: 'extra' }));
   }
 
   private spawn() {
@@ -92,7 +95,7 @@ class Lost implements Gig {
     r.music(0.35, 'explore');
     this.leads = this.d.leads.map((l) => ({ l, f: null, done: false, age: -1, offs: [] }));
     this.show(0);
-    const s: Open = (this.seller = { l: this.d.seller, f: r.person(this.d.seller.at, kit.yawTo(this.d.seller.at, this.o.place.curb), { name: this.d.seller.name, anim: 'hands_on_hips', role: 'extra', look: kit.student(r.rng, { outfit: 'casual', backpack: false }) }), done: false, age: -1, offs: [] });
+    const s: Open = (this.seller = { l: this.d.seller, f: r.person(this.d.seller.at, kit.yawTo(this.d.seller.at, this.o.place.curb), { name: this.d.seller.name, anim: 'hands_on_hips', role: 'extra', look: { ...kit.student(r.rng, { outfit: 'casual', backpack: false }), ...friendLook(this.d.seller.name, undefined, 'seller') } }), done: false, age: -1, offs: [] });
     const at = () => (up(s.f) ? s.f.at : s.l.at);
     s.offs.push(r.mark(at, `${s.l.name}: sells the spot`, { color: COOL, icon: 'star' }));
     s.offs.push(r.use({ label: `Buy the car’s location ($${this.d.fee} off your pay)`, at, radius: 3.5, ready: () => this.stage === 'seek' && !s.f?.hurt, run: () => this.buy() }));
@@ -108,7 +111,7 @@ class Lost implements Gig {
     const q = this.leads[i], r = this.r;
     if (!q) return;
     if (this.tale.id === 'forgot') {
-      q.f = r.person(q.l.at, r.rng() * 6.28, { name: q.l.name, anim: i ? 'look_around' : 'phone', role: 'extra' });
+      q.f = r.person(q.l.at, r.rng() * 6.28, { name: q.l.name, look: friendLook(q.l.name, undefined, 'witness', 0, q.l.gender), anim: i ? 'look_around' : 'phone', role: 'extra' });
       const at = () => (up(q.f) ? q.f.at : q.l.at);
       q.offs.push(r.mark(at, `Ask ${q.l.name}`, { color: r.s.color, icon: 'target' }));
       q.offs.push(r.use({ label: `Ask ${q.l.name} about the ${this.o.car.name}`, at, radius: 4, ready: () => this.stage === 'seek' && !q.done && !q.f?.hurt, run: () => this.learn(i) }));
@@ -315,14 +318,14 @@ export const lost = gigDef<Data>({
       if (!p) return null;
       h = { hide: { at: p.lane, yaw: p.yaw, curb: p.curb, street: p.street }, way: pathOf([place.curb, p.curb]) };
     }
-    const { hide, way } = h, car = b.car(), c = b.client, k = Math.floor(b.rng() * NAMES.length);
+    const { hide, way } = h, car = b.car(), c = b.client, k = Math.floor(b.rng() * 1000);
     const n = v.id === 'forgot' ? 2 : v.id === 'trail' ? 3 : 0, leads: Lead[] = [];
     for (let i = 0; i < n; i++) {
       const at = way.sample(way.length * (v.id === 'forgot' ? [0.22, 0.58][i] : [0.2, 0.45, 0.7][i])).at;
-      leads.push({ at: v.id === 'forgot' ? standNear(b.sites, at) : at, name: NAMES[(k + i) % NAMES.length] });
+      leads.push({ at: v.id === 'forgot' ? standNear(b.sites, at) : at, ...(({ name, gender }) => ({ name, gender }))(nthNamed(witnessNamer, i, k, { role: 'witness' })) });
     }
     const away = kit.yawTo(way.sample(15).at, place.curb) + 1.2;
-    const seller = { at: b.sites.nearby(place.curb, 9, 14, away), name: pick(SELLERS, b.rng) };
+    const seller = { at: b.sites.nearby(place.curb, 9, 14, away), name: drawNamed(sellerNamer, b.rng(), { role: 'seller' }).name };
     const par = Math.round(way.length / mix(5, 5.8, b.hard) + (v.id === 'forgot' ? 16 : v.id === 'fob' ? 18 : 10));
     const w = { c: c.name, w: c.whose, car: car.name, p: place.name };
     return {

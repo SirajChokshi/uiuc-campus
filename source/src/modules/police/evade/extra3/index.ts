@@ -29,12 +29,12 @@ interface Post {
 interface Watch { c: Cruiser; at: XZ; way: Way; age: number; there: number }
 
 const LINES = {
-  cut: ['They cut off the road! I cannot follow.', 'Rider went down a path. No way through for cars.', 'Lost them to the footpath. Somebody get ahead!'],
-  foot: ['I am ahead on the path. Send them my way.', 'Moving up the path to meet them.', 'I will cut them off on foot.'],
-  car: ['Heading round to where that path comes out.', 'I will cover the far end.', 'Going round the block to meet them.'],
-  slip: ['Went right past me!', 'Missed! They slipped by.'],
-  grab: ['Got a hand on them!', 'Clipped them. Keep pushing!'],
-  feint: ['They turned off. Wrong end!', 'Not coming out here. They doubled back.'],
+  cut: ['{She} cut off the road! I cannot follow.', 'Rider went down a path. No way through for cars.', 'Lost {him} to the footpath. Somebody get ahead!'],
+  foot: ['I am ahead on the path. Send {him} my way.', 'Moving up the path to meet {him}.', 'I will cut {him} off on foot.'],
+  car: ['Heading round to where that path comes out.', 'I will cover the far end.', 'Going round the block to meet {him}.'],
+  slip: ['Went right past me!', 'Missed! {She} slipped by.'],
+  grab: ['Got a hand on {him}!', 'Clipped {him}. Keep pushing!'],
+  feint: ['{She} turned off. Wrong end!', 'Not coming out here. {She} doubled back.'],
 };
 
 export class Ride implements Layer {

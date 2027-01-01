@@ -1,13 +1,15 @@
+import type { Gender } from '../../../characters/api.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Path } from '../../graph.ts';
 import { placeName, type Hub, type Network } from '../../packs/veo/hubs.ts';
 import { rngFrom, type Sites } from '../../sites.ts';
 import { courseFor, destinations, detourOn, type Course, type Detour, type Way } from './courses.ts';
-import { CROWDS, ERRANDS, fill, FRIENDS, type Errand, type Kind } from './errands.ts';
+import { CROWDS, ERRANDS, fill, friendNamer, type Errand, type Kind } from './errands.ts';
 import { creditFor, errandAt, isKind, parFor } from './rules.ts';
+import { groupOf, nthNamed } from '../persona.ts';
 
 export interface Branch { way: Way; label: string; busy: boolean;   par?: number;   from: number; to: number; detour?: Detour }
-export interface Stop { branch: number; at: XZ; s: number; friend: string; what: string; ask: string; thanks: string; icon: NonNullable<Errand['stops']>[number]['icon']; must: boolean; credit: number }
+export interface Stop { branch: number; at: XZ; s: number; friend: string; gender?: Gender; role?: string; what: string; ask: string; thanks: string; icon: NonNullable<Errand['stops']>[number]['icon']; must: boolean; credit: number }
 export interface Card { branch: number; at: XZ; s: number }
 export interface Setup {
   errand: Errand; course: Course; kind: Kind;
@@ -70,14 +72,14 @@ export function setupFor(atlas: Atlas, n: number, forced?: ReturnType<typeof par
   const at = forced?.course ?? turn + Math.floor(turn / 6), seed = `${errand.title}:${at}`;
   const rng = rngFrom(seed), sites = atlas.net.sites, hard = Math.min(1, turn / 10);
   const course = errand.kind === 'detour' ? atlas.trippable(at) : atlas.forked(at);
-  const f0 = Math.floor(rng() * FRIENDS.length), friend = (i: number) => FRIENDS[(f0 + i) % FRIENDS.length];
+  const f0 = Math.floor(rng() * 1000), friend = (i: number, place: string) => nthNamed(friendNamer, i, f0, { role: 'friend', group: groupOf(place, false) });
   const crowd = CROWDS[(turn + Math.floor(rng() * CROWDS.length)) % CROWDS.length];
   const fast: Branch = { way: course.fast, label: 'Busy shortcut', busy: true, from: course.fork[0], to: course.join[0] };
   const quiet: Branch | null = course.quiet ? { way: course.quiet, label: 'Quiet way', busy: false, from: course.fork[1], to: course.join[1] } : null;
   const S: Setup = { errand, course, kind: errand.kind, branches: quiet ? [fast, quiet] : [fast], crowds: course.crowds, crowd, stops: [], cards: [], deck: 0, rival: 0, par: 0, hard, seed };
   const stop = (i: number, branch: number, p: XZ, s: number, name: string, must: boolean, credit: number): Stop => {
-    const d = errand.stops![i], f = friend(i);
-    return { branch, at: p, s, friend: f, what: d.what, ask: fill(d.ask, name, f), thanks: d.thanks, icon: d.icon, must, credit };
+    const d = errand.stops![i], { name: f, gender, role } = friend(i, name);
+    return { branch, at: p, s, friend: f, gender, role, what: d.what, ask: fill(d.ask, name, f), thanks: d.thanks, icon: d.icon, must, credit };
   };
   const via = (d: Detour, label: string): Branch => ({ way: d.way, label, busy: false, from: d.from, to: d.to, detour: d });
   const plain: Branch = { ...fast, label: 'Straight there', busy: false };

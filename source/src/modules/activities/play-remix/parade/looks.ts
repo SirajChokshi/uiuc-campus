@@ -5,6 +5,9 @@ import type { Anim, Appearance, Character, RideFit } from '../../../characters/a
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { FLOAT_DECK, prop } from '../../packs/jobs/props.ts';
 import { Synth, type Voice } from '../../packs/quadlife/synth.ts';
+import { castLook, type CastLook, castModelGender, castNameGender, groupOf, groupRole, knownModels, recurringLook } from '../persona.ts';
+import { MARSHAL } from './api.ts';
+import { pickModel, type ModelInfo } from '../../../characters/api.ts';
 
 export { FLOAT_DECK };
 
@@ -123,8 +126,10 @@ const PEOPLE = {
   cheerleader: { job: 'parade_cheer', match: /cheerlead|cheer/, now: { outfit: 'athlete', shirt: '#f26a1b', backpack: false } },
   court: { match: /homecoming|court|prom/, now: { outfit: 'casual', shirt: '#e2457a', backpack: false } },
   crew: { match: /float[_ -]?crew|parade[_ -]?crew/, now: { outfit: 'casual', shirt: '#f26a1b', backpack: false } },
+  player: { match: /football|softball|baseball|jersey/, now: { outfit: 'athlete', shirt: '#f26a1b', backpack: false } },
 } satisfies Record<string, Cast>;
 export type Who = keyof typeof PEOPLE;
+const ROLES: Record<Who, string> = { marshal: 'parade marshal', band: 'band member', prankster: 'prankster', judge: 'judge', cheerleader: 'cheerleader', court: 'homecoming court', crew: 'float crew', player: 'player' };
 
 interface Ride { match: RegExp; kind: VehicleKind; color: string }
 const RIDES = {
@@ -347,8 +352,17 @@ export class Looks {
   riders(i: number | 'rival'): Who[] {
     if (i === 'rival') return ['prankster', 'prankster', 'prankster'];
     const id = this.floats[i], key = FLOATS[i]?.key, n = this.anchors(id, /^(anchor_)?crew_/).length || 3;
-    const who: Who[] = key === 'court' ? ['court', 'court', 'court'] : key === 'football' ? ['cheerleader', 'cheerleader', 'band'] : key === 'drum' ? ['band', 'band', 'cheerleader'] : ['crew', 'band', 'cheerleader'];
+    const who: Who[] = key === 'court' ? ['court', 'court', 'court'] : key === 'football' ? ['player', 'cheerleader', 'band'] : key === 'drum' ? ['band', 'band', 'cheerleader'] : ['crew', 'band', 'cheerleader'];
     return who.slice(0, n);
+  }
+  riderRole(i: number | 'rival', who: Who, k: number) {
+    if (i === 'rival') return ROLES[who];
+    const id = this.floats[i], key = FLOATS[i]?.key, name = this.floatName(i);
+    if (key === 'court') return k === 0 ? 'homecoming queen' : k === 1 ? 'homecoming king' : ROLES[who];
+    const group = [name, key, id?.replace(/_/g, ' ')].find((g) => groupOf(g, true));
+    if (!group) return ROLES[who];
+    if (who === 'player') return key === 'football' ? 'football' : groupRole(ROLES[who], group);
+    return groupOf(group, false) ? groupRole(ROLES[who], group) : ROLES[who];
   }
 
   float(i: number | 'rival', v: Vehicle): FloatLook {
@@ -390,17 +404,25 @@ export class Looks {
     return g;
   }
 
-  person(who: Who, seed: number): Appearance {
-    const c: Cast = PEOPLE[who], list = this.cast(who, c.match);
-    if (c.job && this.ctx?.assets?.get?.(c.model ?? `chr_${c.job}_f`)) return { seed, outfit: 'staff', occupation: c.job, backpack: false, ...(c.model ? { model: c.model } : {}) };
-    if (list.length) return { seed, model: list[Math.abs(seed) % list.length], backpack: false };
-    return { seed, ...c.now };
+  person(who: Who, seed: number, name?: string, role = ROLES[who]): CastLook {
+    const c: Cast = PEOPLE[who], C = this.ctx?.services?.characters;
+    const { gender } = castLook({ seed }, { role, name: name ?? (who === 'marshal' ? MARSHAL : undefined) }, C);
+    const own = { seed, gender, role };
+    if (c.job) {
+      const model = c.model && castModelGender({ id: c.model }) === gender ? c.model : undefined;
+      const has = (id: string) => !!this.ctx?.assets?.get?.(id);
+      if (has(model ?? `chr_${c.job}_f`) || has(`chr_${c.job}_m`)) return { ...own, outfit: 'staff', occupation: c.job, backpack: false, ...(model ? { model } : {}) };
+    }
+    const m = pickModel(knownModels(this.cast(who, c.match)), gender, seed);
+    const plain: CastLook = m ? { ...own, model: m.id, backpack: false } : { ...c.now, ...own };
+    const named = name ?? (who === 'marshal' ? MARSHAL : undefined);
+    return named && castNameGender(named) ? recurringLook(C, { name: named, id: `parade:${named}`, gender, shirt: c.now.shirt, backpack: false, outfit: c.now.outfit === 'player' ? undefined : c.now.outfit }, plain, role) : plain;
   }
-  private casts = new Map<Who, string[]>();
+  private casts = new Map<Who, ModelInfo[]>();
   private cast(who: Who, re: RegExp) {
     let l = this.casts.get(who);
     if (!l) {
-      l = (this.ctx?.services.characters?.models?.() ?? []).filter((m) => { const w = `${m.id} ${m.name} ${m.occupation ?? ''}`.toLowerCase(); return re.test(w) && (who !== 'band' || /parade|march|drum/.test(w)); }).map((m) => m.id);
+      l = (this.ctx?.services.characters?.models?.() ?? []).filter((m) => { const w = `${m.id} ${m.name} ${m.occupation ?? ''}`.toLowerCase(); return re.test(w) && (who !== 'band' || /parade|march|drum/.test(w)); });
       this.casts.set(who, l);
     }
     return l;

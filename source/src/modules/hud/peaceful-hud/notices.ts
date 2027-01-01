@@ -1,6 +1,7 @@
 import { peaceful } from '../../../core/peaceful.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { actShown, goalHidden } from './block.ts';
+import { borrowWords } from './borrow.ts';
 
 interface Host { toast(t: string, sec?: number, over?: boolean): void; banner(title: string, sub?: string, tone?: string): unknown }
 
@@ -18,6 +19,6 @@ export function calmNotices(host: object, ctx: Ctx) {
   ctx.events.on('activity:end', ({ activity }) => {
     if (activity && !actShown(ctx.services.activities, activity)) ended = ctx.time;
   });
-  o.toast = (t, sec, over) => { if (!over && t && runNotice(t) && hush()) return; toast(t, sec, over); };
-  o.banner = (t, sub, tone) => (t && runNotice(`${t} ${sub ?? ''}`) && hush() ? undefined : banner(t, sub, tone));
+  o.toast = (t, sec, over) => { if (!over && t && runNotice(t) && hush()) return; toast(borrowWords(t), sec, over); };
+  o.banner = (t, sub, tone) => (t && runNotice(`${t} ${sub ?? ''}`) && hush() ? undefined : banner(borrowWords(t), sub && borrowWords(sub), tone));
 }

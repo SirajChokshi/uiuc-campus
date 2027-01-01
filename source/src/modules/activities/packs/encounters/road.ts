@@ -3,6 +3,7 @@ import { variantAllowed } from '../../peaceful-encounters/rules.ts';
 import { toolbox, trafficCone, triangle } from './props.ts';
 import { breakdowns } from '../../play-remix/stranded/index.ts';
 import type { XZ } from '../../../../core/data.ts';
+import { joinEncounter } from '../../companions/encounters.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { dist, type Path } from '../../graph.ts';
@@ -70,7 +71,7 @@ export const classicStranded: Kind<Stranded> = {
   stage(l, st, e) {
     const { who, k } = l, jump = !l.kit;
     if (!variantAllowed('stranded', jump ? 'classic-jump' : 'classic-kit')) return null;
-    const site = wreck(l, st, e, () => look(e.rng, one(['casual', 'student'] as const, e.rng), { backpack: false }), () => kitSpot(e, k));
+    const site = wreck(l, st, e, () => look(e.rng, one(['casual', 'student'] as const, e.rng), { backpack: false, role: 'driver' }, who), () => kitSpot(e, k));
     if (!site) return null;
     const { car, driver, steam } = site;
     const L = car.size.z / 2, W = car.size.x / 2;
@@ -210,7 +211,7 @@ export const lift: Kind<Lift> = {
   stage(l, st, e) {
     const { who, to, ride } = l;
     if (!variantAllowed('lift', ride.id, ride.call)) return null;
-    const trip = setRide(st, e, l, () => st.person(who, l.k.walk, l.k.yaw + Math.PI / 2, ((a) => st.host.ctx.services.characters?.resolve?.(a, { unpacked: true }) ?? a)(look(e.rng)), 'wave', true));
+    const trip = setRide(st, e, l, () => st.person(who, l.k.walk, l.k.yaw + Math.PI / 2, ((a) => { const r = st.host.ctx.services.characters?.resolve?.(a, { unpacked: true }); return r ? { ...r, gender: a.gender, role: a.role } : a; })(look(e.rng, 'student', { role: 'passenger' }, who)), 'wave', true));
     const { p } = trip;
     p.face = () => st.host.here;
     return {
@@ -233,6 +234,7 @@ export const lift: Kind<Lift> = {
             car = s.car;
             const c = car!;
             p.play('idle');
+            joinEncounter(p, () => s.live, 'hitchhiker');
             if (p.rides) { p.board(c, false, (ok) => { seated = ok; stuck = !ok; }); return; }
             const side = dist(local(c, 1.5, 0), p.pos) < dist(local(c, -1.5, 0), p.pos) ? 1 : -1, door = local(c, side * (c.size.x / 2 + 0.4), 0);
             p.follow(line([[p.pos[0], p.pos[1]], rear(c) ?? door]), clamp(dist(p.pos, door) / 2.5, 2, 6));
@@ -371,6 +373,7 @@ export const duel: Kind<Duel> = {
     const { who, course } = l;
     const v = st.car(l.kind, l.approach.points[0].at, l.yaw, { driver: 'ai', color: l.paint });
     if (!v) return null;
+    st.driver(v, who, { seed: v.id * 7919, outfit: 'casual', backpack: false, role: 'driver' });
     const r = st.drive(v, smooth(l.approach, 5, 1), 0);
     r.lane = r.laneTo = l.side; r.accel = 5; r.brake = 5; r.speed = 12; r.want = 13; r.put();
     let ready = false, waited = 0;

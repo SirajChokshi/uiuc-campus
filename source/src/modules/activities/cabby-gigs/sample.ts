@@ -1,3 +1,4 @@
+import type { Gender } from '../../characters/api.ts';
 import type { XZ } from '../../../core/data.ts';
 import { dist } from '../graph.ts';
 import type { Activity, Plan } from '../plan.ts';
@@ -19,6 +20,7 @@ export interface Sample {
   bonus: boolean;
   site?: { name: string; at: XZ };
   speaker?: string;
+  gender?: Gender;
   text: string;
 }
 
@@ -45,6 +47,7 @@ export function readPlan(p: Plan | null | undefined, origin: XZ): Sample {
   const first = steps[0], sited = steps.find((s) => usable(s.site?.name));
   const said = first.intro?.[0] ?? first.done?.[0];
   const speaker = said?.replace(/\s*\((text|phone|radio|call)\)$/i, '').replace(/^text from /i, '').trim();
+  const gender = first.npc?.appearance.gender;
   return {
     ok: true, vehicle: p.vehicle?.kind, needsRide: !p.vehicle && steps.some((s) => s.type === 'stop'),
     clock, timed: clock > 0 || !!sc?.timeout, par: num(sc?.par) || undefined, from,
@@ -52,6 +55,7 @@ export function readPlan(p: Plan | null | undefined, origin: XZ): Sample {
     pay, bonus: num(p.bonus) > 0,
     site: sited?.site ? { name: sited.site.name, at: sited.at } : undefined,
     speaker: speaker && !/^(customer|dispatch|you|your)\b/i.test(speaker) && speaker.length < 32 ? speaker : undefined,
+    ...(gender ? { gender } : {}),
     text: steps.slice(0, 3).map((s) => s.text ?? '').join('. '),
   };
 }

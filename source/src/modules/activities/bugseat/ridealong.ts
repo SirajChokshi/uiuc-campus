@@ -3,6 +3,7 @@ import type { XZ } from '../../../core/data.ts';
 import type { Anim } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Figure, Shift } from '../packs/jobs/shift.ts';
+import { keepBody } from '../play-uniforms/gender.ts';
 
 type Cabin = NonNullable<Vehicle['cabin']>;
 type CabinSeat = Cabin['seats'][number];
@@ -36,6 +37,7 @@ export class RideAlong {
     if (!cabin || !C?.seatOffset?.('drive') || !f.ch.object.parent) return null;
     const seat = cabin.pick('companion');
     if (!seat) return null;
+    keepBody(f.ch, 'passenger', C);
     const r = new RideAlong(sh, f, cabin, seat, hold);
     const way = r.wayTo('car_enter');
     if (!way) { cabin.release(f); return null; }

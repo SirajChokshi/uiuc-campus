@@ -1,5 +1,6 @@
 
 import type { Anim } from '../../characters/api.ts';
+import { keptLook } from '../people-pdata9/persona.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Agent, State } from '../agent.ts';
 import type { PathCourtesy, Ped } from '../api.ts';
@@ -141,6 +142,7 @@ export class FarCrowd {
     const at = list.indexOf(a); if (at >= 0) list.splice(at, 1);
     if (a.coasted > 0) { p.x -= a.coastX * a.coasted; p.z -= a.coastZ * a.coasted; a.coasted = 0; }
     a.coast = false; a.acc = 0; a.far = i;
+    keptLook(a);
     this.who[i] = a; this.slot[i] = this.n; this.list[this.n++] = i;
     this.x[i] = p.x; this.y[i] = p.y; this.z[i] = p.z; this.until[i] = 0; this.gx[i] = this.gz[i] = 0; this.yaw[i] = this.face[i] = a.yaw;
     this.vx[i] = a.velocity.x; this.vz[i] = a.velocity.z; this.v[i] = a.speed || (st === 'walk' ? a.pace * 0.8 : 0); this.dist[i] = a.dist;
@@ -196,6 +198,7 @@ export class FarCrowd {
   private leave(i: number, gone: boolean) {
     this.seen[i] = -1;
     const a = this.show(i), m = this.mode[i];
+    keptLook(a);
     a.face = this.face[i];
     if (m === STAY) a.fidget = this.hold[i];
     else {

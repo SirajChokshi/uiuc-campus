@@ -1,4 +1,7 @@
+import { personaOf, type Gender } from '../../../characters/api.ts';
+import { castAs, roleOn, type Cast } from '../../play-story/people.ts';
 import type { XZ } from '../../../../core/data.ts';
+import { partEncounter } from '../../companions/encounters.ts';
 import type { Appearance } from '../../../characters/api.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { Markers as Fx } from '../../fx.ts';
@@ -55,14 +58,32 @@ export interface Kind<L> {
   world?: InWorld<L>;
 }
 
-const NAMES = ['Riley', 'Sam', 'Alex', 'Casey', 'Jamie', 'Quinn', 'Avery', 'Jordan', 'Morgan', 'Taylor', 'Robin', 'Kai', 'Noor', 'Sage', 'Emery', 'Rowan', 'Jules', 'Ari', 'Charlie', 'Drew', 'Frankie', 'Reese', 'Sky', 'Toni'];
+export const NAMES = ['Riley', 'Sam', 'Alex', 'Casey', 'Jamie', 'Quinn', 'Avery', 'Jordan', 'Morgan', 'Taylor', 'Robin', 'Kai', 'Noor', 'Sage', 'Emery', 'Rowan', 'Jules', 'Ari', 'Charlie', 'Drew', 'Frankie', 'Reese', 'Sky', 'Toni'];
+const named = new Map<string, Gender>();
 export function names(rng: Rng, n: number) {
-  const pool = NAMES.filter((x) => x !== 'Casey'), out: string[] = [];
-  while (out.length < n) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+  const out: string[] = [];
+  for (let i = 0; out.length < n; i++) {
+    const p = personaOf({ seed: Math.floor(rng() * 1e6) + i, names: NAMES });
+    if (p.name === 'Casey' || out.includes(p.name)) continue;
+    named.set(p.name, p.gender);
+    out.push(p.name);
+  }
   return out;
 }
-export const look = (rng: Rng, outfit: Appearance['outfit'] = 'student', extra: Partial<Appearance> = {}): Appearance =>
-  ({ seed: Math.floor(rng() * 1e6), outfit, backpack: outfit === 'student', ...extra });
+export const drivers = new WeakMap<object, Appearance>();
+const unnamed = new Set<number>();
+export const look = (rng: Rng, outfit: Appearance['outfit'] = 'student', extra: Partial<Appearance> = {}, who?: string): Appearance => {
+  const a = castAs({ seed: Math.floor(rng() * 1e6), outfit, backpack: outfit === 'student', ...extra }, { name: who, role: extra.role || outfit, gender: who ? named.get(who) : undefined, stranger: true });
+  if (!who && !extra.gender) { if (unnamed.size > 200) unnamed.clear(); unnamed.add(a.seed!); }
+  return a;
+};
+export const lookOf = (who: string, a: Appearance): Cast => {
+  const role = who === 'Thief' ? roleOn(a, 'thief') : a.role || a.outfit;
+  const gender = named.get(who);
+  if (a.seed === undefined || !unnamed.has(a.seed)) return castAs(a, { name: who, role, gender: a.gender ?? gender, stranger: true });
+  const c = castAs({ ...a, gender: undefined, identity: undefined, model: undefined }, { name: who, role, gender, stranger: true });
+  return c.gender === a.gender ? castAs(a, { name: who, role, stranger: true }) : c;
+};
 export const one = pick;
 
 export const isBike = (k: VehicleKind) => k === 'bike' || k === 'scooter';
@@ -162,6 +183,7 @@ export function handoff(text: string, p: Person, label: string, o: { enter?(s: S
 }
 
 export function stroll(st: Stage, p: Person, rng: Rng, delay: number, speed = 1.5) {
+  partEncounter(p);
   st.after(delay, () => {
     if (departLater(p, () => { if (st.people.includes(p)) stroll(st, p, rng, 0, speed); })) return;
     const from: XZ = [p.pos[0], p.pos[1]], a = kit.yawTo(st.host.here, from) + (rng() - 0.5) * 1.4;

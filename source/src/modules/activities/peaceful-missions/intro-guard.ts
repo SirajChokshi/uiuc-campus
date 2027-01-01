@@ -3,10 +3,12 @@ import type { Interaction } from '../../../core/interactions.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { allows } from '../../../core/peaceful.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
+import { borrowed, borrowing } from '../../../core/peaceful-borrow/borrow.ts';
 import { sentences } from '../lore.ts';
 import type { PlanScript, Session } from '../packs.ts';
 import type { Activity, Plan, Step } from '../plan.ts';
 import type { Person } from '../play-real/api.ts';
+import { borrowedRide, borrowPrompt, lentRide } from './borrow.ts';
 import { onSkip } from './guard.ts';
 import { stepAllowed } from './index.ts';
 import { orientWords } from './intro-words.ts';
@@ -45,13 +47,9 @@ export function friendlyLine(text: string, id = 'intro'): string {
 const STRANGERS = new Set(['vehicles', 'traffic', 'police', 'transit']);
 const starters = new WeakSet<object>();
 
-interface Rides { peace?: { mayUse?(v: Vehicle): boolean | null } }
-function rides(): Rides {
-  try { return Object.values(import.meta.glob<Rides>('../../vehicles/peaceful-own/seam.ts', { eager: true }))[0] ?? {}; } catch { return {}; }
-}
-const fleet = rides();
-
 export function fairRide(v: Vehicle): boolean {
+  if (borrowedRide(v) || lentRide(v)) return true;
+  if (borrowing()) return false;
   if ((v as { leftAt?: number }).leftAt === Infinity) starters.add(v);
   if (starters.has(v)) return true;
   return !!v.owner && !STRANGERS.has(v.owner);
@@ -71,7 +69,7 @@ function offerLent(s: Session, lent: () => Vehicle | null, car: boolean) {
     label: car ? 'Get in Casey’s car' : 'Hop on Casey’s bike', action: 'vehicle', at: null, priority: 9,
     enabled: () => {
       const v = lent(), o = S.vehicles?.offered;
-      if (!v || !o || introRide(o, v) || S.player.mode !== 'foot') return false;
+      if (!v || !o || (introRide(o, v) || borrowedRide(o)) || S.player.mode !== 'foot') return false;
       return Math.hypot(v.position.x - s.here[0], v.position.z - s.here[1]) < 5;
     },
     run: () => { const v = lent(); if (v) S.vehicles.enter(v); },
@@ -81,7 +79,12 @@ function offerLent(s: Session, lent: () => Vehicle | null, car: boolean) {
 export function watchLent(plan: Plan, script: PlanScript, mount: number, car: boolean, lent: () => Vehicle | null, adopt: (v: Vehicle) => void, fits: (v: Vehicle) => boolean) {
   if (allows('theft')) return;
   const { begin } = script, note = `Hop off and take Casey’s ${car ? 'car' : 'bike'}`;
-  script.begin = (s) => { begin?.(s); offerLent(s, lent, car); };
+  script.begin = (s) => {
+    begin?.(s);
+    offerLent(s, lent, car);
+    s.cleanup?.(() => { for (const v of taken) if (s.ctx.services.vehicles.all.includes(v)) s.ctx.services.vehicles.setDamageRules?.(v, null); });
+  };
+  const taken = new Set<Vehicle>();
   for (const q of plan.steps.slice(mount)) {
     const sc = q.script;
     if (!sc) continue;
@@ -94,6 +97,8 @@ export function watchLent(plan: Plan, script: PlanScript, mount: number, car: bo
     };
     sc.tick = (s, dt) => {
       const done = tick?.(s, dt);
+      const on = lent();
+      if (on && borrowed(on)) taken.add(on);
       if (s.car && !introRide(s.car, lent())) q.progress = note;
       else if (q.progress === note) q.progress = undefined;
       return done;
@@ -151,13 +156,14 @@ function calm(ctx: Ctx, r: Run) {
     const mine = (i: Interaction) => {
       if (!on) return !!was?.(i);
       const label = typeof i.label === 'function' ? i.label() : i.label;
+      if (i.action === 'vehicle' && S.player.mode === 'foot' && borrowPrompt(ctx, label)) return !!was?.(i);
       const marks = i as { rough?: unknown; theft?: unknown }, rough = mark(marks.rough);
       if (mark(marks.theft) === true || rough) return true;
       if (rough !== false && !friendlyWords(label, id)) return true;
       if (i.action === 'attack') return true;
       if (i.action === 'vehicle' && S.player.mode === 'foot' && (label === '' || /^(Ride|Drive|Flip over and drive) /.test(label))) {
         const v = S.vehicles?.offered;
-        if (label === '' || (v && !fairRide(v) && !RENTAL.test(label) && !(v.owner === 'vehicles' && fleet.peace?.mayUse?.(v) === true))) return true;
+        if (label === '' || (v && !fairRide(v) && !RENTAL.test(label))) return true;
       }
       return !!was?.(i);
     };

@@ -1,3 +1,4 @@
+import type { Gender } from '../characters/api.ts';
 import { maySay } from '../audio/peaceful-audio/lines.ts';
 import { aged } from './move-layout/bridge.ts';
 import { now as live } from '../../core/keys/prompt.ts';
@@ -16,6 +17,7 @@ import { ExitLesson } from './nhome/exitlesson.ts';
 import type { App, Route } from './app.ts';
 import { premises } from './nhome/premises.ts';
 import { MAP } from './atlas.ts';
+import { syncCompany } from './casey-objective/line.ts';
 import { ChaseReadout, readout } from './chase.ts'; import { noticeShown, shownEffects, shownGoal, shownKeys, shownLevel } from './peaceful-hud/block.ts'; import { overlayServices } from './peaceful-hud/view.ts';
 import { LEAVE, type Bill } from './nhome/billing.ts';
 import { cap, capNamed, chip, device, h, icon, kbd, padCap, reachable, reachableName, say, set, show, text } from './dom.ts';
@@ -245,16 +247,17 @@ export class Overlay {
     this.radio.classList.toggle('off', !name);
   }
   get noticeSpot() { return this.toasts; }
-  teach(look: boolean, map: boolean) {
-    const key = `${+look}${+map}${+device.pad}${controlsStamp()}`;
+  teach(look: boolean, map: boolean, more?: [string, string]) {
+    const key = `${+look}${+map}${+device.pad}${controlsStamp()}${more?.[0] ?? ''}`;
     if (key === this.lessonKey) return;
     this.lessonKey = key;
     const line = (c: HTMLElement, t: string) => h('div', 'gc-keyhint', c, t);
     this.lessons.replaceChildren(...[
       ...(look ? [device.pad ? line(padCap('RS'), 'Look around') : line(kbd('Click'), 'Use mouse to look around')] : []),
       ...(map ? [line(cap('map'), 'Open the map')] : []),
+      ...(more ? [line(more[0] === 'walk' ? capNamed('WASD') : cap(more[0] as 'sprint' | 'phone'), more[1])] : []),
     ]);
-    show(this.lessons, look || map);
+    show(this.lessons, look || map || !!more);
   }
 
   tint(b: Bill, tone: string) {
@@ -279,6 +282,7 @@ export class Overlay {
     const s = String(t);
     if (speaker && this.tell(speaker, s)) return;
     this.sub.replaceChildren();
+    if (this.speakerGender) this.sub.setAttribute('data-gender', this.speakerGender); else this.sub.removeAttribute('data-gender');
     if (speaker) this.sub.append(text('b', '', speaker));
     this.subRaw = s;
     this.subText.nodeValue = say(s);
@@ -308,10 +312,12 @@ export class Overlay {
     if (!name && !heard(follow) && (this.subLife > 0 || this.barks.length)) return;
     if (this.barks.length >= 2) this.dropBark(this.barks[0]);
     const el = h('div', 'gc-bark', name ? text('b', '', name) : null, toldNode(String(t)));
+    if (this.speakerGender) el.setAttribute('data-gender', this.speakerGender);
     el.hidden = true;
     this.pins.append(el);
     this.barks.push({ el, x, y, z, follow, lift: follow ? y - follow.y : 0, age: 0, named: !!name });
   }
+  speakerGender: Gender | null = null;
   private barks: { el: HTMLElement; x: number; y: number; z: number; lift: number; age: number; named?: boolean; follow?: { x: number; y: number; z: number } }[] = [];
   private dropBark(b: { el: HTMLElement }) { b.el.remove(); this.barks = this.barks.filter((q) => q !== b); }
 
@@ -393,7 +399,7 @@ export class Overlay {
     if (o) {
       const c = app.goal.color || MAP.objective;
       if (this.objColor !== c) { this.objColor = c; this.obj.style.setProperty('--c', c); this.goalPin.e.style.setProperty('--c', c); }
-      set(this.oTitle, o.title ?? ''); set(this.oText, say(o.text ?? '')); set(this.oProg, device.pad ? o.progress ?? '' : say(o.progress ?? ''));
+      set(this.oTitle, o.title ?? ''); set(this.oText, say(o.text ?? '')); set(this.oProg, device.pad ? o.progress ?? '' : say(o.progress ?? '')); syncCompany(this.oText, o, S.activities?.active);
       set(this.oDist, app.goal.target ? app.goal.shown(app.settings.metric) : '');
       const timed = typeof o.timeLeft === 'number' && Number.isFinite(o.timeLeft);
       set(this.oTime, timed ? timer(o.timeLeft!) : '');

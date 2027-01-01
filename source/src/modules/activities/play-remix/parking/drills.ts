@@ -1,8 +1,10 @@
+import type { Appearance, CharactersService } from '../../../characters/api.ts';
 import { keepVariant, allowedVariants, variantAllowed } from '../../peaceful-friendly/variants.ts';
 import type { VehicleKind } from '../../../vehicles/api.ts';
 import { clamp, shuffled, type Rng } from '../../packs/roadtrips/routes.ts';
 import type { Box, Level, Move } from '../../packs/roadtrips/rules.ts';
 import { kit } from '../../plan.ts';
+import { castGender, castLook, recurringLook } from '../persona.ts';
 
 export type Quirk = 'plain' | 'crooked' | 'hog' | 'classic' | 'door' | 'clutter' | 'alarm';
 export const QUIRKS: readonly Quirk[] = ['crooked', 'hog', 'classic', 'door', 'clutter', 'alarm'];
@@ -48,6 +50,13 @@ export const GUESTS: readonly Guest[] = [
   { name: 'Tasha', ride: 'coupe', tip: 40, patience: 100, wants: 'nose', hello: 'Somewhere I can see it from the window.', thanks: 'Perfect. I’ll be staring at it all night.', grumble: 'I could have walked. I nearly did.' },
   { name: 'The Kowalskis', ride: 'suv', tip: 35, patience: 110, wants: 'either', hello: 'We’re running late for trivia night!', thanks: 'Bonus points to you!', grumble: 'We missed the whole geography round.' },
 ];
+
+export const PARKING_COACH = 'Coach Vega';
+export const COACH_GENDER = castGender({ role: 'coach', name: PARKING_COACH, gender: 'female' });
+export const guestLook = (g: Guest, plain: Appearance, C?: CharactersService) => {
+  const look = castLook(plain, { role: 'valet guest', name: g.name, gender: castGender({ role: 'valet guest', name: g.name, seed: g.name }) }, C);
+  return recurringLook(C, { name: g.name, id: `valet:${g.name}`, gender: look.gender, outfit: 'casual', backpack: false }, look, look.role);
+};
 
 export type DrillId = 'sampler' | 'valet' | 'neighbours' | 'showdown';
 export const DRILLS: readonly DrillId[] = ['sampler', 'valet', 'neighbours', 'showdown'];

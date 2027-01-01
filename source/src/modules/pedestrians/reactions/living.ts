@@ -1,4 +1,5 @@
 import { yawFromDir } from '../../../core/geo.ts';
+import { fitsDoor, houseRole, mates as canWalk } from '../people-pdata9/members.ts';
 import type { Weather } from '../../render/api.ts';
 import type { Agent, Group } from '../agent.ts';
 import type { WEdge, WNode } from '../network.ts';
@@ -157,12 +158,13 @@ export class Living {
   parting(a: Agent, s: Spot) {
     const c = this.c;
     if (s.slots.length < 2 || s.anchor || s.custom || a.dist > 70 || !['chat', 'lawn', 'party', 'seat'].includes(s.kind)) return;
-    const mates = c.people(s.x, s.z, 4, a.position.y).filter((b) => b !== a && b.spot === s && !b.goal && !b.mind?.act && ['chat', 'sit', 'idle'].includes(b.state)).slice(0, 2);
+    const mates = c.people(s.x, s.z, 4, a.position.y).filter((b) => b !== a && b.spot === s && !b.goal && !b.mind?.act && canWalk(a, b) && ['chat', 'sit', 'idle'].includes(b.state)).slice(0, 2);
     if (!mates.length || c.rng() < 0.35) return;
     c.after(0.05, a, () => this.join(a, mates.filter((b) => b.alive && b.spot === s && !b.mind?.act)));
   }
 
   private join(L: Agent, mates: Agent[]) {
+    mates = mates.filter((b) => canWalk(L, b));
     if (!mates.length || L.group || L.state !== 'walk') return;
     const g: Group = { members: [L, ...mates], leader: L };
     L.group = g; L.lane = 0.85;
@@ -223,7 +225,7 @@ export class Living {
     let door: Door | undefined, field: Field | null = null, best = Infinity;
     if (why === 'shelter') this.refuge(a);
     for (const d of why === 'class' ? this.goals : this.refuges) {
-      if (d.building === from?.building) continue;
+      if (d.building === from?.building || !fitsDoor(a, d)) continue;
       const r = far(p, d.x, d.z);
       if (why === 'class' ? r < 15 || r > 150 : r > 90) continue;
       const f = fieldTo(c.sim.net, d), n = a.edge?.a;
@@ -248,7 +250,7 @@ export class Living {
     const p = a.position;
     if (this.refuges.some((d) => far(p, d.ax, d.az) < 45) || this.refuges.length > 7) return;
     let near: Door | undefined, best = 90;
-    for (const d of this.c.host.doors) { const r = far(p, d.ax, d.az); if (r < best) { best = r; near = d; } }
+    for (const d of this.c.host.doors) { if (houseRole(d.building)) continue; const r = far(p, d.ax, d.az); if (r < best) { best = r; near = d; } }
     if (near) this.refuges.push(near);
   }
 

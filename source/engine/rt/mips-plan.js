@@ -39,7 +39,7 @@ export async function fit(r, to) {
 export function promoter(H) {
   let flying = 0, raised = 0;
   const queue = [];
-  const off = (t) => t.mp && H.live(t) && t.had !== kept(t);
+  const off = (t) => t.mp && !t.mp.owed && !t.mp.bheld && H.live(t) && t.had !== kept(t);
   const ask = (t) => { if (!t.mp.up) { t.mp.up = true; queue.push(t); } };
   const pump = () => {
     while (flying < 12 && queue.length) {

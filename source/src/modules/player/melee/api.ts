@@ -1,5 +1,5 @@
 import type { V3 } from '../../../core/physics.ts';
-import type { Anim, BrawlPose, Character } from '../../characters/api.ts';
+import type { Anim, BrawlPose, Character, Gender, GenderVoice } from '../../characters/api.ts';
 import type { Actor, Ped } from '../../pedestrians/api.ts';
 import type { Lendable, RunDown } from '../brawl/lend.ts';
 import type { LentBody, LentSource, MeleeFigure } from '../entry-lend/api.ts';
@@ -26,6 +26,8 @@ export interface MeleeBody {
   strays?(dt: number): boolean;
   alive?(): boolean;
   officer?: boolean;
+  gender?: Gender;
+  voice?: GenderVoice;
   struck?(hit: { move: MeleeMove; outcome: MeleeOutcome; damage: number; dirX: number; dirZ: number; crime: boolean }): boolean | void;
   changed?(state: FighterState): void;
   back?(why: MeleeEnd): void;
@@ -89,6 +91,8 @@ export interface MeleeEventBase {
   by: 'player' | 'opponent';
   ped?: Ped;
   fighter?: Fighter;
+  gender?: Gender;
+  voice?: GenderVoice;
   x: number; y: number; z: number;
   dirX: number; dirZ: number;
   strength: number;
@@ -109,7 +113,7 @@ declare module '../../../core/types.ts' {
     'melee:slip': MeleeEventBase & { move: MeleeMove; way: 'left' | 'right' | 'back'; ped: Ped; fighter: Fighter };
     'melee:puff': { kind: MeleePuff; x: number; y: number; z: number; dirX: number; dirY: number; dirZ: number; strength: number };
     'melee:fall': { late: number };
-    'melee:engage': { ped: Ped; fighter: Fighter };
+    'melee:engage': { ped: Ped; fighter: Fighter; gender?: Gender; voice?: GenderVoice };
     'melee:end': { ped: Ped; fighter: Fighter; reason: MeleeEnd };
   }
 }

@@ -3,7 +3,9 @@ import type { Object3D } from 'three/webgpu';
 import type { V3 } from '../../../core/physics.ts';
 import type { PlayerService } from '../../player/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
-import { heroVoice, speaker, type Grunts } from '../action/fights.ts';
+import type { Grunts } from '../action/fights.ts';
+import { driverSpeaker, heroSpeaker, lineSpeaker, type Speaker } from '../voice/speakers.ts';
+import { lineGender, statedGender } from '../../player/voice/gender.ts';
 import { prepare } from '../action/reels.ts';
 import type { Part, Stage } from '../action/stage.ts';
 import type { PlayOpts } from '../mixer.ts';
@@ -18,7 +20,7 @@ const INSIDE = 2500, RANGE = 8;
 const WARM = ['step_stairs', 'step_asphalt', 'body_rustle', 'cloth', 'melee_guard', 'melee_heave', 'scuff_hard', 'bus_door', 'bus_door_close', 'land'];
 
 interface Feet { p: V3; x: number; z: number; gone: number; inside: boolean; rose: boolean; body?: Object3D; k: number; still: number; done: boolean }
-interface Theft { v: Vehicle; age: number; driver: Feet | null; riders: Feet[]; me: Feet | null; yanked: number; open: boolean; shut: boolean }
+interface Theft { v: Vehicle; age: number; driver: Feet | null; voice: Speaker; riders: Feet[]; me: Feet | null; yanked: number; open: boolean; shut: boolean }
 
 const feet = (p: V3, k: number, inside: boolean, body?: Object3D): Feet => ({ p, x: p.x, z: p.z, gone: 0.5, inside, rose: false, body, k, still: 0, done: false });
 
@@ -29,21 +31,22 @@ export function busTheftSounds({ ctx, m, shot, on, out }: Pick<Stage, 'ctx' | 'm
   const across = (v: Vehicle, p: V3) => (p.x - v.position.x) * Math.cos(v.yaw) - (p.z - v.position.z) * Math.sin(v.yaw);
   const aboard = (v: Vehicle, p: V3) => Math.abs(across(v, p)) < v.size.x / 2;
   const at = (p: V3, up = 0.1): V3 => ({ x: p.x, y: p.y + up, z: p.z });
-  const grunt = (name: 'grunt_effort' | 'grunt', volume: number, o: PlayOpts, id?: number) => {
-    const who = id === undefined ? { voice: heroVoice(ctx.services), pitch: 1 } : speaker(id);
-    const p: PlayOpts = { ...o, volume, voice: who.voice, pitch: who.pitch };
+  const grunt = (name: 'grunt_effort' | 'grunt', volume: number, o: PlayOpts, who: Speaker = heroSpeaker(ctx.services)) => {
+    const p: PlayOpts = { ...o, volume, voice: who.voice, gender: who.gender, pitch: who.pitch };
     if (name === 'grunt' || !grunts.say(name, who.voice, p)) shot('grunt', p);
   };
 
   on('vehicle:enter', ({ vehicle: v, stolen }) => {
     t = null;
     if (!v || v.kind !== 'bus' || !stolen) return;
-    t = { v, age: 0, driver: null, riders: [], me: null, yanked: -9, open: false, shut: false };
+    t = { v, age: 0, driver: null, voice: driverSpeaker(ctx.services, v), riders: [], me: null, yanked: -9, open: false, shut: false };
     prepare(m, WARM); void grunts.load();
   });
   on('ped:say', (e) => {
     if (!t || t.driver || e.ped?.id !== t.v.id * 8 || (e.ped.state as string) !== 'drive' || !e.ped.position) return;
     t.driver = feet(e.ped.position, 1, true);
+    if (lineGender(e)) t.voice = lineSpeaker(ctx.services, e, e.ped.position, e.ped.id);
+    else if (statedGender(e, ctx.services.characters)) t.voice = driverSpeaker(ctx.services, t.v, e);
     const body = me().character?.object;
     if (body) t.me = feet(body.position, 0.9, aboard(t.v, body.position));
   });
@@ -90,7 +93,7 @@ export function busTheftSounds({ ctx, m, shot, on, out }: Pick<Stage, 'ctx' | 'm
         shot('melee_guard', { volume: 0.6 });
         shot('melee_heave', { volume: 0.9, pitch: 0.85 });
         grunt('grunt_effort', 1, {});
-        grunt('grunt', 0.85, { ...there, delay: 0.12 }, t.v.id * 8);
+        grunt('grunt', 0.85, { ...there, delay: 0.12 }, t.voice);
       }
       return true;
     },

@@ -6,7 +6,10 @@ import { clamp, lerp, smoothstep, type Rng } from '../dsp.ts';
 import { SOUNDS } from '../library.ts';
 import type { Loop, Mixer } from '../mixer.ts';
 import type { IndoorProfile, Surroundings } from '../model.ts';
+import { voiceOf, type Gender } from '../../characters/api.ts';
+import { knownGender, knownVoice, personGender, seedOf } from '../../player/voice/gender.ts';
 import { groupLevel, readCrowd, type CrowdState, type Person } from '../space/crowd.ts';
+import { groupGender, speakerOf } from '../voice/speakers.ts';
 
 const REACH = 24;
 const FULL = 5;
@@ -14,7 +17,7 @@ const EMPTY_BED = 0.45;
 const SPREAD = 0.6;
 
 type Dwelling = Ped & { anim?: string; npc?: { indoor: boolean; hidden?: boolean; anim?: string } | null };
-interface Voice { loop: Loop; level: number; target: number; name: string; at: V3 }
+interface Voice { loop: Loop; level: number; target: number; name: string; at: V3; gender?: Gender }
 
 export const isLobby = (p: IndoorProfile | null | undefined): p is IndoorProfile => !!p && p.bed === 'amb_hallway' && p.crowd >= 0.3;
 
@@ -23,11 +26,11 @@ function isCommons(p: IndoorProfile | null, S: Ctx['services']) {
   return p?.bed === 'amb_classroom' && /student_cent|union/.test(ins?.interior?.kind ?? '') && !!ins?.room && (I.room?.(ins.room.id)?.kind || ins.room.kind) === 'lounge';
 }
 
-export function asPerson(p: Dwelling): Person {
+export function asPerson(p: Dwelling, gender: Gender | null = knownGender(p)): Person {
   const a = p.anim ?? p.npc?.anim ?? 'idle', v = p.velocity;
   const moving = /walk|run/.test(a) || (!!v && Math.hypot(v.x, v.z) > 0.4);
   const state = /down|cower|hit/.test(a) || p.state === 'down' ? 'down' : moving ? 'walk' : /talk|laugh|cheer/.test(a) ? 'chat' : /phone/.test(a) ? 'phone' : /sit/.test(a) ? 'sit' : 'idle';
-  return { id: p.id, position: p.position, state, velocity: v };
+  return { id: p.id, position: p.position, state, velocity: v, ...(gender && { gender, voice: knownVoice(p, gender) ?? voiceOf(gender, seedOf(p) ?? p.id) }) };
 }
 
 export const fullnessOf = (heard: number) => clamp((heard - 0.25) / FULL);
@@ -89,7 +92,7 @@ export class Murmur {
     const S = this.ctx.services, l = this.m.listener, feet = S.player?.position.y ?? l.y - 1.6;
     const here = (S.pedestrians.near(l.x, l.z, REACH) as Dwelling[])
       .filter((p) => p.npc?.indoor && !p.npc.hidden && Math.abs(p.position.y - feet) < 2.5)
-      .map(asPerson).filter((p) => p.state !== 'down');
+      .map((q) => asPerson(q, personGender(q, S.characters))).filter((p) => p.state !== 'down');
     const far = (p: { x: number; z: number }) => Math.hypot(p.x - l.x, p.z - l.z);
     const scale = this.ctx.config?.quality === 'low' ? 2 : 1;
     this.crowd = readCrowd(here, l, this.most, this.crowd?.groups, scale);
@@ -104,10 +107,12 @@ export class Murmur {
       if (blocked) { shut.add(g.slot); hidden.push(g); }
       const level = groupLevel(g) * 0.5 * (blocked ? 0.3 : 1) * (1 - smoothstep(REACH * 0.6, REACH, d));
       let v = this.voices.get(g.slot);
+      const gender = groupGender(S, g.members ?? g.talkers) ?? undefined;
+      if (v && v.gender !== gender) { v.loop.stop(0.3); this.voices.delete(g.slot); v = undefined; }
       if (!v) {
         const name = g.weight > 3.5 ? 'amb_crowd_group' : 'amb_group', def = SOUNDS.get(name);
         if (!def) continue;
-        v = { name, level: 0, target: 0, at: { x: g.x, y: g.y, z: g.z }, loop: this.m.loop(def, { at: { x: g.x, y: g.y, z: g.z }, volume: 0, range: 5, cutoff: 20000, outside: false, bus: 'ambience', carry: 1, cheap: true }) };
+        v = { name, gender, level: 0, target: 0, at: { x: g.x, y: g.y, z: g.z }, loop: this.m.loop(def, { at: { x: g.x, y: g.y, z: g.z }, volume: 0, range: 5, cutoff: 20000, outside: false, bus: 'ambience', carry: 1, cheap: true, gender }) };
         this.voices.set(g.slot, v);
       }
       v.target = level; v.at = { x: g.x, y: g.y, z: g.z };
@@ -135,10 +140,9 @@ export class Murmur {
     if (!talkers.length && this.rng() > (this.full ?? 0)) return;
     const p = pool[Math.floor(this.rng() * pool.length)], def = SOUNDS.get(this.m.takes?.tuning('life_talk') ? 'life_talk' : 'chatter');
     if (!def) return;
-    const h = Math.imul(Math.abs(Math.trunc(p.id)) + 1, 0x9e3779b1) >>> 0;
     const o = { at: { x: p.position.x, y: p.position.y + 1.5, z: p.position.z }, volume: 0.6, range: 5, outside: false, bus: 'ambience' as const, carry: 1,
-      ...(this.m.takes ? { voice: ((h >>> 16) & 1 ? 'high' : 'low') as 'high' | 'low', pitch: 0.95 + ((h >>> 20) % 11) * 0.01 } : {}) };
+      ...speakerOf(this.ctx.services, p, p.position, p.id) };
     const t = this.ctx.time;
-    this.m.load(def, () => { if (this.full !== null && this.ctx.time - t < 2) this.m.play(def, o); }, false);
+    this.m.load(def, () => { if (this.full !== null && this.ctx.time - t < 2) this.m.play(def, o); }, false, o.voice);
   }
 }

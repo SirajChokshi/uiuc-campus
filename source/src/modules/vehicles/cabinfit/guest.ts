@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import type { Ctx } from '../../../core/types.ts';
 import type { Character } from '../../characters/api.ts';
 import type { Car } from '../vehicle.ts';
+import { bodyFor, heroOf } from '../occupant.ts';
 import { seeThrough } from './cabin.ts';
 
 const p = new Vector3();
@@ -26,7 +27,7 @@ export class Guest {
     if (this.of !== cabin.seats) {
       this.of = cabin.seats;
       const s = cabin.claim(this, 'fare');
-      if (s && !this.body) { this.body = S.characters.create({ outfit: 'player', seed: this.ctx.config.seed }); this.body.play('drive', 0); this.body.update(1.5); }
+      if (s && !this.body) { this.body = bodyFor(S.characters, heroOf(S.characters, this.ctx.config.seed, P.character)); this.body.play('drive', 0); this.body.update(1.5); }
       if (s) cabin.sit(this.body!.object, s, { who: this }); else this.body?.object.removeFromParent();
     }
     if (!this.body?.object.parent) return;

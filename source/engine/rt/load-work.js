@@ -1,10 +1,14 @@
 import { CLASSES, MAGIC, classOf, readPiece } from './format.js';
+import { measureAhead } from './big-cells-records.js';
 import { regrouped } from './gc/wcrown-geo.js';
 import { buildChain } from './load-tex.js';
+import { prepareAhead } from './steady-paving-ahead.js';
+import { waterTris } from './steady-paving-water.js';
 import { splitPiece } from './load-split.js';
 import { prepack, units } from './geopack-codec.js';
 import { crownOnce } from './mqapack.js';
-import { codecs } from './load-codec.js';
+import { openCodec } from './load-codec.js';
+import { reopeners } from './load-reopen.js';
 import { measure, reachOf } from './roam-demand.js';
 import { trim } from './mips-plan.js';
 import { prepare } from './ultra/ufast-split.js';
@@ -24,7 +28,7 @@ async function inflate(bytes, raw) {
 
 const seen = new Uint8Array(65536);
 const decodePiece = piece; piece = (j) => (j.wcrown ? decodePiece({ ...j, geopack: false }).then((o) => crownOnce(o, j, usage, regrouped)) : decodePiece(j));
-const coded = codecs(), tables = [];
+const coded = reopeners(openCodec), tables = [];
 function usage(parts) {
   const g = [0, 0, 0, 0];
   for (const q of parts) {
@@ -35,6 +39,8 @@ function usage(parts) {
   return g;
 }
 async function piece({ bytes, raw, split, geopack, codec, meta, layer, grid, told, cover }) {
+  const paving = cover?.paving;
+  if (paving && cover.uncut && Object.keys(cover).length === 2) cover = null;
   let p;
   if (codec !== undefined) p = await coded.decode(codec, bytes, meta);
   else {
@@ -55,9 +61,13 @@ async function piece({ bytes, raw, split, geopack, codec, meta, layer, grid, tol
   const ends = layer !== undefined ? reachOf(p) : null;
   const cut = cover ? coverPiece(p, cover) : null;
   if (cut) p = cut.piece;
+  const water = paving?.water ? waterTris(p, paving.water) : undefined;
   const parts = split ? splitPiece(p, split) : [p];
   const out = { parts, size: p.buf.byteLength, mats: Uint32Array.from(mats), models: Uint32Array.from(models) };
+  const ahead = [];
+  if (paving) prepareAhead(parts, paving, ahead, water);
   const move = geopack ? prepack(parts, parts.map((q) => q.buf)) : parts.map((q) => q.buf);
+  move.push(...ahead);
   if (cut?.cover) { coverParts(parts, cut.cover, cut.cover.groups.at.length - 1, move, cover.ids ?? null); out.cover = { tagged: cut.cover.tagged, ms: cut.ms }; } else if (cut) out.coverError = cut.error;
   if (seenBy) { Object.assign(out, seenBy); move.push(seenBy.rows.buffer, seenBy.inst.buffer); }
   if (layer !== undefined) { out.g = usage(parts); out.ends = ends; }
@@ -120,14 +130,24 @@ async function texture({ bytes, bitmap, cls, kind, how, gpu, w, h }) {
   return [{ cls, w, h, ...c, size: c.buf.byteLength, chainMs: performance.now() - t }, c.spare ? [c.buf, c.spare.buf] : [c.buf]];
 }
 
+let beating = 0, working = 0;
+function beat(ms) {
+  postMessage({ pong: true });
+  working++;
+  if (!beating) { beating = setInterval(() => postMessage({ pong: true }), ms); beating.unref?.(); }
+}
+function rested() { if (!--working) { clearInterval(beating); beating = 0; } }
 onmessage = async ({ data: j }) => {
   if (j.type === 'codec') return coded.add(j.codec, j.spec);
   if (j.type === 'table') { tables[j.layer] = j.table; return; }
+  if (j.alive) beat(j.alive);
   const t = performance.now();
   try {
-    const [r, move] = await (j.type === 'piece' ? piece(j) : texture(j));
+    const [r, move] = await (j.type === 'piece' ? piece(j) : texture(j)).finally(j.alive ? rested : undefined);
     r.id = j.id; r.ms = performance.now() - t;
     if (j.type === 'piece') prepare(r.parts, move);
+    if (j.type === 'piece') measureAhead(r.parts, move);
     postMessage(r, move);
-  } catch (err) { postMessage({ id: j.id, error: String(err?.message ?? err), ms: performance.now() - t }); }
+  } catch (err) { postMessage({ id: j.id, error: String(err?.message ?? err) || 'unreadable', ms: performance.now() - t }); }
 };
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) postMessage({ pong: true });

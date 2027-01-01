@@ -2,6 +2,7 @@ import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { dist } from '../nav.ts';
+import { sayAs } from '../people-cops/speakers.ts';
 import type { Station } from '../stations.ts';
 import type { Cruiser as Car, Host, Officer } from '../tactics/host.ts';
 import { Arrest, type Kind } from './arrest.ts';
@@ -57,7 +58,7 @@ export class Arrests {
       },
       anim: (c, a, s) => h.anim(c as Officer, a, s),
       deploy: (c) => h.deploy(c as Car),
-      say: (t) => h.say('Officer', t, true),
+      say: (t) => sayAs(h, this.act.lead, () => h.say('Officer', t, true)),
       sound: (n, at, volume) => S.audio?.play(n, { at, volume }),
       letGoHere: (at) => !this.busy && !S.homes?.current && h.obs.free(at.x, at.z, 0.3) && Math.abs(at.y - ctx.geo.height(at.x, at.z)) < 1.5 && !wet(at.x, at.y, at.z)
         && !hulls(at.x, at.z, 8).some((v) => within(v, at.x, at.z, 0)),

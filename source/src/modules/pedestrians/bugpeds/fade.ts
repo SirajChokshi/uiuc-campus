@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { keptLook } from '../people-pdata9/persona.ts';
 import * as TSL from 'three/tsl';
 import type { Ctx } from '../../../core/types.ts';
 import type { Character } from '../../characters/api.ts';
@@ -90,7 +91,8 @@ export class Fader {
     const ch = this.ctx.services.characters;
     if (!ch || this.ghosts.size >= MOST) return null;
     let c = this.spare.pop();
-    if (c) c.setAppearance(a.look); else c = ch.create(a.look);
+    const look = keptLook(a);
+    if (c) c.setAppearance(look); else c = ch.create(look);
     if (!c?.object) return null;
     c.lookAt?.(null); c.oneShot?.(null);
     c.play(a.anim, a.speed);

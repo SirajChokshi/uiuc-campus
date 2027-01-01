@@ -1,4 +1,5 @@
 import { mayDrive } from '../peaceful-entry/keys.ts';
+import { borrowable, stillFree } from '../peaceful-borrow-keep/keep.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { driveAboard, driveOff, inDoorway, steadyAboard, type Drive } from '../../player/ncam/buswalk.ts';
@@ -17,7 +18,7 @@ export const clearOfThief = (v: Car) => (aside?.v === v ? aside.spots : null);
 
 export const awaitsDriver = (v: Car) => (walking?.v === v && inDoorway(walking.player, v)) || ridersAboard(v);
 
-const fits = (ctx: Ctx, v: Car) => v.kind === 'bus' && v.owner !== 'transit' && !!ctx.services.player && upness(v) > 0.9 && !(v.depth > 0.3) && v.doorFor?.('driver')?.id === 'bus';
+const fits = (ctx: Ctx, v: Car) => v.kind === 'bus' && (v.owner !== 'transit' || borrowable(v)) && !!ctx.services.player && upness(v) > 0.9 && !(v.depth > 0.3) && v.doorFor?.('driver')?.id === 'bus';
 
 function tell(v: Car, other: () => V3 | null): Drive {
   return { other, planned: (side, path) => { if (side instanceof DriverSide) aside = { v, spots: side.aside(path) }; } };
@@ -47,7 +48,7 @@ export function boardBus(ctx: Ctx, v: Car, go: () => void, other: () => V3 | nul
   if (!mayDrive(v)) return;
   if (!fits(ctx, v)) { go(); return; }
   const P = ctx.services.player;
-  try { takeBus(ctx, v, tell(v, other), (d) => driveAboard(P, v, go, d)); } finally { aside = null; }
+  try { takeBus(ctx, v, tell(v, other), (d) => driveAboard(P, v, () => { if (stillFree(v)) go(); }, d)); } finally { aside = null; }
   if (hold(v, P, true)) steadyAboard(P);
 }
 

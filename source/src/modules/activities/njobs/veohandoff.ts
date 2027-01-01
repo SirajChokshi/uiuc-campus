@@ -1,3 +1,4 @@
+import { personLook } from '../persona.ts';
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
@@ -11,8 +12,8 @@ import { held, forget } from '../play-real/jobs/enrol.ts';
 import { veoFree, veoPerson } from '../play-real/jobs/veo.ts';
 import { HANG, makeCargo, makeRack, type Cargo } from './veocargo.ts';
 
-const FRIEND: Appearance = { seed: 6120, outfit: 'student', backpack: true, model: 'chr_student_sweater' };
-const ROBIN: Appearance = { seed: 6121, outfit: 'student', backpack: false, model: 'chr_student_hoodie_f', shirt: '#12a89a' };
+const FRIEND = personLook({ seed: 6120, outfit: 'student', backpack: true, model: 'chr_student_sweater' }, { gender: 'male', role: 'friend' });
+const ROBIN = personLook({ seed: 6121, outfit: 'student', backpack: false, model: 'chr_student_hoodie_f', shirt: '#12a89a' }, { role: 'friend', name: 'Robin' });
 const GIVE = 0.9, CROSS = 0.4;
 
 const xz = (p: { x: number; z: number }): XZ => [p.x, p.z];
@@ -27,7 +28,7 @@ class Extra {
   private s: PackHost; private anim: Anim;
   constructor(s: PackHost, look: Appearance, at: XZ, face: XZ, anim: Anim) {
     this.s = s; this.at = [...at]; this.yaw = yawTo(at, face); this.anim = anim;
-    this.ch = s.ctx.services.characters.create({ ...look });
+    this.ch = s.ctx.services.characters.create({ ...personLook(look, { name: look === ROBIN ? 'Robin' : undefined }, s.ctx.services.characters) });
     this.ch.play(anim);
     this.place();
     s.ctx.scene.add(this.ch.object);

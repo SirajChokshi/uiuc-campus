@@ -12,9 +12,11 @@ import { estimate as roamEstimate, shareArenas } from './roam.js';
 import { roamBanks, roamPool } from './roam-pool.js';
 import { planSignals, createSignals } from './signals.js';
 import { createGeopack } from './geopack.js';
+import { aheadReader } from './big-cells-records.js';
 import { ileaf } from './gc/ileaf.js';
 import { steadyTreesBush } from './steady-trees-bush.js';
 import { Arena, Ranges, bounds } from './render-alloc.js';
+import { ModelMap, modelTable, shownCount } from './render-models.js';
 import { Textures, arrayCap } from './render-tex.js';
 import { latefadeTex } from './steady-latefade-tex.js';
 import { wcrown } from './gc/wcrown.js';
@@ -23,6 +25,7 @@ import { Banks } from './render-banks.js';
 import { cullWGSL, MAXV, SHADOW0, NB, CHUNK, G, NG, counters, MODE, SORTN, CU_HEAD, CU_VIEW, CU_N, pyrSize } from './render-cull.js';
 import { drawWGSL } from './render-wgsl.js';
 import { steadyDepth } from './bringup-depth.js';
+import { PAVING } from './steady-paving.js';
 import { applyPlan, planned } from './mips.js';
 
 import { hitchRoom } from './hitch-room.js';
@@ -201,7 +204,7 @@ export async function createRenderer(app) {
     label: fs, layout: mainLayout, vertex: { module: mod, entryPoint: 'slVs' },
     fragment: { module: mod, entryPoint: fs, targets: [{ format: TARGETS.color, ...(blend ? { blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } } : {}) }] },
     primitive: { cullMode: cull, frontFace: 'ccw' },
-    depthStencil: { format: TARGETS.depth, depthWriteEnabled: !blend, depthCompare: 'less', ...(blend ? { depthBias: -4, depthBiasSlopeScale: -1 } : {}) },
+    depthStencil: { format: TARGETS.depth, depthWriteEnabled: !blend, depthCompare: 'less', ...(blend ? { depthBias: -4 - PAVING, depthBiasSlopeScale: -1 } : {}) },
   });
   const depthPipe = (cut) => d.createRenderPipelineAsync({
     label: cut ? 'shadow-cut' : 'shadow', layout: depthLayout, vertex: { module: mod, entryPoint: cut ? 'slVsDepthCut' : 'slVsDepth' },
@@ -210,12 +213,13 @@ export async function createRenderer(app) {
     depthStencil: { format: TARGETS.shadow, depthWriteEnabled: true, depthCompare: 'less', ...bias },
   });
 
-  const cullSrc = cvr.cull(X ? X.cull((gp?.cull ?? String)(cullWGSL(L))) : (gp?.cull ?? String)(cullWGSL(L))), castsSrc = app.hideable && X ? hideCull(cullSrc) : null;
-  const cmod = d.createShaderModule({ label: 'slate-cull', code: castsSrc ?? cullSrc });
+  const cull0 = cvr.cull(X ? X.cull((gp?.cull ?? String)(cullWGSL(L))) : (gp?.cull ?? String)(cullWGSL(L)));
   const CS = GPUShaderStage.COMPUTE;
   const rw = (binding) => ({ binding, visibility: CS, buffer: { type: 'storage' } });
   const cl0 = d.createBindGroupLayout({ entries: [{ binding: 0, visibility: CS, buffer: { type: 'uniform' } }, ro(1, CS), ro(2, CS), ro(3, CS), rw(4), rw(5), rw(6), rw(7)] });
   const cLayout = d.createPipelineLayout({ bindGroupLayouts: [cl0] });
+  const cullSrc = app.heroPaving?.emit(cull0, cLayout) ?? cull0, castsSrc = app.hideable && X ? hideCull(cullSrc) : null;
+  const cmod = d.createShaderModule({ label: 'slate-cull', code: castsSrc ?? cullSrc });
   const dl = d.createBindGroupLayout({ entries: [{ binding: 0, visibility: CS, texture: { sampleType: 'depth' } }] });
   const dLayout = d.createPipelineLayout({ bindGroupLayouts: [cl0, dl] });
   const names = ['clear', 'cullStatic', 'cullInst', 'expand', 'finish', 'fill', 'pyr0', 'pyr1', 'cullLate', 'finishLate', 'fillLate', 'sortBlend', 'mark'];
@@ -271,21 +275,12 @@ export async function createRenderer(app) {
   const WATCHED = 2;
   let reuse = 0, nextH = 1, dropped = 0, resTris = 0, resInst = 0, resExpand = 0, resShown = 0, resBlend = 0;
   const bb = new Float64Array(6);
-  const models = new Map();
+  const models = new ModelMap();
   let modelsDirty = false, changed = false, gapOn = false, covOn = false;
-  const late = new Set();
-  function recount() {
-    for (const h of late) {
-      if (!handles.has(h.id)) { late.delete(h); continue; }
-      const u = h.late, f = new Float32Array(u.buffer);
-      let shown = 0;
-      for (let i = 0; i < u.length; i += 16) {
-        const M = models.get(u[i + 12]), dd = Math.hypot(f[i + 3] - app.frame.eye[0], f[i + 11] - app.frame.eye[2]);
-        if (M && dd >= f[i + 14] && dd < f[i + 15]) for (const l of M.levels) if (dd >= l.near && dd < l.far) shown += l.nC;
-      }
-      resShown += shown - h.shown; h.shown = shown;
-    }
-  }
+  const late = shownCount(models, nModel);
+  function recount() { resShown += late.count(app.frame.eye[0], app.frame.eye[2]); }
+  const table = modelTable(models, nModel, nLevel, (at, w, n) => d.queue.writeBuffer(tab, L.model * 16 + at * 4, w, at, n));
+  const clearModel = (id) => { clearRange(tab, (L.model + id * 2) * 16, 32); table.cleared(id); };
   let scratch = new ArrayBuffer(1 << 16), zero = new Uint8Array(1 << 16);
   const scr = (n) => { if (scratch.byteLength < n) scratch = new ArrayBuffer(Math.max(n, scratch.byteLength * 2)); return scratch; };
   const clearRange = (buf, off, n) => {
@@ -294,9 +289,10 @@ export async function createRenderer(app) {
   };
   const dead = new Uint32Array(nInst * 16 > 1 << 20 ? 1 << 20 : nInst * 16).fill(NONE);
 
+  let rank = -1;
   function upload(piece, matBase, isModel, near, far, group = null) { if (app.xgasPiece && !isModel) piece = app.xgasPiece(piece, matBase);
     if (piece instanceof ArrayBuffer) piece = readPiece(piece);
-    const pre = piece.geopack, src = piece;
+    const pre = piece.geopack ?? piece.repack, src = piece;
     if (UF) piece = UF.piece(piece, matBase);
     let bankOf = null, used = null;
     if (multi) ({ piece, bank: bankOf, used } = tex.split(piece, matBase));
@@ -305,15 +301,17 @@ export async function createRenderer(app) {
     const sv = new Uint32Array(buf, V.off, V.count * 8), vf = new Float32Array(buf, V.off, V.count * 8);
 
     let extraV = 0, nC = 0;
-    const odd = [];
+    const odd = [], ahead = aheadReader(src, piece);
     for (let c = 0; c < K.count; c++) {
       const f = su[c * 12 + 4], n = su[c * 12 + 5] - (su[c * 12 + 5] % 3);
       if (!n) continue;
       let big = n > 384;
-      if (!big) for (let i = f; i < f + n; i++) if (si[i] > 1023) { big = true; break; }
+      const t = ahead ? ahead.find(c, f, n, su[c * 12 + 6]) : -1;
+      if (t !== -1) big ||= ahead.top(t, c) > 1023;
+      else if (!big) for (let i = f; i < f + n; i++) if (si[i] > 1023) { big = true; break; }
       if (big) { odd.push(c); extraV += n; nC += Math.ceil(n / 384); } else nC++;
     }
-    const G = gp?.plan(piece, pre), nV = G ? G.nV : V.count + extraV, nW = G ? G.nW : (I.count + 1) >> 1;
+    const G = gp?.plan(piece, pre, src), nV = G ? G.nV : V.count + extraV, nW = G ? G.nW : (I.count + 1) >> 1;
     const va = verts.alloc(nV), ia = va < 0 ? -1 : idx.alloc(nW), ca = ia < 0 ? -1 : cls.alloc(nC);
     if (ca < 0) {
       if (va >= 0) verts.release(va, nV);
@@ -321,6 +319,10 @@ export async function createRenderer(app) {
       if (used) tex.unpin(used);
       dropped++; return null;
     }
+    const hp0 = performance.now();
+    app.heroPaving?.from(src);
+    const hp = app.heroPaving?.sort(piece, matBase, isModel, rank, nC, odd);
+    app.heroPaving?.spent(performance.now() - hp0);
     if (verts.version + idx.version + cls.version !== seen) { seen = verts.version + idx.version + cls.version; dirty = true; }
     if (!G) verts.write(va, buf, V.off, V.bytes);
 
@@ -335,13 +337,14 @@ export async function createRenderer(app) {
     const put = (c, first, n, base, src0) => {
       if (from) from[o] = orig ? orig[c] : c;
       const s = c * 12, t = o++ * 16, pass = su[s + 7] & 3;
-      bounds(vf, si, first, n, src0, bb);
+      const known = ahead && base === src0 ? ahead.of(c) : -1;
+      if (known !== -1) ahead.bounds(known, c, bb); else bounds(vf, si, first, n, src0, bb);
       const r = bb[3];
       cf[t] = bb[0]; cf[t + 1] = bb[1]; cf[t + 2] = bb[2]; cf[t + 3] = r;
       cu32[t + 4] = ia * 2 + first; cu32[t + 5] = n; cu32[t + 6] = va + base;
-      cu32[t + 7] = Math.min(nMat - 1, matBase + (sv[(src0 + si[first]) * 8 + 7] & 0xffff));
+      cu32[t + 7] = Math.min(nMat - 1, hp ? hp.mat[t >> 4] : matBase + (sv[(src0 + si[first]) * 8 + 7] & 0xffff));
       cu32[t + 14] = bb[4];
-      cmix[o - 1] = cvr.mixed(pass, cu32[t + 7], si, sv, first, n, src0, matBase);
+      cmix[o - 1] = known !== -1 && cu32[t + 7] < nMat - 1 && ahead.one(known, c) && (!hp || hp.mat[t >> 4] === matBase + (sv[(src0 + si[first]) * 8 + 7] & 0xffff)) ? 0 : cvr.mixed(pass, cu32[t + 7], si, sv, first, n, src0, matBase);
       if (pass === 2) h.blend++;
       const wg = pass === 2 && !isModel && X?.wgeo ? X.wgeo.mark(sv, vf, si, first, n, src0, matBase) : 0;
       let a = sf[s + 8], b = sf[s + 9];
@@ -354,7 +357,7 @@ export async function createRenderer(app) {
       }
       cf[t + 8] = a; cf[t + 9] = b; cf[t + 10] = group ? group[0] : sf[s + 10]; cf[t + 11] = group ? group[1] : sf[s + 11];
       cu32[t + 12] = matBase;       cu32[t + 13] = pass | (isModel ? 4 : 0) | (bankOf ? bankOf[c] << 8 : 0);
-      if (X) { const x = X.cluster(su[s + 7], cu32[t + 7], bb); if (x & 8) cu32[t + 13] |= 3; cu32[t + 13] |= x | wg; cf[t + 15] = bb[0]; }
+      if (X) { const x = X.cluster(su[s + 7], cu32[t + 7], bb); if (x & 8) cu32[t + 13] |= 3; cu32[t + 13] |= x | wg; if (hp) app.heroPaving.mark(cu32, t, t >> 4); cf[t + 15] = bb[0]; }
       h.tris += n;
     };
     for (let c = 0; c < K.count; c++) {
@@ -373,7 +376,7 @@ export async function createRenderer(app) {
       }
     }
     cvr.clusters(h, cu32, cmix, !isModel && !H);
-    if (G) G.write(verts, va, idx, ia, cu32);
+    if (G) { const hp1 = performance.now(), back = hp?.moved ? G.reorder(hp.recs, hp.order) : null; if (back) app.heroPaving.spent(performance.now() - hp1); G.write(verts, va, idx, ia, cu32); back?.(); }
     else if (xv && ev > V.count) verts.write(va + V.count, xv, 0, (ev - V.count) * 32);
     if (!G) idx.write(ia, packed);
     cls.write(ca, cu32);
@@ -383,6 +386,7 @@ export async function createRenderer(app) {
     resTris += h.tris; resBlend += h.blend;
     handles.set(h.id, h); changed ||= WATCHED;
     if (!isModel) app.peek?.cut?.added?.(h.id, matBase, sv, vf, si, su, cu32);
+    if (hp) h.paved = app.heroPaving.sorted();
     return h;
   }
   S.gcSunOther = () => changed === true;
@@ -417,7 +421,7 @@ export async function createRenderer(app) {
         free() {
           d.queue.writeBuffer(tab, (L.inst + at * 4) * 16, dead, 0, 16); instR.release(at, 1);
           clearRange(cls.buf, ca * 64, n * 64); cls.release(ca, n);
-          models.delete(id); clearRange(tab, (L.model + id * 2) * 16, 32); modelsDirty = true;
+          models.delete(id); clearModel(id); modelsDirty = true;
           resInst--; resExpand -= n; resShown -= n; changed = true;
         },
       };
@@ -446,7 +450,7 @@ export async function createRenderer(app) {
   const shatter = H ? (app.shatter = createShatter(app, {
     device: d, packed: !!gp, verts, idx, cls, instR, handles, models, lowest: Math.min(nModel, est.models + 1024), top: nModel,
     instances: (at, w) => d.queue.writeBuffer(tab, (L.inst + at * 4) * 16, w),
-    dropModel(id) { models.delete(id); clearRange(tab, (L.model + id * 2) * 16, 32); },
+    dropModel(id) { models.delete(id); clearModel(id); },
     changed(i, c, b) {
       if (verts.version + idx.version + cls.version !== seen) { seen = verts.version + idx.version + cls.version; dirty = true; }
       resInst += i; resExpand += c; resShown += c; resBlend += b; modelsDirty = changed = true;
@@ -480,7 +484,7 @@ export async function createRenderer(app) {
         f[t + 8] = a; f[t + 9] = b;
         d.queue.writeBuffer(cls.buf, (h.ca + k) * 64 + 32, h.cov.rec, t + 8, 2);
       }
-      h.near = near; h.far = far;
+      h.near = near; h.far = far; models.moved(h.model);
       modelsDirty = changed = true;
     },
     modelLists(id) {
@@ -532,7 +536,10 @@ export async function createRenderer(app) {
     const at = instR.alloc(nI);
     if (at < 0) { dropped++; return null; }
     gapOn = !!gap?.follows(cell, matBase, stand);
+    const gc = cell === undefined ? null : app.cover?.index?.cells?.[cell];
+    rank = gc && !gc.part && !gc.side && gc.rank >= 0 ? Math.min(gc.rank, 200) : gc ? -1 : 200;
     const h = upload(piece, matBase, false, 0, 1e30);
+    rank = -1;
     gapOn = false;
     if (!h) { instR.release(at, nI); return null; }
     let inst = null;
@@ -541,7 +548,7 @@ export async function createRenderer(app) {
       u.set(new Uint32Array(piece.buf, piece.inst.off, nI * 16));
       X?.trunks?.add(h.id, u, modelBase);
       const f = new Float32Array(u.buffer, 0, nI * 16);
-      if (app.lateModels) { h.late = u.slice(); for (let i = 12; i < nI * 16; i += 16) { h.late[i] += modelBase; if (!(f[i + 3] > 0)) new Float32Array(h.late.buffer)[i + 3] = 1e30; } late.add(h); }
+      if (app.lateModels) late.add(h, u, modelBase);
       for (let i = 0; i < nI * 16; i += 16) {
         const m = u[i + 12] + modelBase;
         u[i + 12] = m < nModel ? m : NONE;
@@ -583,6 +590,7 @@ export async function createRenderer(app) {
     if (!m) models.set(model, (m = { levels: [], most: 0 }));
     m.levels.push(h); m.most = Math.max(m.most, h.nC);
     if (group) m.shared = h.shared = group[2] + (group[3] ? 10000 : 0);
+    models.moved(model);
     if (h.cov) { h.baked = near; gap.modelAdded(h.id, model, near, far, of); bare?.model(model); }
     modelsDirty = true;
     return h.id;
@@ -593,8 +601,9 @@ export async function createRenderer(app) {
     if (!h) return;
     handles.delete(id); changed ||= WATCHED;
     curbBanks.dropped(id);
-    if (h.late) late.delete(h);
+    if (h.late) late.drop(h);
     gap?.dropped(id);
+    if (h.paved) app.heroPaving?.dropped(h.paved);
     shatter?.drop(h);
     if (h.cov) { gap.modelDropped(id, h.model); bare?.gone(h.model, id); } else bare?.drop(id);
     H?.drop(id);
@@ -611,7 +620,7 @@ export async function createRenderer(app) {
       const m = models.get(h.model);
       m.levels.splice(m.levels.indexOf(h), 1);
       m.most = Math.max(0, ...m.levels.map((l) => l.nC));
-      if (!m.levels.length) { models.delete(h.model); clearRange(tab, (L.model + h.model * 2) * 16, 32); }
+      if (!m.levels.length) { models.delete(h.model); clearModel(h.model); } else models.moved(h.model);
       modelsDirty = true;
     }
   }
@@ -626,30 +635,8 @@ export async function createRenderer(app) {
   }
   function syncOwn() {
     modelsDirty = false;
-    if (late.size) { recount(); if (!app.lateModels) { for (const h of late) h.late = null; late.clear(); } }
-    let top = 0, nl = 0;
-    for (const [id, m] of models) { top = Math.max(top, id + 1); nl += m.levels.length; }
-    if (!top) return;
-    const hb = new ArrayBuffer(top * 32), hu = new Uint32Array(hb), hf = new Float32Array(hb);
-    const lb = new ArrayBuffer(Math.max(1, nl) * 16), lu = new Uint32Array(lb), lf = new Float32Array(lb);
-    let k = 0;
-    for (const [id, m] of models) {
-      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], first = k;
-      let n0 = Infinity, f0 = 0;
-      for (const l of m.levels) {
-        if (!l.nC || k >= nLevel) continue;
-        for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], l.lo[a]); hi[a] = Math.max(hi[a], l.hi[a]); }
-        lu[k * 4] = l.ca; lu[k * 4 + 1] = l.nC; lf[k * 4 + 2] = l.near; lf[k * 4 + 3] = l.far; k++;
-        n0 = Math.min(n0, l.near); f0 = Math.max(f0, l.far);
-      }
-      if (k === first) continue;
-      const o = id * 8;
-      for (let a = 0; a < 3; a++) hf[o + a] = (lo[a] + hi[a]) / 2;
-      hf[o + 3] = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
-      hu[o + 4] = first; hu[o + 5] = k - first; hf[o + 6] = m.shared && n0 <= 0 ? -m.shared : n0; hf[o + 7] = f0;
-    }
-    d.queue.writeBuffer(tab, L.model * 16, hb);
-    if (k) d.queue.writeBuffer(tab, L.level * 16, lb, 0, k * 16);
+    if (late.size) { recount(); if (!app.lateModels) late.clear(); }
+    table.write();
   }
 
   function setMaterials(row, bytes) {
@@ -878,11 +865,13 @@ export async function createRenderer(app) {
       p.setPipeline(C.cullInst); dispatch(p, cui[5]);
       p.setPipeline(K.expand); p.dispatchWorkgroups(groups((resShown + resInst * CHUNK * 0.5) / 64));
     }
+    app.heroPaving?.parts(p, false);
     p.setPipeline(C.finish); p.dispatchWorkgroups(1);
     if (resBlend && !two) { p.setPipeline(C.sortBlend); p.dispatchWorkgroups(g1b.length); }
     p.setPipeline(C.fill); p.dispatchWorkgroups(groups((lastEnt ? lastEnt * 1.5 + 256 : most) / 4));
     if (carve?.on) carve.run(p, false);
     inmask?.tris(p, false, groups((lastEnt ? lastEnt * 1.5 + 256 : most) / 4));
+    app.heroPaving?.culled(p, ctr, false);
     p.end();
     enc.copyBufferToBuffer(ctr, 0, args, 0, multi ? g1b.length * NB * 32 : (SHADOW0 + (nv - 1) * 2) * 32);
     if (UF?.on) enc.copyBufferToBuffer(ctr, C_SIZE * 4, args, NB * 32 * banks, ufWords * 4);
@@ -911,11 +900,13 @@ export async function createRenderer(app) {
       p = enc.beginComputePass(stamp(ldesc, 0));
       pyramid(p);
       p.setPipeline((inmask ? inmask.later(p, C) : C).cullLate); p.dispatchWorkgroups(groups((lastCand * 1.5 + 1024) / 64));
+      app.heroPaving?.parts(p, true);
       p.setPipeline(C.finishLate); p.dispatchWorkgroups(1);
       if (resBlend) { p.setPipeline(C.sortBlend); p.dispatchWorkgroups(g1b.length); }
       p.setPipeline(C.fillLate); p.dispatchWorkgroups(groups((lastCand * 1.5 + 256) / 4));
       if (carve?.on) carve.run(p, true);
       inmask?.tris(p, true, groups((lastCand * 1.5 + 256) / 4));
+      app.heroPaving?.culled(p, ctr, true);
       p.end();
       if (multi) enc.copyBufferToBuffer(ctr, 0, args, 0, g1b.length * NB * 32); else enc.copyBufferToBuffer(ctr, 64, args, 64, X ? 160 : 96);
       if (UF?.on) enc.copyBufferToBuffer(ctr, C_SIZE * 4, args, NB * 32 * banks, ufWords * 4);

@@ -21,11 +21,14 @@ import { kit } from '../../plan.ts';
 import { pick, type Sites } from '../../sites.ts';
 import type { Atlas, Folk, FolkOpts, Gig, GigDef, Grade, Hint, Offer, Phase, Place, Rng, Run, Use } from './contract.ts';
 import { Encore } from './encore.ts';
-import { Body } from './folk.ts';
+import { Body, fits } from './folk.ts';
 import { bonusFor, conditionOf, felt, TOO_DENTED, total } from './rules.ts';
 import type { Area, Clearing } from '../../play-world/api.ts';
-import { due, rideOff } from '../../play-world/garage/keep.ts';
+import { due, rideOff, spotKey } from '../../play-world/garage/keep.ts';
+import type { Actor } from '../../../pedestrians/api.ts';
 import { kerbside, Scene } from '../../play-world/garage/pickup.ts';
+import { castNameFor } from '../persona.ts';
+import { recastOffer } from './people.ts';
 
 export const DEZ = 'Dez (text)';
 
@@ -68,6 +71,7 @@ export class LiveRun implements Run {
   encore: Encore | null = null;
 
   constructor(s: Session, def: GigDef, offer: Offer, atlas: Atlas, lot: Lot, rng: Rng, hard: number) {
+    recastOffer(offer);
     this.s = s; this.ctx = s.ctx; this.sites = s.sites; this.offer = offer; this.atlas = atlas; this.lot = lot; this.rng = rng; this.hard = hard;
     this.last = s.here; this.def = def;
     this.scene = new Scene(s, offer, lot, def.ground?.(offer));
@@ -233,12 +237,20 @@ export class LiveRun implements Run {
     const i = id ? -1 : this.early.findIndex((q) => dist(q.at, at) < 0.5);
     if (i >= 0) {
       const [q] = this.early.splice(i, 1);
-      if (q.f && !q.f.gone) { if (o.anim && q.f.actor.state === 'idle') q.f.play(o.anim); return q.f; }
+      if (q.f && !q.f.gone) {
+        if (!o.name || q.f.name === o.name) { if (o.anim && q.f.actor.state === 'idle') q.f.play(o.anim); return q.f; }
+        q.f.leave({ delay: 0 });
+      }
     }
     return this.body(at, yaw, o, id);
   }
   private body(at: XZ, yaw: number, o: FolkOpts, id?: string) {
-    const f = Body.make(this.ctx, at, yaw, o, kit.student(this.rng), (make) => this.scene.person(at, yaw, make, { id, name: o.name ?? o.who?.name, anim: o.anim }));
+    const f = Body.make(this.ctx, at, yaw, o, kit.student(this.rng), (make, look) => {
+      const name = o.name && castNameFor(look.gender, look.seed ?? 0, o.name) || o.who?.name, key = id ?? (name ? `p:${name}` : `p@${spotKey(at)}`);
+      const was = this.scene.set?.get?.<{ a: Actor | null }>(key)?.a;
+      if (was && !fits(was, look, this.ctx.services.characters)) this.scene.set.release(key, 'now');
+      return this.scene.person(at, yaw, make, { id, name, anim: o.anim });
+    });
     if (f) { f.playerAt = () => this.me; this.folk.push(f); }
     return f;
   }

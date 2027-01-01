@@ -1,3 +1,4 @@
+import { personLook, spawned } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
 import { BINDINGS } from '../../../core/input.ts';
@@ -210,8 +211,9 @@ export class Ride {
     [[-1, 0], [1, 0]].forEach(([side, back], i) => {
       const m = c.sample(c.length - back), at = s.sites.open([m.at[0] - m.dz * off * side, m.at[1] + m.dx * off * side], 6, 0.8);
       if (c.project(at).d < 3) return;
-      const who: Contact = { at, yaw: kit.yawTo(at, m.at), appearance: { seed: 812 + i * 31, outfit: 'student', shirt: i ? '#13294b' : '#ff5f05' }, anim: 'cheer' };
-      try { this.crowd.push([who, peds.spawnNpc(s.ground(at), who.yaw, { appearance: who.appearance, anim: who.anim, indoor: false, greet: false, invulnerable: true })]);
+      const look = personLook({ seed: 812 + i * 31, outfit: 'student', shirt: i ? '#13294b' : '#ff5f05' }, { role: 'fan' });
+      const who: Contact = { at, yaw: kit.yawTo(at, m.at), appearance: look, anim: 'cheer' };
+      try { this.crowd.push([who, peds.spawnNpc(s.ground(at), who.yaw, { ...spawned(look), gender: look.gender, role: look.role, anim: who.anim, indoor: false, greet: false, invulnerable: true })]);
       } catch {   }
     });
   }

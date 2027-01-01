@@ -2,6 +2,7 @@ import { grade } from '../../missions/career.ts';
 import type { Line } from '../../packs/story/cast.ts';
 import type { PropKind } from '../../packs/story/props.ts';
 import type { Echo, ForkKind, ForkResult, Haul, Perk, Run } from './contract.ts';
+import { ofMo } from './mo.ts';
 
 export interface Treasure {
   id: string; kind: PropKind; size: number; name: string;
@@ -31,10 +32,10 @@ export const treasureOf = (id: string | undefined) => TREASURES.find((t) => t.id
 export const CUTOFF_TIME = 3;
 
 export const DETOURS: { why: string; line: Line }[] = [
-  { why: 'Mo’s taking the scenic way', line: 'Sal: Mo’s going the long way. He thinks it’s faster. It isn’t.' },
-  { why: 'Mo wants to pass his crush’s dorm', line: 'Sal: He’s looping past his crush’s place. Again. We can cut him off!' },
-  { why: 'Mo’s GPS is from 2011', line: 'Sal: His GPS still thinks that road is closed. Shortcut!' },
-  { why: 'Mo forgot which way he’s going', line: 'Sal: He’s lost. Confidently. Let’s get ahead of him.' },
+  { why: 'Mo’s taking the scenic way', line: ofMo('Sal: Mo’s going the long way. {He} thinks it’s faster. It isn’t.') },
+  { why: ofMo('Mo wants to pass {his} crush’s dorm'), line: ofMo('Sal: {He}’s looping past {his} crush’s place. Again. We can cut {him} off!') },
+  { why: 'Mo’s GPS is from 2011', line: ofMo('Sal: {His} GPS still thinks that road is closed. Shortcut!') },
+  { why: ofMo('Mo forgot which way {he}’s going'), line: ofMo('Sal: {He}’s lost. Confidently. Let’s get ahead of {him}.') },
 ];
 
 export const FOUND = ['40 lanyards', 'one very old burrito', 'the glitter box', 'eleven left shoes', 'a single maraca', 'Sal’s backup pillow', 'mystery keys (not Sal’s)', 'the emergency stapler'];
@@ -79,7 +80,7 @@ export function echoOf(f: ForkResult): Echo | null {
     if (f.took === 'lost') return { lines: [`Sal: I almost saved ${t.the}. Almost is my best event.`] };
     return { lines: [`Sal: ${t.name} is out there somewhere. Living its truth.`] };
   }
-  if (f.took === 'won') return { lines: ['Junie: Mo says you appeared out of nowhere. He’s calling it witchcraft.'], tag: 'Headed off Mo' };
+  if (f.took === 'won') return { lines: [ofMo('Junie: Mo says you appeared out of nowhere. {He}’s calling it witchcraft.')], tag: 'Headed off Mo' };
   if (f.took === 'lost') return { lines: ['Sal: My shortcut was more of a longcut.'] };
   return null;
 }

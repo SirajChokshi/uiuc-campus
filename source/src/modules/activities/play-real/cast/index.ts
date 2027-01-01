@@ -1,3 +1,5 @@
+import type { Appearance } from '../../../characters/api.ts';
+import { actorOpts, ahead } from './gender.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Actor, ActorOptions, CastHold, NpcOptions } from '../../../pedestrians/api.ts';
 import type {} from '../../../player/api.ts';
@@ -54,7 +56,7 @@ export const install: Install = (ctx, real) => {
       p.staged = !fixed && stagedFoe(given);
       roster.add(p, from, () => h.doing === 'go');
     }
-    p.look ??= h.look;
+    (p as { adoptLook?(l: Appearance | undefined): void }).adoptLook?.(h.look);
   };
   reg.adopt = adopt;
 
@@ -66,17 +68,19 @@ export const install: Install = (ctx, real) => {
   const ours = (o: ActorOptions | undefined) => { const src = claim() || (o?.invulnerable ? 'missions' : ''); return standIn(o?.appearance) ? '' : src; };
 
   peds.spawnActor = (at, yaw, o) => {
-    const mine = ours(o), actor = spawnActor(at, yaw, o);
+    const mine = ours(o), look = mine && o?.appearance ? ahead(o.appearance, o.name, o.role || 'host', ctx.services.characters, mine === 'encounters', o.gender) : undefined;
+    const actor = spawnActor(at, yaw, look ? actorOpts(o, look) : o);
     if (mine) enrol(actor, o ?? {}, false, mine);
     return actor;
   };
   peds.spawnNpc = (at: V3, yaw: number, o?: NpcOptions) => {
     const mine = ours(o);
     if (!mine) return spawnNpc(at, yaw, o);
-    const opts = o ?? {};
+    const look = ahead(o?.appearance, o?.name, o?.role || 'host', ctx.services.characters, mine === 'encounters', o?.gender);
+    const opts = look ? actorOpts(o, look) : o ?? {};
     let actor: Actor | null = null;
     try { actor = bridge.stand(at, yaw, opts, spawnActor) ?? bridge.post?.(at, yaw, opts, spawnNpc, spawnActor) ?? null; } catch (e) { console.warn('[real] cast', e); }
-    if (!actor) return spawnNpc(at, yaw, o);
+    if (!actor) return spawnNpc(at, yaw, opts);
     enrol(actor, opts, true, mine);
     const a = actor;
     return () => a.remove();

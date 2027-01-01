@@ -1,6 +1,10 @@
+import { worldPerson, type WorldPerson } from '../../activities/phone-offers/people.ts';
+import { decideGender, isGender, type Gender } from '../../characters/api.ts';
 import type { Attachment, Contact, Glyph, Message, Messages, Params, Reply, TextSpec } from '../phone-os/api.ts';
 import { artAllowed, attachAllowed, calmBlock, calmContact, calmPlay, calmReplies, calmText, contactAllowed, emojiAllowed, replyAllowed, textAllowed } from '../peaceful-texts/judge.ts';
 import { KeptTexts } from '../peaceful-texts/kept.ts';
+import { emojiOf } from '../phone-os/avatar.ts';
+import { fillSlots, isPerson, personOf, recallSlots, rename, restoreContact, written, type Saved } from './persona.ts';
 
 export interface StoreHost {
   hour(): number;
@@ -10,6 +14,8 @@ export interface StoreHost {
   arrived(c: Contact, m: Message, t: TextSpec, first: boolean): void;
   replied(c: Contact, r: Reply, prompt?: string): void;
   sent?(): void;
+  world?(id: string): WorldPerson | null;
+  player?(): Gender | null;
 }
 
 type AskOpts = { prompt?: string; expires?: number; onExpire?(): void };
@@ -24,6 +30,7 @@ export interface SeedLine {
 }
 
 type Msg = { -readonly [K in keyof Message]: Message[K] } & { temp?: boolean };
+interface Named { was: string; now: string }
 interface Ask { replies: Reply[]; prompt?: string; left?: number; onExpire?(): void }
 interface Out {
   t: TextSpec;
@@ -197,6 +204,11 @@ export class MessageStore implements Messages {
   private keptTexts = new KeptTexts(this.all, (id) => this.book.get(id) ?? { id, name: id }, (m) => pack(m as Msg), (id) => this.changed(id, false));
   private watchers = new Set<() => boolean | void>();
   private poll = 0;
+  private old = new Set<string>();
+  private asked = new Map<string, Contact>();
+  private slots = new WeakMap<Msg, string>();
+  private renamed = new Map<string, Named>();
+  private follow = 0;
 
   constructor(h: StoreHost) {
     this.h = this.keptTexts.host(h);
@@ -206,14 +218,36 @@ export class MessageStore implements Messages {
     const s = obj(saved) ? saved : {};
     this.once = new Keys(s.o, s.h);
     this.seeds = new Keys(undefined, s.s);
+    const people = obj(s.g) ? s.g : {};
     for (const row of Array.isArray(s.t) ? s.t : []) {
-      try { this.restore(row); } catch {   }
+      try { this.restore(row, people); } catch {   }
     }
+    for (const [id, v] of Object.entries(people)) {
+      if (this.book.has(id) || !obj(v) || !str(v.name)) continue;
+      this.book.set(id, this.back(id, str(v.name), v));
+      this.old.add(id);
+    }
+    for (const th of this.all.values()) for (const m of th.msgs) if (m.by && !this.book.has(m.by)) {
+      this.book.set(m.by, this.back(m.by, this.who(m.by).name, {}));
+      this.old.add(m.by);
+    }
+    for (const th of this.all.values()) this.refit(th);
+    if (this.old.size) this.touch();
   }
 
-  private restore(row: unknown) {
+  private world(id: string) { try { return this.h.world ? this.h.world(id) : worldPerson(id); } catch { return null; } }
+
+  private back(id: string, name: string, v: Saved & { service?: unknown }): Contact {
+    if (v.service || !isPerson({ id, name })) return { id, name, ...(v.service ? { service: true } : {}) };
+    const c = restoreContact(id, name, v, this.world(id));
+    if (c.name !== name) this.renamed.set(id, { was: name, now: c.name });
+    const p = personOf(c, c, null);
+    return { id, name: p.name, gender: p.gender, voice: p.voice, pronouns: p.pronouns, ...(c.role ? { role: c.role } : {}), ...(c.identity ? { identity: c.identity } : {}) };
+  }
+
+  private restore(row: unknown, people: Record<string, unknown>) {
     if (!Array.isArray(row)) return;
-    const [id, name, unread, ms] = row as unknown[];
+    const [id, name, unread, ms, more] = row as unknown[];
     if (typeof id !== 'string' || !id || !Array.isArray(ms) || this.all.has(id)) return;
     const msgs: Msg[] = [];
     for (const r of ms.slice(-PER_THREAD)) {
@@ -228,7 +262,9 @@ export class MessageStore implements Messages {
       msgs.push(m);
     }
     if (!msgs.length) return;
-    this.book.set(id, { id, name: str(name) || this.who(id).name });
+    const v = people[id] ?? more;
+    this.book.set(id, this.back(id, str(name) || this.who(id).name, obj(v) ? v : {}));
+    this.old.add(id);
     const th = this.make(id);
     th.msgs = msgs;
     th.unread = clamp(Math.floor(num(unread)), 0, msgs.filter((m) => !m.mine).length);
@@ -248,7 +284,7 @@ export class MessageStore implements Messages {
     return t;
   }
   private live(th: Th) { return this.all.get(th.id) === th; }
-  private who(id: string): Contact { return calmContact(this.book.get(id) ?? { id, name: id.replace(/^.*\./, '').replace(/^./, (c) => c.toUpperCase()) }); }
+  private who(id: string): Contact { return calmContact(this.book.get(id) ?? personOf({ id, name: id.replace(/^.*\./, '').replace(/^./, (c) => c.toUpperCase()) }, null, this.world(id))); }
   private hidden(id: string) { return !contactAllowed(id, this.book.get(id)); }
   private touch() { if (this.dirty < 0) this.dirty = 1; }
   private changed(id: string, save = true) {
@@ -256,7 +292,86 @@ export class MessageStore implements Messages {
     for (const f of [...this.subs]) try { f(id); } catch (e) { console.error('[phone]', e); }
   }
 
-  contact(c: Contact) { if (!c || typeof c.id !== 'string') return; this.book.set(c.id, c); this.keptTexts.met(c.id); this.changed(c.id, false); }
+  contact(c: Contact) {
+    if (!c || typeof c.id !== 'string') return;
+    const had = this.book.get(c.id);
+    const own = had && had.gender === c.gender && c.voice && had.voice === c.voice ? this.asked.get(c.id) : undefined;
+    const ask = own ? { ...c, gender: own.gender, role: own.role, about: c.about === had!.about ? own.about : c.about } : c;
+    this.asked.set(c.id, ask);
+    this.old.delete(c.id);
+    this.put(ask, had);
+  }
+  private put(ask: Contact, had: Contact | undefined) {
+    const c = personOf(ask, had, this.world(ask.id));
+    if (isPerson(c)) {
+      const was = this.renamed.get(c.id)?.was ?? ask.name;
+      if (was !== c.name) this.renamed.set(c.id, { was, now: c.name }); else this.renamed.delete(c.id);
+    }
+    if (c.about) c.about = this.words(c.about, c.id, c);
+    this.book.set(c.id, c);
+    if (had && had.gender !== c.gender || had && had.name !== c.name || this.renamed.has(c.id)) for (const th of this.all.values()) this.refit(th);
+    this.keptTexts.met(c.id);
+    this.changed(c.id, isPerson(c) && (!had || had.gender !== c.gender || had.name !== c.name));
+  }
+  restored(id: string) { return this.old.has(id); }
+
+  private person = (id: string) => {
+    if (id === 'me') {
+      const g = this.h.player?.();
+      return { gender: isGender(g) ? g : decideGender({ seed: 'player' }) };
+    }
+    const c = this.book.get(id);
+    if (c && isGender(c.gender)) return { gender: c.gender, name: c.name };
+    const w = this.world(id);
+    if (w) return w;
+    if (c && !isPerson(c)) return null;
+    const name = id.replace(/^.*\./, '').replace(/^./, (k) => k.toUpperCase());
+    return { gender: decideGender({ name, seed: id }), name };
+  };
+  words(text: string, id: string, self?: Contact) {
+    if (typeof text !== 'string') return text;
+    const out = text.includes('{') ? fillSlots(text, id, (k) => (self && k === id && self.gender ? { gender: self.gender, name: self.name } : this.person(k))) : text;
+    return this.names(out);
+  }
+  private names(text: string) {
+    for (const { was, now } of this.renamed.values()) text = rename(text, was, now);
+    return text;
+  }
+  private fit(m: Msg, id: string) {
+    const t = this.slots.get(m) ?? recallSlots(m.text);
+    if (t) this.slots.set(m, t);
+    m.text = this.words(t ?? m.text, m.by ?? id);
+    if (m.reaction) {
+      const g = this.book.get(m.by ?? id)?.gender;
+      if (g) m.reaction = emojiOf(m.reaction, g) ?? m.reaction;
+    }
+    if (m.attach) m.attach = this.fitAttach(m.attach, m.by ?? id);
+  }
+  private fitAttach(a: Attachment, id: string): Attachment {
+    if (a.type === 'photo' && a.caption) return { ...a, caption: this.words(a.caption, id) };
+    if (a.type === 'money' && a.note) return { ...a, note: this.words(a.note, id) };
+    if (a.type === 'link') return { ...a, title: this.words(a.title, id), ...(a.detail && { detail: this.words(a.detail, id) }) };
+    if (a.type === 'place' && a.detail) return { ...a, detail: this.words(a.detail, id) };
+    return a;
+  }
+  private fitReplies(l: readonly Reply[], id: string): Reply[] {
+    return l.map((r) => {
+      const text = this.words(r.text, id), hint = r.hint && this.words(r.hint, id);
+      return text === r.text && hint === r.hint ? r : { ...r, text, ...(hint && { hint }) };
+    });
+  }
+  private refit(th: Th) {
+    for (const m of th.msgs) this.fit(m, th.id);
+    if (th.ask) th.ask.replies = this.fitReplies(th.ask.replies, th.id);
+  }
+  private refollow() {
+    for (const [id, ask] of this.asked) {
+      const had = this.book.get(id);
+      if (!had || !isPerson(had)) continue;
+      const w = this.world(id);
+      if (w && (w.gender !== had.gender || (w.cast && w.name !== w.cast && !w.label && !had.name.includes(w.name)))) this.put(ask, had);
+    }
+  }
   get(id: string) { const c = this.book.get(id); return c && !this.hidden(id) ? calmContact(c) : undefined; }
   get contacts() { return calmPlay() ? [...this.book.values()].filter((c) => !this.hidden(c.id)).map(calmContact) : [...this.book.values()]; }
 
@@ -264,7 +379,7 @@ export class MessageStore implements Messages {
     if (!c.openers || t.queue.length) return [];
     let list: Reply[];
     try { list = clean(c.openers()); } catch { return []; }
-    return list.filter((r) => !this.resting(t, r));
+    return this.fitReplies(list.filter((r) => !this.resting(t, r)), t.id);
   }
   private resting(t: Th, r: Reply) {
     if (!casual(r)) return 0;
@@ -312,6 +427,8 @@ export class MessageStore implements Messages {
     const parts = raw.filter((p): p is string => typeof p === 'string' && !!p.trim());
     if (!parts.length && t.attach) parts.push('');
     const ask = makeAsk(t.replies, t);
+    if (ask) ask.replies = this.fitReplies(ask.replies, t.by ?? t.from);
+    for (const id of [t.from, t.by]) if (id && !this.book.has(id)) { this.book.set(id, this.who(id)); this.old.add(id); }
     if (!parts.length && !ask) { if (once) { this.once.add(once); this.touch(); } return true; }
     const th = this.make(t.from);
     if (ask) this.supersede(th);
@@ -344,6 +461,8 @@ export class MessageStore implements Messages {
       m = { id: this.n++, mine: false, text: o.parts[o.i], hour: this.hour(), at: this.played() };
       if (t.by) m.by = t.by;
       if (end && t.attach) m.attach = t.attach;
+      if (m.text.includes('@')) this.slots.set(m, m.text);
+      this.fit(m, th.id);
       if (t.save === false) m.temp = true;
       this.readAll(th);
       this.add(th, m); th.unread = Math.min(th.unread + 1, th.msgs.length);
@@ -383,8 +502,10 @@ export class MessageStore implements Messages {
     const body = typeof text === 'string' ? text : '';
     if (!body && !attach) return;
     if (this.hidden(to) || !textAllowed(body) || !attachAllowed(attach)) return;
-    const th = this.make(to);
-    this.add(th, { id: this.n++, mine: true, text: body, hour: this.hour(), at: this.played(), read: false, ...(attach && { attach }) });
+    const th = this.make(to), m: Msg = { id: this.n++, mine: true, text: body, hour: this.hour(), at: this.played(), read: false, ...(attach && { attach }) };
+    if (body.includes('@')) this.slots.set(m, body);
+    this.fit(m, to);
+    this.add(th, m);
     const wait = readTime(body, this.now() - th.heard < 30) + wobble(body, this.n) * 0.08;
     th.reading = th.reading > 0 ? Math.min(2, Math.max(th.reading, wait * 0.6) + 0.15) : wait;
     this.busy.add(th);
@@ -394,6 +515,7 @@ export class MessageStore implements Messages {
   ask(id: string, replies: readonly Reply[], o: AskOpts = {}) {
     if (calmPlay() && (this.hidden(id) || (Array.isArray(replies) && replies.length && (!clean(replies).length || !calmText({ from: id, prompt: o?.prompt }))))) return;
     const th = this.make(id), tail = th.queue[th.queue.length - 1], a = makeAsk(replies, o ?? {});
+    if (a) a.replies = this.fitReplies(a.replies, id);
     this.supersede(th);
     if (tail) { if (a) tail.after = a; else if (th.queue.some((q) => q.ask)) tail.after = null; }
     else this.offer(th, a);
@@ -453,7 +575,7 @@ export class MessageStore implements Messages {
   react(id: string, emoji: string) {
     const th = this.all.get(id), m = th?.msgs.findLast((q) => q.mine);
     if (!th || !m) return;
-    const e = typeof emoji === 'string' && emojiAllowed(emoji) ? emoji : '';
+    const g = this.book.get(id)?.gender, e = typeof emoji === 'string' && emojiAllowed(emoji) ? (g ? emojiOf(emoji, g) ?? emoji : emoji) : '';
     if (emoji && !e) return;
     if ((m.reaction ?? '') === e && m.read) return;
     if (e) m.reaction = e; else delete m.reaction;
@@ -470,7 +592,7 @@ export class MessageStore implements Messages {
     if (typeof id !== 'string' || !Array.isArray(lines)) return false;
     const ok = lines.filter((l) => l && typeof l === 'object' && ((typeof l.text === 'string' && l.text.trim()) || l.attach)).slice(-PER_THREAD);
     if (!ok.length) return false;
-    const key = `${id}\n${ok.map((l) => `${l.mine ? 1 : 0}${l.text ?? ''}${l.attach?.type ?? ''}`).join('\n')}`;
+    const key = `${id}\n${ok.map((l) => `${l.mine ? 1 : 0}${written(l.text ?? '')}${l.attach?.type ?? ''}`).join('\n')}`;
     if (this.seeds.has(key)) return false;
     this.seeds.add(key);
     const th = this.make(id), p = this.played(), hr = this.hour();
@@ -487,6 +609,8 @@ export class MessageStore implements Messages {
       if (l.attach) m.attach = l.attach;
       if (l.by) m.by = l.by;
       if (l.reaction) m.reaction = l.reaction;
+      if (m.text.includes('@')) this.slots.set(m, m.text);
+      this.fit(m, id);
       this.sown.add(m);
       return m;
     });
@@ -513,6 +637,7 @@ export class MessageStore implements Messages {
     if (!(dt > 0) || !Number.isFinite(dt)) return;
     this.clock += dt;
     this.keptTexts.look();
+    if (this.h.world && (this.follow -= dt) <= 0) { this.follow = 1; this.refollow(); }
     for (const th of this.busy) {
       if (th.reading > 0 && (th.reading -= dt) <= 0) { this.readAll(th); this.changed(th.id, false); }
       if (!this.live(th)) continue;
@@ -552,7 +677,8 @@ export class MessageStore implements Messages {
     this.dirty = -1;
     const { o, h } = this.once.save(ONCE_ROOM, MAX_ONCE);
     const s = this.seeds.save(1200, 160, false).h;
-    const head: { o: string[]; h?: string; s?: string; t: unknown[] } = { o, ...(h && { h }), ...(s && { s }), t: [] };
+    const g = this.people();
+    const head: { o: string[]; h?: string; s?: string; g?: Record<string, object>; t: unknown[] } = { o, ...(h && { h }), ...(s && { s }), ...(g && { g }), t: [] };
     let room = BUDGET - size(head) - 16;
 
     const rank = (t: Th) => (this.book.get(t.id)?.pinned ? 1 : 0);
@@ -576,6 +702,21 @@ export class MessageStore implements Messages {
       .map((r) => [r.t.id, r.name, Math.min(r.t.unread, r.out.filter((x) => !x[0]).length), r.out]);
     guard(() => this.h.store('texts', head));
     this.prune();
+  }
+  private people() {
+    const out: Record<string, object> = {}, ids = new Set<string>();
+    for (const th of this.all.values()) {
+      if (!th.msgs.length && !th.queue.length && !this.keptTexts.hides(th.id)) continue;
+      ids.add(th.id);
+      for (const k of this.book.get(th.id)?.members ?? []) ids.add(k);
+      for (const m of th.msgs) if (m.by) ids.add(m.by);
+    }
+    for (const id of ids) {
+      const c = this.who(id);
+      if (!isPerson(c)) { if (c.service) out[id] = { name: cut(c.name, 60), service: true }; continue; }
+      out[id] = { gender: c.gender, name: cut(String(c.name ?? id), 60), ...(c.role && { role: cut(c.role, 60) }), ...(c.identity && { identity: cut(c.identity, 120) }) };
+    }
+    return Object.keys(out).length ? out : undefined;
   }
   private prune() {
     if (this.all.size <= MAX_LIVE_THREADS) return;

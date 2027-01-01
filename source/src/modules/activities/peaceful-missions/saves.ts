@@ -1,3 +1,4 @@
+import { CAST_KEY, restoreCast } from '../play-story/people.ts';
 import { parkedAt, parkMissionWhen, parkShared } from './park.ts';
 import { allows } from '../../../core/peaceful.ts';
 import { missionAllowed, type Mission } from './index.ts';
@@ -41,7 +42,11 @@ export const parkUnfinished = () => parkMissionWhen((k, v) => {
 
 export function settleUnfinished(s: Save | undefined, allowed: (id: string) => boolean = idAllowed) {
   if (!s?.flags) return;
-  const f = s.flags, now = read(f[UNFINISHED]);
+  const f = s.flags, now = read(f[UNFINISHED]), key = `activities.${CAST_KEY}`;
+  if (f[key] !== undefined) {
+    const cast = JSON.stringify(restoreCast(f[key]));
+    if (cast !== f[key]) { f[key] = cast; s.save(); }
+  }
   if (!allows('mission') && f[SHELF] !== undefined && f[UNFINISHED] === undefined && parkedAt(s, UNFINISHED) === undefined) {
     f[UNFINISHED] = f[SHELF];
     if (parkShared(s, UNFINISHED)) { delete f[SHELF]; s.save(); } else delete f[UNFINISHED];

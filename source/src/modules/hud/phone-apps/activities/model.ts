@@ -1,3 +1,4 @@
+import { opening } from '../../../activities/free-roam/api.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { ActivitiesService, ActivityInfo, Medal, Objective } from '../../../activities/api.ts';
 import { signOf } from '../../../activities/nhome/signs.ts';
@@ -180,7 +181,7 @@ export interface Act { id: ActId; label: string; note?: string; off?: boolean }
 export interface Plan { main: Act; more: Act[]; why: string; note: string }
 
 export function plan(A: Service, a: ActivityInfo, far: number, why: string, away: string): Plan {
-  const any = onDemand(a), verb = a.done ? 'Play again' : 'Start';
+  const any = onDemand(a), verb = a.done ? 'Play again' : a.kind === 'intro' && opening.saved() ? 'Resume' : 'Start';
   const map: Act = { id: 'map', label: 'Show on map' };
   if (engaged(A) && A.active?.id === a.id) return { main: { id: 'resume', label: 'Keep playing' }, more: any ? [] : [map], why: '', note: '' };
 
@@ -188,9 +189,9 @@ export function plan(A: Service, a: ActivityInfo, far: number, why: string, away
   const off = !!why, tail = (s: string) => (swap && !off ? (s ? `${s} · replaces your route` : 'Replaces your route') : s);
   if (!any && far > FAR) {
     const guide: Act = same && !off ? { id: 'guide', label: 'Already on the way', note: 'Your route leads here', off: true } : { id: 'guide', label: 'Guide me there', note: tail(`Follow a route for ${away}`), off };
-    return { main: { id: 'travel', label: a.done ? 'Replay now' : 'Start now', off }, more: [guide, map], why, note: off ? '' : tail('Travel straight to the start') };
+    return { main: { id: 'travel', label: a.done ? 'Replay now' : a.kind === 'intro' && opening.saved() ? 'Resume now' : 'Start now', off }, more: [guide, map], why, note: off ? '' : tail('Travel straight to the start') };
   }
-  return { main: { id: 'start', label: verb, off }, more: any ? [] : [{ id: 'route', label: 'Set route' }, map], why, note: off ? '' : tail(any ? 'Starts wherever you are' : '') };
+  return { main: { id: 'start', label: verb, off }, more: any ? [] : [{ id: 'route', label: 'Set route' }, map], why, note: off ? '' : tail(!any ? '' : a.kind === 'intro' && !a.done ? (opening.saved() ? 'Continues where you left off' : 'Leads you to Casey') : 'Starts wherever you are') };
 }
 
 export type RunActId = 'restart' | 'abandon' | 'travel' | 'cancel';

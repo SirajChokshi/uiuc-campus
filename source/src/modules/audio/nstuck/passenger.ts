@@ -6,6 +6,7 @@ import { clamp, lerp, mulberry, smoothstep, type Rng } from '../dsp.ts';
 import { isHeavy, isOpenAir } from '../engines.ts';
 import { SOUNDS } from '../library.ts';
 import type { Loop, Mixer, PlayOpts } from '../mixer.ts';
+import { riderVoices, type Speaker } from '../voice/speakers.ts';
 
 const BODY = ['road_noise', 'bump_suspension', 'road_joint', 'turn_signal'];
 const SALOON = ['chassis_rattle', 'amb_room', 'amb_classroom', 'life_talk', 'life_laugh', 'step_concrete', 'cloth', 'touchdown_soft'];
@@ -55,7 +56,7 @@ export class Passenger implements Part {
   private clock = 0; private rolled = 0; private gap = 20; private shake = 0;
   private moving = false; private hardest = 0; private leaned = -9;
   private lit = false; private ticked = -9;
-  private talk = 4; private side = 1; private voice: 'low' | 'high' = 'low'; private reply = false;
+  private talk = 4; private side = 1; private voice = 0; private reply = false;
   private open = false; private stepT = 0; private walker = 0; private stride = 0; private unseen = 0;
 
   constructor(s: Stage) {
@@ -204,13 +205,14 @@ export class Passenger implements Part {
 
     if (aboard > 0.05 && (this.talk -= dt) <= 0) {
       const vol = lerp(0.36, 0.5, pace) * (0.6 + 0.4 * aboard), rest = this.rand(8, 18) / (0.5 + aboard);
+      const riders = riderVoices(this.s.ctx.services, v), n = riders.length;
       if (this.reply) {
-        this.voice = this.voice === 'low' ? 'high' : 'low';
-        this.say(this.rng() < 0.3 ? 'life_laugh' : 'life_talk', vol * 0.9, { pan: this.at(this.side, -1.6), voice: this.voice, cutoff: 2800 });
+        this.voice = (this.voice + 1 + Math.floor(this.rng() * (n - 1))) % n;
+        this.say(this.rng() < 0.3 ? 'life_laugh' : 'life_talk', vol * 0.9, { pan: this.at(this.side, -1.6), ...riders[this.voice], cutoff: 2800 });
         this.reply = false; this.talk = rest;
       } else {
-        this.voice = this.rng() < 0.5 ? 'low' : 'high';
-        this.say('life_talk', vol, { pan: this.at(this.side, -0.8), voice: this.voice, cutoff: 2800 });
+        this.voice = Math.floor(this.rng() * n);
+        this.say('life_talk', vol, { pan: this.at(this.side, -0.8), ...riders[this.voice], cutoff: 2800 });
         this.reply = this.rng() < 0.7; this.talk = this.reply ? this.rand(1.8, 2.8) : rest;
       }
     }

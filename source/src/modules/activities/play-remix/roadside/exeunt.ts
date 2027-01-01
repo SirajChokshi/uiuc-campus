@@ -13,6 +13,7 @@ import { adoptCar, adoptPerson } from '../../play-world/hooks.ts';
 import { questWorld, type QuestSet } from '../../play-world/index.ts';
 import { getIn, lives, noticed, type Climb } from './doors.ts';
 import type { Car } from './runner.ts';
+import { keepLook, seatDriver } from '../persona.ts';
 
 export const LEAVE = {
   grace: 20, near: 80,
@@ -153,7 +154,7 @@ export function farewell(f: Farewell): QuestSet | null {
       w.taken = false;
       if (!ok) { state = 'stay'; w.wait = 0; return; }
       const l = folk.find((q) => q.p === p);
-      if (l && p !== c.person) S.characters?.setDriver?.(v, l.look);
+      if (l && p !== c.person) seatDriver(S.characters, v, keepLook(l.look, { role: 'driver', name: p.name }, S.characters));
       w.end();
       off();
     };

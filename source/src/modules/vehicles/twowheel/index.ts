@@ -1,4 +1,6 @@
+import { heroOf, isVocal, voiceFor } from '../occupant.ts';
 import { ridersMayBeRunOver } from '../peaceful-riders/rules.ts';
+import { ridersUnlock } from '../peaceful-riders/borrow.ts';
 import { underfoot } from '../../../core/paved-floors.ts';
 import { refuseRide, sparedKind } from '../peaceful-impact/block.ts';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three/webgpu';
@@ -185,7 +187,10 @@ class Riding {
     ev.on('ped:hit', bumped); ev.on('ped:struck', bumped);
   }
 
-  private play(name: string, volume = 1, pitch = 1) { this.ctx.services.audio?.play(name, { volume, pitch }); }
+  private play(name: string, volume = 1, pitch = 1) {
+    const S = this.ctx.services, o = { volume, pitch, ...(isVocal(name) ? voiceFor(heroOf(S.characters, this.ctx.config?.seed ?? 0, S.player?.character)) : {}) };
+    S.audio?.play(name, o);
+  }
   private tell(key: string, text: string, seconds = 5) {
     if (this.told.has(key) || !this.ctx.services.hud) return;
     this.told.add(key);
@@ -285,6 +290,7 @@ class Riding {
   }
 
   before(dt: number) {
+    ridersUnlock(this.ctx, this.host.all);
     this.spills.update(dt);
     this.board.update(dt); this.frame = dt;
     if (this.parked && dt > 0) this.settle(dt);

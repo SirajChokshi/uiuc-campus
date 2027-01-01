@@ -1,11 +1,14 @@
 import { allows } from '../../../../core/peaceful.ts';
 import { named } from '../../keys-offers/words.ts';
-import type { Anim } from '../../../characters/api.ts';
+import { fillPronouns, GENDERS, roleGender, type Anim } from '../../../characters/api.ts';
 import { SOLEMN, UNSUITABLE } from '../../landmarks.ts';
 import type { Activity, Plan, Step } from '../../plan.ts';
 import { delicateOrder, orderFormat, type Contract, type OrderKind } from '../gigs.ts';
 import { dashOf, jobOf, type Job } from '../jobs.ts';
 import { turn } from './deck.ts';
+import { hostLook } from '../regulars.ts';
+import { dressedAs, personLook } from '../../persona.ts';
+import { isTeam, RIDER, roleAt as placeRole } from '../../cabby-core/gender.ts';
 import { rewordShift } from '../../cabby-words/words.ts';
 import { calmMood, calmPool } from '../../peaceful-cabby/index.ts';
 import { CATERERS, HOSTS, JOGGERS, PICKY, REGULARS, RUSHED, STROLLERS, FRAGILE_WHAT, type DinerType } from './diners.ts';
@@ -95,7 +98,8 @@ function dressOrders(p: Plan, job: Job, n: number, draw: Draw, level: number, ex
     if (job.keeps.has(s)) return;
     let stunt = hushed(s) ? undefined : stuntFor(order, n, i, deals.length);
     if (!extras && (stunt === 'race' || stunt === 'jog')) stunt = stunt === 'jog' ? undefined : 'trail';
-    const pool = stunt === 'jog' ? JOGGERS : POOLS[order];
+    const all = stunt === 'jog' ? JOGGERS : POOLS[order], home = roleGender(job.people.get(s)?.appearance.role);
+    const fits = home ? all.filter((q) => (roleGender(q.who) ?? home) === home) : all, pool = fits.length ? fits : all;
     let d = linked ? linked.cast[i] : draw(pool);
     for (let k = 0; k < 8 && hushed(s) && FLIPPANT.has(d.who); k++) d = draw(pool);
     cast(c, d);
@@ -105,7 +109,7 @@ function dressOrders(p: Plan, job: Job, n: number, draw: Draw, level: number, ex
     if (c.tender > 1.3) c.soul!.tricks = false;
     s.done = [c.who, c.okay];
     const who = job.people.get(s);
-    if (who) job.people.set(s, { ...who, appearance: { ...who.appearance, ...(stunt === 'jog' ? { outfit: 'athlete' as const, backpack: false } : d.look) }, anim: pose(d.waits, ready) ?? who.anim });
+    if (who) job.people.set(s, { ...who, appearance: dressedAs(who.appearance, stunt === 'jog' ? { outfit: 'athlete', backpack: false } : d.look ?? {}, { role: roleGender(who.appearance.role) ? who.appearance.role : d.who }), anim: pose(d.waits, ready) ?? who.anim });
     if (!stunt) return;
     out.stunts.set(s, stunt);
     if (stunt === 'jog') { c.soul!.jog = true; c.tag = d.tag; c.soul!.tricks = false; if (allows('mission')) s.text = s.text.replace('Catch up with your customer', 'Chase down your customer'); }
@@ -115,11 +119,29 @@ function dressOrders(p: Plan, job: Job, n: number, draw: Draw, level: number, ex
       if (stunt === 'race') job.title = L.STUNTS.race.title;
     }
   });
+  if (linked) aboutLinked(job);
   if (job.via?.deal) { const ask: [string, string] = [`${job.via.deal.who} (text)`, job.via.ask]; if (start.done && start.lore?.length) next.intro = ask; else start.done = ask; return; }
   if (!brief) return;
   if (courier) courier[1] = brief;
   else if (!start.done) start.done = [L.DISPATCH, brief];
   else if (next && !next.intro) next.intro = [L.DISPATCH, brief];
+}
+
+export function aboutLinked(job: Job) {
+  const e = [...TRIOS, ...CRAWLS].find((q) => q.title === job.title);
+  if (!e?.about) return;
+  const all = [...job.deals], at = all.find(([s, c]) => c.who === e.about && job.people.has(s)), gender = at && job.people.get(at[0])?.appearance.gender;
+  if (!gender) return;
+  for (const [s, c] of all) {
+    const d = e.cast.find((q) => q.who === c.who);
+    if (!d) continue;
+    for (const line of d.bye) {
+      if (!line.includes('{')) continue;
+      const was = [line, ...GENDERS.map((g) => fillPronouns(line, g))], now = fillPronouns(line, gender);
+      for (const k of ['praise', 'okay', 'grumble'] as const) if (was.includes(c[k])) c[k] = now;
+      if (s.done && was.includes(s.done[1])) s.done = [s.done[0], now];
+    }
+  }
 }
 
 const BY_TAG: Record<string, OrderKind> = { 'Rush order': 'rush', 'Handle with care': 'delicate', Catering: 'catering', 'Special request': 'detour', 'On the move': 'meetup' };
@@ -128,6 +150,38 @@ function kindOf(job: Job, level: number, n: number): OrderKind {
   if (BY_TAG[tag]) return BY_TAG[tag];
   const k = orderFormat(n, level);
   return k.kind !== 'classic' && k.title === job.title ? k.kind : 'classic';
+}
+
+function ridersOf(p: Plan, job: Job) {
+  return [...job.deals].flatMap(([down, c]) => {
+    for (let i = p.steps.indexOf(down) - 1; i >= 0; i--) {
+      const up = p.steps[i], npc = job.people.get(up) ?? up.npc;
+      if (job.deals.has(up)) break;
+      if (npc) return [{ up, down, c, npc }];
+    }
+    return [];
+  });
+}
+
+function placeRiders(p: Plan, job: Job) {
+  for (const { up, down, npc } of ridersOf(p, job)) {
+    const a = npc.appearance;
+    if (a.role !== RIDER) continue;
+    const waits = up.site?.name ?? /^Pick up .+? near (.+)$/.exec(up.text)?.[1];
+    const role = [placeRole(waits), placeRole(down.site?.name)].find((k) => roleGender(k) && (!isTeam(k) || a.outfit === 'athlete'));
+    if (!role) continue;
+    const next = { ...npc, appearance: personLook({ ...a, role }, { role, gender: a.gender }) };
+    if (job.people.has(up)) job.people.set(up, next);
+    if (up.npc) up.npc = next;
+  }
+}
+
+function nameRiders(p: Plan, job: Job) {
+  for (const { up, c, npc } of ridersOf(p, job)) {
+    const next = { ...npc, name: c.who };
+    if (job.people.has(up)) job.people.set(up, next);
+    if (up.npc) up.npc = next;
+  }
 }
 
 function dressShift(p: Plan, job: Job, n: number, draw: Draw, out: Dressing) {
@@ -146,6 +200,7 @@ function dressShift(p: Plan, job: Job, n: number, draw: Draw, out: Dressing) {
     if (up.done) up.done = [c.who, hello];
     down.done = [c.who, c.okay];
   }
+  placeRiders(p, job);
 }
 
 function dressDash(p: Plan, n: number, draw: Draw, extras: boolean, out: Dressing) {
@@ -159,7 +214,7 @@ function dressDash(p: Plan, n: number, draw: Draw, extras: boolean, out: Dressin
   s.intro = [L.BUDDY, `${tale.start.replace('{to}', place)}${ride ? (n === 0 ? ` Take my bike! Hold ${named('sprint', 'Shift', 'drive')} to pedal hard.` : ' Take my bike!') : n === 0 ? ` Hold ${named('sprint', 'Shift', 'foot')} to sprint!` : ''}${was[1] ?? ''}`];
   if (!extras) return;
   out.stunts.set(s, n % 3 === 2 && !ride ? 'race' : 'trail');
-  if (!hushed(s)) out.buddy = { at: s.at, yaw: s.yaw ?? 0, appearance: { seed: 5150, outfit: 'student', backpack: true, shirt: '#7b4fd6' }, anim: 'wave' };
+  if (!hushed(s)) out.buddy = { at: s.at, yaw: s.yaw ?? 0, appearance: hostLook({ seed: 5150, outfit: 'student', backpack: true, shirt: '#7b4fd6' }), anim: 'wave' };
 }
 
 export function dressAll(list: Activity[], opts: () => DressOpts, within: (draws: () => void) => void = (draws) => draws()) {
@@ -173,6 +228,8 @@ export function dressAll(list: Activity[], opts: () => DressOpts, within: (draws
       const plan = plain.call(a, from, n, rng);
       if (!plan || n < 0 || plan.script) return plan;
       try { within(() => dress(a, plan, n, opts())); } catch (e) { console.warn('[activities] dress', e); }
+      const job = jobOf(plan);
+      if (job?.cab) nameRiders(plan, job);
       return plan;
     };
   }

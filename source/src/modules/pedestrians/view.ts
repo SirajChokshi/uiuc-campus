@@ -1,9 +1,10 @@
 import { outlook } from '../../core/outlook.ts';
+import { keptLook, resolved } from './people-pdata9/persona.ts';
 import type * as THREE from 'three/webgpu';
 import type { Ctx } from '../../core/types.ts';
 import { downpour, inRain } from '../characters/animcrowd/rain.ts';
 import { RAIN } from '../characters/animcrowd/rainpose.ts';
-import type { Character, Crowd } from '../characters/api.ts';
+import type { Appearance, Character, Crowd } from '../characters/api.ts';
 import { arrivals } from '../characters/popin/misc.ts';
 import { bodiesHeld } from '../characters/crowds/thrift.ts';
 import type { Agent } from './agent.ts';
@@ -15,7 +16,7 @@ import { FarBodies } from './hillclimb/walkA-view.ts';
 import { wet } from './people-prof1/cover.ts';
 import { keepsBody } from './drive-firecrew/kept.ts';
 
-interface Handle { crowd: number | null; full: Character | null; fought?: number }
+interface Handle { crowd: number | null; full: Character | null; fought?: number; resolved?: Appearance | null }
 
 export class View {
   private ctx: Ctx;
@@ -45,9 +46,10 @@ export class View {
 
   private toCrowd(a: Agent, h: Handle) {
     if (h.crowd !== null || !this.crowd || this.used >= this.cap) return;
-    const id = this.crowd.add(a.look);
+    const id = this.crowd.add(keptLook(a));
     if (typeof id !== 'number' || id < 0) return;
     h.crowd = id; this.used++;
+    resolved(a, this.crowd, id);
     if (a.npc) arrivals.pass(this.ctx, a, this.crowd, id);
     this.crowd.set(id, a.position.x, a.position.y, a.position.z, a.yaw, a.anim, a.speed);
   }
@@ -57,10 +59,12 @@ export class View {
   }
   private toFull(a: Agent, h: Handle) {
     let c = this.spare.pop();
-    if (c) c.setAppearance(a.look); else c = this.ctx.services.characters.create(a.look);
+    const look = keptLook(a);
+    if (c) c.setAppearance(look); else c = this.ctx.services.characters.create(look);
     if (!c?.object) return;
     this.fromCrowd(h);
     h.full = c;
+    resolved(a, c);
     if (a.npc) arrivals.pass(this.ctx, a, c);
     c.play(a.anim, a.speed);
     c.update(1.5);
@@ -73,7 +77,13 @@ export class View {
     this.spare.push(h.full); h.full = null;
   }
 
-  handOver(from: Agent, to: Agent) { if (!from.view) return; to.view = from.view; from.view = null; this.live.delete(from); this.live.add(to); }
+  handOver(from: Agent, to: Agent) {
+    if (!from.view) return;
+    to.view = from.view; from.view = null; this.live.delete(from); this.live.add(to);
+    const h = to.view as Handle;
+    keptLook(to);
+    if (h.full) resolved(to, h.full); else if (h.crowd !== null) resolved(to, this.crowd, h.crowd);
+  }
 
   release(a: Agent) {
     const h = a.view as Handle | null;
@@ -121,12 +131,13 @@ export class View {
   private bodies: FarBodies | null = null;
   follow(sim: Sim) {
     if (!FarBodies.fits(this.crowd)) return;
-    this.bodies = new FarBodies(sim.far, this.crowd, { take: (a) => this.lend(a), give: (a, id) => { const h = this.handle(a); h.crowd = id; }, free: () => { this.used--; } });
+    this.bodies = new FarBodies(sim.far, this.crowd, { take: (a) => this.lend(a), give: (a, id) => { const h = this.handle(a); h.crowd = id; resolved(a, this.crowd, id); }, free: () => { this.used--; } });
     sim.far.open(Math.max(20, 28 * sim.crowd.budget), this.bodies);
   }
   private lend(a: Agent) {
     let h = a.view as Handle | null;
     if (h?.full) return -1;
+    keptLook(a);
     if (!h || h.crowd === null) { h = this.handle(a); this.toCrowd(a, h); }
     if (h.crowd === null) return -1;
     const id = h.crowd; a.view = null; this.live.delete(a);

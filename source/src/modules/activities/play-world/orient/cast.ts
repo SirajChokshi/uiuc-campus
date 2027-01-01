@@ -8,12 +8,17 @@ import type { PackHost } from '../../packs.ts';
 import { kit, type Activity } from '../../plan.ts';
 import type { Person as Enrolled } from '../../play-real/api.ts';
 import { away } from '../../play-real/justice/absence.ts';
+import { lookFor, runnerNamed } from '../../play-remix/orient/roster.ts';
+import { walkerGender, type Casters } from '../../play-uniforms/gender.ts';
+import type { Stamped } from '../../persona.ts';
 import { roster } from '../../play-real/sweep/enrol.ts';
 import type { Sites } from '../../sites.ts';
 import { questWorld, type Keep, type QuestSet, type QuestWorld } from '../index.ts';
 import { SCATTERED } from './grounds.ts';
 
 export interface Part { name: string; look: Appearance }
+type Cast = Part & { look: Stamped };
+export const partOf = (p: Part, C?: Casters, role?: string): Cast => ({ name: runnerNamed(p.name, p.look.role ?? role).name, look: lookFor(p.name, p.look, C, role) });
 const gap = (a: XZ, b: XZ) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const xz = (a: Actor): XZ => [a.position.x, a.position.z];
 const tryIt = <T>(f: () => T): T | undefined => { try { return f(); } catch (e) { console.warn('[world] cast', e); return undefined; } };
@@ -26,12 +31,12 @@ const WALK = 90;
 const LINGER = 2.5;
 const COME = 150, GO = 200;
 
-interface One { a: Actor; part: Part; post: XZ | null; t: number; gone: boolean; out?: boolean }
+interface One { a: Actor; part: Cast; post: XZ | null; t: number; gone: boolean; out?: boolean }
 
-function embody(ctx: Ctx, sites: Sites, name: string, a: Actor): Person {
+function embody(ctx: Ctx, sites: Sites, name: string, a: Actor, look: Appearance): Person {
   const peds = Object.create(ctx.services.pedestrians, { spawnActor: { value: () => a } });
   const services = Object.create(ctx.services, { pedestrians: { value: peds } });
-  const p = new Person(Object.create(ctx, { services: { value: services } }) as Ctx, sites, name, xz(a), a.yaw, {});
+  const p = new Person(Object.create(ctx, { services: { value: services } }) as Ctx, sites, name, xz(a), a.yaw, look);
   (p as unknown as { ctx: Ctx }).ctx = ctx;
   p.update(0);
   return p;
@@ -39,9 +44,10 @@ function embody(ctx: Ctx, sites: Sites, name: string, a: Actor): Person {
 
 export class Troupe {
   private h: PackHost; readonly a: Activity; readonly key: string;
-  private host: () => Part; private mate: () => Part | null;
+  private host: () => Cast; private mate: () => Cast | null;
   private greeters: Greeters | null = null;
   private lent: Greeter | null = null;
+  private stale: Actor | null = null;
   private waited = -1;
   private set: QuestSet | null = null;
   private ready = false;
@@ -49,7 +55,8 @@ export class Troupe {
   private held = new Set<Person>();
 
   constructor(h: PackHost, a: Activity, key: string, host: () => Part, mate: () => Part | null) {
-    this.h = h; this.a = a; this.key = key; this.host = host; this.mate = mate;
+    this.h = h; this.a = a; this.key = key; this.host = () => partOf(host(), h.ctx.services?.characters, 'host');
+    this.mate = () => { const m = mate(); return m && partOf(m, h.ctx.services?.characters, 'orienteer'); };
     h.ctx.events.on('activity:end', (e) => { if (e.activity.id === a.id) { if (e.success || !this.holdBack()) this.giveBack(); this.clock = 0; } });
   }
   private get ctx() { return this.h.ctx; }
@@ -64,20 +71,26 @@ export class Troupe {
     if (G && post) {
       this.greeters = G;
       post.look = this.host().look;
+      this.stale = G.live.get(this.a.id)?.who ?? null;
       const started = G.started.bind(G), offered = G.offered.bind(G);
       G.started = (id) => {
         const l = id === this.a.id ? G.live.get(id) : undefined;
         this.waited = -1;
-        if (l && l.who.state !== 'removed' && !this.enrolled(l.who)?.hurt) { G.live.delete(id); this.lent = l; l.who.stop(); l.who.play('idle'); }
+        if (l && l.who !== this.stale && this.fits(l.who) && l.who.state !== 'removed' && !this.enrolled(l.who)?.hurt) { G.live.delete(id); this.lent = l; l.who.stop(); l.who.play('idle'); }
         started(id);
       };
       G.offered = (a) => offered(a) && !(a.id === this.a.id && this.lent);
     }
   }
 
+  private fits(a: Actor) {
+    const g = walkerGender(a, this.ctx.services?.characters);
+    return !g || g === (this.lead ??= this.host()).look.gender;
+  }
+
   private open() { return gap(this.h.here, this.a.at) < COME && !this.h.indoors && (!this.greeters || !!this.mate()); }
 
-  private posts: XZ[] = []; private lead?: Part;
+  private posts: XZ[] = []; private lead?: Cast;
   private post(i: number): XZ { return (this.posts[i] ??= this.find(i)); }
   private find(i: number): XZ {
     const at = this.a.at, g = this.greeters?.post(this.a)?.at;
@@ -85,17 +98,17 @@ export class Troupe {
     return i ? this.h.sites.nearby(at, 4, 6, yaw + 0.6) : this.h.sites.nearby(at, 2.5, 4, yaw);
   }
 
-  private spawn(p: Part, at: XZ, face: XZ, shy: boolean): Actor | null {
+  private spawn(p: Cast, at: XZ, face: XZ, shy: boolean): Actor | null {
     const y = this.h.ground(at).y;
-    return tryIt(() => this.ctx.services.pedestrians?.spawnActor?.({ x: at[0], y, z: at[1] }, kit.yawTo(at, face), { name: p.name, appearance: p.look, indoor: false, greet: false, invulnerable: true, crime: false, unseen: shy })) ?? null;
+    return tryIt(() => this.ctx.services.pedestrians?.spawnActor?.({ x: at[0], y, z: at[1] }, kit.yawTo(at, face), { name: p.name, appearance: p.look, gender: p.look.gender, role: p.look.role, indoor: false, greet: false, invulnerable: true, crime: false, unseen: shy })) ?? null;
   }
 
-  private entry(p: Part, at: XZ, face: XZ, post: XZ | null, shy: boolean): Keep<One | null> {
+  private entry(p: Cast, at: XZ, face: XZ, post: XZ | null, shy: boolean): Keep<One | null> {
     return {
       at: (o) => xz(o!.a), size: 1, blocks: false,
       build: () => { const a = this.spawn(p, at, face, shy); return a ? { a, part: p, post, t: 0, gone: false } : null; },
       alive: (o) => !!o && o.a.state !== 'removed' && !o.out,
-      reuse: (o) => { o!.a.stop(); o!.a.play('idle'); o!.t = 0; o!.gone = false; },
+      reuse: (o) => { if (o!.part.look.gender !== p.look.gender) return false; o!.a.stop(); o!.a.play('idle'); o!.t = 0; o!.gone = false; },
       rest: (o) => this.rest(o!),
       idle: (o, dt) => this.idle(o!, dt),
       drop: (o) => { if (o && !o.out && o.a.state !== 'removed') { if (this.w.seen(xz(o.a), 1)) this.w.letGo(o.a); else o.a.remove(); } },
@@ -103,7 +116,7 @@ export class Troupe {
   }
 
   private muster(set: QuestSet) {
-    const want: [Part, number][] = [];
+    const want: [Cast, number][] = [];
     if (!this.greeters) want.push([(this.lead ??= this.host()), 0]);
     const m = this.mate();
     if (m) want.push([m, 1]);
@@ -193,7 +206,8 @@ export class Troupe {
     const e = this.enrolled(l.who), d = gap(xz(l.who), l.post.at);
     if (e) e.opts.judge = undefined;
     if (d > 70 || gap(this.h.here, this.a.at) > 95 || e?.hurt || G.live.has(this.a.id)) { this.w.letGo(l.who); return; }
-    this.ctx.services.real?.person(l.who, { role: 'host', source: 'hosts', activity: null });
+    const lead = (this.lead ??= this.host());
+    this.ctx.services.real?.person(l.who, { role: 'host', source: 'hosts', name: lead.name, look: lead.look, activity: null });
     l.hailed = true; l.fidget = 8; if (l.again !== undefined) l.again = 0;
     G.live.set(this.a.id, l);
     l.who.stop(); l.who.play('idle');
@@ -211,27 +225,27 @@ export class Troupe {
   person(o: Outing, name: string, at: XZ, look: Appearance, face: XZ): Person | null {
     this.setup();
     const set = this.set?.held ? this.set : (this.set = this.w.take(this.opts));
-    const host = name === (this.lead ??= this.host()).name, w = this.w;
-    let a: Actor | null = null;
-    if (host && this.lent && this.lent.who.state !== 'removed') a = this.lent.who;
+    const part = partOf({ name, look }, this.ctx.services?.characters), host = part.name === (this.lead ??= this.host()).name, w = this.w;
+    let a: Actor | null = null, kept = part.look;
+    if (host && this.lent && this.lent.who.state !== 'removed') { a = this.lent.who; kept = this.lead!.look; }
     else {
-      const part = { name, look }, had = set.get<One>(name);
+      const had = set.get<One>(part.name);
       if (had && gap(xz(had.a), at) > WALK && (w.seen(xz(had.a), 1) || w.seen(at, 1))) {
         had.out = true; w.letGo(had.a);
       }
       const post = host && !this.greeters ? this.post(0) : null;
-      const one = set.keep(name, this.entry(part, at, face, post, w.seen(at, 1)));
+      const one = set.keep(part.name, this.entry(part, at, face, post, w.seen(at, 1)));
       if (!one) return null;
       one.post = post;
-      (set.data.all ??= new Map()).set(name, one);
-      a = one.a;
+      (set.data.all ??= new Map()).set(part.name, one);
+      a = one.a; kept = one.part.look;
     }
     const d = gap(xz(a), at);
     if (d > 12 && !w.seen(xz(a), 1) && !w.seen(at, 1)) a.teleport?.(at, kit.yawTo(at, face));
-    const p = embody(this.ctx, o.s.sites, name, a);
+    const p = embody(this.ctx, o.s.sites, part.name, a, kept);
     o.people.push(p);
     this.held.add(p);
-    roster(this.ctx)?.enrol(a, { source: 'explore', role: host ? 'host' : 'client', name, look, activity: o.s.activity });
+    roster(this.ctx)?.enrol(a, { source: 'explore', role: host ? 'host' : 'client', name: part.name, look: kept, activity: o.s.activity });
     const e = this.enrolled(a);
     if (e) e.opts.judge = undefined;
     if (gap(p.at, at) > (host ? 14 : 7)) p.stand = (to, pose) => {
@@ -261,8 +275,12 @@ export function tendTroupes(ctx: Ctx, dt: number) { const m = troupes.get(ctx); 
 
 export function castFor(o: Outing, own: Outing['person'] = o.person.bind(o)) {
   const t = troupeOf(o.ctx, o.s.activity?.id);
-  if (!t) return;
+  const C = o.ctx.services?.characters;
+  if (!t) { o.person = (name, at, look, face = o.here) => { const p = partOf({ name, look }, C); return own(p.name, at, p.look, face); }; return; }
   const close = o.close.bind(o);
-  o.person = (name, at, look, face = o.here) => t.person(o, name, o.s.sites.blocked(at, 0.5) ? o.s.sites.open(at, 12, 0.6) : at, look, face) ?? own(name, at, look, face);
+  o.person = (name, at, look, face = o.here) => {
+    const p = partOf({ name, look }, C);
+    return t.person(o, p.name, o.s.sites.blocked(at, 0.5) ? o.s.sites.open(at, 12, 0.6) : at, p.look, face) ?? own(p.name, at, p.look, face);
+  };
   o.close = () => { t.release(o); close(); };
 }

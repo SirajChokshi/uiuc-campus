@@ -1,6 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import type { Appearance, Gender } from '../../../characters/api.ts';
 import type { Leg as PaceLeg } from '../../ndoor1/course.ts';
 import type { Trail } from '../../ndoor1/trail.ts';
 import type { Gazetteer, Sight } from '../../packs/explore/gazetteer.ts';
@@ -8,7 +8,8 @@ import { along, bearing, gap } from '../../packs/explore/rules.ts';
 import type { PackHost } from '../../packs.ts';
 import { kit } from '../../plan.ts';
 import type { Course } from '../../play-remix/orient/course.ts';
-import { HOST, PIP, SVEN } from '../../play-remix/orient/lines.ts';
+import { lastingLook, regular } from '../../play-uniforms/gender.ts';
+import { runnerOf, RUNNERS, type Runner } from '../../play-remix/orient/roster.ts';
 import { courseFor } from '../../play-remix/orient/rules.ts';
 import { troupe, type Part } from './cast.ts';
 import { flagPieces, Grounds, sameLayout, type Piece } from './grounds.ts';
@@ -58,23 +59,25 @@ export function trailStands(G: Gazetteer, t: Trail) {
 }
 export type TrailStands = ReturnType<typeof trailStands>;
 
-export function runnerLook(ctx: Ctx, name: string, l: Appearance & { outfit: 'athlete' | 'student' | 'casual' }, sex?: 'male' | 'female'): Appearance {
-  try { return ctx.services.characters?.castFor?.({ name, id: `orient-${name}`, sex, outfit: l.outfit, shirt: l.shirt, backpack: l.backpack }) ?? l; } catch { return l; }
+type Plain = Appearance & { outfit: 'athlete' | 'student' | 'casual' };
+export function runnerLook(ctx: Ctx, r: Runner | string, l: Plain, gender?: Gender, role?: string): Appearance {
+  const who = typeof r === 'string' ? runnerOf(r, role ?? l.role, gender) : r;
+  return lastingLook(ctx.services.characters, regular({ name: who.name, id: who.id, gender: who.gender, outfit: l.outfit, shirt: l.shirt, backpack: l.backpack }, who.role), l);
 }
-export const ODETTE = 'Odette';
+export const ODETTE = RUNNERS.odette.name;
 export const looks = {
-  mikko: (ctx: Ctx) => runnerLook(ctx, HOST, { seed: 7781, outfit: 'athlete' }, 'male'),
-  sven: (ctx: Ctx) => runnerLook(ctx, SVEN.name, { seed: 4417, outfit: 'athlete', shirt: '#1f6fd1' }, 'male'),
-  pip: (ctx: Ctx) => runnerLook(ctx, PIP.name, { seed: 9120, outfit: 'student', backpack: true }),
-  odette: (ctx: Ctx) => runnerLook(ctx, ODETTE, { seed: 3121, outfit: 'casual', backpack: true }, 'female'),
+  mikko: (ctx: Ctx) => runnerLook(ctx, RUNNERS.mikko, { seed: 7781, outfit: 'athlete' }),
+  sven: (ctx: Ctx) => runnerLook(ctx, RUNNERS.sven, { seed: 4417, outfit: 'athlete', shirt: '#1f6fd1' }),
+  pip: (ctx: Ctx) => runnerLook(ctx, RUNNERS.pip, { seed: 9120, outfit: 'student', backpack: true }),
+  odette: (ctx: Ctx) => runnerLook(ctx, RUNNERS.odette, { seed: 3121, outfit: 'casual', backpack: true }),
 };
 
 export function castOutings(h: PackHost, forced: () => string | null) {
   const mates: Record<string, Part> = {};
-  troupe(h, ORIENT, 'orient:course', () => ({ name: HOST, look: looks.mikko(h.ctx) }), () => {
+  troupe(h, ORIENT, 'orient:course', () => ({ name: RUNNERS.mikko.name, look: looks.mikko(h.ctx) }), () => {
     const m = courseFor(Math.max(h.eco.num(`turn.${ORIENT}`), h.completions(ORIENT)), forced());
-    if (m === 'rival') return (mates.rival ??= { name: SVEN.name, look: looks.sven(h.ctx) });
-    return m === 'shadow' ? (mates.shadow ??= { name: PIP.name, look: looks.pip(h.ctx) }) : null;
+    if (m === 'rival') return (mates.rival ??= { name: RUNNERS.sven.name, look: looks.sven(h.ctx) });
+    return m === 'shadow' ? (mates.shadow ??= { name: RUNNERS.pip.name, look: looks.pip(h.ctx) }) : null;
   });
   troupe(h, HUNT, 'trail:desks', () => ({ name: ODETTE, look: looks.odette(h.ctx) }));
 }

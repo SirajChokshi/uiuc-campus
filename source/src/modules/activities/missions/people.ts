@@ -1,10 +1,12 @@
+import { addOwnPassenger, ownRide } from '../../../core/peaceful-borrow/borrow.ts';
+import { personLook, personaFor, spawned, type Stamped } from '../persona.ts';
 import { outsideText } from '../njobs/doorstep.ts';
 import { dropStandIn, gigHeld, gigPerson } from '../play-real/jobs/gigs.ts';
 import * as THREE from 'three/webgpu';
 import { wearOnRide } from '../njobs/riderpack.ts';
 import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
-import type { Anim, Character } from '../../characters/api.ts';
+import type { Anim, Character, Gender, Persona } from '../../characters/api.ts';
 import type { Actor, BoardOptions } from '../../pedestrians/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { hail, meetsCab, overdue, rideFrom } from '../bugseat/fare.ts';
@@ -45,10 +47,20 @@ class Walker implements Actor {
   private goal?: () => XZ;
   private gap = 0.3; private pace = 1.6; private arrive?: (ok: boolean) => void; private stays = false;
   private look?: XZ;
+  readonly gender: Gender;
+  readonly role: string;
+  readonly name?: string;
+  readonly persona: Persona;
+  readonly appearance: Stamped;
+  get pronouns() { return this.persona.pronouns; }
+  get voice() { return this.persona.voice; }
 
   constructor(d: Director, at: XZ, yaw: number, who: Contact) {
     this.d = d; this.yaw = yaw; this.position = d.ground(at); this.pose = who.anim;
-    this.ch = d.ctx.services.characters.create(who.appearance);
+    this.appearance = personLook(who.appearance, { name: who.name }, d.ctx.services.characters);
+    this.gender = this.appearance.gender; this.role = this.appearance.role; this.name = who.name;
+    this.persona = personaFor({ gender: this.gender, role: this.role, name: who.name, seed: this.appearance.seed });
+    this.ch = d.ctx.services.characters.create(this.appearance);
     d.ctx.scene.add(this.ch.object);
     this.show(this.pose); this.place();
   }
@@ -70,6 +82,7 @@ class Walker implements Actor {
   remove() { dropStandIn(this.ch); this.stop(); this.vehicle?.cabin?.release(this); this.ch.object.removeFromParent(); this.ch.dispose(); }
   enter(v: Vehicle, o?: BoardOptions) {
     v.cabin?.claim(this, o?.role ?? 'fare', { from: o?.instant ? undefined : this.position });
+    addOwnPassenger(v, this);
     const seat = () => {
       const hip = v.seat, off = this.d.ctx.services.characters.seatOffset?.('drive');
       this.vehicle = v; v.object.add(this.ch.object);
@@ -77,7 +90,7 @@ class Walker implements Actor {
       if (hip && off) this.ch.object.position.set(-hip.x - off.x, hip.y - 0.03 - off.y, hip.z - off.z);
       this.ch.object.rotation.set(0, 0, 0);
       if (v.cabin) {
-        const s = v.cabin.claim(this);
+        const s = v.cabin.claim(this); addOwnPassenger(v, this);
         this.ch.object.visible = !!s && !!off;
         if (s) { v.cabin.sit(this.ch.object, s, { who: this }); if (!o?.instant) v.cabin.board(s, false, 0.8); }
       }
@@ -163,7 +176,10 @@ export class People {
   private spawn(c: Contact, at: XZ = c.at): Actor | null {
     const S = this.d.ctx.services;
     try {
-      const a = S.pedestrians?.spawnActor?.(at, c.yaw, { appearance: this.job?.cab ? S.characters?.resolve?.(c.appearance, { unpacked: true }) ?? c.appearance : c.appearance, anim: c.anim, indoor: false, greet: false, invulnerable: true, crime: false });
+      const own = personLook(c.appearance, { name: c.name }, S.characters);
+      const look = this.job?.cab ? personLook(S.characters?.resolve?.(own, { unpacked: true }) ?? own, { gender: own.gender, role: own.role, name: c.name }, S.characters) : own;
+      const who = spawned(look, c.name);
+      const a = S.pedestrians?.spawnActor?.(at, c.yaw, { ...who, gender: who.gender, role: who.role, anim: c.anim, indoor: false, greet: false, invulnerable: true, crime: false });
       if (a) return gigPerson(this, this.d, a, c);
       const w = S.characters ? new Walker(this.d, at, c.yaw, c) : null;
       return w && (gigPerson(this, this.d, w, c, w), w);
@@ -287,7 +303,7 @@ export class People {
         const aboard = w.a.vehicle === car;
         if (aboard) w.door ??= w.t;
         if (aboard && (w.seated || w.t - w.door! > CLIMB)) this.seat(w);
-        else if (w.failed || (!aboard && overdue(w.a, w.t)) || this.d.car() !== car) { if (!w.failed && this.d.car() === car) seatFare(this.d.ctx, w, car); else void w.a.enter?.(car, { seat: 'passenger', role: 'fare', instant: true }); this.seat(w); }
+        else if (w.failed || (!aboard && overdue(w.a, w.t)) || this.d.car() !== car) { if (!w.failed && this.d.car() === car) seatFare(this.d.ctx, w, car); else void ownRide(w.a, car).enter?.(car, { seat: 'passenger', role: 'fare', instant: true }); this.seat(w); }
         break;
       }
       case 'ride': {
@@ -442,7 +458,7 @@ export class People {
   sendOff(c: Contact, anim: Anim, hold = 2.2) {
     const S = this.d.ctx.services;
     if (!S.pedestrians?.spawnActor) return false;
-    if (bidGreeter(this.d.ctx, c, anim, hold)) return true;
+    if (bidGreeter(this.d.ctx, { ...c, appearance: personLook(c.appearance, { name: c.name }, S.characters) }, anim, hold)) return true;
     const a = this.spawn({ ...c, anim, yaw: yawTo(c.at, this.d.here()) });
     if (!a) return false;
     a.face(this.d.here());

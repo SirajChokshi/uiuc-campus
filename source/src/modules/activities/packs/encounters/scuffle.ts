@@ -1,5 +1,6 @@
 import { peacefulStarts } from '../../../player/peaceful-start/start.ts';
 import type { XZ } from '../../../../core/data.ts';
+import { fillPronouns, roleGender } from '../../../characters/api.ts';
 import { thiefFightAllowed } from '../../peaceful-encounters/rules.ts';
 import { noFight } from '../../peaceful-encounters/nofight.ts';
 import type { Ctx } from '../../../../core/types.ts';
@@ -35,7 +36,7 @@ const BOASTS = ['Ha! Did anyone film that?', 'Noodle arms? Me?'];
 const CROWD = ['Get ’em!', 'Is this for extra credit?', 'I’m putting this in the group chat!'];
 export const BLUFFS: [string, string][] = [
   ['I grade on a curve. A harsh one.', 'Not a curve! Take it!'],
-  ['Your mom just texted me.', 'She did?! Okay, okay, I’m sorry!'],
+  ['Your mom just texted me.', fillPronouns('{She} did?! Okay, okay, I’m sorry!', roleGender('mother')!)],
   ['I once fought a vending machine. I won.', 'Even the stuck one?! Fine!'],
   ['Drop it, or I report you to my group project.', 'Group work?! Fine, it’s yours!'],
 ];

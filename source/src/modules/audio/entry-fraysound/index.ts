@@ -2,7 +2,7 @@
 import { apart, keepLatest } from '../backlog.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Appearance } from '../../characters/api.ts';
+import { GENDERS, type Gender } from '../../characters/api.ts';
 import type { Ped } from '../../pedestrians/api.ts';
 import type { Fighter } from '../../player/api.ts';
 import { HERO } from '../action/fight-voices.ts';
@@ -11,7 +11,8 @@ import type { Cue } from '../action/model.ts';
 import type { On, Out, Part, Pending, Stage } from '../action/stage.ts';
 import { clamp, mulberry, type Rng } from '../dsp.ts';
 import type { Mixer, PlayOpts, Register } from '../mixer.ts';
-import { speaker } from '../recorded/voice.ts';
+import { registerOf } from '../voice/register.ts';
+import { speakerOf } from '../voice/speakers.ts';
 import { Bank } from './bank.ts';
 import { controlOf, holdSound, type Control } from './holds.ts';
 import { Crowd, bearing, lean, momentOf, unseen, warnPan, type Bearing } from './mix.ts';
@@ -19,8 +20,8 @@ import { Room, indoors } from './room.ts';
 import { Strikes } from './strikes.ts';
 import { DRILL, TIMBRES, type Cry } from './sounds.ts';
 
-interface Told { by?: string; ped?: Ped; fighter?: Fighter; x?: number; y?: number; z?: number; strength?: number; move?: string; heavy?: boolean; impact?: number; seconds?: number; outcome?: string; officer?: boolean; combo?: number; counter?: boolean; guardBroken?: boolean }
-interface Member { key: object; f?: Fighter; at: V3; cop: boolean; reg: Register; slot: number; cast: boolean; said: number; rattled: number; held?: number; x: number; z: number; strode: number }
+interface Told { gender?: Gender; voice?: unknown; appearance?: unknown; by?: string; ped?: Ped; fighter?: Fighter; x?: number; y?: number; z?: number; strength?: number; move?: string; heavy?: boolean; impact?: number; seconds?: number; outcome?: string; officer?: boolean; combo?: number; counter?: boolean; guardBroken?: boolean }
+interface Member { told?: Pick<Told, 'gender' | 'voice' | 'appearance'>; key: object; f?: Fighter; at: V3; cop: boolean; reg: Register; slot: number; cast: boolean; said: number; rattled: number; held?: number; x: number; z: number; strode: number }
 interface Moment { e: Told; beat: MeleeBeat; who: Member | null; used: boolean; warned: boolean; hold?: Control;   chained?: boolean; reeled?: boolean;   by?: Fighter; t: number }
 
 const EVENTS = ['melee:windup', 'melee:swing', 'melee:hit', 'melee:miss', 'melee:dodge', 'melee:evade', 'melee:knockdown', 'melee:ko'];
@@ -31,17 +32,6 @@ const LINGER = 1.5;
 const OF = new WeakMap<Mixer, FraySound>();
 export const takesGrunt = (m: Mixer, name: string, o: PlayOpts) => !!OF.get(m)?.grunt(name, o);
 export const fraySoundOf = (m: Mixer) => OF.get(m) ?? null;
-
-interface Cast { sex?(w: { at?: V3; look?: Appearance }): 'male' | 'female' | null | undefined }
-
-function suited(ctx: Ctx, ped: Ped | undefined, at: V3): Register | undefined {
-  const C = ctx.services.characters as Cast | undefined;
-  if (!C?.sex) return undefined;
-  let look = (ped as { look?: Appearance } | undefined)?.look;
-  if (!look && ped) look = (ctx.services.pedestrians?.near?.(at.x, at.z, 0.5).find((q) => q.id === ped.id) as { look?: Appearance } | undefined)?.look;
-  const sex = C.sex({ at, look: look && typeof look === 'object' ? look : undefined });
-  return sex ? (sex === 'female' ? 'high' : 'low') : undefined;
-}
 
 export class FraySound {
   readonly bank: Bank;
@@ -82,7 +72,7 @@ export class FraySound {
     }
   }
 
-  private member(f: Fighter | undefined, ped: Ped | undefined, cop = false): Member | null {
+  private member(f: Fighter | undefined, ped: Ped | undefined, cop = false, e?: Told): Member | null {
     const key: object | undefined = f ?? ped;
     if (!key) return null;
     let w = this.cast.get(key);
@@ -90,8 +80,13 @@ export class FraySound {
       const p = f?.position ?? ped?.position;
       if (!p) return null;
       const police = cop || !!f?.body?.officer;
-      w = { key, f, at: p, cop: police, reg: suited(this.ctx, ped, p) ?? (police ? 'low' : speaker(ped?.id ?? 0).voice), slot: 0, cast: false, said: -9, rattled: -9, x: p.x, z: p.z, strode: 0 };
+      const told = e && { gender: e.gender, voice: e.voice, appearance: e.appearance };
+      w = { told, key, f, at: p, cop: police, reg: speakerOf(this.ctx.services, { fighter: f, ped, ...told }, p, ped?.id ?? 0).voice, slot: 0, cast: false, said: -9, rattled: -9, x: p.x, z: p.z, strode: 0 };
       this.cast.set(key, w);
+    } else {
+      if (e) w.told = { gender: e.gender ?? w.told?.gender, voice: e.voice ?? w.told?.voice, appearance: e.appearance ?? w.told?.appearance };
+      const reg = speakerOf(this.ctx.services, { fighter: f, ped: ped ?? f?.ped, ...w.told }, w.at, ped?.id ?? f?.ped?.id ?? 0).voice;
+      if (reg !== w.reg) { w.reg = reg; w.cast = false; }
     }
     if (!w.cast && (w.cop || this.group)) this.seat(w);
     return w;
@@ -113,7 +108,7 @@ export class FraySound {
       this.busted = -9;
       this.survey();
       if (this.inside) this.bank.want('room');
-      if (this.group || e.fighter?.body?.officer) this.member(e.fighter, e.ped);
+      if (this.group || e.fighter?.body?.officer) this.member(e.fighter, e.ped, false, e);
     });
     hear('melee:fall', (e) => { this.late = clamp((e as { late?: number }).late || 0, -0.3, 0.5); });
     hear('melee:slip', (e) => { const w = e.fighter && this.cast.get(e.fighter); if (w?.cop) this.rattle(w, false, 0.9); });
@@ -149,10 +144,10 @@ export class FraySound {
     const beat = beatOf(k, e);
     if (!beat) return;
     if (this.inside && e.fighter) this.bank.want('room');
-    let who = this.member(e.fighter, e.ped, cop);
+    let who = this.member(e.fighter, e.ped, cop, e);
     if (!who && cop && Number.isFinite(e.x)) {
       const at = { x: e.x!, y: (e.y ?? 1.3) - 1.3, z: e.z ?? 0 };
-      who = { key: at, at, cop: true, reg: suited(this.ctx, undefined, at) ?? 'low', slot: 0, cast: false, said: -9, rattled: -9, x: at.x, z: at.z, strode: 0 };
+      who = { key: at, at, cop: true, reg: speakerOf(this.ctx.services, e, at, e.ped?.id ?? 0).voice, slot: 0, cast: false, said: -9, rattled: -9, x: at.x, z: at.z, strode: 0 };
       this.seat(who);
     }
     if (beat.move === 'knockdown' && this.now.some((o) => o.beat.move === 'knockdown' && o.who === who)) return;
@@ -283,7 +278,8 @@ export class FraySound {
     const rank = c === 'effort' ? 0 : c === 'hurt' ? 1 : 2;
     if (!o.at) return this.group && this.crowd.voice(rank, this.ctx.time) < 0;
     const at = o.at;
-    const q = this.now.find((x) => x.who?.cast && Math.abs(x.who.at.x - at.x) < 0.05 && Math.abs(x.who.at.z - at.z) < 0.05);
+    const reg = o.gender ? registerOf(o.gender) : o.voice;
+    const q = this.now.find((x) => x.who?.cast && Math.abs(x.who.at.x - at.x) < 0.05 && Math.abs(x.who.at.z - at.z) < 0.05 && (!reg || x.who.reg === reg));
     const w = q?.who;
     if (!w) return false;
     const done = c === 'effort' && this.ctx.time - w.said < (w.cop ? 1 : 0.7);
@@ -297,7 +293,7 @@ export class FraySound {
     if ((this.sweep -= dt) <= 0) {
       this.sweep = 5; this.forget(); this.strikes.trim();
       const S = this.ctx.services;
-      if ((S.police?.level ?? 0) > 0 && S.player?.mode === 'foot') { this.bank.want('holds'); this.bank.cast('low', 0, true); this.bank.want('police'); }
+      if ((S.police?.level ?? 0) > 0 && S.player?.mode === 'foot') { this.bank.want('holds'); for (const g of GENDERS) this.bank.cast(registerOf(g), 0, true); this.bank.want('police'); }
       else this.bank.trim();
     }
     if (this.ctx.time - this.busted < 10 || (!this.hostile.length && !this.cast.size && !this.fighting && this.room.idle)) return;

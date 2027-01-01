@@ -1,3 +1,4 @@
+import { pickOfGender, seedGender, type Gender } from '../../../characters/api.ts';
 import { stream, tint } from './art.ts';
 
 const SKIN = ['#f6d5bd', '#efc3a2', '#e3ad86', '#cf9468', '#b57850', '#94603f', '#74482f', '#5a3726'];
@@ -7,8 +8,16 @@ const BACKS = ['#cfe3f7', '#f8dcc8', '#d6ecd9', '#e6dcf5', '#f7e8bf', '#f6d5de',
 const CLOTH = ['#3d5a80', '#d9644a', '#2f7d6d', '#e0a43a', '#6c5ba7', '#2e3440', '#c9506e', '#5b8c5a', '#b9c4d0', '#4f86c6', '#8a5a44'];
 
 type Style = 'crop' | 'side' | 'quiff' | 'buzz' | 'curly' | 'afro' | 'bob' | 'long' | 'wave' | 'bun' | 'pony' | 'locs' | 'beanie';
-const STYLES: Style[] = ['crop', 'side', 'quiff', 'buzz', 'curly', 'afro', 'bob', 'long', 'wave', 'bun', 'pony', 'locs', 'beanie', 'side', 'long', 'curly'];
-const BEARDABLE = new Set<Style>(['crop', 'side', 'quiff', 'buzz', 'curly', 'afro', 'locs', 'beanie']);
+const STYLES: [Style, Gender][] = [
+  ['crop', 'male'], ['side', 'male'], ['quiff', 'male'], ['buzz', 'male'], ['curly', 'male'], ['afro', 'male'], ['locs', 'male'], ['beanie', 'male'], ['side', 'male'], ['curly', 'male'],
+  ['bob', 'female'], ['long', 'female'], ['wave', 'female'], ['bun', 'female'], ['pony', 'female'], ['locs', 'female'], ['afro', 'female'], ['curly', 'female'], ['long', 'female'],
+];
+
+export function faceTraits(seed: number, gender: Gender) {
+  const r = stream((Number.isFinite(seed) ? seed : 0) ^ 0x5bd1e995);
+  const style = pickOfGender(STYLES, gender, r(), undefined, (s) => s[1])![0];
+  return { style, gender, beard: gender === 'male' ? r() : 1 };
+}
 
 const path = (d: string, fill: string, extra = '') => `<path d="${d}" fill="${fill}"${extra}/>`;
 const line = (d: string, c: string, w: number, extra = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
@@ -70,12 +79,12 @@ function top(kind: number, c: string, sd: string): string {
   }
 }
 
-export function faceMarkup(seed: number): string {
+export function faceMarkup(seed: number, gender: Gender = seedGender(Number.isFinite(seed) ? seed : 0)): string {
   const r = stream(Number.isFinite(seed) ? seed : 0);
   const pick = <T>(a: readonly T[]) => a[Math.floor(r() * a.length)];
   const si = Math.floor(r() * SKIN.length), skin = SKIN[si];
   const sd = tint(skin, '#5a2a14', 0.22), sdd = tint(skin, '#3a1a0c', 0.38);
-  const style = pick(STYLES);
+  const { style, beard } = faceTraits(seed, gender);
   const grey = r() < 0.06;
   const hair = grey ? '#a9a6a2' : pick(si < 3 && style !== 'afro' && style !== 'locs' ? HAIR_LIGHT : HAIR_DARK);
   const hd = tint(hair, '#000000', 0.22), hl = tint(hair, '#ffffff', si < 3 ? 0.28 : 0.2);
@@ -87,7 +96,7 @@ export function faceMarkup(seed: number): string {
   const faceD = `M${L} 44C${L} 31 40 24 50 24S${R} 31 ${R} 44C${R} ${f(56 + jaw)} ${f(60 + jaw)} 69 50 69S${L} ${f(56 + jaw)} ${L} 44Z`;
   const ink = '#2a1d18';
   const brow = grey ? '#7d7a76' : tint(hair, '#1c1410', 0.35);
-  const glasses = r(), beard = r(), mouth = r(), extra = r(), eyes = r();
+  const glasses = r(), mouth = r(), extra = r(), eyes = r();
 
   let o = `<rect width="100" height="100" fill="${bg}"/>` + dot(78, 22, 30, '#fff', ' opacity=".28"') + '<g transform="translate(50 56) scale(1.1) translate(-50 -54)">';
   o += back(style, hair, hd);
@@ -98,7 +107,7 @@ export function faceMarkup(seed: number): string {
   o += path(faceD, skin);
   o += path(`M${R} 44C${R} ${f(56 + jaw)} ${f(60 + jaw)} 69 50 69C${f(58 + jaw / 2)} 64 ${f(R - 4)} 56 ${f(R - 3.5)} 40C${f(R - 2)} 36 ${R} 38 ${R} 44Z`, sd, ' opacity=".45"');
 
-  const hasBeard = BEARDABLE.has(style) && beard < 0.3;
+  const hasBeard = beard < 0.3;
   if (hasBeard) {
     const full = beard < 0.14;
     o += path(`M${L} 47C${f(L + 2)} 54 ${f(L + 5)} 56 40 56.5C45 55 55 55 60 56.5C${f(R - 5)} 56 ${f(R - 2)} 54 ${R} 47C${R} ${f(58 + jaw)} ${f(61 + jaw)} 71 50 71S${L} ${f(58 + jaw)} ${L} 47Z`, hair, full ? '' : ' opacity=".28"');
@@ -109,7 +118,7 @@ export function faceMarkup(seed: number): string {
 
   if (eyes < 0.15) o += line('M40 47.5Q42.8 44.5 45.6 47.5M54.4 47.5Q57.2 44.5 60 47.5', ink, 2);
   else o += oval(42.8, 47, 2.1, 2.6, ink) + oval(57.2, 47, 2.1, 2.6, ink) + dot(43.5, 46.1, 0.75, '#fff') + dot(57.9, 46.1, 0.75, '#fff');
-  const bw = BEARDABLE.has(style) ? 2.3 : 1.8;
+  const bw = gender === 'male' ? 2.3 : 1.8;
   o += line('M39.5 41.5Q42.8 39.6 46 41M54 41Q57.2 39.6 60.5 41.5', brow, bw);
   o += line('M50.3 48.5Q48.6 52.6 50.8 53', sdd, 1.7, ' opacity=".8"');
 
@@ -118,7 +127,7 @@ export function faceMarkup(seed: number): string {
   else if (mouth < 0.85) o += line('M45 58Q50 62.5 55 58', lip, 2.1);
   else o += line('M46 59Q50.5 60.8 54.5 58', lip, 2.1);
 
-  if (extra > 0.82 && !BEARDABLE.has(style)) o += dot(f(L - 0.5), 53.5, 1.8, '#e8b84a') + dot(f(R + 0.5), 53.5, 1.8, '#e8b84a');
+  if (extra > 0.82 && gender === 'female') o += dot(f(L - 0.5), 53.5, 1.8, '#e8b84a') + dot(f(R + 0.5), 53.5, 1.8, '#e8b84a');
   o += front(style, hair, hl, hat);
 
   if (glasses < 0.22) {

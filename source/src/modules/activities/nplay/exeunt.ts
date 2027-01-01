@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { partEncounter } from '../companions/encounters.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { departLater } from '../entry-thief/rejoin.ts';
@@ -30,6 +31,7 @@ export function inSight(host: PackHost, p: { x: number; y: number; z: number }, 
 }
 
 export function depart(st: Stage, p: Person, rng: Rng, speed = 1.5) {
+  partEncounter(p);
   if (!st.people.includes(p) || lent(p) || departLater(p, () => depart(st, p, rng, speed))) return;
   if (st.world && (st.world.stays.has(p) || st.world.release(p))) return;
   const { sites, here } = st.host, from: XZ = [p.pos[0], p.pos[1]], a = kit.yawTo(here, from) + (rng() - 0.5) * 1.2;

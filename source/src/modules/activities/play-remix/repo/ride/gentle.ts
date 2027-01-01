@@ -1,3 +1,4 @@
+import { firstName, type Gender, nameFor } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import type { FxEmitter } from '../../../../fx/api.ts';
 import { dist, Path } from '../../../graph.ts';
@@ -9,16 +10,20 @@ import { ramp, type Grumbles } from '../temper.ts';
 import { along, Careful, clockBar, fill, hood, offWay, Passing, pct, Sensor, start, tone, Tuner } from './common.ts';
 import { careGrade, Cargo, CRUISE, EASY, Knocks, Radiator, Temper } from './feel.ts';
 import { HOT, LOADS, OLD, RATTLED, type Load } from './lines.ts';
+import { drawFriend, friendGender, friendLook } from '../people.ts';
+import { type Namer } from '../../persona.ts';
 
 type Kind = 'fragile' | 'overheat' | 'jalopy';
 interface Data {
-  par: number; metres: number; friend: string;
+  par: number; metres: number; friend: string; gender?: Gender;
     stop: Place | null;
   load?: Load; name?: string;
   patch?: { at: XZ; name: string; round: XZ; via: string; extra: number };
 }
 
-const FRIENDS = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena'];
+export const FRIENDS = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena'];
+export const friendNamer: Namer = (g, s, used) => firstName(g, s, FRIENDS.filter((n) => !used.has(n)));
+export const friendName = (g: Gender, n: string, used: readonly string[] = []) => nameFor(g, n, n, FRIENDS.filter((q) => !used.includes(q)));
 const PATCH = 35, CREEP = 7;
 
 function wayRound(b: Brief, a: XZ): Data['patch'] {
@@ -50,6 +55,7 @@ class Gentle implements Gig {
   private guided = false; private rough = false; private late = false; private warned = false; private moment = '';
 
   constructor(r: Run, o: Offer<Data>) {
+    o.data.friend = friendName(friendGender(o.data.friend, o.data.stop?.name), o.data.friend);
     this.r = r; this.o = o; this.d = o.data; this.k = o.variant as Kind; this.who = `${o.client.name} (text)`;
     this.feel = new Sensor(r); this.tune = new Tuner(r); this.easy = new Careful(r);
     this.cargo = new Cargo(mix(EASY + 0.5, EASY - 0.5, r.hard));
@@ -64,7 +70,7 @@ class Gentle implements Gig {
   private get kept() { return this.k === 'fragile' ? this.cargo.left : 1 - (this.k === 'overheat' ? this.rad.strain : this.temper.worn); }
   private get thing() { return this.k === 'fragile' ? 'Cargo' : this.k === 'overheat' ? 'Engine' : `${this.d.name}’s trust`; }
 
-  begin() { const p = this.d.stop; if (p && !this.d.patch) this.r.expect?.(p.curb, p.yaw + Math.PI / 2, { name: this.d.friend, anim: 'idle', role: 'ally' }); }
+  begin() { const p = this.d.stop; if (p && !this.d.patch) this.r.expect?.(p.curb, p.yaw + Math.PI / 2, { name: this.d.friend, look: friendLook(this.d.friend, p.name, 'friend', 0, this.d.gender), anim: 'idle', role: 'ally' }); }
   haul() {
     const r = this.r;
     this.settle();
@@ -160,7 +166,7 @@ class Gentle implements Gig {
       return;
     }
     const p = d.stop!, gap = dist(r.carAt, p.lane);
-    if (!this.met && gap < 280) { this.met = true; this.friend = r.person(p.curb, p.yaw + Math.PI / 2, { name: d.friend, anim: 'wave', role: 'ally' }); }
+    if (!this.met && gap < 280) { this.met = true; this.friend = r.person(p.curb, p.yaw + Math.PI / 2, { name: d.friend, look: friendLook(d.friend, p.name, 'friend', 0, d.gender), anim: 'wave', role: 'ally' }); }
     if (r.driving && gap < 14 && this.feel.speed < 4) {
       if (this.held === 0) { this.friend?.face(r.carAt); this.friend?.play('interact'); this.friend?.bubble(this.k === 'overheat' ? 'Hold still, this is cold!' : this.k === 'jalopy' ? 'One tap. Right… here.' : 'Straps coming up!'); }
       this.held += dt; this.moment = 'stop';
@@ -295,7 +301,8 @@ export const gentle = gigDef<Data>({
     const w = patch ? null : offWay(b, A, k === 'overheat' ? ['sport', 'food', 'cafe', 'green'] : k === 'jalopy' ? ['lab', 'shop', 'home'] : ['shop', 'dorm', 'lab'], [0.2, 0.5]);
     const stop = w?.place ?? null, more = patch ? patch.extra / 10 : w ? w.extra / 10 + 10 : 0;
     const car = b.car(k === 'fragile' ? ['sedan', 'suv', 'van', 'hatchback'] : ['sedan', 'van', 'pickup', 'hatchback']);
-    const data: Data = { par: Math.round(D / mix(11, 12.5, b.hard) + 20 + more), metres: D, friend: pick(FRIENDS, b.rng), stop, patch };
+    const pal = drawFriend(friendNamer, b.rng(), stop?.name);
+    const data: Data = { par: Math.round(D / mix(11, 12.5, b.hard) + 20 + more), metres: D, friend: pal.name, gender: pal.gender, stop, patch };
     const base = { kind: 'gentle', variant: k, place, car, client: c, work: 35 + Math.min(30, more * 0.5), data };
     if (k === 'fragile') {
       const L = (data.load = LOADS[place.setting] ?? LOADS.shop!);

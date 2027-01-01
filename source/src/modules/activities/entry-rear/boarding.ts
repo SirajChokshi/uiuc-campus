@@ -10,6 +10,8 @@ import type { Stop } from '../packs/jobs/roads.ts';
 import type { Figure, Shift } from '../packs/jobs/shift.ts';
 import { cabWay } from './cabway.ts';
 import { along, climbOver, dashSeconds, holdsIn, length, pullingUp, rollOn, round, walkPace, type P } from './route.ts';
+import { partOf } from '../play-real/jobs/shift.ts';
+import { stampLook } from '../play-world/persona.ts';
 
 interface Frame { x: number; y: number; z: number; yaw: number }
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -40,6 +42,12 @@ interface Guest {
 }
 
 interface Walk { path: P[]; total: number; d: number; speed: number; pace: number }
+
+export function riderLook(shift: Shift<unknown>, look: Appearance) {
+  const sh = shift as Shift<unknown> & { casting?(f: null, look: Appearance): { name?: string } | undefined };
+  const name = sh.casting?.(null, look)?.name ?? partOf(sh as never, look, 'sit_ground').name;
+  return stampLook(look, { name, role: 'patient' }, sh.s.ctx.services.characters);
+}
 
 export class RearBoarding {
   private sh: Shift<unknown>;
@@ -381,7 +389,7 @@ export class RearBoarding {
     people.forEach((who, i) => {
       const x = 0.12 + (i % 2 ? -0.25 : 0.15) * side;
       const deep = Math.max(w.front + 0.5, holds[0][0] - 0.35 - i * 0.6);
-      const f = this.sh.person(toWorld(F, x, deep), F.yaw + Math.PI, who.look);
+      const f = this.sh.person(toWorld(F, x, deep), F.yaw + Math.PI, riderLook(this.sh, who.look));
       if (!f) { finish(); return; }
       const g = this.guest(f, who.what, 0.35), climb = climbOver(w, holds, false, 1 - g.c.side), B: Hold = { f: 0, y: 0 };
       g.c.room = w.top - w.floor;
@@ -443,7 +451,7 @@ export class RearBoarding {
     const next = (): boolean => {
       door = i ? this.cab() : door;
       if (i >= people.length || !door || this.gone || strayed(F, frameOf(v)) > 1.5) { this.holdFor = 0; return false; }
-      const n = i++, at: XZ = [door.at.x, door.at.z], f = this.sh.person(at, v.yaw, people[n].look);
+      const n = i++, at: XZ = [door.at.x, door.at.z], f = this.sh.person(at, v.yaw, riderLook(this.sh, people[n].look));
       const c = f && door.climb(f.ch, true);
       if (!f || !c) { this.sh.drop(f); this.holdFor = 0; return false; }
       const g = this.guest(f, people[n].what, 0.35);

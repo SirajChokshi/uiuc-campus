@@ -61,6 +61,7 @@ export class Arrest {
   scene: Scene | null = null;
   constructor(S: Stage) { this.S = S; }
 
+  get lead() { return this.scene?.lead.c; }
   get kind(): Kind | null { return this.scene?.kind ?? null; }
   get here() { return this.scene?.kind === 'ticket'; }
   get skippable() { const s = this.scene; return !!s && s.total > SKIP && s.phase !== 'over'; }

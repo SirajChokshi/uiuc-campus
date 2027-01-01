@@ -5,6 +5,7 @@ import { beHeard } from '../../hud/njack/heard.ts';
 import type { JackView, Plan, Temper } from '../carin/api.ts';
 import { jacking, keepPlan, keptPlan, keptWay } from '../carin/state.ts';
 import { coming } from '../entry-cover/reach.ts';
+import { driverOf, saidBy, speakerFor } from '../occupant.ts';
 import { frame } from '../roadlife/state.ts';
 import type { Car } from '../vehicle.ts';
 import { planEarly } from './plan.ts';
@@ -93,7 +94,8 @@ export class Alarm {
   private shout(v: Car, how: Reaction) {
     const at = { x: v.position.x, y: v.position.y, z: v.position.z };
     beHeard(at);
-    this.ctx.events.emit('ped:say', { text: this.line(how.temper), x: at.x, y: at.y + v.size.y + 0.4, z: at.z, ped: { id: v.id, position: at, state: 'drive' }, kind: how.tone });
+    const who = driverOf(this.ctx.services.characters, v);
+    this.ctx.events.emit('ped:say', { text: this.line(how.temper), x: at.x, y: at.y + v.size.y + 0.4, z: at.z, ped: speakerFor(v.id, at, who), ...saidBy(who), kind: how.tone });
   }
 
   private rouse() {

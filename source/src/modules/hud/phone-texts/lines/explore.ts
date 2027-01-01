@@ -98,11 +98,11 @@ const GUIDING: Pitch[] = [
   },
   {
     from: 'roam.renata',
-    open: ['Good news: tours are fully booked!', 'Bad news: I am one woman.'],
+    open: ['Good news: tours are fully booked!', 'Bad news: I am one {woman@}.'],
     accept: [
       { say: 'I’ll take a group. Be right there', back: ['I could cry. I won’t, I’m at work.'], react: '‼️' },
     ],
-    later: { say: 'Maybe later today?', back: ['Later today I will also be one woman. Yes please!'] },
+    later: { say: 'Maybe later today?', back: ['Later today I will also be one {woman@}. Yes please!'] },
     decline: { say: 'Can’t help, sorry Renata', back: ['No worries! I’ll split myself in half emotionally.'] },
     ask: { say: 'How long does it take?', back: ['Three stops. Keep everyone together and answer a few questions.', 'You can do it before your coffee gets cold. Depending on the coffee.'] },
     won: [['Another happy group! Someone asked for a brochure with your name on it.']],
@@ -812,13 +812,13 @@ const book: Book = {
     },
     {
       from: 'roam.gordy',
-      open: ['Tamsin from the zine says you take pictures?? The Keepsake Club would love copies!', 'She has a list out right now if you want it.'],
+      open: ['Tamsin from the zine says you take pictures?? The Keepsake Club would love copies!', '{She@roam.tamsin} has a list out right now if you want it.'],
       accept: [
-        { say: 'Sure Gordy, I’ll go shoot it', back: ['WONDERFUL. She’ll be so pleased. She won’t look pleased.'] },
+        { say: 'Sure Gordy, I’ll go shoot it', back: ['WONDERFUL. {She@roam.tamsin}’ll be so pleased. {She@roam.tamsin} won’t look pleased.'] },
       ],
-      later: { say: 'Maybe later, Gordy', back: ['Later is perfect! I’ll tell her “maybe,” she hates that!'] },
+      later: { say: 'Maybe later, Gordy', back: ['Later is perfect! I’ll tell {her@roam.tamsin} “maybe,” {she@roam.tamsin} hates that!'] },
       decline: { say: 'No pictures from me, Gordy', back: ['No problem at all!'] },
-      ask: { say: 'Do you get the photos or does she?', back: ['She publishes them and I look at them fondly.'] },
+      ask: { say: 'Do you get the photos or does {she@roam.tamsin}?', back: ['{She@roam.tamsin} publishes them and I look at them fondly.'] },
       won: [['I saw the pictures! I gasped in the library!']],
       lost: [['Aw, no pictures? That’s okay! Next time!']],
     },

@@ -1,3 +1,4 @@
+import { suspectGender } from '../../people-cops/persona.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ped } from '../../../pedestrians/api.ts';
 import type {} from '../../../world/api.ts';
@@ -134,7 +135,7 @@ export class Tips implements Layer {
     near.sort((a, b) => a.cost - b.cost);
     const [ped, ...others] = near.slice(0, 5).map((n) => n.ped).filter((n) => h.obs.sees(n.position.x, n.position.z, x, z));
     if (!ped) return;
-    const k: Call = this.call = { cause, car, reach, ped, from: [ped.position.x, ped.position.z], line: this.crowd?.open(ped, len, said(cause, this.rng)) ?? null, others, t: 0, len, waited: 0, at: [x, z], vel: [vel[0], vel[1]] };
+    const k: Call = this.call = { cause, car, reach, ped, from: [ped.position.x, ped.position.z], line: this.crowd?.open(ped, len, said(cause, this.rng, suspectGender(this.c.ctx.services))) ?? null, others, t: 0, len, waited: 0, at: [x, z], vel: [vel[0], vel[1]] };
     k.off = S.hud?.addMarker({ id: 'police:tipster', at: () => k.from, kind: 'witness', icon: 'bell', color: '#e5484d', label: 'Calling the police' });
     this.stir = 0; this.crashAt = -99;
     c.toast(car ? 'A bystander is calling in your car!' : 'A bystander saw you running and is calling it in!', len);
@@ -152,7 +153,7 @@ export class Tips implements Layer {
     const o = k.others.find((n) => this.crowd!.present(n) && this.crowd!.cost(n) < 30);
     if (!o) return;
     k.others.splice(k.others.indexOf(o), 1);
-    k.ped = o; k.from = [o.position.x, o.position.z]; k.line = this.crowd!.open(o, k.len - k.t, said(k.cause, this.rng));
+    k.ped = o; k.from = [o.position.x, o.position.z]; k.line = this.crowd!.open(o, k.len - k.t, said(k.cause, this.rng, suspectGender(this.c.ctx.services)));
   }
 
   private watch(k: Call) {

@@ -4,11 +4,12 @@ import type { Session } from '../../packs.ts';
 import type { Person } from '../../packs/encounters/stage.ts';
 import type { QuestSet } from '../../play-world/index.ts';
 import { noticed } from '../../play-world/veo/keep.ts';
-import { NAMES, type Demand } from './board.ts';
+import { hubRole, riderName, riderNamer, type Demand } from './board.ts';
 import type { CastOpts } from './api.ts';
 import type { Cast } from './cast.ts';
 import type { Campus } from './ground.ts';
 import { CROWD, GRUMBLE, nth, THANKS } from './lines.ts';
+import { castGender, nthNamed } from '../persona.ts';
 
 export function crowdAt(d: Demand, t: number) {
   if (d.kind === 'order') return 1;
@@ -32,8 +33,10 @@ export function gathering(c: Campus, d: Demand) {
 }
 
 export function waiter(d: Demand, i: number): { id: string; name: string; o: CastOpts } {
-  return { id: `wait${i}@${d.stop.hub.id}`, name: d.kind === 'order' ? d.who : nth(NAMES.filter((n) => n !== d.who), i + Math.round(d.stop.at[0])),
-    o: { role: d.kind === 'order' ? 'client' : 'extra', pose: (['check_watch', 'phone', 'hands_on_hips', 'idle', 'phone'] as const)[i], look: d.stop.setting === 'sport' ? { outfit: 'athlete', backpack: false } : {} } };
+  const role = hubRole(d.stop), gender = castGender({ role, name: d.who, seed: d.who });
+  const q = d.kind === 'order' ? { name: riderName(gender, d.who), gender } : nthNamed(riderNamer, i, d.stop.hub.id, { role }, [d.who]);
+  return { id: `wait${i}@${d.stop.hub.id}`, name: q.name,
+    o: { role: d.kind === 'order' ? 'client' : 'extra', pose: (['check_watch', 'phone', 'hands_on_hips', 'idle', 'phone'] as const)[i], look: { ...(d.stop.setting === 'sport' ? { outfit: 'athlete', backpack: false } : {}), gender: q.gender, role } } };
 }
 
 export const expected = (d: Demand, t: number, far: number, most: number) => Math.min(crowdAt(d, t + far / 10 + 6), most);

@@ -1,6 +1,9 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
+import type { Appearance } from '../../../characters/api.ts';
 import { dist, type Path } from '../../graph.ts';
+import { settledLook, type Casters } from '../../play-uniforms/gender.ts';
+import type { Stamped } from '../../persona.ts';
 import { offered } from '../hooks.ts';
 import type { Area, Keep, QuestSet, QuestWorld } from '../index.ts';
 import { SCATTERED } from './grounds.ts';
@@ -10,6 +13,7 @@ export interface Kept {
   readonly place: string;
   readonly waiting: boolean;
   readonly there: boolean;
+  readonly look?: Stamped;
   rest(): void;
   idle(dt: number): boolean;
   clear(): void;
@@ -20,6 +24,8 @@ export const DUE = 60;
 const MOST = 2;
 
 export const placeOf = (rolling: boolean, at: XZ) => `${rolling ? 'roll' : 'wait'}@${Math.round(at[0])},${Math.round(at[1])}`;
+
+export const riderLook = (C: Casters | undefined, who: string, plain: Appearance) => settledLook(C, plain, { role: 'veo rider', name: who, id: `veo:${who}` });
 
 interface Book { n: number; ids: Map<Kept, string>; going: Set<Kept> }
 

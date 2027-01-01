@@ -1,5 +1,5 @@
 import type { AssetEntry } from '../../core/assets.ts';
-import type { Appearance, ModelInfo } from '../characters/api.ts';
+import { decideGender, readGender, retiredGender, sameGender, type Appearance, type Gender, type ModelInfo } from '../characters/api.ts';
 import { castOf } from './int-homes/play/cast.ts';
 import { obj } from './meta.ts';
 
@@ -16,7 +16,7 @@ export const OUTFITS: Combo[] = [
   { name: 'Teal', shirt: '#2f7f80', pants: '#3a3d44' },
 ];
 
-export interface Look { model?: string; name: string; shirt: boolean; pants: boolean; backpack: boolean;   style?: string; top?: string;   lead?: boolean }
+export interface Look { model?: string; gender?: Gender; name: string; shirt: boolean; pants: boolean; backpack: boolean;   style?: string; top?: string;   lead?: boolean }
 
 export function looksOf(models: ModelInfo[], entry: (id: string) => AssetEntry | undefined): Look[] {
   if (!models.length) return [{ name: 'Signature navy', shirt: true, pants: true, backpack: false }];
@@ -31,12 +31,13 @@ export function looksOf(models: ModelInfo[], entry: (id: string) => AssetEntry |
   });
 }
 
-export const lookOf = (looks: Look[], a: Appearance) => looks.find((l) => l.model === a.model) ?? looks[0];
+export const lookOf = (looks: Look[], a: Appearance) => looks.find((l) => l.model === a.model) ?? (a.gender && sameGender(looks, a.gender)[0]) ?? looks[0];
 
 export function dress(looks: Look[], want: Partial<Appearance>): Appearance {
   const l = lookOf(looks, want), color = (on: boolean, c: unknown) => (on && typeof c === 'string' && c ? c : undefined);
   const shirt = color(l.shirt, want.shirt), pants = color(l.pants, want.pants);
-  return { outfit: 'player', ...(l.model && { model: l.model }), ...(shirt && { shirt }), ...(pants && { pants }), ...(typeof want.backpack === 'boolean' && !l.backpack && { backpack: want.backpack }) };
+  const gender = l.gender ?? readGender(want.gender);
+  return { outfit: 'player', ...(gender && { gender }), ...(l.model && { model: l.model }), ...(shirt && { shirt }), ...(pants && { pants }), ...(typeof want.backpack === 'boolean' && !l.backpack && { backpack: want.backpack }) };
 }
 
 const FORMER: Record<string, number> = { chr_player_f: 1, chr_player_m: 2 };
@@ -50,5 +51,7 @@ export function savedOutfit(looks: Look[], flags: Flags): Appearance | null {
   const text = flags[OUTFIT];
   if (typeof text !== 'string') return null;
   const a = JSON.parse(text) as Appearance, lead = looks[0], round = a.model && Object.hasOwn(FORMER, a.model) ? FORMER[a.model] : 0;
-  return dress(looks, lead?.lead && (Number(flags[SINCE]) || 0) < round ? { ...a, model: lead.model } : a);
+  const gender = looks.find((l) => l.model && l.model === a.model)?.gender ?? readGender(a.gender) ?? retiredGender(a.model) ?? decideGender({ model: lead?.gender, seed: a.seed ?? 0 });
+  const next = lead?.lead && (Number(flags[SINCE]) || 0) < round ? { ...a, model: lead.model } : a;
+  return dress(looks, { ...next, gender });
 }

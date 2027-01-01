@@ -1,5 +1,6 @@
+import type { Gender } from '../../../../characters/api.ts';
 import { dist, type Path } from '../../../graph.ts';
-import { draft, names } from '../../../packs/encounters/common.ts';
+import { draft } from '../../../packs/encounters/common.ts';
 import { kit } from '../../../plan.ts';
 import { toGo } from '../../../play-fix/garage/roadside.ts';
 import { COOL } from '../ambush.ts';
@@ -8,8 +9,9 @@ import { escapeFrom, goalFrom, launchAhead, type Goal, type Launch } from '../ro
 import { clamp, Nerve } from '../rules.ts';
 import { blow, ramp } from '../temper.ts';
 import { boundTime, cargoLeft, Duet, fill, FRET, judge, PRANKS, Wobble, type Prank } from './rules.ts';
+import { roadsideCast, roadsideLook } from '../people.ts';
 
-interface L extends Layout<Prank> { from: Launch; path: Path; goal: Goal | null; who: string }
+interface L extends Layout<Prank> { from: Launch; path: Path; goal: Goal | null; who: string; gender?: Gender }
 const PAY = kit.wage(45, 1.1);
 
 const prankster: Spec<Prank, L> = {
@@ -20,15 +22,17 @@ const prankster: Spec<Prank, L> = {
     if (!from) return null;
     const goal = v.bound ? goalFrom(e, from, 650, 1000, { kinds: v.bound, style: v.style }) : null;
     const path = v.bound ? goal?.path : escapeFrom(e, from, v.style);
-    return path ? { v, from, path, goal, who: names(e.rng, 1)[0] } : null;
+    if (!path) return null;
+    const [who] = roadsideCast(e.rng, ['witness']);
+    return { v, from, path, goal, who: who.name, gender: who.gender };
   },
   draft: (l) => draft(PAY, [`Stop the ${l.v.title}`, l.goal?.at ?? l.from.at]),
 
   stage(l, sc) {
     const { v, who, goal, from } = l, place = goal?.name ?? '';
-    const r = sc.car({ kind: v.car, at: from.walk ? from.park : from.at, yaw: from.yaw, name: v.title, color: v.color });
+    const r = sc.car({ kind: v.car, at: from.walk ? from.park : from.at, yaw: from.yaw, name: v.title, color: v.color, look: roadsideLook(v.title, 'driver', Math.floor(sc.rng() * 1e6)) });
     if (!r) return null;
-    const witness = from.walk ? sc.person(who, from.walk, from.yaw + Math.PI / 2, { pose: 'wave', role: 'client' }) : null;
+    const witness = from.walk ? sc.person(who, from.walk, from.yaw + Math.PI / 2, { look: roadsideLook(who, 'witness', Math.floor(sc.rng() * 1e6), l.gender), pose: 'wave', role: 'client' }) : null;
     if (witness) { witness.face = () => sc.me; r.wait(l.path); }
     else r.loiter(goal ? null : l.path, 45);
     let puff = 0.5;

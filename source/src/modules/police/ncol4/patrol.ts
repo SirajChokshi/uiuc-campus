@@ -1,9 +1,14 @@
+import type { Appearance } from '../../characters/api.ts';
+import { shownBy, suspectGender } from '../people-cops/persona.ts';
+import { sayAs } from '../people-cops/speakers.ts';
 
 import type { XZ } from '../../../core/data.ts';
 import { tipKey } from '../keys-drive/tips.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
 import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { borrowed } from '../../../core/peaceful-borrow/borrow.ts';
+import { ridersOpenBike } from '../peaceful-borrow/borrow.ts';
 import type { RideFit } from '../../characters/api.ts';
 import type { CueName } from '../../feedback/api.ts';
 import type { RideState, Vehicle } from '../../vehicles/api.ts';
@@ -135,7 +140,8 @@ export class BikePatrol {
     if (now - (this.said.get(k) ?? -99) < gap || (urgent ? now - T.spokeAt < 2 : this.h.talkT > 0)) return false;
     this.said.set(k, now); T.spokeAt = now;
     const l = LINES[k];
-    this.h.say(who, l[Math.floor(this.rng() * l.length)], true);
+    const by = this.riders.find((q) => q.c.sees) ?? this.riders[0];
+    sayAs(this.h, by?.c, () => this.h.say(who, l[Math.floor(this.rng() * l.length)], true));
     this.h.talkT = 8 + this.rng() * 5;
     return true;
   }
@@ -195,7 +201,7 @@ export class BikePatrol {
     const p = this.P, now = p.mode === 'drive' ? this.note(p.vehicle) : '';
     this.note(this.T.wasVehicle);
     const ride = s.look ? this.rides.get(s.look) ?? '' : now;
-    return ride ? riderLine(topic, s, ride, this.rng, crime) : null;
+    return ride ? riderLine(topic, { ...s, gender: s.gender ?? suspectGender(this.S) }, ride, this.rng, crime) : null;
   }
 
 
@@ -236,7 +242,7 @@ export class BikePatrol {
     this.budget = 1;
     for (let i = this.riders.length - 1; i >= 0; i--) {
       const r = this.riders[i], c = r.c;
-      if (!this.h.cops.includes(c) || !this.S.vehicles.all.includes(r.v)) { this.forget(r); continue; }
+      if (!this.h.cops.includes(c) || !this.S.vehicles.all.includes(r.v) || borrowed(r.v)) { this.forget(r); continue; }
       this.ghost(r.v);
       if (r.on) {
         if (c.state === 'hold' || c.state === 'down' || c.state === 'return' || c.state === 'patrol') this.dismount(r);
@@ -531,6 +537,7 @@ export class BikePatrol {
     try { v = this.S.vehicles.spawn('bike', x, z, yaw, { owner: 'police', kinematic: true, driver: 'ai', enterable: false, modelId: this.loaded === 'yes' ? MODEL : undefined, color: PAINT, y }); } catch { return null; }
     if (!v) return null;
     v.unoccupied = true; v.setKinematic(true);
+    ridersOpenBike(v);
     this.ghost(v);
     const c = this.h.makeCop(x, z, yaw, 'chase', null);
     const r: Rider = { c, v, on: false, x, y, z, yaw, speed: way ? 12 : 0, path: way, s: 0, goal: way ? way.end : [x, z], repath: 1, trailing: false, side: 1, rank: 0, wobble: 0, over: 0, front: false, swerve: 0, feel: 0, blocked: 0, still: 0, afoot: 0, mark: [x, z], markT: 0, idle: 0, fit: null, wob: 0, detour: 0 };
@@ -548,14 +555,17 @@ export class BikePatrol {
   private forget(r: Rider) {
     const i = this.riders.indexOf(r);
     if (i < 0) return;
-    if (r.on && this.h.cops.includes(r.c)) this.dismount(r);
+    if (r.on && this.h.cops.includes(r.c) && !borrowed(r.v)) this.dismount(r);
     this.riders.splice(i, 1); this.by.delete(r.c);
     if (this.chaser === r) this.chaser = null;
-    if (this.S.vehicles.all.includes(r.v)) this.S.vehicles.remove(r.v);
+    if (this.S.vehicles.all.includes(r.v) && !borrowed(r.v)) this.S.vehicles.remove(r.v);
   }
 
   private mount(r: Rider) {
+    if (borrowed(r.v)) return;
     const c = r.c, ch = c.ch;
+    const look = shownBy(this.S.characters, ch, (c as { look?: Appearance }).look);
+    if (look) this.S.characters.setDriver?.(r.v, look);
     r.on = true; r.still = 0; r.afoot = 0; r.fit = null; r.mark = [r.x, r.z]; r.markT = 0;
     r.v.driver = 'ai'; r.v.unoccupied = true;
     c.path = null; c.stuck = 0; c.wait = 0; c.anim = '';

@@ -5,6 +5,9 @@ import { settleLife } from '../interiors/v2/rule-life.ts';
 import { beside, dist, yawTo } from './grid.ts';
 import { busyness, isCounter, type Hall, type Outfit, type Place, type Seat, type Station, type Use } from './rooms.ts';
 import { uniform } from './wardrobe.ts';
+import { decideGender } from '../characters/api.ts';
+import { plainRole } from './people-hours9/gender-cast.ts';
+import { wardrobeFor } from './people-hours9/gender-look.ts';
 
 export type Role =
   | 'seat'
@@ -68,14 +71,16 @@ export function dress(hall: Hall, u: Use, rnd: () => number, staff: boolean, sea
   const seed = Math.floor(rnd() * 1e9);
   let outfit: Outfit;
   const w = hall.venue.wardrobe;
-  if (staff || (u.crew && !u.staffed)) return uniform(u.host === 'coach' ? 'coach' : u.trade ?? 'plain', seed, rnd, w);
+  const gender = decideGender({ seed }), mine = wardrobeFor(w, gender);
+  const staffed = (trade: NonNullable<Use['trade']>): Appearance => ({ ...uniform(trade, seed, rnd, mine), gender, role: plainRole({}, undefined, trade) });
+  if (staff || (u.crew && !u.staffed)) return staffed(u.host === 'coach' ? 'coach' : u.trade ?? 'plain');
   if (u.staffed) {
     let r = rnd();
-    for (const [t, share] of u.staffed) if ((r -= share) < 0) return uniform(t, seed, rnd, w);
+    for (const [t, share] of u.staffed) if ((r -= share) < 0) return staffed(t);
   }
   if (u.outfit && u.outfit !== 'staff' && rnd() < 0.8) outfit = u.outfit;
   else outfit = rnd() < hall.venue.student ? 'student' : 'casual';
-  return { seed, outfit, backpack: outfit === 'student' && !seated && rnd() < 0.4 };
+  return { seed, outfit, backpack: outfit === 'student' && !seated && rnd() < 0.4, gender, role: plainRole({ outfit }) };
 }
 
 function audience(hall: Hall, p: Place): XZ {

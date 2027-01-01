@@ -1,4 +1,5 @@
 import type { StepRule, Table, Verdict } from './kinds.ts';
+import { OPENING_LIST } from '../free-roam/allow.ts';
 
 export const INTRO: Table = {
   intro: 'friendly',
@@ -66,7 +67,7 @@ export const ROUGH_LESSONS: Listed[] = [
 
 export const HARMLESS = /\b(fight songs?|snowball fights?|punch cards?|punch bowl|(fruit|tea|tropical|berry|hawaiian|inn) punch|punch! bar|upper bout|chase (bank|hall)|chase (down )?(the )?(runaway )?(flyers|papers|balloons|leaves|bubbles|rover|kite|time|record|ghost|leader|lead)|(smash|wreck) (the )?(record|time)|punch it|get away from it all)\b/gi;
 
-export const INTRO_STEPS: StepRule[] = [...INTRO_LESSONS, ...ORIENT_LIST, ...TOUR_LIST, ...ROUGH_LESSONS];
+export const INTRO_STEPS: StepRule[] = [...INTRO_LESSONS, ...OPENING_LIST, ...ORIENT_LIST, ...TOUR_LIST, ...ROUGH_LESSONS];
 
 export const VARIANTS: Record<string, { what: string; verdict: Verdict }> = {
   'orient:rival': { what: 'Race Sven at each fork', verdict: 'friendly' },

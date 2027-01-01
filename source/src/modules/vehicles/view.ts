@@ -29,7 +29,7 @@ import type { Model, Part } from './model.ts';
 import { turnCranks } from './nride/cranks.ts';
 import { leanFrame } from '../characters/move-popin/lean.ts';
 import { offscreenBeam } from './ngarage/offscreen.ts';
-import { occupantOf } from './occupant.ts';
+import { bodyFor, heroOf, noteDriver, seatedDriver } from './occupant.ts';
 import { fitPanes } from './panes.ts';
 import { ArrivingVehicles } from './popin/spawns-arrive.ts';
 import { EASED, strobeGlow } from './rendering/emergency.ts';
@@ -382,7 +382,7 @@ export class VehicleView {
     if (!v.rider || v.riderMine !== mine) {
       this.drop(v);
       const C = this.ctx.services.characters;
-      v.rider = C.create(mine ? { seed: v.id * 7919, outfit: 'player', backpack: false } : C.driver?.(v, occupantOf(v)) ?? occupantOf(v));
+      v.rider = mine ? bodyFor(C, heroOf(C, this.ctx.config?.seed ?? v.id * 7919, this.ctx.services.player?.character, false)) : seatedDriver(C, v);
       v.riderMine = mine;
       if (fit) v.rider.fitRide?.(fit);
       if (!mine && s.two && throttled(v.model)) restFeet(v.rider, v.model);
@@ -445,6 +445,7 @@ export class VehicleView {
 
   drop(v: Car) {
     if (!v.rider) return;
+    noteDriver(this.ctx.services.characters, v);
     v.rider.dispose(); v.rider.object.removeFromParent(); v.rider = null;
   }
 }

@@ -11,19 +11,20 @@ import { kit, type Plan } from '../../plan.ts';
 import { rngFrom, type Site } from '../../sites.ts';
 import { clock } from '../../store.ts';
 import type { Ground } from './places.ts';
+import { residentRole, residents } from './look.ts';
 import { mailScore, planMail, shuffle, tipShare, type MailPlan } from './rules.ts';
 import { quipOf, Stage, staged, type Person } from './stage.ts';
 
-const CLERK = 'Odalys';
-const PEOPLE = [
-  { name: 'Wren', sex: 'female', role: 'grown', what: 'Emergency sweater', nudge: 'Lecture hall AC is arctic again. Hurry with my sweater!', thanks: 'My sweater! It’s summer out and an ice age in.' },
-  { name: 'Tomasz', sex: 'male', role: 'young', what: 'Bulk cup noodles', nudge: 'I can smell those noodles from here. Probably.', thanks: 'Forty-eight cups. This is my whole personality now.' },
-  { name: 'Imani', sex: 'female', role: 'grown', what: 'Singing cactus', nudge: 'Don’t jostle the cactus. It has opinions.', thanks: 'Bernard! You’re home. I mean, the specimen is home.' },
-  { name: 'Felix', sex: 'male', role: 'grown', what: 'Giant foam finger', nudge: 'Bring the finger. My office hours need authority.', thanks: 'At last, a finger worthy of my recommendations.' },
-  { name: 'Sunita', sex: 'female', role: 'young', what: 'Hammock for six', nudge: 'Six of us are lying on the ground, waiting.', thanks: 'Our hammock! Now we just need two very strong trees.' },
-  { name: 'Callum', sex: 'male', role: 'young', what: 'Travel tuba', nudge: 'Is the tuba okay? Hum to it if it’s nervous.', thanks: 'Behold, the world’s most portable tuba. Ish.' },
-  { name: 'Bao', sex: 'male', role: 'young', what: 'Robot elbows', nudge: 'My robot keeps trying to wave with its knees.', thanks: 'Elbows! Now it can finally do the macarena.' },
-  { name: 'Rosa', sex: 'female', role: 'young', what: 'Mystery gourd', nudge: 'Whatever you do, don’t ask what’s in the gourd.', thanks: 'The gourd arrives! I also don’t know why I ordered it.' },
+export const CLERK = 'Odalys';
+export const PEOPLE = [
+  { name: 'Wren', age: 'grown', what: 'Emergency sweater', nudge: 'Lecture hall AC is arctic again. Hurry with my sweater!', thanks: 'My sweater! It’s summer out and an ice age in.' },
+  { name: 'Tomasz', age: 'young', what: 'Bulk cup noodles', nudge: 'I can smell those noodles from here. Probably.', thanks: 'Forty-eight cups. This is my whole personality now.' },
+  { name: 'Imani', age: 'grown', what: 'Singing cactus', nudge: 'Don’t jostle the cactus. It has opinions.', thanks: 'Bernard! You’re home. I mean, the specimen is home.' },
+  { name: 'Felix', age: 'grown', what: 'Giant foam finger', nudge: 'Bring the finger. My office hours need authority.', thanks: 'At last, a finger worthy of my recommendations.' },
+  { name: 'Sunita', age: 'young', what: 'Hammock for six', nudge: 'Six of us are lying on the ground, waiting.', thanks: 'Our hammock! Now we just need two very strong trees.' },
+  { name: 'Callum', age: 'young', what: 'Travel tuba', nudge: 'Is the tuba okay? Hum to it if it’s nervous.', thanks: 'Behold, the world’s most portable tuba. Ish.' },
+  { name: 'Bao', age: 'young', what: 'Robot elbows', nudge: 'My robot keeps trying to wave with its knees.', thanks: 'Elbows! Now it can finally do the macarena.' },
+  { name: 'Rosa', age: 'young', what: 'Mystery gourd', nudge: 'Whatever you do, don’t ask what’s in the gourd.', thanks: 'The gourd arrives! I also don’t know why I ordered it.' },
 ] as const;
 const RELAYS = [
   { what: 'Lucky stapler', short: 'stapler', pass: 'It’s never jammed. Guard it with your life.', thanks: 'The lucky stapler! My group project lives again.' },
@@ -61,7 +62,7 @@ class Round extends Stage {
 
   begin() {
     const { m } = this, yaw = kit.yawTo(m.post, m.stops[m.mail.seq[0]].at);
-    this.clerk = this.greeter(CLERK, this.cast(51, 'female', 'grown'));
+    this.clerk = this.greeter(CLERK, this.cast(51, undefined, 'grown', CLERK));
     const c = this.clerk.at, side = kit.yawTo(this.here, c);
     this.place(this.props.mailCart(), this.beside(c, 1.4, side + 1.57), side + 1.57);
     if (!this.riding) {
@@ -73,7 +74,7 @@ class Round extends Stage {
     this.relay = RELAYS[Math.max(0, PEOPLE.indexOf(m.crew[0])) % RELAYS.length];
     this.stops = m.stops.map((site, i) => {
       const spec = m.crew[i], relay = m.mail.relay?.[1] === i;
-      const who = this.person(spec.name, this.onWay(site.at), this.cast(700 + PEOPLE.indexOf(spec) * 31, spec.sex, spec.role), 'phone', m.post);
+      const who = this.person(spec.name, this.onWay(site.at), this.cast(700 + PEOPLE.indexOf(spec) * 31, undefined, spec.age, spec.name, residentRole(spec.name, site.name)), 'phone', m.post);
       const what = relay ? this.relay.what : spec.what, hue = relay ? RELAY : HUES[i], mine = () => who.at;
       const q: Stop = { i, who, spec, site, what, hue, due: m.mail.due[i], done: false, late: false, greeted: false, warned: false, home: who.at, off: this.s.marker({ id: `errands-mail-${i}`, at: mine, kind: 'parcel', icon: spec.name[0], label: `${what} for ${spec.name}`, color: hue }) };
       const open = () => this.taken && !q.done;
@@ -295,7 +296,7 @@ export function planRound(g: Ground, post: XZ, n: number, rng: () => number): Pl
   });
   const mail = planMail(legs, Math.max(0, n), rng, true);
   const u = stops[mail.urgent], reward = kit.wage(mail.ideal + 5, 0.9);
-  const m: Spec = { n: Math.max(0, n), post, stops, mail, crew: shuffle(PEOPLE, rng).slice(0, stops.length), reward, away: g.sites.nearby(u.at, 60, 80, kit.yawTo(post, u.at) + 1.6) };
+  const m: Spec = { n: Math.max(0, n), post, stops, mail, crew: residents(shuffle(PEOPLE, rng), stops.map((q) => q.name)), reward, away: g.sites.nearby(u.at, 60, 80, kit.yawTo(post, u.at) + 1.6) };
   return staged((s) => new Round(s, m), [
     { text: `Grab ${CLERK}’s parcels`, at: post, tick: (r) => { r.phase = 'take'; r.s.step.at = r.clerk.at; r.go(r.clerk.at, false, false, 3); r.s.step.progress = r.blocked() || undefined; return r.taken; } },
     { text: 'Deliver the parcels, any order', at: stops[mail.seq[0]].at, time: mail.limit, hide: (r) => r.bypass || !r.left.length, tick: (r) => {

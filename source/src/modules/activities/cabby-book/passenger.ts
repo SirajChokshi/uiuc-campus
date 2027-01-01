@@ -7,6 +7,7 @@ import type { Anim, Character } from '../../characters/api.ts';
 import type { PlayerService } from '../../player/api.ts';
 import { Climb, pathLength, roundCar, rounded, type P2, type P3 } from '../../player/interact/climb.ts';
 import type { CabinSeat, DoorGrip, Vehicle } from '../../vehicles/api.ts';
+import { bodyFor, heroOf } from '../../vehicles/occupant.ts';
 import { keepSeats } from './hooks.ts';
 import { pavedAround, toEdge, type Paved } from './kerb.ts';
 
@@ -205,7 +206,7 @@ export class Passenger {
     const C = this.ctx.services.characters, cabin = this.v.cabin;
     this.P.character.object.visible = false;
     if (!C || !cabin || !this.seat) return;
-    this.sitter = C.create({ outfit: 'player', seed: this.ctx.config.seed, backpack: false });
+    this.sitter = bodyFor(C, heroOf(C, this.ctx.config.seed, this.P.character, false));
     this.sitter.object.userData.actor = true;
     cabin.sit(this.sitter.object, this.seat, { who: this });
     this.sitter.play('drive', 0); this.sitter.update(CUT);

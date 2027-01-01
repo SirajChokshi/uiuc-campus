@@ -79,7 +79,7 @@ export const works = kind<Plan>({
           q.o = h.model(T.model, c, on.yaw, { spare: 'box', thing: { kind: 'scenery', what: T.is, judge: (o) => { if (o.byPlayer) q.hit = true; return true; } } });
           pieces.push(q);
         }
-        f = stand(h, spot.data.post, spot.at, look(h, '#d8f03a', 'staff'), 'hands_on_hips', friendly(h, T.who));
+        f = stand(h, spot.data.post, spot.at, look(h, '#d8f03a', 'staff', T.who, T.who.startsWith('Coach') ? 'coach' : 'road worker'), 'hands_on_hips', friendly(h, T.who));
       },
       begin() { h.hold(spot.s - 30); announce(h, 'Roadworks ahead!', spot.place, T.call(spot.place)); },
       tick(dt) {

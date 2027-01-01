@@ -1,6 +1,9 @@
 
 import { forcing, type Forced } from '../../vehicles/entry-lock/show.ts';
-import { heroVoice, type Grunts } from '../action/fights.ts';
+import type { Grunts } from '../action/fights.ts';
+import { registerOf } from '../voice/register.ts';
+import { heroSpeaker } from '../voice/speakers.ts';
+import type { Gender } from '../../characters/api.ts';
 import { prepare } from '../action/reels.ts';
 import type { Part, Pending, Stage } from '../action/stage.ts';
 import type { PlayOpts } from '../mixer.ts';
@@ -31,7 +34,7 @@ export function dropForcedLatch(ctx: { time: number }, queue: Pending[], f: Forc
 }
 
 export function forcingSounds({ ctx, m, shot }: Pick<Stage, 'ctx' | 'm' | 'shot'>, grunts: Pick<Grunts, 'load' | 'say'>, now: () => Forced | null = forcing): Part {
-  let f: Forced | null = null, was = 0;
+  let f: Forced | null = null, was = 0, sent: Gender | undefined;
   const play = (layers: readonly Layer[], k = 1, pitch = 1) => {
     for (const [name, volume, p, delay = 0, cutoff] of layers) {
       const o: PlayOpts = { volume: volume * k, pitch: p * pitch * (0.97 + (m.rng?.() ?? 0.5) * 0.06) };
@@ -41,11 +44,12 @@ export function forcingSounds({ ctx, m, shot }: Pick<Stage, 'ctx' | 'm' | 'shot'
     }
   };
   const grunt = (volume: number) => {
-    const voice = heroVoice(ctx.services), o: PlayOpts = { volume, voice };
+    const gender = sent ?? heroSpeaker(ctx.services).gender, voice = registerOf(gender), o: PlayOpts = { volume, voice, gender };
     if (!grunts.say('grunt_effort', voice, o)) shot('grunt', o);
   };
+  const begin = (q: Forced) => { if (q !== f) { f = q; was = 0; sent = undefined; prepare(m, WARM); void grunts.load(); } };
   const follow = (q: Forced) => {
-    if (q !== f) { f = q; was = 0; prepare(m, WARM); void grunts.load(); }
+    begin(q);
     const b = q.beats, t = q.t, from = was;
     if (t <= from) return;
     was = t;
@@ -71,6 +75,8 @@ export function forcingSounds({ ctx, m, shot }: Pick<Stage, 'ctx' | 'm' | 'shot'
       if (o.at || !REPLACED.has(def.name)) return false;
       const q = now();
       if (!known(q) || q.how !== 'on') return false;
+      begin(q);
+      sent = o.gender ?? sent;
       follow(q);
       return true;
     },

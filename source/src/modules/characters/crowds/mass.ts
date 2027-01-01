@@ -4,6 +4,7 @@ import { thrift } from './thrift.ts';
 import { writer, type Writer } from '../../../core/gpu-pixels.ts';
 import { packedWriter } from '../../../core/hillclimb/load/ldrevisit-atlas-layers.ts';
 import type { Model } from '../authored.ts';
+import { madeFrom } from '../identity/drawn.ts';
 import { lookOf } from '../chain.ts';
 import { KitBatch, type Dressed } from '../kit/batch.ts';
 import { batchLook } from '../kit/batch-look.ts';
@@ -149,7 +150,7 @@ export class Mass {
       if (!kit || starts.some((l) => l.includes(-1))) { this.next = start; G?.drop(); return null; }
       const batch = new KitBatch(kit, g, starts);
       this.paint(g, layer);
-      return { layer, first: g.lods.map((_, i) => -(i + 1)), corners: batch.most, kit: batch };
+      return madeFrom({ layer, first: g.lods.map((_, i) => -(i + 1)), corners: batch.most, kit: batch }, m, kit.family);
     }
     const first = g.lods.map((l, i) => {
       const s = at, n = span(this.budget.mass[i][2]);
@@ -159,7 +160,7 @@ export class Mass {
       return s;
     });
     this.paint(g, layer);
-    return { layer, first, corners: g.lods.map((l) => l.length) };
+    return madeFrom({ layer, first, corners: g.lods.map((l) => l.length) }, m);
   }
   private paint(g: Merged, layer: number) {
     if (this.table) this.table.send(); else this.geo.needsUpdate = true;

@@ -25,6 +25,7 @@ import { farewell, type Leaver } from './exeunt.ts';
 import { chartOf, type Chart, type Launch } from './routes.ts';
 import { clamp, Gate, HOW_NOTE, ordinary, roadworthy, scoreFor, SHARE, type How } from './rules.ts';
 import { Car } from './runner.ts';
+import { castNameFor, keepLook, seatDriver, settleLook } from '../persona.ts';
 
 interface Manager { host?: { car: Vehicle | null }; rng: Rng; forced: string; pacer: { recent: string[] }; live: { st: Stage; seen: number; started: boolean } | null }
 const manager = () => (globalThis as { encounters?: Manager }).encounters;
@@ -103,17 +104,21 @@ export class World implements Scene {
     }
     const v = this.st.car(ordinary(o.kind) ? o.kind : 'sedan', at, yaw, { driver: 'ai', kinematic: true, ...(o.color ? { color: o.color } : {}) });
     if (!v) return null;
-    const who = this.dress(o.look ?? look(this.rng, 'casual', { backpack: false }));
-    this.ctx.services.characters?.setDriver?.(v, who);
+    const who = this.dress(o.look ?? look(this.rng, 'casual', { backpack: false }), o.name, 'driver');
+    seatDriver(this.ctx.services.characters, v, who);
     const c = new Car(this, v, o.name, who);
     this.runners.push(c);
     if (entry) { this.entry = entry; entry.drive(c); }
     return c;
   }
-  private dress(a: Appearance) { return this.ctx.services.characters?.resolve?.(a, { unpacked: true }) ?? a; }
+  private dress(a: Appearance, name: string, role: string) {
+    const C = this.ctx.services.characters;
+    return settleLook(C, keepLook(a, { role, name }, C), { unpacked: true });
+  }
 
   person(name: string, at: XZ, yaw: number, o: { look?: Appearance; pose?: Anim; role?: Role; free?: boolean } = {}): Person {
-    const who = this.dress(o.look ?? look(this.rng));
+    const who = this.dress(o.look ?? look(this.rng), name, o.role === 'foe' ? 'driver' : 'caller');
+    name = castNameFor(who.gender, who.seed ?? 0, name);
     const entry = !this.run && !this.offered ? this.entry : null, way = entry?.origin(at);
     const car = this.runners[0];
     const start: XZ = way ? way.at : way === null && car ? car.at : at;

@@ -6,7 +6,7 @@ import { wrapAngle, yawForward, yawFromDir } from '../../../core/geo.ts';
 import { Wind } from '../nreact/wind.ts';
 import { Callout } from '../npolice/callout.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Pursuer } from '../crew.ts';
+import type { Crews, Pursuer } from '../crew.ts';
 import { juked } from '../bugactors/juked.ts';
 import type { CueName } from '../../feedback/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
@@ -14,6 +14,8 @@ import { Temper } from '../npolice/temper.ts';
 import type { ChaseOptions, ChaseStatus, Crime, Tactic } from '../api.ts';
 import { Cover } from '../bugactors/cover.ts';
 import { GETAWAY, LEVEL_TEXT } from '../chatter.ts';
+import { driverOf, shownBy, suspectGender } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import { FootCops } from '../footcops/index.ts';
 import { GRIP, Lunge } from '../bugactors/lunge.ts';
 import type { DriveGoal } from '../driver.ts';
@@ -294,7 +296,7 @@ export class Tactics {
   getaway(level: number) {
     const hud = this.S.hud, lines = GETAWAY[level];
     if (!hud || !lines?.length || onMission(this.S.activities)) return false;
-    const stock = lines[Math.floor(this.rng() * lines.length)], line = channelOf(this.h)?.farewell(level) ?? stock;
+    const stock = pronouns(lines[Math.floor(this.rng() * lines.length)], suspectGender(this.S)), line = channelOf(this.h)?.farewell(level) ?? stock;
     if (level < 2) hud.toast(`Got away! ${line}`, 3.5); else hud.banner('Got away', line);
     return true;
   }
@@ -454,7 +456,7 @@ export class Tactics {
   private scene(where?: string, look = this.cover >= 0.7 ? this.look : describe(this.riding)): Scene {
     const [x, z] = this.h.known, [vx, vz] = this.h.knownVel;
     const street = shortStreet(this.S.world?.streetName?.(x, z) ?? this.h.roads.snap(x, z, 60, (e) => !!e.road.name && isStreet(e.road))?.edge.road.name);
-    return { street, heading: compass(vx, vz), look, mph: Math.hypot(vx, vz) * 2.237, where: shortStreet(where), level: this.W.level };
+    return { street, heading: compass(vx, vz), look, mph: Math.hypot(vx, vz) * 2.237, where: shortStreet(where), level: this.W.level, gender: channelOf(this.h)?.suspect() ?? suspectGender(this.S) };
   }
 
   private spotter() { return this.h.cars.find((o) => o.mode === 'chase' && o.rank === 0) ?? this.h.cars.find((o) => o.mode === 'search' || o.mode === 'chase'); }
@@ -480,7 +482,8 @@ export class Tactics {
     if (level === 2) this.toast(LEVEL_TEXT[2], 3);
     if (level !== 1 || !crime) return null;
     const s = this.scene();
-    this.queue = { t: 3.4, who: callsign(Math.floor(this.rng() * 8)), text: this.radio.line('copy', s) };
+    const k = Math.floor(this.rng() * 8), near = this.spotter() ?? this.h.cars[k % Math.max(1, this.h.cars.length)];
+    this.queue = { t: 3.4, who: callsign(near?.v.id ?? k), text: this.radio.line('copy', s) };
     return this.radio.line('report', s, crime);
   }
 
@@ -818,9 +821,11 @@ export class Tactics {
       this.rumble(0.3, 180);
     });
     const by = (x: number, z: number) => dist(x, z, door[0], door[1]);
-    this.inside.faces = [...(h.cops as readonly Pursuer[]).filter((c) => c.state !== 'down' && c.ch?.appearance).map((c) => [by(c.position.x, c.position.z), c.ch!.appearance!] as const),
-      ...h.cars.filter((c) => c.mode === 'chase' && this.S.characters.driver).map((c) => [by(c.d.x, c.d.z) + 10, this.S.characters.driver!(c.v, { outfit: 'police', seed: c.v.id * 7919, backpack: false })] as const)]
+    const C = this.S.characters, crews = (h as Host & { crews?: Crews }).crews;
+    this.inside.faces = [...(h.cops as readonly Pursuer[]).filter((c) => c.state !== 'down' && (c.ch?.appearance || c.look)).map((c) => [by(c.position.x, c.position.z), shownBy(C, c.ch, c.look)!] as const),
+      ...h.cars.filter((c) => c.mode === 'chase' && C.driver && (c as { crew?: number }).crew !== 0).map((c) => [by(c.d.x, c.d.z) + 10, crews ? crews.driver(C, c.v) : driverOf(C, c.v)] as const)]
       .sort((a, b) => a[0] - b[0]).slice(0, 2).map((q) => q[1]);
+    this.inside.known = this.inside.faces.length;
     this.feet.enlist(this.inside);
     if (this.feet.doors.begin(this.inside, how, gap)) return true;
     this.speak('Dispatch', this.radio.line('inside', this.scene()));
@@ -844,6 +849,7 @@ export class Tactics {
   private emerged() {
     const i = this.inside, h = this.h, w = this.W;
     if (!i) return;
+    (h as Host & { crews?: Crews }).crews?.came(i.faces.slice(i.known));
     if (this.callout?.left(i)) { this.feet.doors.leave(i); i.dispose(); this.inside = null; this.clinging = false; return; }
     this.feet.doors.leave(i); i.dispose(); this.inside = null; this.clinging = false;
     if (h.bust || !w.level) return;

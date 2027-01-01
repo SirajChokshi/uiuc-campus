@@ -76,8 +76,8 @@ export const FLAT = 7, FLAT_TOP = 13;
 
 const SAY: Record<Layout, string[]> = {
   funnel: ['Roadblock set on {w}. Cones are out.', 'We have {w} closed down to one lane.'],
-  chicane: ['Chicane set up on {w}. They will have to slow for this.', 'Staggered block on {w}. Funnel them through.'],
-  strip: ['Stop strip is down on {w}. Bring them to us.', 'Spikes across {w}. Push them our way.'],
+  chicane: ['Chicane set up on {w}. {She} will have to slow for this.', 'Staggered block on {w}. Funnel {him} through.'],
+  strip: ['Stop strip is down on {w}. Bring {him} to us.', 'Spikes across {w}. Push {him} our way.'],
 };
 const WARN: Record<Layout, string> = { funnel: 'Roadblock! Find the gap', chicane: 'Chicane ahead! Slow down', strip: 'Stop strip ahead! Avoid it' };
 
@@ -332,8 +332,8 @@ export class Roadblocks {
         h.tac.evasion.gain(L, 1.5);
         this.S.feedback?.cue?.('near_miss', { strength: 0.8 });
         this.S.hud?.toast('Threaded the roadblock!', 2.2);
-        h.say(callsign(b.cars[0].v.id), 'They slipped right through the gap!', true);
-      } else if (!b.spiked) h.say(callsign(b.cars[0].v.id), 'They smashed through the roadblock!', true);
+        h.say(callsign(b.cars[0].v.id), '{She} slipped right through the gap!', true);
+      } else if (!b.spiked) h.say(callsign(b.cars[0].v.id), '{She} smashed through the roadblock!', true);
     }
     if (b.passed && a > b.plan.to + 12) this.end(b, true);
   }
@@ -375,7 +375,7 @@ export class Roadblocks {
     p.shake?.(0.5); this.ctx.input?.rumble?.(0.8, 350);
     this.h.tac.evasion.shaken(2);
     S.hud?.toast('Tyres shredded! You are slowed for a few seconds', 3);
-    this.h.say(callsign(b.cars[0].v.id), 'Good hit on the strip! Their tyres are gone.', true);
+    this.h.say(callsign(b.cars[0].v.id), 'Good hit on the strip! {His} tyres are gone.', true);
     const smoke: FxEmitter[] = [];
     for (const s of [-1, 1]) {
       const e = S.fx?.emit('smoke', () => { const [fx, fz] = yawForward(v.yaw); return { x: v.position.x - fz * s * v.size.x * 0.45 - fx * v.size.z * 0.3, y: v.position.y + 0.3, z: v.position.z + fx * s * v.size.x * 0.45 - fz * v.size.z * 0.3 }; }, { rate: 10, scale: 0.6, duration: FLAT });

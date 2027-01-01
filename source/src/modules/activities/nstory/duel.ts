@@ -1,3 +1,4 @@
+import { about, storyLook, storyWho } from './persona.ts';
 import { storyStepAllowed } from '../peaceful-story/gate.ts';
 import { expectOn } from '../play-world/story/plan.ts';
 import type { XZ } from '../../../core/data.ts';
@@ -35,8 +36,8 @@ export const RIVALRIES: Record<string, Rivalry> = {
   },
   'Confetti run': {
     joins: true, stall: 'Chip distracted',
-    passed: 'Sal: We just overtook a man with heated seats.',
-    lost: 'Arlo: He’s back in front. That SUV has shareholders.',
+    passed: about('chip', 'Sal: We just overtook a {woman|man} with heated seats.'),
+    lost: about('chip', 'Arlo: {He}’s back in front. That SUV has shareholders.'),
     push: 'Text from Chip: Sport mode! No hard feelings!',
     won: 'Text from Chip: You win! I’d like to invest in Gerald.',
     beaten: 'Text from Chip: First! I saved you the best spot.',
@@ -156,6 +157,8 @@ function stageRival(st: Stage, from: XZ, to: XZ, now: boolean) {
     d = takeOver(st, stub);
   } else d = st.driver(CHIP_CAR, stub, 0);
   if (!d) return;
+  const C = st.ctx.services.characters, chip = st.get('chip');
+  C?.setDriver?.(d.car, chip ? storyLook(chip, C) : storyWho('chip', C).look);
   d.car.indicator = 'hazard';
   st.s.data.rival = d;
 }
@@ -194,7 +197,7 @@ export class Duel {
     if (!d) { stageRival(st, st.here, route.sample(route.length).at, true); d = st.s.data.rival; st.s.data.rival = undefined; }
     if (!d) return null;
     d = redraw(st, d, lay(st, route, r, d.at));
-    if (r.joins) { const p = st.get('chip'); if (p?.seat?.car !== d.car) { if (p) st.exit('chip'); st.cast('chip', d.at).board(d.car, 0); } }
+    if (r.joins) { const p = st.get('chip'); if (p?.seat?.car !== d.car) { if (p) st.exit('chip'); st.cast(storyWho('chip', st.ctx.services.characters), d.at).board(d.car, 0); } }
     return new Duel(st, r, d, route, way);
   }
 
@@ -213,7 +216,7 @@ export class Duel {
     this.open(true);
     d.want = this.pace.speed(this.gap, 0, 0);
     if (r.open) st.carry([r.open]);
-    st.s.hud.toast(r.joins ? 'Chip challenges you to a race!' : 'Chip’s white SUV is up ahead. Beat him there!', 3);
+    st.s.hud.toast(r.joins ? 'Chip challenges you to a race!' : about('chip', 'Chip’s white SUV is up ahead. Beat {him} there!'), 3);
     st.sound('horn_double', 0.9, d.at);
     st.feel(0.25);
     this.show();

@@ -9,17 +9,19 @@ import type { XZ } from '../../../../core/data.ts';
 import { yawForward } from '../../../../core/geo.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim } from '../../../characters/api.ts';
+import { roleGender, type Anim } from '../../../characters/api.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
 import { onwardOf } from '../../../pedestrians/people-pop/onward.ts';
 import { awaiting, callOff, hopIn } from '../../nfollow/hopin.ts';
 import { footpaths } from '../../footpath.ts';
+import { watchStoryStage } from '../../companions/story.ts';
 import { dist, type Path } from '../../graph.ts';
 import { linger } from '../../nstory/flow.ts';
 import type { Session } from '../../packs.ts';
 import { kit } from '../../plan.ts';
 import type { Stop } from './atlas.ts';
+import { castAs, recastActor, roleOn, stamp } from '../../play-story/people.ts';
 import { CHIP_CAR, GERALD, dress, parseLine, who as cast, type Line, type Who, type WhoId } from './cast.ts';
 import { perform } from '../../nfollow/acting.ts';
 import { Driver, Follower, pos } from './driver.ts';
@@ -167,6 +169,7 @@ function roofOf(v: Vehicle, z: number) {
 const CARLIKE = (k: VehicleKind) => /sedan|hatchback|suv|pickup|van|sports|taxi/.test(k);
 
 export class Stage {
+  static { watchStoryStage(Stage.prototype, Scenery.prototype); }
   handed = false;
   readonly s: Session;
   readonly set: Scenery;
@@ -304,6 +307,10 @@ export class Stage {
     for (const q of this.set.leaving) if (q.who.name === w.name) { this.set.leaving.delete(q); q.watch = true; p = q; this.set.people.set(w.name, q); }
     const back = !p && this.world ? this.world.recall(w.name, at) : null;
     if (back) { p = back; this.set.people.set(w.name, p); }
+    if (p && roleGender(roleOn(w.look, w.role))) {
+      stamp(p.look, { name: w.name, role: roleOn(w.look, w.role), gender: p.look.gender }, this.ctx.services.characters);
+      recastActor(p.rig.actor, p.look, w.name);
+    }
     if (!p) { p = new Person(this.set.crowd, w, at, yaw, pose); this.set.people.set(w.name, p); }
     else if ((this.s.elapsed > 0 || (back && !this.world!.hidden)) && dist(p.at, at) > 1 && ((p.visible && this.sees(p.at)) || this.sees(at))) {
       if (p.seat) p.alight(this.door(p.seat.car, at), yaw);
@@ -475,7 +482,11 @@ export class Stage {
     if (v && v !== this.car && CARLIKE(v.kind) && (!this.car || !this.ctx.services.vehicles.all.includes(this.car)) && mayAdopt(v)) { this.car = v; this.carName = 'your car'; this.ticket?.(); }
     else if (!partAllowed('drive:adopt-car') && (!this.car || !this.ctx.services.vehicles.all.includes(this.car))) relend(this);
   }
-  private seatOwner(r: Ride, v: Vehicle) { const o = r.owner ?? (r === CHIP_CAR ? 'chip' : undefined); if (o) { const C = this.ctx.services.characters; C?.setDriver?.(v, this.get(o)?.look ?? dress(cast(o), C)); } }
+  private seatOwner(r: Ride, v: Vehicle) {
+    const o = r.owner ?? (r === CHIP_CAR ? 'chip' : undefined), C = this.ctx.services.characters;
+    if (o) C?.setDriver?.(v, this.get(o)?.look ?? dress(cast(o), C));
+    else if (r !== GERALD) C?.setDriver?.(v, castAs({ seed: v.id * 7919, outfit: 'casual', backpack: false }, { role: 'driver' }));
+  }
   driver(r: Ride, path: Path, s = 0): Driver | null {
     const c = path.sample(s), yaw = Math.atan2(-c.dx, -c.dz);
     if (!this.world && (this.s.elapsed < 0.5 || !this.sees(c.at, 200))) this.ctx.services.traffic?.clear?.(c.at[0], c.at[1], 25);

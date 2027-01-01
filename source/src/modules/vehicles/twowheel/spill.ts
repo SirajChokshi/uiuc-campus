@@ -1,15 +1,17 @@
 import { ridersMayBeRunOver } from '../peaceful-riders/rules.ts';
+import { ridersKept } from '../peaceful-riders/borrow.ts';
 import { Vector3 } from 'three/webgpu';
 import type { Road } from '../../../core/data.ts';
 import { isDrivable, yawForward } from '../../../core/geo.ts';
 import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { climbOn, followAfoot, unfollow } from '../../characters/animseat/climbon.ts';
-import type { Anim, Appearance } from '../../characters/api.ts';
+import type { Anim } from '../../characters/api.ts';
 import { keepWalking } from '../../pedestrians/people-pop/onward.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import { keepFrames } from '../ncarin2/unseat.ts';
 import { Strewn } from '../nride/strewn.ts';
+import { driverOf, noteDriver, noteWalker, seatDriver, saidBy, speakerFor, onFoot } from '../occupant.ts';
 import type { Car } from '../vehicle.ts';
 import { RideChassis, type Knock } from './chassis.ts';
 import { Fall } from './fall.ts';
@@ -20,7 +22,6 @@ const SHAKEN = ["Ow... I'm okay.", 'What just happened?', 'My bike!', 'Whoa, who
 const GRIPES: Anim[] = ['angry', 'angry', 'point', 'shake_head', 'shrug'];
 const MOST_DOWN = 3, MOST_RIDING = 4, MOST_WALKING = 2;
 const ridable = (r: Road) => (isDrivable(r) || r.kind === 'cycleway') && !r.tunnel;
-const lookOf = (v: Car): Appearance => ({ seed: v.id * 7919, outfit: 'student', backpack: true });
 const far = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 
 interface Blow { force: number; dx: number; dz: number; wx: number; wz: number; by?: Car }
@@ -97,6 +98,7 @@ export class Spills {
   }
 
   private add(v: Car, blow: Blow | null, rider: boolean) {
+    if (rider) noteDriver(this.ctx.services.characters, v);
     const s: Spill = { v, blow, rider, side: 1, from: v.roll, t: 0, fall: null, thudded: false, lift: 0, y: NaN };
     this.list.push(s);
     return s;
@@ -136,7 +138,7 @@ export class Spills {
     const { time, events, services } = this.ctx;
     if (time - this.saidAt < 4 || far(f.pos, services.player.position) > 17) return;
     this.saidAt = time;
-    events.emit('ped:say', { text, x: f.pos.x, y: f.pos.y + 2, z: f.pos.z, ped: { id: v.id, position: f.pos, state: 'drive' }, kind: 'annoyed' });
+    events.emit('ped:say', { text, x: f.pos.x, y: f.pos.y + 2, z: f.pos.z, ped: speakerFor(v.id, f.pos, f.look), ...saidBy(f.look), kind: 'annoyed' });
   }
 
   private start(s: Spill): boolean {
@@ -162,7 +164,7 @@ export class Spills {
     const moving = Math.hypot(l.x, l.z) > Math.hypot(b.wx, b.wz) ? { x: l.x, y: 0, z: l.z } : { x: b.wx, y: 0, z: b.wz };
     const culprit = by?.driver === 'player' ? S.player.position : null;
     const f: Fall = (s.fall = new Fall(ctx, v, moving, -s.side, () => this.sound(v, 'body_fall', hard ? 0.9 : 0.5), {
-      look: ctx.services.characters?.driver?.(v, lookOf(v)) ?? lookOf(v),
+      look: driverOf(ctx.services.characters, v),
       lie: hard ? clamp(1.1 + force * 0.05, 1.3, 2.2) : 0.8,
       rise: hard ? 1.1 : 0.8,
       pace: 3.6,
@@ -206,6 +208,7 @@ export class Spills {
     const s = this.list[i], v = s.v, f = s.fall!;
     const able = !v.disabled && v.health > 20 && f.gap < 5 && this.onward.length < MOST_RIDING;
     if (able && this.send(v)) {
+      seatDriver(this.ctx.services.characters, v, f.look);
       climbOn(v.object, f.who?.object);
       this.drop(i);
       v.roll *= 0.3;
@@ -220,6 +223,7 @@ export class Spills {
 
   private send(v: Car, was?: Onward) {
     const T = this.ctx.services.traffic;
+    if (ridersKept(v)) return false;
     if (!T?.info) return false;
     const me = this.ctx.services.player.position, [fx, fz] = yawForward(v.yaw);
     const q: Onward = was ?? { v, t: 0, legs: 0, over: false, leg: 0 };
@@ -243,8 +247,9 @@ export class Spills {
   private walkOff(v: Car, f: Fall) {
     const P = this.ctx.services.pedestrians;
     if (!P?.spawnActor || this.walkers.length >= MOST_WALKING) return;
-    const a = P.spawnActor({ x: f.pos.x, y: f.pos.y, z: f.pos.z }, f.yaw, { appearance: this.ctx.services.characters?.driver?.(v, lookOf(v)) ?? lookOf(v), indoor: false, greet: false });
+    const a = P.spawnActor({ x: f.pos.x, y: f.pos.y, z: f.pos.z }, f.yaw, { ...onFoot(f.look), indoor: false, greet: false });
     if (!a) return;
+    noteWalker(this.ctx.services.characters, a, f.look);
     this.walkers.push({ a, t: 0 });
     const turn = this.rng() * Math.PI * 2;
     void a.walkTo({ x: f.pos.x + Math.cos(turn) * 80, z: f.pos.z + Math.sin(turn) * 80 });
@@ -263,7 +268,7 @@ export class Spills {
     for (let i = this.onward.length - 1; i >= 0; i--) {
       const q = this.onward[i], v = q.v;
       q.t += dt;
-      if (!v.alive || v.owner !== 'traffic') { this.onward.splice(i, 1); continue; }
+      if (!v.alive || v.owner !== 'traffic' || ridersKept(v)) { this.onward.splice(i, 1); continue; }
       if (!S.traffic?.info?.(v) || S.traffic.driver?.(v)) { this.onward.splice(i, 1); continue; }
       if (this.unseen(v.position) || (S.traffic.density === 0 && far(v.position, S.player.position) > 50)) {
         this.onward.splice(i, 1); S.vehicles.remove(v);

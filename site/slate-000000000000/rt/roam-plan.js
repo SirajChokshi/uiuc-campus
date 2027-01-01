@@ -10,6 +10,7 @@ import { CLASSES, classOf } from './format.js';
 import { index, place, scan, spotDemand } from './roam-demand.js';
 import { heldSet, nearby } from './scale-index.js';
 import { STRAY as ADRIFT, finder, keeper } from './exitres-plan.js';
+import { crampRecovery } from './roam-cramp.js';
 
 const IDLE = 0, LOADING = 1, LIVE = 2;
 /** Share of each geometry arena filled; the rest absorbs fragmentation. */
@@ -101,6 +102,7 @@ function govern(H, B, cfg, opening) {
   let budget = B.tex;
   const room = B.geo.map((n) => n * FILL), whole = (B.space ?? sum(B.geo)) * FILL;
   let space = whole;
+  const uncramp = crampRecovery(whole);
   const st = { raised: 0, lowered: 0, shed: 0, held: 0, cut: 0, short: 0, late: 0, back: 0, jumps: 0, over: 0, geo: 0, peakGeo: 0, tex: 0, peakTex: 0, scale: 1, reach: 1, lod: 1, peakLod: 1, thinned: 0, partial: 0, whole: 0 };
   const geo = [0, 0, 0, 0], add = [0, 0, 0, 0];
   const want = new Float32Array(texs.length), here = new Float32Array(texs.length), tw = new Float32Array(texs.length), th = new Float32Array(texs.length);
@@ -262,16 +264,56 @@ function govern(H, B, cfg, opening) {
     t.mp.to = to; t.mp.since = -1;
     if (t.state !== LIVE) return; // fitted on arrival
     st.lowered++;
-    if (H.lower) { t.had = to; H.lower(t, to); } else ask(t);
+    if (H.lower) { if (!t.texLost) t.had = to; H.lower(t, to); } else if (!t.texLost) ask(t);
   }
-  function ask(t) { t.mp.busy = true; queue.push(t); }
+  const heldOff = new Set(), asks = new WeakMap();
+  function ask(t) { t.mp.busy = true; if (asks.get(t) === true) return; asks.set(t, true); queue.push(t); }
+  /** Counts `t` at the class it shows. */
+  function texKept(t) {
+    const c = clsOf(t);
+    if (c < 0 || !(t.had >= 0) || c === t.had || B.fixed) return;
+    move(t, c, t.had);
+    t.mp.to = t.had; t.mp.since = -1;
+    t.mp.short = true;
+  }
+  /** A queued raise that cannot start now is given back, so that it is chosen again. */
+  function putOff(t) {
+    if (t.state !== LIVE || t.had === clsOf(t)) return;
+    texKept(t);
+    heldOff.add(t);
+    st.putOff = (st.putOff ?? 0) + 1;
+  }
+  function lookOff() {
+    for (const t of heldOff) {
+      if (t.state !== LIVE || !t.refs) { heldOff.delete(t); continue; }
+      if (coarse(t) || t.mp.busy) continue;
+      heldOff.delete(t);
+      if (t.had < 0 || B.fixed) { ask(t); pump(); }
+      owed = true;
+    }
+  }
+  function landed(t) {
+    if (t.state !== LIVE || t.mp.owed || t.texLost) return;
+    const c = clsOf(t);
+    if (t.had === c) { t.mp.short = false; return; }
+    if (t.had < 0 || (t.had > c && !H.lower)) { ask(t); return; }
+    if (t.had > c) { H.lower(t, c); t.had = c; return; }
+    texKept(t);
+  }
   function pump() {
     const most = H.booting() ? 48 : FLYING;
     while (flying < most && queue.length) {
       const t = queue.shift();
-      if (t.state !== LIVE || t.had === clsOf(t) || coarse(t)) { t.mp.busy = false; continue; }
+      if (t.texLost || t.state !== LIVE || t.had === clsOf(t) || coarse(t)) { t.mp.busy = false; asks.delete(t); if (!t.texLost) putOff(t); H.idle?.(t); continue; }
       flying++;
-      H.reload(t, () => { flying--; t.mp.busy = false; owed = true; pump(); H.changed(); });
+      H.raising?.(t);
+      const mine = {};
+      asks.set(t, mine);
+      H.reload(t, () => {
+        flying--;
+        if (asks.get(t) === mine) { asks.delete(t); t.mp.busy = false; landed(t); H.idle?.(t); }
+        owed = true; pump(); H.changed();
+      });
     }
   }
   const heapOf = () => {
@@ -350,11 +392,15 @@ function govern(H, B, cfg, opening) {
     for (const t of live) {
       const p = t.mp, c = clsOf(t), goal = p.goal;
       if (t.state === LOADING) { if (goal < c && !p.waiting) lower(t, goal); continue; }
+      if (t.texLost) { if (t.state === LIVE && !p.busy && !coarse(t) && goal < c) lower(t, goal); continue; }
       if (t.state !== LIVE || p.busy || coarse(t)) continue;
-      if (p.hold > now && goal > c) continue;
+      if ((p.hold > now || p.owed) && goal > c) continue;
+      if (p.owed && goal < c && !H.lower) continue;
       const due = t.whole ? goal : Math.min(goal, classOf(here[t.id] * focal * 0.7));
       if (!hard && c < due) { if (!p.late) { p.late = true; st.late++; if (now - (p.freed ?? -99) < 3) st.back++; } } else p.late = false;
+      if (p.hold > 0 && p.hold <= now) p.hold = 0;
       if (goal > c) { p.since = -1; ups.push(t); continue; }
+      p.short = false;
       if (goal === c) { p.since = -1; continue; }
       if (p.cut) { lower(t, goal); continue; }
       if (p.since < 0) { p.since = now; p.spare = goal; }
@@ -386,6 +432,7 @@ function govern(H, B, cfg, opening) {
       t.mp.to = to; st.raised++; left--; credit = Math.max(0, credit - 1); if (!hard) flow -= size(t, to) - size(t, c);
       ask(t);
     }
+    H.chose?.();
     st.short = 0;
     for (const t of live) if (clsOf(t) < t.mp.need) st.short++;
     st.scale = +k.toFixed(3);
@@ -404,6 +451,29 @@ function govern(H, B, cfg, opening) {
     pending: () => flying + queue.length,
     raised: () => st.raised,
 
+    texKept,
+    /** Takes back a queued raise of lost `t`. */
+    texUnqueue(t) {
+      if (asks.get(t) !== true) return;
+      asks.delete(t);
+      queue = queue.filter((q) => q !== t);
+      t.mp.busy = false;
+    },
+    texRoom: () => ({ ok: alloc(n) <= budget * 0.98, used: used, freed: st.lowered + (st.unheld ?? 0) }),
+    texLanded(t) { if (!asks.has(t) && !coarse(t)) { landed(t); if (queue.length) pump(); } },
+    texRetry() { owed = true; looked = -1e9; },
+    texWhole(t) {
+      if (t.state !== LIVE || t.mp.busy) { H.unraised?.(t); return; }
+      t.mp.busy = true; flying++;
+      const mine = {};
+      asks.set(t, mine);
+      H.reload(t, () => {
+        flying--;
+        if (asks.get(t) === mine) { asks.delete(t); t.mp.busy = false; landed(t); H.idle?.(t); }
+        owed = true; pump(); H.changed();
+      });
+    },
+    texHeld: coarse,
     /** A texture is about to load for the first time. */
     admit(t) {
       if (t.cls < 0) return;
@@ -413,8 +483,16 @@ function govern(H, B, cfg, opening) {
       t.mp.surveyed = false;
       let c = goalOf(t);
       if (!B.fixed) for (; c > 0; c--) { n[c]++; const s = alloc(n); n[c]--; if (s <= budget * 0.98) break; }
-      t.mp.to = c; t.mp.since = -1; t.mp.late = false; t.mp.busy = false;
+      t.mp.to = c; t.mp.since = -1; t.mp.late = false; t.mp.busy = false; t.mp.short = false;
+      if (asks.get(t) !== true) asks.delete(t);
+      heldOff.delete(t);
       take(t, c, 1);
+    },
+    /** Failed `t` is read again for the users it has. */
+    readmit(t) {
+      if (t.cls < 0) return;
+      take(t, clsOf(t), -1);
+      t.mp.surveyed = false;
     },
     /** The class a texture should have on arrival. */
     landing(t, c) { return Math.min(c, clsOf(t)); },
@@ -422,12 +500,14 @@ function govern(H, B, cfg, opening) {
     /** Bytes the banks need per byte planned for, copies and slack included. */
     overhead(o) { const b = (B.whole ?? B.tex) / Math.min(2.5, Math.max(1, o)); if (Math.abs(b - budget) > budget * 0.05) { budget = b; owed = true; } },
     /** The arenas are too broken up for what was planned. */
-    cramp() { space = Math.max(whole * 0.8, space - whole * 0.04); st.cramped = (st.cramped ?? 0) + 1; },
+    cramp() { const was = space; space = Math.max(whole * 0.8, space - whole * 0.04); uncramp.cramped(was, now, space); st.cramped = (st.cramped ?? 0) + 1; st.space = space; st.uncramp = uncramp.stats; },
+    /** Room in the arenas, for giving back what cramp() took. */
+    arena(r) { uncramp.told(r, now); },
     zoom(f) { if (f > 0 && Math.abs(f - focal) > focal * 0.1) { focal = f; owed = true; } },
     /** The renderer stored another class than asked. */
-    kept(t, c) { if (t.state === LIVE) { t.had = t.mp.to = c; t.mp.hold = now + 10; st.refused = (st.refused ?? 0) + 1; } },
+    kept(t, c) { if (t.state === LIVE && !t.texLost) { t.had = t.mp.to = c; t.mp.hold = now + 10; st.refused = (st.refused ?? 0) + 1; } },
     /** The renderer could not lower a texture in place. */
-    again(t) { if (t.state === LIVE && !t.mp.busy) { t.had = -1; ask(t); pump(); } else if (t.state === LIVE) t.had = -1; },
+    again(t) { if (t.texLost) return; if (t.state === LIVE && !t.mp.busy) { t.had = -1; ask(t); pump(); } else if (t.state === LIVE) t.had = -1; },
 
     /** A cell's geometry is in. */
     measured(c, r) {
@@ -451,6 +531,31 @@ function govern(H, B, cfg, opening) {
         for (let i = 0; i < c.inst.length; i += 7) if (c.modelBase + c.inst[i + 4] === m.id) for (let j = 0; j < 7; j++) mine.push(c.inst[i + j]);
         scan(place(new Float32Array(0), mine, () => m.levels, c.grid), eye[0], eye[1], eye[2], ax, az, want, here);
       }
+    },
+    /** Whether missing levels of a model that cell c uses fit now. */
+    modelRoom(c, g, counted) {
+      if (opening?.()?.holding || H.full(c)) return false;
+      if (reach < 1 && !pin.has(c) && rank(c) >= reach * 0.97) return false;
+      if (!counted) count();
+      return fits(g);
+    },
+    /** Level k of model m came back. */
+    modelMend(m, k, r) {
+      const l = m.levels[k];
+      if (r.rows) l.rows = r.rows;
+      if (r.ends) l.ends = r.ends.far;
+      if (r.g && m.real) for (let i = 0; i < 3; i++) m.g[i] += r.g[i];
+      for (const c of active) {
+        if (!c.placed || !c.inst?.length || !c.models?.includes(m.id)) continue;
+        rowsOf(c);
+        if (c.rows) scan(c.rows, eye[0], eye[1], eye[2], ax, az, want, here);
+      }
+      dirty = owed = true;
+    },
+    /** The renderer holds nothing of level k of model m. */
+    modelLost(m, k) {
+      const g = m.levels[k].g;
+      if (g && m.real) for (let i = 0; i < 3; i++) m.g[i] = Math.max(0, m.g[i] - g[i]);
     },
     uses(c, m) { (m.by ??= new Set()).add(c); },
     /** Whether a cell whose real size is now known may stay. */
@@ -481,7 +586,7 @@ function govern(H, B, cfg, opening) {
       if (!c.placed || !c.rows || c.rows === c.own) { rowsOf(c); c.placed = true; }
       dirty = true;
     },
-    gone(c) { c.counted = false; for (const m of c.models ?? []) models[m].by?.delete(c); },
+    gone(c) { st.unheld = (st.unheld ?? 0) + 1; c.counted = false; for (const m of c.models ?? []) models[m].by?.delete(c); },
     /** Whether `c` is within its own reach from the eye. */
     due: (c) => dist(c, eye[0], eye[2]) < R(c) + cfg.margin,
     /** Whether a cell must be measured. */
@@ -529,7 +634,7 @@ function govern(H, B, cfg, opening) {
     finish() {
       count(); look(true);
       // Keep the levels just chosen, so that arriving does not reshuffle them.
-      if (k < 1) for (const t of texs) if (t.refs > 0 && t.state === LIVE && t.cls >= 0 && !(t.lsoft && t.raw === undefined)) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
+      if (k < 1) for (const t of texs) if (t.refs > 0 && t.state === LIVE && t.cls >= 0 && !(t.lsoft && t.raw === undefined) && !t.mp.short && !t.mp.owed) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
       choose(true, k < 1); count(); report();
     },
 
@@ -551,6 +656,12 @@ function govern(H, B, cfg, opening) {
       ax = clampX(x + ux * soon) - x; az = clampZ(z + uz * soon) - z;
       if (!moving) ax = az = 0;
       const start = [], spare = [];
+      if (space < whole) {
+        let owed = 0;
+        for (const c of active) if (c.state === LOADING) owed += sum(cost(c));
+        space = uncramp.recover(space, now, sum(geo), owed, x, z);
+        st.space = space;
+      } else if (st.cramped) uncramp.recover(space, now, 0, 0, x, z);
       const roomy = li === 0 && reach === 1 && sum(geo) < space * ROOMY && geo[3] < room[3] * ROOMY;
       const O = opening();
       let some = around(x, z, O);
@@ -604,6 +715,7 @@ function govern(H, B, cfg, opening) {
       }
       if (O?.prio) for (const c of start) c.prio = O.prio(c) ?? c.prio;
       start.sort((a, b) => a.prio - b.prio);
+      if (heldOff.size) lookOff();
       const due = jump || now - looked > EVERY || Math.hypot(x - lx, z - lz) > STEP || ((dirty || owed) && now - looked > 0.3);
       const hard = jump;
       // Over budget, coarser levels take over sooner. Past that, every cell's reach shrinks by the same share.

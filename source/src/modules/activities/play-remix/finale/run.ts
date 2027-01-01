@@ -31,6 +31,7 @@ import { footingOf, guardWalks, Stranded } from './footing.ts';
 import { heard, letOut, trailFor, retime, rideAlong, rideWithChip, startClock, stopClock } from './kit.ts';
 import { nest } from './nest.ts';
 import { spotBy, fillTo, forced, heatFor, hostOf, leftOf, meanScore, PERKS, ridersOf, type Post, type Posts } from './plan.ts';
+import { guardStage, keptStory, storyLook } from '../story-cast.ts';
 
 const name = (c: CrewId) => CAST[c].name;
 const JUNIE: Mischief = { curb: ['Junie: Cutting across? A founder’s instinct!'], close: ['Junie: Smooth as fresh varnish!'], slide: ['Junie: Show-off. I love it.'], air: ['Junie: Gerald dreamed of this!'] };
@@ -64,6 +65,8 @@ export class Run {
     this.past = { fund: st.recall('fund'), chip: st.recall('chip'), joined: st.recall('joined') };
     st.s.data.finale = this;
     guardWalks(st);
+    guardStage(st);
+    g.fans = g.fans.map((w) => storyLook(w, st.ctx?.services?.characters, 'fan'));
   }
 
   get rank() { return Math.min(2, this.ledger.done.length) as Rank; }
@@ -158,7 +161,7 @@ export class Run {
         if (p.seat) { letOut(st, p); st.follow(p, 1, undefined, true); }
         return p;
       },
-      extra: (w: Who, at, pose = 'idle', face) => lot.extra(w, at, pose, face),
+      extra: (w: Who, at, pose = 'idle', face) => { const q = storyLook(w, st.ctx?.services?.characters); return keptStory(() => lot.extra(q, at, pose, face), q, st.ctx?.services?.characters); },
       prop: (kind, at, yaw, spin): Placed => lot.prop(kind, at, yaw, spin),
       cleanup: (fn) => { offs.push(fn); },
       open: (a, b) => F.clear(a, b),

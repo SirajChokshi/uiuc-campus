@@ -17,6 +17,7 @@ const NIGHT: Topic[] = ['night', 'food', 'late', 'home', 'campus'];
 
 export interface Custom {
   id: string;
+  name?: string;
   say: string[];
   lore: Lore;
   months?: number[];
@@ -86,7 +87,7 @@ export class Customs {
       if (!hours && r > 0) hours = [7.5, 21.5];
       const topics = lore.on ?? (late || kind === 'nightlife' ? NIGHT : LOCAL);
       const c: Custom = {
-        id, say: lore.say, lore, months: lore.m ?? months, hours, topics,
+        id, name: str(f.name), say: lore.say, lore, months: lore.m ?? months, hours, topics,
         x: at?.[0] ?? 0, z: at?.[1] ?? 0, r, building, business, on: false,
       };
       this.all.push(c); this.byId.set(id, c);

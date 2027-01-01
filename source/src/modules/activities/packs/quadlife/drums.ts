@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import type { RideFit } from '../../../characters/api.ts';
 import { live, padTint } from '../../keys-games/prompts.ts';
 import type { Session } from '../../packs.ts';
-import { DRUMLINE, lasting } from '../../missions/regulars.ts';
+import { DRUMMERS, drummerLook, fanLook } from './people.ts';
 import { Arena, Cast, toward } from './arena.ts';
 import { div, DISPLAY, SANS, SHADE } from './board.ts';
 import { banner, bunting, CHROME, cooler, CREAM, IRON, NAVY, ORANGE, type Kit, type Parts } from './mesh.ts';
@@ -139,7 +139,7 @@ export class Drumline extends Arena {
 
     const seats: [number, number][] = [[0, 0.4], [-2.1, 1.3], [2.1, 1.3], [-3.5, 3.0], [3.5, 3.0]];
     seats.slice(0, k.fine ? 5 : 3).forEach(([x, z], i) => {
-      const turn = toward(px - x, pz - z), c = this.person(x, z, lasting(this.s.ctx.services.characters, DRUMLINE[i], { seed: 4100 + i * 311, outfit: 'student', shirt: i ? '#1d3a6e' : '#e8641b' }, DRUMLINE), turn);
+      const turn = toward(px - x, pz - z), c = this.person(x, z, drummerLook(this.s.ctx.services.characters, i), turn, DRUMMERS[i].name);
       if (!c) return;
       if (c.post) Object.assign(c, { x, z, turn, y: this.floor(x, z), post: null });
       const st = station(k, F, x, c.y, z, turn, false, !!c.c.fitRide);
@@ -172,7 +172,7 @@ export class Drumline extends Arena {
     this.lamp(0, 5, 3, 10, 20);
     this.lamp(px, 3, pz + 2, 4, 10);
     const crowd: [number, number][] = [[-5.2, 0.2], [5.2, 0.2], [-5.3, 4.6], [5.3, 4.8]];
-    crowd.slice(0, k.fine ? 4 : 1).forEach(([x, z], i) => { const c = this.free(x, z) ? this.person(x, z, { seed: 7300 + i * 97, outfit: 'casual', backpack: i === 2 }) : null; if (c) { c.face(0, 3); this.fans.push(c); } });
+    crowd.slice(0, k.fine ? 4 : 1).forEach(([x, z], i) => { const c = this.free(x, z) ? this.person(x, z, fanLook(i)) : null; if (c) { c.face(0, 3); this.fans.push(c); } });
     const r = k.ring(0.5, ORANGE, F, 0.06); this.mark = r.g; r.g.position.set(px, this.deck + 0.015, pz);
 
     const box = div(this.ui.layer, 'position:absolute;right:clamp(10px,2.6vmin,48px);top:max(16%,9em);bottom:clamp(10px,3vmin,48px);width:min(190px,20vw)');

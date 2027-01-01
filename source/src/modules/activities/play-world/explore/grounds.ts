@@ -11,12 +11,22 @@ import { kit, type Plan } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
 import { adoptPerson } from '../hooks.ts';
 import { questWorld, type After, type Keep, type QuestSet, type QuestWorld, type SetOpts } from '../index.ts';
+import { castLook, castName, fitsLook } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
+import type { ActorOptions, ActorPoint } from '../../../pedestrians/api.ts';
 
 type Make = new (ctx: Ctx, sites: Sites, name: string, at: XZ, yaw: number, look: Appearance) => Person;
 type Inner = { mode: string; back: number; then?: () => void; dest: XZ };
 const inner = (p: Person) => p as unknown as Inner;
 let Maker: Make;
 export const lendPeople = (m: Make) => { Maker = m; };
+
+function actorCtx(ctx: Ctx, look: Stamped): Ctx {
+  const P = ctx.services.pedestrians, make = P?.spawnActor;
+  if (!P || !make) return ctx;
+  const pedestrians = Object.create(P, { spawnActor: { value: (at: ActorPoint, yaw: number, o: ActorOptions) => make.call(P, at, yaw, { ...o, appearance: look, gender: look.gender, role: look.role }) } });
+  return Object.create(ctx, { services: { value: Object.create(ctx.services, { pedestrians: { value: pedestrians } }) } });
+}
 
 const DUE = 35;
 const NOTICE = 130;
@@ -279,8 +289,8 @@ export class Grounds {
 
    
   slot(name: string, n: number) { return n ? `${name}#${n}` : name; }
-  person(name: string, at: XZ, look: Appearance, face: XZ = this.here, o: WhoOpts = {}): Person {
-    const id = `who:${o.id ?? name}`;
+  person(name: string, at: XZ, asked: Appearance, face: XZ = this.here, o: WhoOpts = {}): Person {
+    const look = castLook(asked, { name, role: o.keeper ? 'host' : 'client' }, this.ctx.services.characters), id = `who:${o.id ?? name}`;
     if (this.also?.folk.has(id)) return this.also.person(name, at, look, face, o);
     const had = this.folk.get(id);
     if (had && this.held.has(id)) return had.p;
@@ -290,7 +300,8 @@ export class Grounds {
       alive: (q) => !q.p.gone && q.p.actor?.state !== 'removed',
       build: () => {
         const from = o.fixed || this.gathering ? null : this.cover(home);
-        const p = new Maker(this.ctx, this.sites, name, from ?? home, kit.yawTo(from ?? home, from ? home : face), look);
+        const p = new Maker(actorCtx(this.ctx, look), this.sites, castName(name, look), from ?? home, kit.yawTo(from ?? home, from ? home : face), look);
+        (p as unknown as { ctx: Ctx }).ctx = this.ctx;
         const q: Folk = { id, p, home, face, pose: o.pose ?? 'idle', t: 0, away: 0, going: false, legs: 0, stays: false, keeper: !!o.keeper };
         this.steer(q);
         if (from) q.coming = home;
@@ -298,6 +309,7 @@ export class Grounds {
         return q;
       },
       reuse: (q) => {
+        if (!fitsLook(q.p.actor ?? q.p.body ?? {}, look)) { this.part(q); return false; }
         q.p.update(0);
         const d = gap(q.p.at, q.home);
         if (d > 4 && !q.coming) {

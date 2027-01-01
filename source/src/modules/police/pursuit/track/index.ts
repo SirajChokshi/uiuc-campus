@@ -176,7 +176,7 @@ export class Tracking implements Layer {
       if (c.ctx.time - this.told > 20 && !c.scripted) {
         this.told = c.ctx.time;
         const m = T.main, st = T.from?.car ? shortStreet(c.h.roads.snap(m.lead.at[0], m.lead.at[1], 15)?.edge.road.name) : '';
-        c.radio(st ? `Nothing here. They must have taken ${st}.` : `Not this way. They must have gone ${compass(m.dx * 5, m.dz * 5)!.replace('bound', '')}.`, this.nearest(m.lead.at[0], m.lead.at[1])?.u);
+        c.radio(st ? `Nothing here. {She} must have taken ${st}.` : `Not this way. {She} must have gone ${compass(m.dx * 5, m.dz * 5)!.replace('bound', '')}.`, this.nearest(m.lead.at[0], m.lead.at[1])?.u);
       }
     }
     this.listen(dt);

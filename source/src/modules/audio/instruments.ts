@@ -1,3 +1,4 @@
+import { formants } from './voice/synth.ts';
 import { Biquad, Synth, TAU, midiHz } from './dsp.ts';
 
 export type Partials = readonly (readonly [number, number, number])[];
@@ -117,7 +118,8 @@ export function chord(s: Synth, inst: Inst, notes: readonly number[], t: number,
 const VOWELS = [[730, 1090, 2440], [530, 1840, 2480], [390, 1990, 2550], [570, 840, 2410], [440, 1020, 2240], [660, 1720, 2410]];
 
 export function babble(s: Synth, t: number, dur: number, pitch: number, amp: number, rate = 5) {
-  const f1 = new Biquad('bp', 600, 5, s.rate), f2 = new Biquad('bp', 1200, 7, s.rate), f3 = new Biquad('bp', 2500, 8, s.rate);
+  const up = formants(pitch);
+  const f1 = new Biquad('bp', 600 * up, 5, s.rate), f2 = new Biquad('bp', 1200, 7, s.rate), f3 = new Biquad('bp', 2500, 8, s.rate);
   let ph = 0, syl = 0, len = 0, a = VOWELS[0], b = VOWELS[1], f0 = pitch, loud = 1, hiss = false;
   s.gen((u, tt) => {
     if (syl >= len) {
@@ -127,7 +129,7 @@ export function babble(s: Synth, t: number, dur: number, pitch: number, amp: num
       f0 = pitch * (1.1 - u * 0.25) * s.rand(0.93, 1.08);
     }
     const v = syl / len;
-    if ((syl & 63) === 0) { f1.set('bp', a[0] + (b[0] - a[0]) * v, 5, s.rate); f2.set('bp', a[1] + (b[1] - a[1]) * v, 7, s.rate); f3.set('bp', b[2], 8, s.rate); }
+    if ((syl & 63) === 0) { f1.set('bp', (a[0] + (b[0] - a[0]) * v) * up, 5, s.rate); f2.set('bp', (a[1] + (b[1] - a[1]) * v) * up, 7, s.rate); f3.set('bp', b[2] * up, 8, s.rate); }
     syl++;
     ph += f0 / s.rate; if (ph > 1) ph -= 1;
     const src = (1 - 2 * ph) * 0.5 + (s.rng() - 0.5) * 0.12;

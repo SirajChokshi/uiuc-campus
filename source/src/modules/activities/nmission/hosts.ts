@@ -1,6 +1,8 @@
+import { personLook, spawned } from '../persona.ts';
 import { gigHidden } from '../peaceful-gigs/index.ts';
 import type { Road, XZ } from '../../../core/data.ts';
 import type { Anim, Appearance } from '../../characters/api.ts';
+import { hostLook } from '../packs/hosts/look.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import { dist } from '../graph.ts';
 import { watchHosts } from '../play-real/justice/absence.ts';
@@ -117,7 +119,7 @@ export class Hosts {
     if (role) {
       const rng = rngFrom(`host:${a.id}`), seed = 20000 + Math.floor(rng() * 90000);
       const at = postFor(this.h.sites, a.at, rng() * 6.28, (q) => this.h.ground(q).y);
-      if (at) p = { at, yaw: kit.yawTo(at, a.at), look: { seed, backpack: false, ...role.look }, role };
+      if (at) p = { at, yaw: kit.yawTo(at, a.at), look: personLook(hostLook(a, role.look, seed), {}, this.h.ctx.services.characters), role };
     }
     this.posts.set(a.id, p);
     return p;
@@ -165,7 +167,8 @@ export class Hosts {
       if (!post) continue;
       const d = dist(post.at, here);
       const shy = this.fresh <= 0 && d < 60 && this.seen(post.at);
-      const who = S.pedestrians.spawnActor(post.at, post.yaw, { appearance: post.look, anim: this.clip(post.role.idle, 'idle'), indoor: false, greet: true, invulnerable: true, unseen: shy });
+      const cast = spawned(personLook(post.look, {}, S.characters));
+      const who = S.pedestrians.spawnActor(post.at, post.yaw, { ...cast, gender: cast.gender, role: cast.role, anim: this.clip(post.role.idle, 'idle'), indoor: false, greet: true, invulnerable: true, unseen: shy });
       if (!who) { this.posts.set(a.id, null); continue; }
       this.live.set(a.id, { a, post, who, hailed: false, fidget: 4 });
       break;

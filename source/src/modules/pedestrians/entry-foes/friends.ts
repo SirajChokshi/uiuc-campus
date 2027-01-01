@@ -1,4 +1,5 @@
 import { peacefulStarts } from '../../player/peaceful-start/start.ts';
+import { mates as canWalk } from '../people-pdata9/members.ts';
 import type { Anim } from '../../characters/api.ts';
 import type { Agent, Group } from '../agent.ts';
 import type { SayKind } from '../api.ts';
@@ -369,7 +370,7 @@ export class Friends {
 
   private join(L: Agent, b: Agent) {
     const g: Group = L.group ?? { members: [L], leader: L };
-    if (g.members.length > 3) return false;
+    if (g.members.length > 3 || !g.members.every((m) => canWalk(m, b))) return false;
     this.c.drop(b);
     L.group = g; L.lane = Math.max(L.lane, 0.8);
     const i = g.members.length;

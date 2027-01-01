@@ -12,7 +12,7 @@ export interface Temper {
 
 export const TEMPERS: Record<RiderMood, Temper> = {
   regular: {
-    hints: ['Easygoing rider. Just get them there', 'No special demands. A normal drive is fine', 'Relaxed rider. Avoid crashes and big detours'],
+    hints: ['Easygoing rider. Just get {him} there', 'No special demands. A normal drive is fine', 'Relaxed rider. Avoid crashes and big detours'],
     looks: [LOOKS.student, LOOKS.casual, LOOKS.light], rating: [4.6, 5], trips: [8, 420],
     say: {
       ouch: ['Whoa! Everything okay up there?', 'Hey! I was mid-yawn.', 'Did we just hit a plot twist?', 'I’ll pretend that was a speed bump.'],
@@ -54,7 +54,7 @@ export const TEMPERS: Record<RiderMood, Temper> = {
     },
   },
   errand: {
-    hints: ['Make the optional stop for extra pay', 'Has a quick errand. The extra stop pays more', 'Add their stop on the way for a bonus'],
+    hints: ['Make the optional stop for extra pay', 'Has a quick errand. The extra stop pays more', 'Add {his} stop on the way for a bonus'],
     looks: [LOOKS.student, LOOKS.casual], rating: [4.55, 4.98], trips: [20, 700],
     say: {
       ouch: ['Oof! Watch it.', 'That one rattled my list.', 'Ow. Anyway.'],
@@ -96,7 +96,7 @@ export const TEMPERS: Record<RiderMood, Temper> = {
     },
   },
   star: {
-    hints: ['Be quick and smooth for a big tip', 'Star rider. Fast and smooth earns a huge tip', 'Impress them: quick, smooth, and a big tip follows'],
+    hints: ['Be quick and smooth for a big tip', 'Star rider. Fast and smooth earns a huge tip', 'Impress {him}: quick, smooth, and a big tip follows'],
     looks: [LOOKS.star], rating: [4.8, 5], trips: [60, 1200],
     say: {
       ouch: ['Easy! I’m a national treasure!', 'My glamour!', 'That nearly smudged me!'],

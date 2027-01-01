@@ -1,7 +1,7 @@
 import { patrolAllows } from '../../peaceful-missions/jobs/patrol.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { GameEvents } from '../../../../core/types.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { fillPronouns, type Appearance } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
 import { COOL, WARN } from '../../packs/jobs/panel.ts';
@@ -18,13 +18,14 @@ import { TRICK_CALLS } from './drive/voice.ts';
 import { footChase } from './foot/foot.ts';
 import { climbFree, taken } from './hard-play-popin/exit.ts';
 import type { Patrol } from './patrol.ts';
+import { seatDriver, stampLook } from '../../play-world/persona.ts';
 
 export class Quarry implements Suspect {
   readonly who: Persona; readonly look: Appearance; readonly v: Vehicle; readonly d: Suspect['d'];
   grip: Suspect['grip'] = null; fig: Figure | null = null; gone = false;
   row?: { name: string; vehicle: Vehicle; at: XZ; integrity: number; gap: number; chased: boolean };
   private sc: Live;
-  constructor(sc: Live, who: Persona, look: Appearance, v: Vehicle) { this.sc = sc; this.who = who; this.look = look; this.v = v; this.d = driverFor(sc.ctx, v, () => sc.me); }
+  constructor(sc: Live, who: Persona, look: Appearance, v: Vehicle) { this.sc = sc; this.who = who; this.look = stampLook(look, { name: who.name, gender: who.gender, role: 'prankster' }, sc.ctx.services.characters); this.v = v; this.d = driverFor(sc.ctx, v, () => sc.me); }
   get at(): XZ { return at(this.v.position); }
   get gap() { const m = this.sc.me, p = this.v.position; return Math.hypot(m[0] - p.x, m[1] - p.z); }
 }
@@ -74,7 +75,7 @@ export class Live implements Scene {
     const v = k ? k.car(who, a.car, p, yaw, o) : this.host.car(a.car, p, yaw, o);
     if (!v) return null;
     const look = lookOf(this.ctx, a.who, a.look);
-    this.ctx.services.characters?.setDriver?.(v, look);
+    seatDriver(this.ctx.services.characters, v, look, { name: a.who.name, role: 'prankster' });
     const q = new Quarry(this, a.who, look, v);
     this.list.push(q); k?.enlist(q);
     this.focused ??= q;
@@ -103,7 +104,8 @@ export class Live implements Scene {
       const c = at(v.position), side = v.size.x / 2 + 0.7;
       const spots = [local(c, v.yaw, 0.3, -side), local(c, v.yaw, 0.3, side), local(c, v.yaw, -(v.size.z / 2 + 0.8)), local(c, v.yaw, v.size.z / 2 + 0.8)].filter((q) => dist(q, sh.here) > 2.8 && !sh.s.sites.blocked(q, 0.3));
       const spot = spots.find((q) => !taken(this.ctx, v, q)) ?? spots[0];
-      const out = climbFree(sh, v, s.look, done), f = out ?? (spot ? sh.person(spot, v.yaw, s.look) : null);
+      const look = stampLook(s.look, { name: s.who.name, role: 'prankster' }, this.ctx.services.characters);
+      const out = climbFree(sh, v, look, done), f = out ?? (spot ? sh.person(spot, v.yaw, look) : null);
       s.fig = f;
       if (!f) { done(null); return; }
       v.unoccupied = true;
@@ -168,7 +170,7 @@ export class Live implements Scene {
   later(t: number, fn: () => void) { this.host.later(t, () => { if (!this.over) fn(); }); }
   onEnd(fn: () => void) { this.offs.push(fn); }
   radio(text: string, queue = false) { if (queue) this.host.also(DISPATCH, text); else this.host.say(DISPATCH, text); }
-  speak(s: Suspect | Persona, text: string, queue = false) { if (queue) this.host.also(this.nameOf(s), text); else this.host.say(this.nameOf(s), text); }
+  speak(s: Suspect | Persona, said: string, queue = false) { const g = 'who' in s ? s.look.gender ?? s.who.gender : s.gender, text = g ? fillPronouns(said, g) : said; if (queue) this.host.also(this.nameOf(s), text); else this.host.say(this.nameOf(s), text); }
 
   tick(dt: number) {
     if (!patrolAllows(this.spec.kind)) return;

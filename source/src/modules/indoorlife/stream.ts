@@ -4,6 +4,7 @@ import { dist, type Seam } from './grid.ts';
 import { keepChair } from './nprompt/keptchair.ts';
 import { busyness, narrow, type Hall, type Place, type Seat } from './rooms.ts';
 import { afterHours, castHour, closed } from './nindoor/opening.ts';
+import { castRoom, clearStand, isClubRoom } from './people-hours9/gender-cast.ts';
 
 export interface Member {
   tpl: Part;
@@ -31,6 +32,27 @@ export const chosen = new WeakMap<Hall, (p: Place) => Member[]>();
 export function roster(H: Hall, p: Place, hour: number, luck: number, rnd: () => number, share: Share, avoid: XZ[]): Member[] {
   const own = chosen.get(H);
   if (own) return own(p);
+  const all = castAll(H, p, hour, luck, rnd, share, avoid);
+  if (p.use && isClubRoom(H, p) && hour >= 8 && hour < 22 && !closed(p, hour)) {
+    for (const s of H.seats(p)) {
+      if (all.length >= 2) break;
+      if (s.taken || all.some((m) => m.tpl.seat === s) || avoid.some((a) => dist(a, s.at) < 1.6)) continue;
+      all.push({ place: p, extra: false, tpl: { role: 'seat', at: s.at, yaw: s.yaw, lift: s.lift, look: dress(H, p.use!, rnd, false, true), anim: 'sit', acts: ['sit'], pace: 1, seat: s } });
+    }
+    for (let i = 0; i < 16 && all.length < 2; i++) {
+      const c = p.info.spot.at, at = H.space.near([c[0] + Math.cos(i) * 1.4, c[1] + Math.sin(i) * 1.4], p.i, 1.2);
+      if (!at || all.some((m) => dist(m.tpl.at, at) < 0.9) || avoid.some((a) => dist(a, at) < 1.6)) continue;
+      all.push({ place: p, extra: false, tpl: { role: 'idle', at, yaw: p.info.spot.yaw, lift: 0, look: dress(H, p.use, rnd, false, false), anim: 'talk', acts: ['talk', 'idle'], pace: 1 } });
+    }
+    for (const m of all) m.tpl.look = { seed: m.tpl.look.seed, outfit: 'student', backpack: false, gender: m.tpl.look.gender, role: 'student' };
+  }
+  const parts = all.map((m) => m.tpl);
+  castRoom(H, p, parts);
+  clearStand(H, p, parts);
+  return all;
+}
+
+function castAll(H: Hall, p: Place, hour: number, luck: number, rnd: () => number, share: Share, avoid: XZ[]): Member[] {
   if (closed(p, hour)) return afterHours(H, p, hour, rnd, avoid);
   hour = castHour(p, hour);
   const u = p.use!, seats = keepChair(H.seats(p), p.items), free = seats.filter((s) => !s.taken);

@@ -13,9 +13,9 @@ interface Wade { c: Runner; wet: number; stroke: number; bank: XZ; still: number
 
 const DEPTH = 0.5;
 
-const WADES = ['Fine. I am going in. Somebody hold my radio.', 'Alright, I took the lifeguard course for a reason.', 'Dispatch, I am going in after them. Send towels.'];
+const WADES = ['Fine. I am going in. Somebody hold my radio.', 'Alright, I took the lifeguard course for a reason.', 'Dispatch, I am going in after {him}. Send towels.'];
 const CORDONS = ['Hold the perimeter. Nobody leaves, nobody gets past.', 'Surround the place. We have all afternoon.'];
-const SIEGES = ['We can wait. Well, we can wait about forty seconds.', 'Surround them. They come out one way or another.'];
+const SIEGES = ['We can wait. Well, we can wait about forty seconds.', 'Surround {him}. {She} comes out one way or another.'];
 const WARNS = ['Last warning! Come out with your hands where we can see them.', 'This is your final notice. Walk out now.'];
 const GIVES = ['Alright. That is enough. You are coming with us.', 'Standoff over. Thanks for cooperating. Eventually.'];
 

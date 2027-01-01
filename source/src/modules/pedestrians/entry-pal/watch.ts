@@ -1,4 +1,5 @@
 import { peacefulStarts } from '../../player/peaceful-start/start.ts';
+import type { Gender } from '../../characters/api.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Anim } from '../../characters/api.ts';
 import type { SayKind } from '../api.ts';
@@ -8,7 +9,7 @@ import { aside, blocks, choose, passes, within, type Ground, type Scene, type XZ
 import { common, POLICE, voiceOf, type Moment, type Mood, type Voice } from './voices.ts';
 
 export interface Pal extends Ground {
-  readonly body: { id: number; position: V3; speed: number; name?: string };
+  readonly body: { id: number; position: V3; speed: number; name?: string; gender?: Gender };
   readonly me: V3 & { fx: number; fz: number; vx: number; vz: number };
   readonly indoors: boolean;
   quiet(): number;
@@ -78,7 +79,7 @@ export class Watcher {
 
   constructor(b: Brawl, pal: Pal, rng: Rng) {
     this.b = b; this.pal = pal; this.rng = rng;
-    this.voice = voiceOf(pal.body.name, pal.body.id);
+    this.voice = voiceOf(pal.body.name, pal.body.id, pal.body.gender);
     this.spoke = -999 + rng();
   }
 

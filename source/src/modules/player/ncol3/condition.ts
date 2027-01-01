@@ -1,6 +1,7 @@
 import type { Ctx } from '../../../core/types.ts';
 import { carry, type Bearing } from '../../characters/ncol3/extend.ts';
 import type { PlayerService } from '../api.ts';
+import { playerGender, playerVoice } from '../voice/gender.ts';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -97,7 +98,7 @@ export class Bearings {
     this.calm = fighting ? 0.8 : Math.max(0, this.calm - dt);
     b.on = afoot && this.calm <= 0 && !P.performing && !P.traversing && !P.boarding;
     b.arms = !S.activities?.active;
-    if (breathe && b.on && P.grounded !== false) S.audio?.play('gasp', { volume: 0.25 + 0.5 * C.wind, pitch: 0.72 + 0.1 * C.wind });
+    if (breathe && b.on && P.grounded !== false) S.audio?.play('gasp', { volume: 0.25 + 0.5 * C.wind, pitch: 0.9 + 0.05 * C.wind, gender: playerGender(S), voice: playerVoice(S) });
     this.left = b.limp + b.ribs + b.wind > 0 ? 1.5 : this.left - dt;
     if (this.left <= 0) { this.live = false; carry(null, null); return; }
     this.live = true;

@@ -12,8 +12,11 @@ import { leftover, tendQuests, watchQuests as watchJobs } from './people-quest3/
 import { calmForce, mayBowl } from './peaceful-lead/block.ts';
 import type { Ctx } from '../../core/types.ts';
 import { channel } from './nhome/channel.ts';
-import type { Anim, Appearance, Character } from '../characters/api.ts';
+import type { Anim, Appearance, Character, Gender } from '../characters/api.ts';
 import { seatPartner } from './bugseat/partner.ts';
+import { newOfficer, personaFor, settle, shownBy } from './people-cops/persona.ts';
+import { air, nextBy, note, sayAs, speakerOf, type Desk as Speakers } from './people-cops/speakers.ts';
+import { signOf } from './tactics/radio.ts';
 import { climbOut, climbingOut } from '../characters/animcarin/officer.ts';
 import { Crews } from './crew.ts';
 import { roadblocks, type Roadblocks } from './bugtraffic/index.ts';
@@ -75,7 +78,7 @@ interface Car {
 }
 
 interface Cop {
-  id: number; position: THREE.Vector3; yaw: number; state: CopMode; ch: Character;
+  id: number; position: THREE.Vector3; yaw: number; state: CopMode; ch: Character; look: Appearance; gender: Gender; name: string;
   car: Car | null; path: Path | null; s: number; goal: XZ; repath: number;
   speed: number; sees: boolean; timer: number; stamina: number; stuck: number; age: number; anim: string; side: number; fresh: boolean; anchor: XZ; anchorT: number; push: XZ; wait: number; grab: number;   barred: boolean;
 }
@@ -230,6 +233,7 @@ export class Force implements PoliceService {
 
   clear() {
     this.callers.drop();
+    this.crews.forget();
     if (!this.level) { this.wanted.clear(); return; }
     this.wanted.clear();
     this.standDown();
@@ -433,7 +437,7 @@ export class Force implements PoliceService {
     this.S.fx?.burst('dust', { x: hit.position.x, y: hit.position.y + 0.3, z: hit.position.z }, { count: 8 });
     this.S.audio?.play('punch', { at: hit.position });
     this.S.pedestrians?.alarm(x, z, 20);
-    this.say('Officer', this.pick(LINES.hit), true);
+    sayAs(this, hit, () => this.say('Officer', this.pick(LINES.hit), true));
     if (this.canReport() && this.wanted.once(`cop:${hit.id}`, this.ctx.time, 6)) {
       this.wanted.once('r:hit_police', this.ctx.time, 0);
       this.wanted.once('r:assault', this.ctx.time, 0);
@@ -772,9 +776,13 @@ export class Force implements PoliceService {
   private say(who: string, text: string, force = false) {
     if (!text || (!force && this.talkT > 0)) return;
     this.talkT = 9 + this.rng() * 6;
-    const line = channel(this).speak(who, text);
+    const desk = channel(this), by = nextBy(this);
+    desk.by = by ?? null;
+    const line = desk.speak(who, text);
+    desk.by = null;
     if (!line) return;
-    if (line[0] !== 'Officer') this.S.audio?.play('police_radio', { volume: 0.5 });
+    note(this, speakerOf(this as unknown as Speakers, line[0], signOf, desk.unit ?? by));
+    if (line[0] !== 'Officer') air(this, () => this.S.audio?.play('police_radio', { volume: 0.5 }));
     this.S.hud?.subtitle(...line);
   }
 
@@ -901,6 +909,7 @@ export class Force implements PoliceService {
       return !!hit && hit.dist > 0.05 && Math.abs(hit.normal.y) < 0.6;
     };
     this.cars.push(c); this.units.push(v); knockable(c); this.squads.fit(c);
+    if (this.S.characters) this.crews.seat(this.S.characters, v, c.crew, this.ctx.time);
     return c;
   }
 
@@ -964,6 +973,7 @@ export class Force implements PoliceService {
     if (i < 0) return;
     takeBack(c, this.S.traffic);
     this.cars.splice(i, 1); this.units.splice(this.units.indexOf(c.v), 1);
+    if (remove && this.S.characters) this.crews.gone(this.S.characters, c.v, c.crew, this.ctx.time, (v) => this.cars.find((k) => k.v === v)?.crew ?? 1);
     for (const o of this.cops) if (o.car === c) { o.car = null; if (o.state === 'return') o.state = 'leave'; }
     if (remove && c.v.driver !== 'player') this.S.vehicles.remove(c.v);
   }
@@ -1393,15 +1403,21 @@ export class Force implements PoliceService {
   private boarding = new Boarding({
     chars: () => this.S.characters, eye: () => this.ctx.camera.position, free: (x, z) => this.obs.free(x, z, 0.3), ground: (x, z, y) => this.groundY(x, z, y),
     anim: (c, a, s) => this.anim(c as Cop, a, s), sound: (n, v) => this.S.audio?.play(n, { at: v.position, volume: 0.7 }),
-    seat: (o) => { const c = o as Cop; this.crews.in(this.S.characters, c.car!.v, c.car!.crew++, c.ch.appearance); this.dropCop(c); },
+    seat: (o) => this.seatCop(o as Cop),
   });
-  private makeCop(x: number, z: number, yaw: number, state: CopMode, car: Car | null, from: Pick<Car, 'v'> | null = car) {
-    const any: Appearance = { outfit: 'police', seed: Math.floor(this.rng() * 1e6), backpack: false };
-    const ch = this.S.characters.create(from ? this.crews.out(this.S.characters, from.v, car ? car.crew : 1, any) : any);
+  private seatCop(c: Cop) {
+    const C = this.S.characters;
+    this.crews.in(C, c.car!.v, c.car!.crew++, shownBy(C, c.ch, c.look) ?? c.look);
+    this.dropCop(c, false);
+  }
+  private makeCop(x: number, z: number, yaw: number, state: CopMode, car: Car | null, from: Pick<Car, 'v'> | null = car, who?: Appearance | null) {
+    const C = this.S.characters, any = newOfficer(C, Math.floor(this.rng() * 1e6));
+    const asked = who ? settle(C, who) : from ? this.crews.out(C, from.v, car ? car.crew : 1, any) : this.crews.again(this.ctx.time, C) ?? settle(C, any);
+    const ch = C.create(asked), look = shownBy(C, ch, asked) ?? asked, { gender, name } = personaFor(C, look, ch);
     const position = new THREE.Vector3(x, this.groundY(x, z), z);
     ch.object.position.copy(position); ch.object.rotation.y = yaw;
     this.ctx.scene.add(ch.object);
-    const c: Cop = { id: this.nextId++, position, yaw, state, ch, car, path: null, s: 0, goal: this.target(), repath: this.rng() * 0.3, speed: 0, sees: false, timer: 0, stamina: 1, stuck: 0, age: 0, anim: '', side: this.rng() < 0.5 ? -1 : 1, fresh: true, anchor: [x, z], anchorT: 0, push: [0, 0], wait: 0, grab: 0, barred: false };
+    const c: Cop = { id: this.nextId++, position, yaw, state, ch, look, gender, name, car, path: null, s: 0, goal: this.target(), repath: this.rng() * 0.3, speed: 0, sees: false, timer: 0, stamina: 1, stuck: 0, age: 0, anim: '', side: this.rng() < 0.5 ? -1 : 1, fresh: true, anchor: [x, z], anchorT: 0, push: [0, 0], wait: 0, grab: 0, barred: false };
     this.cops.push(c);
     this.anim(c, 'idle');
     return c;
@@ -1428,9 +1444,10 @@ export class Force implements PoliceService {
     return fallback && this.makeCop(fallback[0], fallback[1], yawFromDir(p.x - fallback[0], p.z - fallback[1]), state, null);
   }
 
-  private dropCop(c: Cop) {
+  private dropCop(c: Cop, reuse = true) {
     const i = this.cops.indexOf(c);
     if (i < 0) return;
+    if (reuse && c.state !== 'down') this.crews.left(shownBy(this.S.characters, c.ch, c.look) ?? c.look, this.ctx.time, c.car?.v);
     this.boarding.drop(c);
     this.cops.splice(i, 1);
     c.ch.object.removeFromParent();
@@ -1515,7 +1532,7 @@ export class Force implements PoliceService {
         want = 0;
         if (dp < 5) {
           face = yawFromDir(p.position.x - pos.x, p.position.z - pos.z);
-          if (this.wanted.once(`hi:${c.id}`, this.ctx.time, 60)) this.say('Officer', this.pick(LINES.idle), true);
+          if (this.wanted.once(`hi:${c.id}`, this.ctx.time, 60)) sayAs(this, c, () => this.say('Officer', this.pick(LINES.idle), true));
         } else if (done) {
           if (c.path) { c.path = null; c.timer = 2 + this.rng() * 5; }
           if (c.id % 2 && c.timer > 1) pose = 'phone';
@@ -1536,7 +1553,7 @@ export class Force implements PoliceService {
         const reach = p.vehicle && this.seen ? (v && v.size.x > 1.2 ? 0.5 : Math.max(p.vehicle.size.x, p.vehicle.size.z) / 2 + 0.6) : 1.1;
 
         if (minor && !p.vehicle && dp < 2.5 && Math.hypot(p.velocity.x, p.velocity.z) > 2 && !this.tac.lazy) {
-          if ((c.grab += dt) > 3) { c.grab = 0; c.wait = 2.5; c.stamina = 0; this.say('Officer', this.pick(LINES.slip), true); }
+          if ((c.grab += dt) > 3) { c.grab = 0; c.wait = 2.5; c.stamina = 0; sayAs(this, c, () => this.say('Officer', this.pick(LINES.slip), true)); }
         }
         if (c.wait > 0) { face = yawFromDir(tx - pos.x, tz - pos.z); pose = this.tac.wind.pose(c, c.car && c.age < 2 ? 'idle' : 'talk'); }
         else if (td < reach + 0.2 && !this.indoors) {
@@ -1581,7 +1598,7 @@ export class Force implements PoliceService {
       case 'return': {
         if (!c.car) { c.state = this.level ? 'chase' : 'leave'; break; }
         const cd = dist(pos.x, pos.z, c.car.d.x, c.car.d.z);
-        if (cd < c.car.d.hl + 1.2) { c.car.v.doors?.use(c.car.v.doorFor?.({ world: pos })?.side === 'right' ? 0 : 'driver'); this.crews.in(this.S.characters, c.car.v, c.car.crew++, c.ch.appearance); this.dropCop(c); return; }
+        if (cd < c.car.d.hl + 1.2) { c.car.v.doors?.use(c.car.v.doorFor?.({ world: pos })?.side === 'right' ? 0 : 'driver'); this.seatCop(c); return; }
         if (c.repath <= 0 && this.routes > 0 && (done || dist(c.car.d.x, c.car.d.z, c.goal[0], c.goal[1]) > 3)) { c.repath = 1.5; this.walkTo(c, c.car.d.x, c.car.d.z); }
         want = 5;
         break;

@@ -1,5 +1,7 @@
 
 import { packBlock, room as ROOM, saved, weld, welded, weldMap } from './mxvpack.js';
+import { aheadOf, relayCopy } from './big-cells-relay.js';
+import { aheadLayout, relayedAt } from './big-cells-plan.js';
 export { HEAD, packBlock, unpackVertex } from './mxvpack.js';
 
 let pool = null, pooled = 0;
@@ -36,7 +38,7 @@ const WELDED = 0x80000000;
 
 export function layout(p, pre, reuse = false) {
   const [src, I, C] = views(p), nv = p.vert.count, R = records(I, C, nv), nr = R.length / R5;
-  const span = new Map();
+  const span = new Map(), { A, was } = relaying.now;
   let total = 0, bytes = 0;
   for (let r = 0; r < R.length; r += R5) {
     bytes += R[r + 1] * 2 + 2;
@@ -46,7 +48,7 @@ export function layout(p, pre, reuse = false) {
   }
   const shared = total <= nv * 1.5 + 1024;
   if (!shared) span.clear();
-  const at = new Map();
+  const at = A ? relayedAt(A) : new Map();
   let W, fresh = 0;
   if (pre && shared) {
     W = new Words(0, pre.words);
@@ -59,7 +61,7 @@ export function layout(p, pre, reuse = false) {
     let o, map = null;
     if (h !== undefined && had >= n) {
       o = pre.dir[h + 2];
-      if (pre.dir[h + 1] >= WELDED) { weld(src, b, had); map = weldMap.slice(0, had); }
+      if (pre.dir[h + 1] >= WELDED) { if (A) map = A.welds(h / 3); else { weld(src, b, had); map = weldMap.slice(0, had); } }
     } else {
       const u = weld(src, b, n);
       if (u < n) { o = W.add(welded, 0, u, src, b, n); map = weldMap.slice(0, n); } else o = W.add(src, b, n);
@@ -73,6 +75,7 @@ export function layout(p, pre, reuse = false) {
   let o = 0, own = null;
   for (let r = 0, q = 0; r < R.length; r += R5, q += 2) {
     const f = R[r], n = R[r + 1], b = R[r + 2];
+    if (A && shared && was[r / R5] >= 0) { rec[q + 1] = block.get(b); o = relayCopy(A, pre, was[r / R5], n, rec, q, i8, o); continue; }
     let top = R[r + 3], list = I, l0 = f;
     if (R[r + 4] || !shared) {
       own ??= { v: new Uint32Array(384 * 8), l: new Uint32Array(384) };
@@ -105,7 +108,9 @@ export function layout(p, pre, reuse = false) {
       o += n;
     }
   }
-  return { words: W.a.subarray(0, W.n), idx: idx.subarray(0, (o + 3) >> 2), rec, dir, fresh, saved: W.saved * 4 };
+  const g = { words: W.a.subarray(0, W.n), idx: idx.subarray(0, (o + 3) >> 2), rec, dir, fresh, saved: W.saved * 4 };
+  if (reuse && shared && !pre) g.ahead = aheadOf(R, dir, maps);
+  return g;
 }
 
 export function prepack(parts, move) {
@@ -115,10 +120,16 @@ export function prepack(parts, move) {
       const g = layout(p, null, true);
       p.geopack = { words: g.words.slice(), idx: g.idx.slice(), rec: g.rec, dir: g.dir, fresh: 0, saved: g.saved };
       for (const a of [p.geopack.words, p.geopack.idx, g.rec, g.dir]) move.push(a.buffer);
+      if (g.ahead) { p.geopack.ahead = g.ahead; move.push(g.ahead.buffer); }
     } catch {   }
   }
   if (pool?.length > 1 << 18) pool = null;
   return move;
 }
+
+const relaying = aheadLayout(layout, records);
+records = relaying.listed;
+layout = relaying.run;
+export const relaySource = relaying.from;
 
 export const units = (g) => (g.words.length ? Math.ceil((g.words.length + 2) / 8) : 0);

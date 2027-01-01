@@ -1,6 +1,7 @@
 
 import type { XZ } from '../../../core/data.ts';
 import type { Ctx } from '../../../core/types.ts';
+import type { Gender, GenderVoice, Pronouns } from '../../characters/api.ts';
 
 
 export type Child = Node | string | number | null | undefined | false;
@@ -206,7 +207,7 @@ export interface Kit {
   progress(v: number, color?: Color): HTMLElement;
   ring(v: number, o?: { color?: Color; size?: number; label?: string }): HTMLElement;
   stars(v: number, max?: number): HTMLElement;
-  avatar(o: { name: string; color?: Color; glyph?: Glyph; emoji?: string; size?: number }): HTMLElement;
+  avatar(o: { name: string; color?: Color; glyph?: Glyph; emoji?: string; size?: number; gender?: Gender }): HTMLElement;
   empty(o: { glyph?: Glyph; title: string; text?: string }, ...kids: Child[]): HTMLElement;
   map(o: MapSpec): HTMLElement;
   liveMap(o: MapSpec): LiveMap;
@@ -221,7 +222,7 @@ export interface Notice {
   id?: string;
   params?: Params;
   run?(): void;
-  avatar?: { name: string; color?: Color; glyph?: Glyph; emoji?: string };
+  avatar?: { name: string; color?: Color; glyph?: Glyph; emoji?: string; gender?: Gender };
   level?: 'passive' | 'active' | 'urgent';
   seconds?: number;
   sound?: string | false;
@@ -245,6 +246,12 @@ export interface Contact {
   id: string;
   name: string;
   about?: string;
+  gender?: Gender;
+  role?: string;
+  identity?: string;
+  voice?: GenderVoice;
+  pronouns?: Pronouns;
+  service?: boolean;
   color?: Color;
   glyph?: Glyph;
   emoji?: string;
@@ -310,6 +317,8 @@ export interface Thread {
 export interface Messages {
   contact(c: Contact): void;
   get(id: string): Contact | undefined;
+  words?(text: string, id: string): string;
+  restored?(id: string): boolean;
   readonly contacts: readonly Contact[];
   readonly threads: readonly Thread[];
   thread(id: string): Thread | undefined;

@@ -1,3 +1,4 @@
+import { keptBorrow } from '../peaceful-borrow-keep/keep.ts';
 import { ridersMayBeHit } from '../peaceful-riders/rules.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Appearance, Character } from '../../characters/api.ts';
@@ -87,6 +88,7 @@ export const setCanceller = (c: (ctx: Ctx, v: Car) => void) => { canceller = c; 
 export function cancelKnock(ctx: Ctx, v: Car) { canceller?.(ctx, v); markDown(v, false); }
 
 export function riderUp(ctx: Ctx, d: DownedRider) {
+  if (keptBorrow(d.v)) { d.abandon(); return; }
   if (!ridersMayBeHit()) { d.remount(); return; }
   if (ownerOf(d.v)?.react?.(ctx, d)) return;
   if (reactor) reactor(ctx, d); else d.remount();

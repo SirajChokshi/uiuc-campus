@@ -1,4 +1,5 @@
 import { peacefulSpares } from '../../player/peaceful-start/start.ts';
+import { keptLook } from '../people-pdata9/persona.ts';
 import type { V3 } from '../../../core/physics.ts';
 import { refuseBy } from '../../../core/peaceful-vehicles.ts';
 import { isSeatActivity } from '../../characters/climb/indoor/names.ts';
@@ -157,7 +158,7 @@ class Hold implements CastHold {
 
   private within<T>(f: () => T): T { const was = this.inside; this.inside = true; try { return f(); } finally { this.inside = was; } }
 
-  get look() { return this.a.body.look; }
+  get look() { return keptLook(this.a.body); }
   get lent() { return !!this.i.loan && !this.led; }
   get hurt() { const k = this.i.hurtKind; return this.lent || (!!k && k !== 'dodge'); }
   get hidden() { return this.a.hidden || this.a.body.sheltered; }

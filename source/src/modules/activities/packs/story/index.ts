@@ -19,6 +19,7 @@ import { CAST, CLUB, CLUB_COLOR, dress, parseLine } from './cast.ts';
 import { baseFor, type Base, type World } from './chapter.ts';
 import { PLACES } from './chapters.ts';
 import { CHAPTERS } from '../../play-remix/story.ts';
+import { actorOf, restoreCast, settleCast, writeCast, CAST_KEY } from '../../play-story/people.ts';
 import { restore, resumeAt, save, spotOf, type Saved } from './resume.ts';
 import { lineTime } from './rules.ts';
 import { inSight } from './sight.ts';
@@ -78,6 +79,7 @@ function build(w: World, i: number, retry: boolean): Plan {
       },
       begin(s: Session) {
         clearGlow(); dismiss(); invite = null;
+        if (from) restoreCast(s.ctx.state?.flags?.[`activities.${CAST_KEY}`] ?? from.data.cast);
         const st = new Stage(s);
         if (last && !from && !dawn && !s.completions(c.id)) dawn = wakeHere(s.ctx, s.eco, s.hud, () => s.live);
         if (!retry || dawn) announce(s.hud, 'opening', c.title, dawn ? `The next morning · ${CLUB}` : `${CLUB} · Chapter ${i + 1} of ${CHAPTERS.length}`);
@@ -94,6 +96,7 @@ function build(w: World, i: number, retry: boolean): Plan {
       end(s: Session, success: boolean) {
         const st = s.data.story as Stage | undefined;
         closeHelp(s); deferLore(undefined);
+        writeCast(s.eco);
         failed = success ? '' : c.id;
         kept = success ? null : reached;
         if (st?.world) st.world.covered = false;
@@ -127,7 +130,8 @@ function host(h: PackHost) {
   if (!near || (!waiting && away(h.ctx, near.id, () => inSight(h.ctx, bases[i].host, 60)))) return;
   const who = CAST[CHAPTERS[i].host], spot = bases[i].host;
   if (!waiting) {
-    const off = h.ctx.services.pedestrians?.spawnNpc(h.ground(spot), kit.yawTo(spot, h.here), { appearance: dress(who, h.ctx.services.characters), anim: who === CAST.sal ? 'sit_ground' : 'idle', name: who.name, indoor: false, greet: true, invulnerable: true, lines: [CHAPTERS[i].invite] });
+    const look = dress(who, h.ctx.services.characters);
+    const off = h.ctx.services.pedestrians?.spawnNpc(h.ground(spot), kit.yawTo(spot, h.here), { ...actorOf(look, who.role), anim: who === CAST.sal ? 'sit_ground' : 'idle', name: who.name, indoor: false, greet: true, invulnerable: true, lines: [CHAPTERS[i].invite] });
     if (off !== undefined) waiting = { id: near.id, off, spot };
   }
 }
@@ -174,6 +178,7 @@ export default definePack({
     });
   },
   setup(h) {
+    settleCast(h.ctx.state?.flags, h.eco);
     guardApproaches(h);
     h.ctx.events.on('activity:end', ({ activity, success }) => {
       closeApproach(h);

@@ -10,6 +10,7 @@ import { Drumline } from './drums.ts';
 import { nextFair, openFair } from '../../play-remix/fair/index.ts';
 import { fixVenue, openVenue } from '../../play-world/quad/venue.ts';
 import { keepLawOut, watchArrests } from '../../play-world/quad/law.ts';
+import { HOST, hostName } from './people.ts';
 import { FAIR } from './recruit.ts';
 import { CAPTAIN, DRUMS, VERDICTS } from './rhythm.ts';
 import { fmt, MEDAL_NAMES, rankOf, type Ladder } from './score.ts';
@@ -73,7 +74,9 @@ function plan(g: Game, attempt: number, rng: () => number): Plan {
           s.plan.steps[0].intro = [g.who, s.retried || wins === lastWins ? g.retry : wins ? g.again : g.hello];
           lastWins = wins;
         }
-        a = s.data.game = openVenue(s, g.id, v, g.make, rng, attempt, (q, n) => (g.kind === 'club_fair' ? nextFair(q, n) : 'drums')); openArena(a, g.who);
+        a = s.data.game = openVenue(s, g.id, v, g.make, rng, attempt, (q, n) => (g.kind === 'club_fair' ? nextFair(q, n) : 'drums')); const fair = a as Arena & { club?: Parameters<typeof hostName>[0]; hostName?: string }, who = fair.hostName ?? (fair.club ? hostName(fair.club) : g.who);
+        if (who !== g.who) for (const l of [s.plan.finale, ...s.plan.steps.map((q) => q.intro)]) if (l?.[0] === g.who) l[0] = who;
+        openArena(a, who);
         const d = dist(s.here, v.start);
         if (P.vehicle) return;
         if (d < 2.5) return;
@@ -108,7 +111,7 @@ export default definePack({
     const fair = findFairground(f, pc.lore?.find(/^quad-day$/));
     if (fair) add({ id: 'quadlife-fair', kind: 'club_fair', name: 'Club fair recruiting', venue: fair, ladder: FAIR, seconds: 75, suggest: 3,
       about: 'Recruit for a very niche club. Start with the classic sign-up list, then take on booth wars, orientation crowds, gusty days and council judges. Court a crowd, weigh up booth upgrades and ring the bell for anyone in headphones.',
-      who: 'Theo', hello: 'I need a hand at the booth! Sign up people in the order on our list. Ring the bell for anyone in headphones.', again: 'A fresh crowd just showed up. You in?',
+      who: HOST, hello: 'I need a hand at the booth! Sign up people in the order on our list. Ring the bell for anyone in headphones.', again: 'A fresh crowd just showed up. You in?',
       walk: 'Head into the club fair', text: 'Sign up new club members', bye: 'We might actually have a quorum now. Thanks!',
       make: (s, rng, n) => openFair(s, fair, rng, n) });
     return [...games.values()].map((g): PackActivity => ({ id: g.id, kind: g.kind, name: g.name, description: g.about, at: g.venue.marker, reward: kit.wage(g.seconds, 0.95), meet: true, suggest: g.suggest, plan: (_from, n, rng) => plan(g, n, rng) }));

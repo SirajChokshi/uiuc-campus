@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-ZcjKblUW.js",
-  "assets/index-DOMekpct.js",
+  "assets/gl-engine-DsFs02NL.js",
+  "assets/index-OAaKBBeC.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -75,7 +75,7 @@
    "inline": true
   },
   {
-   "file": "assets/forge-worker-D787620T.js",
+   "file": "assets/forge-worker-HnKqX7aC.js",
    "inline": true
   },
   {
@@ -83,15 +83,15 @@
    "inline": true
   },
   {
-   "file": "assets/fzarrive-meter-worker-UDHbB6N8.js",
+   "file": "assets/fzarrive-meter-worker-BmxNUoQQ.js",
    "inline": true
   },
   {
-   "file": "assets/fzarrive-meter-worker-a5puQhVD.js",
+   "file": "assets/fzarrive-meter-worker-BwW6wRuR.js",
    "inline": true
   },
   {
-   "file": "assets/fzdrive-body-worker-Cfs35-Gm.js",
+   "file": "assets/fzdrive-body-worker-CXrPlevF.js",
    "inline": true
   },
   {
@@ -247,11 +247,11 @@
    "inline": true
   },
   {
-   "file": "assets/stpeak-deck-worker-BYzEcRLC.js",
+   "file": "assets/stpeak-deck-worker-Bvh2zzt_.js",
    "inline": true
   },
   {
-   "file": "assets/stpeak-deck-worker-DPkFEeg1.js",
+   "file": "assets/stpeak-deck-worker-CQ08J8cy.js",
    "inline": true
   },
   {
@@ -315,11 +315,11 @@
    "inline": true
   },
   {
-   "file": "assets/worker-BAS-FLSn.js",
+   "file": "assets/worker-B9XyZyZ7.js",
    "inline": true
   },
   {
-   "file": "assets/worker-BBelvwNm.js",
+   "file": "assets/worker-BAS-FLSn.js",
    "inline": true
   },
   {
@@ -347,6 +347,10 @@
    "inline": true
   },
   {
+   "file": "assets/worker-CEv3rycu.js",
+   "inline": true
+  },
+  {
    "file": "assets/worker-CceCucXp.js",
    "inline": true
   },
@@ -355,7 +359,11 @@
    "inline": true
   },
   {
-   "file": "assets/worker-Cn3F2pJ1.js",
+   "file": "assets/worker-ChZtb596.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-CssmBefb.js",
    "inline": true
   },
   {
@@ -372,10 +380,6 @@
   },
   {
    "file": "assets/worker-DCyN3ZJu.js",
-   "inline": true
-  },
-  {
-   "file": "assets/worker-DDMrRUGK.js",
    "inline": true
   },
   {
@@ -436,6 +440,6 @@
   }
  ],
  "packed": {
-  "assets/index-XkfB8s_2.js": "https://origin.invalid"
+  "assets/index-CfuK53jE.js": "https://origin.invalid"
  }
 }

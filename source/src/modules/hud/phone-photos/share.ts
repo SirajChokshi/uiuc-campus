@@ -17,7 +17,7 @@ export function shareSheet(env: Env, app: AppHost, photo: Photo): PageSpec {
     const trail = ui.div(`photos-send${r.sent ? ' sent' : ''}`, r.sent ? ui.glyph('check') : null, r.sent ? 'Sent' : 'Send');
     return ui.row({
       key: `to:${c.id}`, title: c.name, subtitle: r.sent ? 'Open in Messages' : c.about || (c.members?.length ? `${c.members.length + 1} people` : undefined),
-      lead: ui.avatar({ name: c.name, color: c.color, glyph: c.glyph ?? (c.members?.length ? 'people' : undefined), emoji: c.emoji, size: 38 }),
+      lead: ui.avatar({ name: c.name, color: c.color, glyph: c.glyph ?? (c.members?.length ? 'people' : undefined), emoji: c.emoji, gender: c.gender, size: 38 }),
       trail,
       run: () => {
         if (r.sent) { phone.open('messages', { thread: c.id }); return; }

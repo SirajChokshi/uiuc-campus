@@ -15,6 +15,7 @@ import { MARSHAL, type Cast, type Drive, type Host, type OnRoute, type Place, ty
 import { debug } from '../debug.ts';
 import { sideStreet } from '../route.ts';
 import { jostle, type Knock } from '../temper.ts';
+import { castGender, castLook, castNameFor, castNameGender, groupRole, keepLook, recurringLook } from '../../persona.ts';
 
 export interface Fit { fits: readonly PlaceKind[] }
 
@@ -79,10 +80,22 @@ export function friendly(h: Host, name?: string, hit?: (q: Knock) => void, more:
     ...more,
   };
 }
-export const look = (h: Host, shirt: string, outfit: Appearance['outfit'] = 'casual') => kit.student(h.rng, { outfit, shirt, backpack: false });
+export const look = (h: Host, shirt: string, outfit: Appearance['outfit'] = 'casual', name?: string, role = 'helper', group?: string | null) => {
+  const plain = kit.student(h.rng, { outfit, shirt, backpack: false });
+  const out = castLook(plain, { role, name, group, gender: castNameGender(name) ? castGender({ role: groupRole(role, group), name, seed: name }) : undefined });
+  if (!name || !castNameGender(name)) return out;
+  const fixed = castNameFor(out.gender, name, name);
+  return recurringLook(h.sh?.S?.characters, { name: fixed, id: `parade:${fixed}`, gender: out.gender, shirt, backpack: false, outfit: outfit === 'player' ? undefined : outfit }, out, out.role);
+};
+
+export function recastTale<T extends { who: string; call(p: Place): string }>(t: T, role: string, group?: string | null): T {
+  const who = castNameFor(castGender({ role: groupRole(role, group), name: t.who, seed: t.who }), t.who, t.who);
+  return who === t.who ? t : { ...t, who, call: (p: Place) => t.call(p).replace(t.who, who) };
+}
 
 export function stand(h: Host, p: XZ, face: XZ, l: Appearance, anim: Anim, cast: Cast): Figure | null {
-  const f = h.person(p, kit.yawTo(p, face), l, 'idle', cast);
+  const who = keepLook(l, { role: 'helper', name: cast.name });
+  const f = h.person(p, kit.yawTo(p, face), who, 'idle', cast.name ? { ...cast, name: castNameFor(who.gender, who.seed ?? 0, cast.name) } : cast);
   if (f) { f.play(anim, 'idle'); f.then = f.anim; }
   return f;
 }

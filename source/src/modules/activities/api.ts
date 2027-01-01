@@ -1,5 +1,6 @@
 import type { XZ } from '../../core/data.ts';
 import type { AnchorPlace, Guidance } from '../indoorlife/api.ts';
+import type { CaseyNow } from './companions/casey.ts';
 
 export interface Indoors {
   level?: number;
@@ -57,6 +58,7 @@ export interface Reputation {
 }
 
 export interface ActivitiesService {
+  caseyNow?(): CaseyNow | null;
   readonly list: readonly ActivityInfo[];
   readonly objective: Objective | null;
   start(id: string, opts?: { travel?: boolean }): void;

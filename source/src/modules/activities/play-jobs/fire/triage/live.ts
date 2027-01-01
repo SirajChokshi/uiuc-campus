@@ -3,6 +3,7 @@ import { BAD, GOOD, GREY, WARN, type Bar } from '../../../packs/jobs/panel.ts';
 import type { Behaviour, Crew, SimEvent } from '../api.ts';
 import { CHIEF } from '../chain/lines.ts';
 import { voice } from './hard-fire-triage/voice.ts';
+import { settleCall } from '../people.ts';
 import { noteOf, rank, type Ranked } from './order.ts';
 
 const lower = lowerFirst;
@@ -11,6 +12,7 @@ const effort = (cost: number) => (cost < 2.3 ? 'quick' : cost < 4 ? 'medium' : '
 
 export function live(crew: Crew): Behaviour {
   const { sim, shift, call } = crew;
+  settleCall(call, crew.ctx?.services?.characters, sim.victims);
   const decoy: string | undefined = sim.cells[0]?.spec.extra?.decoy;
   const keys = sim.cells.map(() => ({}));
   let list: Ranked[] = [], age = 1, wasted = 0, scolded = false, cleared = false, engaged = false;

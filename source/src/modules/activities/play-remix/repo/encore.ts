@@ -5,6 +5,7 @@ import { COOL } from '../../packs/jobs/panel.ts';
 import { local } from '../../packs/jobs/roads.ts';
 import { pick } from '../../sites.ts';
 import type { Folk, Place, Run } from './contract.ts';
+import { friendLook } from './people.ts';
 
 const ASKS = [
   'My friends outside {p} don’t believe you got the car. Cruise past and honk?',
@@ -37,7 +38,7 @@ export class Encore {
     if (!this.crowd.length && d < 280) {
       for (const k of [-1.6, 0, 1.7]) {
         const q = local(p.curb, p.yaw, k, 0.6);
-        const f = r.sites.blocked(q, 0.3) ? null : r.person(q, p.yaw + Math.PI / 2, { anim: 'wave', role: 'extra' });
+        const f = r.sites.blocked(q, 0.3) ? null : r.person(q, p.yaw + Math.PI / 2, { look: friendLook(undefined, p.name, 'friend', Math.round(Math.abs(q[0] * 31 + q[1]))), anim: 'wave', role: 'extra' });
         if (f) this.crowd.push(f);
       }
     }

@@ -1,3 +1,4 @@
+import { about, storyWho } from './persona.ts';
 import { partAllowed, storyText } from '../peaceful-story/gate.ts';
 import { poseSign, signsUp, TABLE as SETUP } from '../peaceful-story/table.ts';
 import { phrase } from '../keys-offers/words.ts';
@@ -190,7 +191,7 @@ const of = (st: Stage, to: Stop): Claim => (st.s.data.claim ??= new Claim(st, to
 export function stakeTable(st: Stage, to: Stop) {
   if (!st.prop || (st as { rehearsing?: boolean }).rehearsing) return;
   const c = of(st, to), P = c.pitch;
-  st.enter('bea', P.marks[0], 'wave', to.lane);
+  st.enter(storyWho('bea', st.ctx.services.characters), P.marks[0], 'wave', to.lane);
 }
 
 export function claimTable(to: Stop): Step {
@@ -199,7 +200,7 @@ export function claimTable(to: Stop): Step {
     if (out) return;
     out = true;
     st.unload();
-    CREW.forEach((w, i) => { const p = st.need(w, c.pitch.marks[i]); st.send(p, c.pitch.marks[i], i ? anim(st.ctx, 'hands_on_hips', 'idle') : 'wave', i ? c.pitch.front : st.here, 5.5, true); });
+    CREW.forEach((w, i) => { const p = st.need(storyWho(w, st.ctx.services.characters), c.pitch.marks[i]); st.send(p, c.pitch.marks[i], i ? anim(st.ctx, 'hands_on_hips', 'idle') : 'wave', i ? c.pitch.front : st.here, 5.5, true); });
   };
   const celebrate = (st: Stage) => {
     phase = 'cheer'; t = 0; step.text = 'Celebrate with the club';
@@ -224,7 +225,7 @@ export function claimTable(to: Stop): Step {
       if (!joined && k > 1.2) { joined = true; attempt(() => mover(st.ctx).perform?.(anim(st.ctx, 'cheer_pump', 'cheer'), 2, { face: kit.yawTo(st.here, P.eye), hold: true })); }
     });
     crew = CREW.map((w, i) => {
-      const p = st.need(w, P.marks[i]), cheer = anim(st.ctx, ['cheer_jump', 'cheer_pump', 'clap'][i], 'cheer');
+      const p = st.need(storyWho(w, st.ctx.services.characters), P.marks[i]), cheer = anim(st.ctx, ['cheer_jump', 'cheer_pump', 'clap'][i], 'cheer');
       st.send(p, spots[i] ?? P.marks[i], cheer, P.eye, 4, true);
       return p;
     });
@@ -275,7 +276,7 @@ export function claimTable(to: Stop): Step {
         st.goal = { mode: st.d(g.at) < REACH - 0.6 ? 'use' : 'walk', at: g.at };
         return;
       }
-      if (phase === 'clear') { phase = 'claim'; st.say(c.calm ? SETUP.ready : 'Junie: Now rip his banner off our table!', true); }
+      if (phase === 'clear') { phase = 'claim'; st.say(c.calm ? SETUP.ready : about('chip', 'Junie: Now rip {his} banner off our table!'), true); }
       s.at = c.pitch.front; s.text = storyText('Take back the club’s table'); s.progress = undefined;
       st.goal = { mode: st.d(c.pitch.front) < 1.6 ? 'use' : 'walk', at: c.pitch.front };
     },

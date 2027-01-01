@@ -37,7 +37,7 @@ export function pressing(crew: Pick<Crew, 'sim'>, keep = -1): { t: Threat; at: n
 export function live(crew: Crew): Behaviour {
   const v = VARIANTS.find((q) => q === crew.call.variant);
   if (!v) return {};
-  const { sim, shift, call } = crew, S = scriptOf(v, call.place), who = call.lines.who;
+  const { sim, shift, call } = crew, who = call.lines.who, S = scriptOf(v, call.place, who);
   const spot = (i: number): Spot => crew.spots[i];
   const name = (i: number) => lower(sim.cells[i].label);
 

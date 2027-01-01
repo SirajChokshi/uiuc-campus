@@ -1,3 +1,4 @@
+import { rivalName } from '../../packs/quadlife/people.ts';
 import { CLUBS } from '../../packs/quadlife/recruit.ts';
 
 export type CrowdId = 'fresh' | 'sport' | 'study';
@@ -79,7 +80,7 @@ export const RIVALS = [
   { name: 'Chad', club: 'Ultimate Frisbee-ish', short: 'FRISBEE-ISH', color: 0xc0392b },
   { name: 'Brittany', club: 'Competitive Yodeling', short: 'YODELING', color: 0xb8325f },
   { name: 'Dex', club: 'Extreme Chess', short: 'EXTREME CHESS', color: 0xa8322d },
-];
+].map((r) => ({ ...r, name: rivalName(r) }));
 export const TAUNTS = ['Snooze you lose!', 'Ours now!', 'Too slow, buddy', 'Better luck next fair'];
 export const GRIPES = ['Hey! Rude!', 'I saw them first!', 'Unbelievable'];
 export const NO = ['No thanks', 'Late for class!', 'I’m in 14 clubs already', 'My mom says no'];

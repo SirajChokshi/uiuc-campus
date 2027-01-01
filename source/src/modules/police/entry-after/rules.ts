@@ -23,7 +23,7 @@ export const calls = (L: number, fought: number, floored: number, since: number)
 
 export const BACKUP = ['Dispatch, we need another unit here!', 'Officer needs assistance. Send backup!', 'Requesting backup. Bring the fast ones.'];
 export const COVER = ['I\'ve got you, partner!', 'Stay down, I\'ll cover you!', 'Back off from my partner!'];
-export const SURROUND = ['Spread out! Surround them!', 'Fan out, don\'t let them slip past!', 'Box them in!'];
+export const SURROUND = ['Spread out! Surround {him}!', 'Fan out, don\'t let {him} slip past!', 'Box {him} in!'];
 
 export const runs = (speed: number, sprinting: boolean) => speed > 4.5 || (sprinting && speed > 2.5);
 

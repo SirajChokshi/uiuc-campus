@@ -28,6 +28,8 @@ import { HandItems } from './held.ts';
 import { paradeHeld } from './climb/parade/holds.ts';
 import { drawParade } from './climb/parade/items.ts';
 import { makeProxy, proxyOf } from './impostor.ts';
+import { shapeGender, type Gender } from './gender/index.ts';
+import { madeOf, standInFor } from './identity/drawn.ts';
 import { softEdged } from './spec-shading.ts';
 import { edgePass } from './climb/playershade/passes.ts';
 import { casterGeometry, enroll } from './climb/player/thrift.ts';
@@ -166,7 +168,16 @@ export class Roster {
     if (m) { m.id = i; m.open = this.people.expected(i); this.people.hold(i); }
     return m;
   }
-  appearanceOf(m: Member): Appearance { return m.id ? carryWorn(this.people.slip(m.id), m) : this.hero.slip(); }
+  appearanceOf(m: Member): Appearance { return m.id ? carryWorn(this.people.slip(m.id), m) : m.guise ? this.hero.slipOf(m.guise) : this.hero.slip(); }
+  private mend(m: Member) {
+    if (!m.proxy || !m.model || (this.rowGender(m.slot) === 'female') === m.look.female) return m;
+    const o = m.slot * ROW * 4, row = this.data.slice(o + 12, o + ROW * 4);
+    this.dress(m.slot, standInFor(m.look, proxyOf(m.model, m.kit)));
+    this.data.set(row.subarray(8), o + 20);
+    return m;
+  }
+  genderOf(m: Member): Gender { return m.id ? this.people.genderOf(m.id.asked) : m.guise?.gender ?? (m.look.female ? 'female' : 'male'); }
+  rowGender(slot: number): Gender { return shapeGender(this.data[slot * ROW * 4 + 8]); }
   layers: WornLayers | null = null;
   stale(m: Member) { return this.hero.stale(m.guise); }
   follow(m: Member): Member {
@@ -230,7 +241,7 @@ export class Roster {
   appear(m: Member, x: number, z: number, spot: () => Spot | null, body?: THREE.Object3D): Member {
     const i = m.id!; m.open = false;
     this.people.appear(i, m.slot, x, z, m.anim.anim, body, spot);
-    if (i.form.model === m.model && (!m.model?.kit || i.form.kit === m.kit)) return m;
+    if (i.form.model === m.model && i.form.look.female === m.look.female && (!m.model?.kit || i.form.kit === m.kit)) return m;
     const next = this.again(m, this.wearer(i, m)!);
     next.open = false;
     if (i.asked.outfit !== 'staff' && next.model) this.lineup?.join(next.slot, i.key, next.model, spot, next.kit);
@@ -312,12 +323,12 @@ export class Roster {
     });
   }
   wornModel(who: Member, level: number, pieces: Piece[]): Drawable[] {
-    const kit = kitLevel(pieces), list = this.singleModel(who.model!, level, kit?.all ?? pieces);
+    const kit = kitLevel(pieces), list = madeOf(this.singleModel(who.model!, level, kit?.all ?? pieces), who.model!, pieces);
     if (!kit) return list;
     const a = kit.wear(who.kit?.parts);
     let d = this.worn.get(a);
     if (!d || d[0].material !== this.kitMaterial(list, kit.all[a.from[0]])) this.worn.set(a, (d = a.pieces.map((p, i) => ({ geometry: p.geometry, material: this.kitMaterial(list, kit.all[a.from[i]]) }))));
-    return d;
+    return madeOf(d, who.model!, pieces);
   }
   private worn = new WeakMap<object, Drawable[]>();
   private spare = new WeakMap<Drawable[], Map<Piece, THREE.Material>>();
@@ -359,6 +370,17 @@ export class Roster {
     this.wardrobe.images?.shed(pieces);
   }
 
+  static {
+    const P = Roster.prototype, member = P.member, arrived = P.arrived, single = P.singleModel, batch = P.batch;
+    P.member = function (...a) {
+      const m = member.apply(this, a);
+      if (m) this.mend(m);
+      return m;
+    };
+    P.arrived = function (...a) { return this.mend(arrived.apply(this, a)); };
+    P.singleModel = function (...a) { return madeOf(single.apply(this, a), a[0], a[0].lods.get(a[1])); };
+    P.batch = function (...a) { const list = batch.apply(this, a), m = a[1]; return m ? madeOf(list, m, m.lods.get(m.far)) : list; };
+  }
   shadows(cap: number, lod: number) {
     const d = this.mesh(lod), kindOf = new Map([[0, 0], [bit('hairCrop'), 1], [bit('hairLong'), 2], [bit('backpack'), 3], [bit('skirt'), 4]]);
     const pos: number[] = [], bind: number[] = [], index: number[] = [], map = new Map<number, number>();
@@ -385,9 +407,9 @@ export class Roster {
       mesh, n: 0,
       push(m: Member, at: THREE.Vector3, size: number, row: number, yaw: number) {
         if (out.n >= cap) return;
-        const a = m.anim, parts = m.model ? proxyOf(m.model, m.kit)?.parts ?? (m.model.backpack ? bit('backpack') : 0) | bit('hairCrop') : m.look.parts, pk = (m.look.parts | parts) & bit('backpack') ? 1 : 0;
+        const a = m.anim, parts = m.model ? proxyOf(m.model, m.kit)?.parts ?? (m.model.backpack ? bit('backpack') : 0) | bit(m.look.female ? 'hairLong' : 'hairCrop') : m.look.parts, pk = (m.look.parts | parts) & bit('backpack') ? 1 : 0;
         place.setXYZW(out.n, at.x, at.y + a.pivot * (1 - a.size) * size, at.z, yaw);
-        who.setXYZW(out.n++, kits && m.model?.kit && shapeCode(data, m.slot * ROW * 4) > 0 ? row + 256 * (m.slot + 1) : row, a.size * size, parts & (bit('hairLong') | bit('hairBob')) ? 2 : 1, pk + (parts & (bit('skirt') | bit('coat')) ? 2 : 0));
+        who.setXYZW(out.n++, kits && m.model?.kit && shapeCode(data, m.slot * ROW * 4) > 0 ? row + 256 * (m.slot + 1) : row, a.size * size, parts & (bit('hairLong') | bit('hairBob') | bit('hairPony') | bit('hairBun')) ? 2 : 1, pk + (parts & (bit('skirt') | bit('coat')) ? 2 : 0));
       },
       done() { mesh.visible = out.n > 0; if (out.n) place.needsUpdate = who.needsUpdate = true; out.last = out.n; out.n = 0; },
       last: 0,

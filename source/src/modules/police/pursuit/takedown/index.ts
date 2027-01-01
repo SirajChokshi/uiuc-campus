@@ -28,11 +28,11 @@ const GO: Record<Move, string[]> = {
   pit: ['Lining up a spin-out. This will be dazzling!', 'Setting up a twirl. Watch and learn!', 'Going for the merry-go-round move!'],
   ram: ['Going in for a love tap!', 'Bumper tap coming up. Sorry in advance, insurance!', 'Warming up the nudge. Hold my juice box.'],
   box: ['Boxed special! Surround the sandwich!', 'Forming the hug. Everybody squeeze gently!', 'Operation Corral is a go!'],
-  pin: ['I am going to park them myself.', 'Pinning them in place. Gently. Mostly gently.', 'Nowhere to go. Moving in to pin.'],
+  pin: ['I am going to park {him} myself.', 'Pinning {him} in place. Gently. Mostly gently.', 'Nowhere to go. Moving in to pin.'],
 };
-const BEATEN: Record<Dodge, string> = { swerve: 'They swerved off! I missed!', brake: 'They slammed the brakes. I went wide!', away: 'They pulled away from me!', boost: 'They floored it right past us!' };
+const BEATEN: Record<Dodge, string> = { swerve: '{She} swerved off! I missed!', brake: '{She} slammed the brakes. I went wide!', away: '{She} pulled away from me!', boost: '{She} floored it right past us!' };
 const CREDIT: Record<Dodge, string> = { swerve: 'Dodged', brake: 'Brake check', away: 'Got clear', boost: 'Broke out' };
-const HIT = { pit: ['Look at them twirl! Just like the training video!', 'Textbook twirl! I have waited six years for this.'], ram: ['Nudge delivered! Everybody okay back there?', 'That is going on the maintenance report.'] };
+const HIT = { pit: ['Look at {him} twirl! Just like the training video!', 'Textbook twirl! I have waited six years for this.'], ram: ['Nudge delivered! Everybody okay back there?', 'That is going on the maintenance report.'] };
 
 function slow(v: Vehicle, to: number, by: number) {
   const b = v.body;
@@ -406,7 +406,7 @@ export class PoliceTakedown implements Layer, Handover {
     if (!(n instanceof Hem)) return;
     this.mark(`held ${kind}`);
     n.landed();
-    this.say(this.unit(by), ['Suspect vehicle is stopped. Moving in.', 'Got them boxed up. Nobody is going anywhere.']);
+    this.say(this.unit(by), ['Suspect vehicle is stopped. Moving in.', 'Got {him} boxed up. Nobody is going anywhere.']);
     this.moment('takedown', kind);
   }
 
@@ -415,7 +415,7 @@ export class PoliceTakedown implements Layer, Handover {
     this.cap = this.c.speed; this.downFor = 0;
     if (this.now instanceof Hem && this.now.caught) return;
     this.end();
-    this.say(this.unit(by), ['Their engine is toast. Moving in.', 'Suspect vehicle disabled.']);
+    this.say(this.unit(by), ['{His} engine is toast. Moving in.', 'Suspect vehicle disabled.']);
     this.moment('takedown-down', cause);
   }
 

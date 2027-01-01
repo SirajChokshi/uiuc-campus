@@ -1,4 +1,5 @@
 
+import { keepLook } from './people-hours9/gender-look.ts';
 import type { XZ } from '../../core/data.ts';
 import type { SurveyItem } from '../interiors/api.ts';
 import type { Part } from './casting.ts';
@@ -160,7 +161,7 @@ function sitIn(q: Part, s: Seat) {
   if (q.seat) q.seat.taken = false;
   if (q.station) q.station.taken = false;
   s.taken = true;
-  Object.assign(q, { role: 'seat', at: s.at, yaw: s.yaw, lift: s.lift, anim: 'sit', acts: ['sit'], seat: s, station: undefined, wander: undefined, look: { ...q.look, backpack: false } });
+  Object.assign(q, { role: 'seat', at: s.at, yaw: s.yaw, lift: s.lift, anim: 'sit', acts: ['sit'], seat: s, station: undefined, wander: undefined, look: { ...keepLook(q.look), backpack: false } });
 }
 
 

@@ -1,5 +1,6 @@
 import type { XZ } from '../../../core/data.ts';
 import type { VehicleKind } from '../../vehicles/api.ts';
+import { isGender, nameGender } from '../../characters/api.ts';
 import type { ActivityInfo } from '../api.ts';
 import type { Gig, GigCategory, GigNeed } from '../cabby-core/api.ts';
 import { GIGS_COLOR, type GigFacts } from '../cabby-core/parts.ts';
@@ -169,8 +170,10 @@ export function describeGig(a: Listed, f: GigFacts, w: Surround): Gig | null {
   else where = w.places.named(a.at, `${a.description ?? ''} ${s.text}`) ?? (s.site && dist(s.site.at, a.at) < 60 ? s.site.name : w.places.where(a.at));
 
   const blocked = w.refusal || (f.busy ? 'Finish the current activity first' : '');
+  const client = clientOf(a, trade, s, here ? f.here : a.at, w), named = nameGender(client);
+  const clientGender = named && client === s.speaker && s.gender ? s.gender : isGender(named) ? named : undefined;
   return {
-    id: a.id, kind: a.kind, title: titleOf(a.name, trade.label), client: clientOf(a, trade, s, here ? f.here : a.at, w), blurb: told.blurb || a.description || trade.label,
+    id: a.id, kind: a.kind, title: titleOf(a.name, trade.label), client, ...(clientGender ? { clientGender } : {}), blurb: told.blurb || a.description || trade.label,
     category: trade.category, label: trade.label, color: a.color ?? packKinds.get(a.kind)?.color ?? GIGS_COLOR,
     pay, estimate: here || s.bonus || s.scripted || !s.ok || Math.abs(s.pay - a.reward) > 5, distance: here ? 0 : Math.round(dist(a.at, f.here)), seconds: estimate(a, s, ride, told, trade.category, worth, trade.longer),
     at: [at[0], at[1]], where: brief(where), startsHere: here, needs, ...(blocked ? { blocked } : {}),

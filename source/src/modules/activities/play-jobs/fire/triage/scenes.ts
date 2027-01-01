@@ -1,10 +1,12 @@
 import type { XZ } from '../../../../../core/data.ts';
+import { personaOf } from '../../../../characters/api.ts';
 import { dist } from '../../../graph.ts';
 import { local, type Stop } from '../../../packs/jobs/roads.ts';
 import { hardness, mix } from '../../../packs/jobs/rules.ts';
 import { pick } from '../../../sites.ts';
 import { REACH, type Call, type Facade, type Lines, type Place, type PlanCtx, type Recipe, type Setting, type SpotSpec, type StakesSpec, type VictimSpec } from '../api.ts';
 import { find, makeCall } from '../kit.ts';
+import { fireRole } from '../people.ts';
 import { facadeOf, groundSpot, onFacade, sideOf, wallSpot } from '../scout/scout.ts';
 import { grit } from '../sim/sim.ts';
 import { across, ahead, aside, facing, fitting, inLot, joins, near, onward, Plot, porchOf, slide, tapFor, watchers } from './ground.ts';
@@ -15,13 +17,14 @@ type Job = StakesSpec | VictimSpec;
 const decoyCost = (level: number) => mix(9, 8.4, hardness(level));
 const work = (c: PlanCtx, s: number) => s * (1 + (grit(c.level) - 1) * 0.4);
 
-const PEOPLE = ['Theo', 'Dana', 'Marcus', 'Lena', 'Omar', 'Jess', 'Ravi', 'Bea', 'Kofi', 'Nina'];
+export const PEOPLE = ['Theo', 'Dana', 'Marcus', 'Lena', 'Omar', 'Jess', 'Ravi', 'Bea', 'Kofi', 'Nina', 'Jordan'];
+export const trapped = (seed: number, role: string, home = '') => personaOf({ role: fireRole(role, home), seed, names: PEOPLE });
 
 function stake(at: number, n: Note, catches?: number): StakesSpec {
   return { at, fuse: 0, what: n.bar, ...(catches === undefined ? {} : { catches }), extra: { triage: n } };
 }
-function person(name: string, role: string, at: XZ, blocker: number, how: VictimSpec['how'], n: Omit<Note, 'bar' | 'goal'> & { goal?: string }, out?: XZ): VictimSpec {
-  return { name, role, at, safe: at, blockers: [blocker], fuse: 0, how, extra: { triage: { bar: `Free ${name}`, goal: `Free ${name} the ${role.toLowerCase()}`, ...n }, ...(out ? { out } : {}) } };
+function person({ name, gender }: ReturnType<typeof trapped>, role: string, at: XZ, blocker: number, how: VictimSpec['how'], n: Omit<Note, 'bar' | 'goal'> & { goal?: string }, out?: XZ, home = ''): VictimSpec {
+  return { name, gender, role, at, safe: at, blockers: [blocker], fuse: 0, how, extra: { triage: { bar: `Free ${name}`, goal: `Free ${name} the ${role.toLowerCase()}`, ...n }, home, drawn: true, ...(out ? { out } : {}) } };
 }
 
 const fit = (long: string, short: string) => (long.length < 78 ? long : short);
@@ -76,7 +79,7 @@ const LOTS = [
   },
 ] as const;
 
-function lotScene(c: PlanCtx, p: Place, t: (typeof LOTS)[number], who: string): Scene | null {
+function lotScene(c: PlanCtx, p: Place, t: (typeof LOTS)[number], seed: number): Scene | null {
   if (!p.bays || p.bays.length < 4) return null;
   const kerb = p.setting === 'kerb', from = local(p.stop.center, p.stop.yaw, -30);
   const bays = [...p.bays];
@@ -104,7 +107,8 @@ function lotScene(c: PlanCtx, p: Place, t: (typeof LOTS)[number], who: string): 
   order.push(stake(guard, { ...t.guard, over: guard + 2 }, guard + 2));
   if (full) order.push(stake(1, t.load));
   if (!stand) return null;
-  order.unshift(person(who, t.role, stand, spots.indexOf(trap), 'cornered', { why: `${who} is pinned behind that fire`, cheer: t.cheer, groan: t.groan }));
+  const v = trapped(seed, t.role), who = v.name;
+  order.unshift(person(v, t.role, stand, spots.indexOf(trap), 'cornered', { why: `${who} is pinned behind that fire`, cheer: t.cheer, groan: t.groan }));
   const stop = kerb && spots.every((q) => dist(p.stop.center, q.at) <= REACH) ? p.stop : stopNear(c, p.stop, spots, 1);
   if (!stop) return null;
   plot.stop = stop;
@@ -121,13 +125,13 @@ function lotScene(c: PlanCtx, p: Place, t: (typeof LOTS)[number], who: string): 
 }
 
 export function lot(c: PlanCtx): Call | null {
-  const t = pick(LOTS, c.rng), who = pick(PEOPLE, c.rng), lay = (p: Place) => lotScene(c, p, t, who);
+  const t = pick(LOTS, c.rng), seed = Math.floor(c.rng() * 1e6), lay = (p: Place) => lotScene(c, p, t, seed);
   const s = scoutFor(c, ['lot'], { bays: 6 }, lay) ?? scoutFor(c, ['lot'], { bays: 4 }, lay);
   return s && finish(c, 'lot', s);
 }
 export function kerbLot(c: PlanCtx): Call | null {
-  const t = pick(LOTS, c.rng), who = pick(PEOPLE, c.rng);
-  const s = scoutFor(c, ['kerb'], { bays: 4 }, (p) => lotScene(c, p, t, who));
+  const t = pick(LOTS, c.rng), seed = Math.floor(c.rng() * 1e6);
+  const s = scoutFor(c, ['kerb'], { bays: 4 }, (p) => lotScene(c, p, t, seed));
   return s && finish(c, 'lot', s);
 }
 
@@ -152,7 +156,7 @@ function neighbours(c: PlanCtx, p: Place, f: Facade) {
 const short = (n: string) => n.replace(/ (Restaurant|Kitchen|Grill|Cafe|Café)$/i, '').trim();
 const named = (n: string | undefined, tail: string, plain: string) => (n && `${short(n)} ${tail}`.length <= 22 ? `${short(n)} ${tail}` : plain);
 
-function rowScene(c: PlanCtx, p: Place, who: string, strict: boolean): Scene | null {
+function rowScene(c: PlanCtx, p: Place, seed: number, strict: boolean): Scene | null {
   const f = p.facade;
   if (!f || dist(f.at, p.stop.center) > 20) return null;
   const nb = neighbours(c, p, f);
@@ -199,9 +203,10 @@ function rowScene(c: PlanCtx, p: Place, who: string, strict: boolean): Scene | n
     sized(groundSpot('grease', grease, yaw, 'Fryer oil bin', 1), work(c, 1.6), 0.75),
     Math.abs(dineU - gu) > 2.5 ? wallSpot(g, 'window', dineU, g.floors > 1 ? 1 : 0, 'Dining room', 4) : wallSpot(f, 'window', U(-h * 0.3), 1, 'Dining room', 4),
   ];
+  const v = trapped(seed, 'Line cook'), who = v.name;
   const order: Job[] = [
     stake(3, { bar: 'Dining room', goal: 'Douse the fryer oil before it spreads', why: 'That oil bin is about to light the dining room', icon: 'shield', over: 4, won: 'Dining room safe!', lost: 'Oil went up!', cheer: 'Table for two is still available!', groan: 'I told them to empty that oil in March.' }, 4),
-    person(who, 'Line cook', stand, 2, doorU === f.door && !porch ? 'door' : 'cornered', { why: `${who} can’t get past the burning bins`, cheer: 'Thanks! Soup’s on the house. It’s mostly water now.', groan: 'I vaulted the counter. Don’t tell my manager.' }, f.out),
+    person(v, 'Line cook', stand, 2, doorU === f.door && !porch ? 'door' : 'cornered', { why: `${who} can’t get past the burning bins`, cheer: 'Thanks! Soup’s on the house. It’s mostly water now.', groan: 'I vaulted the counter. Don’t tell my manager.' }, f.out),
     stake(1, { bar: treat, goal: fit(`Save the ${treat.toLowerCase()} at ${shop}`, `Save the ${treat.toLowerCase()}`), why: `That kitchen holds ${full}`, icon: kind === 'coffee' || kind === 'tea' ? 'coffee' : 'food', won: `${treat} saved!`, lost: 'Well done. Too done.', cheer: 'Lunch is back on! Extra crispy today.', groan: 'New special: everything blackened.' }),
   ];
   const stop = stopNear(c, p.stop, spots, 0);
@@ -220,8 +225,8 @@ function rowScene(c: PlanCtx, p: Place, who: string, strict: boolean): Scene | n
 }
 
 export function row(c: PlanCtx): Call | null {
-  const who = pick(PEOPLE, c.rng);
-  const s = scoutFor(c, ['kitchen'], { width: 12 }, (p) => rowScene(c, p, who, true)) ?? scoutFor(c, ['kitchen'], { width: 10 }, (p) => rowScene(c, p, who, false));
+  const seed = Math.floor(c.rng() * 1e6);
+  const s = scoutFor(c, ['kitchen'], { width: 12 }, (p) => rowScene(c, p, seed, true)) ?? scoutFor(c, ['kitchen'], { width: 10 }, (p) => rowScene(c, p, seed, false));
   return s && finish(c, 'row', s);
 }
 
@@ -234,7 +239,7 @@ const HOMES = [
 
 const bigWall = (f: Facade, u: number, label: string) => (f.floors <= 2 && f.height < 9 ? wallSpot(f, 'roof', u, 0, label, 1) : wallSpot(f, 'window', u, 1, label, 1));
 
-function jumpScene(c: PlanCtx, p: Place, t: (typeof HOMES)[number], a: string): Scene | null {
+function jumpScene(c: PlanCtx, p: Place, t: (typeof HOMES)[number], seed: number): Scene | null {
   const f = p.facade;
   if (!f || dist(f.at, p.stop.center) > 22) return null;
   const g = across(c.roads, f, p.stop, 7);
@@ -262,8 +267,9 @@ function jumpScene(c: PlanCtx, p: Place, t: (typeof HOMES)[number], a: string): 
   const table = spreadU === undefined ? plot.claim(near(g, winU + away * 2, out + 0.5), 0.9, 1) : null;
   const more = spreadU !== undefined || !!table;
   if (more) spots.push(table ? groundSpot('table', table, facing(g), 'Picnic table', 4) : wallSpot(g, 'window', spreadU!, 0, 'Next room', 4));
+  const home = g.building.name ?? '', v = trapped(seed, 'Resident', home), a = v.name;
   const order: Job[] = [
-    person(a, 'Resident', stand, 2, doorU === g.door && !porch ? 'door' : 'cornered', { goal: `Free ${a} across the street`, why: `The fire jumped the street and trapped ${a}`, cheer: 'I was napping! What a way to wake up.', groan: 'Took the window. Nailed the landing. Mostly.' }, g.out),
+    person(v, 'Resident', stand, 2, doorU === g.door && !porch ? 'door' : 'cornered', { goal: `Free ${a} across the street`, why: `The fire jumped the street and trapped ${a}`, cheer: 'I was napping! What a way to wake up.', groan: 'Took the window. Nailed the landing. Mostly.' }, g.out, home),
     stake(1, { bar: t.treat, goal: `Save the ${t.treat.toLowerCase()} across the street`, why: `${t.full} in that room`, icon: t.icon, won: t.won, lost: t.lost, cheer: t.cheer, groan: t.groan }, more ? 3 : undefined),
   ];
   if (c.level >= 4) {
@@ -300,9 +306,9 @@ function jumpScene(c: PlanCtx, p: Place, t: (typeof HOMES)[number], a: string): 
 }
 
 export function jump(c: PlanCtx): Call | null {
-  const t = pick(HOMES, c.rng), who = pick(PEOPLE, c.rng);
+  const t = pick(HOMES, c.rng), seed = Math.floor(c.rng() * 1e6);
   for (let i = 0; i < (c.rough ? 1 : 3); i++) {
-    const s = scoutFor(c, ['apartments', 'house', 'dorm'], { width: 8 }, (p) => jumpScene(c, p, t, who));
+    const s = scoutFor(c, ['apartments', 'house', 'dorm'], { width: 8 }, (p) => jumpScene(c, p, t, seed));
     if (s) return finish(c, 'jump', s);
   }
   return null;

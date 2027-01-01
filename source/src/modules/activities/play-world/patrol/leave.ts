@@ -13,6 +13,7 @@ import { forget, held } from '../../play-real/jobs/enrol.ts';
 import type { Sites } from '../../sites.ts';
 import type { QuestWorld } from '../api.ts';
 import { adoptCar } from '../hooks.ts';
+import { driverOf, seatDriver, seedOf, shownLook } from '../persona.ts';
 
 export interface Street { ctx: Ctx; w: QuestWorld; sites: Sites; routes: Routes; rng: () => number }
 
@@ -95,6 +96,7 @@ export class Car extends Leaver {
     this.home = null; this.awaited = false;
     if (!this.drivable) { this.park(); return; }
     v.unoccupied = false; v.siren = false;
+    driverOf(st.ctx.services.characters, v, { seed: seedOf(`patrol:${v.id}`), outfit: v.kind === 'police' ? 'police' : 'casual', backpack: false });
     this.mode = 'drive'; this.going = true; this.still = 0; this.mark = this.at;
     st.ctx.services.traffic?.release(v);
     if (!this.hurry && adoptCar(st.ctx, v)) { this.adopted = true; return; }
@@ -226,7 +228,11 @@ export class Walker extends Leaver {
     this.mode = 'in'; this.car = car;
     if (car) { car.leave(1); car.awaited = true; }
   }
-  private seated() { const c = this.car; this.car = null; this.drop(); if (c?.usable) c.setOff(); }
+  private seated() {
+    const c = this.car, C = this.st.ctx.services.characters;
+    if (c?.usable) seatDriver(C, c.v, shownLook(this.f.ch, undefined, { role: 'driver' }, C));
+    this.car = null; this.drop(); if (c?.usable) c.setOff();
+  }
 
   private walkOff() {
     if (this.car) { const c = this.car; this.car = null; if (c.alive() && c.awaited) c.park(); }

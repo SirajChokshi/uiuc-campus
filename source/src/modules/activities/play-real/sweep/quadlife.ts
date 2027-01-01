@@ -5,10 +5,13 @@ import type { Ctx } from '../../../../core/types.ts';
 import type { Appearance, RideFit } from '../../../characters/api.ts';
 import type {} from '../../../pedestrians/api.ts';
 import type { Role, Thing } from '../api.ts';
+import { ahead } from '../cast/gender.ts';
+import { bodyGender, genderLook, keepLook, partName } from '../../play-uniforms/gender.ts';
 import { roster, rosterOf, type Hold, type Loose } from './enrol.ts';
 
 const holds = new WeakMap<object, Hold>();
 const looks = new WeakMap<object, Appearance>();
+const names = new WeakMap<object, string>();
 const fits = new WeakMap<object, RideFit>();
 const perched = new WeakSet<object>();
 export const seatOn = (c: Loose, fit: RideFit) => { fits.set(c, fit); perched.add(c.c); };
@@ -20,14 +23,14 @@ export function unperch(ctx: Ctx) {
   C.double = (d, look, name) => {
     const c = d.character();
     if (c && perched.has(c)) { const anim = d.anim.bind(d); d.anim = () => { const a = anim(); return a === 'ride' ? 'sit' : a; }; }
-    return make(d, look, name);
+    return make(d, ahead(look ?? {}, name, 'extra'), name);
   };
   return true;
 }
 const tags = new WeakMap<Object3D, { what: string; name: string }>();
 
 export const held = (c: object) => holds.get(c)?.held === true;
-export const noteCast = (c: object, look: Appearance) => { looks.set(c, { backpack: false, ...look }); };
+export const noteCast = (c: object, look: Appearance, who?: string) => { looks.set(c, keepLook({ backpack: false, ...look }, 'quad visitor', undefined, who)); if (who) names.set(c, who); };
 export function tag<T extends Object3D>(o: T, what: string, name: string): T { tags.set(o, { what, name }); return o; }
 
 export function piece<T>(k: Loose, parent: Object3D, merged: T, x: number, y: number, z: number, yaw: number, what: string, name: string, draw: (p: T, x: number, y: number, z: number, yaw: number) => void) {
@@ -56,7 +59,7 @@ export function openArena(a: Loose, who: string) {
     const sticks: Object3D[] = seat >= 0 ? crew[seat].st.sticks : [];
     const put = (at: V3, yaw: number) => toLocal(c, a, at, yaw);
     const h: Hold | null = r.enrol(c.c, {
-      source: 'quadlife', role, name: lead ? who : '', look: looks.get(c), activity,
+      source: 'quadlife', role, ...enrolled(c, lead ? who : '', a.s.ctx), activity,
       touchable: () => !a.body && a.s.live,
       judge: () => a.phase === 'over',
       take: () => {
@@ -89,6 +92,11 @@ export function openArena(a: Loose, who: string) {
     if (t) made.push(t);
   }
   a.s.cleanup(() => { for (const h of mine) h.drop(); for (const t of made) t.remove(); });
+}
+export function enrolled(c: Loose, lead: string, ctx: Ctx) {
+  const C = ctx.services?.characters, noted = looks.get(c), was = c.c.appearance ?? noted ?? {}, look = genderLook(was, { role: noted?.role || was.role || 'quad visitor', gender: bodyGender(c.c, C, was) ?? undefined }, C);
+  const name = names.get(c) ?? lead;
+  return { name: name ? partName(name, look.gender) : '', look };
 }
 const returning = new WeakMap<object, { x: number; z: number; sit: () => void }>();
 export function regroup(a: Loose, dt: number) {

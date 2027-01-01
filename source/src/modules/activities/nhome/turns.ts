@@ -3,6 +3,7 @@ import type { Ctx } from '../../../core/types.ts';
 import '../../audio/api.ts';
 import type { OfferView } from '../missions/cards.ts';
 import { routeOffers } from '../phone-offers/hook.ts';
+import { RoamStart, storyOwed, tendRoam } from '../free-roam/waits/roam.ts';
 
 export type Lesson = 'find' | 'skate' | 'crowd' | 'car';
 
@@ -32,6 +33,7 @@ export interface Invite {
   id: string; at: XZ; who: string; text: string;
   mark(): void;
   tell(): void;
+  lost?(id: string): void;
 }
 
 const queues = new WeakMap<object, Turns>();
@@ -48,6 +50,7 @@ export function paceTurns(f: object, dt: number) {
   let q = loops.get(f);
   if (!q) loops.set(f, (q = new Turns(f as Loop)));
   q.update(dt);
+  tendRoam((f as Loop).d.ctx, dt);
   routeOffers(f, q.handing);
 }
 export function turnRank(f: object, usual: number) { return loops.get(f)?.rank(usual) ?? usual; }
@@ -69,15 +72,25 @@ export class Turns {
   private asked = new Map<Lesson, number>();
   private first?: Lead;
   private spot?: { lead: Lead; at: XZ; over: boolean };
+  private roam: RoamStart;
 
   constructor(f: Loop) {
     this.f = f; this.ctx = f.d.ctx;
     const ev = this.ctx.events;
+    this.roam = new RoamStart(this.ctx, (f.d as { eco?: { num(k: string): number; set(k: string, v: number): void } }).eco);
     owners.set(this.ctx, this);
-    ev.on('activity:end', (e) => { if (e.activity?.kind === 'intro') this.begin(e.success); this.ended = this.roamed; });
-    ev.on('activity:start', () => { this.handoff = false; this.call = undefined; this.first = undefined; this.until = -1; this.kept = -Infinity; });
+    ev.on('activity:end', (e) => { if (e.activity?.kind === 'intro') this.opened(e.success); this.ended = this.roamed; });
+    ev.on('activity:start', (e) => { this.drop(e?.activity?.id ?? ''); this.handoff = false; this.call = undefined; this.first = undefined; this.until = -1; this.kept = -Infinity; });
     ev.on('activity:discovered', () => { if (this.on) { const was = this.kept; this.claim('find'); if (this.roamed - this.ended < 30) this.kept = was; } });
   }
+
+  private opened(won: boolean) {
+    this.roam.opened();
+    if (!this.roam.began) { this.begin(won); return; }
+    if (won && !this.handoff && storyOwed(this.ctx)) this.passOn();
+  }
+  private passOn() { if (this.f.guided && this.on) { this.handoff = true; this.waited = 0; this.quiet = 0; } }
+  private drop(id: string) { const c = this.call; this.call = undefined; c?.lost?.(id); }
 
   private begin(won: boolean) {
     if (!this.f.guided || this.on) return;
@@ -103,7 +116,8 @@ export class Turns {
   claim(what: Lesson) { if (this.on) { this.given.add(what); this.last = this.roamed; this.until = this.kept = this.roamed + LESSONS[what].lasts; this.quiet = 0; } }
 
   invite(i: Invite) {
-    this.begin(true);
+    if (this.roam.began) { if (this.f.guided && !this.on) { this.on = true; this.roamed = Math.min(this.roamed, SPAN - 60); queues.set(this.ctx, this); } if (!this.handoff) this.passOn(); }
+    else this.begin(true);
     if (!this.on || !this.handoff) return false;
     this.call = i;
     return true;
@@ -121,6 +135,7 @@ export class Turns {
   get handing() { return this.handoff; }
 
   update(dt: number) {
+    if (this.f.guided && this.roam.due(dt, this.on || !!this.f.b.run())) this.begin(false);
     if (!this.on) return;
     const f = this.f;
     if (f.b.run()) { this.quiet = 0; return; }
@@ -129,6 +144,7 @@ export class Turns {
     if (this.roamed > SPAN && !this.handoff) { this.stop(); return; }
     if (!this.ready('find')) this.voice.journal?.hold(0.6);
     if (this.handoff) this.pass(dt);
+    else if (!f.lead && this.roam.holds(this.roamed)) this.hold();
     else if (!f.lead && this.roamed < this.kept + 2) this.hold();
     if (this.first && f.lead !== this.first) this.first = undefined;
   }
@@ -171,7 +187,7 @@ export class Turns {
     if (this.spot?.lead !== l) this.spot = { lead: l, at: [here[0], here[1]], over: false };
     const s = this.spot;
     if (gapTo(s.at, here) > 3) { s.over = false; s.at = [Infinity, Infinity]; return usual; }
-    if (l === this.first) return 1.5;
+    if (l === this.first && !this.roam.began) return 1.5;
     const p = this.ctx.interactions.active.find((q) => q.action === 'interact');
     if (p && p.label !== f.boundLabel) s.over = SHUT.test(p.label);
     return s.over ? 1.5 : usual;

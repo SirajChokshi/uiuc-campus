@@ -12,10 +12,11 @@ import { clock } from '../../store.ts';
 import { BOOK_TIP, Chase, CLERK, BOT, MAKER, type Spec } from './chase.ts';
 import { ambushable, coursesFor, type Course } from './courses.ts';
 import { MOODS, parOf, scoreOf, type Mood } from './moods.ts';
+import { castGender, speakOf } from '../persona.ts';
 
 export const ROVER_ABOUT = 'Biscuit the book rover has bolted with overdue library books. Read his mood, then wear him out, head him off, lure him in or save his spilled books. For gold: catch him quickly, play to his mood and save spilled books.';
 
-const SIGNED = ['One overdue robot, returned. No fines this time.', 'Tell Ines next time she can use the book drop.', 'All accounted for. Even “Advanced Snacks.”'];
+const SIGNED = ['One overdue robot, returned. No fines this time.', speakOf('Tell Ines next time {she} can use the book drop.', castGender({ role: 'inventor', name: MAKER })), 'All accounted for. Even “Advanced Snacks.”'];
 const SAVED = ['And you rescued the strays! Honorary librarian status granted.', 'Not a page bent. I’m putting you on the staff picks shelf.'];
 
 export const debug = { force: '', moods: MOODS.map((m) => m.id), courses: [] as string[] };

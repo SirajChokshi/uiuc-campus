@@ -1,7 +1,9 @@
 import type { Appearance } from '../../../../characters/api.ts';
+import { seedFor, wear, type Look } from '../../../packs/jobs/people.ts';
 import type { Rng } from '../../../packs/jobs/roads.ts';
 import { pick } from '../../../sites.ts';
 import type { Lines, Place } from '../api.ts';
+import { fireRoleAt } from '../people.ts';
 
 export const VARIANTS = ['kitchen', 'dorm', 'roof', 'nextdoor', 'lab'] as const;
 export type Variant = (typeof VARIANTS)[number];
@@ -78,10 +80,11 @@ export const SCRIPTS: Record<Variant, Script> = {
   },
 };
 
+const script = (v: Variant, p: Place): Script => (v === 'dorm' && p.setting === 'apartments' ? { ...SCRIPTS.dorm, ...FLATS } : SCRIPTS[v]);
 const fill = (t: string, p: Place, or: string) => { const s = t.replace('{p}', p.name); return s.length < 80 ? s : or; };
 
 export function linesOf(v: Variant, p: Place, rng: Rng, more: Partial<Lines> = {}): Lines {
-  const S = scriptOf(v, p), t = pick(S.tales, rng);
+  const S = script(v, p), t = pick(S.tales, rng);
   return { title: S.title, goal: S.goal, advice: S.advice, who: t.who, here: t.here, bye: t.bye,
     call: fill(t.call, p, `${S.title}! Get moving!`), go: fill('Race to {p}', p, 'Race to the fire'), ...more };
 }
@@ -100,7 +103,12 @@ export const FLATS: Partial<Script> = {
   ],
 };
 
-export const scriptOf = (v: Variant, p: Place): Script => (v === 'dorm' && p.setting === 'apartments' ? { ...SCRIPTS.dorm, ...FLATS } : SCRIPTS[v]);
+export function callerOf(v: Variant, p: Place, who?: string): Look {
+  const S = script(v, p), role = who || S.tales[0].who;
+  return wear({ ...S.look, seed: seedFor(`${p.name}:${v}`) }, { role: fireRoleAt(role, p), name: role });
+}
+
+export const scriptOf = (v: Variant, p: Place, who?: string): Script => ({ ...script(v, p), look: callerOf(v, p, who) });
 
 export function labRooms(name: string): readonly [string, string, string, string] {
   if (/comput|siebel|electr|everitt/i.test(name)) return ['Smoky office', 'Overclocked server', 'Server rack', 'Robotics lab'];

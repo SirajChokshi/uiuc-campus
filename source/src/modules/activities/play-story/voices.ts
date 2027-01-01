@@ -1,3 +1,4 @@
+import { about } from './people.ts';
 import type { Line } from '../packs/story/cast.ts';
 
 export type Trouble = 'clock' | 'fragile' | 'tail' | 'cargo';
@@ -5,12 +6,12 @@ export type Trouble = 'clock' | 'fragile' | 'tail' | 'cargo';
 const MORE_TIME: Record<string, string> = {
   Junie: 'I talked them into waiting a bit longer. We’ve got this!',
   Arlo: 'I found some spare seconds in the budget. Don’t waste them.',
-  Bea: 'Darling, I stalled him. Take the scenic route if you must.',
+  Bea: about('Chip', 'Darling, I stalled {him}. Take the scenic route if you must.'),
   Sal: 'I hit snooze on the whole thing. More time for us.',
   Chip: 'I moved the deadline. Founders can do that.',
 };
 const GENTLER: Record<Exclude<Trouble, 'clock'>, Line> = {
-  fragile: 'Arlo: I added a second coat of glue. He can take a few more knocks.',
+  fragile: about('Sir Acorn', 'Arlo: I added a second coat of glue. {He} can take a few more knocks.'),
   tail: 'Bea: Chip promised to ease off and wait longer if we fall behind.',
   cargo: 'Sal: Mo’s slowing down. And honestly, we can lose a few more boxes.',
 };

@@ -1,5 +1,7 @@
+import { firstName } from '../../../characters/api.ts';
 import type { Icon } from '../../icons.ts';
 import type { Cargo } from '../../njobs/veocargo.ts';
+import { type Namer } from '../persona.ts';
 
 export const KINDS = ['fragile', 'rival', 'detour', 'relay', 'scatter', 'melt'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -77,6 +79,7 @@ export const ERRANDS: readonly Errand[] = [
 ];
 
 export const FRIENDS = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena'];
+export const friendNamer: Namer = (g, s, used) => firstName(g, s, FRIENDS.filter((n) => !used.has(n)));
 
 export const CROWDS: readonly { name: string; warn: string; lines: string[] }[] = [
   { name: 'Class change', warn: 'Class just let out on the short way!', lines: ['Whoa, bike!', 'On your left? My left?', 'I’m late too!'] },

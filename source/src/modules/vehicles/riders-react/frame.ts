@@ -1,6 +1,8 @@
 import type { Object3D } from 'three/webgpu';
+import { borrowing } from '../../../core/peaceful-borrow/borrow.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Character } from '../../characters/api.ts';
+import { keptBorrow } from '../peaceful-borrow-keep/keep.ts';
 import { frame, spot } from '../roadlife/state.ts';
 import type { Car } from '../vehicle.ts';
 
@@ -27,7 +29,9 @@ export class Frame {
   lose() { if (this.state === 'there') this.state = 'gone'; }
   check(ctx: Ctx, all: readonly Car[] | null): FrameState {
     const v = this.v, S = ctx.services;
-    if (taken.has(v) || v.driver === 'player' || S.player?.vehicle === v || S.vehicles?.current === v || (v.rider && v.riderMine)) return (this.state = 'stolen');
+    const mine = taken.has(v) || v.driver === 'player' || S.player?.vehicle === v || S.vehicles?.current === v || (!!v.rider && v.riderMine);
+    if (keptBorrow(v) || (mine && borrowing())) return (this.state = 'gone');
+    if (mine) return (this.state = 'stolen');
     if (this.state !== 'there') return this.state;
     const moved = Math.hypot(v.position.x - this.x, v.position.z - this.z);
     if (!v.alive || v.wrecked || v.disabled || (all && !all.includes(v)) || moved > 12 || (!this.ai && v.driver === 'ai')) this.state = 'gone';

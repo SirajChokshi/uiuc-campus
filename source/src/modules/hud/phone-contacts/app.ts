@@ -1,3 +1,5 @@
+import { bodyGender } from '../../activities/phone-offers/people.ts';
+import type { Gender } from '../../characters/api.ts';
 import type { AppHost, AppIcon, Child, Contact, Glyph, KeyHint, Message, Page, PageSpec, PhoneApp, Thread } from '../phone-os/api.ts';
 import { safe, type OS } from '../phone-os/os.ts';
 import { face, REPLY } from '../phone-messages/list-avatar.ts';
@@ -43,7 +45,7 @@ export function contactsApp(os: OS): PhoneApp {
     };
   };
   const brief = (t: Thread | undefined) => (t ? `${lastOf(t)?.id ?? ''}:${t.messages.length}:${t.unread > 0 ? 1 : 0}:${awaiting(t) ? 1 : 0}` : '');
-  const look = (c: Contact) => `${c.id}:${c.name}:${c.about ?? ''}:${c.color ?? ''}:${c.emoji ?? ''}`;
+  const look = (c: Contact) => `${c.id}:${c.name}:${c.about ?? ''}:${c.color ?? ''}:${c.emoji ?? ''}:${c.gender ?? ''}`;
 
   const picture = (id: string, size: 'thumb' | 'full', cls: string) => {
     const img = ui.el('img', cls);
@@ -60,10 +62,13 @@ export function contactsApp(os: OS): PhoneApp {
     return c;
   };
 
+  const myGender = () => bodyGender(ctx.services.player?.character, ctx.services.characters) ?? undefined;
+  const mySelfie = () => portrait(phone.photos?.list ?? [], myGender(), phone.load<Record<string, Gender>>('selfies', {}));
   const myFace = (size: number) => {
-    const a = ui.avatar({ name: ME, glyph: 'person-fill', color: 'gray', size });
+    const gender = myGender();
+    const a = ui.avatar({ name: ME, glyph: 'person-fill', color: 'gray', size, gender });
     a.classList.add('ct-me-face');
-    const p = portrait(phone.photos?.list ?? []);
+    const p = mySelfie();
     if (p) a.append(picture(p.id, 'thumb', 'ct-img'));
     return a;
   };
@@ -194,7 +199,7 @@ export function contactsApp(os: OS): PhoneApp {
   }
 
   function mine(app: AppHost): PageSpec {
-    const w = watch(() => JSON.stringify(facts()) + (portrait(phone.photos?.list ?? [])?.id ?? ''));
+    const w = watch(() => JSON.stringify(facts()) + (mySelfie()?.id ?? '') + (myGender() ?? ''));
     const top = titled(() => ME);
     return {
       ...w.on, onShow(p) { w.on.onShow(p); top.onShow(p); },
@@ -226,7 +231,7 @@ export function contactsApp(os: OS): PhoneApp {
   function root(app: AppHost): PageSpec {
     const want = app.params.contact;
     if (typeof want === 'string' && entry(M, want)) app.push(card(app, want));
-    const w = watch(() => entries(M).map((e) => `${look(e.contact)}${e.thread?.unread ? '!' : ''}`).join('|') + (portrait(phone.photos?.list ?? [])?.id ?? ''));
+    const w = watch(() => entries(M).map((e) => `${look(e.contact)}${e.thread?.unread ? '!' : ''}`).join('|') + (mySelfie()?.id ?? '') + (myGender() ?? ''));
     let firsts: HTMLElement[] = [], many = false, shown = false, rail: HTMLElement | undefined;
     const hints: KeyHint[] = [];
 

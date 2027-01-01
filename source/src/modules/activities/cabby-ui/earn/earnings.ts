@@ -83,7 +83,7 @@ export function earningsTab(c: CabbyApp): Tab {
   function trip(r: Receipt, i: number): HTMLElement {
     const who = r.rider || 'Rider';
     return ui.tap(ui.div('cbe-trip',
-      face(ui, who, r.seed, 40),
+      face(ui, who, r.seed, 40, r),
       ui.div('cbe-grow',
         ui.div('cbe-trip-line', ui.div('cbe-trip-to cbe-grow', r.to || 'Trip'), ui.div('cbe-trip-pay', f.money(r.total))),
         ui.div('cbe-trip-line', ui.div('cbe-trip-sub cbe-grow', `${who} · ${f.clock(r.hour)}`),

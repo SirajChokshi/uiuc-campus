@@ -1,6 +1,6 @@
 import type { Object3D } from 'three/webgpu';
 import type { V3 } from '../../../core/physics.ts';
-import type { Appearance, Character } from '../../characters/api.ts';
+import type { Appearance, Character, Gender } from '../../characters/api.ts';
 import type { Actor, Ped } from '../../pedestrians/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { ActivityInfo } from '../api.ts';
@@ -26,6 +26,7 @@ export interface Person {
   readonly name: string;
   readonly source: string;
   readonly look?: Appearance;
+  readonly gender?: Gender;
   readonly activity: ActivityInfo | null;
   readonly position: V3;
   readonly yaw: number;

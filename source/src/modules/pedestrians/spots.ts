@@ -1,4 +1,5 @@
 import type { Area, Building, Business, Entrance, Prop, TransitStop, WorldData, XZ } from '../../core/data.ts';
+import { customRole, houseRole, Houses, teamRole } from './people-pdata9/members.ts';
 import { boundsOf, inPolygon, ringArea, yawForward, yawFromDir } from '../../core/geo.ts';
 import { makeRng } from '../../core/load.ts';
 import type { Anim } from '../characters/api.ts';
@@ -30,6 +31,7 @@ export interface Spot {
   business?: string;
   custom?: Custom;
   mode?: Gathering['kind'];
+  role?: string;
 }
 
 export interface Door { x: number; z: number; yaw: number; ax: number; az: number; building: Building }
@@ -65,11 +67,13 @@ export class Spots {
   private areas = new Grid<Area>(TILE);
   private customs = new Grid<{ g: Gathering; at: XZ; h: NetHit; door: boolean }>(TILE);
   around: Surroundings = {};
+  readonly houses: Houses;
   private net: WalkNet; private obs: Obstacles; private demand: Demand;
   private entrances: (b: Building) => Entrance[];
 
   constructor(data: WorldData, net: WalkNet, obs: Obstacles, demand: Demand, entrances: (b: Building) => Entrance[]) {
     this.net = net; this.obs = obs; this.demand = demand; this.entrances = entrances;
+    this.houses = new Houses(data);
     for (const p of data.props ?? []) if (p.at && !p.landmark && isSeat(p)) this.props.insert(p, p.at[0], p.at[1]);
     for (const b of data.businesses ?? []) if (b.at && (b.level ?? 0) === 0 && !/interior|upper|basement/.test(b.storefront ?? '')) this.biz.insert(b, b.at[0], b.at[1]);
     for (const g of demand.customs.gatherings) {
@@ -174,7 +178,8 @@ export class Spots {
       if (!extra.custom && kind !== 'seat' && kind !== 'bus' && claimed.some((q) => Math.hypot(q.x - slots[0].x, q.z - slots[0].z) < 1.3)) return;
       if (!extra.anchor && kind !== 'bus' && fixed.length && held(slots, extra.custom ? 0.7 : 1)) return;
       if (!h || this.obs.crossesWall(h.x, h.z, x, z) || this.net.roadAt((h.x + x) / 2, (h.z + z) / 2, 0)) return;
-      spots.push({ kind, x, z, ch, slots, appeal, ax: h.x, az: h.z, ...extra });
+      const role = extra.role ?? (kind === 'seat' || kind === 'lawn' || extra.anchor ? this.houses.at(x, z) : null);
+      spots.push({ kind, x, z, ch, slots, appeal, ax: h.x, az: h.z, ...extra, ...(role ? { role } : {}) });
       if (extra.custom) claimed.push(...slots);
       if (extra.anchor) { claimed.push(...slots); fixed.push(...slots); }
     };
@@ -336,7 +341,7 @@ export class Spots {
       const off = front ? Math.min(open, h.edge.hw + 1.2) : Math.max(0, open - 1), ox = h.x + nx * off, oz = h.z + nz * off;
       const push = (kind: SpotKind, x: number, z: number, slots: Slot[], reach: number) => {
         const before = spots.length;
-        add(kind, x, z, g.ch, 0.95, slots, { custom: g.custom, mode: g.kind }, reach);
+        add(kind, x, z, g.ch, 0.95, slots, { custom: g.custom, mode: g.kind, role: customRole(g.custom.name ?? g.custom.id, kind === 'play', g.building) ?? undefined }, reach);
         return spots.length > before;
       };
       const crowded = (x: number, z: number, d: number) => spots.some((s) => Math.hypot(s.x - x, s.z - z) < d);
@@ -417,14 +422,14 @@ export class Spots {
           if (!this.ok(sx, sz, 0.3)) break;
           queue.push({ x: sx, z: sz, yaw: yawFromDir(-q.dx, -q.dz) + range(rng, -0.4, 0.4), taken: false });
         }
-        add('queue', x, z, 'night', 0.9, queue, { place: b.name, business: b.id });
+        add('queue', x, z, 'night', 0.9, queue, { place: b.name, business: b.id, role: customRole(b.name ?? '', false) ?? undefined });
         for (const o of [-4, -9, 9, 14]) {
           const gx = h.x + q.dx * o + nx * (off * 0.6), gz = h.z + q.dz * o + nz * (off * 0.6);
-          add('party', gx, gz, 'night', 0.85, ring(gx, gz, 3 + Math.floor(rng() * 3)), { place: b.name });
+          add('party', gx, gz, 'night', 0.85, ring(gx, gz, 3 + Math.floor(rng() * 3)), { place: b.name, role: customRole(b.name ?? '', false) ?? undefined });
         }
       } else {
         const o = range(rng, 2, 4) * (rng() < 0.5 ? -1 : 1), gx = x + q.dx * o, gz = z + q.dz * o;
-        if (ch === 'food' || rng() < 0.4) add('chat', gx, gz, ch, ch === 'food' ? 0.5 : 0.3, ring(gx, gz, 2 + Math.floor(rng() * 2)), { place: b.name, business: b.id });
+        if (ch === 'food' || rng() < 0.4) add('chat', gx, gz, ch, ch === 'food' ? 0.5 : 0.3, ring(gx, gz, 2 + Math.floor(rng() * 2)), { place: b.name, business: b.id, role: customRole(b.name ?? '', false) ?? undefined });
       }
     }
 
@@ -444,7 +449,7 @@ export class Spots {
         if ((e.main && rng() < 0.7) || rng() < 0.15) {
           const o = (rng() < 0.5 ? -1 : 1) * range(rng, 3, 5), gx = x + fx * 2.5 - fz * o, gz = z + fz * 2.5 + fx * o;
           const ch: Channel = /dorm|resid|apart|greek|frat/.test(b.kind) ? 'home' : /commerc|retail/.test(b.kind) ? 'shop' : /office/.test(b.kind) ? 'work' : 'campus';
-          if (this.ok(gx, gz, 1)) add('chat', gx, gz, ch, 0.5, ring(gx, gz, 2 + Math.floor(rng() * 2)), {}, 90);
+          if (this.ok(gx, gz, 1)) add('chat', gx, gz, ch, 0.5, ring(gx, gz, 2 + Math.floor(rng() * 2)), { role: houseRole(b) ?? undefined }, 90);
         }
       }
     }
@@ -479,9 +484,9 @@ export class Spots {
         const x = x0 + rng() * TILE, z = z0 + rng() * TILE;
         if (!inPolygon(a.polygon, x, z) || !this.ok(x, z, 1.4) || this.net.nearest(x, z, 3)) continue;
         if (spots.some((s) => Math.hypot(s.x - x, s.z - z) < 8) || (quad && rng() < 0.5)) continue;
-        if (a.kind === 'pitch') add('play', x, z, 'sport', 0.6, ring(x, z, 3 + Math.floor(rng() * 3), 3.5), {}, 60);
-        else if (rng() < 0.2) add('phone', x, z, 'leisure', 0.6, [{ x, z, yaw: rng() * 6.28, taken: false }], {}, 45);
-        else add('chat', x, z, 'leisure', 0.7 * strength + 0.15, ring(x, z, 2 + Math.floor(rng() * 4)), {}, 45);
+        if (a.kind === 'pitch') add('play', x, z, 'sport', 0.6, ring(x, z, 3 + Math.floor(rng() * 3), 3.5), { role: teamRole(a) ?? undefined }, 60);
+        else if (rng() < 0.2) add('phone', x, z, 'leisure', 0.6, [{ x, z, yaw: rng() * 6.28, taken: false }], { role: this.houses.at(x, z) ?? undefined }, 45);
+        else add('chat', x, z, 'leisure', 0.7 * strength + 0.15, ring(x, z, 2 + Math.floor(rng() * 4)), { role: this.houses.at(x, z) ?? undefined }, 45);
       }
     }
 

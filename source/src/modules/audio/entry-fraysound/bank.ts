@@ -3,6 +3,7 @@ import { IDLE } from '../action/reels.ts';
 import type { SoundDef } from '../catalog.ts';
 import type { Rng } from '../dsp.ts';
 import type { Mixer, PlayOpts, Register, Variant, Voice } from '../mixer.ts';
+import { byRegister, entryRegister, takeRegister } from '../voice/register.ts';
 import { withSlice } from '../samples.ts';
 import { EACH, KINDS, type Job, type Raw } from './forge.ts';
 import { Smith } from './smith.ts';
@@ -26,12 +27,12 @@ export function cutsOf(entries: Iterable<AssetEntry>) {
     if (e?.category !== 'audio' || !e.path || !x || !Array.isArray(x.takes)) continue;
     const cry = typeof x.takes_for === 'string' && Object.hasOwn(CRIES, x.takes_for) ? x.takes_for : null;
     if (!cry && !x.gamefx && !x.foley) continue;
-    for (const t of x.takes as { sound?: string; foley?: string; start: number; length: number; voice?: Register }[]) {
+    for (const t of x.takes as { sound?: string; foley?: string; start: number; length: number; voice?: Register; gender?: string }[]) {
       const name = cry ?? t?.sound ?? t?.foley;
       if (!t || typeof name !== 'string' || (!cry && !WANTED.has(name)) || !fits(t.start, t.length)) continue;
       const l = out.get(name);
       if (l && l[0].path !== e.path) continue;
-      const c = { path: e.path, start: t.start, length: t.length, voice: t.voice };
+      const c = { path: e.path, start: t.start, length: t.length, voice: cry ? takeRegister(t) ?? entryRegister(e) : t.voice };
       if (l) l.push(c); else out.set(name, [c]);
     }
   }
@@ -148,7 +149,7 @@ export class Bank {
     if (this.pools) return this.pools;
     const want = new Map<Cry, Cut[]>(), era = this.era;
     return (this.pools = soon().then(() => {
-      for (const [n, c] of Object.entries(CRIES)) { const l = this.index().get(n); if (l) want.set(c, l.slice(0, 24)); }
+      for (const [n, c] of Object.entries(CRIES)) { const l = this.index().get(n); if (l) want.set(c, byRegister(l, 12)); }
       return this.cut(want);
     }).then((cries) => (era === this.era ? this.forge.add({ kind: 'cries', cries }) : null)));
   }

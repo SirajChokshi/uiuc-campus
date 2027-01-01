@@ -1,3 +1,4 @@
+import type { Appearance, CharactersService } from '../../../characters/api.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
@@ -22,9 +23,14 @@ import { clockAt } from './courses.ts';
 import { Rough, type Blow } from './temper.ts';
 import type { Branch, Card, Setup, Stop } from './plan.ts';
 import { BRUSH, BRUSH_COST, MELT, THREAD, chosen, clamp, FALL_COST, judge, knock, rivalPace, thaw } from './rules.ts';
+import { castGender, castLook, recurringLook } from '../persona.ts';
 
 export const LEAD = 'Robin';
-export const rivalLook = (S: Setup) => kit.student(rngFrom(S.seed + ':rival'), { shirt: S.errand.rival!.shirt, backpack: false });
+export const rivalLook = (S: Setup, C?: CharactersService) => {
+  const { name, shirt } = S.errand.rival!, look = castLook(kit.student(rngFrom(S.seed + ':rival'), { shirt, backpack: false }), { role: 'rival rider', name, gender: castGender({ role: 'rival rider', name, seed: name }) }, C);
+  return recurringLook(C, { name, id: `cross:${name}`, gender: look.gender, shirt, backpack: false }, look, look.role);
+};
+export const friendLook = (q: Pick<Stop, 'friend' | 'gender' | 'role'>, plain: Appearance) => castLook(plain, { role: q.role ?? 'friend', name: q.friend, gender: q.gender ?? castGender({ role: q.role ?? 'friend', name: q.friend, seed: q.friend }) });
 const OTHER = '#ffc531', CALM = '#55c8ff', BUSY = '#ff8a3c', FOE = '#c08bff';
 const GRACE = 15;
 
@@ -96,7 +102,7 @@ export class Ride {
     for (const q of this.S.stops) this.posts.push({ q, f: null, tried: false, got: false, off: s.marker({ id: `cross:stop${q.branch}`, at: q.at, kind: 'goal', icon: 'star', label: `${q.friend}: ${q.what}`, color: OTHER }) });
     const foe = this.E.rival;
     if (foe) {
-      this.rival = Rival.make(s, this.lanes[this.S.rival].b.way, foe.shirt, rivalLook(this.S), this.set);
+      this.rival = Rival.make(s, this.lanes[this.S.rival].b.way, foe.shirt, rivalLook(this.S, s.ctx.services.characters), this.set);
       if (this.rival) { const r = this.rival; s.marker({ id: 'cross:rival', at: () => r.at, kind: 'rival', icon: 'bike', label: foe.name, color: FOE }); }
     }
     if (!this.locked) {
@@ -199,7 +205,7 @@ export class Ride {
       if (p.tried || p.got || dist(me, p.q.at) > 340) continue;
       p.tried = true;
       const w = this.lanes[p.q.branch].b.way.path, spot = [2.2, -2.2, 3, -3, 1.6, -1.6].map((r) => room(this.s, w, p.q.s, r)).find((q) => q && !this.s.sites.onRoadway(q)) ?? null;
-      if (spot) p.f = Folk.make(this.s, spot, kit.yawTo(spot, p.q.at), kit.student(this.rng), 'wave', { name: p.q.friend, set: this.set, id: `${this.S.seed}:stop${p.q.branch}` });
+      if (spot) p.f = Folk.make(this.s, spot, kit.yawTo(spot, p.q.at), friendLook(p.q, kit.student(this.rng)), 'wave', { name: p.q.friend, set: this.set, id: `${this.S.seed}:stop${p.q.branch}` });
       return;
     }
     if (!L) return;

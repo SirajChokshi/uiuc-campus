@@ -10,12 +10,15 @@ import { markWalls } from './steady-latefade-walls-first.js';
 import { afterLandings } from './near-land-after.js';
 import { decodeSoon } from './near-land-after-queue.js';
 import { governor, guessGeo, tracker } from './roam-plan.js';
+import { modelMend } from './steady-models.js';
 import { atlases, fitPlan, reachAt } from './preset-load.js';
 import { materials, spotsOf } from './roam-demand.js';
 import { locate } from './load-lib.js';
+import { KILLED, healer, noteSource, sourceOf } from './load-heal.js';
 import { codecOf } from './load-codec.js';
 import { landing } from './mqlod-land.js';
 import { cuthop } from './cuthop-plan.js';
+import { moveAhead } from './big-cells-records.js';
 
 let opening = null;
 const pace = tracker();
@@ -23,6 +26,7 @@ let holding = false, dir = null, gov = null, leapt = false, ey = 0, settling = f
 const tables = [], coded = [];
 
 import { homehop } from './homehop-plan.js';
+import { sharedTex, texRetries } from './near-tex-retry.js';
 
 const SPAN = 4 << 20, DRIVE_SPAN = 1 << 20, READS = 6, HOLD = 192 << 20, URGENT = 2.5, CALM = 2 << 20;
 const IDLE = 0, LOADING = 1, LIVE = 2, FAILED = 3;
@@ -138,6 +142,7 @@ function flush() {
   for (const c of active) if (c.state === LOADING) pending++;
   if (gov && settling && !pending) { settling = false; gov.finish(); pending = up.pending(); }
   if (gov && !booting) pending -= up.pending();
+  moveAhead(out, move, !!cfg?.geopack);
   postMessage({ cmds: out, ack, pending, stats: { ...S, speed, lead: leadNow } }, move);
   out = []; move = [];
 }
@@ -280,27 +285,77 @@ function early(t, prio) {
 const pool = [], jobs = new Map();
 const geoQ = [], texQ = [];
 let jobId = 0;
-function spawn(n) {
-  for (let i = 0; i < n; i++) {
-    const w = { w: new Worker(new URL('./load-work.js', import.meta.url), { type: 'module' }), n: 0, since: 0 };
-    w.w.onmessage = ({ data }) => {
-      const j = jobs.get(data.id), now = performance.now(); jobs.delete(data.id); w.n--;
-      S.workerMs += now - w.since; w.since = now; S.chainMs += data.chainMs ?? 0;
-      j.done(data.error ? null : data, data.error);
-      dispatch();
-    };
-    w.w.onerror = (e) => {
-      e.preventDefault();
-      pool.splice(pool.indexOf(w), 1); w.w.terminate();
-      for (const [id, j] of jobs) if (j.w === w) { jobs.delete(id); j.done(null, `worker: ${e.message}`); }
-      dispatch();
-    };
-    coded.forEach((spec, codec) => w.w.postMessage({ type: 'codec', codec, spec }));
-    tables.forEach((table, layer) => { if (table) w.w.postMessage({ type: 'table', layer, table }); });
-    pool.push(w);
-  }
+const heal = healer({
+  pool, jobs, spawn: (s) => spawnOne(s),
+  reread: (src, owner, done) => (src.type === 'tex' ? readImage(src, done) : read(src, owner, done)),
+  queue: (j) => (j.job.type === 'piece' ? geoQ : texQ).push(j), dispatch: () => dispatch(),
+  cancelled: (j) => !!j.cancelled?.(), drop: (j) => j.done(null, 'cancelled'), changed: () => flushSoon(),
+});
+S.heal = heal.stats;
+function spawnOne(s) {
+  const w = { w: new Worker(new URL('./load-work.js', import.meta.url), { type: 'module' }), n: 0, since: 0 };
+  w.w.onmessage = ({ data }) => {
+    if (data.pong) return heal.heard(w);
+    const j = jobs.get(data.id), now = performance.now();
+    if (!j || j.w !== w) return data.bitmap?.close();
+    jobs.delete(data.id); w.n--;
+    S.workerMs += now - w.since; w.since = now; S.chainMs += data.chainMs ?? 0;
+    heal.finished(w, j, !data.error);
+    j.done(data.error ? null : data, data.error);
+    dispatch();
+  };
+  w.w.onerror = (e) => { e.preventDefault(); heal.lose(w, e.message); };
+  w.w.onmessageerror = () => heal.lose(w, 'unreadable answer');
+  const post = w.w.postMessage.bind(w.w);
+  w.w.postMessage = (m, ...r) => { if (m.id !== undefined) heal.sent(w, jobs.get(m.id)); return post(m, ...r); };
+  coded.forEach((spec, codec) => w.w.postMessage({ type: 'codec', codec, spec }));
+  tables.forEach((table, layer) => { if (table) w.w.postMessage({ type: 'table', layer, table }); });
+  heal.joined(w, s);
+  pool.push(w);
+  return w;
 }
-function decode(job, owner, done) { if (cfg.wcrown && job.type === 'piece' && owner?.levels) { const k = cfg.wcrown.find(([a, b]) => owner.id >= a && owner.id < b); if (k) job.wcrown = k[2]; } if (cfg.gl?.codec && job.how) job.how.codec = cfg.gl.codec; (job.type === 'piece' ? geoQ : texQ).push({ job, owner, done }); dispatch(); }
+function spawn(n) { for (let i = 0; i < n; i++) spawnOne(); }
+const lost = (j) => j.lost;
+function decode(job, owner, done, cancelled) {
+  if (cfg.wcrown && job.type === 'piece' && owner?.levels) { const k = cfg.wcrown.find(([a, b]) => owner.id >= a && owner.id < b); if (k) job.wcrown = k[2]; } if (cfg.gl?.codec && job.how) job.how.codec = cfg.gl.codec;
+  const j = { job, owner, done, src: sourceOf(job.bytes) ?? (owner?.type === 'tex' ? owner : null), cancelled };
+  if (heal.killer(j)) { job.bitmap?.close(); return queueMicrotask(() => done(null, KILLED)); }
+  (job.type === 'piece' ? geoQ : texQ).push(j); dispatch();
+}
+const dispatch0 = dispatch;
+dispatch = () => {
+  if (!pool.length) {
+    if (!heal.waiting()) return dispatch0();
+    for (const q of [geoQ, texQ]) for (let i = q.length - 1; i >= 0; i--) if (q[i].cancelled?.()) q.splice(i, 1)[0].done(null, 'cancelled');
+    return;
+  }
+  if (!pool.some((w) => w.alone) && !geoQ.some(lost) && !texQ.some(lost)) return dispatch0();
+  const held = [], suspects = [];
+  for (const q of [geoQ, texQ]) {
+    let k = 0;
+    for (const j of q) {
+      if (j.lost && j.cancelled?.()) j.done(null, 'cancelled');
+      else if (j.suspect) suspects.push(j);
+      else q[k++] = j;
+    }
+    q.length = k;
+  }
+  suspects.sort((a, b) => a.owner.prio - b.owner.prio);
+  const one = suspects[0], free = one && pool.find((w) => heal.fits(one, w));
+  if (free) {
+    suspects.shift();
+    free.since = performance.now();
+    one.job.id = ++jobId; one.w = free; jobs.set(jobId, one); free.n++;
+    if (one.job.gpu && !onGpu(one.job.how)) one.job.gpu = false;
+    free.w.postMessage(one.job, [one.job.bytes ?? one.job.bitmap]);
+  }
+  const kept = suspects.length && !pool.some((w) => w.alone) ? pool.find((w) => !w.n) ?? pool.find(heal.free) : null;
+  for (const w of pool) if (w.alone || w === kept) { held.push([w, 2 - w.n]); w.n = 2; }
+  try { dispatch0(); } finally {
+    for (const [w, k] of held) w.n -= k;
+    for (const j of suspects) (j.job.type === 'piece' ? geoQ : texQ).push(j);
+  }
+};
 function take(q) {
   if (q === geoQ && !booting) q = decodeSoon(geoQ, texQ);
   let b = 0;
@@ -319,14 +374,17 @@ function dispatch() {
   }
 }
 function loadPiece(src, owner, done, split = 0, known = false) {
-  return read(src, owner, (bytes, err) => {
+  const gen = src.gen, cell = src.modelBase !== undefined && src.state === LOADING && !src.piece;
+  const h = read(src, owner, (bytes, err) => {
     if (!bytes) return done(null, err);
+    noteSource(bytes, src);
     const job = { type: 'piece', bytes, raw: src.raw, split, geopack: cfg.geopack };
     if (src.codec !== undefined) { job.codec = src.codec; job.meta = src.meta; }
     const cover = coverJob(src); if (cover) job.cover = cover;
     if (gov && !known) { job.layer = src.layer; job.grid = src.grid; if (src.told) job.told = true; }
-    decode(job, owner, done);
+    decode(job, owner, cell ? (r, e) => { if (e !== 'cancelled') done(r, e); else if (src.read === h) src.read = null; } : done, cell ? () => src.gen !== gen : null);
   });
+  return h;
 }
 
 let gpu = null, gpuOpen = false, gpuBusy = 0, gpuBytes = 0, gpuWait = null, gpuSeen = 0;
@@ -381,70 +439,122 @@ function acquire(r, prio, then) {
   if (r.state === LOADING) r.wait.push(then); else then();
 }
 function settle(r, state) {
-  r.state = state; const w = r.wait; r.wait = []; for (const f of w) f();
+  r.state = state; const w = r.wait; r.wait = [];
+  if (state === LIVE && r.type === 'tex') texRetry.landed(r);
+  for (const f of w) f();
   if (!r.refs) { r.refs = 1; release(r); }
 }
 function release(r) {
-  if (gov?.homehop?.release(r)) return;
+  if (gov?.homehop?.release(r)) { if (r.parked && r.type === 'tex') texRetry.gone(r); return; }
   if (--r.refs > 0 || r.state === LOADING) return;
   if (r.state === LIVE) emit({ op: r.type === 'tex' ? 'untex' : 'unmodel', id: r.id });
   r.state = IDLE;
+  if (r.type === 'tex') { texRetry.gone(r); delete r.shown; }
   if (r.type !== 'tex') { for (const t of r.tex) release(texs[t]); r.tex = []; }
 }
 
 let up = promoter({ texs, live: (t) => t.state === LIVE, reload: (t, end) => startTex(t, end), changed: () => flushSoon() });
+const texRetry = texRetries({
+  active, models, eye: () => [ex, ez], gov: () => gov, margin: () => cfg.margin, plan: () => { if (!frozen) plan(); }, changed: () => flushSoon(),
+  waits: () => frozen || !!gate, backed: () => unapplied > HOLD,
+  coarse: (t) => !!(gov?.texHeld ? gov.texHeld(t) : opening?.coarse?.(t)),
+  whole: (t) => !gov.moves(t) || t.had < 0 || (t.raw === undefined && t.kind !== 'color'),
+  shared: () => (shared ??= sharedTex(cfg.homehop?.layers ?? [], cells)),
+  wanted: (c) => !!opening?.wants?.(c) || !!gov?.landmarkKeeps?.(c, ex, ez),
+  restore: texRestore, unqueue: (t) => gov?.texUnqueue(t), room: () => gov?.texRoom(),
+  read(t) { if (unapplied > HOLD) t.prio = Math.min(t.prio, -10); gov?.readmit(t); startTex(t); },
+  reload(t) {
+    if (unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+    if (gov) gov.texWhole(t);
+    else { t.mp.busy = true; startTex(t, () => { t.mp.busy = false; if (t.state === LIVE) up.settle(t); flushSoon(); }); }
+  },
+});
+let shared = null;
+S.texRetry = texRetry.stats;
+const forgetImage = (t) => { const b = images.get(t); if (b) { images.delete(t); keptBytes -= b.byteLength; } };
 
 function startTex(t, again, whole) {
   if (!again) { gov?.admit(t); t.state = LOADING; }
+  whole ||= t.shown !== undefined;
   const gen = (t.gen = (t.gen ?? 0) + 1);
   let keep = kept(t);
   const dropped = () => {
-    if (again) { if (t.gen === gen && t.state === LIVE) return false; again(); again = () => {}; return true; }
-    if (t.refs) return false; t.state = IDLE; t.wait = []; return true;
+    if (again) { if (t.gen === gen && t.state === LIVE) return false; if (t.gen === gen) texRetry.ended(t); again(); again = () => {}; return true; }
+    if (t.refs) return false; t.state = IDLE; t.wait = []; texRetry.gone(t); return true;
   };
   readImage(t, (bytes, err) => {
     if (dropped()) return;
     if (gov) keep = kept(t);
+    const unwanted = () => !!again && (t.gen !== gen || t.state !== LIVE);
     const done = (r, e) => {
       if (gov && r && t.cls >= 0) keep = gov.landing(t, keep);
       if (r?.only && (keep < r.cls || t.had !== r.cls - r.only)) r = { ...r, stale: true };
-      if (r && t.mp && keep < r.cls) return fit(r, keep).then((q) => land(q), (x) => land(null, x));
+      if (r && t.mp && keep < r.cls) return fit(r, keep).then((q) => land(q), (x) => { r.bitmap?.close(); land(null, x); });
       land(r, e);
     };
     const land = (r, e) => {
       if (dropped()) { r?.bitmap?.close(); return; }
-      if (r?.stale) { if (keep === t.had) return again(); return startTex(t, again, true); }
-      if (!r && again) { t.had = keep; return again(); }
-      if (!r) { fail(`texture ${files[t.f]}@${t.off}`, e); return settle(t, FAILED); }
+      if (r?.stale) { if (keep === t.had) { texRetry.ended(t); again(); if (!t.mp?.busy) texRetry.idle(t); return; } return startTex(t, again, true); }
+      if (!r && bytes) forgetImage(t);
+      if (!r && again) { if (t.had < 0 && t.shown >= 0 && !t.texLost) t.had = t.shown; texRetry.unraised(t, e); again(); if (!t.mp?.busy) texRetry.idle(t); return; }
+      if (!r) { fail(`texture ${files[t.f]}@${t.off}`, e); texRetry.failed(t, e); return settle(t, FAILED); }
       if (gov && t.cls < 0) { t.cls = r.cls; t.mp.to = r.cls; }
       if (gov) t.raw = !!r.bitmap || !r.format.startsWith('bc');
       if (t.mp) t.had = r.cls; else t.cls = r.cls;
+      if (again) { if (t.texLost) { t.mp.short = true; gov?.texRetry(); } texRetry.landed(t); }
+      delete t.shown;
       S.texels += r.w * r.h;
       if (r.db) { if (r.db < 36) { S.refused++; t.want = 'rgba'; } else if (r.db < S.worstDb) S.worstDb = r.db; }
       if (gov && r.db >= 36 && !t.want) t.want = 'bc7';
       const c = { op: 'tex', id: t.id, cls: r.cls, kind: t.kind, users: (t.packed ??= Int32Array.from(t.users)), size: r.size };
       if (r.only) { c.only = r.only; gov.stats.partial++; }
       if (r.bitmap) { c.bitmap = r.bitmap; emit(c, r.bitmap); } else { c.format = r.format; c.buf = r.buf; c.offs = r.offs; if (r.spare) { c.spare = r.spare; emit(c, r.buf, r.spare.buf); } else emit(c, r.buf); }
-      if (again) return again();
+      if (again) { again(); if (gov && t.state === LIVE && !t.mp.busy) gov.texLanded(t); if (!t.mp?.busy) texRetry.idle(t); return; }
       settle(t, LIVE);
       if (t.mp) up.settle(t);
     };
     if (!bytes) return done(null, err);
     const how = { mode, mask: t.mask || 15, cut: t.cut, want: t.want, plain: t.cls < 0 ? plainRoom.every(Boolean) : plainRoom[keep], spare: true, ...(t.mp && { keep }) };
     if (gov && again && !whole && cfg.roam.part && t.raw === false && t.had >= 0 && t.had < keep && (t.want === 'bc7' || mode === 'bc7' || !how.plain)) { how.only = keep - t.had; how.want = 'bc7'; }
-    if (!onGpu(how)) return decode({ type: 'tex', bytes, cls: t.cls, kind: t.kind, how }, t, done);
+    if (!onGpu(how)) return decode({ type: 'tex', bytes, cls: t.cls, kind: t.kind, how }, t, done, unwanted);
     decode({ type: 'tex', bytes, cls: t.cls, kind: t.kind, how, gpu: true }, t, async (r, e) => {
       if (!r) return done(null, e);
       if (!r.gpu) return done(r);
       if (gpuWait) await gpuWait;
-      const cpu = (bitmap) => decode({ type: 'tex', bitmap, cls: r.cls, w: r.w, h: r.h, kind: t.kind, how }, t, done);
+      const cpu = (bitmap) => decode({ type: 'tex', bitmap, cls: r.cls, w: r.w, h: r.h, kind: t.kind, how }, t, done, unwanted);
       if (dropped()) { r.bitmap.close(); return; }
       if (!gpuOpen) return cpu(r.bitmap);
       const id = ++jobId; if (!gpuBusy++) gpuSeen = performance.now(); gpuBytes += r.size;
-      gpuJobs.set(id, { done, cpu, size: r.size, again: () => read(t, t, (b, err) => (b ? decode({ type: 'tex', bytes: b, cls: r.cls, kind: t.kind, how }, t, done) : done(null, err))) });
+      gpuJobs.set(id, { done, cpu, size: r.size, again: () => read(t, t, (b, err) => (b ? decode({ type: 'tex', bytes: b, cls: r.cls, kind: t.kind, how }, t, done, unwanted) : done(null, err))) });
       gpu.postMessage({ id, bitmap: r.bitmap, cls: r.cls, edge: CLASSES[r.cls], w: r.w, h: r.h, kind: t.kind, how }, [r.bitmap]);
-    });
+    }, unwanted);
   });
+}
+
+function texRestore(t) {
+  const whole = () => {
+    if (gov) gov.texWhole(t);
+    else { t.mp.busy = true; startTex(t, () => { t.mp.busy = false; if (t.state === LIVE) up.settle(t); flushSoon(); }); }
+  };
+  if (unapplied > HOLD) t.prio = Math.min(t.prio, -10);
+  if (!opening?.restore) return whole();
+  t.mp.busy = true;
+  const taken = opening.restore(t, (ok) => {
+    t.mp.busy = false;
+    if (t.state !== LIVE) { texRetry.gone(t); return; }
+    if (ok) { texRetry.landed(t); t.mp.short = true; }
+    if (!t.texLost) { gov?.settle(t); flushSoon(); return; }
+    if (ok === false) { whole(); return; }
+    texRetry.ended(t);
+  });
+  if (!taken) { t.mp.busy = false; whole(); }
+}
+
+function texThrew(t, cls) {
+  if (t.state !== LIVE || !t.mp) return;
+  t.had = cls;
+  if (!t.mp.busy) texRetry.unraised(t, 'upload failed');
+  flushSoon();
 }
 
 function startModel(m) {
@@ -527,6 +637,8 @@ function stopCell(c) {
   if (c.state === LIVE) { emit({ op: 'uncell', id: c.id, ...(cfg.cover && { gen: coverGen(c.id) }) }); coverGone(c.id); S.dropped++; dropDeps(c); }
   else if (c.state === LOADING) {
     if (c.read) c.read.dead = true;
+    heal.sweep();
+    if (!pool.length && heal.waiting()) queueMicrotask(dispatch);
     if (c.piece) S.held -= c.size;
     c.piece = null; dropDeps(c);
   }
@@ -563,6 +675,7 @@ function plan() {
     if (leapt && booting) { settling = true; if (!gate && !cfg.roam.fixed) gate = { list: [], timer: setTimeout(openGate, 8000) }; }
     if (booting && landDue) { landDue = false; land?.begin(ex, ez); }
     gov.plan(ex, ey, ez, vx, vz, et, { lead: leadNow, rate: S.rate, jump: leapt, dir, hold: holding && !booting }); leapt = false;
+    texRetry.moved();
     land?.planned();
     if (fresh && gate && hop) { hop.begin(); if (hop.on) gov.homehop?.claimed?.(); }
     checkGate();
@@ -599,6 +712,7 @@ function plan() {
     }
   }
   start.sort((a, b) => a.prio - b.prio);
+  texRetry.moved();
   for (const c of start) {
     if (S.held > HOLD && c.prio > -10) { deferred = true; break; }
     startCell(c);
@@ -630,11 +744,12 @@ function govern(layers) {
     if (!c.piece && !c.tex.length && c.read && c.prio < -20.05 && c.prio > -21 && !land?.lean) for (const i of c.list) early(texs[i], c.prio);
     for (const i of c.list) { const t = texs[i]; if (t.earlyBy && c.prio < t.earlyBy.prio) t.earlyBy.prio = c.prio; if ((t.state === LOADING || t.earlyBy) && c.prio < t.prio) t.prio = c.prio; }
   };
-  cfg.homehop = { wrap: afterLandings(homehop, () => land), layers, plan: () => { if (!frozen) plan(); }, emit: (c) => emit(c), acquire: (r, p, f) => acquire(r, p, f), release: (r) => release(r), reload: (t, f) => startTex(t, f), gated: () => !!gate };
+  cfg.homehop = { wrap: afterLandings(homehop, () => land), layers, plan: () => { if (!frozen) plan(); }, emit: (c) => emit(c), acquire: (r, p, f) => acquire(r, p, f), release: (r) => release(r), reload: (t, f) => startTex(t, f), gated: () => !!gate, lost: (t) => { if (t.state === LIVE) texRetry.lost(t); } };
   const stop0 = stopCell; if (guard) stopCell = guard;
   gov = up = governor({
     cells, models, texs, active, hurry, tracks: true, start: startCell, stop: stopCell, changed: flushSoon, booting: () => booting,
     reload: (t, done) => { t.prio = Math.min(t.prio, 1); startTex(t, done); },
+    raising: (t) => { if (texRetry.raising(t) && unapplied > HOLD) t.prio = Math.min(t.prio, -10); }, chose: texRetry.chose, unraised: texRetry.ended, idle: texRetry.idle,
     full: (c) => { if (S.held > HOLD && c.prio > -10) { deferred = true; return true; } return false; },
     mix: (n) => emit({ op: 'mix', n }),
     lod: B.lod ? (s) => emit({ op: 'lod', s }) : null,
@@ -652,9 +767,10 @@ onmessage = ({ data: m }) => {
     case 'land': if (m.leave) land?.give(); else if (m.full !== undefined) land?.full(m.full); else land?.arm(); break;
     case 'exitres': gov?.exitres?.(m.hold); if (gov && !frozen) plan(); break;
     case 'zoom': gov?.zoom(m.focal); if (gov && !frozen) plan(); break;
-    case 'retex': if (gov && m.whole) gov.stats.whole++; if (m.lost) gov?.lost?.(texs[m.id]); else gov?.again(texs[m.id]); break;
-    case 'kept': gov?.kept(texs[m.id], m.cls); break;
+    case 'retex': if (gov && m.whole) gov.stats.whole++; if (m.lost) { delete texs[m.id].shown; if (gov) gov.lost?.(texs[m.id]); else if (texs[m.id].mp && texs[m.id].state === LIVE) texRetry.lost(texs[m.id]); } else if (m.threw) texThrew(texs[m.id], m.cls); else { if (m.cls >= 0) texs[m.id].shown = m.cls; gov?.again(texs[m.id]); } break;
+    case 'kept': delete texs[m.id].shown; gov?.kept(texs[m.id], m.cls); break;
     case 'cuthop': if (!frozen && !booting) hop?.expect(m.x, m.z); break;
+    case 'model-lost': models2?.refused(m.id, m.gen, m.ks); break;
     case 'cramped': gov?.cramp(); if (gov && !frozen) plan(); break;
     case 'mips': up.raise(m); break;
     case 'init': {
@@ -664,6 +780,7 @@ onmessage = ({ data: m }) => {
       coverBegin(m.layers, cells, cfg);
       guard = cfg.cover ? coverGuard(cells, (c) => stopCell(c), () => [ex, ez], (c) => c.reach) : null;
       if (cfg.roam) { govern(m.layers); ey = m.y ?? 0; dir = m.dir ?? null; leapt = true; }
+      if (gov && !cfg.gl) S.models = (models2 = modelMend({ models, texs, active, gov, guess: (l) => guessGeo(l, cfg.geopack), load: (l, m, f) => { m.prio = Math.min(m.prio, -19); return loadPiece(l, m, f); }, texOf, acquire: (r, p, f) => acquire(r, p, f), release: (r) => release(r), emit: (c, ...b) => emit(c, ...b), eye: () => [ex, ez], changed: flushSoon, frozen: () => frozen, held: () => booting || !!staged?.holding, owes: (m, k) => !!staged?.owesModel?.(m, k) })).stats;
       spawn(cfg.workers); openGpu();
       const geo = new Float32Array(cells.length * 4);
       cells.forEach((c, i) => geo.set([c.x, c.z0, c.half, cfg.preset && cfg.roam.base > 1 ? reachAt(c, 1, cfg.roam.base) : c.reach], i * 4));
@@ -672,7 +789,7 @@ onmessage = ({ data: m }) => {
       break;
     }
     case 'eye':
-      if (!frozen) { landDue = booting; track(m.x, m.z, m.t, m.jump); if (gov) { follow(m); ey = m.y ?? ey; dir = m.dir ?? dir; holding = !!m.hold; if (m.over) gov.overhead(m.over); if (m.jump) leapt = true; } plan(); }
+      if (!frozen) { landDue = booting; track(m.x, m.z, m.t, m.jump); if (gov) { follow(m); ey = m.y ?? ey; dir = m.dir ?? dir; holding = !!m.hold; if (m.over) gov.overhead(m.over); if (m.arena) gov.arena?.(m.arena); if (m.jump) leapt = true; } plan(); }
       ack = m.seq; flushSoon();
       break;
     case 'boot':
@@ -681,12 +798,14 @@ onmessage = ({ data: m }) => {
       if (!m.on && m.left && gov) { openGate(); settling = false; gov.finish(); }
       if (!m.on) { landDue = false; if (land?.on && settling && gov) { openGate(); settling = false; gov.finish(); } land?.end(); }
       if (!m.on && cfg.freeze) frozen = true;
+      if (!m.on) models2?.planned(true);
       if (!m.on) S.rate = Math.min(S.rate, 6e6);
       closeGpu();
       pumpSoon();
       break;
     case 'freeze':
       frozen = m.on;
+      models2?.frozen(frozen);
       if (!m.on) { vx = vz = speed = 0; et = -1; }
       break;
     case 'cover': coverTold(m); if (guard) flushSoon(); break;
@@ -696,6 +815,15 @@ onmessage = ({ data: m }) => {
       break;
   }
 };
+
+let models2 = null;
+const piece0 = loadPiece, emit0 = emit, model0 = startModel, plan0 = plan, release0 = release, acquire0 = acquire;
+loadPiece = (src, owner, done, split, known) => piece0(src, owner, models2 && src.modelBase === undefined ? (r, e) => { models2.read(src, r, e, owner); done(r, e); } : done, split, known);
+emit = (c, ...b) => { models2?.sent(c); emit0(c, ...b); };
+startModel = (m) => { models2?.begins(m); model0(m); };
+release = (m) => { release0(m); if (models2 && m.levels && !m.refs) { if (!m.parked) models2.begins(m); models2.left(m); } };
+acquire = (r, p, f) => { acquire0(r, p, f); if (models2 && r.levels) models2.back(r); };
+plan = () => { plan0(); models2?.planned(); };
 
 const unstaged = onmessage;
 onmessage = (e) => {
@@ -707,6 +835,8 @@ onmessage = (e) => {
       get land() { return land; }, cached: (t) => typeof images !== 'undefined' && images.has(t), backed: () => unapplied > HOLD,
     });
     ({ read, release, startTex, startModel, startCell, stopCell, loadPiece, emit, flush, plan } = K.W);
+    const inner = read;
+    read = K.W.read = (src, owner, done) => inner(src, owner, (b, e) => { noteSource(b, src); done(b, e); });
     plan = () => {
       staged = K.begin(m.layers);
       plan = K.W.plan;

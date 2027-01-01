@@ -82,7 +82,7 @@ export const GENTLE = [
     ['It’s taller than some freshmen.', 'I wasn’t supposed to take it out for ice cream.', 'If anyone asks, it was being polished.'],
     ['Champion driving!', 'A smudge. I’ll buff it.', 'That’s a dent. That’s a story now.'],
     ['Drove like a title holder.', 'Solid season.', 'Rebuilding year.'],
-  ], { at: 'stadium', look: LOOKS.athlete, say: { ouch: 'The trophy!', slow: 'Easy! It’s top-heavy!' } }),
+  ], { at: 'stadium', look: LOOKS.athlete, team: true, say: { ouch: 'The trophy!', slow: 'Easy! It’s top-heavy!' } }),
 
   S('pottery-gifts', 'Homemade gifts', 'Holding mugs I made myself', [
     ['bringing home pottery i made for my family', 'the mugs are already a bit lumpy'],

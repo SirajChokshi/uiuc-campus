@@ -73,7 +73,7 @@ export const STAR = [
     ['I once scored fifty points in one game.', 'Or fifteen. The banner says fifteen.', 'Let me have fifty for one car ride.'],
     ['Hall of fame driving!', 'Good hustle, champ!', 'I’m trading you.'],
     ['Retired this driver’s jersey number.', 'Strong role player.', 'Cut from the team.'],
-  ], { at: 'stadium', look: LOOKS.navy, say: { slow: 'Easy, champ. Protect the ball.', late: 'Clock’s running out!' } }),
+  ], { at: 'stadium', look: LOOKS.navy, team: true, say: { slow: 'Easy, champ. Protect the ball.', late: 'Clock’s running out!' } }),
 
   S('alum-return', 'Famous alum', 'Gazing at buildings nostalgically', [
     ['visiting my old dorm!', 'i made it big. they still have my deposit'],

@@ -2,7 +2,10 @@ import { guardErrand } from '../../peaceful-missions/entries.ts';
 import type { Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { decideGender, pickModel, roleGender, type Anim, type Appearance, type Gender, type ModelInfo } from '../../../characters/api.ts';
+import { errandRegular } from '../../missions/regulars.ts';
+import { ERRAND_SEEDS, knownOf } from '../../play-story/people.ts';
+import { roleAmong } from '../../persona.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
@@ -14,6 +17,7 @@ import { kit, type Plan } from '../../plan.ts';
 import { offered } from '../hooks.ts';
 import type { Area, QuestSet, QuestWorld, SetOpts } from '../index.ts';
 import { isProbe, layer, memberOf, Scene, spotKey, xz, type Cast, type Member } from './scene.ts';
+import { castLook, castRole, namedGender, type Cast as CastWho } from '../persona.ts';
 
 export type Survey = Pick<Stage, 'beside' | 'standable' | 'clear' | 'onWay' | 'cast' | 'route' | 'sites'>;
 let surveyor: ((s: Session) => Survey) | undefined;
@@ -25,7 +29,27 @@ export function survey(h: PackHost, id: string, at: XZ): Survey {
   return surveyor!(s);
 }
 
-export interface Host { name: string; seed: number; sex: 'male' | 'female'; role?: 'young' | 'grown'; pose: Anim; hail: string }
+export type Age = 'young' | 'grown';
+export interface ErrandWho { gender?: Gender;   sex?: Gender; role?: Age | (string & {}); age?: Age }
+export interface Host extends ErrandWho { name: string; seed: number; pose: Anim; hail: string }
+
+export const ageOf = (w: ErrandWho): Age => w.age ?? (w.role === 'grown' ? 'grown' : 'young');
+export const errandRole = (w: ErrandWho, usual: string) => (w.role && w.role !== 'young' && w.role !== 'grown' ? w.role : usual);
+export const errandGender = (w: ErrandWho, name: string, seed: number) => w.gender ?? w.sex ?? knownOf(name, { seed })?.gender;
+
+export function errandModels(ctx: Ctx, sc: Scene, age: 'young' | 'grown' = 'young'): ModelInfo[] {
+  const used: Set<string> = (sc.data.worn ??= new Set()), fits = age === 'young' ? /^(student|grad_student|casual|fan)?$/ : /^(professor|researcher|clerk|receptionist|casual)$/;
+  return (ctx.services.characters?.models?.() ?? []).filter((m) => !m.onCall && m.outfit !== 'player' && m.outfit !== 'police' && fits.test(m.occupation ?? '') && !/winter/i.test(m.season) && !used.has(m.id))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+export function errandLook(ctx: Ctx, sc: Scene, who: CastWho & { seed: number; gender: Gender; role: string }, model: ModelInfo | null, age: 'young' | 'grown' = 'young'): Appearance {
+  const C = ctx.services.characters, known = who.name && ERRAND_SEEDS[who.seed] === who.name ? errandRegular(C, who.seed) : undefined;
+  const plain: Appearance = model ? { seed: who.seed, outfit: model.outfit, model: model.id, backpack: model.backpack } : { seed: who.seed, outfit: age === 'young' ? 'student' : 'casual', backpack: age === 'young' };
+  const look = castLook(known && roleGender(who.role) ? { ...known, role: who.role } : known ?? plain, who, C);
+  if (look.model) (sc.data.worn ??= new Set()).add(look.model);
+  return look;
+}
 
 export interface Venue {
   id: string;
@@ -45,7 +69,7 @@ export interface Layout {
   bind?(b: Bound): void;
 }
 
-const venues = new Map<string, Venue>();
+export const venues = new Map<string, Venue>();
 let world: Ctx | undefined;
 export const useWorld = (ctx: Ctx | undefined) => { world = ctx; venues.clear(); };
 interface Entry { id: string; l: Layout; traffic?: number; crowd?: number; local?: boolean }
@@ -67,9 +91,15 @@ function postOf(v: Venue, g: Survey, h: PackHost) {
   return { at, yaw: kit.yawTo(at, v.at) };
 }
 
-function furnish(sc: Scene, v: Venue, g: Survey) {
+function hostLook(sc: Scene, h: Host) {
+  const role = castRole({ role: errandRole(h, 'host'), name: h.name }), gender = decideGender({ gender: namedGender(h.name) ?? errandGender(h, h.name, h.seed), role, name: h.name, seed: h.seed });
+  return errandLook(sc.ctx, sc, { name: h.name, seed: h.seed, gender, role }, pickModel(errandModels(sc.ctx, sc, ageOf(h)), gender, h.seed), ageOf(h));
+}
+
+export function furnish(sc: Scene, v: Venue, g: Survey) {
   const post: { at: XZ; yaw: number } = (sc.data.post ??= postOf(v, g, sc.h));
-  const look: Appearance = (sc.data.look ??= g.cast(v.host.seed, v.host.sex, v.host.role));
+  const look: Appearance = (sc.data.look = sc.data.look ? castLook(sc.data.look, { name: v.host.name, gender: v.host.gender ?? v.host.sex, role: errandRole(v.host, 'host') }, sc.ctx.services.characters)
+    : hostLook(sc, v.host));
   sc.person({ id: 'host', name: v.host.name, at: post.at, yaw: post.yaw, look, anim: v.host.pose, pose: v.host.pose, named: true, stays: true, role: 'host', slack: 1e9 });
   v.furnish?.(sc, g, post);
   return post;
@@ -200,19 +230,25 @@ export class Bound {
     let c: Cast;
     if (first && name === this.v.host.name) {
       const had = this.host, post = this.sc.data.post as { at: XZ; yaw: number };
-      c = { id: 'host', name, at: had ? xz(had.a.position) : at, yaw, look, anim, named, stays: true, pose: this.v.host.pose, role: 'host', slack: 1e9 };
+      c = { id: 'host', name, at: had ? xz(had.a.position) : at, yaw, look: had?.look ?? look, anim, named, stays: true, pose: this.v.host.pose, role: 'host', slack: 1e9 };
       const m = this.sc.person(c);
       if (!m) return null;
       m.home = post.at; m.yaw = post.yaw;
       return { a: m.a, m };
     }
     const custom = (this.sc.data.cast as ((i: number, c: Cast) => Cast) | undefined);
-    c = { id: named ? `who:${name}` : `extra:${this.n}`, name, at, yaw, look, anim, named, role: named ? 'client' : 'extra', slack: 6 };
+    c = { id: named ? `who:${name}` : `extra:${this.n}`, name, at, yaw, look: this.laid(name, look, named), anim, named, role: named ? 'client' : 'extra', slack: 6 };
     if (custom) c = custom(this.n, c);
     this.n++;
     const m = this.sc.person(c, !c.stays);
     if (!m) return null;
     return { a: m.a, m, walk: !c.lane && dist(xz(m.a.position), c.at) > (c.slack ?? 1.2) ? c.at : undefined };
+  }
+
+  private laid(name: string, look: Appearance, named: boolean) {
+    const had = named ? this.sc.get<Member>(`who:${name}`)?.look : undefined;
+    if (!had) return look;
+    return roleGender(look.role) && roleAmong(had.role, look.role) !== had.role ? castLook({ ...had, role: look.role }, { name, role: look.role }, this.sc.ctx.services.characters) : had;
   }
 
   enrol(p: Person, f: () => void) {

@@ -1,5 +1,6 @@
 import { isHardwood } from './nsound/floors.ts';
 import { group } from './catalog.ts';
+import { breath, formants, shoutHz, voiceHz } from './voice/synth.ts';
 import { Biquad, Synth, TAU, midiHz } from './dsp.ts';
 import { COIN, DRUMS, GLASS, INSTS, METAL, TOWER, WOOD, babble, chirp, chord, run } from './instruments.ts';
 
@@ -71,7 +72,7 @@ function thunder(s: Synth, near: number) {
 }
 function cheer(s: Synth, voices: number, dur: number) {
   for (let i = 0; i < voices; i++) {
-    const f = s.rand(180, 420), t = s.rand(0, 0.25), d = (dur - t) * s.rand(0.6, 0.95);
+    const f = shoutHz(voiceHz(s.rng())), t = s.rand(0, 0.25), d = (dur - t) * s.rand(0.6, 0.95);
     const l = s.layer(d);
     l.tone(f, { wave: 'saw', to: f * s.rand(1.1, 1.5), glide: 0.3, dur: d, a: 0.15, r: d * 0.5, vib: [s.rand(4, 7), 0.02] });
     s.mix(l.filter('bp', s.rand(700, 1100), 1.5), t, 0.5);
@@ -83,8 +84,9 @@ function grunt(s: Synth, t: number, f: number, dur = 0.22, to = 0.8) {
   const l = s.layer(dur);
   l.tone(f, { wave: 'saw', to: f * to, dur, a: 0.02, r: dur * 0.5, vib: [28, 0.03] });
   l.noise({ f: 1000, dur, amp: 0.15, a: 0.02, r: dur * 0.5 });
-  s.mix(l.layer(dur).mix(l).filter('bp', 650, 2.5), t, 1.2);
-  s.mix(l.filter('bp', 1150, 3), t, 0.8);
+  const up = formants(f);
+  s.mix(l.layer(dur).mix(l).filter('bp', 650 * up, 2.5), t, 1.2);
+  s.mix(l.filter('bp', 1150 * up, 3), t, 0.8);
 }
 function engineStart(s: Synth, f = 40) {
   for (let i = 0; i < 6; i++) {
@@ -155,10 +157,10 @@ def('punch', 'Punch landing', 0.45, (s) => punch(s));
 def('punch_heavy', 'Heavy punch or finisher', 0.7, (s) => { punch(s, 1.6); thud(s, 0, 55, 0.6, 0.1); }, { level: 0.18 });
 def('kick', 'Kick landing', 0.5, (s) => { punch(s, 1.2); s.noise({ f: 600, amp: 0.4, d: 0.05 }); });
 def('block', 'Blocked hit', 0.3, (s) => { thud(s, 0, 140, 0.6, 0.03); s.noise({ f: 700, amp: 0.6, d: 0.02 }); }, { level: 0.09 });
-def('hurt', 'Player taking damage', 0.5, (s) => { punch(s, 0.8); grunt(s, 0.03, s.rand(115, 135), 0.22); }, { level: 0.12, gap: 0.25 });
-def('grunt', 'Effort or pain grunt', 0.35, (s) => { grunt(s, 0, s.rand(110, 170)); }, { level: 0.07 });
-def('gasp', 'Sharp intake of breath', 0.35, (s) => { s.noise({ dur: 0.3, f: 1300, to: 1900, q: 2, a: 0.08, r: 0.12 }); }, { level: 0.05 });
-def('scream', 'Short startled shout', 0.7, (s) => { grunt(s, 0, s.rand(260, 380), 0.6, 1.25); }, { level: 0.07, range: 10, gap: 0.6 });
+def('hurt', 'Player taking damage', 0.5, (s) => { punch(s, 0.8); grunt(s, 0.03, voiceHz(s.rng()), 0.22); }, { level: 0.12, gap: 0.25 });
+def('grunt', 'Effort or pain grunt', 0.35, (s) => { grunt(s, 0, voiceHz(s.rng())); }, { level: 0.07 });
+def('gasp', 'Sharp intake of breath', 0.35, (s) => { const up = breath(); s.noise({ dur: 0.3, f: 1300 * up, to: 1900 * up, q: 2, a: 0.08, r: 0.12 }); }, { level: 0.05 });
+def('scream', 'Short startled shout', 0.7, (s) => { grunt(s, 0, shoutHz(voiceHz(s.rng())), 0.6, 1.15); }, { level: 0.07, range: 10, gap: 0.6 });
 def('heartbeat', 'Single heartbeat for low health', 0.6, (s) => { thud(s, 0, 55, 1, 0.06); thud(s, 0.2, 50, 0.7, 0.06); s.filter('lp', 300); }, { level: 0.06, vars: 1, jitter: 0 });
 
 def = group('Vehicles', { level: 0.12, range: 10, jitter: 0.04, gap: 0.08 });
@@ -217,7 +219,7 @@ const sweep = (s: Synth, t: number, dur: number, f: (u: number) => number, amp =
 };
 def('siren_chirp', 'Police siren whoop', 0.7, (s) => sweep(s, 0, 0.6, (u) => 500 + 1100 * Math.sin((u * Math.PI) / 2)));
 def('siren_blip', 'Double siren blip', 0.5, (s) => { for (const t of [0, 0.22]) sweep(s, t, 0.18, (u) => 600 + 900 * u); });
-def('police_radio', 'Radio squelch and muffled dispatch chatter', 1.6, (s) => { const l = s.layer(); l.noise({ dur: 0.08, f: 2000, amp: 0.5 }); babble(l, 0.1, 1.1, 130, 1, 6); l.noise({ t: 1.25, dur: 0.12, f: 2200, amp: 0.4 }); s.mix(l.drive(3).filter('bp', 1500, 1)); }, { level: 0.05, vars: 3, range: 6 });
+def('police_radio', 'Radio squelch and muffled dispatch chatter', 1.6, (s) => { const l = s.layer(); l.noise({ dur: 0.08, f: 2000, amp: 0.5 }); babble(l, 0.1, 1.1, voiceHz(s.rng()), 1, 6); l.noise({ t: 1.25, dur: 0.12, f: 2200, amp: 0.4 }); s.mix(l.drive(3).filter('bp', 1500, 1)); }, { level: 0.05, vars: 3, range: 6 });
 def('handcuffs', 'Handcuffs ratcheting shut', 0.6, (s) => { for (const o of [0, 0.28]) { for (let i = 0; i < 7; i++) tick(s, o + i * 0.018, 4500); s.bell(3200, COIN, o + 0.13, 0.2); } }, { level: 0.07, range: 4 });
 def('whistle', 'Referee or officer whistle', 0.7, (s) => { let ph = 0; s.gen((_u, t) => { ph += (TAU * (2900 + 200 * Math.sin(TAU * 35 * t))) / s.rate; return Math.sin(ph) * (0.7 + 0.3 * Math.sin(TAU * 35 * t)) * Math.min(1, t / 0.02, (0.6 - t) / 0.05) * 0.5; }, 0, 0.6); }, { level: 0.08, range: 12 });
 
@@ -317,14 +319,14 @@ st('race_start', 'Race begins', 2, (s) => { DRUMS.kick(s, 0, 0.8); DRUMS.snare(s
 def = group('Sports and crowds', { level: 0.1, range: 10, jitter: 0.04 });
 def('cheer', 'Crowd cheering', 3, (s) => cheer(s, 14, 3), { range: 25 });
 def('applause', 'Applause', 3, (s) => { s.grains(500, 0, 2.8, { f: 1500, len: 0.006, amp: 0.6, spread: 0.8, fall: 0.4 }); });
-def('ooh', 'Crowd "ooh"', 1.6, (s) => { for (let i = 0; i < 10; i++) { const f = s.rand(120, 280); s.tone(f, { t: s.rand(0, 0.1), wave: 'saw', to: f * 0.8, dur: 1.4, a: 0.25, r: 0.8, amp: 0.3, lp: 700 }); } s.filter('lp', 900); });
+def('ooh', 'Crowd "ooh"', 1.6, (s) => { for (let i = 0; i < 10; i++) { const f = voiceHz(s.rng()); s.tone(f, { t: s.rand(0, 0.1), wave: 'saw', to: f * 0.8, dur: 1.4, a: 0.25, r: 0.8, amp: 0.3, lp: 700 }); } s.filter('lp', 900); });
 def('clap', 'Single clap', 0.4, (s) => DRUMS.clap(s, 0, 1), { level: 0.07 });
 def('ball_bounce', 'Basketball bounce', 0.4, (s) => { thud(s, 0, 110, 1, 0.05); s.tone(620, { amp: 0.06, d: 0.04 }); s.noise({ f: 800, amp: 0.4, d: 0.012 }); }, { level: 0.08 });
 def('ball_kick', 'Kicking a ball', 0.3, (s) => { thud(s, 0, 130, 1, 0.035); s.noise({ f: 1000, amp: 0.5, d: 0.01 }); }, { level: 0.08 });
 def('swish', 'Ball through the net', 0.5, (s) => { s.grains(40, 0, 0.25, { f: 3500, amp: 0.5, fall: 0.5 }); whoosh(s, 0, 0.3, 2500, 1500, 0.4); }, { level: 0.07 });
 def('buzzer', 'Shot-clock buzzer', 1.2, (s) => horn(s, 0, 1.1, [196, 247], 0.6), { range: 20, jitter: 0 });
 def('dice', 'Dice rolling', 0.8, (s) => { let t = 0; for (let i = 0; i < 9; i++) { knock(s, t, s.rand(900, 1500), 0.6 / (1 + i * 0.3)); t += 0.03 + i * 0.012; } }, { level: 0.06, range: 4 });
-def('chatter', 'A snippet of unintelligible speech', 1.2, (s) => babble(s, 0, 1.15, s.rand(100, 230), 1), { level: 0.05, vars: 4, range: 4, gap: 0.15 });
+def('chatter', 'A snippet of unintelligible speech', 1.2, (s) => babble(s, 0, 1.15, voiceHz(s.rng()), 1), { level: 0.05, vars: 4, range: 4, gap: 0.15 });
 
 def = group('Nature and city', { level: 0.05, bus: 'ambience', range: 15, vars: 4, jitter: 0.06 });
 def('bird', 'Songbird phrase', 1.4, (s) => { const f = s.rand(2500, 4000), n = 3 + Math.floor(s.rng() * 5); let t = 0; for (let i = 0; i < n && t < 1.1; i++) { const d = s.rand(0.05, 0.14); chirp(s, t, f * s.rand(0.9, 1.3), f * s.rand(0.7, 1.4), d, 0.5, s.rng() < 0.4 ? 40 : 0); t += d + s.rand(0.02, 0.1); } });

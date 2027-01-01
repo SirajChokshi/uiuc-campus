@@ -3,6 +3,7 @@
 // materials of another bank are copied there.
 import { CLASSES, writePiece, readPiece } from './format.js';
 import { Textures } from './render-tex.js';
+import { keptPrefix } from './big-cells-kept.js';
 
 const NONE = 0xffffffff;
 
@@ -123,7 +124,7 @@ export class Banks {
     const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, K.off, K.count * 12);
     const sv = new Uint16Array(buf, piece.vert.off, piece.vert.count * 16);
     const bank = [], used = new Set();
-    let outI = null, outC = null, last = 0;
+    let outI = null, outC = null, last = 0, kept = 0;
     for (let c = 0; c < K.count; c++) {
       const f = su[c * 12 + 4], n = su[c * 12 + 5] - (su[c * 12 + 5] % 3), base = su[c * 12 + 6];
       let b = -1, mixed = false;
@@ -143,6 +144,7 @@ export class Banks {
         // Earlier clusters keep their ranges, which other splitters may have appended at the end.
         let end = 0;
         for (let k = 0; k < c * 12; k += 12) end = Math.max(end, su[k + 4] + su[k + 5]);
+        kept = end;
         outI = Array.from(si.subarray(0, end)); outC = Array.from(su.subarray(0, c * 12));
       }
       if (!outI) { bank.push(b); continue; }
@@ -160,6 +162,8 @@ export class Banks {
     for (const m of used) this.pinned[m]++;
     if (!outI) return { piece, bank, used };
     const sec = (s) => new Uint8Array(buf, s.off, s.bytes);
-    return { piece: readPiece(writePiece({ vert: sec(piece.vert), index: Uint32Array.from(outI), cluster: Uint32Array.from(outC), inst: sec(piece.inst) })), bank, used };
+    const out = readPiece(writePiece({ vert: sec(piece.vert), index: Uint32Array.from(outI), cluster: Uint32Array.from(outC), inst: sec(piece.inst) }));
+    keptPrefix(piece, out, kept);
+    return { piece: out, bank, used };
   }
 }

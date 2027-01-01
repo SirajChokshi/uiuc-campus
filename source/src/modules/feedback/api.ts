@@ -1,4 +1,5 @@
 import type { V3 } from '../../core/physics.ts';
+import type { VoiceOpts } from '../audio/api.ts';
 
 export type CueName =
   | 'interact' | 'refuse' | 'enter' | 'exit'
@@ -10,7 +11,7 @@ export type CueName =
 
 export type CueChannel = 'sound' | 'fx' | 'rumble' | 'shake' | 'camera' | 'gesture';
 
-export interface CueOpts {
+export interface CueOpts extends VoiceOpts {
   strength?: number;
   at?: V3;
   color?: string | number;

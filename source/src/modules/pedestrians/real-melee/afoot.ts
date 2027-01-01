@@ -1,4 +1,6 @@
 import { yawFromDir } from '../../../core/geo.ts';
+import { become, shownGender } from '../people-pdata9/persona.ts';
+import { genderOf, type Gendered } from '../../characters/api.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Appearance, Character } from '../../characters/api.ts';
 import { throwFrom } from '../../characters/animseat/thrown.ts';
@@ -421,7 +423,7 @@ export class Afoot implements AfootRiders {
     const sim = this.sim, c = sim.crowd, t = c.trouble;
     const old = this.seenAt.get(key);
     if (old && sim.time - old.at < 15) return;
-    const victim = new Agent(this.next++, { seed: this.next });
+    const victim = new Agent(this.next++, { seed: this.next, gender: genderOf(key as Gendered) ?? undefined, role: 'passerby' });
     victim.position = { x: at.x, y: at.y, z: at.z };
     victim.state = 'down'; victim.alive = false;
     this.seenAt.set(key, { at: sim.time, blows: t['blows'], lastBlow: t['lastBlow'], fights: c.count('fight') + c.count('intervene'), victim });
@@ -488,7 +490,8 @@ export class Afoot implements AfootRiders {
     const mix = sim.demand.mix(at.x, at.z);
     const a = host.make(at.x, at.z, sim.demand.dominant(mix), mix);
     const was = this.memory.get(key);
-    a.look = look; a.mind = null;
+    become(a, look, { gender: shownGender(look, lent?.body) ?? genderOf(key as Gendered), role: look.role }); a.mind = null;
+    become(seen.victim, { ...a.look });
     a.timid = was ? was.timid : ((Math.imul((look.seed ?? a.id) | 0, 0x9e3779b1) >>> 0) % 5) === 0;
     a.position.x = at.x; a.position.y = at.y; a.position.z = at.z;
     a.yaw = a.face = yaw;

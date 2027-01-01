@@ -1,4 +1,5 @@
 import type { Character } from '../../characters/api.ts';
+import { keptLook, resolved } from '../people-pdata9/persona.ts';
 import type { Agent } from '../agent.ts';
 import type { Sim } from '../sim.ts';
 
@@ -51,6 +52,7 @@ export class Lent {
     if (h.crowd !== null) this.v.fromCrowd(h);
     if (h.full) this.v.fromFull(h);
     h.full = c; h.fought = this.sim.time;
+    keptLook(a); resolved(a, c);
     const update = c.update, play = c.play, own = Object.hasOwn(c, 'update'), ownPlay = Object.hasOwn(c, 'play');
     let on = true;
     const wrapped = (dt: number) => { if (!(on && this.drawing && (owner() || trail()))) update.call(c, dt); };

@@ -10,6 +10,7 @@ import { Patience, ramp } from '../../../play-patience/patience.ts';
 import { GOLD, kind, MARSHAL, RIVALS, type Place, type PlaceKind, type PlanCtx } from '../api.ts';
 import { speak } from '../temper.ts';
 import { announce, board, byStop, fixed, friendly, go, look, order, other, present, scoop, stand, stay, tap, timely, within } from './kit.ts';
+import { groupOf } from '../../persona.ts';
 
 interface Offer { what: string; kinds: PlaceKind[]; who: string; line: string; back: string }
 interface Tale { icon: Icon; what: string; call: string; model: string; offers: Offer[] }
@@ -139,7 +140,7 @@ export const errand = kind<Plan>({
     return {
       prepare() {
         for (const q of src) {
-          q.f = stand(h, q.post, q.at, look(h, V === 'drummer' ? '#f26a1b' : q.best ? '#e2457a' : '#6fb7ff'), V === 'drummer' ? 'dance' : 'wave', friendly(h, q.o.who));
+          q.f = stand(h, q.post, q.at, look(h, V === 'drummer' ? '#f26a1b' : q.best ? '#e2457a' : '#6fb7ff', 'casual', q.o.who, q.o.who === 'Cook' ? 'cook' : V === 'drummer' ? 'drummer' : 'helper', V === 'drummer' ? null : groupOf(q.place?.name, false)), V === 'drummer' ? 'dance' : 'wave', friendly(h, q.o.who));
           if (T.model) q.box = fixed(h, T.model, [q.post[0] + 1, q.post[1] + 0.6], 0.4);
         }
       },

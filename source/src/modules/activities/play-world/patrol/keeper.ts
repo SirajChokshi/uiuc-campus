@@ -13,6 +13,7 @@ import { rngFrom } from '../../sites.ts';
 import type { Area, Clearing, Keep, QuestSet, QuestWorld, SetOpts } from '../api.ts';
 import { Car, Scenery, Walker, type Leaver, type Street } from './leave.ts';
 import { chooseUnseen, hiddenAlong, noticed, unsettled } from './sight.ts';
+import { driverOf, fitsLook, seatDriver, seedOf, stampLook } from '../persona.ts';
 
 export const AFTER_CATCH = 9, AFTER_BLOCK = 10, FOR_RETRY = 25;
 const LOT = 20;
@@ -185,10 +186,12 @@ export class Keeper {
     return v;
   }
   private taken = new Map<Vehicle, { role: string; spot: Spot }>();
-  enlist(who: Who) { const t = this.taken.get(who.v); if (t) { this.taken.delete(who.v); this.cast.push({ ...t, who }); } }
+  enlist(who: Who) { seatDriver(this.st.ctx.services.characters, who.v, who.look, { role: 'suspect' }); const t = this.taken.get(who.v); if (t) { this.taken.delete(who.v); this.cast.push({ ...t, who }); } }
 
-  person(role: string, p: XZ, yaw: number, look: Appearance, anim: Figure['anim']): Figure | null {
-    const id = `${role}:out`, old = this.set?.reused ? this.set.get<Walker>(id) : undefined, sh = this.sh;
+  person(role: string, p: XZ, yaw: number, asked: Appearance, anim: Figure['anim']): Figure | null {
+    const id = `${role}:out`, had = this.set?.reused ? this.set.get<Walker>(id) : undefined, sh = this.sh;
+    const look = stampLook(asked, { role: asked.outfit === 'police' ? 'officer' : 'suspect' }, this.st.ctx.services.characters);
+    const old = had && fitsLook(had.f.ch, look) ? had : undefined;
     let f: Figure | null = null;
     if (old?.home && old.waiting && !held(old.f.ch) && dist(old.f.p, p) < 1.5) {
       this.forget(old);
@@ -308,6 +311,7 @@ export class Keeper {
     const car = this.take(v);
     if (v.kinematic) { const { x, y, z } = v.position; v.setKinematic(false); v.place(x, y + 0.05, z, v.yaw, Math.max(0, Math.min(12, v.speed))); }
     v.driver = 'ai';
+    driverOf(this.st.ctx.services.characters, v, { seed: seedOf(`cruiser:${v.id}`), outfit: 'police' }, { role: 'officer' });
     car.siren = helped ? 6 : 0;
     if (!helped) v.siren = false;
     car.d.halt();

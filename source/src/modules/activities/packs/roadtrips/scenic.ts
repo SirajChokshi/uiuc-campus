@@ -1,5 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import { centroid, wrapAngle } from '../../../../core/geo.ts';
+import { fillPronouns } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { usher } from '../../bugseat/boarding.ts';
 import { keepPost, markPost } from '../../entry-cast/trip.ts';
@@ -10,12 +11,13 @@ import { grade } from '../../missions/career.ts';
 import type { PackActivity, PackWorld, Session } from '../../packs.ts';
 import { kit } from '../../plan.ts';
 import type { Site } from '../../sites.ts';
+import { castLook } from '../jobs/people.ts';
 import { floatAt, many } from './props.ts';
 import { clamp, findTurns, laneOffset, local, pullUp, relative, streetUnder, xz, type PullUp, type Rng } from './routes.ts';
 import { BRISK, Corners, CRUISE, Mood, TOUR_MEDALS, touches, tourScore, WISH, wishOrder, type Wish } from './rules.ts';
 import { dressed, Trip, tripPlan, variants, type Person } from './trip.ts';
 import { BAD, GOOD, WARN } from './ui.ts';
-import { COMMON, GUESTS, NAMED, ROADSIDE, SIGHTS, type Cue, type Guest } from './voices.ts';
+import { COMMON, guestBack, GUESTS, NAMED, ROADSIDE, SIGHTS, type Cue, type Guest } from './voices.ts';
 
 export const SCENIC = 'roadtrips-scenic';
 
@@ -84,7 +86,7 @@ export function scenicTrip(w: PackWorld, avoid: XZ[]): PackActivity | null {
     id: SCENIC, kind: 'scenic_tour', name: 'Scenic drive', meet: true, suggest: 6, at: home.curb, reward: cost(chooseSights(usable, home.at, offer, reach, 0, Math.random)),
     description: `Chauffeur a chatty visitor to ${offer > need ? `any ${need} of ${offer}` : need} sights. Stop for photos, grant odd wishes and drive the way they like it.`,
     plan(_f, n, rng) {
-      const k = n < 0 ? 0 : variant(n, rng), set = chooseSights(usable, home.at, offer, reach, k, rng), guest = GUESTS[k % GUESTS.length];
+      const k = n < 0 ? 0 : variant(n, rng), set = chooseSights(usable, home.at, offer, reach, k, rng), guest = guestBack(GUESTS[k % GUESTS.length]);
       return tripPlan({ reward: cost(set), text: `Pick up ${guest.name}`, vehicle: { kind: 'suv', at: local(home.at, home.yaw, 0, clamp(relative(home.at, home.yaw, home.curb)[1] - 4, 0, 1.5)), yaw: home.yaw, seat: true, color: '#3f8f7a' },
         script: { traffic: 0.3 }, make: (s, car) => new Scenic(s, car, set, need, guest, home, w.pc.lore, rng) });
     },
@@ -121,7 +123,8 @@ export class Scenic extends Trip {
   private corners = new Corners();
 
   constructor(s: Session, car: Trip['car'], set: Sight[], need: number, guest: Guest, home: PullUp, lore: Almanac | undefined, rng: Rng) {
-    super(s, car, `${guest.name}’s list`, ['Mood'], guest.name, [4, 8]);
+    super(s, car, `${guestBack(guest).name}’s list`, ['Mood'], guestBack(guest).name, [4, 8]);
+    guest = guestBack(guest);
     this.visits = set.map((q) => ({ ...q, seen: false })); this.need = Math.min(need, set.length);
     this.guest = guest; this.lore = lore; this.rng = rng; this.mood = new Mood(guest.thrill);
     this.goal = this.visits[0];
@@ -133,7 +136,7 @@ export class Scenic extends Trip {
     const me = xz(car), side = clamp(relative(me, car.yaw, home.curb)[1], car.size.x / 2 + 1.2, 3.5);
     this.sweep(local(me, car.yaw, 1, 3), 6);
     const spot = [2.5, 3.5, 1.5].map((f) => local(me, car.yaw, f, side)).find((q) => !s.sites.blocked(q, 0.5)) ?? home.curb;
-    this.rider = this.person(dressed(s.ctx, guest.look, guest.sex, guest.part), spot, kit.yawTo(spot, xz(car)), 'wave');
+    this.rider = this.person(dressed(s.ctx, guest.look, guest.look.gender, guest.part), spot, kit.yawTo(spot, xz(car)), 'wave', guest.name);
     markPost(this.rider, car);
   }
   private get station() { return this.S.audio?.stations?.find((q) => q.id === this.guest.station); }
@@ -153,7 +156,7 @@ export class Scenic extends Trip {
     this.s.on('vehicle:horn', (e) => {
       if (e.vehicle !== this.car) return;
       if (this.ask?.kind !== 'honk') { if (this.phase === 'drive') this.cue('horn', 30, 2); return; }
-      if (dist(this.ask.spot!, this.here) < 85) this.ask.got = this.ask.need; else this.ui.shout('', 'Closer! Honk when you reach them', '#fff', 1.2);
+      if (dist(this.ask.spot!, this.here) < 85) this.ask.got = this.ask.need; else this.ui.shout('', fillPronouns('Closer! Honk when you reach {him}', this.guest.pal.gender), '#fff', 1.2);
     });
     this.onNearMiss(() => this.stunt('miss'));
     this.s.on('vehicle:land', (e) => { if (e.vehicle === this.car && e.airTime > 0.35) this.stunt('air', 1.5); });
@@ -410,8 +413,8 @@ export class Scenic extends Trip {
         const spot = way && this.friendSpot(way);
         if (!spot) return false;
         a.spot = spot; this.seenFriend = false;
-        const look = kit.student(this.rng), who = this.guest.friend;
-        a.friend = this.person(who ? dressed(this.s.ctx, look, who) : look, spot, kit.yawTo(spot, this.here), 'wave');
+        const pal = this.guest.pal, plain = dressed(this.s.ctx, kit.student(this.rng, { gender: pal.gender, role: pal.role }));
+        a.friend = this.person(castLook(this.s.ctx.services.characters, pal, plain), spot, kit.yawTo(spot, this.here), 'wave', pal.name);
         a.offs.push(this.s.marker({ id: `${SCENIC}:friend`, at: spot, kind: 'person', icon: 'target', label: `${this.guest.name}’s friend`, color: WARN }));
         return true;
       }
@@ -515,7 +518,7 @@ export class Scenic extends Trip {
   private goalText(a: Ask) {
     switch (a.kind) {
       case 'tune': return `{R} Tune to ${this.station?.name ?? this.guest.genre}`;
-      case 'honk': return `{H} Honk for their friend · ${this.ui.far(dist(this.here, a.spot!))}`;
+      case 'honk': return `{H} Honk for ${fillPronouns('{his}', this.guest.look.gender)} friend · ${this.ui.far(dist(this.here, a.spot!))}`;
       case 'grab': return `${this.guest.haul.goal} · ${a.got}/${a.need}`;
       case 'swing': return a.need > 1 ? `Swing round corners · ${a.got}/${a.need}` : 'Swing round a corner';
       case 'cruise': case 'brisk': return `${a.kind === 'cruise' ? `Cruise under ${this.ui.speed(CRUISE)}` : `Speed over ${this.ui.speed(BRISK)}`} · ${Math.ceil(a.need - a.got)}s`;

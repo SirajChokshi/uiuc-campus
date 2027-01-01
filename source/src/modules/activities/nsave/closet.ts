@@ -1,5 +1,6 @@
+import { modelBody, restorePerson, type Stamped } from '../persona.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Appearance } from '../../characters/api.ts';
+import { genderOf, isGender, type Appearance, type Gender, type SavedPersona } from '../../characters/api.ts';
 import { dress, lookOf, type Look } from '../../homes/wardrobe.ts';
 
 export interface Outfit { id: string; name: string; colors: string; price: number; shirt: string; pants: string }
@@ -75,9 +76,30 @@ const closets = new WeakMap<Ctx, Closet>();
 export function openCloset(ctx: Ctx, looks: Look[], wear: (a: Appearance) => void) { closets.set(ctx, { looks, wear }); return looks; }
 export const closetOf = (ctx: Ctx) => closets.get(ctx);
 
-export const wornNow = (ctx: Ctx, c: Closet): Appearance => ctx.services.homes?.appearance ?? dress(c.looks, {});
+const bodyOf = (ctx: Ctx, l: Look & { gender?: Gender }): Gender | null => (isGender(l.gender) ? l.gender : l.model ? modelBody(l.model, ctx.services.characters) : null);
+
+function saved(ctx: Ctx): SavedPersona & { model?: string } {
+  try { return JSON.parse(String(ctx.state?.flags?.['homes.outfit'] ?? '{}')) ?? {}; } catch { return {}; }
+}
+
+export function wornNow(ctx: Ctx, c: Closet): Stamped {
+  const C = ctx.services.characters, was = ctx.services.homes?.appearance ?? dress(c.looks, {}), l = lookOf(c.looks, was);
+  const old = saved(ctx), kept = old.model === was.model ? old : {};
+  const shown = bodyOf(ctx, l) ?? (l.model ? null : genderOf(ctx.services.player?.character) ?? C?.genderOf?.(was) ?? null);
+  const { gender, role } = restorePerson({
+    gender: genderOf(was) ?? kept.gender, sex: kept.sex ?? shown, female: kept.female, role: was.role || kept.role || 'player',
+    name: l.model ? l.name : null, seed: was.seed ?? was.model, identity: was.identity ?? kept.identity,
+  });
+  return { ...was, gender, role };
+}
+
 export function fit(ctx: Ctx, closet: Closet, c: Outfit): Appearance | null {
   const now = wornNow(ctx, closet), l = lookOf(closet.looks, now);
-  return l.shirt && l.pants ? dress(closet.looks, { ...now, shirt: c.shirt, pants: c.pants }) : null;
+  if (!l.shirt || !l.pants) return null;
+  const fits = (q: Look) => (bodyOf(ctx, q) ?? now.gender) === now.gender;
+  const on = fits(l) ? l : closet.looks.find((q) => q.shirt && q.pants && fits(q));
+  if (!on) return null;
+  const out = dress(closet.looks, { ...now, model: on.model, shirt: c.shirt, pants: c.pants });
+  return { ...out, ...(now.identity && on === l && { identity: now.identity }), ...(now.seed !== undefined && { seed: now.seed }), gender: now.gender, role: now.role };
 }
 export const wears = (a: Appearance, c: Outfit) => a.shirt === c.shirt && a.pants === c.pants;

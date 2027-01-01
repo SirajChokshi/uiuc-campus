@@ -14,11 +14,11 @@ export { CROWD, PASS, RIG } from './screens.ts';
 const NAME: Record<Break, string> = { cut: 'Cut out of sight', back: 'Doubled back unseen', under: 'Through the underpass', vehicle: 'Ducked behind traffic', crowd: 'Lost in the crowd' };
 const HELP: Record<Break, string> = { cut: 'Clean cut! They are losing you', back: 'Doubled back! They went the wrong way', under: 'Underpass cover. They are losing you', vehicle: 'Screened by traffic. Keep going', crowd: 'Lost in the crowd. Keep moving' };
 const RADIO: Record<Break, string[]> = {
-  cut: ['They cut round the corner. I lost visual!', 'Suspect broke off hard. Where did they go?'],
-  back: ['Wait, did they double back on us?', 'Nothing up ahead. They must have turned around.'],
-  under: ['They ducked into the underpass. No visual!', 'Lost them under the overpass!'],
-  vehicle: ['I have got a truck in my way. Lost visual!', 'They slipped behind traffic. I cannot see them!'],
-  crowd: ['Too many people. I lost them in the crowd!', 'Suspect slipped into the crowd. Cannot pick them out!'],
+  cut: ['{She} cut round the corner. I lost visual!', 'Suspect broke off hard. Where did {she} go?'],
+  back: ['Wait, did {she} double back on us?', 'Nothing up ahead. {She} must have turned around.'],
+  under: ['{She} ducked into the underpass. No visual!', 'Lost {him} under the overpass!'],
+  vehicle: ['I have got a truck in my way. Lost visual!', '{She} slipped behind traffic. I cannot see {him}!'],
+  crowd: ['Too many people. I lost {him} in the crowd!', 'Suspect slipped into the crowd. Cannot pick {him} out!'],
 };
 const WHY: Record<Screen, [number, string]> = { vehicle: [0.5, 'Behind a large vehicle'], under: [0.5, 'In an underpass'], crowd: [0.4, 'Lost in a crowd'] };
 

@@ -1,17 +1,22 @@
+import { roleGender, type Gender } from '../../../characters/api.ts';
 import type { Kind } from './rules.ts';
+import { castGender, castNameFor, groupOf, groupRole } from '../persona.ts';
 
-export interface Who { name: string; sex: 'male' | 'female'; role: 'young' | 'grown'; seed: number; what: string; nudge: string; thanks: string }
-const w = (i: number, name: string, sex: Who['sex'], role: Who['role'], what: string, nudge: string, thanks: string): Who => ({ name, sex, role, seed: 700 + i * 31, what, nudge, thanks });
+export interface Who { name: string; gender: Gender;   sex: Gender; role: 'young' | 'grown'; seed: number; what: string; nudge: string; thanks: string }
+const w = (i: number, name: string, given: Gender | undefined, role: Who['role'], what: string, nudge: string, thanks: string): Who => {
+  const seed = 700 + i * 31, gender = castGender({ role: 'recipient', name, gender: given, seed });
+  return { name, gender, sex: gender, role, seed, what, nudge, thanks };
+};
 
 export const PEOPLE: Who[] = [
   w(0, 'Wren', 'female', 'grown', 'Emergency sweater', 'Lecture hall AC is arctic again. Hurry with my sweater!', 'My sweater! It’s summer out and an ice age in.'),
-  w(1, 'Tomasz', 'male', 'young', 'Bulk cup noodles', 'I can smell those noodles from here. Probably.', 'Forty-eight cups. This is my whole personality now.'),
-  w(2, 'Imani', 'female', 'grown', 'Singing cactus', 'Don’t jostle the cactus. It has opinions.', 'Bernard! You’re home. I mean, the specimen is home.'),
-  w(3, 'Felix', 'male', 'grown', 'Giant foam finger', 'Bring the finger. My office hours need authority.', 'At last, a finger worthy of my recommendations.'),
-  w(4, 'Sunita', 'female', 'young', 'Hammock for six', 'Six of us are lying on the ground, waiting.', 'Our hammock! Now we just need two very strong trees.'),
-  w(5, 'Callum', 'male', 'young', 'Travel tuba', 'Is the tuba okay? Hum to it if it’s nervous.', 'Behold, the world’s most portable tuba. Ish.'),
+  w(1, 'Tomasz', undefined, 'young', 'Bulk cup noodles', 'I can smell those noodles from here. Probably.', 'Forty-eight cups. This is my whole personality now.'),
+  w(2, 'Imani', undefined, 'grown', 'Singing cactus', 'Don’t jostle the cactus. It has opinions.', 'Bernard! You’re home. I mean, the specimen is home.'),
+  w(3, 'Felix', undefined, 'grown', 'Giant foam finger', 'Bring the finger. My office hours need authority.', 'At last, a finger worthy of my recommendations.'),
+  w(4, 'Sunita', undefined, 'young', 'Hammock for six', 'Six of us are lying on the ground, waiting.', 'Our hammock! Now we just need two very strong trees.'),
+  w(5, 'Callum', undefined, 'young', 'Travel tuba', 'Is the tuba okay? Hum to it if it’s nervous.', 'Behold, the world’s most portable tuba. Ish.'),
   w(6, 'Bao', 'male', 'young', 'Robot elbows', 'My robot keeps trying to wave with its knees.', 'Elbows! Now it can finally do the macarena.'),
-  w(7, 'Rosa', 'female', 'young', 'Mystery gourd', 'Whatever you do, don’t ask what’s in the gourd.', 'The gourd arrives! I also don’t know why I ordered it.'),
+  w(7, 'Rosa', undefined, 'young', 'Mystery gourd', 'Whatever you do, don’t ask what’s in the gourd.', 'The gourd arrives! I also don’t know why I ordered it.'),
 ];
 
 export const ROUNDS: Record<Kind, { title: string; goal: string; brief: string }> = {
@@ -53,7 +58,21 @@ export const SIGNED = [
   { what: 'Rare violin', thanks: 'I’ll sign. Then I’ll serenade you. Briefly.' },
 ];
 
-export const HELPERS = [{ name: 'Priya', sex: 'female' }, { name: 'Marcus', sex: 'male' }, { name: 'Lena', sex: 'female' }, { name: 'Dev', sex: 'male' }, { name: 'Jo', sex: 'female' }, { name: 'Omar', sex: 'male' }] as const;
+export interface Helper { name: string; gender: Gender; sex: Gender }
+const helper = (name: string, given?: Gender): Helper => { const gender = castGender({ role: 'helper', name, gender: given, seed: name }); return { name, gender, sex: gender }; };
+export const HELPERS: Helper[] = [helper('Priya'), helper('Marcus'), helper('Lena'), helper('Dev'), helper('Jo', 'female'), helper('Omar')];
+export const residentRole = (place?: string) => groupRole('recipient', groupOf(place, false));
+
+export function resident<T extends { name: string; gender?: Gender; sex?: Gender }>(w: T, place?: string, seed: string | number = w.name) {
+  const gender = castGender({ role: residentRole(place), name: w.name, gender: w.gender, seed }, { sex: w.sex });
+  return { ...w, name: castNameFor(gender, seed, w.name), gender, sex: gender };
+}
+
+export function residentAt<T extends { name: string; gender: Gender }>(crew: T[], place?: string): T | undefined {
+  const need = roleGender(residentRole(place)), i = need ? crew.findIndex((w) => w.gender === need) : 0;
+  const w = crew.splice(Math.max(0, i), 1)[0];
+  return w && resident(w, place);
+}
 
 export const RUSH = [{ what: 'Exam blue books', thanks: 'Just in time for the exam!' }, { what: 'Forgotten laptop', thanks: 'My laptop! My whole life is on there.' }, { what: 'Lab goggles', thanks: 'Goggles! Science may proceed.' }];
 
@@ -63,3 +82,11 @@ export const HUNCHES = ['{who}? They said {at} or {or}. I’d try {at}.', '{who}
 export const LEADS = ['{who}? They went toward {at}.', 'You just missed {who}. Try {at}.', '{who} said something about {at}.'];
 export const MISSES = ['{who} was here. They left for {at}.', 'Wrong spot! {who} moved on to {at}.'];
 export const fill = (t: string, who: string, at: string, or = '') => t.replaceAll('{who}', who).replaceAll('{at}', at).replaceAll('{or}', or);
+
+export const stopWho = (w: Who, place: string) => {
+  const r = resident(w, place, w.seed);
+  return { name: r.name, seed: w.seed, gender: r.gender, role: residentRole(place), age: w.role, place: groupOf(place, false) ?? undefined };
+};
+export const stopHelper = (w: { name: string; gender?: Gender; sex?: Gender }) => ({
+  name: w.name, gender: castGender({ role: 'helper', name: w.name, gender: w.gender, seed: w.name }, { sex: w.sex }), role: 'helper', age: 'young' as const, helper: true,
+});

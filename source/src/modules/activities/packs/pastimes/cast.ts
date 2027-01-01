@@ -3,13 +3,16 @@ import type { XZ } from '../../../../core/data.ts';
 import { isDrivable, wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance, Character } from '../../../characters/api.ts';
+import { pickModel, type Anim, type Appearance, type Character, type CharactersService, type Gender, type ModelInfo } from '../../../characters/api.ts';
 import { dist } from '../../graph.ts';
+import { genderLook, lastingLook, regular, type Part } from '../../play-uniforms/gender.ts';
+import type { Stamped } from '../../persona.ts';
 import type { Sites } from '../../sites.ts';
 import { guardGround, type Grounds } from './crowd.ts';
-import { held, joinCrew, leaveCrew } from '../../play-real/sweep/pastimes.ts';
+import { crewName, held, joinCrew, leaveCrew } from '../../play-real/sweep/pastimes.ts';
 import { walkHome } from './home.ts';
 import type { QuestSet } from '../../play-world/api.ts';
+import { SPECTATOR } from './hosts.ts';
 import { clamp } from './rules.ts';
 import { toLocal, toWorld, type Frame } from './venues.ts';
 
@@ -30,7 +33,33 @@ export function freeSpot(sites: Sites, frame: Frame, centre: XZ, x: number, z: n
   return [cx, cz];
 }
 
-export interface Role { x: number; z: number; look: Appearance; sex?: 'male' | 'female'; rest?: Anim; optional?: boolean;   or?: [number, number][] }
+export interface Role { x: number; z: number; look: Appearance; who?: Part;   sex?: Gender; rest?: Anim; optional?: boolean;   or?: [number, number][] }
+
+export function mateLook(r: Role, ch: CharactersService | undefined, host: boolean): Stamped {
+  const plain: Appearance = { outfit: 'athlete', backpack: false, ...r.look }, part = r.who ?? { role: host ? 'host' : SPECTATOR, gender: r.sex };
+  if (host && part.name) {
+    const who = regular({ name: part.name, id: part.id, gender: part.gender, outfit: plain.outfit === 'staff' ? 'staff' : 'athlete', shirt: plain.shirt, backpack: false,
+      ...(plain.outfit === 'staff' ? { age: 'adult' as const, jobs: ['coach', 'trainer'] } : {}) }, part.role);
+    const cast = lastingLook(ch, who, plain);
+    if (cast.identity) return cast;
+  }
+  const look = { ...genderLook(plain, part, ch) };
+  if (!host) return look;
+  const m = pickModel(hostModels(ch, look), look.gender, look.seed ?? 0);
+  if (m) { look.model = m.id; if (!m.tintable) delete look.shirt; }
+  return look;
+}
+
+function hostModels(ch: CharactersService | undefined, look: Appearance): ModelInfo[] {
+  let list: ModelInfo[] = [];
+  try { list = ch?.models?.(look.outfit) ?? []; } catch { return []; }
+  return list.filter((q) => !q.onCall && !q.backpack && (!q.occupation || (look.outfit === 'athlete' && /^(athlete|student)$/.test(q.occupation)) || (look.outfit === 'staff' && /coach|trainer|athlet/.test(q.occupation))));
+}
+
+function unchosen(ch: CharactersService, look: Appearance, gender: Gender): ModelInfo[] {
+  const m = !look.identity && look.model ? pickModel(hostModels(ch, look).filter((q) => q.id === look.model), gender, look.seed ?? 0) : null;
+  return m ? [m] : [];
+}
 
 export function quietSpot(sites: Sites, frame: Frame, centre: XZ, spots: [number, number][]): [number, number] | null {
   for (const [x, z] of spots) {
@@ -89,23 +118,27 @@ export class Crew {
 
   private homes(ctx: Ctx, sites: Sites) {
     const fine = ctx.config.quality !== 'low';
-    return (this.spots ??= this.roles.map((r) => {
+    if (this.spots) return this.spots;
+    const spots = (this.spots = this.roles.map((r) => {
       if (r.optional && !fine) return null;
       if (r.or) return quietSpot(sites, this.frame, this.centre, [[r.x, r.z], ...r.or]);
       const q = freeSpot(sites, this.frame, this.centre, r.x, r.z);
       return Math.hypot(q[0] - r.x, q[1] - r.z) > 6 ? null : q;
     }));
+    const spare = spots[0] ? -1 : spots.findIndex((q) => !!q);
+    if (spare > 0) { spots[0] = spots[spare]; spots[spare] = null; }
+    return spots;
   }
   fill(ctx: Ctx, sites: Sites, all: boolean) {
     const ch = ctx.services.characters, homes = this.homes(ctx, sites);
     if (!ch) return;
     while (this.made < this.roles.length) {
-      const r = this.roles[this.made], q = homes[this.made++];
+      const r = this.settled(ctx.services.characters, this.made), q = homes[this.made++];
       if (!q) continue;
       const [x, z] = toWorld(this.frame, q[0], q[1]);
       const look: Appearance = { outfit: 'athlete', backpack: false, ...r.look };
       if (r.sex) {
-        const fits = (ch.models?.(look.outfit) ?? []).filter((m) => m.sex === r.sex && !m.backpack && (!m.occupation || (look.outfit === 'athlete' && /^(athlete|student)$/.test(m.occupation)) || (look.outfit === 'staff' && /coach|trainer|athlet/.test(m.occupation))));
+        const fits = unchosen(ch, look, r.sex);
         const m = fits[(look.seed ?? 0) % Math.max(1, fits.length)];
         if (m) { look.model = m.id; if (!m.tintable) delete look.shirt; }
       }
@@ -120,6 +153,12 @@ export class Crew {
     for (const m of this.mates) { leaveCrew(m); m.c.object.removeFromParent(); m.c.dispose(); }
     this.mates = []; this.made = 0; this.waved = this.lookOn = false;
   }
+  private settled(ch: CharactersService, i: number): Role {
+    const r = this.roles[i], named = i === 0 && !r.who ? crewName(this) : '';
+    const look = mateLook(named ? { ...r, who: { name: named, role: 'host' } } : r, ch, i === 0);
+    return (this.roles[i] = { ...r, look, sex: look.gender });
+  }
+  get host() { return this.roles[0]?.who?.name; }
   get any() { return this.made > 0; }
   get full() { return this.made >= this.roles.length; }
 

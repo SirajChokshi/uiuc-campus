@@ -6,6 +6,7 @@ import type { Row } from '../../packs/roadtrips/ui.ts';
 import { kit } from '../../plan.ts';
 import { clockText, type Detour, type Hint, type Surprise, type SurpriseDef, type Tour } from './api.ts';
 import { VOICES } from './cast.ts';
+import { castLook } from '../persona.ts';
 
 const COLOR = '#5fb3e6', ALT = '#9be7ff';
 const HANDY = /^(coffee|tea|books|bakery|dessert|dining|general|apparel)$/;
@@ -61,7 +62,7 @@ class Lost implements Surprise {
     let close = false, spawned = false;
     for (const s of this.spots) {
       const d = dist(this.t.here, s.to.at);
-      if (again && !s.finder && !spawned) { s.finder = this.t.extra(kit.student(this.t.dice), s.stop.curb, 'wave'); if (s.finder) { spawned = true; this.retry = 0.2; } }
+      if (again && !s.finder && !spawned) { s.finder = this.t.extra(castLook(kit.student(this.t.dice), { role: 'finder' }), s.stop.curb, 'wave'); if (s.finder) { spawned = true; this.retry = 0.2; } }
       if (d < 45) close = true;
       s.held = d < 20 && Math.abs(this.t.trip.car.speed) < 5 ? s.held + dt : 0;
       if (s.held > 0.3) { this.collect(s); return; }

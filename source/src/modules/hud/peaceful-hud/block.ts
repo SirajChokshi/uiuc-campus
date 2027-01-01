@@ -1,5 +1,7 @@
 import { allows, peaceful } from '../../../core/peaceful.ts';
 import { markerAllowed, missionAllowed, type MissionLike } from './allowed.ts';
+import { borrowOffer, borrowRefused } from '../../../core/peaceful-keys/borrow.ts';
+import { borrowMark, borrowNotice } from './borrow.ts';
 import { hideMoreLayers } from './layers.ts';
 import { playAttack, playHint, readMark, START, stepKept, withoutLawful, type Marked } from './lawful.ts';
 import { moreRough, roughEffect, roughKey, withoutFriendly } from './more.ts';
@@ -64,7 +66,7 @@ export function goalHidden(A: Acts<Goal> | null | undefined): boolean {
   return !wordsShown(o.text, !!a && (FRIENDLY_IDS.test(a.id ?? '') || FRIENDLY_KINDS.has(a.kind ?? '')));
 }
 
-export const noticeShown = (text: string | null | undefined, A?: Acts<Goal> | null) => wordsShown(text, !!A?.active && !goalHidden(A));
+export const noticeShown = (text: string | null | undefined, A?: Acts<Goal> | null) => !borrowNotice(text, !!A?.active) && wordsShown(text, !!A?.active && !goalHidden(A));
 
 export function shownGoal<O extends Goal>(A: Acts<O> | null | undefined): O | null | undefined {
   return goalHidden(A) ? null : A?.objective;
@@ -78,7 +80,7 @@ const kept = (m: Mark) => m.id === 'vehicles:starter' || m.kind === 'police_stat
 
 export function markShown(m: Mark, A?: Acts<Goal> | null): boolean {
   if (!peaceful()) return true;
-  if (!markerAllowed(m)) return false;
+  if (!markerAllowed(m) || borrowMark(m, !!A?.active)) return false;
   if (kept(m)) return true;
   if (ROUGH_ICON.test(m.icon ?? '') || goalHidden(A) || /(^|[^a-z])(safehouse|safe-house|chopshop|chop-shop|getaway|heist|brawl|sparring)([^a-z]|$)/i.test(`${m.id} ${m.kind ?? ''}`)) return false;
   if (m.id === 'encounters:offer' && A?.list) {
@@ -144,7 +146,7 @@ export function promptShown(p: { action?: string; label?: string; item?: object 
 }
 
 export function shownPrompts<T extends { action?: string; label?: string; item?: object }>(list: T[], A?: Acts<Goal> | null): T[] {
-  return peaceful() ? list.filter((p) => promptShown(p, A)) : list;
+  return peaceful() ? list.filter((p) => !borrowRefused(p.item as never, p.label ?? '') && borrowOffer(p.label ?? '', p.action) !== false && promptShown(p, A)) : list;
 }
 
 let keyActs: () => Acts<Goal> | null | undefined = () => null;

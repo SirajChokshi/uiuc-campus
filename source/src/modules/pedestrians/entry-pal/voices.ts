@@ -1,4 +1,6 @@
 
+import { nameFits, type Gender } from '../../characters/api.ts';
+
 export type Moment = 'open' | 'hit' | 'hurt' | 'dodge' | 'urge' | 'won' | 'lost' | 'over';
 export type Mood = 'cheer' | 'worry';
 export interface Voice { mood: Mood;   films?: boolean; lines: Record<Moment, readonly string[]> }
@@ -169,8 +171,8 @@ export const POLICE: Record<Moment, readonly string[]> = {
 
 export const common = (mood: Mood) => ANY[mood].lines;
 
-export function voiceOf(name: string | undefined, id: number): Voice {
-  const own = name && Object.hasOwn(VOICES, name) ? VOICES[name] : undefined;
+export function voiceOf(name: string | undefined, id: number, gender?: Gender): Voice {
+  const own = name && Object.hasOwn(VOICES, name) && (!gender || nameFits(name, gender)) ? VOICES[name] : undefined;
   if (own) return own;
   let h = name ? 7 : id;
   if (name) for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;

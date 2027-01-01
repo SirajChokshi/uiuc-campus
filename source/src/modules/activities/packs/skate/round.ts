@@ -9,6 +9,7 @@ import type { Step } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
 import { farewell, headline, Patter, type Voice } from './banter.ts';
 import { Board } from './board.ts';
+import { hostLook, hostOf } from './hosts.ts';
 import { launchFrom, take } from '../../play-world/skate/course.ts';
 import type { Park } from './park.ts';
 import { fmt, JAM, Jam, JUDGES, LESSON, Lesson, medalOf, MEDALS, rankOf, title, type Call, type Hint, type Trick } from './rules.ts';
@@ -67,7 +68,7 @@ export class Round {
       await s.teleport(course.start, yaw);
     }
     if (!s.live) return;
-    if (!walking) this.host?.play('wave'); skateHost(s, this.host);
+    if (!walking) this.host?.play('wave'); skateHost(s, this.host, this.game.who, hostLook(s.activity.id, hostOf(this.game.kind, this.game.who), s.ctx.services.characters));
     if (this.game.kind === 'school') this.lesson = new Lesson(this.park.pieces.length > 0, this.rng, this.wins > 0);
     if (this.lesson) this.ui.encore = LESSON.limit - LESSON.ladder[2];
     K.session = this.lesson ? { dodge: true } : JUDGES;

@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { SoundHandle } from '../../../audio/api.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
-import { lasting } from '../../missions/regulars.ts';
 import type { Session } from '../../packs.ts';
 import { Arena, Cast, toward } from '../../packs/quadlife/arena.ts';
 import { div, DISPLAY, fade, PANEL, place, Popups, SANS, SHADE, tag } from '../../packs/quadlife/board.ts';
@@ -11,11 +10,13 @@ import type { Venue } from '../../packs/quadlife/venues.ts';
 import { clock } from '../../store.ts';
 import { asLead, standing } from '../../play-world/quad/venue.ts';
 import { CLUBS } from '../../packs/quadlife/recruit.ts';
-import { RIVALS, clubFor, CROWD_IDS, CROWDS, GRIPES, NO, PERKS, TAUNTS, type CrowdId, type NewKind, type PerkId } from './kinds.ts';
+import { RIVALS, clubFor, CROWD_IDS, CROWDS, GRIPES, NO, PERKS, TAUNTS, type NewKind, type PerkId } from './kinds.ts';
 import { icon, MARKS, type Look } from './marks.ts';
 import { BOOTH, pilot, ROUND, Round, type Choice, type Event, type Move, type Visitor } from './round.ts';
 import { furnish, raise } from './set.ts';
 import { questWorld } from '../../play-world/index.ts';
+import { keepLook } from '../persona.ts';
+import { HOST, hostOf, judgeLook, rivalOf, standLook, visitorLook } from './people.ts';
 
 type Tag = ReturnType<typeof tag>;
 interface Body { v: Visitor; c: Cast; ui: Tag; shown: string; a: number; size: number; pop: number; sx: number; sy: number; shift: number; was: string }
@@ -23,7 +24,6 @@ interface Body { v: Visitor; c: Cast; ui: Tag; shown: string; a: number; size: n
 const SKY = '#a9c8ff', FOE = '#ff8f7a';
 const GLAD: Anim[] = ['high_five', 'receive', 'nod'];
 const lookOf = (v: Visitor): Look => (v.mood !== 'keen' ? v.mood : v.deaf ? 'deaf' : v.crowd);
-const dress = (c: CrowdId, seed: number): Appearance => (c === 'sport' ? { seed, outfit: 'athlete' } : c === 'study' ? { seed, outfit: 'casual', backpack: true } : { seed, outfit: 'student', backpack: seed % 2 === 0 });
 const HEAD = `font:italic 800 1.5em/1.1 ${DISPLAY};text-transform:uppercase`;
 
 export class FairDay extends Arena {
@@ -33,6 +33,7 @@ export class FairDay extends Arena {
   get target() { return this.round.target; }
   club: ReturnType<typeof clubFor>;
   host: Cast | null;
+  hostName = HOST;
   bodies: Body[] = [];
   waveT = 9;
   private foe: Cast | null = null; private judge: Cast | null = null;
@@ -54,9 +55,12 @@ export class FairDay extends Arena {
     g.visible = false;
     this.s.cleanup(W.unseen(at, () => { g.visible = true; }, 1.5));
   }
+  override person(x: number, z: number, plain: Appearance, turn = 0, who?: string) {
+    return super.person(x, z, keepLook(plain, { role: 'fair visitor', name: who }, this.s.ctx.services.characters), turn, who);
+  }
   override roamers() { return this.bodies.map((b) => b.c); }
   override follows(c: Cast) { return c === this.foe || c === this.judge; }
-  override lead(c: Cast) { return c === this.foe ? 'rival' : c === this.judge ? 'judge' : undefined; }
+  override lead(c: Cast) { return c === this.host ? 'host' : c === this.foe ? 'rival' : c === this.judge ? 'judge' : undefined; }
   private bar: HTMLElement; private barFor = ''; private barPop = 0; private top = 0;
   private word: HTMLElement; private wordT = 0;
   private side: HTMLElement; private roster: HTMLElement; private rosterFor = '';
@@ -70,28 +74,32 @@ export class FairDay extends Arena {
     const R = (this.round = new Round(kind, rng, this.kit.fine ? 14 : 12, force));
     const was = standing() as (Arena & { club?: { name: string }; round?: Round }) | null;
     this.club = CLUBS.find((c) => c.name === was?.club?.name) ?? clubFor(attempt);
-    const foe = RIVALS.find((r) => r.name === was?.round?.rival?.name);
+    const foe = RIVALS.find((r) => r.name === was?.round?.rival?.name || rivalOf(r).name === was?.round?.rival?.name);
     if (foe && R.rival) Object.assign(R.rival, foe);
     this.dressing = `${kind}:${this.club.name}`;
     this.readyFor = 2.6; this.stance = false;
     const k = this.kit, F = this.field;
     raise(this, R.info, this.club, R.rival ?? undefined).forEach((q, i) => {
-      const c = this.person(q.x, q.z, { seed: 300 + i * 51, outfit: 'student' }, toward(-q.side, 0));
+      const c = this.person(q.x, q.z, standLook(q.club, i), toward(-q.side, 0));
       if (c) { c.rest = i % 2 ? 'talk' : 'idle'; c.set(c.rest); }
     });
-    this.host = this.person(-6.2, -2.1, lasting(this.s.ctx.services.characters, { name: 'Theo', id: 'fair:Theo', sex: 'male', shirt: this.club.color }, { seed: 6061, outfit: 'student', shirt: this.club.color }), toward(1, 0));
+    const host = hostOf(this.club, this.club.color, this.s.ctx.services.characters);
+    this.hostName = host.name;
+    if (this.s.plan?.finale?.[0] === HOST) this.s.plan.finale = [host.name, this.s.plan.finale[1]];
+    this.host = asLead('host', () => this.person(-6.2, -2.1, host.look, toward(1, 0), host.name));
     this.host?.gesture('wave', 2.2);
     for (const v of R.crowd) {
-      const c = this.person(v.x, v.z, dress(v.crowd, 900 + v.i * 1777 + attempt * 31), toward(0, v.dir));
+      const c = this.person(v.x, v.z, visitorLook(v.crowd, 900 + v.i * 1777 + attempt * 31, this.club, R.rival), toward(0, v.dir));
       if (c) this.bodies.push({ v, c, ui: tag(this.ui.layer, 'text-align:center'), shown: '', a: 0, size: 1, pop: 0, sx: 0, sy: 0, shift: 0, was: 'away' });
     }
     if (R.rival) {
-      const foe = R.rival; this.foe = asLead('rival', () => this.person(foe.x, foe.z, { seed: 5150 + foe.name.length * 13, outfit: 'athlete', shirt: '#e0402e' }, toward(-1, 0)));
+      const foe = R.rival, r = rivalOf(foe, this.s.ctx.services.characters); foe.name = r.name;
+      this.foe = asLead('rival', () => this.person(foe.x, foe.z, r.look, toward(-1, 0), foe.name));
       if (this.foe) { this.foe.cheer = false; this.foe.rest = 'hands_on_hips'; this.foe.set(this.foe.rest); }
       this.prey = k.ring(0.95, 0xff5a3c, F, 0.14, 0.2).g; this.prey.visible = false;
     }
     if (R.judge) {
-      const jd = R.judge; this.judge = asLead('judge', () => this.person(jd.x, jd.z, { seed: 7311, outfit: 'staff', occupation: 'professor' }, toward(0, 1)));
+      const jd = R.judge; this.judge = asLead('judge', () => this.person(jd.x, jd.z, judgeLook(this.s.ctx.services.characters), toward(0, 1)));
       this.zone = k.ring(6, 0xa56bff, F, 0.16, 0.1).g; this.zone.visible = false;
     }
     if (kind === 'herd') { this.zone = k.ring(BOOTH.r, 0xf7bb45, F, 0.14, 0.22).g; this.zone.position.set(BOOTH.x, this.floor(BOOTH.x, BOOTH.z) + 0.07, BOOTH.z); }
@@ -345,7 +353,7 @@ export class FairDay extends Arena {
   }
   override finish(lost = '', title = 'Time!') {
     if (this.phase !== 'play') return;
-    const R = this.round, r = rankOf(this.points, FAIR), who = this.s.plan.finale?.[0] ?? 'Theo';
+    const R = this.round, r = rankOf(this.points, FAIR), who = this.s.plan.finale?.[0] ?? this.hostName;
     this.s.plan.finale = [who, R.rival && !this.beat ? `${R.rival.name} ${R.rival.signed === R.signed ? 'tied us' : 'edged us out'}. We’ll get them next time. With better snacks.` : R.info.bye[r === 3 ? 0 : 1]];
     super.finish(lost, title);
     this.cheering = !lost && r > 0;

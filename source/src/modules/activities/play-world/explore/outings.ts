@@ -1,6 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { decideGender, pickModel, type Appearance, type Recurring } from '../../../characters/api.ts';
 import { ownHosts, postFor } from '../../nmission/hosts.ts';
 import { hosted } from '../../nmission/quietmark.ts';
 import type { Outing, Person } from '../../packs/explore/outing.ts';
@@ -11,21 +11,36 @@ import { roster } from '../../play-real/sweep/enrol.ts';
 import { kit, type Plan } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
 import { forgetMeetings, grounded, Grounds, inWorld, keeperAt, lendPeople, meeting, tendGrounds, type Meeting } from './grounds.ts';
+import { castLook, lastingLook, settledLook, shownLook } from '../persona.ts';
+import { recurring } from '../../persona.ts';
 
 const GROUNDED = new Set(['explore-hunt', 'explore-guide', 'explore-treasure', 'explore-lantern']);
 
+const host = (name: string, look: Appearance & { seed: number }, hello: string) => ({ name, look: castLook(look, { name, role: 'host' }), hello });
 export const HOSTS: Record<string, { name: string; look: Appearance; hello: string }> = {
-  'explore-guide': { name: 'Renata', look: { seed: 4100, outfit: 'staff' }, hello: 'Oh, are you our guide? The group’s right here!' },
-  'explore-lantern': { name: 'Luz', look: { seed: 6120, outfit: 'casual', backpack: false }, hello: 'Fancy a stroll by lantern light?' },
+  'explore-guide': host('Renata', { seed: 4100, outfit: 'staff' }, 'Oh, are you our guide? The group’s right here!'),
+  'explore-lantern': host('Luz', { seed: 6120, outfit: 'casual', backpack: false }, 'Fancy a stroll by lantern light?'),
 };
-const VISITORS: { name: string; seed: number; sex: string }[] = [
-  { name: 'Walter', seed: 4101, sex: 'male' }, { name: 'Ifeoma', seed: 4102, sex: 'female' }, { name: 'Gus', seed: 4103, sex: 'male' }, { name: 'Mei', seed: 4104, sex: 'female' },
+export const VISITORS: { name: string; seed: number }[] = [
+  { name: 'Walter', seed: 4101 }, { name: 'Ifeoma', seed: 4102 }, { name: 'Gus', seed: 4103 }, { name: 'Mei', seed: 4104 },
+];
+const TROUPE: Recurring[] = [
+  ...Object.values(HOSTS).map((h): Recurring => recurring({ name: h.name, id: `outing:${h.name}`, role: 'host', outfit: h.look.outfit === 'staff' ? 'staff' : 'casual', backpack: h.look.backpack })),
+  ...VISITORS.map((v) => recurring({ name: v.name, id: `outing:${v.name}`, role: 'visitor', outfit: 'casual', jobs: ['student', 'grad_student', 'casual', 'visitor', 'fan'] })),
 ];
 
-function dress(ctx: Ctx, seed: number, sex: string): Appearance {
-  const m = (ctx.services.characters?.models?.('casual') ?? []).filter((q) => q.sex === sex && /^(student|grad_student|casual|visitor|fan)?$/.test(q.occupation ?? '') && !/winter/i.test(q.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
-  const k = m[seed % (m.length || 1)];
-  return k ? { seed, outfit: 'casual', model: k.id } : { seed, outfit: 'casual' };
+export function dress(ctx: Ctx, name: string, seed: number): Appearance {
+  const m = (ctx.services.characters?.models?.('casual') ?? []).filter((q) => !q.onCall && /^(student|grad_student|casual|visitor|fan)?$/.test(q.occupation ?? '') && !/winter/i.test(q.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const gender = decideGender({ role: 'visitor', name, seed }), k = pickModel(m, gender, seed);
+  return exploreLook(ctx, name, k ? { seed, outfit: 'casual', model: k.id } : { seed, outfit: 'casual' }, 'visitor');
+}
+
+export function exploreLook(ctx: Ctx, name: string, look: Appearance, role = 'client'): Appearance {
+  const C = ctx.services.characters, r = TROUPE.find((t) => t.name === name);
+  if (!r) return castLook(look, { name, role }, C);
+  if (look.identity && settledLook(look, name)) return castLook(look, { name, role: look.role }, C);
+  const plain = Object.values(HOSTS).find((h) => h.name === name)?.look ?? look;
+  return lastingLook(C, { ...r, role: plain.role ?? r.role }, plain, TROUPE);
 }
 
 function green(sites: Sites, start: XZ): XZ {
@@ -46,12 +61,12 @@ export function meetingFor(h: PackHost, id: string, start: XZ): Meeting | null {
     const c = green(h.sites, start), boss = along(c, 0, 1.5);
     return { ...base, at: c, folk: 1 + VISITORS.length, stage(g) {
       g.prop('pennant', along(c, 300, 2.6), 0, undefined, { id: 'pennant' });
-      g.person(who.name, boss, who.look, start, { keeper: true });
-      VISITORS.forEach((v, k) => g.person(v.name, along(c, 70 + k * 75, 2.2), dress(g.ctx, v.seed, v.sex), boss));
+      g.person(who.name, boss, exploreLook(g.ctx, who.name, who.look, 'host'), start, { keeper: true });
+      VISITORS.forEach((v, k) => g.person(v.name, along(c, 70 + k * 75, 2.2), dress(g.ctx, v.name, v.seed), boss));
     } };
   }
   const at = postFor(h.sites, start, kit.yawTo(start, [start[0] + 1, start[1]]), (q) => h.ground(q).y) ?? h.sites.nearby(start, 2.5, 4, 1);
-  return { ...base, at, folk: 1, stage: (g) => { g.person(who.name, at, who.look, start, { keeper: true }); } };
+  return { ...base, at, folk: 1, stage: (g) => { g.person(who.name, at, exploreLook(g.ctx, who.name, who.look, 'host'), start, { keeper: true }); } };
 }
 
 type Loose = Record<string, any>;
@@ -64,12 +79,12 @@ export function groundOutings(outing: { prototype: Outing }, person: new (...a: 
     if (!g) return prop.call(this, kind, at, yaw, color, ...more);
     return g.prop(kind, at, yaw, color, kind === 'pennant' && g.also?.stood.has('pennant') ? { id: 'pennant' } : kind === 'lectern' && (this as Loose).stands instanceof Map ? { firm: true } : {});
   };
-  O.person = function (this: Outing, name: string, at: XZ, look: Appearance, face?: XZ): Person {
-    const g = Grounds.of(this.s);
+  O.person = function (this: Outing, name: string, at: XZ, asked: Appearance, face?: XZ): Person {
+    const g = Grounds.of(this.s), look = exploreLook(this.ctx, name, asked, this.people.length ? 'client' : 'host');
     if (!g) return ask.call(this, name, at, look, face);
     const p = g.person(name, at, look, face ?? this.here, { id: g.slot(name, this.people.filter((q) => q.name === name).length) });
     this.people.push(p);
-    roster(this.ctx)?.enrol(p.actor ?? p.body, { source: 'explore', role: this.people.length > 1 ? 'client' : 'host', name, look, activity: this.s.activity });
+    roster(this.ctx)?.enrol(p.actor ?? p.body, { source: 'explore', role: this.people.length > 1 ? 'client' : 'host', name, look: shownLook(p.actor ?? p.body, look, { name }, this.ctx.services.characters), activity: this.s.activity });
     return p;
   };
   O.linger = function (this: Outing) { if (Grounds.of(this.s)) this.kept = true; else linger.call(this); };

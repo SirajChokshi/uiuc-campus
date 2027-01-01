@@ -1,3 +1,4 @@
+import { strangerOf } from '../phone-os/avatar.ts';
 import type { Attachment, Contact, Message, Reply, Thread } from '../phone-os/api.ts';
 
 export const STAMP_HOURS = 1, STAMP_SECS = 180;
@@ -77,7 +78,7 @@ export function shortName(name: string, others: readonly string[] = []): string 
   return others.some((o) => o !== name && o.trim().split(/\s+/)[0] === w[0]) ? name.trim() : w[0];
 }
 
-export const stranger = (id: string): Contact => ({ id, name: id.replace(/^.*\./, '').replace(/^./, (c) => c.toUpperCase()) });
+export const stranger = (id: string): Contact => strangerOf(id);
 
 export const isGroup = (t: Pick<Thread, 'contact' | 'messages'>) => !!t.contact.members?.length || t.messages.some((m) => !!m.by && m.by !== t.contact.id);
 

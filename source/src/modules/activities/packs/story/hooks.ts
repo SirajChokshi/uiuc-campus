@@ -1,8 +1,9 @@
 import { partAllowed } from '../../peaceful-story/gate.ts';
+import { actorOf, roleOn, stamp } from '../../play-story/people.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Character } from '../../../characters/api.ts';
+import type { Anim, Character, Gender } from '../../../characters/api.ts';
 import type { NpcOptions } from '../../../pedestrians/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 
@@ -25,6 +26,9 @@ export interface Actor {
   lookAt?(at: V3 | null, seconds?: number): void;
   emote?(anim: Anim | null, seconds?: number, upper?: boolean): number;
   remove(): void;
+  readonly gender?: Gender;
+  readonly role?: string;
+  recast?(role: string, o?: { name?: string; gender?: Gender }): void;
 }
 interface PedExtras { spawnActor?(at: XZ, yaw: number, opts?: NpcOptions): Actor | null }
 interface ScoreExtras { setIntensity?(level: number | null, mood?: 'explore' | 'quest' | 'drive' | 'chase'): void }
@@ -45,7 +49,11 @@ export function attempt<T>(fn: () => T): T | undefined {
   try { return fn(); } catch (e) { console.warn('[story] optional api', e); return undefined; }
 }
 
-export const spawnActor = (ctx: Ctx, at: XZ, yaw: number, o: NpcOptions) => attempt(() => (ctx.services.pedestrians as PedExtras | undefined)?.spawnActor?.(at, yaw, o)) ?? null;
+export const spawnActor = (ctx: Ctx, at: XZ, yaw: number, o: NpcOptions) => {
+  const look = o.appearance;
+  const worn = look && look.outfit !== 'player' ? stamp(look, { name: o.name, role: roleOn(look, o.role), gender: o.gender }, ctx.services.characters) : look;
+  return attempt(() => (ctx.services.pedestrians as PedExtras | undefined)?.spawnActor?.(at, yaw, worn ? { ...o, ...actorOf(worn, o.role) } : o)) ?? null;
+};
 export const drivers = (ctx: Ctx) => ctx.services.traffic as (Ctx['services']['traffic'] & DriveExtras) | undefined;
 export const mover = (ctx: Ctx) => ctx.services.player as Ctx['services']['player'] & MoveExtras;
 export const drifting = (v: Vehicle) => (v as Vehicle & RideExtras).handling?.drift ?? (Math.abs(v.speed) > 8 ? (v.slip ?? 0) * 0.9 : 0);

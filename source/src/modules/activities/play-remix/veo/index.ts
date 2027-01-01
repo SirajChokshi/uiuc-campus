@@ -17,6 +17,7 @@ import { PLAIN } from './plain.ts';
 import { QUIRKS } from './quirks/index.ts';
 import { Shift, type Setup } from './shift.ts';
 import { STRAYS } from './strays/index.ts';
+import { leadLook, robinLook, withRobin } from './robin.ts';
 
 export { CROSS, crossJob, SHIFT } from '../../packs/veo/jobs.ts';
 export { remixShift as shiftJob };
@@ -35,7 +36,7 @@ export function remixShift(net: Network, big: boolean, get: () => Rides | undefi
   const old = shiftJob(net, big, get, taken);
   if (!old) return null;
   const home = net.nearest(old.at, (h) => h.fit)?.hub;
-  if (!home) return old;
+  if (!home) return { ...old, plan: (from, n, rng) => withRobin(old.plan(from, n, rng), get()?.h?.ctx.services.characters) };
   let campus: Campus | undefined, live: Shift | null = null, last: unknown = null, tried: { draw: number; n: number; want: string[]; setup?: Setup } | null = null;
   expose(old.id, [...SHAPES, PLAIN.id, ...KINDS.map((k) => k.id)], () => live?.state() ?? last, () => live);
   const reward = kit.wage(150);
@@ -50,16 +51,16 @@ export function remixShift(net: Network, big: boolean, get: () => Rides | undefi
     ...old, reward,
     description: `Help ${LEAD} even out the bikes around campus. Three hubs near ${home.name} are running dry. Choose which stranded Veo to fetch and which hub to fill first: beat the rush before class lets out, chase a tip, and tame the odd quirky bike. For gold: fill each hub on time and handle every bike well.`,
     plan(from, n, rng) {
-      if (n < 0) return old.plan(from, n, rng);
+      if (n < 0) return withRobin(old.plan(from, n, rng), get()?.h?.ctx.services.characters);
       const draw = rng(), again = tried?.draw === draw ? tried : null;
       let peek: number | null = draw;
       tried = { draw, n: again ? again.n : n, want: again ? again.want : wanted(get()?.h?.ctx), setup: again?.setup };
       const same = next && next.forced?.id === [PLAIN, ...KINDS].find((k) => tried!.want.includes(k.id))?.id && (!SHAPES.some((k) => tried!.want.includes(k)) || tried.want.includes(next.board.shape));
       const setup = tried.setup ?? (same ? next : null) ?? setupFor((campus ??= new Campus(net, big, home)), tried.n, () => { const r = peek ?? rng(); peek = null; return r; }, tried.want);
       if (setup) tried.setup = setup;
-      if (!setup) return old.plan(from, n, rng);
+      if (!setup) return withRobin(old.plan(from, n, rng), get()?.h?.ctx.services.characters);
       const { c, board } = setup, pay = kit.wage(board.par), each = Math.round((pay / 3) * 0.6);
-      const look = kit.student(rng, { shirt: '#12a89a', backpack: false });
+      const plain = leadLook(kit.student(rng, { shirt: '#12a89a', backpack: false })), look = robinLook(plain, get()?.h?.ctx.services.characters);
       let sh: Shift | null = null;
       const steps: Step[] = [];
       board.safe.forEach((h, i) => {
@@ -80,6 +81,7 @@ export function remixShift(net: Network, big: boolean, get: () => Rides | undefi
         script: {
           police: false, traffic: 0.5, crowd: 0.7, fastTravel: false,
           stage(_w, h, ahead) {
+            if (steps[0].npc) steps[0].npc.appearance = robinLook(plain, h.ctx.services.characters);
             const rides = get();
             if (!rides) return;
             const home = takeHome(h.ctx, setup), set = takeShift(h.ctx, setup);
@@ -90,7 +92,7 @@ export function remixShift(net: Network, big: boolean, get: () => Rides | undefi
           },
           begin(s) {
             const host = steps[0].npc, C = s.ctx.services.characters, rides = get();
-            if (host && C?.castFor) host.appearance = C.castFor({ name: LEAD, id: 'veo:Robin', sex: 'female', likes: ['cycling', 'cap', 'sporty'], shirt: look.shirt });
+            if (host) host.appearance = robinLook(plain, C);
             if (!rides) { s.fail('No bikes available'); return; }
             live = sh = new Shift(s, rides, setup);
           },

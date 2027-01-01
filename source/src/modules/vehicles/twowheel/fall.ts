@@ -7,6 +7,7 @@ import { Pickup } from '../nride/pickup.ts';
 import type { Anim, Appearance, Character } from '../../characters/api.ts';
 import type { Vehicle } from '../api.ts';
 import { Flight } from '../nride/flight.ts';
+import { bodyFor, heroOf, personOf, seenPerson, type Person } from '../occupant.ts';
 import { clamp, smooth, tip } from './model.ts';
 import { landing, Tumble } from './ridefeel/tumble.ts';
 import type { Spill, SpillMaker } from '../../player/agility/spill.ts';
@@ -39,6 +40,7 @@ export class Fall {
   private ctx: Ctx;
   private bike: Mount;
   who: Character | null = null;
+  readonly look: Person;
   private vel = new THREE.Vector3();
   private t = 0;
   private phase: 'down' | 'rise' | 'grumble' | 'back' = 'down';
@@ -67,9 +69,11 @@ export class Fall {
     else if (o.view !== undefined) this.tumble = this.beside(o.view, mx, mz, side);
     else this.fling(fx, fz, mx, mz, sp, side);
     const C = ctx.services.characters;
+    const asked = o.look && o.look.outfit !== 'player' && o.look.identity !== 'player' ? personOf(C, o.look, 'cyclist', o.look, true) : heroOf(C, ctx.config.seed, ctx.services.player?.character ?? bike.rider);
+    this.look = asked;
     if (C) {
-      const look: Appearance = o.look ?? { outfit: 'player', seed: ctx.config.seed };
-      this.who = C.create(look);
+      this.who = bodyFor(C, asked);
+      this.look = seenPerson(C, this.who, asked, asked.role, true);
       if (F) { F.begin(this.who, ctx); this.yaw = F.yaw; }
       else { this.who.play('down'); this.who.update(0.25); }
       ctx.scene.add(this.who.object);

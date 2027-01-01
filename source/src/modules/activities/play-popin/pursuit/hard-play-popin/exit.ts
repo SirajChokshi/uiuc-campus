@@ -4,6 +4,7 @@ import type { Appearance } from '../../../../characters/api.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
 import { carDoor, type CarDoor } from '../../../nfollow/doorclimb.ts';
 import type { Figure, Shift } from '../../../packs/jobs/shift.ts';
+import { stampLook } from '../../../play-world/persona.ts';
 
 type Body = Pick<Vehicle, 'position' | 'yaw' | 'size'>;
 type Cabin = NonNullable<Vehicle['cabin']>;
@@ -39,7 +40,7 @@ export function freeDoor(ctx: Ctx, v: Vehicle, blocked: (q: XZ) => boolean): Car
 
 export function climbFree(sh: Shift<unknown>, v: Vehicle, look: Appearance, done: (f: Figure) => void): Figure | null {
   const d = freeDoor(sh.s.ctx, v, (q) => sh.s.sites.blocked(q, 0.3));
-  const f = d && sh.person([d.at.x, d.at.z], v.yaw, look);
+  const f = d && sh.person([d.at.x, d.at.z], v.yaw, stampLook(look, { role: 'driver' }, sh.s.ctx.services.characters));
   const c = f && d.climb(f.ch, true);
   if (!f || !c) { sh.drop(f); return null; }
   v.unoccupied = true;

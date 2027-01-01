@@ -16,6 +16,10 @@ import { CROWD_REACH, groupLevel, readCrowd, type CrowdState, type Person } from
 import { chooseDetail, type Cue } from './detail.ts';
 import { DUCK_BUSES } from './duck.ts';
 import { Roadside } from '../nsound/roadside.ts';
+import type { Gender } from '../../characters/api.ts';
+import { personGender } from '../../player/voice/gender.ts';
+import { registerOf } from '../voice/register.ts';
+import { groupGender, roomGender } from '../voice/speakers.ts';
 import { Acoustics, openAir, type Probe } from './geometry.ts';
 import { blankScene, districtMix, placedMix, reverbOf, sealOf, type Placed, type Reverb, type Scene } from './scene.ts';
 import { Zones, dominant, type Source } from './zones.ts';
@@ -27,7 +31,7 @@ const BUDGET: Record<Quality, { groups: number; rays: number; placed: number; bl
   ultra: { groups: 4, rays: 16, placed: 10, blocks: 6, beds: 10, every: 0.25, probe: true, scale: 0.95 },
 };
 
-interface Emitter { loop: Loop; at: V3; to: V3; level: number; target: number; idle: number }
+interface Emitter { loop: Loop; at: V3; to: V3; level: number; target: number; idle: number; gender?: Gender }
 
 export class Emitters {
   readonly live = new Map<string, Emitter>();
@@ -39,12 +43,13 @@ export class Emitters {
     for (const p of list) {
       const key = `${p.key}|${p.name}`;
       let e = this.live.get(key);
+      if (e && e.gender !== p.gender) { e.loop.stop(0.3); this.live.delete(key); e = undefined; }
       if (!e) {
         const def = SOUNDS.get(p.name);
         if (!def) continue;
         const carry = /^(bar|patio|food|vent|window)/.test(p.key) || p.key === 'venue' || p.key === 'drumline' ? 1 : p.key.startsWith('group') ? 0.3 : 0.4;
         const level = instant ? p.level : 0;
-        e = { at: { ...p.at }, to: { ...p.at }, level, target: 0, idle: 0, loop: this.m.loop(def, { at: p.at, volume: level, range: p.range ?? def.range, cutoff: p.cutoff ?? 20000, outside: true, bus: 'ambience', carry, cheap: true }) };
+        e = { at: { ...p.at }, to: { ...p.at }, level, target: 0, idle: 0, gender: p.gender, loop: this.m.loop(def, { at: p.at, volume: level, range: p.range ?? def.range, cutoff: p.cutoff ?? 20000, outside: true, bus: 'ambience', carry, cheap: true, ...(p.gender && { gender: p.gender }) }) };
         this.live.set(key, e);
       }
       e.target = p.level; e.to = { ...p.at };
@@ -67,9 +72,12 @@ export class Emitters {
   }
 }
 
-export function crowdPlaced(c: CrowdState | null, real = false): Placed[] {
+export function crowdPlaced(c: CrowdState | null, real = false, of?: (l: readonly Person[]) => Gender | null): Placed[] {
   if (!c) return [];
-  return c.groups.map((g) => ({ key: `group${g.slot}`, name: g.weight > 3.5 ? 'amb_crowd_group' : 'amb_group', at: { x: g.x, y: g.y, z: g.z }, level: groupLevel(g) * (1 - c.alarm), range: real ? 8 : 6 }));
+  return c.groups.map((g) => {
+    const gender = of?.(g.members ?? g.talkers);
+    return { key: `group${g.slot}`, name: g.weight > 3.5 ? 'amb_crowd_group' : 'amb_group', at: { x: g.x, y: g.y, z: g.z }, level: groupLevel(g) * (1 - c.alarm), range: real ? 8 : 6, ...(gender && { gender }) };
+  });
 }
 
 export class Director {
@@ -121,6 +129,7 @@ export class Director {
     m.prewarm(later.map((n) => SOUNDS.get(n)!).filter(Boolean));
   }
 
+  get roomVoice() { return roomGender(this.ctx.services); }
   private get inside(): Building | null { return this.ctx.services.interiors?.inside?.building ?? null; }
 
   private occlude(p: V3) {
@@ -172,7 +181,7 @@ export class Director {
 
     if (!s.indoor && (this.cueT -= dt) <= 0) {
       this.cueT = this.real ? 1.8 + this.rng() * 3.7 : 1.2 + this.rng() * 2.8;
-      const cue = this.roadside.choose(chooseDetail, s, sc, this.crowd, this.rng, { real: this.real, l: this.m.listener, last: this.last, now: ctx.time, tree: () => (this.trees.length ? this.trees[Math.floor(this.rng() * this.trees.length)] : null) });
+      const cue = this.roadside.choose(chooseDetail, s, sc, this.crowd, this.rng, { real: this.real, l: this.m.listener, last: this.last, now: ctx.time, tree: () => (this.trees.length ? this.trees[Math.floor(this.rng() * this.trees.length)] : null), gender: (p) => personGender(p, ctx.services.characters) });
       if (cue) this.cue(cue, sc.cabin ? this.roadside.gain(cue, 0.7) : 1);
     }
     this.cost += (performance.now() - t0 - this.cost) * 0.02;
@@ -181,9 +190,9 @@ export class Director {
   private cue(c: Cue, k: number) {
     const def: SoundDef | undefined = SOUNDS.get(c.name);
     if (!def) return;
-    const o = { at: c.at, volume: c.volume * k, range: c.range ?? (this.real?.(c.name) ? undefined : def.range), pitch: c.pitch, voice: c.voice, cutoff: c.cutoff, carry: c.carry, outside: true, bus: 'ambience' as const };
+    const o = { at: c.at, volume: c.volume * k, range: c.range ?? (this.real?.(c.name) ? undefined : def.range), pitch: c.pitch, voice: c.voice, gender: c.gender, cutoff: c.cutoff, carry: c.carry, outside: true, bus: 'ambience' as const };
     const t = this.ctx.time;
-    this.m.load(def, () => { if (this.ctx.time - t < 2) this.m.play(def, o); }, false);
+    this.m.load(def, () => { if (this.ctx.time - t < 2) this.m.play(def, o); }, false, c.gender ? registerOf(c.gender) : c.voice);
   }
 
   private probe: Probe = (from, dir, max) => {
@@ -200,6 +209,8 @@ export class Director {
     if (moved > 1.5) {
       this.surveyed = { ...l };
       sc.at = this.zones.at(l.x, l.z, s.hour);
+      if (sc.at.window) sc.at.window.name ??= ctx.geo.buildings?.get(sc.at.window.id)?.name;
+      if (sc.at.pitch) sc.at.pitch.name ??= ctx.data?.areas?.find((q) => q.id === sc.at.pitch!.id)?.name;
       const w = sv.world;
       if (!s.indoor) sc.room = this.ac.survey(l, this.b.rays, 55, w && ((x, z, y) => w.groundY(x, z, y)), this.b.probe && ctx.physics ? this.probe : undefined);
       else sc.room = openAir();
@@ -234,7 +245,7 @@ export class Director {
     }
 
     const placed = placedMix(s, sc, l).sort((x, y) => y.level - x.level).slice(0, this.b.placed);
-    const groups = crowdPlaced(this.crowd, !!this.real);
+    const groups = crowdPlaced(this.crowd, !!this.real, (l) => groupGender(sv, l));
     if (this.real) for (const g of groups) {
       const other = g.name === 'amb_group' ? 'amb_crowd_group' : 'amb_group', w = this.crowd!.groups.find((q) => `group${q.slot}` === g.key)!.weight;
       if (w > 2.5 && w < 5 && this.emitters.live.has(`${g.key}|${other}`)) g.name = other;

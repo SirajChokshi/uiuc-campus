@@ -48,7 +48,7 @@ export const REGULAR = [
     ['New entry on my nap list. Top five.', 'Decent. Lumpy pillow energy.', 'More effective than six espressos.'],
   ], { look: LOOKS.light, say: { idle: 'No complaints. This is nap-adjacent.', ouch: 'I wasn’t asleep! I was asleep.' } }),
 
-  S('sibling-visit', 'Visiting sibling', 'Carrying an embarrassing amount of love', [
+  S('sibling-visit', 'Visiting {sister}', 'Carrying an embarrassing amount of love', [
     ['visiting my sibling at college!!', 'they said act normal. define normal'],
     'Yoo-hoo! That’s me!',
     'Could I get a lift to {to}?',

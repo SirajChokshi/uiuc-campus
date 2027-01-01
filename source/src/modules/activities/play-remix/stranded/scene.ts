@@ -8,6 +8,7 @@ import type { Markers } from '../../fx.ts';
 import { dist, type Path } from '../../graph.ts';
 import { Surroundings } from '../../nplay/sidestep.ts';
 import { driverIn } from '../../nfollow/owndoor.ts';
+import { joinEncounter, partEncounter } from '../../companions/encounters.ts';
 import { fresh, Mouth } from '../../packs/encounters/banter.ts';
 import { aim, arrows, buzz, grade, handoff, isCar, leash, look, onFoot, one, sayNow, stayAboard, step, type Env, type Offer } from '../../packs/encounters/common.ts';
 import { perform } from '../../packs/encounters/extras.ts';
@@ -28,6 +29,7 @@ import { ChoiceCard } from './card.ts';
 import { fill, type Job, type Prop, type Way, type Where } from './cases.ts';
 import { away, DWELL, parFor, payFor, played, say, scoreFor, setOff, SETTLE, tipFor, type Breakdown, type Spot } from './plan.ts';
 import { BUMPS, bumpStrain, bumpWord, GRUDGING, HURRY, RELIEF, SLIP_POSE, slipLine, slipStrain, Strain, temper } from './react.ts';
+import { castGender, castLook, keptFits, seatDriver, settleLook } from '../persona.ts';
 
 const TINTS = ['#ffb84d', '#5cc8ff'];
 const propOf = (p: Prop): THREE.Object3D => (p === 'toolbox' ? toolbox() : p === 'bottle' ? spilled('bottle') : p === 'keys' ? lostThing('keys') : leftBehind(p));
@@ -70,12 +72,15 @@ export function stageBreakdown(b: Breakdown, shell: Stage, e: Env): Offer | null
   car.indicator = 'hazard';
   const L = car.size.z / 2, W = car.size.x / 2;
   const home = local(car, W + 1.1, L - 1.6), stand = e.sites.blocked(home, 0.3) ? k.walk : home;
+  const C = st.ctx.services.characters, driverAsk = { role: 'driver', name: who, gender: b.genders?.[0] ?? castGender({ role: 'driver', name: who, seed: who }) };
+  if (sc.driver && !keptFits(m.driverLook, castLook({}, driverAsk), C)) { st.drop(sc.driver); sc.driver = null; }
   if (!sc.driver) {
-    let dressed = look(rng, c.id === 'nervous' ? 'student' : one(['casual', 'student'] as const, rng), { backpack: false });
-    if (drive) dressed = st.ctx.services.characters?.resolve?.(dressed, { unpacked: true }) ?? dressed;
-    st.ctx.services.characters?.setDriver?.(car, dressed);
+    let dressed = castLook(look(rng, c.id === 'nervous' ? 'student' : one(['casual', 'student'] as const, rng), { backpack: false }), driverAsk, C);
+    if (drive) dressed = settleLook(C, dressed, { unpacked: true });
+    seatDriver(C, car, dressed);
+    m.driverLook = dressed;
     sc.driver = st.person(who, stand, k.yaw, dressed, c.pose, drive);
-    sc.signs = [st.prop(triangle(), local(car, 0, -L - 7), k.yaw), st.prop(trafficCone(), local(car, -0.5, -L - 2.5), 0)];
+    if (!sc.signs.length) sc.signs = [st.prop(triangle(), local(car, 0, -L - 7), k.yaw), st.prop(trafficCone(), local(car, -0.5, -L - 2.5), 0)];
   }
   const driver = sc.driver;
   const hood = st.host.ground(local(car, 0, L - 0.6), Math.min(1.2, car.size.y * 0.7));
@@ -88,7 +93,10 @@ export function stageBreakdown(b: Breakdown, shell: Stage, e: Env): Offer | null
     const s = b.spots[i];
     if (!s) return null;
     if (w.how === 'summon' || (w.how === 'fetch' && w.friend)) {
-      friend = m.friend ??= st.person(pal, s.at, kit.yawTo(s.at, k.walk), look(rng, 'casual', { backpack: false }), 'phone');
+      const palAsk = { role: 'friend', name: pal, gender: b.genders?.[1] ?? castGender({ role: 'friend', name: pal, seed: pal }) };
+      if (m.friend && !keptFits(m.friendLook, castLook({}, palAsk), C)) { st.drop(m.friend); m.friend = null; }
+      if (!m.friend) m.friendLook = castLook(look(rng, 'casual', { backpack: false }), palAsk, C);
+      friend = m.friend ??= st.person(pal, s.at, kit.yawTo(s.at, k.walk), m.friendLook, 'phone');
       m.friendAt = s.at;
       return null;
     }
@@ -266,6 +274,7 @@ export function stageBreakdown(b: Breakdown, shell: Stage, e: Env): Offer | null
         const g = step(T(text), to, 4, {
           enter(s) {
             way = walk(p.pos, to); p.play('idle'); p.face = null;
+            joinEncounter(p, () => s.live, p === driver ? 'stranded driver' : 'driver’s friend'); s.cleanupStep(() => partEncounter(p));
             p.follow(way, 4.5);
             s.data.route = way; s.cleanupStep(() => { s.data.route = undefined; });
           },
@@ -331,6 +340,7 @@ export function stageBreakdown(b: Breakdown, shell: Stage, e: Env): Offer | null
           enter(s) {
             ride = s.car; driver.play('idle');
             if (!ride) return;
+            joinEncounter(driver, () => s.live, 'stranded driver');
             if (driver.rides) { driver.board(ride, false, (ok) => { seated = ok; stuck = !ok; }); return; }
             driver.follow(line([[driver.pos[0], driver.pos[1]], rear(ride) ?? local(ride, ride.size.x / 2 + 0.4, 0)]), 4);
           },

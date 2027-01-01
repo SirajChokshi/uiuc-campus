@@ -1,3 +1,4 @@
+import { personLook } from '../persona.ts';
 import { wrapAngle, yawForward } from '../../../core/geo.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
@@ -69,7 +70,7 @@ const sessions = new WeakMap<Ctx, Session>();
 function show(ctx: Ctx, s: Session, a: Appearance | null) {
   if (!a && !s.trying) return;
   s.trying = !!a;
-  ctx.services.player.character.setAppearance(a ?? wornNow(ctx, s.closet));
+  ctx.services.player.character.setAppearance(a ? personLook(a, { role: a.role ?? 'player' }, ctx.services.characters) : wornNow(ctx, s.closet));
 }
 
 function leave(ctx: Ctx) {

@@ -1,3 +1,4 @@
+import { adopted } from '../crew.ts';
 import type { XZ } from '../../../core/data.ts';
 import { yawForward } from '../../../core/geo.ts';
 import { GROUP } from '../../../core/physics.ts';
@@ -215,7 +216,9 @@ export class Nearby {
     S.traffic.release(v);
     this.shaken.delete(v);
     v.control(0, 0, 0);
+    adopted.add(v);
     const c = fitOut(S.vehicles, v, () => h.makeCar(x, z, yaw, 'patrol'));
+    adopted.delete(v);
     if (!c) { v.owner = 'traffic'; v.driver = 'ai'; S.traffic.cruise?.(v); return null; }
     c.crew = 1; c.y = h.groundY(x, z, y); c.d.speed = speed;
     v.indicator = null;

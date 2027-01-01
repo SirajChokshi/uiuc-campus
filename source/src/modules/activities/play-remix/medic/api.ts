@@ -1,5 +1,5 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, Gender } from '../../../characters/api.ts';
 import type { Icon } from '../../icons.ts';
 import type { Bar } from '../../packs/jobs/panel.ts';
 import type { Rng, Roads, Stop } from '../../packs/jobs/roads.ts';
@@ -64,7 +64,7 @@ export interface PlanCtx {
   seats: number;
   care: readonly Dest[];
   venue(ask: VenueAsk): Venue | null;
-  name(): string;
+  name(role?: string): string;
   drive(a: XZ, b: XZ): number;
 }
 
@@ -74,6 +74,7 @@ export interface CallSpec<D = unknown> {
   title: string;
   venue: Venue;
   stop: Stop;
+  people?: Record<string, Gender>;
   radio: string;
   work: number;
   end: XZ;
@@ -235,7 +236,7 @@ export interface Desk<D = any> {
   soothe(p: Patient, by: number): void;
 
   errand(o: ErrandOpts): Errand;
-  extra(at: XZ, o?: { outfit?: Outfit; look?: Partial<Appearance>; pose?: Anim; face?: XZ; role?: Role; name?: string; ready?: (a: Actor) => void }): { readonly actor: Actor | null; dismiss(bye?: Anim): void };
+  extra(at: XZ, o?: { outfit?: Outfit; look?: Partial<Appearance>;   group?: string; pose?: Anim; face?: XZ; role?: Role; name?: string; ready?: (a: Actor) => void }): { readonly actor: Actor | null; dismiss(bye?: Anim): void };
   prop(id: string, at: XZ, yaw?: number): void;
   mark(at: XZ | (() => XZ), label: string, o?: { icon?: Icon; color?: string }): () => void;
 

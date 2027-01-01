@@ -12,13 +12,13 @@ export const REPLY = { path: 'M9.5 5L3.5 11l6 6M4 11h9.5a6.5 6.5 0 016.5 6.5V19'
 
 export function face(ui: Kit, book: Pick<Messages, 'get'>, t: Pick<Thread, 'contact' | 'messages'>, size: number): HTMLElement {
   const c: Contact = t.contact;
-  if (!isGroup(c) || c.glyph || c.emoji) return ui.avatar({ name: c.name, color: c.color, glyph: c.glyph, emoji: c.emoji, size });
+  if (!isGroup(c) || c.glyph || c.emoji) return ui.avatar({ name: c.name, color: c.color, glyph: c.glyph, emoji: c.emoji, gender: c.gender, size });
   const who = faces(t, book), spots = SPOTS[who.length];
   const box = ui.div('pml-group');
   box.style.width = box.style.height = `${size}px`;
   who.forEach((m, i) => {
     const [x, y, d] = spots[i], s = Math.round(size * d);
-    const a = ui.avatar({ name: m.name, color: m.color, glyph: m.glyph, emoji: m.emoji, size: s });
+    const a = ui.avatar({ name: m.name, color: m.color, glyph: m.glyph, emoji: m.emoji, gender: m.gender, size: s });
     a.style.left = `${Math.round(size * x - s / 2)}px`;
     a.style.top = `${Math.round(size * y - s / 2)}px`;
     a.style.zIndex = String(3 - i);

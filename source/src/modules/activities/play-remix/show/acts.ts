@@ -16,6 +16,8 @@ import { clamp, duelNeed, isRival } from './rules.ts';
 import type { Show } from './show.ts';
 import { gatesOn, local, type Venue } from './venues.ts';
 import { Stand } from '../../play-world/garage/show.ts';
+import { seatDriver } from '../persona.ts';
+import { crowdOf, rivalDriver } from './people.ts';
 
 export const ZONE = 35;
 export const FAST = 13;
@@ -82,9 +84,9 @@ export class Act {
     const sh = this.sh, S = sh.s.ctx.services, d = dist(sh.here, this.v.at);
     if (d > 320) return;
     this.cast = true;
-    this.stand = new Stand(sh.s, this.v);
+    this.stand = new Stand(sh.s, this.v, crowdOf(sh.brief, this.v.name, 1)[0]);
     const n = sh.s.ctx.config.quality === 'low' ? 3 : 5, poses: Anim[] = ['wave', this.anim('clap', 'cheer'), this.anim('film', 'wave'), 'cheer', this.anim('cheer_pump', 'cheer')];
-    for (const a of this.stand.gather(n, [sh.brief.color, sh.brief.shirt], poses, sh.rng)) {
+    for (const a of this.stand.gather(n, [sh.brief.color, sh.brief.shirt], poses, sh.rng, crowdOf(sh.brief, this.v.name, n))) {
       S.real?.person(a, { role: 'extra', source: 'garage', judge: (o) => {
         if (o.byPlayer && o.cause === 'vehicle' && this.state !== 'over') {
           const speed = o.speed ?? sh.speed;
@@ -103,6 +105,7 @@ export class Act {
     const r = sh.rival, car = this.stand.car(r.kind, q.at, yaw, { color: r.color, driver: 'ai', kinematic: true, enterable: false, label: r.name }, r.id);
     if (!car) return;
     S.vehicles.setDamageRules?.(car, { floor: 90 });
+    seatDriver(S.characters, car, rivalDriver(r, S.characters));
     this.car = car; this.driver = new Driver(sh.s.ctx, car, this.path, s0);
     this.driver.live = false;
     this.driver.skill = 0.85; this.driver.yieldTo = () => sh.here;

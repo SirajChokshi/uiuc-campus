@@ -1,7 +1,8 @@
+import { personaFor, personLook, spawned } from '../persona.ts';
 import type { Object3D } from 'three/webgpu';
 import type { XZ } from '../../../core/data.ts';
 import type { V3 } from '../../../core/physics.ts';
-import type { Anim } from '../../characters/api.ts';
+import { decideGender, type Anim } from '../../characters/api.ts';
 import type { CueName } from '../../feedback/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Markers } from '../fx.ts';
@@ -139,10 +140,12 @@ export class Express {
     if (n === 4) r.quip('streak', 'Text from Odalys', PRAISE);
   }
 
-  private person(at: XZ, face: XZ, anim: Anim, k: number): Actor | null {
-    const peds = this.r.s.ctx.services.pedestrians;
+  private person(at: XZ, face: XZ, anim: Anim, k: number, role = 'student'): Actor | null {
+    const { pedestrians: peds, characters } = this.r.s.ctx.services, seed = 3100 + this.everyone.length * 13 + k;
+    const gender = decideGender({ role, seed }), { name } = personaFor({ gender, role, seed });
+    const look = personLook(this.r.cast(seed, gender, 'young', name, role), { gender, role, name, seed }, characters);
     let a: Actor | null = null;
-    try { a = peds?.spawnActor?.(at, kit.yawTo(at, face), { appearance: this.r.cast(3100 + this.everyone.length * 13 + k, (this.everyone.length + k) % 2 ? 'male' : 'female'), anim, greet: false, invulnerable: true, crime: false, indoor: false }) ?? null; } catch { a = null; }
+    try { a = peds?.spawnActor?.(at, kit.yawTo(at, face), { ...spawned(look, name), gender: look.gender, role: look.role, anim, greet: false, invulnerable: true, crime: false, indoor: false }) ?? null; } catch { a = null; }
     if (a) { a.play(anim); this.everyone.push(a); }
     return a;
   }
@@ -196,7 +199,7 @@ export class Express {
         for (const [k, ds] of [[side, -2], [side, 1.5], [-side, 0]] as const) {
           const p = this.verge(m.way, mid + ds, k, 3.6);
           if (!p || m.cast.some((a) => dist(xz(a.position), p) < 1.5)) continue;
-          const a = this.person(p, m.at, 'clap', k + 2);
+          const a = this.person(p, m.at, 'clap', k + 2, 'fan');
           if (a) m.cast.push(a);
         }
         return m.cast.length >= 2;
@@ -213,7 +216,7 @@ export class Express {
         m.limit = sprintTime(m.to - m.from, this.ride?.cruise, this.ride?.sprint);
         this.trail = [];
         for (let s = m.from; s <= m.to; s += 3) this.trail.push(m.way.sample(s).at as [number, number]);
-        const p = this.verge(m.way, m.to, side), a = p && this.person(p, m.at, 'hands_on_hips', 3);
+        const p = this.verge(m.way, m.to, side), a = p && this.person(p, m.at, 'hands_on_hips', 3, 'fan');
         if (a) m.cast.push(a);
         return true;
       }

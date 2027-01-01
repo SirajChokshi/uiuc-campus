@@ -37,7 +37,7 @@ const MOUNTS = {
 };
 /** Folders under those that belong to the client build. */
 const CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
-const GAP = 131072, MOST$3 = 16 << 20, KEEP = 48 << 20, WAIT = 8, STREAMS = 8;
+const GAP = 131072, MOST$4 = 16 << 20, KEEP = 48 << 20, WAIT = 8, STREAMS = 8;
 const TYPES = {
 	json: "application/json",
 	webp: "image/webp",
@@ -170,7 +170,7 @@ function store(urls, get, stats, wait = 0, slot = gate(stats)) {
 		let g = null;
 		for (const q of list) {
 			const [u, at, n] = q.c;
-			if (g && g.u === u && at - g.hi <= GAP && at + n - g.lo <= MOST$3) {
+			if (g && g.u === u && at - g.hi <= GAP && at + n - g.lo <= MOST$4) {
 				g.hi = Math.max(g.hi, at + n);
 				g.m.push(q);
 			} else runs.push(g = {
@@ -217,7 +217,7 @@ const mounted = (root) => {
 	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
 };
 const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
-const CELL = 7, ROW$1 = 4, SUMLEN = 10;
+const CELL$2 = 7, ROW$1 = 4, SUMLEN = 10;
 /** Whole numbers below 2^31 take four bytes; anything else takes eight. */
 const column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
 const usual = (s) => typeof s === "string" && s.length === SUMLEN;
@@ -286,7 +286,7 @@ function view(F) {
 	names.forEach((f, i) => at.set(f, i));
 	keys.forEach((k, i) => lat.set(k, i));
 	const cell = (i) => {
-		const o = i * CELL;
+		const o = i * CELL$2;
 		return [
 			C[o],
 			C[o + 1],
@@ -317,7 +317,7 @@ function view(F) {
 	const find = (k, lo) => {
 		let a = first[k], b = first[k + 1];
 		while (a < b) {
-			const m = a + b >> 1, o = m * CELL;
+			const m = a + b >> 1, o = m * CELL$2;
 			if (C[o] + C[o + 4] <= lo) a = m + 1;
 			else b = m;
 		}
@@ -329,20 +329,20 @@ function view(F) {
 		/** Cells of `f` that reach into [lo, hi). */
 		span(f, lo, hi) {
 			const k = at.get(f), out = [];
-			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
+			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL$2] < hi; i++) out.push(cell(i));
 			return out;
 		},
 		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
 		place(f, off, len) {
 			const k = at.get(f);
 			if (k === void 0 || !(len > 0)) return null;
-			const i = find(k, off), o = i * CELL;
+			const i = find(k, off), o = i * CELL$2;
 			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
 			return [C[o + 6], C[o + 2] + off - C[o]];
 		},
 		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
 		plain(file, lib) {
-			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
+			for (let o = 0; o < C.length; o += CELL$2) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
 			for (let o = 0; o < L.length; o += ROW$1) lib(L[o + 2], L[o + 3], L[o + 1]);
 		},
 		lib(key) {
@@ -372,10 +372,10 @@ function view(F) {
 		back(n) {
 			const by = Array.from({ length: n }, () => []), total = first[names.length];
 			const owner = new Int32Array(total + lfirst[keys.length]);
-			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW$1 + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW$1 + 1];
-			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
+			const A = (j) => j < total ? C[j * CELL$2 + 2] : L[(j - total) * ROW$1 + 3], N = (j) => j < total ? C[j * CELL$2 + 3] : L[(j - total) * ROW$1 + 1];
+			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL$2 + 5]]) {
 				owner[i] = k;
-				by[C[i * CELL + 6]].push(i);
+				by[C[i * CELL$2 + 6]].push(i);
 			}
 			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
 				owner[total + i] = k;
@@ -408,7 +408,7 @@ function view(F) {
 							sumAt(sums, j),
 							"",
 							names[owner[j]],
-							C[j * CELL]
+							C[j * CELL$2]
 						] : [
 							from[i],
 							len[i],
@@ -561,7 +561,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			to = Math.max(to, x1);
 		}
 		const url = urls[addrs[a][0]];
-		if (to - from <= MOST$3 || list.length < 2) {
+		if (to - from <= MOST$4 || list.length < 2) {
 			const b = await slot(() => checked(get, url, from, to, list, stats));
 			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
 			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
@@ -570,7 +570,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		}
 		const runs = [];
 		let g = null;
-		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$3)) {
+		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$4)) {
 			g.hi = Math.max(g.hi, x[0] + x[1]);
 			g.list.push(x);
 		} else runs.push(g = {
@@ -936,6 +936,126 @@ function bounds(vf, si, first, n, base, out) {
 	out[4] = Math.min(255, Math.ceil(ex * k)) | Math.min(255, Math.ceil(ey * k)) << 8 | Math.min(255, Math.ceil(ez * k)) << 16;
 	return out;
 }
+// big-cells-kept.js
+let split$2 = null, splitOf$1 = null, splitN = 0;
+/** Forgets the split piece. */
+function keptNone() {
+	split$2 = splitOf$1 = null;
+	splitN = 0;
+}
+/** Whether `out` is the split piece of `src` that kept its indices. */
+const keptBy = (src, out) => out === split$2 && splitOf$1 === src;
+/** How many leading indices of `out` are those of `src`. */
+function keptCount(src, out) {
+	if (out === src) return src.index.count;
+	if (keptBy(src, out)) return Math.min(splitN, src.index.count);
+	const n = Math.min(src.index.count, out.index.count);
+	const a = new Uint32Array(src.buf, src.index.off, n), b = new Uint32Array(out.buf, out.index.off, n);
+	let i = 0;
+	while (i < n && a[i] === b[i]) i++;
+	return i;
+}
+/** Whether the first `n` indices from `f` are the same in both. */
+function sameIndices(a, b, f, n) {
+	if (f + n > a.length || f + n > b.length) return false;
+	for (let i = f; i < f + n; i++) if (a[i] !== b[i]) return false;
+	return true;
+}
+// big-cells-records.js
+/** first, count, base, top, cx, cy, cz, r, packed extents, 1 when one material. */
+const W$1 = 10;
+/** Extents of each material run, in the order of `runs`. */
+function runExtents(p, R) {
+	const nc = p.cluster.count, out = new Float32Array((R.length - nc - 2 >> 1) * 8), u = new Uint32Array(out.buffer);
+	const si = new Uint32Array(p.buf, p.index.off, p.index.count), su = new Uint32Array(p.buf, p.cluster.off, nc * 12), vf = new Float32Array(p.buf, p.vert.off, p.vert.count * 8);
+	let k = 0;
+	for (let c = 0; c < nc; c++) {
+		const a = R[c + 1], z = R[c + 2], o = c * 12, stop = su[o + 4] + su[o + 5] - su[o + 5] % 3, base = su[o + 6];
+		for (let r = a; r < z; r += 2) {
+			const e = r + 2 < z ? R[r + 3] : stop;
+			let x0 = 1e400, y0 = 1e400, z0 = 1e400, x1 = -1e400, y1 = -1e400, z1 = -1e400, top = 0;
+			for (let i = R[r + 1]; i < e; i++) {
+				if (si[i] > top) top = si[i];
+				const v = (base + si[i]) * 8, x = vf[v], y = vf[v + 1], w = vf[v + 2];
+				if (x < x0) x0 = x;
+				if (x > x1) x1 = x;
+				if (y < y0) y0 = y;
+				if (y > y1) y1 = y;
+				if (w < z0) z0 = w;
+				if (w > z1) z1 = w;
+			}
+			out[k++] = x0;
+			out[k++] = y0;
+			out[k++] = z0;
+			out[k++] = x1;
+			out[k++] = y1;
+			out[k++] = z1;
+			u[k++] = top;
+		}
+	}
+	return out;
+}
+/** For the decode worker: gives each decoded piece its cluster measures and adds them to the transfer list. */
+function measureAhead(parts, move) {
+	for (const p of parts) {
+		const nc = p.cluster.count, nv = p.vert.count;
+		if (!nc || !p.index.count) continue;
+		try {
+			const si = new Uint32Array(p.buf, p.index.off, p.index.count), su = new Uint32Array(p.buf, p.cluster.off, nc * 12);
+			const sv = new Uint32Array(p.buf, p.vert.off, nv * 8), vf = new Float32Array(p.buf, p.vert.off, nv * 8);
+			const u = new Uint32Array(nc * W$1), f = new Float32Array(u.buffer), bb = /* @__PURE__ */ new Float64Array(6);
+			let ok = true;
+			for (let c = 0; c < nc && ok; c++) {
+				const o = c * 12, t = c * W$1, a = su[o + 4], n = su[o + 5] - su[o + 5] % 3, b = su[o + 6];
+				u[t] = a;
+				u[t + 1] = n;
+				u[t + 2] = b;
+				if (!n) continue;
+				let top = 0;
+				for (let i = a; i < a + n; i++) if (si[i] > top) top = si[i];
+				if (a + n > si.length || b + top >= nv) {
+					ok = false;
+					break;
+				}
+				const m = sv[(b + si[a]) * 8 + 7] & 65535;
+				let one = 1;
+				for (let i = a + 3; i < a + n; i += 3) if ((sv[(b + si[i]) * 8 + 7] & 65535) !== m) {
+					one = 0;
+					break;
+				}
+				bounds(vf, si, a, n, b, bb);
+				u[t + 3] = top;
+				f[t + 4] = bb[0];
+				f[t + 5] = bb[1];
+				f[t + 6] = bb[2];
+				f[t + 7] = bb[3];
+				u[t + 8] = bb[4];
+				u[t + 9] = one;
+			}
+			if (!ok) continue;
+			p.ahead = u;
+			p.aheadPacked = !!p.geopack;
+			move.push(u.buffer);
+			if (p.runs) {
+				p.aheadRuns = runExtents(p, p.runs);
+				move.push(p.aheadRuns.buffer);
+			}
+		} catch {}
+	}
+}
+/** Where the extents of the runs of a split piece are kept until the next piece is split. */
+let now$1 = /* @__PURE__ */ new Float32Array(4096), next$1 = /* @__PURE__ */ new Float32Array(4096), nowU = new Uint32Array(now$1.buffer), nextU = new Uint32Array(next$1.buffer), split$1 = null, splitOf = null;
+/** `out` is the split piece with runs `R`, or null when its extents were not kept. */
+function splitDone(p, out, R) {
+	splitOf = out ? p === split$1 ? splitOf : p : null;
+	split$1 = out;
+	if (!out) return;
+	const f = now$1, u = nowU;
+	now$1 = next$1;
+	nowU = nextU;
+	next$1 = f;
+	nextU = u;
+}
 const NEW = 0x40000000, PAL = 0x80000000, BOTH = 0xc0000000;
 const FLOAT = [
 	true,
@@ -1001,18 +1121,18 @@ function put$1(out, o, b, v, w) {
 	out[j] |= v << s;
 	if (s + w > 32) out[j + 1] |= v >>> 32 - s;
 }
-const NONE = 999;
+const NONE$1 = 999;
 let gLo = 0, gHi = 0;
 /** Exponent of the coarsest binary grid that holds the column exactly; `gLo` and `gHi` bound the column on it. */
 function gridOf(n, U, o) {
-	let e = NONE, lo = colf[0], hi = lo;
+	let e = NONE$1, lo = colf[0], hi = lo;
 	for (let i = 0; i < n; i++) {
 		const v = U[o + i], m = v & 0x7fffffff;
 		if (m === 0) {
-			if (v !== 0) return NONE;
+			if (v !== 0) return NONE$1;
 		} else {
 			const x = m >>> 23;
-			if (x === 0 || x === 255) return NONE;
+			if (x === 0 || x === 255) return NONE$1;
 			const l = m | 8388608, g = x - 119 - Math.clz32(l & -l);
 			if (g < e) e = g;
 		}
@@ -1021,11 +1141,11 @@ function gridOf(n, U, o) {
 		if (f < lo) lo = f;
 		else if (f > hi) hi = f;
 	}
-	if (e < -60 || e > 60) return NONE;
+	if (e < -60 || e > 60) return NONE$1;
 	const inv = POW[128 - e];
 	gLo = lo * inv;
 	gHi = hi * inv;
-	if (gLo < -8388608 || gHi > 8388607) return NONE;
+	if (gLo < -8388608 || gHi > 8388607) return NONE$1;
 	return e;
 }
 function set(f, w, d, base, pn = 0, pw = 32, head = 0) {
@@ -1037,7 +1157,7 @@ function set(f, w, d, base, pn = 0, pw = 32, head = 0) {
 	bits += w;
 }
 /** Tries a palette of whole words. */
-function whole$1(f, n, cost) {
+function whole$2(f, n, cost) {
 	const k = distinct(col, n, afford(cost, 32, n), pal$1, f * N, codes, f * N);
 	if (!k || width(k - 1) * n + 32 * k >= cost) return false;
 	set(f, width(k - 1), PAL, 0, k);
@@ -1046,7 +1166,7 @@ function whole$1(f, n, cost) {
 function floatField(f, n, w) {
 	const c = f * N, all = distinct(col, n, afford(w * n, 1, n), pal$1, c, codes, c);
 	const e = all ? gridOf(all, pal$1, c) : gridOf(n, col, 0);
-	if (e === NONE) {
+	if (e === NONE$1) {
 		if (!all || all > afford(w * n, 32, n) || width(all - 1) * n + 32 * all >= w * n) return false;
 		set(f, width(all - 1), PAL, 0, all);
 		return true;
@@ -1087,7 +1207,7 @@ function halves$1(n, w) {
 		if (y > y1) y1 = y;
 	}
 	const wx = width(x1 - x0), lw = wx + width(y1 - y0);
-	if (whole$1(f, n, Math.min(w, lw) * n)) return true;
+	if (whole$2(f, n, Math.min(w, lw) * n)) return true;
 	if (lw >= w) return false;
 	for (let i = 0; i < n; i++) {
 		const v = col[i] ^ flip;
@@ -1158,7 +1278,7 @@ function field(src, first, n, f) {
 		base = 0;
 		sh = 0;
 	}
-	if (FLOAT[f] ? floatField(f, n, w) : f === 6 ? colours(n, w) : f === 3 ? halves$1(n, w) : whole$1(f, n, w * n)) return;
+	if (FLOAT[f] ? floatField(f, n, w) : f === 6 ? colours(n, w) : f === 3 ? halves$1(n, w) : whole$2(f, n, w * n)) return;
 	for (let i = 0, c = f * N; i < n; i++) codes[c + i] = col[i] - base >>> sh;
 	set(f, w, sh << 16, base);
 }
@@ -1257,6 +1377,138 @@ function saved(src, first, n, used) {
 	}
 	return (16 + words(b * n) + p - used) * 8;
 }
+// big-cells-relay.js
+const WIDE$1 = 0x80000000, WELDED$1 = 0x80000000, R5$1 = 5, H = 4;
+/** [records, blocks, 0, 0], [first, count, base, top, own] per record, start of each block's welds, welds in pairs. */
+function aheadOf(R, dir, maps) {
+	const nr = R.length / R5$1, nd = dir.length / 3;
+	let nw = 0;
+	for (let k = 0; k < nd; k++) if (dir[k * 3 + 1] >= WELDED$1) nw += dir[k * 3 + 1] & 0x7fffffff;
+	const at = H + R.length, out = new Uint32Array(at + nd + (nw + 1 >> 1)), w = new Uint16Array(out.buffer, (at + nd) * 4, nw);
+	out[0] = nr;
+	out[1] = nd;
+	for (let i = 0; i < R.length; i++) out[H + i] = R[i];
+	let o = 0;
+	for (let k = 0; k < nd; k++) {
+		out[at + k] = o;
+		if (dir[k * 3 + 1] < WELDED$1) continue;
+		const n = dir[k * 3 + 1] & 0x7fffffff;
+		w.set(maps.get(dir[k * 3]).subarray(0, n), o);
+		o += n;
+	}
+	return out;
+}
+/** What `pre` kept, or null. */
+function aheadRead(pre) {
+	const a = pre?.ahead;
+	if (!a?.length || a[1] * 3 !== pre.dir.length) return null;
+	const nr = a[0], nd = a[1], at = H + nr * R5$1;
+	const R = a.subarray(H, at), starts = a.subarray(at, at + nd), w = new Uint16Array(a.buffer, a.byteOffset + (at + nd) * 4);
+	const byBase = /* @__PURE__ */ new Map();
+	for (let k = 0; k < nd; k++) byBase.set(pre.dir[k * 3], k);
+	return {
+		R,
+		nr,
+		byBase,
+		bytes: new Uint8Array(pre.idx.buffer, pre.idx.byteOffset, pre.idx.byteLength),
+		welds: (k) => w.subarray(starts[k], starts[k] + (pre.dir[k * 3 + 1] & 0x7fffffff))
+	};
+}
+/**
+* Records of a split piece, as layout() lists them. Records that stayed whole are copied. `was` gets, per record,
+* the kept record it copies, or -1. `kept` leading indices are unchanged, and `old` holds the indices before the split.
+*/
+function relayRecords(I, C, nv, A, was, kept = 0, old = null) {
+	const R = [];
+	let k = 0;
+	for (let c = 0; c < C.length; c += 12) {
+		const f = C[c + 4], n = C[c + 5] - C[c + 5] % 3, b = C[c + 6];
+		if (!n) continue;
+		let hit = -1;
+		if (n <= 384) for (let j = k, e = Math.min(A.nr, k + 8); j < e; j++) {
+			const q = j * R5$1;
+			if (A.R[q] === f && A.R[q + 1] === n && A.R[q + 2] === b && !A.R[q + 4] && (f + n <= kept || old && sameIndices(old, I, f, n))) {
+				hit = j;
+				k = j + 1;
+				break;
+			}
+		}
+		if (hit >= 0) {
+			R.push(f, n, b, A.R[hit * R5$1 + 3], 0);
+			was.push(hit);
+			continue;
+		}
+		let m = 0;
+		for (let i = f; i < f + n; i++) if (I[i] > m) m = I[i];
+		if (n > 384 || m > 1023) for (let j = 0; j < n; j += 384) {
+			R.push(f + j, Math.min(384, n - j), b, 0, 1);
+			was.push(-1);
+		}
+		else {
+			R.push(f, n, b, m, b + m >= nv ? 1 : 0);
+			was.push(-1);
+		}
+	}
+	return R;
+}
+/** Copies the indices of kept record `j` to byte `o` of `i8`. Returns the next byte. */
+function relayCopy(A, pre, j, n, rec, q, i8, o) {
+	const e = pre.rec[j * 2], s = (e & 0x7fffffff) >>> 0;
+	if (e & WIDE$1) {
+		o = o + 1 & -2;
+		rec[q] = (o | WIDE$1) >>> 0;
+		if (n > 64) i8.set(A.bytes.subarray(s, s + n * 2), o);
+		else for (let i = 0, z = n * 2; i < z; i++) i8[o + i] = A.bytes[s + i];
+		return o + n * 2;
+	}
+	rec[q] = o;
+	if (n > 128) i8.set(A.bytes.subarray(s, s + n), o);
+	else for (let i = 0; i < n; i++) i8[o + i] = A.bytes[s + i];
+	return o + n;
+}
+// big-cells-plan.js
+const R = {
+	A: null,
+	was: [],
+	records: null
+};
+/** Wraps layout(p, pre, reuse) so that it takes the piece split from as a fourth argument. */
+function aheadLayout(layout, records) {
+	let from = null;
+	const run = (p, pre, reuse = false, src0 = from, ...rest) => {
+		const A = aheadRead(pre), was = [];
+		if (!A) return layout(p, pre, reuse, ...rest);
+		const outer = { ...R };
+		Object.assign(R, {
+			A,
+			was,
+			records: (I, C, nv) => relayRecords(I, C, nv, A, was, src0 ? keptCount(src0, p) : 0, src0 ? new Uint32Array(src0.buf, src0.index.off, src0.index.count) : null)
+		});
+		try {
+			return layout(p, pre, reuse, ...rest);
+		} finally {
+			Object.assign(R, outer);
+		}
+	};
+	const listed = (I, C, nv, ...rest) => (R.records ?? records)(I, C, nv, ...rest);
+	return {
+		run,
+		listed,
+		now: R,
+		from(src) {
+			const was = from;
+			from = src;
+			return was;
+		}
+	};
+}
+/** Where each block of `A` is listed. */
+function relayedAt(A) {
+	return {
+		set() {},
+		get: (b) => A.byBase.has(b) ? A.byBase.get(b) * 3 : void 0
+	};
+}
 // geopack-codec.js
 /** Words `prepack` lays out in, copied out before the next piece. */
 let pool = null, pooled = 0;
@@ -1324,7 +1576,7 @@ const WELDED = 0x80000000;
 */
 function layout$1(p, pre, reuse = false) {
 	const [src, I, C] = views(p), nv = p.vert.count, R = records(I, C, nv), nr = R.length / R5;
-	const span = /* @__PURE__ */ new Map();
+	const span = /* @__PURE__ */ new Map(), { A, was } = relaying.now;
 	let total = 0, bytes = 0;
 	for (let r = 0; r < R.length; r += R5) {
 		bytes += R[r + 1] * 2 + 2;
@@ -1337,7 +1589,7 @@ function layout$1(p, pre, reuse = false) {
 	}
 	const shared = total <= nv * 1.5 + 1024;
 	if (!shared) span.clear();
-	const at = /* @__PURE__ */ new Map();
+	const at = A ? relayedAt(A) : /* @__PURE__ */ new Map();
 	let W, fresh = 0;
 	if (pre && shared) {
 		W = new Words(0, pre.words);
@@ -1351,8 +1603,11 @@ function layout$1(p, pre, reuse = false) {
 		if (h !== void 0 && had >= n) {
 			o = pre.dir[h + 2];
 			if (pre.dir[h + 1] >= WELDED) {
-				weld(src, b, had);
-				map = weldMap.slice(0, had);
+				if (A) map = A.welds(h / 3);
+				else {
+					weld(src, b, had);
+					map = weldMap.slice(0, had);
+				}
 			}
 		} else {
 			const u = weld(src, b, n);
@@ -1372,6 +1627,11 @@ function layout$1(p, pre, reuse = false) {
 	let o = 0, own = null;
 	for (let r = 0, q = 0; r < R.length; r += R5, q += 2) {
 		const f = R[r], n = R[r + 1], b = R[r + 2];
+		if (A && shared && was[r / R5] >= 0) {
+			rec[q + 1] = block.get(b);
+			o = relayCopy(A, pre, was[r / R5], n, rec, q, i8, o);
+			continue;
+		}
 		let top = R[r + 3], list = I, l0 = f;
 		if (R[r + 4] || !shared) {
 			own ??= {
@@ -1423,7 +1683,7 @@ function layout$1(p, pre, reuse = false) {
 			o += n;
 		}
 	}
-	return {
+	const g = {
 		words: W.a.subarray(0, W.n),
 		idx: idx.subarray(0, o + 3 >> 2),
 		rec,
@@ -1431,6 +1691,8 @@ function layout$1(p, pre, reuse = false) {
 		fresh,
 		saved: W.saved * 4
 	};
+	if (reuse && shared && !pre) g.ahead = aheadOf(R, dir, maps);
+	return g;
 }
 /** Lays out freshly decoded pieces off the main thread and adds the result to the transfer list. */
 function prepack(parts, move) {
@@ -1452,14 +1714,22 @@ function prepack(parts, move) {
 				g.rec,
 				g.dir
 			]) move.push(a.buffer);
+			if (g.ahead) {
+				p.geopack.ahead = g.ahead;
+				move.push(g.ahead.buffer);
+			}
 		} catch {}
 	}
 	if (pool?.length > 1 << 18) pool = null;
 	return move;
 }
+const relaying = aheadLayout(layout$1, records);
+records = relaying.listed;
+layout$1 = relaying.run;
+relaying.from;
 /** 32-byte units a layout takes, with two spare words because the shader reads one past the last. */
 const units = (g) => g.words.length ? Math.ceil((g.words.length + 2) / 8) : 0;
-const MOST$2 = 384;
+const MOST$3 = 384;
 /** Grows a typed array. */
 var Buf = class {
 	constructor(T, n) {
@@ -1512,13 +1782,13 @@ function build(p, opt) {
 	const U = new Uint32Array(p.buf, p.vert.off, nv * 8), F = new Float32Array(p.buf, p.vert.off, nv * 8);
 	const I = new Uint32Array(p.buf, p.index.off, p.index.count);
 	const K = new Uint32Array(p.buf, p.cluster.off, nc * 12);
-	const K_ = opt.kinds, most = opt.most ?? MOST$2;
+	const K_ = opt.kinds, most = opt.most ?? MOST$3;
 	const groups = /* @__PURE__ */ new Map(), keep = [];
 	for (let c = 0; c < nc * 12; c += 12) {
 		const f = K[c + 4], n = K[c + 5] - K[c + 5] % 3, b = K[c + 6], pass = K[c + 7];
 		if (!n) continue;
 		const mat = U[(b + I[f]) * 8 + 7] & 65535, kind = K_[mat] ?? 0;
-		let ok = kind > 0 && pass <= 1 && n <= MOST$2;
+		let ok = kind > 0 && pass <= 1 && n <= MOST$3;
 		for (let i = f; ok && i < f + n; i++) if ((U[(b + I[i]) * 8 + 7] & 65535) !== mat) ok = false;
 		if (!ok) {
 			keep.push(c);
@@ -1551,7 +1821,7 @@ function build(p, opt) {
 	for (let c = 0; c < nc * 12; c += 12) {
 		const f = K[c + 4], n = K[c + 5] - K[c + 5] % 3;
 		if (!n) continue;
-		if (n > MOST$2) return p;
+		if (n > MOST$3) return p;
 		bounds(F, I, f, n, K[c + 6], bb);
 		for (let a = 0; a < 3; a++) {
 			const m = Math.fround(bb[a]), r = Math.fround(bb[3]);
@@ -1562,7 +1832,7 @@ function build(p, opt) {
 	const OV = new Buf(Uint32Array, nv * 8 + 4096), OI = new Buf(Uint32Array, I.length + 1024), OK = new Buf(Uint32Array, nc * 12 + 1200);
 	const map = new Int32Array(nv).fill(-1);
 	let OF = new Float32Array(OK.a.buffer);
-	const used = new Int32Array(MOST$2);
+	const used = new Int32Array(MOST$3);
 	let nu = 0;
 	/** Writes one cluster from absolute indices `T[s..e)`. */
 	const emit = (c, T, s, e) => {
@@ -1606,7 +1876,7 @@ function build(p, opt) {
 		of[o + 10] = of[o];
 		of[o + 11] = of[o + 2];
 	};
-	const tmp = new Uint32Array(MOST$2);
+	const tmp = new Uint32Array(MOST$3);
 	for (const c of keep.sort((a, b) => a - b)) {
 		const f = K[c + 4], n = K[c + 5] - K[c + 5] % 3, b = K[c + 6];
 		for (let i = 0; i < n; i++) tmp[i] = b + I[f + i];
@@ -2254,6 +2524,337 @@ function buildChain(d, edge, kind, o) {
 	};
 	if (enc && o.mode === "auto" && o.spare) r.spare = pack(layout(edge, "bc7"));
 	return r;
+}
+/** `depth` of a pipeline, moved toward the eye. */
+const 
+// steady-paving-ground.js
+CELL$1 = 8, SAMPLES = 12;
+/** The bounds of the 8 m squares under `piece`, then [i, j, y] of those under the faces whose material `of` marks. */
+function groundSamples(piece, of, matBase = 0) {
+	const { buf, cluster: K } = piece;
+	const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, K.off, K.count * 12), sf = new Float32Array(buf, K.off, K.count * 12);
+	const sv = new Uint16Array(buf, piece.vert.off, piece.vert.count * 16), vf = new Float32Array(buf, piece.vert.off, piece.vert.count * 8);
+	const runs = piece.runs?.[0] === K.count ? piece.runs : null;
+	let x0 = 1e400, z0 = 1e400, x1 = -1e400, z1 = -1e400;
+	for (let o = 0; o < su.length; o += 12) {
+		if (su[o + 7] !== 0 || su[o + 5] < 3) continue;
+		const s = sf[o + 3];
+		x0 = Math.min(x0, sf[o] - s);
+		x1 = Math.max(x1, sf[o] + s);
+		z0 = Math.min(z0, sf[o + 2] - s);
+		z1 = Math.max(z1, sf[o + 2] + s);
+	}
+	if (!(x1 >= x0 && z1 >= z0)) return /* @__PURE__ */ new Float32Array(0);
+	const ox = Math.max(-2e3, Math.floor(x0 / CELL$1)), oz = Math.max(-2e3, Math.floor(z0 / CELL$1));
+	const w = Math.min(2e3, Math.floor(x1 / CELL$1)) - ox + 1, d = Math.min(2e3, Math.floor(z1 / CELL$1)) - oz + 1;
+	if (w <= 0 || d <= 0) return /* @__PURE__ */ new Float32Array(0);
+	const h = new Float32Array(w * d).fill(-1e400);
+	let n = 0;
+	const put = (i, j, y) => {
+		if (i < 0 || j < 0 || i >= w || j >= d) return;
+		const k = j * w + i;
+		if (h[k] === -1e400) n++;
+		if (y > h[k]) h[k] = y;
+	};
+	for (let c = 0; c < K.count; c++) {
+		const o = c * 12, m = su[o + 5];
+		if (su[o + 7] !== 0 || m < 3) continue;
+		const f = su[o + 4], b = su[o + 6], s = sf[o + 3];
+		let from = f, to = f + m - 2;
+		if (runs) {
+			let r = runs[c + 1];
+			const end = runs[c + 2];
+			while (r < end && !of[matBase + runs[r]]) r += 2;
+			if (r >= end) continue;
+			from = runs[r + 1];
+			let l = end - 2;
+			while (l > r && !of[matBase + runs[l]]) l -= 2;
+			if (l + 2 < end) to = Math.min(to, runs[l + 3]);
+		}
+		const most = Math.max(SAMPLES, 8 * (s / CELL$1 + 1) ** 2);
+		const step = 3 * Math.max(1, Math.floor((to - from) / 3 / most));
+		for (let i = from; i < to; i += step) {
+			const a = b + si[i];
+			if (!of[matBase + sv[a * 16 + 14]]) continue;
+			const p = a * 8, q = (b + si[i + 1]) * 8, r = (b + si[i + 2]) * 8;
+			const ax = vf[p], ay = vf[p + 1], az = vf[p + 2], bx = vf[q], by = vf[q + 1], bz = vf[q + 2], cx = vf[r], cy = vf[r + 1], cz = vf[r + 2];
+			const ux = bx - ax, uz = bz - az, vx = cx - ax, vz = cz - az, det = ux * vz - vx * uz;
+			if (det > -1e-6) continue;
+			put(Math.floor((ax + bx + cx) / 3 / CELL$1) - ox, Math.floor((az + bz + cz) / 3 / CELL$1) - oz, (ay + by + cy) / 3);
+			if (det > -64) continue;
+			const inv = 1 / det, uy = by - ay, vy = cy - ay;
+			const j0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - CELL$1 / 2) / CELL$1) - oz), j1 = Math.min(d - 1, Math.floor((Math.max(az, bz, cz) - CELL$1 / 2) / CELL$1) - oz);
+			for (let j = j0; j <= j1; j++) {
+				const mz = (j + oz) * CELL$1 + CELL$1 / 2;
+				let lo = 1e400, hi = -1e400;
+				if (az <= mz !== bz <= mz) {
+					const x = ax + (mz - az) / (bz - az) * ux;
+					lo = x;
+					hi = x;
+				}
+				if (bz <= mz !== cz <= mz) {
+					const x = bx + (mz - bz) / (cz - bz) * (cx - bx);
+					if (x < lo) lo = x;
+					if (x > hi) hi = x;
+				}
+				if (cz <= mz !== az <= mz) {
+					const x = cx + (mz - cz) / (az - cz) * (ax - cx);
+					if (x < lo) lo = x;
+					if (x > hi) hi = x;
+				}
+				if (lo > hi) continue;
+				const z = mz - az, i1 = Math.min(w - 1, Math.floor((hi - CELL$1 / 2) / CELL$1 + .001) - ox);
+				for (let k = Math.max(0, Math.ceil((lo - CELL$1 / 2) / CELL$1 - .001) - ox); k <= i1; k++) {
+					const x = (k + ox) * CELL$1 + CELL$1 / 2 - ax;
+					put(k, j, ay + ((x * vz - vx * z) * uy + (ux * z - x * uz) * vy) * inv);
+				}
+			}
+		}
+	}
+	const out = new Float32Array(n * 3 + 4);
+	out[0] = ox;
+	out[1] = oz;
+	out[2] = ox + w - 1;
+	out[3] = oz + d - 1;
+	for (let k = 0, t = 4; k < h.length; k++) {
+		if (h[k] === -1e400) continue;
+		out[t++] = ox + k % w;
+		out[t++] = oz + Math.floor(k / w);
+		out[t++] = h[k];
+	}
+	return out;
+}
+/** Lowest vertex of `piece` around each 8 m square, for pieces that load before the ground. */
+function localFeet(piece) {
+	const { buf, cluster: K } = piece;
+	const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, K.off, K.count * 12);
+	const vf = new Float32Array(buf, piece.vert.off, piece.vert.count * 8), low = /* @__PURE__ */ new Map();
+	const key = (i, j) => (i + 4096) * 8192 + j + 4096;
+	for (let o = 0; o < su.length; o += 12) {
+		if (su[o + 7] !== 0) continue;
+		const f = su[o + 4], e = f + su[o + 5], b = su[o + 6];
+		for (let i = f; i < e; i++) {
+			const a = (b + si[i]) * 8, k = key(Math.floor(vf[a] / CELL$1), Math.floor(vf[a + 2] / CELL$1)), y = vf[a + 1];
+			if (!(low.get(k) <= y)) low.set(k, y);
+		}
+	}
+	const out = new Float32Array(low.size * 3);
+	let t = 0;
+	for (const [k, y] of low) {
+		out[t++] = Math.floor(k / 8192) - 4096;
+		out[t++] = k % 8192 - 4096;
+		out[t++] = y;
+	}
+	return out;
+}
+/** The triangles of `piece` whose material `of` marks, nine numbers each. */
+function waterTris(piece, of, matBase = 0) {
+	const { buf, cluster: K } = piece;
+	const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, K.off, K.count * 12);
+	const sv = new Uint16Array(buf, piece.vert.off, piece.vert.count * 16), vf = new Float32Array(buf, piece.vert.off, piece.vert.count * 8);
+	const runs = piece.runs?.[0] === K.count ? piece.runs : null, out = [];
+	for (let c = 0; c < K.count; c++) {
+		const o = c * 12, f = su[o + 4], e = f + su[o + 5] - 2, b = su[o + 6];
+		if ((su[o + 7] & 3) === 3 || su[o + 5] < 3) continue;
+		if (runs) {
+			let r = runs[c + 1];
+			const end = runs[c + 2];
+			while (r < end && !of[matBase + runs[r]]) r += 2;
+			if (r >= end) continue;
+		}
+		for (let i = f; i < e; i += 3) {
+			const a = b + si[i];
+			if (!of[matBase + sv[a * 16 + 14]]) continue;
+			const p = a * 8, q = (b + si[i + 1]) * 8, r = (b + si[i + 2]) * 8;
+			if (Math.abs((vf[q] - vf[p]) * (vf[r + 2] - vf[p + 2]) - (vf[r] - vf[p]) * (vf[q + 2] - vf[p + 2])) < 1e-6) continue;
+			out.push(vf[p], vf[p + 1], vf[p + 2], vf[q], vf[q + 1], vf[q + 2], vf[r], vf[r + 1], vf[r + 2]);
+		}
+	}
+	return Float32Array.from(out);
+}
+/** Whether the triangle at `i` faces up. */
+function facesUp(vf, si, i, base) {
+	const a = (base + si[i]) * 8, b = (base + si[i + 1]) * 8, c = (base + si[i + 2]) * 8;
+	const ux = vf[b] - vf[a], uy = vf[b + 1] - vf[a + 1], uz = vf[b + 2] - vf[a + 2], vx = vf[c] - vf[a], vy = vf[c + 1] - vf[a + 1], vz = vf[c + 2] - vf[a + 2];
+	const y = uz * vx - ux * vz;
+	return y > 0 && y * y > .64 * ((uy * vz - uz * vy) ** 2 + y * y + (ux * vy - uy * vx) ** 2);
+}
+const squareOf = (i, j) => (i + 4096) * 8192 + j + 4096;
+/** Highest named paving of `p` in 4 m squares. */
+function namedHeights(p, matBase, named, tail = null) {
+	const { buf, cluster: K } = p, out = /* @__PURE__ */ new Map();
+	const si = new Uint32Array(buf, p.index.off, p.index.count), su = new Uint32Array(buf, K.off, K.count * 12);
+	const sv = new Uint16Array(buf, p.vert.off, p.vert.count * 16), vf = new Float32Array(buf, p.vert.off, p.vert.count * 8);
+	const put = (i, j, y) => {
+		const k = squareOf(i, j);
+		if (!(out.get(k) >= y)) out.set(k, y);
+	};
+	for (let c = 0; c < K.count; c++) {
+		const o = c * 12, f = su[o + 4], e = f + su[o + 5] - 2, b = su[o + 6];
+		if (su[o + 7] !== 0 || su[o + 5] < 3) continue;
+		const from = tail && tail[c * 2] >= 0 ? f + su[o + 5] - su[o + 5] % 3 - tail[c * 2 + 1] * 3 : f;
+		for (let i = from; i < e; i += 3) {
+			const a = b + si[i];
+			if (!named[matBase + sv[a * 16 + 14]] || !facesUp(vf, si, i, b)) continue;
+			const p0 = a * 8, q = (b + si[i + 1]) * 8, r = (b + si[i + 2]) * 8;
+			const ax = vf[p0], ay = vf[p0 + 1], az = vf[p0 + 2], ux = vf[q] - ax, uz = vf[q + 2] - az, vx = vf[r] - ax, vz = vf[r + 2] - az;
+			for (let k = 0; k < 3; k++) {
+				const t = (b + si[i + k]) * 8;
+				put(Math.floor(vf[t] / 4), Math.floor(vf[t + 2] / 4), vf[t + 1]);
+			}
+			const det = ux * vz - vx * uz;
+			if (det > -8) continue;
+			const x0 = Math.floor((ax + Math.min(0, ux, vx)) / 4), x1 = Math.floor((ax + Math.max(0, ux, vx)) / 4);
+			const z0 = Math.floor((az + Math.min(0, uz, vz)) / 4), z1 = Math.floor((az + Math.max(0, uz, vz)) / 4);
+			for (let j = z0; j <= z1; j++) for (let k = x0; k <= x1; k++) {
+				const x = k * 4 + 2 - ax, z = j * 4 + 2 - az, u = (x * vz - vx * z) / det, v = (ux * z - x * uz) / det;
+				if (u >= 0 && v >= 0 && u + v <= 1) put(k, j, ay + u * (vf[q + 1] - ay) + v * (vf[r + 1] - ay));
+			}
+		}
+	}
+	return out;
+}
+/** Whether the cluster at `o` keeps its triangles together in one record. */
+const whole$1 = (si, su, o) => {
+	const f = su[o + 4], n = su[o + 5] - su[o + 5] % 3;
+	if (n > 384) return false;
+	for (let i = f; i < f + n; i++) if (si[i] > 1023) return false;
+	return true;
+};
+/** In the decode worker. Moves the triangles that can be paving to the end of each cluster: level faces from the
+* highest down, then laid paving. `kinds` holds the kind of each material of the layer. Returns false when none can, null when clusters share indices. */
+function paveAhead(p, kinds) {
+	const { buf, cluster: K } = p;
+	const si = new Uint32Array(buf, p.index.off, p.index.count), su = new Uint32Array(buf, K.off, K.count * 12);
+	const sv = new Uint16Array(buf, p.vert.off, p.vert.count * 16), vf = new Float32Array(buf, p.vert.off, p.vert.count * 8);
+	let any = false;
+	for (let i = 14; i < sv.length && !any; i += 16) any = kinds[sv[i]] > 0;
+	if (!any) return false;
+	const used = new Uint8Array(si.length);
+	for (let o = 0; o < su.length; o += 12) {
+		const f = su[o + 4], e = f + su[o + 5];
+		if (e > si.length) return null;
+		for (let i = f; i < e; i++) {
+			if (used[i]) return null;
+			used[i] = 1;
+		}
+	}
+	const tail = new Int32Array(K.count * 2), low = new Float32Array(K.count).fill(1e400), at = new Uint32Array(K.count + 1), order = [], copy = /* @__PURE__ */ new Uint32Array(384), key = /* @__PURE__ */ new Float32Array(128), seq = [];
+	let foot = 1e400, moved = false;
+	for (let c = 0; c < K.count; c++) {
+		const o = c * 12, f = su[o + 4], n = su[o + 5] - su[o + 5] % 3, b = su[o + 6];
+		at[c] = order.length;
+		if (su[o + 7] !== 0 || n < 3) continue;
+		let w = 0, laid = 0, prev = -1;
+		const ok = whole$1(si, su, o);
+		seq.length = 0;
+		for (let i = 0; i < n; i += 3) {
+			const x = (b + si[f + i]) * 8, y = (b + si[f + i + 1]) * 8, z = (b + si[f + i + 2]) * 8, m = sv[x * 2 + 14];
+			const bottom = Math.min(vf[x + 1], vf[y + 1], vf[z + 1]);
+			if (bottom < foot) foot = bottom;
+			if (m !== prev) {
+				prev = m;
+				if (order.indexOf(m, at[c]) < 0) order.push(m);
+			}
+			if (!ok) continue;
+			const kind = kinds[m];
+			let up = false;
+			if (kind === 1) {
+				up = true;
+				laid++;
+				key[i / 3] = -1e400;
+			} else if (kind && facesUp(vf, si, f + i, b)) {
+				up = true;
+				key[i / 3] = (vf[x + 1] + vf[y + 1] + vf[z + 1]) / 3;
+				if (key[i / 3] < low[c]) low[c] = key[i / 3];
+			}
+			if (up) seq.push(i / 3);
+			else {
+				copy[w++] = si[f + i];
+				copy[w++] = si[f + i + 1];
+				copy[w++] = si[f + i + 2];
+			}
+		}
+		if (!ok) {
+			tail[c * 2] = -1;
+			order.length = at[c];
+			continue;
+		}
+		if (!seq.length) {
+			order.length = at[c];
+			continue;
+		}
+		tail[c * 2] = seq.length;
+		tail[c * 2 + 1] = laid;
+		if (seq.length === laid && w === 0) {
+			if (order.length - at[c] === 1) order.length = at[c];
+			continue;
+		}
+		seq.sort((s, t) => key[s] === key[t] ? s - t : key[t] - key[s]);
+		for (const t of seq) {
+			copy[w++] = si[f + t * 3];
+			copy[w++] = si[f + t * 3 + 1];
+			copy[w++] = si[f + t * 3 + 2];
+		}
+		for (let i = 0; i < n; i++) si[f + i] = copy[i];
+		moved = true;
+	}
+	at[K.count] = order.length;
+	return {
+		tail,
+		low,
+		at,
+		order: Uint16Array.from(order),
+		foot,
+		moved
+	};
+}
+/** In the decode worker. `ahead` is { kinds, ground } of the layer of `parts`. */
+function prepareAhead(parts, ahead, move, water = ahead.water ? null : void 0) {
+	if (water === null) try {
+		water = waterTris(parts[0], ahead.water);
+	} catch {
+		water = void 0;
+	}
+	for (const p of parts) {
+		if (!p.cluster.count || !p.index.count) continue;
+		try {
+			const out = {
+				indices: p.index.count,
+				clusters: p.cluster.count
+			};
+			if (ahead.ground) {
+				out.ground = groundSamples(p, ahead.ground);
+				move.push(out.ground.buffer);
+			}
+			if (water) {
+				out.water = water.slice();
+				move.push(out.water.buffer);
+			}
+			if (ahead.kinds) {
+				const s = paveAhead(p, ahead.kinds);
+				if (s) {
+					Object.assign(out, s);
+					move.push(s.tail.buffer, s.low.buffer, s.at.buffer, s.order.buffer);
+					if (ahead.kinds.some((k) => k === 3)) {
+						out.feet = localFeet(p);
+						move.push(out.feet.buffer);
+					}
+					if (ahead.named) {
+						const m = namedHeights(p, 0, ahead.named, s.tail);
+						out.named = new Float64Array(m.size * 2);
+						let k = 0;
+						for (const [q, y] of m) {
+							out.named[k++] = q;
+							out.named[k++] = y;
+						}
+						move.push(out.named.buffer);
+					}
+				} else if (s === false) out.none = true;
+			}
+			p.paving = out;
+		} catch {}
+	}
 }
 // load-split.js
 /** Returns [piece] when the piece is small or its clusters are not laid out in order. */
@@ -3374,20 +3975,65 @@ async function openCodec({ name, urls, shared, layer }, load = (u) => __bootDyn(
 	await M.init?.(table);
 	return async (bytes, meta) => asPiece(await M.decode(bytes, meta));
 }
-/** Decoders of one worker, opened on first use. */
-function codecs(load, get) {
-	const open = /* @__PURE__ */ new Map();
+// load-reopen.js
+/** Milliseconds before the first retry and the longest wait. */
+const LONGEST = 8e3;
+/** Browsers remember a failed import of an address, so each try asks at another. */
+const again = (spec, n) => n ? {
+	...spec,
+	urls: spec.urls.map((u) => `${u}?layer=${encodeURIComponent(spec.layer)}&again=${n}&`)
+} : spec;
+/** `open` is openCodec of load-codec.js. */
+function reopeners(open, clock = () => performance.now()) {
+	const all = /* @__PURE__ */ new Map(), stats = {
+		failed: 0,
+		retried: 0,
+		recovered: 0,
+		gaveUp: 0
+	};
+	function attempt(c) {
+		const tries = c.opens ? 0 : 4;
+		c.p = (async () => {
+			for (let i = 0;; i++) {
+				if (c.opens) stats.retried++;
+				try {
+					const d = await open(again(c.spec, c.opens++));
+					if (c.opens > 1) stats.recovered++;
+					c.err = null;
+					return d;
+				} catch (e) {
+					c.err = e ?? /* @__PURE__ */ new Error("decoder did not open");
+					stats.failed++;
+					if (i >= tries || c.opens >= 10) break;
+					await new Promise((ok) => setTimeout(ok, Math.min(LONGEST, 500 * 2 ** i)));
+				}
+			}
+			c.p = null;
+			c.next = clock() + LONGEST * (c.opens - 4);
+			if (c.opens >= 10) stats.gaveUp++;
+			throw c.err;
+		})();
+		return c.p;
+	}
 	return {
+		stats,
 		add(id, spec) {
-			open.set(id, {
+			all.set(id, {
 				spec,
-				p: null
+				p: null,
+				opens: 0,
+				next: 0,
+				err: null
 			});
 		},
 		async decode(id, bytes, meta) {
-			const c = open.get(id);
+			const c = all.get(id);
 			if (!c) throw new Error("unknown codec");
-			return (await (c.p ??= openCodec(c.spec, load, get)))(bytes, meta);
+			if (!c.p) {
+				if (c.err && (c.opens >= 10 || clock() < c.next)) throw c.err;
+				attempt(c);
+			}
+			return (await c.p)(bytes, meta);
 		}
 	};
 }
@@ -3605,6 +4251,8 @@ function survey(piece) {
 	const { buf } = piece, nc = piece.cluster.count, nv = piece.vert.count;
 	const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, piece.cluster.off, nc * 12), sv = new Uint16Array(buf, piece.vert.off, nv * 16);
 	lent = null;
+	splitDone(null, null, null);
+	keptNone();
 	let R = now = grow$1(now, nc + 2), w = nc + 2;
 	R[0] = nc;
 	for (let c = 0; c < nc; c++) {
@@ -3643,6 +4291,16 @@ function prepare(parts, move) {
 }
 let lent = null;
 (/* @__PURE__ */ new Int8Array(65536)).fill(-1);
+// big-cells-cut.js
+function cutAhead(split) {
+	return function(piece, ...rest) {
+		if (!piece || piece instanceof ArrayBuffer || !("ahead" in piece || "aheadRuns" in piece)) return split.call(this, piece, ...rest);
+		const p = { ...piece };
+		delete p.ahead;
+		delete p.aheadRuns;
+		return split.call(this, p, ...rest);
+	};
+}
 // steady-cover-split.js
 /** Metres a triangle may reach over a border without being cut. */
 const SNAP = .01;
@@ -4291,6 +4949,7 @@ function splitPiece(piece, rects, opts = {}) {
 		};
 		delete out.geopack;
 		delete out.runs;
+		delete out.paving;
 		if (p.geopack || opts.geopack) prepack([out], []);
 		if (p.runs) prepare([out], []);
 		if (p.tagged) out.tagged = moved;
@@ -4310,6 +4969,7 @@ function splitPiece(piece, rects, opts = {}) {
 	}
 	return res;
 }
+splitPiece = cutAhead(splitPiece);
 /**
 * For the decode worker. `cover` is { rects, ...opts }. Returns the split piece and what describes it.
 * A failure leaves the piece whole, so that it still loads.
@@ -4375,7 +5035,7 @@ piece = (j) => j.wcrown ? decodePiece({
 	geopack: false
 }).then((o) => crownOnce(o, j, usage, regrouped)) : decodePiece(j);
 /** Compression is read from the bytes, since the flag differs between versions of the baker. */
-const coded = codecs(), tables = [];
+const coded = reopeners(openCodec), tables = [];
 /** Arena use of decoded parts: [verts, idx, clusters, insts]. */
 function usage(parts) {
 	const g = [
@@ -4394,6 +5054,8 @@ function usage(parts) {
 	return g;
 }
 async function piece({ bytes, raw, split, geopack, codec, meta, layer, grid, told, cover }) {
+	const paving = cover?.paving;
+	if (paving && cover.uncut && Object.keys(cover).length === 2) cover = null;
 	let p;
 	if (codec !== void 0) p = await coded.decode(codec, bytes, meta);
 	else p = readPiece(bytes.byteLength >= 16 && new Uint32Array(bytes, 0, 1)[0] === 827608147 ? bytes : await inflate(bytes, raw));
@@ -4417,6 +5079,7 @@ async function piece({ bytes, raw, split, geopack, codec, meta, layer, grid, tol
 	const ends = layer !== void 0 ? reachOf(p) : null;
 	const cut = cover ? coverPiece(p, cover) : null;
 	if (cut) p = cut.piece;
+	const water = paving?.water ? waterTris(p, paving.water) : void 0;
 	const parts = split ? splitPiece$1(p, split) : [p];
 	const out = {
 		parts,
@@ -4424,7 +5087,10 @@ async function piece({ bytes, raw, split, geopack, codec, meta, layer, grid, tol
 		mats: Uint32Array.from(mats),
 		models: Uint32Array.from(models)
 	};
+	const ahead = [];
+	if (paving) prepareAhead(parts, paving, ahead, water);
 	const move = geopack ? prepack(parts, parts.map((q) => q.buf)) : parts.map((q) => q.buf);
+	move.push(...ahead);
 	if (cut?.cover) {
 		coverParts(parts, cut.cover, cut.cover.groups.at.length - 1, move, cover.ids ?? null);
 		out.cover = {
@@ -4557,24 +5223,42 @@ async function texture({ bytes, bitmap, cls, kind, how, gpu, w, h }) {
 		chainMs: performance.now() - t
 	}, c.spare ? [c.buf, c.spare.buf] : [c.buf]];
 }
+let beating = 0, working = 0;
+function beat(ms) {
+	postMessage({ pong: true });
+	working++;
+	if (!beating) {
+		beating = setInterval(() => postMessage({ pong: true }), ms);
+		beating.unref?.();
+	}
+}
+function rested() {
+	if (!--working) {
+		clearInterval(beating);
+		beating = 0;
+	}
+}
 onmessage = async ({ data: j }) => {
 	if (j.type === "codec") return coded.add(j.codec, j.spec);
 	if (j.type === "table") {
 		tables[j.layer] = j.table;
 		return;
 	}
+	if (j.alive) beat(j.alive);
 	const t = performance.now();
 	try {
-		const [r, move] = await (j.type === "piece" ? piece(j) : texture(j));
+		const [r, move] = await (j.type === "piece" ? piece(j) : texture(j)).finally(j.alive ? rested : void 0);
 		r.id = j.id;
 		r.ms = performance.now() - t;
 		if (j.type === "piece") prepare(r.parts, move);
+		if (j.type === "piece") measureAhead(r.parts, move);
 		postMessage(r, move);
 	} catch (err) {
 		postMessage({
 			id: j.id,
-			error: String(err?.message ?? err),
+			error: String(err?.message ?? err) || "unreadable",
 			ms: performance.now() - t
 		});
 	}
 };
+if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) postMessage({ pong: true });

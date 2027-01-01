@@ -116,7 +116,10 @@ export class FireWorld {
   body(at: XZ): VehicleKind { return bodyFor(at); }
   car(kind: VehicleKind, at: XZ, yaw: number, o: SpawnOpts) { return this.cur?.claimCar(kind, at, yaw, o) ?? null; }
   prop(form: PropForm, at: XZ, yaw: number, id?: string) { return this.cur?.claimProp(form, at, yaw, id); }
-  actor(sh: Shift<FirePlan>, at: XZ, yaw: number, anim: Anim, look?: Partial<Appearance>): Figure | null { return this.cur?.claim(sh as Shift<unknown>, at, yaw, anim, look) ?? null; }
+  actor(sh: Shift<FirePlan>, at: XZ, yaw: number, anim: Anim, look?: Partial<Appearance>): Figure | null {
+    if (this.cur) layoutOf(this.y.g.ctx, this.cur.call, this.c.level, this.c.roads);
+    return this.cur?.claim(sh as Shift<unknown>, at, yaw, anim, look) ?? null;
+  }
   burnt(v: Vehicle | undefined) { if (v) this.cur?.scorch(v); }
   seen(at: XZ) { return this.w.seen(at, 4); }
 

@@ -696,7 +696,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 * In a worker: takes the table the page sent ahead of every other message. Import this first. Other wrappers of
 * fetch set up before the table arrives keep working, because the table is looked up on each call.
 */
-function listen(takes = () => false, G = globalThis) {
+function listen$1(takes = () => false, G = globalThis) {
 	if (typeof G.addEventListener !== "function" || typeof document !== "undefined" || G.__shippedListen) return;
 	G.__shippedListen = true;
 	let inner = G.fetch.bind(G);
@@ -831,7 +831,7 @@ const LIST = [
 const names = new Set((Array.isArray(LIST) ? LIST : WORKERS).map((f) => new URL(f, new URL("./ship-list.js", import.meta.url).href).href));
 const takes = (href) => names.has(href);
 // ship-work.js
-listen(takes);
+listen$1(takes);
 // scale-survey.js
 const I$3 = 7;
 /** Steps per unit of each packed instance column. */
@@ -5348,7 +5348,7 @@ LOW = 1260, HIGH = 3360;
 /** Share of the estimated radius that a guessed circle takes. */
 const ROUND = .75;
 /** Share of the radius of a texture spot that a guess covers around it, and the directions it is measured in. */
-const SPREAD = .5, DIRS = 32;
+const SPREAD$1 = .5, DIRS = 32;
 /** Metres a texture spot or the estimated radius must move out before an outline is widened. */
 const GREW = 2;
 /** Most metres an outline is widened. */
@@ -5443,7 +5443,7 @@ function guess(g, L, users) {
 	const told = reachRadius(g);
 	if (codeBuilt(g)) {
 		let far = 0;
-		for (let i = 0; i < radii.length; i++) far = Math.max(far, Math.hypot(spots[i * 2] - g.cx, spots[i * 2 + 1] - g.cz) + radii[i] * SPREAD);
+		for (let i = 0; i < radii.length; i++) far = Math.max(far, Math.hypot(spots[i * 2] - g.cx, spots[i * 2 + 1] - g.cz) + radii[i] * SPREAD$1);
 		return {
 			shape: null,
 			r: Math.min(MOST$1, Math.max(far, told * ROUND))
@@ -5458,7 +5458,7 @@ function guess(g, L, users) {
 		const dx = Math.cos(2 * Math.PI * k / DIRS), dz = Math.sin(2 * Math.PI * k / DIRS);
 		let best = -1e400, bx = 0, bz = 0;
 		for (let i = 0; i < radii.length; i++) {
-			const x = spots[i * 2] - g.cx, z = spots[i * 2 + 1] - g.cz, e = radii[i] * SPREAD;
+			const x = spots[i * 2] - g.cx, z = spots[i * 2 + 1] - g.cz, e = radii[i] * SPREAD$1;
 			let u = x + dx * e, v = z + dz * e;
 			const l = Math.sqrt(u * u + v * v);
 			if (l > r) {
@@ -5508,7 +5508,7 @@ function widen(h, was, g, L, users) {
 	return grew > GREW && grew <= GROWTH && !more.length ? push(out, grew) : out;
 }
 // near-walls.js
-const LANDMARK$1 = /hero|landmark/;
+const LANDMARK$2 = /hero|landmark/;
 /** Metres the baked center may move before the outline of a landmark is no longer trusted. */
 const MOVED = 3;
 const LEVEL = {
@@ -5567,7 +5567,7 @@ function markLandmarkWalls(layers, cells) {
 		for (const e of L.cells ?? []) {
 			if (!(e.len > 0)) continue;
 			const c = cells[i++];
-			if (!c || !LANDMARK$1.test(L.name ?? "") || e.id === void 0) continue;
+			if (!c || !LANDMARK$2.test(L.name ?? "") || e.id === void 0) continue;
 			const id = stemOf$1(e);
 			let g = groups.get(id);
 			if (!g) groups.set(id, g = {
@@ -5624,7 +5624,7 @@ function markLandmarkWalls(layers, cells) {
 /** Metres from the walls within which nearby road goes first. */
 const STREET$1 = 40;
 /** Priority of close buildings, ahead of every read of the governor (-20.02). */
-const FIRST = -20.9;
+const FIRST$1 = -20.9;
 const G$1 = 16, SEEN$1 = 1;
 const BUILDINGS$1 = /facade|hero|landmark|bldg|build/;
 const HANGS = /furn|sign|prop|detail|dayfront/;
@@ -5748,13 +5748,13 @@ function streetPrio(c, x, z) {
 	const L = c.L ?? c.sc?.L;
 	if (!L || !(L.ground || /road|ground/.test(L.name ?? ""))) return null;
 	const d = square(c, x, z);
-	return d <= STREET$1 ? FIRST + .2 * d / STREET$1 : null;
+	return d <= STREET$1 ? FIRST$1 + .2 * d / STREET$1 : null;
 }
 const SEEN = 1, CASTS = 2, FADES = 4, INF$1 = 1e9;
 /** Metres the eye may stray from a planned position. */
-const SLACK$2 = 4;
+const SLACK$3 = 4;
 /** Everything this close loads whichever way the view faces. */
-const AROUND = 24;
+const AROUND$1 = 24;
 /** Extra angle either side of the view. */
 const TURN = .2;
 /** Within this distance fine levels are kept whatever the budget. */
@@ -5766,7 +5766,7 @@ const SCRAP_FROM = 120, SCRAP = 6e3;
 /** Longest shadow followed from a caster outside the view. */
 const SHADE$1 = 160;
 const farOf$1 = (v) => v > 0 && v < 1e8 ? v : INF$1;
-const gap$3 = (e, x0, y0, z0, x1, y1, z1) => Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1));
+const gap$4 = (e, x0, y0, z0, x1, y1, z1) => Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1));
 const same = (a, b) => Math.abs(a - b) < .05;
 const eyes0 = (view, i) => view.eyes[0]?.[i] ?? 1e400;
 function sight$1(view) {
@@ -5791,9 +5791,9 @@ function sight$1(view) {
 	const lean = sh > .001 && s[1] > .05 ? sh / s[1] : 0, sx = sh > .001 ? -s[0] / sh : 0, sz = sh > .001 ? -s[2] / sh : 0;
 	const faces = (e, x, z, r) => {
 		const ox = x - e.x, oz = z - e.z, d = Math.hypot(ox, oz);
-		if (e.all || d < r + AROUND) return true;
+		if (e.all || d < r + AROUND$1) return true;
 		const c = (ox * e.dx + oz * e.dz) / d;
-		return Math.acos(Math.max(-1, Math.min(1, c))) < e.half + Math.asin(Math.min(1, (r + SLACK$2) / d));
+		return Math.acos(Math.max(-1, Math.min(1, c))) < e.half + Math.asin(Math.min(1, (r + SLACK$3) / d));
 	};
 	/** Distance range from eye e to the rectangle of group points. */
 	const span = (e, x0, z0, x1, z1) => {
@@ -5803,7 +5803,7 @@ function sight$1(view) {
 	};
 	const inBand = (lo, hi, near, far, flags) => {
 		const w = fadeAll || flags & FADES ? fade : 0;
-		return hi + SLACK$2 >= near * (1 - w) && lo - SLACK$2 < far * (1 + w);
+		return hi + SLACK$3 >= near * (1 - w) && lo - SLACK$3 < far * (1 + w);
 	};
 	return {
 		eyes,
@@ -5861,7 +5861,7 @@ function pick(scene, view) {
 				const h = V.sees(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11], g[o + 12]);
 				if (h) {
 					how = Math.max(how, h);
-					d = Math.min(d, gap$3(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11]));
+					d = Math.min(d, gap$4(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11]));
 				}
 			}
 			if (!how) continue;
@@ -5950,7 +5950,7 @@ function pick(scene, view) {
 			const h = V.sees(e, ...box, b[6]);
 			if (h) {
 				how = Math.max(how, h);
-				d = Math.min(d, Math.max(q * .5, gap$3(e, ...box)));
+				d = Math.min(d, Math.max(q * .5, gap$4(e, ...box)));
 			}
 		}
 		if (!how) continue;
@@ -6154,6 +6154,70 @@ function sceneOf(layers, index, K) {
 	return scene;
 }
 Object.freeze([]);
+/** What the planner was told, kept for every guard made later. */
+const heard = {
+	led: false,
+	chose: -1,
+	worker: false,
+	init: false,
+	staged: false,
+	scaled: false,
+	released: false,
+	booting: true,
+	playing: false,
+	x: 0,
+	z: 0,
+	t: -1,
+	vx: 0,
+	vz: 0
+};
+function moved(x, z, t, jump) {
+	const dt = t - heard.t, d = Math.hypot(x - heard.x, z - heard.z);
+	if (jump || heard.t < 0 || d > 60) heard.vx = heard.vz = 0;
+	else if (dt > .01) {
+		const k = 1 - Math.exp(-dt / .4);
+		heard.vx += ((x - heard.x) / dt - heard.vx) * k;
+		heard.vz += ((z - heard.z) / dt - heard.vz) * k;
+	}
+	heard.x = x;
+	heard.z = z;
+	heard.t = t;
+}
+function hear(m) {
+	if (!m || typeof m !== "object") return;
+	if (m.op === "init") Object.assign(heard, {
+		init: true,
+		staged: !!m.cfg?.opening && !m.cfg.opening.only,
+		scaled: !!m.cfg?.preset,
+		released: false,
+		booting: true,
+		playing: false,
+		x: m.x,
+		z: m.z,
+		t: m.t ?? 0,
+		vx: 0,
+		vz: 0
+	});
+	else if (m.op === "boot-release") {
+		heard.released = true;
+		if (!heard.booting) heard.playing = true;
+	} else if (m.op === "boot") {
+		heard.booting = !!m.on;
+		heard.playing = !heard.booting && (heard.released || !heard.staged);
+	} else if (m.op === "eye") {
+		moved(m.x, m.z, m.t, m.jump || m.hop);
+		if (!heard.playing) return;
+	} else return;
+}
+/** The planner's messages are read before it acts on them, so that a plan sees the new place. */
+function listen() {
+	if (typeof globalThis.addEventListener !== "function" || typeof globalThis.document !== "undefined") return;
+	globalThis.addEventListener("message", (e) => {
+		if (e.data?.op === "init" && e.data.cfg) heard.worker = true;
+		if (heard.worker) hear(e.data);
+	});
+}
+listen();
 // boot-read.js
 /** Requests in the last minute between which this reader trades bytes and waiting for fewer requests. */
 const K = 1024;

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { keepBorrow } from './peaceful-borrow-keep/keep.ts';
 import { railStep } from './peaceful-impact/part.ts';
 import { wrapAngle } from '../../core/geo.ts';
 import { asMarker } from '../../core/matrices.ts';
@@ -110,6 +111,7 @@ export class Car implements Vehicle {
     this.dirt = dirt;
     this.object.name = `vehicle_${id}`;
     this.dress(model, color);
+    keepBorrow(this, host);
   }
 
   dress(model: Model, color: string) {

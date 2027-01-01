@@ -11,6 +11,7 @@ import { LOAD } from '../world.ts';
 import { kerbNear } from './kerb.ts';
 import { layerOf } from './lanes.ts';
 import type { Opening } from './plan.ts';
+import { storyDriver } from './persona.ts';
 import { openingOf, rehearsable } from './rehearse.ts';
 import { bookOf, restCar, restProp, retake, setAt, setsOf, standProp, takeCar } from './sets.ts';
 
@@ -40,7 +41,7 @@ function furnish(ctx: Ctx, w: QuestWorld, id: string, o: Opening, now: boolean) 
   if (l && vs && (now || !w.seen(l.at, 3))) {
     hold(l.at);
     const r = takeCar(ctx, w, id, `${l.ride.kind}:${l.ride.color}`, l.ride.kind, l.at, l.yaw, { color: l.ride.color, driver: 'ai', kinematic: true, enterable: false }, height(ctx, l.at));
-    if (r) { r.waits = true; restCar(ctx, r, 'stay'); }
+    if (r) { storyDriver(ctx.services.characters, r.v, l.ride); r.waits = true; restCar(ctx, r, 'stay'); }
   }
   return made;
 }

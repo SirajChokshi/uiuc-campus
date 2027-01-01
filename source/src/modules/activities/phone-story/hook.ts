@@ -1,13 +1,19 @@
 import type { XZ } from '../../../core/data.ts';
 import { allows } from '../../../core/peaceful.ts';
+import { laterIds } from '../free-roam/kept.ts';
 import type { ActivitiesService } from '../api.ts';
 import { handOff, type Invite } from '../nhome/turns.ts';
 import { readKept, takeUnfinished } from '../nsave/unfinished.ts';
 import { idAllowed } from '../peaceful-missions/saves.ts';
+import { missionOpen } from '../peaceful-missions/guard.ts';
 import type { PackHost } from '../packs.ts';
 import { quietHeld, skipItems } from '../play-story/bridge.ts';
 import { nightOwed } from '../play-story/morning.ts';
+import { worldPerson } from '../phone-offers/people.ts';
 import { link, texterFor, type StoryChapter, type StoryPort } from './link.ts';
+import { openingAhead } from '../free-roam/waits/state.ts';
+import { inviteRoamer, keepInvite } from '../free-roam/waits/story.ts';
+import { CAST } from '../packs/story/cast.ts';
 
 interface Loop {
   guided?: boolean; going?: boolean; gap?: number; idle?: number; celebrating?: boolean;
@@ -31,15 +37,17 @@ export function storyPort(h: PackHost, chapters: readonly { id: string }[], plac
   const retryable = (id: string) => A()?.retryable?.id === id;
   const unfinished = () => {
     const id = readKept(ctx.state.flags['activities.unfinished'])?.id ?? '';
+    if (!h.active && flow() && !list.some((c) => c.id === id)) return laterIds(flow()!).find((k) => list.some((c) => c.id === k)) ?? '';
     return !h.active && list.some((c) => c.id === id) ? id : '';
   };
   return {
     ctx, chapters: list,
     completions: (id) => h.completions(id),
+    person: (id) => worldPerson(id, ctx),
     recall: (k) => h.eco.num(`story.${k}`),
     nightOwed: () => nightOwed(h.eco),
     opening() {
-      if (h.active?.id === 'intro' || (A()?.introAt ?? -1) >= 0) return 'ahead';
+      if (h.active?.id === 'intro' || openingAhead(ctx)) return 'ahead';
       return h.completions('intro') || h.eco.num('introSeen') || h.eco.num('story.invited') ? 'over' : 'none';
     },
     introduced: () => h.completions('intro') > 0 && /transfer student/i.test(h.activities.find((q) => q.id === 'intro')?.description ?? '') && Math.hypot(h.here[0] - list[0].at[0], h.here[1] - list[0].at[1]) < 300,
@@ -90,8 +98,24 @@ export function storyPort(h: PackHost, chapters: readonly { id: string }[], plac
   };
 }
 
-export function linkStory(h: PackHost, chapters: readonly { id: string }[], bases: readonly { stop: { name: string } }[]) {
+export function linkStory(h: PackHost, chapters: readonly { id: string; host?: string; invite?: string }[], bases: readonly { stop: { name: string } }[]) {
   try { link().port = storyPort(h, chapters, bases.map((b) => b.stop.name)) ?? undefined; } catch (e) { console.warn('[story] phone', e); link().port = undefined; }
+  const port = link().port, c = port?.chapters[0];
+  if (!port || !c || port.ctx !== h.ctx) return;
+  const who = (CAST as Record<string, { name: string }>)[chapters[0].host ?? '']?.name ?? 'Junie', text = chapters[0].invite ?? c.about;
+  const mark = () => { if (!h.ctx.state.waypoint && Math.hypot(c.at[0] - h.here[0], c.at[1] - h.here[1]) > 60) { h.ctx.state.waypoint = [c.at[0], c.at[1]]; h.eco.set('story.wp', 1); } };
+  const tell = () => {
+    if (textInvite(h, 0)) return;
+    h.hush(); h.say(`${who} (text)`, text);
+    h.ctx.services.audio?.play('message', { volume: 0.8 });
+    h.hud.toast(`New story: ${c.name}`, 5);
+  };
+  inviteRoamer({
+    ctx: h.ctx, eco: h.eco, chapters: chapters.map((q) => q.id), done: (id) => h.completions(id) > 0, begun: () => !!port.unfinished() || chapters.some((q) => h.ctx.state.flags[`activities.story.cp.${q.id}`] !== undefined), guided: () => port.guided,
+    calm: () => !h.active && !h.ctx.input.blocked && !port.busy() && !port.blocked(),
+    allowed: () => idAllowed(c.id) && missionOpen(c.id),
+    send: () => { const i: Invite = { id: c.id, at: c.at, who, text, mark, tell }; if (!handOffText(h, i)) keepInvite(h.ctx, i).tell(); },
+  });
 }
 
 export function textInvite(h: PackHost, i: number) {
@@ -101,6 +125,7 @@ export function textInvite(h: PackHost, i: number) {
 }
 
 export function handOffText(h: PackHost, i: Invite) {
-  if (!texterFor(h.ctx)) return handOff(h.ctx, i);
-  return handOff(h.ctx, { ...i, id: '', mark: () => {}, tell: () => { link().port?.hold(HANDOFF_HOLD); i.tell(); } });
+  const k = keepInvite(h.ctx, i);
+  if (!texterFor(h.ctx)) return handOff(h.ctx, k);
+  return handOff(h.ctx, { ...k, id: '', mark: () => {}, tell: () => { link().port?.hold(HANDOFF_HOLD); k.tell(); } });
 }

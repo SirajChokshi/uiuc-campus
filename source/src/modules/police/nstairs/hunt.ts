@@ -23,9 +23,9 @@ export interface Hall {
 }
 interface Job { goal: Point; path: FloorPath | null; grid: unknown; first: boolean; look: number; t: number; crumb: number }
 
-const LOST = ['Where did they go? Check these rooms.', 'Lost sight of them in here. Searching.', 'They were just here. Look around.'];
-const FOUND = ['There they are!', 'Got eyes on them again!', 'Found you!'];
-const PUFFED = ['Too many stairs in this place...', 'Give me a second. They cannot keep this up.'];
+const LOST = ['Where did {she} go? Check these rooms.', 'Lost sight of {him} in here. Searching.', '{She} was just here. Look around.'];
+const FOUND = ['There {she} is!', 'Got eyes on {him} again!', 'Found you!'];
+const PUFFED = ['Too many stairs in this place...', 'Give me a second. {She} cannot keep this up.'];
 const HEARD = ['I hear footsteps. This way.', 'Hear that? Someone is running.'];
 
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);

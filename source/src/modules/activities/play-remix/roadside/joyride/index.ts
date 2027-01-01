@@ -13,6 +13,7 @@ import { fill, RIDES, type Ride } from './rides.ts';
 import { detourFrom, tripFrom, type Trip } from './route.ts';
 import { Bodywork, Fretting, Header, isClean, PICKUP, Pickup, payout, yieldSpeed, type Way } from './rules.ts';
 import { chaseGoal, twistFor } from './twists.ts';
+import { rideLook } from '../people.ts';
 
 export interface Joyride extends Layout<Ride> { from: Launch; trip: Trip }
 const PAY = kit.wage(50, 1.1);
@@ -30,10 +31,10 @@ const joyride: Spec<Ride, Joyride> = {
   draft: (l) => draft(PAY, [chaseGoal(l.v), l.from.at], [`Stop before ${l.trip.place}`, l.trip.to]),
   stage(l, sc) {
     const { v, from, trip } = l, say = (s: string) => fill(s, trip.place);
-    const r = sc.car({ kind: v.kind, at: from.park, yaw: from.yaw, name: v.thief, color: v.color, look: v.thiefLook });
+    const r = sc.car({ kind: v.kind, at: from.park, yaw: from.yaw, name: v.thief, color: v.color, look: rideLook(v.thief, v.thiefLook, 'joyrider', sc.ctx.services.characters) });
     if (!r) return null;
     r.wait(trip.path);
-    const friend = sc.person(v.friend, from.walk!, from.yaw + Math.PI / 2, { look: v.look, pose: 'wave', role: 'client', free: true });
+    const friend = sc.person(v.friend, from.walk!, from.yaw + Math.PI / 2, { look: rideLook(v.friend, v.look, 'owner', sc.ctx.services.characters), pose: 'wave', role: 'client', free: true });
     friend.face = () => sc.me;
     const bound = v.twist === 'shortcut';
     let wave = 3, happy = false;

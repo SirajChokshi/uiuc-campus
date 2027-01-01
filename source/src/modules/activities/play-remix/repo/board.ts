@@ -10,8 +10,11 @@ import type { Brief, Client, GigDef, Offer, Rng } from './contract.ts';
 import type { Forced } from './debug.ts';
 import { atlasFor } from './places.ts';
 import { hardness, payFor } from './rules.ts';
+import { drawNamed } from '../persona.ts';
+import { houseGender, owner, ownerNamer, recastOffer } from './people.ts';
+export { OWNERS } from './people.ts';
 
-export const OWNERS = ['Maya', 'Theo', 'Priya', 'Omar', 'Grace'];
+
 
 export interface Posted { def: GigDef; offer: Offer; reward: number; seed: string }
 export interface Posting { offers: Posted[]; lot: Lot; hard: number }
@@ -24,10 +27,12 @@ export function post(a: Ask): Posting | null {
   const { sites, rng, n } = a;
   const inside = sites.solidAt(...a.from), from = (inside && sites.building(inside)?.at) || a.from;
   const lot = kit.nearest(a.lots, from)[0], atlas = atlasFor(sites, lot, n < 0), hard = hardness(n);
-  const owners = [...OWNERS];
-  const brief = (taken: XZ[], variant?: string): Brief => {
-    const name = owners.splice(Math.floor(rng() * owners.length), 1)[0] ?? OWNERS[0];
-    const client: Client = { name, whose: `${name}’s`, look: { ...kit.student(rng) } };
+  const owners = new Set<string>();
+  const brief = (taken: XZ[], variant?: string, again?: () => number, want?: string): Brief => {
+    const rng = again ?? a.rng;
+    const drawn = drawNamed(ownerNamer, rng(), { role: 'owner' }, owners), name = want ?? drawn.name;
+    owners.add(name);
+    const client: Client = owner(name, { ...kit.student(rng) });
     return {
       atlas, sites, from, lot, hard, driving: !!a.driving, rng, variant, client, taken,
       car(kinds?: readonly VehicleKind[]) {
@@ -39,7 +44,25 @@ export function post(a: Ask): Posting | null {
   const make = (def: GigDef, taken: XZ[], variant?: string): Posted | null => {
     if (pickupBlocked(def.kind, variant)) return null;
     let offer: Offer | null = null;
-    try { offer = def.plan(brief(taken, variant)); } catch (e) { console.warn(`[activities] pickup ${def.kind}`, e); }
+    const draws: number[] = [], had = [...owners], record = () => { const r = rng(); draws.push(r); return r; };
+    try {
+      const b = brief(taken, variant, record);
+      offer = def.plan(b);
+      const need = offer && houseGender(offer.place.name);
+      if (offer && need) {
+        if (need === b.client.look.gender) offer.client = owner(b.client.name, b.client.look, offer.place.name);
+        else {
+          let i = 0;
+          const again = () => (i < draws.length ? draws[i++] : record());
+          const { name } = drawNamed(ownerNamer, draws[0], { role: 'owner', gender: need }, new Set(had));
+          const c = brief(taken, variant, again, name);
+          c.client = owner(name, c.client.look, offer.place.name);
+          offer = def.plan(c) ?? offer;
+          owners.clear(); for (const n of had) owners.add(n); owners.add(name);
+        }
+      }
+      if (offer) recastOffer(offer);
+    } catch (e) { console.warn(`[activities] pickup ${def.kind}`, e); }
     if (!offer || pickupBlocked(offer.kind, offer.variant, `${offer.title}. ${offer.pitch}. ${offer.intro}`)) return null;
     return { def, offer, reward: payFor(atlas.drive(offer.place.lane, lot.at), offer.work, offer.rate ?? 1), seed: `${offer.kind}:${Math.floor(rng() * 1e9)}` };
   };

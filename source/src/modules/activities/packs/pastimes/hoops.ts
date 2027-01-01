@@ -6,6 +6,7 @@ import { basketballs, courtLines, hoop, rack, Scoreboard, ORANGE, type Halo } fr
 import { ball, clamp, gradeShot, HOOPS, METER, shoot, stepShot, type Hit, type Shot } from './rules.ts';
 import { clock } from '../../store.ts';
 import { Crew, freeSpot } from './cast.ts';
+import { hostAt, HOSTS } from './hosts.ts';
 import { jumpShot, swing, type Clip, type Holder } from './clips.ts';
 import type { Sites } from '../../sites.ts';
 import { Stage } from './stage.ts';
@@ -24,7 +25,7 @@ export function hoopsCrew(sites: Sites, c: Court): Crew {
   const side = -boardSide(sites, c), mid = toWorld(c.frame, 0, 6), spots = c.spots.map((p) => toLocal(c.frame, p));
   const open = (p: readonly [number, number]) => { const q = freeSpot(sites, c.frame, mid, p[0], p[1]); return q[0] === p[0] && q[1] === p[1]; };
   const [a, b] = [0, 1].map((i) => onlooker(side, c.half, i, spots, open));
-  return new Crew(c.frame, mid, [{ x: 3.2, z: -1.2, look: { seed: 51221 }, sex: 'male' },
+  return new Crew(c.frame, mid, [{ x: 3.2, z: -1.2, look: { seed: 51221 }, who: hostAt(HOSTS.hoops, c.place) },
     { x: a[0], z: a[1], look: { seed: 3301, outfit: 'casual' } }, { x: b[0], z: b[1], look: { seed: 4278, outfit: 'casual' }, optional: true }], { x: c.half + 1, z0: -2, z1: c.arc + 3 });
 }
 

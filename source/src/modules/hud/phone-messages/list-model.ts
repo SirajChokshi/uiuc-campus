@@ -1,3 +1,4 @@
+import { strangerOf } from '../phone-os/avatar.ts';
 import type { Attachment, Contact, Glyph, Message, Messages, Reply, Thread } from '../phone-os/api.ts';
 import { calmReplies } from '../peaceful-texts/judge.ts';
 
@@ -50,7 +51,7 @@ export function shortName(c: Contact): string {
 }
 
 export function member(book: Pick<Messages, 'get'>, id: string): Contact {
-  return book.get(id) ?? { id, name: id.replace(/^.*\./, '').replace(/^./, (s) => s.toUpperCase()) };
+  return book.get(id) ?? strangerOf(id);
 }
 
 export function faces(t: Pick<Thread, 'contact' | 'messages'>, book: Pick<Messages, 'get'>, max = 3): Contact[] {
@@ -110,7 +111,7 @@ export function stamp(m: Pick<Message, 'hour' | 'at'> | undefined, now: Now, clo
 
 export function signature(t: Thread, when: string, book: Pick<Messages, 'get'>): string {
   const c = t.contact, m = lastOf(t);
-  const look = (k: Contact) => `${k.name}\u0001${k.color ?? ''}\u0001${typeof k.glyph === 'object' ? k.glyph.path : k.glyph ?? ''}\u0001${k.emoji ?? ''}`;
+  const look = (k: Contact) => `${k.name}\u0001${k.color ?? ''}\u0001${typeof k.glyph === 'object' ? k.glyph.path : k.glyph ?? ''}\u0001${k.emoji ?? ''}\u0001${k.gender ?? ''}`;
   return [look(c), c.pinned ? 1 : 0, isGroup(c) ? faces(t, book).map(look).join() : '', t.unread > 0 ? 1 : 0, t.typing ? 1 : 0, awaiting(t) ? 1 : 0,
     m ? `${m.id}\u0001${m.text}\u0001${m.reaction ?? ''}\u0001${m.by ? member(book, m.by).name : ''}` : '', when].join('\u0002');
 }

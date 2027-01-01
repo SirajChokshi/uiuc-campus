@@ -1,6 +1,7 @@
 import type { Road } from '../../../core/data.ts';
 import { isDrivable, yawForward } from '../../../core/geo.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { ridersKept } from '../peaceful-riders/borrow.ts';
 import type { Car } from '../vehicle.ts';
 
 const ridable = (r: Road) => (isDrivable(r) || r.kind === 'cycleway') && !r.tunnel;
@@ -18,7 +19,7 @@ export interface Onward { v: Car; t: number; leg: number; over: boolean; still: 
 
 export function rideAway(ctx: Ctx, v: Car): 'ambient' | Onward | null {
   const T = ctx.services.traffic;
-  if (!T) return null;
+  if (!T || ridersKept(v)) return null;
   v.speed = 0;
   if (T.density > 0 && T.adopt?.(v)) return 'ambient';
   const o: Onward = { v, t: 0, leg: 0, over: false, still: 0 };

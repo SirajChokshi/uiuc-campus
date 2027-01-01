@@ -65,7 +65,7 @@ export interface MeleeEvent extends Blow { by?: 'player' | 'opponent'; ped?: Ped
 
 interface LooseBus { on(n: string, f: (e: MeleeEvent) => void): unknown }
 
-export function meleeVoices(bus: Ctx['events'], v: FightVoices, now: () => number, say: (b: Bark | null, id: number, at?: V3) => void, drop: (id: number) => boolean) {
+export function meleeVoices(bus: Ctx['events'], v: FightVoices, now: () => number, say: (b: Bark | null, id: number, at?: V3, e?: MeleeEvent) => void, drop: (id: number) => boolean) {
   const out = (e: MeleeEvent) => e.by === 'opponent';
   const on = (name: string, f: (e: MeleeEvent, t: number, foe: number, at: V3) => void) => {
     (bus as unknown as LooseBus).on(name, (e) => {
@@ -77,14 +77,14 @@ export function meleeVoices(bus: Ctx['events'], v: FightVoices, now: () => numbe
   };
   on('melee:swing', (e, t, foe, at) => {
     const id = out(e) ? foe : HERO;
-    say(v.swing(id, e.heavy ? 2 : clamp((e.combo ?? 1) - 1, 0, 1), t, (Number(e.impact) || 0.1) - 0.1), id, id === HERO ? undefined : at);
+    say(v.swing(id, e.heavy ? 2 : clamp((e.combo ?? 1) - 1, 0, 1), t, (Number(e.impact) || 0.1) - 0.1), id, id === HERO ? undefined : at, e);
   });
-  on('melee:windup', (e, t, foe, at) => { if ((e.strength ?? 0) >= 0.6) say(v.swing(foe, 2, t, 0.05), foe, at); });
+  on('melee:windup', (e, t, foe, at) => { if ((e.strength ?? 0) >= 0.6) say(v.swing(foe, 2, t, 0.05), foe, at, e); });
   on('melee:hit', (e, t, foe, at) => {
     const id = out(e) ? HERO : foe;
     v.cover(id, t); if (drop(id)) v.undo(id);
     if (e.outcome === 'blocked') return;
     const down = e.outcome === 'knockdown' || e.outcome === 'ko' || floorsPlayer(e), heavy = down || !!e.heavy || breaksGuard(e);
-    say(cryFor(v.hurt(id, down ? 1 : clamp(0.2 + (Number.isFinite(e.strength) ? e.strength! : 0.4) * 0.7 + (e.counter ? 0.15 : 0)), heavy, t), e as Struck), id, id === HERO ? undefined : at);
+    say(cryFor(v.hurt(id, down ? 1 : clamp(0.2 + (Number.isFinite(e.strength) ? e.strength! : 0.4) * 0.7 + (e.counter ? 0.15 : 0)), heavy, t), e as Struck), id, id === HERO ? undefined : at, e);
   });
 }

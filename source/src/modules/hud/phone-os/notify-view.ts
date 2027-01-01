@@ -1,3 +1,5 @@
+import { isGender, nameGender } from '../../characters/api.ts';
+import { speakerGender } from '../phone-messages/dialogue.ts';
 import { actionRow } from './actions.ts';
 import type { AppIcon, Child, Color, Glyph } from './api.ts';
 import { agoText, joinLines, lineOf, spring, threadOf, unreadLines } from './notify-core.ts';
@@ -60,9 +62,13 @@ export const nameIn = (os: OS) => (id: string) => os.phone.messages.get(id)?.nam
 export function lead(os: OS, n: Posted, size = 38) {
   const icon = iconOf(os, n.app);
   let who = n.avatar;
-  if (!who) { const t = threadFor(os, n); if (t) who = t.contact; }
+  const t = threadFor(os, n);
+  if (!who) { if (t) who = t.contact; }
+  else if (t && (who as { id?: string }).id === t.contact.id) who = t.contact;
   if (!who) return div('nt-lead', os.ui.appIcon(icon, size));
-  const face = os.ui.avatar({ name: who.name || n.title, color: who.color, glyph: who.glyph, emoji: who.emoji, size });
+  const named = nameGender(who.name);
+  const gender = who.gender ?? (t ? undefined : speakerGender(os.ctx, who.name) ?? (isGender(named) ? named : undefined));
+  const face = os.ui.avatar({ name: who.name || n.title, color: who.color, glyph: who.glyph, emoji: who.emoji, gender, size });
   const e = div('nt-lead nt-face', face, div('nt-badge', os.ui.appIcon(icon, Math.round(size * 0.45))));
   e.style.setProperty('--nt-s', `${size}px`);
   return e;

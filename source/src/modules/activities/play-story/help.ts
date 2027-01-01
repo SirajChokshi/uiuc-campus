@@ -1,3 +1,4 @@
+import { storyKept } from '../free-roam/story.ts';
 import { holdForPast, watchStory, type Past } from '../peaceful-story/skip.ts';
 import { storyStepAllowed } from '../peaceful-story/gate.ts';
 import type { XZ } from '../../../core/data.ts';
@@ -39,6 +40,7 @@ export const ridersOf = (step: Step | undefined) => (step ? riders.get(step) : u
 
 let streak = { id: '', index: -1, n: 0 };
 let armed = false;
+const resumed = new Set<string>();
 let forfeited = '';
 
 export const easeFor = (n: number) => (n < EASE_AFTER ? 1 : n < SKIP_AFTER ? 0.75 : 0.6);
@@ -63,6 +65,9 @@ function speaker(st: Stage, r: Run) {
 }
 
 export function skipFrom(id: string, steps: Step[], kept: Saved | null): { at: Saved; cp: Resume } | null {
+  const saved = kept?.id === id ? null : storyKept(id), at = saved && saved.total === steps.length ? resumeAt(steps[saved.index]) : undefined;
+  resumed.delete(id);
+  if (saved && at && !armed) { resumed.add(id); return { cp: at, at: saved }; }
   if (!armed || streak.id !== id || !sectionOf(steps[streak.index])) return null;
   const j = streak.index;
   for (let i = j; i >= 0; i--) {
@@ -89,6 +94,7 @@ export function lendSpot(cp: Resume, st: Stage): Resume {
 }
 
 export function beginHelp(st: Stage, id: string, steps: Step[], from: number, host: string, skip: boolean) {
+  if (resumed.delete(id)) skip = false;
   if (streak.id !== id) { streak = { id, index: -1, n: 0 }; offerWay(null); }
   if (forfeited !== id || !st.s.retried) forfeited = '';
   const r: Run = { id, steps, from, host, past: skip ? streak.index : -1, ease: 1, carry: null, dark: false };

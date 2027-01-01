@@ -9,6 +9,7 @@ import { anim } from '../../phone-os/motion.ts';
 import type { Spot } from '../../places.ts';
 import { dist, hours, isXZ, shortAddress } from '../../util.ts';
 import { details, type Details } from './about.ts';
+import { companyEl } from '../../casey-objective/line.ts';
 import { catOf, CATS, describe, frame, homeName, look, minutes, nearby, remember, resultPins, seconds, status, summary, type Cat, type Result } from './find.ts';
 
 type Mode = 'walk' | 'drive';
@@ -272,7 +273,7 @@ export function mapsPage(hud: App, app: AppHost): PageSpec {
         ui.tap(div('maps-end', 'End'), end, { key: 'end', label: 'End route' })));
     } else if (hud.goal?.target) {
       const o = S.activities?.objective, left = hud.goal.left || dist(me, hud.goal.target);
-      out.push(div('maps-active', div('maps-active-main', round('flag', hud.goal.color || '#ff9f0a'), div('maps-row-main', div('maps-row-title', o?.title || 'Objective'), div('maps-row-sub', `${eta(left)} · ${fmt(left)}`)))));
+      out.push(div('maps-active gc-whole', div('maps-active-main', round('flag', hud.goal.color || '#ff9f0a'), div('maps-row-main', div('maps-row-title', o?.title || 'Objective'), companyEl(o, S.activities?.active), div('maps-row-sub', `${eta(left)} · ${fmt(left)}`)))));
     }
     out.push(label('Find Nearby'), div('maps-cats', ...CATS.map((c, i) =>
       ui.tap(div('maps-cat', round(c.glyph, c.color, 'maps-big'), div('maps-cat-name', c.name)), () => browse(c.id), { key: `cat:${c.id}`, autofocus: i === 0 }))));
@@ -390,7 +391,7 @@ export function mapsPage(hud: App, app: AppHost): PageSpec {
   render(true);
 
   let wait = 0, sig = '', last: XZ = hud.me(), watched: HTMLElement | null = null;
-  const navSig = () => `${hud.nav.target ?? ''}|${hud.goal?.target ?? ''}`;
+  const navSig = () => `${hud.nav.target ?? ''}|${hud.goal?.target ?? ''}|${S.activities?.objective?.company ?? ''}`;
   sig = navSig();
 
   return {

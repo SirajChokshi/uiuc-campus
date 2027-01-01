@@ -17,9 +17,9 @@ interface Desk extends Force { skater?: { rolling: boolean }; spawnCar?(r0: numb
 type Mode = 'car' | 'foot';
 interface Job { role: 'stop' | 'wait' | 'round'; slot: number; t: number; still: number; halt: boolean; aim: XZ; way: Path | null; tries: number; think: number }
 
-const ROUND = ['I will swing round and cut them off!', 'Going round the block to get ahead of the runner.', 'Taking the next street over. We will meet them there.'];
-const HOME = ['Back to the car! They are driving off!', 'Mount up, mount up! Suspect is mobile!', 'Everyone back in the cruiser, go go go!'];
-const CALL = ['Dispatch, suspect just took a car. I need units here now!', 'They jumped in a car! Send cruisers my way!', 'I am on foot and they are driving. Need a unit on this!'];
+const ROUND = ['I will swing round and cut {him} off!', 'Going round the block to get ahead of the runner.', 'Taking the next street over. We will meet {him} there.'];
+const HOME = ['Back to the car! {She} is driving off!', 'Mount up, mount up! Suspect is mobile!', 'Everyone back in the cruiser, go go go!'];
+const CALL = ['Dispatch, suspect just took a car. I need units here now!', '{She} jumped in a car! Send cruisers my way!', 'I am on foot and {she} is driving. Need a unit on this!'];
 
 export class Bail implements Layer {
   readonly name = NAME;

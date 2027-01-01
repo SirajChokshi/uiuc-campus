@@ -17,10 +17,11 @@ import { byBusDoor } from '../njack/busdoor.ts';
 import { busPlaced, busStep, leavesBus } from '../entry-slide/bustheft.ts';
 import { CRASH_REACH, squeezeOut } from '../entry-riders/crash.ts';
 import { cabDrop, standOffTruck, truckCab } from '../entry-riders/trucks.ts';
-import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import type { Anim, Character } from '../../characters/api.ts';
 import { takenSide, walksUp } from '../entry-cover/reach.ts';
 import { alsoHauls } from '../carin/cover.ts';
 import { coverTheftOff } from '../peaceful-cover/off.ts';
+import { coverLetsBe } from '../peaceful-cover/borrowed.ts';
 import { jackPace, jackPlan, jackRoom, jackUp, jackYaw } from '../../characters/climb/jack/jack.ts';
 import { truckPace, truckRoom, truckSide, truckUp, truckYaw } from '../entry-strain/takeover.ts';
 import { untilRobbed } from '../njack/robbed.ts';
@@ -28,6 +29,7 @@ import { seatClimber, slideAcross } from '../../characters/animcarinb/across.ts'
 import type { Actor } from '../../pedestrians/api.ts';
 import { beHeard } from '../../hud/njack/heard.ts';
 import type { DoorSide } from '../api.ts';
+import { bodyFor, driverOf, driverRole, noteWalker, occupantOf, ownerOf, personOf, seatDriver, seenPerson, walkerOf, type Person, onFoot } from '../occupant.ts';
 import { atCar, backTo, struckEnd } from '../njack/damage.ts';
 import type { CabinSeat } from '../cabinfit/api.ts';
 import { refuge, streetAt } from '../njack/refuge.ts';
@@ -63,8 +65,9 @@ const SHARED_WAIT = 0.6;
 interface Beat { dur: number; until?: () => boolean }
 interface Door { at: V3; side: DoorSide; lx: number; lz: number }
 interface Climb { c: Character; t: number; dur: number; door: Door; clip: Anim | null; rate: number; sx: number; sy: number; sz: number; back?: { x: number; z: number } }
+const driverLook = occupantOf;
 interface Driver {
-  of: Car; look: Appearance; yaw: number;
+  of: Car; look: Person; yaw: number;
   a: Actor | null; climb: Climb | null;
   swap: number;
   script: (d: Driver) => Generator<Beat>; run: Generator<Beat> | null; beat: Beat | null; t: number;
@@ -76,7 +79,6 @@ interface Driver {
   calm?: boolean; errand?: Errand;
 }
 
-const driverLook = (v: Car): Appearance => ({ seed: v.id * 7919, outfit: v.kind === 'police' ? 'police' : v.spec.mass > 2500 ? 'staff' : 'casual', backpack: false });
 const gap = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const copy = (p: V3): V3 => ({ x: p.x, y: p.y, z: p.z });
 const eye = new Vector3();
@@ -135,10 +137,10 @@ export class People implements Owners {
     if (!this.ready || this.list.some((d) => d.of === v && d.age < 20 && d.home !== 'never')) return;
     const C = this.ctx.services.characters, { anim: out, clip, o: origin, exact, seat, flip, found, shared, doored } = this.passage(v, side, 'car_exit', avoid, robbed);
     const door = found ?? { at: spot(v, side * (v.spec.w / 2 + 1), 0, 0), side: side > 0 ? 'right' : 'left', lx: 99, lz: 99 };
-    const d: Driver = { of: v, look: C?.driver?.(v, driverLook(v)) ?? driverLook(v), yaw: v.yaw, a: null, climb: null, swap: 0, script, run: null, beat: null, t: 0, age: 0, rattled: false, stolen: false, idle: false, home: 'no' };
+    const d: Driver = { of: v, look: driverOf(C, v), yaw: v.yaw, a: null, climb: null, swap: 0, script, run: null, beat: null, t: 0, age: 0, rattled: false, stolen: false, idle: false, home: 'no' };
     const close = gap(v.position, this.me.position) < reach;
     if (C && origin && clip && door.lx !== 99 && Math.abs(door.lz) < v.spec.l / 2 && (!doored || door.lx === exact?.[0]) && close && upness(v) > 0.8 && !v.depth) {
-      const c = C.create(d.look), real = !!exact && door.lx === exact[0] && door.lz === exact[1];
+      const c = this.climber(d), real = !!exact && door.lx === exact[0] && door.lz === exact[1];
       const dur = clamp(clip.duration, 0.8, 2) * pace;
       d.climb = { c, t: shared ? -SHARED_WAIT : 0, dur, door, clip: real ? out : null, rate: real ? clip.duration / dur : 1, sx: origin[0], sy: origin[1], sz: origin[2] };
       c.play('drive', 0); c.update(0.5);
@@ -148,6 +150,7 @@ export class People implements Owners {
       if (robbed) leaveAlone(c.object); else if (pace < 1) inHaste(c.object);
       this.doors.swing(v, door.side, real ? dur : dur + 0.3, { entering: false, clip: real, skipped: d.climb.t, body: c.object });
     } else if (robbed && close && (d.climb = leavesBus(v, d.look))) {
+      d.look = seenPerson(C, d.climb.c, d.look, d.look.role, true);
     } else {
       this.take(d, door.at);
       if (!d.a) return;
@@ -214,7 +217,16 @@ export class People implements Owners {
   }
 
   private take(d: Driver, at: V3) {
-    d.a = this.ctx.services.pedestrians?.spawnActor?.(at, d.yaw, { appearance: d.look, anim: 'idle', greet: false, tone: afterTone(toneOf(FLEE, SHRUG)), onHit: (h) => { if (refuseBy(h.cause, undefined, 'roadlife')) return; if (h.byPlayer && !standsGround(d.a, h)) this.rattle(d); } }) ?? null;
+    d.a = this.ctx.services.pedestrians?.spawnActor?.(at, d.yaw, { ...onFoot(d.look), anim: 'idle', greet: false, tone: afterTone(toneOf(FLEE, SHRUG)), onHit: (h) => { if (refuseBy(h.cause, undefined, 'roadlife')) return; if (h.byPlayer && !standsGround(d.a, h)) this.rattle(d); } }) ?? null;
+    d.look = noteWalker(this.ctx.services.characters, d.a, d.look);
+  }
+
+  private climber(d: Driver) {
+    const C = this.ctx.services.characters;
+    if (d.a) d.look = walkerOf(C, d.a, d.look.role, d.look, true) ?? d.look;
+    const c = bodyFor(C, d.look);
+    d.look = seenPerson(C, c, d.look, d.look.role, true);
+    return c;
   }
 
   jacked(v: Car, by: V3, taken?: DoorSide) {
@@ -253,12 +265,13 @@ export class People implements Owners {
   }
 
   fetch(v: Car, from: Parameters<Owners['fetch']>[1], errand: Errand) {
+    if (coverLetsBe(v)) return false;
     const side = Math.sign(v.model.exit?.[0] || v.seat.x) || -1, way = this.passage(v, side, 'car_enter', null);
     if (!this.ready || !way.found || !way.exact || way.found.lx !== way.exact[0]) return false;
-    const d: Driver = { of: v, look: {}, yaw: v.yaw, a: null, climb: null, swap: 0, script: (q) => this.come(q, way), run: null, beat: null, t: 0, age: 0, rattled: false, stolen: false, idle: false, home: 'going', calm: true, errand };
+    const d: Driver = { of: v, look: occupantOf(v), yaw: v.yaw, a: null, climb: null, swap: 0, script: (q) => this.come(q, way), run: null, beat: null, t: 0, age: 0, rattled: false, stolen: false, idle: false, home: 'going', calm: true, errand };
     const who = from(way.found.at, (h) => { if (h.byPlayer) this.rattle(d); });
     if (!who) return false;
-    d.a = who.actor; d.look = who.look;
+    d.a = who.actor; d.look = noteWalker(this.ctx.services.characters, who.actor, personOf(this.ctx.services.characters, who.look, driverRole(v)));
     this.list.push(d);
     return true;
   }
@@ -309,7 +322,7 @@ export class People implements Owners {
       const C = this.ctx.services.characters, { anim, clip, o, exact, seat, flip } = way;
       if (C && o && clip && exact && gap(v.position, this.me.position) < 50) {
         const [px, pz] = frame(v, a.position.x, a.position.z);
-        const c = C.create(d.look), dur = clamp(clip.duration, 0.8, 2.4);
+        const c = this.climber(d), dur = clamp(clip.duration, 0.8, 2.4);
         a.remove(); d.a = null;
         c.play('idle', 0);
         d.climb = { c, t: 0, dur, door, clip: anim, rate: clip.duration / dur, sx: o[0], sy: o[1], sz: o[2], back: { x: px - door.lx, z: pz - door.lz } };
@@ -324,18 +337,19 @@ export class People implements Owners {
       if (this.reseat(d)) { a.remove(); return; }
     }
     d.home = 'never';
-    yield this.act(d, 'shrug', 'idle', v.position, 1.2);
+    if (!coverLetsBe(v)) yield this.act(d, 'shrug', 'idle', v.position, 1.2);
     yield* this.off(d);
   }
 
   adopt(v: Car, a: Actor, why: 'taken' | 'struck' | 'scared', line?: string): () => void {
-    const calm = why === 'taken' && coverTheftOff();
+    const calm = (why === 'taken' && coverTheftOff()) || coverLetsBe(v);
     const me = this.me.position, near = gap(v.position, me) < 20;
     const script = calm ? (d: Driver) => this.off(d) : why === 'taken' ? (this.rng() < 0.6 ? (d: Driver) => this.confront(d, line ?? this.line(JACKED)) : (d: Driver) => this.resign(d, line ?? this.line(JACKED)))
       : why === 'scared' ? (d: Driver) => this.fleeing(d)
       : v.health <= 0 ? (d: Driver) => this.escape(d, this.line(FLEE), copy(v.position)) : (d: Driver) => this.inspect(d, near && !!this.me.vehicle);
-    const d: Driver = { of: v, look: driverLook(v), yaw: a.yaw, a, climb: null, swap: 0, script, run: null, beat: null, t: 0, age: 0, rattled: why === 'scared', stolen: why === 'taken' && !calm, idle: false, home: calm ? 'never' : 'no' };
+    const d: Driver = { of: v, look: driverLook(v), yaw: a.yaw, a, climb: null, swap: 0, script, run: null, beat: null, t: 0, age: 0, rattled: why === 'scared' && !calm, stolen: why === 'taken' && !calm, idle: false, home: calm ? 'never' : 'no' };
     a.stop(); a.play('idle');
+    d.look = ownerOf(this.ctx.services.characters, v, a);
     this.list.push(d);
     return () => this.rattle(d);
   }
@@ -474,18 +488,18 @@ export class People implements Owners {
   }
 
   private rattle(d: Driver) {
-    if (d.rattled || !d.a) return;
+    if (d.rattled || !d.a || coverLetsBe(d.of)) return;
     if (d.home === 'going') d.home = d.calm ? 'never' : 'no';
     d.idle = false;
     d.rattled = true; d.script = (q) => this.fleeing(q); d.run = null; d.beat = null; d.a.stop();
   }
 
   private *main(d: Driver): Generator<Beat> { yield* d.script(d); d.idle = !d.rattled; yield* this.wander(d); }
-  private *shrugOff(d: Driver): Generator<Beat> { yield this.act(d, 'shrug', 'idle', d.of.position, 1.2); if (d.calm) yield* this.off(d); }
+  private *shrugOff(d: Driver): Generator<Beat> { if (coverLetsBe(d.of)) { yield* this.off(d); return; } yield this.act(d, 'shrug', 'idle', d.of.position, 1.2); if (d.calm) yield* this.off(d); }
 
   private wants(d: Driver) {
     const v = d.of, p = d.a!.position;
-    return d.home === 'no' && d.age > REGRET && gap(p, v.position) < 90 && (!d.stolen || gap(this.me.position, v.position) > 8) && this.departures.free(v);
+    return !coverLetsBe(v) && d.home === 'no' && d.age > REGRET && gap(p, v.position) < 90 && (!d.stolen || gap(this.me.position, v.position) > 8) && this.departures.free(v);
   }
 
   private *recall(d: Driver): Generator<Beat> {
@@ -509,7 +523,7 @@ export class People implements Owners {
         const C = this.ctx.services.characters;
         if (C && o && clip && gap(v.position, this.me.position) < 35 && Math.abs(door.lz) < v.spec.l / 2 && (!doored || door.lx === exact?.[0])) {
           const [px, pz] = frame(v, a.position.x, a.position.z), real = !!exact && door.lx === exact[0] && door.lz === exact[1];
-          const c = C.create(d.look), dur = clamp(clip.duration, 0.8, 2.4) * 0.8;
+          const c = this.climber(d), dur = clamp(clip.duration, 0.8, 2.4) * 0.8;
           a.remove(); d.a = null;
           c.play('idle', 0);
           d.climb = { c, t: 0, dur, door: real ? door : { ...door, lx: px, lz: pz }, clip: real ? anim : null, rate: real ? clip.duration / dur : 1, sx: o[0], sy: o[1], sz: o[2], back: { x: px - door.lx, z: pz - door.lz } };
@@ -523,15 +537,17 @@ export class People implements Owners {
         }
         if (this.reseat(d)) { a.remove(); return; }
       }
-      if (v.alive && v.driver === 'player') d.home = 'no';
+      if (v.alive && v.driver === 'player' && !coverLetsBe(v)) d.home = 'no';
     }
     if (d.home === 'going') d.home = 'never';
-    yield this.act(d, 'shrug', 'idle', v.position, 1.2);
+    if (!coverLetsBe(v)) yield this.act(d, 'shrug', 'idle', v.position, 1.2);
   }
 
   private reseat(d: Driver) {
-    if (!(d.errand ? d.errand.go() : this.departures.go(d.of))) return false;
+    if (coverLetsBe(d.of) || !(d.errand ? d.errand.go() : this.departures.go(d.of))) return false;
     this.ctx.services.characters?.setDriver?.(d.of, d.look);
+    const C = this.ctx.services.characters;
+    d.look = seatDriver(C, d.of, (d.a && walkerOf(C, d.a, d.look.role, d.look, true)) || d.look);
     return true;
   }
 
@@ -578,6 +594,7 @@ export class People implements Owners {
       if (d.climb) { this.climbing(d, d.climb, dt, i); continue; }
       const a = d.a!, p = a.position, far = gap(p, this.me.position);
       const surplus = this.list.length > cap && i < this.list.length - cap;
+      if (d.home === 'no' && coverLetsBe(d.of)) { d.home = 'never'; d.calm = d.idle = false; d.script = (q) => this.off(q); d.run = null; d.beat = null; a.stop(); }
       if (a.state === 'removed' || far > GONE || (d.age > STAY && d.home !== 'going' || surplus) && far > (surplus ? 8 : UNSEEN) && !this.watched(p)) { this.drop(i); continue; }
       if (a.ped) beHeard(a.ped.position);
       if (a.state === 'hurt' || a.state === 'down') continue;

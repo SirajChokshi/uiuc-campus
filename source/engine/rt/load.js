@@ -12,6 +12,7 @@ import { applyPlan, watcher } from './mips.js';
 import { soonUploads } from './near-land-after-queue.js';
 import { softLandmarks } from './steady-exit-switch.js';
 import { openProbe } from './probe.js';
+import { modelSide } from './steady-models-side.js';
 
 const chain = (edge, bc) => { let n = 0; for (let e = edge; e >= 1; e >>= 1) n += bc ? Math.max(1, e >> 2) ** 2 * 16 : e * e * 4; return n; };
 const RGBA = CLASSES.map((e) => chain(e, false)), BC = CLASSES.map((e) => chain(e, true));
@@ -35,6 +36,7 @@ export async function createLoader(app) {
     ...(R.shade?.engine && { engine: true }),
     geopack: !!app.geopack,
     ...(app.wcrownGeo && { wcrown: app.wcrownGeo }),
+    ...(app.pavingAhead && { paving: app.pavingAhead }),
     ...(app.mips && { mips: true }),
     ...(app.moved && { moved: app.moved }),
     wallsFirst: !!app.cover, cover: !!app.cover,
@@ -126,21 +128,32 @@ export async function createLoader(app) {
   if (!app.glLoad) apply = freeUploaded(apply);
   apply = watchLoads({ app, R, slots, M, apply, bases: () => bases });
   let softened = false;
+  if (roam && !app.glLoad) apply = modelSide(apply, { R, modelH, send: (m) => W.postMessage(m), complain });
   if (app.coverInner) apply = app.coverInner.wrap(apply, { slots, modelH, handles, send: (m) => W.postMessage(m) });
+  let threw = false;
   function store(c, src) {
     const old = roam && slots.get(c.id);
     if (old) app.roam.pool?.like?.(old.cls, old.slot);
-    const slot = R.textureSlot(c.cls, src.bitmap ? 'rgba8unorm' : src.format);
-    if (old) app.roam.pool?.like?.();
-    if (!(slot >= 0)) return -1;
-    let data;
-    if (src.bitmap) data = { bitmap: src.bitmap, kind: c.kind };
-    else {
-      const mips = [];
-      for (let l = 0; l + 1 < src.offs.length; l++) mips.push(new Uint8Array(src.buf, src.offs[l], src.offs[l + 1] - src.offs[l]));
-      data = { format: src.format, mips, kind: c.kind };
+    let slot = -1;
+    try {
+      slot = R.textureSlot(c.cls, src.bitmap ? 'rgba8unorm' : src.format);
+      if (old) app.roam.pool?.like?.();
+      if (!(slot >= 0)) return -1;
+      let data;
+      if (src.bitmap) data = { bitmap: src.bitmap, kind: c.kind };
+      else {
+        const mips = [];
+        for (let l = 0; l + 1 < src.offs.length; l++) mips.push(new Uint8Array(src.buf, src.offs[l], src.offs[l + 1] - src.offs[l]));
+        data = { format: src.format, mips, kind: c.kind };
+      }
+      if (R.uploadTexture(c.cls, slot, data) !== false) return slot;
+    } catch (e) {
+      if (!slots.has(c.id) && !roam) throw e;
+      threw = true;
+      app.roam?.pool?.like?.();
+      if (slot >= 0) R.dropTexture(c.cls, slot);
+      return -1;
     }
-    if (R.uploadTexture(c.cls, slot, data) !== false) return slot;
     R.dropTexture(c.cls, slot);
     return -1;
   }
@@ -149,17 +162,26 @@ export async function createLoader(app) {
       case 'tex': {
         if (c.only) {
           const was = slots.get(c.id), mips = [];
-          for (let l = 0; l < c.only; l++) mips.push(new Uint8Array(c.buf, c.offs[l], c.offs[l + 1] - c.offs[l]));
-          const slot = was && was.cls === c.cls - c.only ? app.roam.pool?.raise?.(was.cls, was.slot, c.cls, mips) ?? -1 : -1;
-          if (slot < 0) { if (was) W.postMessage({ op: 'retex', id: c.id, whole: true }); else if (roam && !app.glLoad) W.postMessage({ op: 'retex', id: c.id, lost: true }); return; }
+          let slot = -1;
+          try {
+            for (let l = 0; l < c.only; l++) mips.push(new Uint8Array(c.buf, c.offs[l], c.offs[l + 1] - c.offs[l]));
+            slot = was && was.cls === c.cls - c.only ? app.roam.pool?.raise?.(was.cls, was.slot, c.cls, mips) ?? -1 : -1;
+          } catch (e) {
+            if (!was) throw e;
+            W.postMessage({ op: 'retex', id: c.id, threw: true, cls: was.cls });
+            return;
+          }
+          if (slot < 0) { if (was) W.postMessage({ op: 'retex', id: c.id, whole: true, cls: was.cls }); else if (roam && !app.glLoad) W.postMessage({ op: 'retex', id: c.id, lost: true }); return; }
           patch(was.users, texRef(c.cls, slot)); flushRows(); R.dropTexture(was.cls, was.slot);
           M.rgba += RGBA[c.cls] - RGBA[was.cls]; M.bc += BC[c.cls] - BC[was.cls]; M.used += BC[c.cls] - was.bytes;
           Object.assign(was, { cls: c.cls, slot, bytes: BC[c.cls] });
           if (M.used > M.peakUsed) M.peakUsed = M.used;
           return;
         }
+        threw = false;
         let src = c, slot = store(c, c);
-        if (slot < 0 && c.spare) { src = c.spare; slot = store(c, src); }
+        if (slot < 0 && c.spare && !threw) { src = c.spare; slot = store(c, src); }
+        if (slot < 0 && threw) { c.bitmap?.close(); W.postMessage(slots.has(c.id) ? { op: 'retex', id: c.id, threw: true, cls: slots.get(c.id).cls } : { op: 'retex', id: c.id, lost: true }); return; }
         if (slot < 0 && roam && !c.bitmap && !(app.roam.pool?.banks && slots.has(c.id))) {
           const b = c.spare ?? c;
           for (let k = 1; slot < 0 && c.cls > (slots.get(c.id)?.cls ?? -1) + 1; k++) {
@@ -208,6 +230,13 @@ export async function createLoader(app) {
         for (const l of c.levels) { const h = R.addModel(l.piece, { matBase: c.matBase, model: c.id, near: l.near, far: l.far, group: m.group }); if (h == null) M.refused++; else m.h.push(h); }
         return;
       }
+      case 'boot-levels': {
+        const m = modelH.get(c.id); if (!m) return;
+        flushRows();
+        m.size += c.size; M.geo += c.size;
+        for (const l of c.levels) { const h = R.addModel(l.piece, { matBase: c.matBase, model: c.id, near: l.near, far: l.far, group: m.group }); if (h == null) M.refused++; else m.h.push(h); }
+        return;
+      }
       case 'unmodel': {
         const m = modelH.get(c.id); if (!m) return;
         modelH.delete(c.id); M.models--; M.geo -= m.size;
@@ -216,13 +245,18 @@ export async function createLoader(app) {
       }
       case 'cell': {
         flushRows();
-        const hs = (handles[c.id] ??= []), h = R.addPiece(c.piece, { matBase: c.matBase, modelBase: c.modelBase, tagged: c.tagged, first: c.first, cell: c.id });
-        if (h == null) M.refused++; else hs.push(h);
+        const hs = (handles[c.id] ??= []);
+        let h = null;
+        try { h = R.addPiece(c.piece, { matBase: c.matBase, modelBase: c.modelBase, tagged: c.tagged, first: c.first, cell: c.id }); } catch (e) { complain(`load: cell: ${e?.message ?? e}`); }
+        if (h != null) hs.push(h);
+        else if (!hs.refused) { hs.refused = true; M.refused++; }
         M.geo += c.size; sizes[c.id] += c.size;
         if (M.geo > M.peakGeo) M.peakGeo = M.geo;
         if (c.more) return;
+        if (hs.refused && !app.coverInner) W.postMessage({ op: 'cover', refused: [c.id, 0] });
         if (live[c.id] === 2) M.reloads++;
-        live[c.id] = 1; M.cells++;
+        if (live[c.id] !== 1) M.cells++;
+        live[c.id] = 1;
         if (counting()) {
           const now = performance.now();
           if (!late[c.id] && inside(c.id, eye[0], eye[2])) lateOne(c.id, now);
@@ -245,12 +279,12 @@ export async function createLoader(app) {
     if (qi >= q.length) return;
     if (awaited) return;
     if (!all && debt > 0) { debt -= upBytes; if (debt > 0) return; debt = 0; }
-    const t0 = performance.now(), G = app.gpuMem, owner = G?.owner;
+    const t0 = performance.now(), G = app.gpuMem, owner = G?.owner, hp = app.heroPaving, hp0 = hp?.ms ?? 0;
     if (G) G.owner = 'loader';
     let spent = 0;
     while (qi < q.length) {
       const c = q[qi], size = c.size ?? 0;
-      if (!all && spent > 0 && size > 0 && (spent + size > upBytes || performance.now() - t0 > upMs || hop?.full(spent, t0))) break;
+      if (!all && spent > 0 && size > 0) { const t1 = hp ? t0 + hp.ms - hp0 : t0; if (spent + size > upBytes || performance.now() - t1 > upMs || hop?.full(spent, t1)) break; }
       q[qi++] = null; qBytes -= size; spent += size;
       try { apply(c); } catch (e) { complain(`load: ${c.op}: ${e?.message ?? e}`); }
     }
@@ -262,7 +296,7 @@ export async function createLoader(app) {
     if (took > 16e6) { W.postMessage({ op: 'took', bytes: took }); took = 0; }
     if (!all) {
       if (spent > upBytes) debt = Math.min(spent - upBytes, upBytes * 4);
-      const ms = performance.now() - t0;
+      const ms = performance.now() - t0 - (hp ? hp.ms - hp0 : 0);
       M.upMs += ms; if (ms > M.upMax) M.upMax = ms; if (spent > M.upPeak) M.upPeak = spent;
     }
   }
@@ -296,7 +330,17 @@ export async function createLoader(app) {
   };
   const calmView = roam?.steady(app);
   const held = () => { const g = app.roam.geometry?.()[0]; if (g === undefined) { app.roam.peakHeld = M.peakGeo; return M.geo; } return g; };
-  if (roam) { let told = -1e9; app.roam.cramped = () => { const now = performance.now(); if (now - told > 2000) { told = now; W.postMessage({ op: 'cramped' }); } }; }
+  let cramps = 0, cramping = -1;
+  if (roam) { let told = -1e9; app.roam.cramped = () => { cramps++; const now = performance.now(); if (now - told > 2000) { told = now; W.postMessage({ op: 'cramped' }); } }; }
+  const arena = () => {
+    const low = st.roam?.space < cfg.roam.space * 0.899;
+    if (!low && cramping === cramps) app.roam.room?.clear();
+    cramping = low ? cramps : -1;
+    const r = app.roam.room?.read();
+    if (r) return [r[0], r[1], cramps, qBytes];
+    const used = held();
+    return [used, Math.max(0, app.roam.geo - used), cramps, qBytes];
+  };
   const moved = (f) => { if (calmView) f = calmView.of(f); return Math.abs(f.eye[0] - sx) + Math.abs(f.eye[2] - sz); };
   const watch = watcher(app, (m) => W.postMessage(m));
   function send(frame, jump) {
@@ -309,7 +353,7 @@ export async function createLoader(app) {
     if (jump) { jumped = true; late.fill(0); }
     sx = frame.eye[0]; sz = frame.eye[2]; stime = t; sentAt = performance.now();
     const U = roam && app.roam.pool?.usage?.();
-    W.postMessage({ op: 'eye', x: sx, z: sz, t, seq: ++seq, jump, ...(roam && roam.view(frame)), ...(calmView?.hop() && { hop: true }), ...(U && M.used > 0 && { over: (U[1] / M.used) * 1.2 }) });
+    W.postMessage({ op: 'eye', x: sx, z: sz, t, seq: ++seq, jump, ...(roam && roam.view(frame)), ...(calmView?.hop() && { hop: true }), ...(U && M.used > 0 && { over: (U[1] / M.used) * 1.2 }), ...(roam && (cramps > 0 || st.roam?.cramped) && { arena: arena() }) });
   }
   const outstanding = () => remote + (q.length - qi) + (ack < seq ? 1 : 0);
   const leave = settleLeave();
@@ -469,6 +513,7 @@ export async function createLoader(app) {
       ...(st.roam && { roam: roam.roamStats(st.roam, cfg.roam) }),
       ...(app.mips && { mips: { cut: app.mips.cut, folded: app.mips.folded, raised: st.raised ?? 0, stale: app.mips.stale } }),
       ...(app.cover && { coverKept: st.coverKept ?? 0 }),
+      texRetry: st.texRetry,
       speed: +(st.speed ?? 0).toFixed(1), lead: +(st.lead ?? 0).toFixed(1), linkMBs: MB(st.rate ?? 0), frozen, readyMs: Math.round(M.readyMs), boot: M.boot, total: counts,
     }),
   };

@@ -4,11 +4,11 @@ import type { Anim, Appearance } from '../../../characters/api.ts';
 import { dist, type Path } from '../../graph.ts';
 import type { PackHost } from '../../packs.ts';
 import { clamp, local, relative, streetUnder, type PullUp } from '../../packs/roadtrips/routes.ts';
-import { dressed } from '../../packs/roadtrips/trip.ts';
 import type { Guest } from '../../packs/roadtrips/voices.ts';
 import { kit } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
 import { TripWorld, type Folk, type Want } from './cast.ts';
+import { guestLook } from './persona.ts';
 
 export interface Party { guest: Guest; partner: Guest | null; sights: readonly { stop: PullUp }[] }
 
@@ -21,7 +21,7 @@ export function posts(sites: Sites, at: XZ, yaw: number, home: PullUp): [XZ, XZ 
   const second = [-1.2, -2.4, 0.4].map((f) => local(at, yaw, f, side + 0.3)).find((q) => !sites.blocked(q, 0.5)) ?? null;
   return [first, second];
 }
-const guestAt = (ctx: Ctx, g: Guest, p: XZ, car: XZ, anim: Anim): Want => ({ look: dressed(ctx, g.look, g.sex, g.part), at: p, yaw: kit.yawTo(p, car), anim, walkUp: true });
+const guestAt = (ctx: Ctx, g: Guest, p: XZ, car: XZ, anim: Anim): Want => ({ look: guestLook(ctx.services.characters, g), at: p, yaw: kit.yawTo(p, car), anim, walkUp: true });
 
 export function scenicWorld(ctx: Ctx, h: PackHost, o: Party, home: PullUp, car: { at: XZ; yaw: number }, ahead = false) {
   const who = [o.guest, ...(o.partner ? [o.partner] : [])];

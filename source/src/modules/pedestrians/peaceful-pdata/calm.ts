@@ -7,6 +7,7 @@ import { heldBack } from '../../vehicles/peaceful-impact/part.ts';
 import type { Agent } from '../agent.ts';
 import { rolling } from '../bugactors/skater.ts';
 import { chosen, keepLine, open } from '../ncross/rider.ts';
+import { guardBorrow } from '../peaceful-react/borrow.ts';
 import { calm } from '../reactions/crowd.ts';
 import type { Rolling } from '../reactions/host.ts';
 import type { Sim } from '../sim.ts';
@@ -250,6 +251,7 @@ function guide(sim: Sim) {
 
 export function calmSense(sim: Sim, a: Agent) {
   guide(sim);
+  guardBorrow(sim, sim.crowd);
   a.react = -1;
   if (a.dist > 80 || a.npc || a.passage || !calm(a.state) || a.mind?.rider) return;
   if (walking(a) && !(a.group && a.group.leader !== a && a.speed < 0.3 && !keptBy(sim, a))) return;

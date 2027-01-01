@@ -273,7 +273,7 @@ export function ufast(app, E, ctx) {
     draw(b, k, go0, pOpaque, pCut, pFade) {
       const go = (p, x, off) => { if (p?.held) p = orig[p.held]?.p; if (p) go0(LN ? LN.pick(p) : p, x, off); };
       const S = now, so = b ? 2 : 0, off = (slot, g) => ((k * SLOTS.length + slot) * MAXG + g) * 32;
-      if (S.split) for (const g of used[0]) go(S.o[g] ?? S.O ?? pOpaque, 0, off(so, g));
+      if (S.split) for (const g of used[0]) { go(S.o[g] ?? S.O ?? pOpaque, 0, off(so, g)); LN?.after(g, b, k, go, S.o[g] ?? S.O ?? pOpaque); }
       if (S.split && LN) LN.draw(b, k, go, (g) => S.o[g] ?? S.O ?? pOpaque);
       else go(S.O ?? pOpaque, b);
       if (pFade) go(S.F ?? pFade, b ? 6 : 5);

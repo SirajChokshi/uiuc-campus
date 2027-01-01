@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import type { Character } from '../../characters/api.ts';
+import { shapeGender, type Character } from '../../characters/api.ts';
+import { bodyGender } from '../../vehicles/occupant.ts';
 import type { Model, Piece } from '../../characters/authored.ts';
 import type { Body } from '../../characters/body.ts';
 import type { Skin } from '../../characters/cabinfit/hull.ts';
@@ -136,12 +137,18 @@ function wornSkin(pieces: readonly Piece[]): Skin | null {
   return s;
 }
 
+export function buildOf(c: Pick<Character, 'appearance' | 'gender' | 'drawnGenders'>, look: Pick<Look, 'fem' | 'weight' | 'muscle' | 'loose'>) {
+  const g = bodyGender(c);
+  if (!g || g === shapeGender(look.fem)) return look;
+  return { fem: g === 'female' ? 0.97 : 0.05, weight: look.weight, muscle: look.muscle, loose: look.loose };
+}
+
 export function fitOf(c: Character): Fit {
   const f = figure(c)!, { model, look } = f.member, S = f.R.shape;
   try {
     if (model) return new Fit(model.kit ? null : wornSkin(model.lods.get(model.far) ?? []), f.R.joints);
     if (S?.b && S.drape) {
-      const s = madeSkin(S.b, S.drape, look), F = new Fit(s, f.R.joints);
+      const s = madeSkin(S.b, S.drape, buildOf(c, look)), F = new Fit(s, f.R.joints);
       F.gloves = madeGloves(S.b, s, 0);
       return F;
     }

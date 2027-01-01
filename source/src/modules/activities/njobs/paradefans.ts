@@ -15,6 +15,7 @@ const FANS: Record<string, Fans> = {
   'Grad student': { outfit: 'student', occupation: 'grad_student', shirt: '#6b7a4a', idle: ['phone', 'idle'], joy: ['wave', 'cheer'], ask: 'swing' },
 };
 export const fansOf = (short: string | undefined): Fans => FANS[short ?? ''] ?? FANS.Debater;
+export const fanRole = (short: string | undefined) => (short && FANS[short] ? short.toLowerCase() : 'fan');
 
 export function asksFor(crowds: { short?: string; halt: boolean }[]): Ask[] {
   const out: Ask[] = [];

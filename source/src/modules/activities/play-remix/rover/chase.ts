@@ -13,6 +13,8 @@ import { borrow, type Borrowed } from '../../play-world/errands/rover.ts';
 import type { Site } from '../../sites.ts';
 import { ambushOn, Track, type Course } from './courses.ts';
 import { bolt, capOf, catchable, CREDIT, SLIP, creditFor, DRIVE, drive, enter, newBrain, pickTrick, roaming, taste, TRICKS, WAY_NOTE, worth, type Brain, type Mood, type State, type Trick, type Way } from './moods.ts';
+import { clearErrand, errandLook, errandWearer } from '../errand-cast.ts';
+import { spawning } from '../persona.ts';
 
 export const MAKER = 'Ines', CLERK = 'Hollis', BOT = 'Biscuit', BOOK_TIP = 6;
 const TEXT = `Text from ${MAKER}`;
@@ -69,6 +71,14 @@ export class Chase extends Stage {
   get chasing() { return this.phase === 'chase' && !this.caught; }
   get gap() { return dist(this.here, this.pos); }
 
+  override person(...a: Parameters<Stage['person']>) {
+    const C = this.s.ctx.services.characters, look = errandWearer(a[0], a[2], C);
+    clearErrand(this.world, a[0], look, !this.people.length, C);
+    return spawning(this.s.ctx.services.pedestrians, () => super.person(a[0], a[1], look, a[3], a[4], a[5]));
+  }
+  private lookOf(seed: number, name: string, role: string, age: 'young' | 'grown', gender?: unknown) {
+    return errandLook(seed, name, role, age, gender, this.s.ctx.services.characters);
+  }
   begin() {
     const { at, home, mood: m } = this.c;
     for (let k = 0; k < 6 && dist(this.track.at().at, this.here) < 8; k++) this.track.move(2);
@@ -79,8 +89,8 @@ export class Chase extends Stage {
     this.bot = this.kept?.bot ?? this.props.rover();
     this.bot.eye.color.setHex(m.eyes);
     this.draw3();
-    this.maker = this.person(MAKER, this.beside(this.pos, 1.8, this.yaw + 1.57), this.cast(17, 'female'), 'kneel', this.pos);
-    this.clerk = this.person(CLERK, this.onWay(home.at), this.cast(26, 'male', 'grown'), 'hands_on_hips', at);
+    this.maker = this.person(MAKER, this.beside(this.pos, 1.8, this.yaw + 1.57), this.lookOf(17, MAKER, 'inventor', 'young'), 'kneel', this.pos);
+    this.clerk = this.person(CLERK, this.onWay(home.at), this.lookOf(26, CLERK, 'clerk', 'grown', 'male'), 'hands_on_hips', at);
     this.P.focusCamera?.({ x: this.maker.body.x, y: this.maker.body.y + 1, z: this.maker.body.z }, { seconds: 1.2 });
     this.offer(`Check on ${BOT}`, this.maker, 5, () => this.release(), () => !this.loose);
     this.offer(`Hit ${BOT}’s stop button`, () => this.bot.g.position, DRIVE.reach + 0.6, () => this.grab(), () => this.chasing && catchable(this.brain),

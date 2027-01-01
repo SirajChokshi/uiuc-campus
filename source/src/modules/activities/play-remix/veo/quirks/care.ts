@@ -7,8 +7,9 @@ import { spilled } from '../../../packs/encounters/props.ts';
 import type { Person } from '../../../packs/encounters/stage.ts';
 import { Patience, ramp, Voice, type Mood } from '../../../play-patience/patience.ts';
 import { AMBER, VIOLET, type BikeCtx, type BikeKind, type Setting } from '../api.ts';
-import { NAMES } from '../board.ts';
+import { riderNamer } from '../board.ts';
 import { arriving, arrows, braking, buzz, chatter, glow, grade, GREEN, kick, laneAt, line, live, mph, pick, puff, RED, scenery, side, speed, standingNear, swing, Trail, up, verge, yawOf, type Laid } from './kit.ts';
+import { drawNamed, nthNamed } from '../../persona.ts';
 
 interface Quiet { what: string; pose: Anim; cross: string[]; thanks: string }
 const QUIET: Record<Setting, Quiet> = {
@@ -22,9 +23,10 @@ const QUIET: Record<Setting, Quiet> = {
 const KINDS = Object.keys(QUIET) as Setting[];
 
 function crowd(b: BikeCtx) {
-  let n = Math.floor(b.rng() * NAMES.length);
+  const n = Math.floor(b.rng() * 1000);
+  let k = 0;
   return {
-    stand(at: XZ, pose: Anim): Person { return b.person(NAMES[n++ % NAMES.length], at, { role: 'extra', pose }); },
+    stand(at: XZ, pose: Anim): Person { const q = nthNamed(riderNamer, k++, n, { role: 'bystander' }); return b.person(q.name, at, { role: 'extra', pose, look: { gender: q.gender, role: q.role } }); },
     free(l: Person[]) { for (const p of l) b.dismiss(p); },
   };
 }
@@ -208,7 +210,7 @@ export const basket: BikeKind = {
   start(b) {
     const GENTLE = 6.5, W = 3, R = 1.7;
     let lost = 0, all = 4, hard = 0, cool = 0, braked = 0;
-    const owner = pick(NAMES, b.rng);
+    const owner = drawNamed(riderNamer, b.rng(), { role: 'rider' }).name;
     const talk = chatter(b, 10), spills: Spill[] = [];
     const drop = (m: Bump) => { if (m.o) b.scenery.leave(m.o); m.o = undefined; };
     const trail = new Trail<Bump>(b, [65, 3, 6, 50], (k, i) => ({ k, at: b.route.sample(k).at, done: false, by: null, yaw: 0, dx: 0, dz: -1, flip: i % 2 ? -1 : 1 }), (m) => {

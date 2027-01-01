@@ -27,7 +27,7 @@ export interface Host {
   setEdge(a: Agent, e: WEdge, dir: number, s: number): void;
   flee(a: Agent, x: number, z: number, t: number): void;
   release(a: Agent): void;
-  make(x: number, z: number, ch: Channel, m: Float32Array): Agent;
+  make(x: number, z: number, ch: Channel, m: Float32Array, role?: string | null): Agent;
   threshold(d: Door): boolean;
   quip(a: Agent, topic: Topic, chance: number): Quip | undefined;
   topic(a: Agent): Topic;

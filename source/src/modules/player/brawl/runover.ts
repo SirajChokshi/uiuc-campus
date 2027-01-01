@@ -4,6 +4,7 @@ import type { Anim } from '../../characters/api.ts';
 import type { Agent } from '../../pedestrians/agent.ts';
 import type { Ped } from '../../pedestrians/api.ts';
 import { harmAllowed } from '../peaceful-harm/block.ts';
+import { carrying } from '../voice/fighter.ts';
 import { carryTumble, grade, startTumble, tumbleAnim } from '../../pedestrians/tumble.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { MeleeBody, MeleeEnd } from '../melee/api.ts';
@@ -59,7 +60,7 @@ export class RunOver {
       this.falls.push({ o, b, a, shown: a.anim, knock });
       b.play(a.anim, 0); b.changed?.(knock ? 'down' : 'stagger');
       if (o.opts.crime ?? o.opts.civilian !== false) {
-        const ped: Ped = { id: b.id, position: b.position, state: 'hit', yaw: b.yaw };
+        const ped: Ped = carrying({ id: b.id, position: b.position, state: 'hit', yaw: b.yaw }, () => b, this.ctx.services.characters);
         this.ctx.events.emit('ped:hit', { ped, byPlayer: true, x: p.x, y: p.y, z: p.z, cause: 'vehicle', speed: sp, vehicle: v });
         this.ctx.services.pedestrians?.alarm?.(p.x, p.z, 24);
       }

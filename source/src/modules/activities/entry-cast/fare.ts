@@ -1,3 +1,4 @@
+import { ownRide } from '../../../core/peaceful-borrow/borrow.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
@@ -11,13 +12,13 @@ interface Fare { a: Actor; car?: Vehicle; late?: LateClimb | null }
 
 export function seatFare(ctx: Ctx, w: Fare, v: Vehicle) {
   w.late = climbOn(ctx, w.a, v, 'fare');
-  if (!w.late) void w.a.enter?.(v, { seat: 'passenger', role: 'fare', instant: true });
+  if (!w.late) void ownRide(w.a, v).enter?.(v, { seat: 'passenger', role: 'fare', instant: true });
 }
 
 export function changeCar(ctx: Ctx, w: Fare, v: Vehicle) {
   w.late?.end(); w.late = null; w.car = v;
   const a = w.a, far = Math.hypot(a.position.x - v.position.x, a.position.z - v.position.z);
-  const quick = () => void a.enter?.(v, { seat: 'passenger', role: 'fare', instant: true });
+  const quick = () => void ownRide(a, v).enter?.(v, { seat: 'passenger', role: 'fare', instant: true });
   if (!v.cabin || !a.enter || !a.exit || far > ACROSS || Math.abs(v.speed) > 1.5 || !carWatched(ctx, v)) { quick(); return; }
   let walk: LateClimb | null = null, over = false, t = 0;
   const end = () => {
@@ -27,7 +28,7 @@ export function changeCar(ctx: Ctx, w: Fare, v: Vehicle) {
   };
   const go = () => {
     if (over) return;
-    void a.enter!(v, { seat: 'passenger', role: 'fare', run: true });
+    void ownRide(a, v).enter!(v, { seat: 'passenger', role: 'fare', run: true });
     walk = climbOn(ctx, a, v, 'fare', ACROSS + 5, 3 + far / 3);
     if (!walk) end();
   };

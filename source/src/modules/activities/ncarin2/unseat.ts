@@ -1,8 +1,9 @@
+import { personLook } from '../persona.ts';
 import { ridersMayBeHit } from '../../vehicles/peaceful-riders/rules.ts';
 import { Vector3 } from 'three/webgpu';
 import { unseatAllowed } from '../peaceful-encounters/rules.ts';
 import type { XZ } from '../../../core/data.ts';
-import type { Anim } from '../../characters/api.ts';
+import { genderOf, type Anim } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { canUnseat, climbOff, layFrame, riderLook, throwOff, type Leaving } from '../../vehicles/ncarin2/unseat.ts';
 import { spares } from '../peaceful-people/rules.ts';
@@ -65,7 +66,7 @@ export function unseat(st: Stage, v: Vehicle, speed: number, how: Catch, here: X
   let side = (here[0] - at[0]) * R[0] + (here[1] - at[1]) * R[1] > 0 ? -1 : 1;
   const free = (k: number, d: number) => !sites.blocked(local(v, k * d, 0), 0.3);
   if (!free(side, 1) && free(-side, 1)) side = -side;
-  const look = riderLook(ctx, v);
+  const sat = riderLook(ctx, v), look = personLook(sat, { gender: genderOf(sat) ?? ctx.services.characters?.genderOf?.(sat), role: 'thief' }, ctx.services.characters);
   let thief: Person, L: Leaving;
   if (how === 'throw') {
     const f = throwOff(ctx, v, speed, side, () => {
@@ -76,6 +77,7 @@ export function unseat(st: Stage, v: Vehicle, speed: number, how: Catch, here: X
     L = f;
     thief = st.person('Thief', [L.pos.x, L.pos.z], L.yaw, look, pose);
     thief.ch?.object.removeFromParent(); thief.ch?.dispose();
+    if (L.who.appearance && L.who.gender !== look.gender) L.who.setAppearance(personLook(L.who.appearance, { gender: look.gender, role: look.role }, ctx.services.characters));
     thief.ch = L.who; st.root.add(L.who.object);
     st.sound('crash_bike', at, 0.7);
   } else {

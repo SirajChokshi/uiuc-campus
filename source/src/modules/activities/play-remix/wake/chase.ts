@@ -29,6 +29,7 @@ import { offered } from '../../play-world/hooks.ts';
 import { corridor, lotOf, Patch, spotKey, type Lot, type Thing } from '../../play-world/wake/ground.ts';
 import { chaseMark, chasePay, CUTOFF_TIME, DETOURS, forkCredit, FOUND, meetPace, pilotTakes, racePace, raceTime, settleHaul, TREASURES, type Treasure } from './lore.ts';
 import { HOLD_LINES, holdUp, LOST_LINES, missCost, RATTLED, temperFor } from './temper.ts';
+import { ofMo } from './mo.ts';
 
 const R = 2.9;
 const NOTICE = 190;
@@ -143,7 +144,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
       speak(st, q.treasure.fell, true, 'tell');
       st.sound('impact_metal', 0.6, d!.at);
     } else {
-      shout.say('Shortcut!', `${arrow(q)} to head Mo off, or follow him for ${stake}`, COLORS.cut, 3.6);
+      shout.say('Shortcut!', ofMo(`${arrow(q)} to head Mo off, or follow {him} for ${stake}`), COLORS.cut, 3.6);
       speak(st, q.why!.line, true, 'tell');
     }
     st.sound('objective', 0.7); st.feel(0.3);
@@ -160,7 +161,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
     for (const it of items) if (!it.end) { it.end = 'lost'; if (it.grace > 0 || it.s < me) lost++; else given++; it.grace = 0; }
     q.clock = raceTime(q.f.way.length - q.along, perk) / Math.max(0.6, pressure(st));
     st.sound('whoosh_car', 0.6); st.accent(0.8); st.feel(0.3);
-    shout.say(q.treasure ? 'Going for it!' : 'Cut him off!', q.treasure ? `Grab ${q.treasure.the} by ${q.f.place}` : `Beat Mo to ${q.f.meet}`, colorOf(q));
+    shout.say(q.treasure ? 'Going for it!' : ofMo('Cut {him} off!'), q.treasure ? `Grab ${q.treasure.the} by ${q.f.place}` : `Beat Mo to ${q.f.meet}`, colorOf(q));
     (st.s.data.wakeSeen as string[]).push(`take-${q.f.kind}`);
   }
 
@@ -183,7 +184,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
         for (const it of items) if (!it.end) { it.end = 'lost'; got++; }
         got += q.stake; given -= q.stake; credit -= q.stake; next = total;
         stock(st);
-        shout.say('Headed him off!', `Mo will bring the rest · +${CUTOFF_TIME} s on the way home`, COLORS.cut, 3.2);
+        shout.say(ofMo('Headed {him} off!'), `Mo will bring the rest · +${CUTOFF_TIME} s on the way home`, COLORS.cut, 3.2);
         st.say(['Text from Mo: Whoa! Why didn’t you call about the tailgate?', 'Sal: I did. Nine times.'], true);
         st.sound('horn_double', 0.9);
       }
@@ -191,7 +192,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
       st.sound('error', 0.5); st.feel(0.3);
       if (!q.treasure) { const kept = forkCredit({ kind: 'cutoff', took }, q.stake); got += kept; credit -= kept; given -= q.stake; streak = 0; next = total; beaten = true; stock(st); }
       shout.say(q.treasure ? 'It got away' : 'Mo beat you there', q.treasure ? 'Catch back up with Mo' : 'A couple of boxes got left behind', COLORS.alert);
-      speak(st, q.treasure ? q.treasure.gone : 'Sal: He won. Mo never wins. This is historic.', true, 'answer');
+      speak(st, q.treasure ? q.treasure.gone : ofMo('Sal: {He} won. Mo never wins. This is historic.'), true, 'answer');
     }
     if (q.it) { const far = dist([q.it.o.position.x, q.it.o.position.z], q.at); ground.settle(q.it, { to: q.at, secs: clamp(far / 30, 0.5, 3), lift: far > 6 ? 1.2 : 0 }); q.o = q.it = undefined; }
   }
@@ -218,7 +219,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
       const w = f.way.project(st.here);
       if (q.state === 'open') {
         if (off > 14 && w.d < 18 && w.s > 12 && w.s < f.way.length - 20) { q.along = w.s; take(st, q); }
-        else if (me > f.from + 45 && off < 20) { settle(st, q, 'stayed'); q.state = 'over'; shout.say('Sticking with Mo', q.treasure ? q.stake === 1 ? 'Catch the box on his side' : `Catch all ${q.stake} boxes on his side` : 'Catch the rest of his boxes', COLORS.gold); speak(st, q.treasure ? 'Sal: Sticking with Mo. Responsible. Gross, but responsible.' : 'Sal: The long way. More time with Mo. Bold.'); }
+        else if (me > f.from + 45 && off < 20) { settle(st, q, 'stayed'); q.state = 'over'; shout.say('Sticking with Mo', q.treasure ? q.stake === 1 ? ofMo('Catch the box on {his} side') : ofMo(`Catch all ${q.stake} boxes on {his} side`) : ofMo('Catch the rest of {his} boxes'), COLORS.gold); speak(st, q.treasure ? 'Sal: Sticking with Mo. Responsible. Gross, but responsible.' : 'Sal: The long way. More time with Mo. Bold.'); }
         continue;
       }
       if (w.d < 30) q.along = Math.max(q.along, w.s);
@@ -382,7 +383,7 @@ export function chase(c: Chase & { ground?: (lot: Lot) => Patch }): Step {
       const left = items.find((i) => !i.end && i.grace > 0);
       const live = forks.find((q) => q.state === 'open' || q.state === 'taken');
       panel.line = left ? `Mo’s waiting on that box · ${Math.ceil(left.grace)} s`
-        : live?.state === 'open' ? (live.treasure ? `Treasure by ${live.f.place} · or ${boxes(live.stake)} with Mo` : `${live.why!.why} · race him to ${live.f.meet}`)
+        : live?.state === 'open' ? (live.treasure ? `Treasure by ${live.f.place} · or ${boxes(live.stake)} with Mo` : ofMo(`${live.why!.why} · race {him} to ${live.f.meet}`))
         : live?.state === 'taken' && !live.settled ? (live.treasure ? live.treasure.boon : `Mo gets there in ${Math.max(0, Math.ceil(live.clock))} s`)
         : mo.mood(t) === 'easy' ? 'Mo’s in good spirits' : mo.mood(t) === 'sore' ? 'Mo’s getting antsy' : 'Mo’s in a hurry now';
 

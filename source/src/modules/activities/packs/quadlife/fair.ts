@@ -1,8 +1,7 @@
-import { standing } from '../../play-world/quad/venue.ts';
+import { asLead, standing } from '../../play-world/quad/venue.ts';
 import * as THREE from 'three/webgpu';
 import type { SoundHandle } from '../../../audio/api.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
-import { lasting } from '../../missions/regulars.ts';
 import type { Session } from '../../packs.ts';
 import { Showdown } from '../../nwater/showdown.ts';
 import { clock } from '../../store.ts';
@@ -10,6 +9,7 @@ import { Arena, Cast, toward } from './arena.ts';
 import { piece } from '../../play-real/sweep/quadlife.ts';
 import { div, DISPLAY, fade, PANEL, place, Popups, SANS, SHADE, tag } from './board.ts';
 import { banner, bunting, canopy, CREAM, IRON, NAVY, ORANGE, type Parts } from './mesh.ts';
+import { hostLook, hostName, keeperLook, visitorLook } from './people.ts';
 import { chimeFor, CLUBS, Dealer, FAIR, interval, pace, Sheet, type Mood, type Wish } from './recruit.ts';
 import { BAD, Buffer, clamp, damp, ease, fmt, GOLDTXT, GOOD } from './score.ts';
 import { AISLE, type Venue } from './venues.ts';
@@ -35,7 +35,7 @@ const lookOf = (v: Visitor): Look => (v.mood === 'keen' ? v.wish : v.mood === 'b
 const SKY = '#a9c8ff';
 const icon = (k: Look, em = 2.3, edge = '#f4f6f9') => `<div style="width:${em}em;height:${em}em;margin:0 auto;box-sizing:border-box;border-radius:${k === 'nope' ? '20%' : '50%'};background:${MARKS[k].col};border:.15em solid ${edge};display:grid;place-items:center;box-shadow:0 .2em .6em #0008;flex:none"><svg viewBox="0 0 24 24" width="68%" height="68%">${MARKS[k].svg}</svg></div>`;
 
-const OTHERS: [string, number, number][] = [['KITE CLUB', 0x2c5e86, CREAM], ['BOARD GAMES', 0x86313a, CREAM], ['ORIGAMI', 0xc8932a, 0x3b3f4a], ['QUIZ BOWL', 0x4b5d8a, 0xd6dbe6], ['BIRDING', 0x56743a, CREAM], ['JUGGLING', 0x874a90, CREAM]];
+export const OTHERS: [string, number, number][] = [['KITE CLUB', 0x2c5e86, CREAM], ['BOARD GAMES', 0x86313a, CREAM], ['ORIGAMI', 0xc8932a, 0x3b3f4a], ['QUIZ BOWL', 0x4b5d8a, 0xd6dbe6], ['BIRDING', 0x56743a, CREAM], ['JUGGLING', 0x874a90, CREAM]];
 const YES = ['I’m in!', 'Sign me up!', 'Sounds fun!', 'Count me in', 'See you there!', 'You had me at hello', 'Is there free food?'];
 const NO = ['No thanks', 'Late for class!', 'Not for me', 'Maybe next year'];
 const GLAD: Anim[] = ['high_five', 'receive', 'nod'];
@@ -106,7 +106,7 @@ export class Fair extends Arena {
         }
         this.lamp(x + 1, y + 3, z, 5, 12);
       } else if (k.fine && Math.abs(z) < 5) {
-        const c = this.person(x + side * 0.2, z + 0.4, { seed: 300 + n * 51, outfit: 'student' }, toward(-side, 0));
+        const c = this.person(x + side * 0.2, z + 0.4, keeperLook(name, 300 + n * 51), toward(-side, 0));
         if (c) { c.rest = n % 2 ? 'talk' : 'idle'; c.set(c.rest); }
       }
     }
@@ -120,12 +120,12 @@ export class Fair extends Arena {
     k.mesh(props, F);
     this.lamp(0, 7, 0, 10, 28);
     for (const x of [-5.6, 5]) banner(k, F, x, this.floor(x, -11), -11, '#142a52', '#e0500c', 'CLUB FAIR');
-    this.host = this.person(-6.2, -2.1, lasting(this.s.ctx.services.characters, { name: 'Theo', id: 'fair:Theo', sex: 'male', shirt: this.club.color }, { seed: 6061, outfit: 'student', shirt: this.club.color }), toward(1, 0));
+    this.host = asLead('host', () => this.person(-6.2, -2.1, hostLook(this.s.ctx.services.characters, this.club), toward(1, 0), hostName(this.club)));
     if (this.host) this.host.gesture('wave', 2.2);
 
     const pool = k.fine ? 14 : 11;
     for (let i = 0; i < pool; i++) {
-      const look: Appearance = { seed: 900 + i * 1777 + attempt * 31, outfit: i % 4 === 3 ? 'casual' : 'student', backpack: i % 2 === 0 };
+      const look: Appearance = visitorLook(900 + i * 1777 + attempt * 31, { outfit: i % 4 === 3 ? 'casual' : 'student', backpack: i % 2 === 0 }, this.club);
       const dir = i % 2 ? -1 : 1, lane = -LANE + (2 * LANE * ((i * 5) % pool + 0.5)) / pool, z = -EDGE + 1 + ((2 * EDGE - 2) * i) / (pool - 1);
       const c = this.person(lane, z, look, toward(0, dir));
       if (!c) break;
@@ -156,7 +156,7 @@ export class Fair extends Arena {
 
   override roamers() { return this.crowd.map((v) => v.c); }
   override follows(c: Cast) { return c === this.show?.rival; }
-  override lead(c: Cast) { return c === this.show?.rival ? 'rival' : undefined; }
+  override lead(c: Cast) { return c === this.host ? 'host' : c === this.show?.rival ? 'rival' : undefined; }
 
   arrive() {
     const [bx, bz] = this.me;

@@ -6,6 +6,8 @@ import type {} from '../../traffic/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Callers, Crime, PhoneCall } from '../api.ts';
 import { CastCall, drawnVictim, onStruck } from '../people-crimes/cast.ts';
+import { suspectGender } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import { Deferral } from '../people-crimes/deferral.ts';
 
 export const NOTICE: Partial<Record<Crime, number>> = { assault: 22, carjack: 30, hit_ped: 40, reckless: 35, vandalism: 30 };
@@ -13,10 +15,10 @@ export const FOLLOW = { foot: 30, drive: 50 };
 const PATIENCE = 8;
 
 const SAID: Partial<Record<Crime, [string[], string[]]>> = {
-  assault: [['Hello, police? There is a fight here!', 'Yes, someone is attacking people. Hurry!'], ['Police? I was just attacked!', 'I am calling the cops on you!']],
-  carjack: [['Police? I just watched someone steal a car!', 'Hello? Somebody is stealing a car right here!'], ['Police? Someone just took my car!', 'I need the police! My car was stolen!']],
+  assault: [['Hello, police? There is a fight here!', 'Yes, a {person} is attacking people. Hurry!'], ['Police? I was just attacked!', 'I am calling the cops on you!']],
+  carjack: [['Police? I just watched a {person} steal a car!', 'Hello? Somebody is stealing a car right here!'], ['Police? A {person} just took my car!', 'I need the police! My car was stolen!']],
   hit_ped: [['Police! A car just hit someone!', 'Send help, somebody got run over!'], ['Hello? A car just hit me!', 'I need help, I was hit by a car!']],
-  vandalism: [['Someone is smashing up the street here!', 'Police? A driver is wrecking everything!'], ['I am calling the police!']],
+  vandalism: [['A {person} is smashing up the street here!', 'Police? A driver is wrecking everything!'], ['I am calling the police!']],
   reckless: [['There is a reckless driver smashing into cars!', 'Police? Someone is ramming cars here!'], ['Police? This driver just rammed me!', 'I want to report a reckless driver!']],
 };
 
@@ -136,7 +138,7 @@ export class Witnesses {
     c.off?.();
     const w = c.who, lines = SAID[c.crimes[0]]?.[w.victim ? 1 : 0] ?? ['I am calling the police!'];
     const drawn = drawnVictim(this.ctx, w.ped, !!w.ped && !!this.crowd?.present(w.ped));
-    if (drawn) { const l = (c.line = new CastCall(this.ctx, drawn, w.ped!, c.len - c.t, lines[Math.floor(this.rng() * lines.length)])); w.at = l.at; }
+    if (drawn) { const l = (c.line = new CastCall(this.ctx, drawn, w.ped!, c.len - c.t, pronouns(pronouns(lines[Math.floor(this.rng() * lines.length)], suspectGender(this.ctx.services)), suspectGender(this.ctx.services)))); w.at = l.at; }
     else if (w.ped && this.crowd) c.line = this.crowd.open(w.ped, c.len - c.t, lines[Math.floor(this.rng() * lines.length)]);
     c.off = this.S.hud?.addMarker({ id: 'police:caller', at: () => [c.who.at.x, c.who.at.z], kind: 'witness', icon: 'bell', color: '#e5484d', label: 'Calling the police' });
   }

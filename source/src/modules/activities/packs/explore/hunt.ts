@@ -5,13 +5,14 @@ import type { Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { trailPlan } from '../../ndoor1/trailrun.ts';
 import { rngFrom } from '../../sites.ts';
+import { HOSTS } from './people.ts';
 import { brief, cluesAmong, the, type Fact, type Gazetteer, type Sight } from './gazetteer.ts';
 import { Outing, outingPlan, type Beat, type Goal, type Person } from './outing.ts';
 import type { Prop } from './props.ts';
 import { bearing, chainStops, compassWord, HUNT, huntScore, nearestOnRing, shuffle } from './rules.ts';
 
 export const HUNT_REWARD = kit.wage(170);
-const HOST = 'Odette';
+const HOST = HOSTS.hunt.name;
 const NUM = ['', 'One', 'Two', 'Three', 'Four'];
 
 export interface Hunt { start: XZ; field: Sight[]; clues: { g: Sight; f: Fact }[] }
@@ -50,7 +51,7 @@ class HuntRun extends Outing {
   constructor(s: Session, h: Hunt) {
     super(s);
     this.h = h;
-    this.host = this.person(HOST, s.sites.nearby(h.start, 2.5, 4, 1), { seed: 3121, outfit: 'casual', backpack: true });
+    this.host = this.person(HOST, s.sites.nearby(h.start, 2.5, 4, 1), HOSTS.hunt.look);
     this.host.stand(this.here); this.host.gesture('wave');
     for (const g of h.field) this.stands.set(g, this.prop('lectern', g.at, kit.yawTo(g.at, g.site.center)));
     this.music(0.35, 'quest');

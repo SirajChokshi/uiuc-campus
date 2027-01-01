@@ -1,6 +1,7 @@
 
 import type { XZ } from '../../../../core/data.ts';
 import type { StoryChapter, StoryPort } from '../../../activities/phone-story/link.ts';
+import { learnSlots } from '../../phone-messages/persona.ts';
 import type { SeedLine } from '../../phone-messages/store.ts';
 import type { Attachment, Contact, Messages, Reply, TextSpec } from '../../phone-os/api.ts';
 import { calmPlay, textAllowed } from '../../peaceful-texts/judge.ts';
@@ -9,6 +10,8 @@ import { calmChapter, calmExtra, chapterAllowed, chatAllowed } from '../../peace
 import { fill } from '../book.ts';
 import book, { ASIDES, BREATHER, CHATTER, CHIP, CLUB, EVE, EVE_EXTRA, EXTRA, INTRODUCED, MORNING, NEARBY, RECALL, REROUTE, SET_OFF, SKIP_PART, type Chat, type Turn } from '../lines/story.ts';
 import type { Answer, Lines, Pitch } from '../types.ts';
+
+learnSlots([ASIDES, BREATHER, EVE, EVE_EXTRA, EXTRA, INTRODUCED, MORNING, NEARBY, RECALL, REROUTE, SET_OFF, SKIP_PART, book]);
 
 export const KEY = 'story';
 export const PROMPT = 'story.invite';
@@ -117,13 +120,14 @@ export class StoryTexts {
   private meet(id: string) {
     let openers = this.openers.get(id);
     if (!openers) this.openers.set(id, (openers = () => this.opening(id)));
-    const had = this.M.get(id);
-    if (had?.openers === openers && this.known.has(id)) return;
+    const had = this.M.get(id), who = this.p.person?.(id);
+    if (had?.openers === openers && this.known.has(id) && (!who || who.gender === had.gender)) return;
     const c = book.contacts.find((q) => q.id === id);
     if (!c) return;
     this.known.add(id);
     const members = id === CLUB && this.done(this.p.chapters.length - 1) ? [...(c.members ?? []), CHIP] : c.members;
-    this.M.contact({ ...had, ...c, ...(members && { members }), openers } satisfies Contact);
+    const kept = this.M.restored?.(id) ? undefined : had;
+    this.M.contact({ ...kept, ...c, ...(who && { gender: who.gender, role: who.role }), ...(members && { members }), openers } satisfies Contact);
   }
   private has(id: string) { return (this.M.thread(id)?.messages.length ?? 0) > 0; }
   private empty(id: string) { return !this.has(id) && !this.M.incoming(id); }
@@ -137,7 +141,7 @@ export class StoryTexts {
   private words(c: StoryChapter, lines: Lines | undefined) {
     if (!lines?.length) return [];
     const v = { name: c.name, place: this.place(c), pay: this.w.money(c.reward), dist: this.w.dist(gap(this.w.me(), c.at)), about: c.about };
-    return calmLines(lines.map((s) => fill(s, v)));
+    return calmLines(lines.map((s) => this.M.words?.(fill(s, v), pitchOf(c.id)?.from ?? '') ?? fill(s, v)));
   }
   private place(c: StoryChapter) { return c.place || this.w.placeName(c.at); }
   private pin(c: StoryChapter): Attachment {
@@ -339,7 +343,7 @@ export class StoryTexts {
       if (rest.length) this.send({ from: host, text: rest, now: true, quiet: true });
     } else if (this.mode === 'left' && !this.M.pending(PROMPT)) {
       const last = this.M.thread(host)?.messages.at(-1)?.text;
-      if (last !== this.extra.left.at(-1)) this.send({ from: host, text: this.extra.left, now: true, quiet: true });
+      if (last !== this.words(this.c, this.extra.left).at(-1)) this.send({ from: host, text: this.extra.left, now: true, quiet: true });
     }
     const r = this.offer();
     if (r.length) this.M.ask(host, r, { prompt: PROMPT });

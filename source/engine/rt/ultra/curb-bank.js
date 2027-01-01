@@ -3,6 +3,7 @@
 
 
 
+import { dropAhead } from '../big-cells-records.js';
 import { octEncode, readPiece } from '../format.js';
 
 export const BANK = {
@@ -309,7 +310,7 @@ export function settleBanks(app, half) {
     let m = 0;
     try {
       m = layBanks(piece, r, half);
-      if (m) piece.geopack = undefined;
+      if (m) { piece.geopack = piece.repack = undefined; dropAhead(piece); }
     } catch (e) { console.warn('curb banks left as baked', e); }
     stats.ms += performance.now() - t;
     return m;

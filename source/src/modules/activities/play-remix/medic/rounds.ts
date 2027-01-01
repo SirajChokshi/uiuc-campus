@@ -1,4 +1,5 @@
 import { plannedAllowed } from '../../peaceful-missions/jobs/variants.ts';
+import { watchMedics } from '../../companions/jobs.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
 import { distance } from '../../controls/units.ts';
@@ -17,6 +18,8 @@ import { notice, Patience, ramp, Tempers, Voice } from '../../play-patience/pati
 import { driveLen, setBack, walkable } from './places.ts';
 import { CLIPPED, clipCost, clipHurt, GAVE_UP_NOTE, JOLT_CAP, JOLTED, joltCost, NUDGE_CAP, NURSE, type Clip } from './temper.ts';
 import { allowance, crashCost, destValue, KIT, legTime, LOST, paceKeep, patientScore, RideFeel, shiftScore, strainCost } from './model.ts';
+import { castLook } from '../persona.ts';
+import { castCall, helperRole, medicName, patientRole } from './people.ts';
 
 export interface Body extends Actor {
   board(done: (kept?: boolean) => void, what?: string, balk?: () => void): void;
@@ -101,7 +104,7 @@ export class Open implements Desk {
   patients: Pat[] = []; jobs: Job[] = []; extras: Extra[] = []; props: { id: string; at: XZ; yaw: number }[] = [];
     held?: (() => void)[]; own?: Rng;
   slack = 0; shared = false; timers: { t: number; fn: () => void }[] = []; marks: (() => void)[] = []; lead: number;
-  constructor(r: Rounds, spec: CallSpec, lead: number) { this.r = r; this.spec = spec; this.lead = lead; }
+  constructor(r: Rounds, spec: CallSpec, lead: number) { this.r = r; this.spec = castCall(spec); this.lead = lead; }
   get data() { return this.spec.data; }
   get roads() { return this.r.roads; }
   get level() { return this.r.level; }
@@ -123,8 +126,10 @@ export class Open implements Desk {
   set kits(n: number) { this.r.kits = Math.max(0, n); }
 
   patient(o: PatientOpts): Patient {
-    const look: Appearance = { seed: Math.floor(this.rng() * 1e6), outfit: o.outfit ?? 'student', backpack: false, ...o.look };
-    const p = new Pat(this, o, look, [...this.care], Math.max(80, (this.lead + this.spec.work) * mix(2.3, 1.8, this.hard)));
+    const role = o.look?.role || patientRole(this.spec.variant, this.spec.venue?.name, o.outfit);
+    const look: Appearance = castLook({ seed: Math.floor(this.rng() * 1e6), outfit: o.outfit ?? 'student', backpack: false, ...o.look }, { role, name: o.name, gender: this.spec.people?.[o.name] });
+    const name = medicName(look.gender!, look.seed ?? 0, o.name);
+    const p = new Pat(this, name === o.name ? o : { ...o, name }, look, [...this.care], Math.max(80, (this.lead + this.spec.work) * mix(2.3, 1.8, this.hard)));
     if (!o.at) p.spot = setBack(this.roads, p.stop);
     this.patients.push(p);
     if (!p.standby) this.pin(p);
@@ -156,7 +161,10 @@ export class Open implements Desk {
     return { get done() { return j.done; }, get text() { return j.text; }, set text(t: string) { j.text = t; }, cancel: () => { j.done = true; j.unmark?.(); this.r.dirty = true; } };
   }
   extra(at: XZ, o: Parameters<Desk['extra']>[1] = {}) {
-    const e: Extra = { call: this, at, look: { seed: Math.floor(this.rng() * 1e6), outfit: o.outfit ?? 'casual', backpack: false, ...o.look }, pose: o.pose ?? 'idle', face: o.face, role: o.role ?? 'extra', name: o.name, ready: o.ready, actor: null, tried: false, off: false,
+    const role = o.look?.role || (o.group || o.name ? helperRole(o.group, o.outfit) : patientRole(this.spec.variant, this.spec.venue?.name, o.outfit));
+    const look = castLook({ seed: Math.floor(this.rng() * 1e6), outfit: o.outfit ?? 'casual', backpack: false, ...o.look }, { role, name: o.name, gender: o.name ? this.spec.people?.[o.name] : undefined });
+    const name = o.name && medicName(look.gender, look.seed ?? 0, o.name);
+    const e: Extra = { call: this, at, look, pose: o.pose ?? 'idle', face: o.face, role: o.role ?? 'extra', name, ready: o.ready, actor: null, tried: false, off: false,
       dismiss(bye) { e.off = true; e.actor?.dismiss(bye); e.actor = null; } };
     this.extras.push(e);
     return e;
@@ -731,3 +739,5 @@ export class Rounds {
     return { to: f.at, stop: f.how !== 'pass', gentle, cruise: gentle ? 15 : 21 };
   }
 }
+
+watchMedics(Open.prototype);

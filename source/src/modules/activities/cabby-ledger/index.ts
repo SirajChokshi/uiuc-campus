@@ -1,4 +1,6 @@
+import { fillPronouns, isGender, restorePersona, roleGender } from '../../characters/api.ts';
 import type { DriverProfile, Earnings, Receipt, RideTier } from '../cabby-core/api.ts';
+import { isTeam, RIDER, roleAt } from '../cabby-core/gender.ts';
 import { addEarnings, noEarnings, type Ledger, type Store } from '../cabby-core/parts.ts';
 import { absent, add, ALL, count, fit, hour, hundredths, ident, isNum, isObj, list, ONE, own, parse, text, whole, writer } from './clean.ts';
 import { legacyOf } from './legacy.ts';
@@ -38,20 +40,24 @@ function badgesOf(v: unknown): string[] {
   return out;
 }
 
+const oldRole = (from: string, to: string) => [roleAt(from), roleAt(to)].find((k) => roleGender(k) && !isTeam(k)) ?? RIDER;
+
 function clean(r: Partial<Record<keyof Receipt, unknown>>): Receipt {
   const fare = whole(r.fare), tip = whole(r.tip), bonus = whole(r.bonus);
+  const rider = text(r.rider, 40), seed = seedOf(r.seed), from = text(r.from, 72), to = text(r.to, 72);
+  const role = text(r.role, 72) || oldRole(from, to), who = restorePersona({ gender: r.gender, role, name: rider || null, seed });
   return {
-    id: ident(r.id, 100), rider: text(r.rider, 40), seed: seedOf(r.seed), tier: TIERS.includes(r.tier as RideTier) ? r.tier as RideTier : 'standard',
-    from: text(r.from, 72), to: text(r.to, 72), metres: whole(r.metres), seconds: whole(r.seconds),
+    id: ident(r.id, 100), rider: rider && text(who.name, 40), gender: who.gender, role, seed, tier: TIERS.includes(r.tier as RideTier) ? r.tier as RideTier : 'standard',
+    from, to, metres: whole(r.metres), seconds: whole(r.seconds),
     fare, tip, bonus, total: isNum(r.total) && r.total >= 0 ? whole(r.total, 3 * ONE) : fare + tip + bonus,
-    stars: starsOf(r.stars), review: text(r.review, 140), badges: badgesOf(r.badges), hour: hour(r.hour),
+    stars: starsOf(r.stars), review: text(fillPronouns(text(r.review, 140), who.gender), 140), badges: badgesOf(r.badges), hour: hour(r.hour),
   };
 }
 
-const pack = (r: Receipt) => [r.id, r.rider, r.seed, TIERS.indexOf(r.tier), r.from, r.to, r.metres, r.seconds, r.fare, r.tip, r.bonus, r.total, r.stars, r.review, r.hour, r.badges];
+const pack = (r: Receipt) => [r.id, r.rider, r.seed, TIERS.indexOf(r.tier), r.from, r.to, r.metres, r.seconds, r.fare, r.tip, r.bonus, r.total, r.stars, r.review, r.hour, r.badges, r.gender, r.role];
 const unpack = (a: unknown[]): Receipt => {
-  const [id, rider, seed, tier, from, to, metres, seconds, fare, tip, bonus, total, stars, review, h, badges] = a;
-  return clean({ id, rider, seed, tier: isNum(tier) ? TIERS[tier] : undefined, from, to, metres, seconds, fare, tip, bonus, total, stars, review, hour: h, badges });
+  const [id, rider, seed, tier, from, to, metres, seconds, fare, tip, bonus, total, stars, review, h, badges, gender, role] = a;
+  return clean({ id, rider, seed, tier: isNum(tier) ? TIERS[tier] : undefined, from, to, metres, seconds, fare, tip, bonus, total, stars, review, hour: h, badges, gender, role });
 };
 const copy = (r: Receipt): Receipt => ({ ...r, badges: [...r.badges] });
 
@@ -119,9 +125,10 @@ function praise(m: Map<string, number>, name: string) {
 
 export function createLedger(store: Store): Ledger {
   const raw = store.get(KEY), write = writer(store, KEY, raw);
-  const b = absent(raw) ? migrate(store) : load(parse(raw) ?? {});
+  const o = parse(raw) ?? {}, b = absent(raw) ? migrate(store) : load(o);
   const save = () => write(encode(b));
   if (absent(raw)) save();
+  else if (list(own(o, 'h'), HISTORY).some((a) => Array.isArray(a) && a.length >= 15 && !isGender(a[16]))) save();
 
   let rating = ratingOf(b), acceptance = acceptanceOf(b), ranked: DriverProfile['compliments'] | undefined;
   const owns = (gear: string) => typeof gear === 'string' && count(store, `gear.${gear}`) > 0;

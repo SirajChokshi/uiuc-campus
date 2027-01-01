@@ -1,3 +1,4 @@
+import { isTeam, roleAt } from '../cabby-core/gender.ts';
 import { SOLEMN } from '../landmarks.ts';
 
 export type Place = 'library' | 'stadium' | 'dorm' | 'bar' | 'station';
@@ -19,7 +20,9 @@ export const hushed = (name: string) => HUSHED.test(name) || SOLEMN.test(name);
 export function placeOf(name: string): Place | undefined {
   const n = tidy(name);
   if (!n || hushed(n)) return undefined;
-  return KINDS.find(([, re]) => re.test(n))?.[0];
+  const role = roleAt(n);
+  if (isTeam(role)) return 'stadium';
+  return KINDS.find(([, re]) => re.test(n))?.[0] ?? (role ? 'dorm' : undefined);
 }
 
 export function spoken(name: string): string {

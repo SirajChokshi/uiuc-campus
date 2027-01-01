@@ -28,8 +28,8 @@ export interface Stay {
 }
 
 const LINES = {
-  watched: { garage: 'They pulled into that garage! Check it.', other: 'I saw them duck in there. Going to look.' },
-  near: { garage: 'Lost them by the garage. I will take a look inside.', other: 'Lost them right by that spot. Checking it now.' },
+  watched: { garage: '{She} pulled into that garage! Check it.', other: 'I saw {him} duck in there. Going to look.' },
+  near: { garage: 'Lost {him} by the garage. I will take a look inside.', other: 'Lost {him} right by that spot. Checking it now.' },
   curious: ['Hold on, something moved over there.', 'Did you catch that? Going to take a closer look.', 'Movement nearby. Checking it out.'],
 };
 

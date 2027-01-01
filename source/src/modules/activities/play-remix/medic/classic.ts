@@ -1,6 +1,7 @@
 import type { CallDef, Dest, Outfit, Setting } from './api.ts';
 import { legTime } from './model.ts';
 import { destAt } from './places.ts';
+import { patientRole } from './people.ts';
 
 interface Tale { id: string; at: Setting[]; what: string; hello: string; ride: string; thanks: string; outfit: Outfit; wish: Setting[]; ask: string; perk: string; home: string }
 const TALES: Tale[] = [
@@ -26,7 +27,7 @@ export const classic: CallDef<Data> = {
     const venue = c.venue({ settings: want.at });
     if (!venue) return null;
     const tale = asked ?? (venue.setting === 'street' || want.at.includes(venue.setting) ? want : TALES.find((t) => t.at.includes(venue.setting)) ?? want);
-    const name = c.name(), here = venue.stop.center, back = c.drive(here, c.care[0].stop.center);
+    const name = c.name(patientRole(tale.id, venue.name, tale.outfit)), here = venue.stop.center, back = c.drive(here, c.care[0].stop.center);
     let wish: Dest | null = null;
     if (!c.rough) {
       const v = c.venue({ settings: tale.wish, from: here, near: 160, far: Math.max(320, Math.min(520, back * 1.1)), avoid: [here], fallback: false });

@@ -1,6 +1,7 @@
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Impact } from '../brawl/impact.ts';
+import { playerGender, playerVoice } from '../voice/gender.ts';
 import type { MeleeOutcome } from './api.ts';
 import type { Move } from './rules.ts';
 
@@ -35,7 +36,7 @@ export class Feel {
   sound(name: string, volume: number, pitch = 1, at?: V3) {
     if (this.quiet) return;
     const A = this.ctx.services.audio;
-    if (A) A.play(name, { volume, pitch: this.vary(pitch), ...(at ? { at: { x: at.x, y: at.y, z: at.z } } : {}) });
+    if (A) A.play(name, { volume, pitch: this.vary(pitch), ...(at ? { at: { x: at.x, y: at.y, z: at.z } } : {}), ...(name === 'gasp' && { gender: playerGender(this.ctx.services), voice: playerVoice(this.ctx.services) }) });
   }
   private lay(layers: readonly Layer[]) {
     const A = this.ctx.services.audio;

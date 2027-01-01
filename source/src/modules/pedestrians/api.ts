@@ -1,5 +1,5 @@
 import type { V3 } from '../../core/physics.ts';
-import type { Appearance, Anim } from '../characters/api.ts';
+import type { Appearance, Anim, Gender, GenderVoice, Persona, Pronouns } from '../characters/api.ts';
 import type { Vehicle } from '../vehicles/api.ts';
 import type { Actor, ActorOptions, ActorPoint } from './actors/api.ts';
 export type * from './actors/api.ts';
@@ -15,6 +15,11 @@ export interface Ped {
   readonly yaw?: number;
   readonly velocity?: V3;
   readonly name?: string;
+  readonly gender?: Gender;
+  readonly role?: string;
+  readonly pronouns?: Pronouns;
+  readonly voice?: GenderVoice;
+  readonly persona?: Persona;
   readonly reaction?: Reaction;
 }
 
@@ -24,6 +29,9 @@ export type Gesture = readonly [anim: Anim, seconds: number, looks?: boolean];
 
 export interface NpcOptions {
   appearance?: Appearance; anim?: Anim; name?: string;
+  gender?: Gender;
+  sex?: Gender;
+  role?: string;
   indoor?: boolean;
   anyFloor?: boolean;
   greet?: boolean;
@@ -68,7 +76,7 @@ declare module '../../core/types.ts' {
   interface Services { pedestrians: PedestriansService; }
   interface GameEvents {
     'ped:hit': { ped: Ped; byPlayer: boolean; x: number; y: number; z: number; cause?: HitCause; speed?: number; vehicle?: Vehicle };
-    'ped:say': { text: string; x: number; y: number; z: number; ped?: Ped; name?: string; kind?: SayKind };
+    'ped:say': { text: string; x: number; y: number; z: number; ped?: Ped; name?: string; kind?: SayKind; gender?: Gender; voice?: GenderVoice };
     'ped:react': { ped: Ped; reaction: Reaction; x: number; y: number; z: number };
   }
 }

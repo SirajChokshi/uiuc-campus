@@ -10,12 +10,12 @@ export const CALL = 3, WATCH = 6;
 
 const LINES = [
   'Suspect is getting away in a car! I need units on this!',
-  'They are driving off. I cannot catch that on foot!',
-  'All units, suspect fled in a vehicle. Sending the description.',
-  'Lost them to traffic. Somebody with wheels, take over!',
+  '{She} is driving off. I cannot catch that on foot!',
+  'All units, suspect fled in a vehicle. Look for a {person} at the wheel.',
+  'Lost {him} to traffic. Somebody with wheels, take over!',
 ];
 
-const WAITING = ['Suspect is sitting in a car down the street. Send a unit over.', 'I have eyes on their car, too far to reach on foot. Need a cruiser.'];
+const WAITING = ['Suspect is sitting in a car down the street. Send a unit over.', 'I have eyes on {his} car, too far to reach on foot. Need a cruiser.'];
 
 type Ride = { mode: string; vehicle?: { size: { x: number } } | null };
 const driving = (p: Ride) => p.mode === 'drive' && !!p.vehicle && p.vehicle.size.x >= 1.2;

@@ -29,6 +29,8 @@ import { Recall } from '../../play-fix/medic/recall.ts';
 import { nagging } from '../../play-fix/medic/spills.ts';
 import { LOST_JOB, Owner } from './temper.ts';
 import { crashLoss, cruiseFor, inUnits, LATE, payShare, Rattle, roundScore, sway, wear } from './rules.ts';
+import { keepLook, refit, wore } from '../persona.ts';
+import { recast } from './kit.ts';
 
 const PAVEMENT = ['That’s a lawn! Lawns have lumps!', 'Why are we farming?', 'The road! Remember the road?'];
 const OKAY = ['A few scuffs. Character!', 'Slightly haunted now. I’ll take it.', 'Close enough to perfect. Thanks!'];
@@ -84,8 +86,16 @@ export class HaulShift extends Shift<MovingPlan> implements Probed {
 
   constructor(s: Session, c: Setup<MovingPlan>, v: Vehicle, tale?: string) {
     keepPlanned('jobs-moving', c.plan.rounds);
+    for (const r of c.plan.rounds) for (const it of r.items) recast(it, it.to.name);
+    for (const l of c.plan.legs ?? []) recast(l);
     super(s, c, v); this.shake = new Rattle(c.level); this.verb = 'truck'; this.tale = tale; this.deck = new Bed(this);
-    this.world = new Scenery(this, { make: (p, yaw, look, anim, or) => super.person(p, yaw, look, anim, or), cast: (look, k) => this.cast.set(look, k) });
+    this.world = new Scenery(this, { make: (p, yaw, look, anim, or) => this.body(p, yaw, look, anim, or), cast: (look, k) => this.cast.set(look, k) });
+    const hand = this.world.hand.bind(this.world);
+    this.world.hand = (at, yaw, look, o) => {
+      const who = this.wearer(look, o?.cast), h = hand(at, yaw, who, o);
+      if (h.f) refit(h.f.ch, who, s.ctx.services.characters);
+      return h;
+    };
     this.staging = new Staging(this.world, s.ctx, s.sites, !this.low);
     this.deck.scene = this.world;
   }
@@ -182,8 +192,23 @@ export class HaulShift extends Shift<MovingPlan> implements Probed {
   private thanks(p: Load1) { return p.late ? this.any(LATE_LINES) : p.condition > 0.85 ? p.item.happy ?? p.cargo.happy : p.condition > 0.5 ? this.any(OKAY) : p.item.glum ?? p.cargo.glum; }
 
 
+  private wearer(look: Appearance, k = this.cast.get(look)) {
+    const who = keepLook(look, { role: k?.name ? 'customer' : 'spectator', name: k?.name }, this.s.ctx.services.characters);
+    if (k) this.cast.set(who, k);
+    return who;
+  }
+  private body(p: XZ, yaw: number, look: Appearance, anim: Anim, or?: Anim) {
+    const who = this.wearer(look), f = super.person(p, yaw, who, anim, or);
+    wore(f?.ch, who);
+    return f;
+  }
   person(p: XZ, yaw: number, look: Appearance, anim: Anim = 'idle', or?: Anim): Figure | null {
-    return this.world.figure(this.world.claimHand(p, this.i) ?? this.world.hand(p, yaw, look, { anim, or, round: this.i }));
+    const who = this.wearer(look), had = this.world.claimHand(p, this.i);
+    if (had && look.gender && had.look.gender !== who.gender) {
+      had.look = who;
+      if (had.f) refit(had.f.ch, who, this.s.ctx.services.characters);
+    }
+    return this.world.figure(had ?? this.world.hand(p, yaw, who, { anim, or, round: this.i }));
   }
   dismiss(f: Figure | null | undefined, bye: Anim = 'wave', wait = 2.5) {
     const h = this.world.handOf(f);
@@ -391,7 +416,7 @@ export class HaulShift extends Shift<MovingPlan> implements Probed {
       chose: (w) => { this.choices.push(w); },
       offer: (i) => {
         let p = i instanceof Load1 ? i : undefined;
-        if (!p) { p = new Load1(i as Item, this.level); this.list.push(p); }
+        if (!p) { p = new Load1(recast(i as Item, (i as Item).to.name), this.level); this.list.push(p); }
         p.state = 'waiting'; this.stage1(p); this.focus = undefined; this.guide();
         return p;
       },

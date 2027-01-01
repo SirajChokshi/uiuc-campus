@@ -119,7 +119,7 @@ export function gigPage(g: GigsApp, id: string): PageSpec {
 
   const body = (gig: Gig, active: ActiveGig | null, offer: Offer): Child[] => {
     const k = cat(gig.category), mine = offer.state === 'mine' ? active : null, where = whereOf(app, gig);
-    const label = gig.label?.trim() || k.name, client = gig.client?.trim() ?? '';
+    const label = gig.label?.trim() || k.name, client = gig.client?.trim() ?? '', clientGender = gig.clientGender;
     const known = app.ctx.services.activities?.list?.find((x) => x.id === id);
     const past = pastOf(gig, gigs.stats(), known?.bestTime ?? 0);
     const { needs, goals } = needsOf(gig), met = needs.filter((n) => !isMissing(n)).length, { text, next } = story(gig), won = past.medal === 'gold';
@@ -144,7 +144,7 @@ export function gigPage(g: GigsApp, id: string): PageSpec {
         tint(ui, ui.div('gm-ui-tag', ui.glyph(tradeGlyph(gig)), label), k.color),
         gig.featured && !mine ? ui.div('gm-ui-tag gm-ui-tag-hot', ui.glyph('flame'), 'Top pick') : null),
       ui.div(`gm-ui-title${gig.title.length > 30 ? ' gm-ui-long' : ''}`, gig.title),
-      client ? ui.div('gm-ui-client', ui.avatar({ name: client, size: 26 }), ui.el('span', 'gm-ui-client-name', client)) : null);
+      client ? ui.div('gm-ui-client', ui.avatar({ name: client, size: 26, ...(clientGender ? { gender: clientGender } : {}) }), ui.el('span', 'gm-ui-client-name', client)) : null);
 
     const place = ui.div('gm-ui-row gm-ui-place',
       ui.div('gm-ui-place-icon', ui.glyph(here ? 'locate' : 'pin')),

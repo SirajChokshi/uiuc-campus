@@ -6,7 +6,7 @@ import type { PackHost } from '../../packs.ts';
 import type { Person } from '../../packs/encounters/stage.ts';
 import type { Rides } from '../../packs/veo/rides.ts';
 import type { BikeCtx, CastOpts, Spot } from '../../play-remix/veo/api.ts';
-import { stand } from '../../play-remix/veo/cast.ts';
+import { stand, wearer } from '../../play-remix/veo/cast.ts';
 import type { Stop } from '../../play-remix/veo/ground.ts';
 import { mixFor, pair, type Offer } from '../../play-remix/veo/offer.ts';
 import { PLAIN } from '../../play-remix/veo/plain.ts';
@@ -15,6 +15,8 @@ import type { Setup } from '../../play-remix/veo/shift.ts';
 import { rngFrom } from '../../sites.ts';
 import { questWorld, type After, type QuestSet, type SetOpts } from '../index.ts';
 import { beyond, borrow, cast, castId, noticed, standing, xz } from './keep.ts';
+import { castLook, castName, seedOf as personSeed } from '../persona.ts';
+import type { CharactersService } from '../../../characters/api.ts';
 
 export const homeSet = (s: Stop): SetOpts => ({ key: 'veo:shift', area: { at: s.at, r: 15 }, layout: '1', indoor: false });
 export const shiftSet = (S: Setup): SetOpts => ({ key: 'veo:shift:ways', area: beyond(S.board.home.at, [S.board.home.at, ...S.board.safe.map((i) => S.board.demands[i].stop.at)]), layout: '1', indoor: false });
@@ -79,22 +81,27 @@ export function hostsOf(h: PackHost, S: Setup, o: Offer, v: Vehicle) {
   return out;
 }
 
-function put(h: PackHost, set: QuestSet, id: string, name: string, at: XZ, o: CastOpts, after: After) {
-  const key = castId(h.ctx, set, id, at);
-  if (set.get(key) || !noticed(h, at)) cast(h.ctx, h.sites, set, key, at, () => stand({ ctx: h.ctx, here: h.here }, set, name, at, o), { after });
+export function veoLook(C: CharactersService | undefined, id: string, name: string, o: CastOpts, place?: string) {
+  const look = wearer(name, { ...o, look: { seed: personSeed(id), ...o.look } });
+  return castLook(look, { name, role: look.role, places: [place], keepsName: true }, C);
+}
+
+function put(h: PackHost, set: QuestSet, id: string, name: string, at: XZ, o: CastOpts, after: After, place?: string) {
+  const key = castId(h.ctx, set, id, at), look = veoLook(h.ctx.services.characters, id, name, o, place);
+  if (set.get(key) || !noticed(h, at)) cast(h.ctx, h.sites, set, key, at, () => stand({ ctx: h.ctx, here: h.here }, set, castName(name, look), at, { ...o, look }), { after, look });
 }
 
 export function stageHome(h: PackHost, rides: Rides, S: Setup, set: QuestSet, after: After) {
   const bikes = bikesFor(h.ctx, rides, set, S, S.c.home, S.first, true);
-  S.first.forEach((o, i) => { for (const q of hostsOf(h, S, o, bikes[i])) put(h, set, hostId(o, q.name), q.name, q.at, { ...q.o, face: xz(bikes[i]) }, after); });
+  S.first.forEach((o, i) => { for (const q of hostsOf(h, S, o, bikes[i])) put(h, set, hostId(o, q.name), q.name, q.at, { ...q.o, face: xz(bikes[i]) }, after, o.spot.where); });
 }
 
 export function stageHub(h: PackHost, rides: Rides, S: Setup, set: QuestSet, i: number, offers: Offer[]) {
   const d = S.board.demands[i];
   const bikes = bikesFor(h.ctx, rides, set, S, d.stop, offers, true);
-  offers.forEach((o, k) => { for (const q of hostsOf(h, S, o, bikes[k])) put(h, set, hostId(o, q.name), q.name, q.at, { ...q.o, face: xz(bikes[k]) }, 'leave'); });
+  offers.forEach((o, k) => { for (const q of hostsOf(h, S, o, bikes[k])) put(h, set, hostId(o, q.name), q.name, q.at, { ...q.o, face: xz(bikes[k]) }, 'leave', o.spot.where); });
   const { spots } = gathering(S.c, d), n = expected(d, 0, dist(S.c.home.at, d.stop.at), spots.length);
-  for (let k = 0; k < n; k++) { const w = waiter(d, k); put(h, set, w.id, w.name, spots[k], { ...w.o, face: d.stop.at }, 'leave'); }
+  for (let k = 0; k < n; k++) { const w = waiter(d, k); put(h, set, w.id, w.name, spots[k], { ...w.o, face: d.stop.at }, 'leave', d.stop.name); }
 }
 
 export const spotAt = (o: Spot, v: Vehicle): Spot => (dist(o.at, xz(v)) < 4.5 ? o : { at: xz(v), yaw: v.yaw, where: o.where ? 'nearby' : undefined, tag: o.tag });

@@ -1,8 +1,10 @@
 import { allows } from '../peaceful.ts';
+import { mayBorrow, occupied } from '../peaceful-borrow/borrow.ts';
+import { borrowOffer, watchBorrow } from './borrow.ts';
 import type { Ctx } from '../types.ts';
 import { keySeam, rideSeam } from './seams.ts';
 
-interface Ride { owner: string; driver: string; kind?: string; position: { x: number; z: number }; leftAt?: number; enterable?: boolean; unoccupied?: boolean; stolen?: boolean }
+interface Ride { owner: string; driver: string; kind?: string; name?: string; position: { x: number; z: number }; leftAt?: number; enterable?: boolean; unoccupied?: boolean; stolen?: boolean }
 interface Life { choose?(prev: Ride | null, early: number): Ride | null; early?(): Ride | null; kept?(v: Ride): boolean; label?(v: Ride): string }
 interface Fleet {
   all?: readonly Ride[];
@@ -26,6 +28,7 @@ const fleet = () => ctx?.services?.vehicles as unknown as Fleet | undefined;
 
 export function watchRides(c: Ctx) {
   ctx = c;
+  watchBorrow(fleet, mayRide, () => !!c.services?.activities?.active);
   c.events?.on?.('vehicle:enter', ({ vehicle, stolen }) => {
     const v = vehicle as unknown as Ride;
     if (!stolen) given.add(v);
@@ -35,10 +38,12 @@ export function watchRides(c: Ctx) {
 export function mayRide(v: Ride): boolean {
   if (allows('theft')) return true;
   const F = fleet();
-  const said = F?.mayUse?.(v) ?? F?.own?.mayUse?.(v) ?? rideSeam.peace?.mayUse?.(v as never);
-  if (typeof said === 'boolean') return said;
   if (F?.own?.is?.(v)) return true;
   if (keySeam.mayDrive) return keySeam.mayDrive(v as never);
+  if (mayBorrow(v)) return true;
+  if (occupied(v)) return false;
+  const said = F?.mayUse?.(v) ?? F?.own?.mayUse?.(v) ?? rideSeam.peace?.mayUse?.(v as never);
+  if (typeof said === 'boolean') return said;
   if (v.driver === 'ai' && !v.unoccupied) return false;
   if (v.stolen) return false;
   if (v === F?.starter || given.has(v) || v.leftAt === Infinity) { given.add(v); return true; }
@@ -54,6 +59,7 @@ export function strangerRide(label: string, global: boolean) {
     const v = F.life?.early?.();
     return !!v && !mayRide(v);
   }
+  if (borrowOffer(label, 'vehicle') === false) return true;
   const v = F.offered;
   if (!v || OTHER.test(label) || !BOARD.test(label)) return false;
   return !mayRide(v);

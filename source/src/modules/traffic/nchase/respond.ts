@@ -3,6 +3,7 @@ import type { Ctx } from '../../../core/types.ts';
 import type { Anim } from '../../characters/api.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Vehicle, VehicleKind } from '../../vehicles/api.ts';
+import { driverOf, knownDriver, noteWalker, seatDriver, onFoot } from '../../vehicles/occupant.ts';
 import { Wardrobe, second, type Outfit } from '../drive-firecrew/duty.ts';
 import { CAR, type Hit, type Lane } from '../graph.ts';
 import { startHeight } from '../ground.ts';
@@ -12,6 +13,7 @@ import { approach } from './approach.ts';
 import { crewLook } from './crew-look.ts';
 import { pullOut } from './depart.ts';
 import { douse, doused, hush, neglect, rekindle, tend } from './scene.ts';
+import { ridersKept, ridersOpen } from '../peaceful-borrow/borrow.ts';
 
 export interface Depot {
   surface(x: number, z: number, nearY?: number): number;
@@ -101,7 +103,8 @@ export class Responders {
     const L = this.leaving;
     if (L && (L.a.dead || this.ctx.time > L.until || L.a.v > 5 || pullOut(this.sim, L.a, L.wrecks))) this.leaving = null;
     if (this.strays.length) this.strays = this.strays.filter((v) => {
-      if (!this.alive(v) || v.driver === 'player') return false;
+      if (!this.alive(v) || v.driver === 'player' || ridersKept(v)) return false;
+      ridersOpen(v);
       if (far(v.position, this.S.player.position) < 50 || this.depot.visible(v.position.x, v.position.z)) return true;
       this.S.vehicles.remove(v);
       return false;
@@ -150,13 +153,16 @@ export class Responders {
     const modelId = kind === 'firetruck' ? V.models?.(kind).find((m) => m.tags.includes('pumper'))?.id : undefined;
     const v = V.spawn(kind, plan.x, plan.z, plan.yaw, { modelId, owner: OWNER, kinematic: true, driver: 'none', y: gy, enterable: false });
     const a = this.depot.take(v, plan.route.start.lane, plan.route.start.s, 14);
+    ridersOpen(v);
     const c: Call = { kind, wrecks: [w], x, y, z, v, a, phase: 'coming', t: 0, age: 0, crew: [], jet: null, nozzle: null, target: null, over: false, post: null, goal: plan.route.goal };
     plan.route.goal.lane.path.at(plan.route.goal.s, P);
     v.siren = true; a.siren = true;
     this.sim.setTrip(a, plan.route, P.x, P.z, () => {}, { urgent: true, speed: kind === 'firetruck' ? 20 : 22 });
     if (kind === 'firetruck') tend(w);
     this.call = c;
-    this.looks?.prepare(c, [0, 1].map(() => Math.floor(this.rng() * 1e6)));
+    const C = this.S.characters, seeds = [0, 1].map(() => Math.floor(this.rng() * 1e6));
+    this.looks?.prepare(c, seeds, knownDriver(C, v));
+    if (this.looks) seatDriver(C, v, this.looks.pick(c, seeds[0], 0).look);
   }
 
   private level(h: Hit, y: number) {
@@ -171,7 +177,7 @@ export class Responders {
   private attend(c: Call, dt: number) {
     c.t += dt; c.age += dt;
     const v = c.v, me = this.S.player.position;
-    if (!this.alive(v) || v.driver === 'player' || v.health <= 0) return this.end(c, false);
+    if (!this.alive(v) || v.driver === 'player' || ridersKept(v) || v.health <= 0) return this.end(c, false);
     if (far(me, c) > 320 && far(me, v.position) > 200) return this.end(c, true);
     switch (c.phase) {
       case 'coming': {
@@ -196,6 +202,7 @@ export class Responders {
       case 'working':
       case 'boarding':
         this.work(c, dt);
+        ridersOpen(v);
         return;
       default: { const never: never = c.phase; return never; }
     }
@@ -203,6 +210,7 @@ export class Responders {
 
   private arrive(c: Call) {
     const v = c.v;
+    const riding = driverOf(this.S.characters, v);
     this.depot.park(v);
     hush(v, true);
     this.go(c, 'working');
@@ -210,15 +218,16 @@ export class Responders {
     const seats: Hand['seat'][] = ['driver', 'passenger'];
     seats.forEach((seat, i) => {
       const seed = Math.floor(this.rng() * 1e6);
-      const kit = this.depot.outfit, { look, own } = this.looks!.pick(c, seed, i);
+      const kit = this.depot.outfit, { look, own } = this.looks!.pick(c, seed, i, i ? undefined : riding), who = crewLook(this.S.characters, v, i, look);
       const a = this.S.pedestrians?.spawnActor?.({ x: v.position.x, y: v.position.y, z: v.position.z }, v.yaw, {
-        appearance: crewLook(this.S.characters, v, i, look), anim: 'idle', greet: false, indoor: false, name: c.kind === 'firetruck' ? 'Firefighter' : 'Paramedic',
+        ...onFoot(who), anim: 'idle', greet: false, indoor: false, name: c.kind === 'firetruck' ? 'Firefighter' : 'Paramedic',
       });
       if (!a?.enter) { a?.remove(); return; }
+      noteWalker(this.S.characters, a, who);
       void a.enter(v, { seat, instant: true, role: 'companion' });
       const h: Hand = { a, seat, run: i ? this.second(c, a) : this.first(c, a), beat: null, t: 0 };
       c.crew.push(h);
-      kit?.join(c, a, i, own);
+      kit?.join(c, a, i, own && !!who.model);
     });
   }
 
@@ -270,6 +279,7 @@ export class Responders {
 
   private leave(c: Call) {
     const v = c.v;
+    if (ridersKept(v)) return this.end(c, false);
     this.tidy(c);
     v.siren = false; hush(v, false); v.unoccupied = false;
     let a = this.depot.agent(v);
@@ -299,7 +309,7 @@ export class Responders {
     for (const h of c.crew) { if (remove || h.a.vehicle) h.a.remove(); else if (h.a.dismiss) void h.a.dismiss(); else h.a.remove(); }
     this.depot.outfit?.end();
     hush(c.v, false);
-    if (remove) { this.depot.park(c.v); this.S.vehicles.remove(c.v); }
+    if (remove && !ridersKept(c.v)) { this.depot.park(c.v); this.S.vehicles.remove(c.v); }
     else if (this.alive(c.v) && !this.depot.agent(c.v)) {
       c.v.siren = false;
       this.strays.push(c.v);

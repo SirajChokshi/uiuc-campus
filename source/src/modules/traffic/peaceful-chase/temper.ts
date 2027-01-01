@@ -1,4 +1,5 @@
 import { allows } from '../../../core/peaceful.ts';
+import { calmAccusers } from '../../activities/casey-hostile/accuse.ts';
 
 type Any = (...a: any[]) => any;
 type Bag = Record<string, any>;
@@ -41,4 +42,5 @@ export function calmOwners(owners: object) {
   o.spawn = function (this: Bag, ...a: unknown[]) { if (!inside && noConfront()) return; return spawn.apply(this, a); };
   o.confront = function (this: Bag, ...a: unknown[]) { return noConfront() ? this.resign(...a) : confront.apply(this, a); };
   o.report = function (this: Bag, ...a: unknown[]) { return allows('police') ? report.apply(this, a) : quiet(); };
+  calmAccusers(o);
 }

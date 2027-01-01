@@ -1,6 +1,6 @@
 import type { XZ } from '../../../core/data.ts';
 import type { V3 } from '../../../core/physics.ts';
-import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import type { Anim, Appearance, Character, Gender, GenderVoice, Pronouns } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Agent } from '../agent.ts';
 import type { HitCause } from '../api.ts';
@@ -10,6 +10,8 @@ import type { Sight } from './cover.ts';
 import type { Brawl } from '../entry-pal/brawl.ts';
 
 export interface ActorControl {
+  readonly gender?: Gender;
+  readonly role?: string;
   hidden: boolean;
   gaze: V3 | null;
   hit(vx: number, vz: number, byPlayer: boolean, cause: HitCause, speed: number, v?: Vehicle): void;
@@ -24,6 +26,10 @@ export interface Borrower {
 
 export interface Loan {
   readonly body: Agent;
+  readonly gender?: Gender;
+  readonly role?: string;
+  readonly pronouns?: Pronouns;
+  readonly voice?: GenderVoice;
   readonly crime: boolean;
   move(vx: number, vz: number, dt: number): void;
   report(cause: HitCause, byPlayer: boolean, speed: number, crime?: boolean): void;
@@ -33,7 +39,10 @@ export interface Loan {
 
 
 export interface Rider {
+  dress?(look: Appearance): void;
   readonly body?: Character;
+  readonly gender?: Gender;
+  readonly role?: string;
   update(dt: number): void;
   dispose(): void;
   climbOut?(climb: Climb): void;

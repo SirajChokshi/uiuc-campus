@@ -5,6 +5,7 @@ import type { Actor, Ped } from '../../pedestrians/api.ts';
 import type { Lodger, Lodging } from '../../pedestrians/entry-lend/api.ts';
 import type { Part } from '../casting.ts';
 import type { Hall, Place } from '../rooms.ts';
+import { atStand } from '../people-hours9/wcs-stand.ts';
 import { isBar, temperIn, walks } from './temper.ts';
 
 interface Dwelling { part: Part; place: Place; actor: Actor | null; off: (() => void) | null; left?: boolean }
@@ -48,13 +49,13 @@ export class Scuffles<B extends Dwelling> implements Lodging {
       let l = this.known.get(id);
       if (!l) {
         const P = b.place, room = P.info.room;
-        l = { temper: temperIn(P.use?.as ?? P.info.kind, this.bar || P.use?.hours === 'night' || isBar(room.kind, room.name)), floor: this.y, taken: () => this.keep.taken(b), back: () => this.keep.back(b) };
+        l = { temper: temperIn(P.use?.as ?? P.info.kind, this.bar || P.use?.hours === 'night' || isBar(room.kind, room.name)), gender: b.part.look.gender, role: b.part.look.role, floor: this.y, taken: () => this.keep.taken(b), back: () => this.keep.back(b) };
         this.known.set(id, l);
       }
       return l;
     }
     return null;
   }
-  open(x: number, z: number) { return this.hall.W.free([x, z]); }
+  open(x: number, z: number) { return this.hall.W.free([x, z]) && !atStand(x, z, this.y); }
   way(a: XZ, b: XZ) { return this.hall.W.path(a, b, 6000); }
 }

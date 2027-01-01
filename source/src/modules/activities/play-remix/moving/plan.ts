@@ -8,6 +8,7 @@ import { forcedRound } from './debug.ts';
 import { defOf, KINDS, sliceOf } from './registry.ts';
 import { endOf, paidWork, roundsAt } from './rules.ts';
 import { allowedVariants, kindAllowed, planAllowedVariant } from '../../peaceful-missions/jobs/variants.ts';
+import { recast } from './kit.ts';
 
 export interface MovingPlan { rounds: Round[]; legs: { name: string; look: Appearance }[] }
 
@@ -76,5 +77,5 @@ export function planShift(roads: Roads, from: XZ, level: number, rng: Rng, rough
   const paid = forced ? work * 1.35 : paidWork(work, level);
   const first = rounds[0].items.find((i) => !i.hidden) ?? rounds[0].items[0];
   return { level, start: roads.origin(from, first.from.lane) ?? start, rng, roads, pay: wageFor(paid, level), room: { prefer: ['veh_car_pickup'] },
-    plan: { rounds, legs: rounds.flatMap((r) => r.items.map((i) => ({ name: i.name, look: i.look }))) } };
+    plan: { rounds, legs: rounds.flatMap((r) => r.items.map((i) => { recast(i, i.to.name); return { name: i.name, look: i.look }; })) } };
 }

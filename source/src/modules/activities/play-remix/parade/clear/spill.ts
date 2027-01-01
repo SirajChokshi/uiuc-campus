@@ -8,7 +8,8 @@ import { clamp, mix } from '../../../packs/jobs/rules.ts';
 import type { Figure } from '../../../packs/jobs/shift.ts';
 import type { PilotHint } from '../../job.ts';
 import { GOLD, kind, MARSHAL, type Place } from '../api.ts';
-import { announce, choose, friendly, go, look, other, sides, scoop, slide, spotAt, stand, stretch, timely, type Fit } from './kit.ts';
+import { announce, choose, type Fit, friendly, go, look, other, recastTale, scoop, sides, slide, spotAt, stand, stretch, timely } from './kit.ts';
+import { groupOf } from '../../persona.ts';
 
 interface Tale extends Fit {
   club: string; who: string; shirt: string; what: string; icon: Icon; items: string[]; prize: string; prizeIs: string; fx: FxKind;
@@ -50,7 +51,8 @@ export const spill = kind<Plan>({
     return spotAt(p, q, v, 12 + n * 1.6, { post: k.at, items, prize: { s: q.s + n * 7 + 4, x: -k.side * half } });
   },
   make(h, spot) {
-    const T = SPILLS[spot.variant], sh = h.sh, items: Item[] = [], top = gentle(h.hard);
+    const group = groupOf(SPILLS[spot.variant].club, true) ?? groupOf(spot.place?.name, false);
+    const T = recastTale(SPILLS[spot.variant], 'club member', group), sh = h.sh, items: Item[] = [], top = gentle(h.hard);
     let f: Figure | null = null, got = 0, bruised = 0, saved = false, told = false, closing = 0;
     const total = spot.data.items.length;
     const put = (id: string, c: XZ, yaw: number) => (id === 'cake' ? h.prop(id, c, yaw, { kind: 'exempt' }) : h.model('supplies', c, yaw, { spare: 'box', thing: { kind: 'exempt' } }));
@@ -86,7 +88,7 @@ export const spill = kind<Plan>({
         spot.data.items.forEach((q, i) => { const c = h.on(q.s, q.x).at; items.push({ o: put(T.items[i % T.items.length], c, i * 1.3), at: c, s: q.s, got: false, prize: false }); });
         const c = h.on(spot.data.prize.s, spot.data.prize.x).at;
         items.push({ o: put(T.prize, c, h.on(spot.data.prize.s).yaw), at: c, s: spot.data.prize.s, got: false, prize: true });
-        f = stand(h, spot.data.post, spot.at, look(h, T.shirt), 'wave', friendly(h, T.who));
+        f = stand(h, spot.data.post, spot.at, look(h, T.shirt, 'casual', T.who, 'club member', group), 'wave', friendly(h, T.who));
       },
       begin() {
         h.pace(mix(0.6, 0.8, h.hard)); h.hold(spot.s - 8);

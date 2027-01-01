@@ -60,7 +60,7 @@ export function shiftPerson(sh: AnyShift, f: Figure, look: Appearance) {
     return true;
   };
   const p = enrol(sh.s.ctx, f.ch, {
-    role, name, look: f.ch.appearance ?? look, activity: sh.s.activity ?? null,
+    role, name, look: f.ch.appearance && !f.ch.appearance.gender && look.gender ? { ...f.ch.appearance, gender: look.gender, role: look.role } : f.ch.appearance ?? look, activity: sh.s.activity ?? null,
     touchable: c?.open ? () => c.open!(plain()) : plain,
     seize: () => { c?.seize?.(); home = f.goal ? (f.goal === back ? home : undefined) : [f.p[0], f.p[1]]; },
     resume: (at, yaw) => {

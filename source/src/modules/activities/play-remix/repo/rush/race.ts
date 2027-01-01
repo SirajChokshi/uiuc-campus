@@ -1,3 +1,4 @@
+import type { Gender } from '../../../../characters/api.ts';
 import { pickupKindAllows } from '../../../peaceful-missions/jobs/pickup.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
@@ -11,8 +12,10 @@ import { chartOf } from '../chart.ts';
 import type { Gig, Hint, Offer, Run } from '../contract.ts';
 import { clamp, mix } from '../rules.ts';
 import { RIVAL, Rivalry } from './rivalry.ts';
+import { seatDriver } from '../../persona.ts';
+import { driverOf } from '../people.ts';
 
-export interface RaceData { rival: string; par: number }
+export interface RaceData { rival: string; rivalGender?: Gender; par: number }
 const TAUNTS = ['See you at the shop. Eventually.', 'Dez promised me that bay!', 'Nice paint. Shame about the driver.', 'Is that thing in gear?'];
 
 export const rivalPace = (lead: number, hard: number) => mix(15, 18, hard) * mix(1.25, 0.7, clamp((lead + 150) / 300));
@@ -42,6 +45,7 @@ export class Race implements Gig {
       const end = way.sample(way.length - 45).at, cut = C.way(spot.at, end, 'direct', spot.yaw) ?? way;
       this.v = r.vehicle('sedan', spot.at, spot.yaw, { driver: 'ai', color: '#7b2cf0' });
       if (!this.v) return;
+      seatDriver(r.ctx.services.characters, this.v, driverOf(who, 'rival driver', this.d.rivalGender));
       this.drv = driverFor(r.ctx, this.v, () => r.me);
       this.drv.skill = 0.8; this.drv.go(cut, { final: true });
       this.total = cut.length;

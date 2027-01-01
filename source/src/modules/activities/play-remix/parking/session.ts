@@ -11,17 +11,19 @@ import type { Lot, Pose } from '../../packs/roadtrips/lot.ts';
 import type { Paint } from '../../packs/roadtrips/props.ts';
 import { clamp, local, relative, xz, type Rng } from '../../packs/roadtrips/routes.ts';
 import { fit, overlap, PAR, parkPoints, parkWord, tolerance, touches, type Box, type Fit, type Level } from '../../packs/roadtrips/rules.ts';
-import { boxOf, dressed, Person, Trip } from '../../packs/roadtrips/trip.ts';
+import { boxOf, Person, Trip } from '../../packs/roadtrips/trip.ts';
 import { BAD, GOOD, WARN, type Row } from '../../packs/roadtrips/ui.ts';
 import { VEGA } from '../../packs/roadtrips/voices.ts';
 import { tripCones, tripPerson } from '../../play-real/jobs/trips.ts';
 import type { Cone, Grounds } from '../../play-world/parking/course.ts';
 import { questWorld } from '../../play-world/index.ts';
 import { kit } from '../../plan.ts';
-import { marks, RIDES, spotPoints, tipLeft, worthOf, type Drill, type Guest } from './drills.ts';
+import { COACH_GENDER, type Drill, type Guest, guestLook, marks, RIDES, spotPoints, tipLeft, worthOf } from './drills.ts';
 import type { Layout, Spot } from './layout.ts';
 import { CALMER, FUSS, GOAL, KNOCK, QUIRK, SAY, spotName } from './lines.ts';
 import { alarmAt, blowOf, cost, MOST_LOST, Patience, severity, shuffle } from './temper.ts';
+import { actorOf, castLook, keepLook } from '../persona.ts';
+import { tripLook } from '../trip-cast.ts';
 
 const COACH = 'Coach Vega', BLUE = '#6aa8ff', GOLD = '#ffb52e';
 
@@ -111,13 +113,13 @@ export class Drills extends Trip {
     if (this.valet) this.lineUp();
     const first = this.course.spots[0];
     const at = this.stand(first, 4) ?? local(this.lot.aisle.origin, this.lot.aisle.yaw, 0, this.lot.aisle.half + 1.5);
-    this.coach = this.person(dressed(s.ctx, { seed: 4410, outfit: 'casual', shirt: '#2f7fe0', backpack: false }, 'female', /jogger|athlete/), at, kit.yawTo(at, this.here), 'wave');
+    this.coach = this.person(tripLook(s.ctx, { seed: 4410, outfit: 'casual', shirt: '#2f7fe0', backpack: false }, { role: 'coach', name: COACH, gender: COACH_GENDER }, /jogger|athlete/), at, kit.yawTo(at, this.here), 'wave', COACH);
     for (const b of this.course.spots) if (b.watcher && !s.sites.blocked(b.watcher, 0.4) && this.open(b.watcher, 0, 0.8, 0.8)) {
-      this.person(kit.student(this.rng, { outfit: 'casual', backpack: false }), b.watcher, kit.yawTo(b.watcher, b.at), b.spec.quirk === 'classic' ? 'hands_on_hips' : 'cheer');
+      this.person(castLook(kit.student(this.rng, { outfit: 'casual', backpack: false }), { role: 'spectator' }), b.watcher, kit.yawTo(b.watcher, b.at), b.spec.quirk === 'classic' ? 'hands_on_hips' : 'cheer');
     }
     for (const w of this.queue) {
       const by = local(xz(w.v), w.v.yaw, -0.8, w.v.size.x / 2 + 0.9);
-      if (!s.sites.blocked(by, 0.3)) w.f = this.person(kit.student(this.rng, { outfit: 'casual', backpack: false }), by, w.v.yaw, w.g.patience < 80 ? 'hands_on_hips' : 'idle');
+      if (!s.sites.blocked(by, 0.3)) w.f = this.person(guestLook(w.g, kit.student(this.rng, { outfit: 'casual', backpack: false }), this.S.characters), by, w.v.yaw, w.g.patience < 80 ? 'hands_on_hips' : 'idle', w.g.name);
     }
     this.talk.must(s.retried ? VEGA.again : this.drill.brief);
     if (this.valet) { this.focus = first; this.now = this.fitOf(first); this.toChoose(); }
@@ -127,9 +129,10 @@ export class Drills extends Trip {
     }
   }
 
-  override person(look: Appearance, p: XZ, yaw: number, anim: Anim = 'idle'): Person | null {
+  override person(plain: Appearance, p: XZ, yaw: number, anim: Anim = 'idle', name?: string): Person | null {
+    const look = keepLook(plain, { role: 'spectator', name }, this.S.characters);
     try {
-      const a = this.S.pedestrians?.spawnActor?.(p, yaw, { appearance: look, anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen: true });
+      const a = this.S.pedestrians?.spawnActor?.(p, yaw, { ...actorOf(look), gender: look.gender, role: look.role, ...(name ? { name } : {}), anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen: true });
       if (!a) return null;
       const f = new Person(a); this.people.push(f); tripPerson(this, f, look); return f;
     } catch (e) { console.warn('[roadtrips] person', e); return null; }

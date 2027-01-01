@@ -1,4 +1,6 @@
+import type { Gender } from '../characters/api.ts';
 import { Synth, crossfadeLoop, fadeEdges, mulberry, normalize, wrapLoop, type Pcm } from './dsp.ts';
+import { inVoice } from './voice/synth.ts';
 
 export type Bus = 'sfx' | 'ambience' | 'music' | 'ui' | 'stinger';
 
@@ -46,7 +48,7 @@ function renderChannel(d: SoundDef, variant: number, ch: number, bare: boolean) 
   return fadeEdges(s.buf, d.rate, 0.0005, Math.min(0.5, d.dur * 0.15));
 }
 
-export function renderSound(d: SoundDef, variant = 0, bare = false): Pcm {
-  const ch = d.stereo ? [renderChannel(d, variant, 0, bare), renderChannel(d, variant, 1, bare)] : [renderChannel(d, variant, 0, bare)];
+export function renderSound(d: SoundDef, variant = 0, bare = false, gender?: Gender | null): Pcm {
+  const ch = inVoice(gender, () => (d.stereo ? [renderChannel(d, variant, 0, bare), renderChannel(d, variant, 1, bare)] : [renderChannel(d, variant, 0, bare)]));
   return normalize({ rate: d.rate, ch }, d.level, !!d.loop);
 }

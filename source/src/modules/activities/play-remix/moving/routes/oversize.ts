@@ -8,6 +8,7 @@ import { FLOATS, TALL, WIDE } from './cargo.ts';
 import type { Roads } from '../../../packs/jobs/roads.ts';
 import { roadAt, type Fork } from './fork.ts';
 import { forkedKind } from './run.ts';
+import { castLook } from '../../persona.ts';
 
 const expect = ({ n }: { n: number }) => ({ short: [0.95, n * 1.5] as [number, number], long: [0.98, 0] as [number, number] });
 const CHEERS = 3, CHEER = 0.03;
@@ -65,7 +66,7 @@ export const oversize = forkedKind('routes-oversize', ['open', 'mid'], {
             if (!h.staged && dist(c, h.here) < 60) continue;
             const folk: Figure[] = [];
             for (const p of spots) {
-              const f = sh.person(p, kit.yawTo(p, c), kit.student(h.rng, { outfit: 'casual', backpack: false }), 'cheer', 'wave');
+              const f = sh.person(p, kit.yawTo(p, c), castLook(kit.student(h.rng, { outfit: 'casual', backpack: false }), { role: 'spectator' }), 'cheer', 'wave');
               if (f) { f.watch(sh.ride); folk.push(f); h.cleanup(() => sh.dismiss(f, 'wave', 1)); }
             }
             fans.push({ at: c, s, folk, done: false });

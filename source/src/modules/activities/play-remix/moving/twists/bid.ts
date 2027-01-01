@@ -6,6 +6,7 @@ import type { Figure } from '../../../packs/jobs/shift.ts';
 import { kind, type Drop, type PlanCtx } from '../api.ts';
 import { customer, dropoff, item, metres, parFor, pickCargo, pickup, round } from '../kit.ts';
 import { along, brief, fitting, aside, kerbside, midway, noPets, Offer, one, rush, Scene, short, variantOf, wild } from './common.ts';
+import { keepLook } from '../../persona.ts';
 
 const VARIANTS = ['auction', 'fussy', 'comeback'] as const;
 type V = (typeof VARIANTS)[number];
@@ -27,12 +28,12 @@ interface Data { v: V; a: string; b: string; look: Appearance; alt: Stop; toA: n
 export const bid = kind<Data>({
   id: 'twists-bid', slots: ['mid'], variants: VARIANTS,
   plan: (c) => brief(c, 75, () => lay(c)),
-  dress: (r, roads) => ({ folk: [{ at: kerbside({ roads }, r.data.alt, 1, 0)[0] ?? r.data.alt.curb, face: r.data.alt.center, look: r.data.look }] }),
+  dress: (r, roads) => ({ folk: [{ at: kerbside({ roads }, r.data.alt, 1, 0)[0] ?? r.data.alt.curb, face: r.data.alt.center, look: keepLook(r.data.look, { role: 'customer', name: r.data.b }) }] }),
   play(h, r) {
     const D = r.data, p = h.pieces[0], clock = new Offer(), scene = new Scene(h);
     const any = <T>(l: readonly T[]) => l[Math.floor(h.rng() * l.length)];
     const spot = kerbside(h, D.alt, 1, 0)[0] ?? D.alt.curb;
-    const rival: Figure | null = scene.person(spot, D.alt.center, D.look);
+    const rival: Figure | null = scene.person(spot, D.alt.center, keepLook(D.look, { role: 'customer', name: D.b }));
     let open = false, lapsed = false, goB = false, raised = false, withdraw = () => {};
     const offer = () => {
       if (open) return;

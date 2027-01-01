@@ -181,7 +181,7 @@ export function bootPlan(cfg, H) {
       if (!src || m.state !== LIVE) continue;
       const copy = copies.get(l);
       if (!copy) {
-        if (!l.breading) { l.breading = true; busy++; H.loadPiece(l, { prio: -20 }, (r) => { l.breading = false; busy--; if (r) { copies.set(l, r.parts[0]); placeInsts(); } H.changed(); }); }
+        if (!l.breading) { l.breading = true; busy++; H.loadPiece(l, { prio: -20, ghost: true }, (r) => { l.breading = false; busy--; if (r) { copies.set(l, r.parts[0]); placeInsts(); } H.changed(); }); }
         continue;
       }
       waiting.splice(i, 1);
@@ -239,6 +239,7 @@ export function bootPlan(cfg, H) {
       if (H.governed && !raised) {
         // Counted as pending, so that a settle does not end in the gap before the textures are raised.
         if (H.cells.some((c) => c.state === LOADING)) { if (!pump.gap) { pump.gap = true; busy++; setTimeout(() => { pump.gap = false; busy--; pump(); }, 100); } return; }
+        if (restoring) { if (!pump.gap) { pump.gap = true; busy++; setTimeout(() => { pump.gap = false; busy--; pump(); }, 100); } return; }
         raised = true; busy++;
         const list = [...coarse].filter((t) => t.state === LIVE && H.moves(t));
         for (const t of list) { coarse.delete(t); roaming?.low.add(t); }
@@ -251,8 +252,18 @@ export function bootPlan(cfg, H) {
     }
     H.changed();
   }
+  /** Coarse copies the fill left behind go to the governor. */
+  function free(t) {
+    if (!coarse.delete(t)) return;
+    H.unplace?.(t);
+    if (t.mp) delete t.mp.bheld;
+    if (t.state !== LIVE) return;
+    if (t.kind !== 'color' && t.had === 0 && !t.mp?.busy && !t.texLost) H.startTex(t, () => H.resettle?.(t));
+    else H.resettle?.(t);
+  }
   function finish() {
     for (const t of [...stands.values()]) dropStand(t);
+    for (const t of [...coarse]) free(t);
     phase = 'done'; copies.clear(); for (const id of [...ahead.keys()]) forget(id); fill.phase(H.governed ? 'play' : 'off');
     for (const c of H.cells) { c.binst = c.stands = c.allModels = c.sc = null; c.bqueued = false; }
     for (const t of H.texs) { t.blow = null; t.bspots = t.bfrom = null; }
@@ -262,18 +273,21 @@ export function bootPlan(cfg, H) {
     H.ended();
     H.plan();
   }
+  let restoring = 0;
   /** Replaces a coarse copy by what the loader wants now. */
   function fillTex(t, end) {
-    if (rising.has(t)) { rising.get(t).push(end); return; }
+    if (rising.has(t)) { rising.get(t).push(rising.get(t).restoring ? () => fillTex(t, end) : end); return; }
     if (!coarse.has(t) || t.state !== LIVE) return end();
     H.unplace?.(t);
     coarse.delete(t);
+    if (t.mp) delete t.mp.bheld;
     rising.set(t, [end]);
     H.startTex(t, () => {
       const w = rising.get(t) ?? [];
       rising.delete(t);
       if (t.state === LIVE) H.resettle?.(t);
       for (const f of w) f();
+      if (t.state === LIVE) H.resettle?.(t);
     });
   }
   /** Texels across that the spots of a texture ask for from the eye. */
@@ -576,6 +590,37 @@ export function bootPlan(cfg, H) {
           H.emit({ op: 'tex', id: t.id, cls, low: true, kind: t.kind, users: (t.packed ??= Int32Array.from(t.users)), size: r.size, format: r.format, buf: r.buf, offs: r.offs }, r.buf);
           H.settle(t, LIVE);
           if (phase === 'fill' && !(H.governed && !raised && H.moves(t))) { later('tex', 0, (end) => fillTex(t, end)); pump(); }
+          else if (phase === 'done') free(t);
+        });
+      });
+      return true;
+    },
+    /** Sends the coarse copy of `t` again where the renderer lost it. False when `t` is not held coarse. */
+    restore(t, done) {
+      if (rising.has(t)) { rising.get(t).push(done); return true; }
+      if (!coarse.has(t) || !t.blow) return false;
+      const gen = (t.gen = (t.gen ?? 0) + 1);
+      rising.set(t, Object.assign([done], { begun: true, restoring: true }));
+      restoring++;
+      const end = (ok) => {
+        const w = rising.get(t) ?? [];
+        rising.delete(t);
+        restoring--;
+        if (!ok && t.gen === gen && t.state === LIVE) { coarse.delete(t); H.unplace?.(t); if (t.mp) delete t.mp.bheld; }
+        for (const f of w) f(ok);
+        if (phase === 'fill') pump();
+      };
+      H.read(t.blow, t, (bytes) => {
+        if (!bytes) return end(false);
+        const how = { mode: H.mode, mask: t.mask || 15, cut: t.cut, want: t.want === 'rgba' ? 'rgba' : 'bc7', plain: false };
+        H.decode({ type: 'tex', bytes, cls: 0, kind: t.kind, how }, t, (r) => {
+          if (!r || r.bitmap) { r?.bitmap?.close(); return end(false); }
+          if (t.gen !== gen || t.state !== LIVE) return end(false);
+          const cls = H.moves(t) ? 0 : Math.max(0, H.kept(t));
+          if (H.moves(t) || t.mp) t.had = cls;
+          t.raw = undefined;
+          H.emit({ op: 'tex', id: t.id, cls, low: true, kind: t.kind, users: (t.packed ??= Int32Array.from(t.users)), size: r.size, format: r.format, buf: r.buf, offs: r.offs }, r.buf);
+          end(true);
         });
       });
       return true;
@@ -588,9 +633,9 @@ export function bootPlan(cfg, H) {
         return false;
       }
       if (!coarse.has(t)) return false;
-      if (phase === 'hold') {
-        // Held back until the fill. The old promoter would ask again at once unless told the class is met.
-        t.had = H.kept(t);
+      if (phase === 'hold' && !t.texLost) {
+        // Held back until the fill, which replaces the copy.
+        if (t.mp) t.mp.bheld = true;
         queueMicrotask(done);
         return true;
       }
@@ -612,9 +657,10 @@ export function bootPlan(cfg, H) {
     },
     borrow: (r) => borrow?.before(r),
     gone(r) {
-      if (coarse.delete(r)) { H.unplace?.(r); r.bgoal = undefined; }
+      if (coarse.delete(r)) { H.unplace?.(r); r.bgoal = undefined; if (r.mp) delete r.mp.bheld; }
       if (partial.delete(r) || r.bgot) { r.bgot = null; r.bgen = (r.bgen ?? 0) + 1; }
     },
+    owesModel: (m, k) => !!m.bmore || (partial.has(m) && (!m.bgot?.has(k) || !queue.some((q) => q.at === m))),
     stopped(c) {
       trimmed.delete(c); c.binst = null;
       if (c.bafter) { const f = c.bafter; c.bafter = null; f(); }

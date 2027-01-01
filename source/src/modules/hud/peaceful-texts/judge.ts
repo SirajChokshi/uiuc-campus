@@ -1,6 +1,8 @@
 import { peaceful } from '../../../core/peaceful.ts';
 import { markerAllowed, missionAllowed, type MissionLike } from '../peaceful-hud/allowed.ts';
 import type { Attachment, Contact, Photo, Reply, TextSpec } from '../phone-os/api.ts';
+import { borrowBlame } from '../../../core/peaceful-theft/borrow.ts';
+import { borrowWords } from '../peaceful-hud/borrow.ts';
 import { roughId, roughText } from './words.ts';
 
 interface Acts { allowed?(m: string | MissionLike): boolean; list?: readonly MissionLike[]; gigs?: { get?(id: string): unknown } }
@@ -8,7 +10,7 @@ interface Known { acts(): Acts | null | undefined; photo?(id: string): Photo | u
 
 const LASTING = /^(story\.|life\.|cabby\.|gigs\.|campus\.board$|vehicles[:.]|garage[:.]|transit[:.]|veo)/;
 const OWN = /^(vehicles[:.]|garage[:.]|own[-_.]car|starter)/;
-const OWN_WORDS = /\b(your (own )?car|free car|call your car|starter car)\b/i;
+const OWN_WORDS = /\b(your (own )?car|free car|call your car|starter car|borrowed (car|bike|vehicle|ride))\b/i;
 const REMOVED = /^(encounters-(chase|bike|joyride|getaway|prankster)|sparring|jobs-pursuit|garage-pickup)/;
 const LISTED = /^(encounters-(sprint|relay|search|challenge|lift|stranded)$|errands-|explore-|pastimes-|quadlife-|skate-|racing-|roadtrips-|veo|jobs-(medic|care|fire|moving|parade)|garage-showoff$|story-|intro)/;
 const REMOVED_NAMES = ['car pickup for dez', 'patrol pursuit', 'boxing club', 'stop that thief!', 'stolen wheels', 'getaway car', 'joyrider', 'prankster on the loose'];
@@ -149,7 +151,7 @@ export function textAllowed(s: string | null | undefined): boolean {
   if (calmLines.has(t)) return true;
   if (calmNames.has(plain(t)) || calmShapes.some((r) => r.test(t))) return true;
   if (namesRough(t)) return false;
-  return !roughText(t) && !roughShapes.some((r) => r.test(t));
+  return !roughText(t) && !roughShapes.some((r) => r.test(t)) && !borrowBlame(t, false);
 }
 
 export const artAllowed = (name: string | null | undefined) => !peaceful() || !name || !roughId(name);
@@ -250,14 +252,16 @@ export function calmText(t: TextSpec, who?: Contact): TextSpec | null {
   if (!peaceful()) return t;
   learnJobs();
   if (!contactAllowed(t.from, who) || (t.by && !contactAllowed(t.by)) || !idAllowed(t.once) || !idAllowed(t.prompt) || !attachAllowed(t.attach)) return null;
-  const parts = Array.isArray(t.text) ? (t.text as readonly string[]) : t.text ? [t.text as string] : [];
+  const said = Array.isArray(t.text) ? (t.text as readonly string[]) : t.text ? [t.text as string] : [];
+  const parts = said.map(borrowWords), fixed = parts.some((p, i) => p !== said[i]);
   const kept = parts.filter((p) => textAllowed(p));
   const replies = Array.isArray(t.replies) ? (t.replies as Reply[]) : [];
   const left = calmReplies(replies);
   if (replies.length && !left.length) return null;
+  if (kept.length === parts.length && fixed) return { ...t, text: Array.isArray(t.text) ? kept : kept[0], ...(replies.length && { replies: left }) };
   if (kept.length === parts.length) return left === replies ? t : { ...t, replies: left };
   if (!kept.length || !LASTING.test(t.from) || parts.some((p) => namesRough(p) || roughLines.has(tidy(p)))) return null;
   return { ...t, text: kept, ...(replies.length && { replies: left }) };
 }
 
-export const calmBlock = (s: string) => (!peaceful() || textAllowed(s) ? s : 'Not available right now');
+export const calmBlock = (s: string) => (textAllowed(borrowWords(s)) ? borrowWords(s) : 'Not available right now');

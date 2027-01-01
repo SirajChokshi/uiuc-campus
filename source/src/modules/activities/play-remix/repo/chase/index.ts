@@ -1,6 +1,5 @@
 import { pickupKindAllows } from '../../../peaceful-missions/jobs/pickup.ts';
 import type { XZ } from '../../../../../core/data.ts';
-import type { Appearance } from '../../../../characters/api.ts';
 import type { Takedown, TakedownCause, Vehicle } from '../../../../vehicles/api.ts';
 import { dist, type Path } from '../../../graph.ts';
 import { where } from '../../../packs/garage/parking.ts';
@@ -18,6 +17,7 @@ import { gigDef, type Folk, type Gig, type Hint, type Offer, type Place, type Ru
 import { clamp, mix, mmss, paceScore } from '../rules.ts';
 import { Battering, OWNER } from './bumps.ts';
 import { BORROWERS, type Borrower } from './cast.ts';
+import { type CastLook, recurringLook, seatDriver } from '../../persona.ts';
 
 interface Data { who: Borrower; style: DriveStyle; dest: Place | null; limit: number }
 type Stage = 'find' | 'show' | 'chase' | 'stopping' | 'free';
@@ -32,14 +32,14 @@ class Chase implements Gig {
   stage: Stage = 'find';
   private r: Run; private o: Offer<Data>; private d: Data; private routes: Routes;
   private drv: Driver | null = null; private td: Takedown | null = null; private tac: Tactics | null = null;
-  private look: Appearance; private out: Folk | null = null;
+  private look: CastLook; private out: Folk | null = null;
   private t = 0; private pace = 0; private lost = 0; private wedged = 0; private owed = 0; private bumps: Battering; private bumpAt = -9;
   private shame = 0; private honkAt = -9; private alarm = 0; private how: How = 'rough'; private lastPit = false; private wait = 0;
   private destOff: (() => void) | null = null; private fretted = false; private own = 1;
 
   constructor(r: Run, o: Offer<Data>) {
     this.r = r; this.o = o; this.d = o.data; this.routes = chartOf(r.sites); this.bumps = new Battering(r.rng);
-    this.look = r.ctx.services.characters?.castFor?.(this.d.who.who) ?? { ...kit.student(r.rng), backpack: false };
+    this.look = recurringLook(r.ctx.services.characters, this.d.who.who, { ...kit.student(r.rng), backpack: false }, 'borrower');
   }
   private get name() { return this.d.who.name; }
   private get mine(): Vehicle | null { const v = this.r.s.car; return v && v !== this.r.car && v.size.x > 1.2 ? v : null; }
@@ -76,7 +76,7 @@ class Chase implements Gig {
     const v = r.spawnCar(spot, { driver: 'ai' });
     if (!v) return;
     r.lock(`${this.name} is still driving`);
-    r.ctx.services.characters?.setDriver?.(v, this.look);
+    seatDriver(r.ctx.services.characters, v, this.look);
     this.drv = driverFor(r.ctx, v, () => r.me);
     if (this.o.variant === 'showoff') { this.stage = 'show'; v.indicator = 'hazard'; r.goal(`Sneak up on ${this.name}`, where(v)); }
     else { this.drv.speed = 9; this.drv.go(path, { calm: true }); }

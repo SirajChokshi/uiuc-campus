@@ -11,6 +11,7 @@ export const classicAllowed = (a: string) => !peaceful() || (idAllowed(a) && (a 
 export function classicName(a: string, label: string, g = ''): string {
   if (!peaceful()) return label;
   if (a === 'attack' && (!sayable(label) || /^vehicle action$/i.test(label))) return (context(g) === 'drive' ? carAction() : footAction()) || carAction();
+  if (a === 'vehicle' && context(g) === 'foot' && /\b(?:your|own) car\b|\bveo\b/i.test(label)) return 'Enter vehicle (Your car, any empty vehicle or bus)';
   return sayable(label) ? label : '';
 }
 

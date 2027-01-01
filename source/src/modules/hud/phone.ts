@@ -12,6 +12,7 @@ import { flavorWhen, leads, topicStyle } from './flavor.ts';
 import { engaged, heading, reroute, routeRows } from '../activities/ncol2/enroute.ts';
 import { noteRun, runChanged } from './nmission/stale.ts';
 import { objectiveInUnits } from './move-guide/units.ts';
+import { companyEl } from './casey-objective/line.ts';
 import { phoneToPack } from './ninput/quickheal.ts';
 import { quickPick } from './ninput/quickpick.ts';
 import { medalOf, medalTag, restart, shortcuts, withoutMedal } from './gameplay.ts';
@@ -126,7 +127,7 @@ export class Phone implements Screen {
     noteRun(this, A);
     const links = shortcuts(app.ctx.services, app.ctx.interactions), link = (q: (typeof links)[number]) => this.nav.add(row(q.label, q.detail, chip(q.icon, q.color)), this.done(q.run), { disabled: q.disabled });
     if (o) {
-      this.nav.note(h('div', 'gc-info gc-current', text('div', 'gc-eyebrow', `${heading(A)} · ${o.title}`), text('p', '', say(o.text)), text('div', 'gc-muted', [o.progress, isXZ(o.target) ? app.goal.shown(app.settings.metric) : '', typeof o.timeLeft === 'number' ? timer(o.timeLeft) : ''].filter(Boolean).join(' · '))));
+      this.nav.note(h('div', 'gc-info gc-current', text('div', 'gc-eyebrow', `${heading(A)} · ${o.title}`), text('p', '', say(o.text)), companyEl(o, A?.active), text('div', 'gc-muted', [o.progress, isXZ(o.target) ? app.goal.shown(app.settings.metric) : '', typeof o.timeLeft === 'number' ? timer(o.timeLeft) : ''].filter(Boolean).join(' · '))));
       if (A.enRoute) for (const q of routeRows(A, links, (fn) => this.done(fn), (app.ctx.services.police?.level ?? 0) > 0)) this.nav.add(row(q.label, q.detail, chip(q.icon, q.color)), q.run, { disabled: q.disabled });
       else this.nav.add(row('Abandon activity', undefined, chip('close', '#e5484d')), () => this.open('Abandon activity?', () => {
         this.info(`Your progress in ${o.title} will be lost.`);

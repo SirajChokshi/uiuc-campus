@@ -5,13 +5,14 @@ import { inHours } from '../../lore.ts';
 import type { Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
+import { HOSTS } from './people.ts';
 import { brief, the, yearOf, type Fact, type Gazetteer, type Sight } from './gazetteer.ts';
 import { Outing, outingPlan, type Beat, type Goal } from './outing.ts';
 import type { Prop } from './props.ts';
 import { chainStops, clamp, flameRate, legBurn, paceScore } from './rules.ts';
 
 export const LANTERN_REWARD = kit.wage(160, 1.05);
-const HOST = 'Luz';
+const HOST = HOSTS.lantern.name;
 const WARM = 0xffa94d;
 
 export interface LanternStop { g: Sight; f?: Fact }
@@ -51,7 +52,7 @@ class WalkRun extends Outing {
   constructor(s: Session, stops: LanternStop[], rng: () => number, par: number, again: boolean) {
     super(s); this.stops = stops; this.rng = rng; this.par = par;
     this.hand = this.props.make('hand', this.P.position, 0, WARM); this.hand.o.visible = false;
-    const host = this.person(HOST, s.sites.nearby(this.here, 2.5, 4, this.P.yaw + 0.7), { seed: 6120, outfit: 'casual', backpack: false });
+    const host = this.person(HOST, s.sites.nearby(this.here, 2.5, 4, this.P.yaw + 0.7), HOSTS.lantern.look);
     host.stand(this.here); host.gesture('wave');
     const env = this.ctx.services.env;
     this.ui.set({ eye: 'Lantern walk', title: 'Wait for dusk', body: '' });

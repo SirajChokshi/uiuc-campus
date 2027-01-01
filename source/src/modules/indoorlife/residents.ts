@@ -4,7 +4,7 @@ import { makeRng } from '../../core/load.ts';
 import type { Ctx } from '../../core/types.ts';
 import { noteSurface } from '../characters/animcrowd/ontable.ts';
 import { noteBackrest } from '../characters/climb/sit/lounge.ts';
-import type { Anim, Appearance } from '../characters/api.ts';
+import type { Anim } from '../characters/api.ts';
 import type { FloorSurvey, RoomInfo } from '../interiors/api.ts';
 import type { Dweller, HomeFloor, HomeUse, Residence, Residences, Resident } from './api.ts';
 import { dress, type Part } from './casting.ts';
@@ -12,6 +12,7 @@ import { cushions } from './cushions.ts';
 import { beside, dist, yawTo } from './grid.ts';
 import { COOKING, pastime, tableBefore } from './pastimes.ts';
 import { Populace } from './people.ts';
+import { nameHall, residentLook } from './people-hours9/gender-cast.ts';
 import { steady } from './regulars.ts';
 import { busyness, Hall, seatsOf, USES, venueOf, type Seat, type Station, type Use } from './rooms.ts';
 import { screensBefore } from './screens.ts';
@@ -122,6 +123,7 @@ export class Residents {
     const survey: FloorSurvey = { grid: R.grid, items: () => R.items, people: [], ways: [], reached: () => true, kindOf: (r) => r.kind, floorName: () => '', dismissCrowd() {} };
     const hall = new Hall(rooms, survey, { ...venueOf('dorm'), quiet: false }, true);
     chosen.set(hall, (p) => (this.cast?.rooms.get(p.i) ?? []).slice());
+    this.named(R, hall);
     hall.busy = () => true;
     const g = R.grid, c = Math.cos(g.yaw), s = Math.sin(g.yaw), W = (u: number, v: number): XZ => [g.origin[0] + u * c + v * s, g.origin[1] - u * s + v * c];
     const w = g.w * g.cell, d = g.h * g.cell;
@@ -194,7 +196,14 @@ export class Residents {
     return !this.people!.list().some((b) => seen([b.x, b.z])) && !next.some((r) => seen('seat' in r ? F.seats[r.seat].at : F.posts[r.room][r.post].at));
   }
 
+  private named(R: Residence, hall: Hall) {
+    const asset = this.ctx?.assets?.get(R.home), home = this.ctx?.data?.homes?.find((h) => h.id === R.home);
+    const b = home && this.ctx?.data?.buildings?.find((q) => q.id === home.buildingId);
+    nameHall(hall, [R.name, home?.name, asset?.name, b?.name, R.home.replace(/[_-]+/g, ' ')], b?.kind ?? 'house', undefined, undefined, R.y, this.ctx?.services.characters);
+  }
+
   private make(R: Residence, F: Read, list: Resident[], sign: string): Cast {
+    this.named(R, F.hall);
     const rooms = new Map<number, Member[]>(), groups = new Map<number, { id: number; at: XZ; lively: boolean }>();
     for (const r of list) {
       if ('seat' in r || r.group === undefined || groups.has(r.group)) continue;
@@ -206,7 +215,8 @@ export class Residents {
     for (const [n, r] of list.entries()) {
       const place = F.hall.places[r.room], home = R.rooms[r.room].use!, use: Use = USES[LIKE[home][1]];
       const rnd = makeRng(this.ctx.config.seed ?? 1, `resident:${R.home}:${r.who}`);
-      const look: Appearance = { ...dress(F.hall, USES.lounge, rnd, false, true), backpack: false }, pace = 1 + rnd() * 0.25;
+      const look = residentLook(R.home, r, F.hall, place, { ...dress(F.hall, USES.lounge, rnd, false, true), backpack: false }), pace = 1 + rnd() * 0.25;
+      if (!look) continue;
       let tpl: Part;
       if ('seat' in r) {
         const seat = F.seats[r.seat];

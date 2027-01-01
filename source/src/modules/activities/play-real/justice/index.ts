@@ -1,3 +1,5 @@
+import { voiceOf } from '../../../characters/api.ts';
+import { shownGender } from '../../play-story/people.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import { beHeard } from '../../../hud/njack/heard.ts';
 import type { Ped } from '../../../pedestrians/api.ts';
@@ -134,7 +136,7 @@ export class Justice {
     const q = ped.position;
     beHeard(q);
     const hurt = p === o.person && (o.down || o.ko);
-    this.ctx.events.emit('ped:say', { text, x: q.x, y: q.y + 1.95, z: q.z, ped, name: speaker(p, o.activity?.kind ?? ''), kind: hurt ? 'pain' : 'annoyed' });
+    this.ctx.events.emit('ped:say', { text, x: q.x, y: q.y + 1.95, z: q.z, ped, name: speaker(p, o.activity?.kind ?? ''), kind: hurt ? 'pain' : 'annoyed', gender: shownGender(p), voice: voiceOf(shownGender(p), p.look?.seed ?? p.id) });
   }
 
   private scare(o: Offence, p: Person) {

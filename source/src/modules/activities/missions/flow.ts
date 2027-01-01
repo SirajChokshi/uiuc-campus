@@ -9,6 +9,7 @@ import { keepAccounts } from '../../../core/peaceful-theft/ledger.ts';
 import { askMissions, type Missions } from '../../../core/peaceful-theft/missions.ts';
 import { clearWay, noteStart, wayBack, type Back } from '../nmission/restart.ts';
 import { expectGreeters } from '../play-world/gigs/greeters.ts';
+import { walkAlone } from '../free-roam/alone-hook.ts';
 import { PAD_BINDINGS, type Action } from '../../../core/input.ts';
 import { tripCover } from '../travelui.ts';
 import { failNote } from '../nmission/failnote.ts';
@@ -40,8 +41,10 @@ import { Company } from './gigs/company.ts';
 import { extendOpening, rideOf } from './opening.ts';
 import { dashHeading } from '../njobs/nightshift.ts';
 import { dashOf, DASH_RECOVERY, deepenJobs, jobOf } from './jobs.ts';
+import { castPlan, type KeptPerson } from './cast.ts';
 import { DashMeter, Meter, type Tab } from './meter.ts';
 import { mendObjective } from '../play-fix/tours/race.ts';
+import { companyOnApproach, leadOf, showCompany } from '../casey-objective/objective.ts';
 import { People } from './people.ts';
 import { recommend, walkable, type Mood } from './recommend.ts';
 import { dismountHint } from '../nmission/dismount.ts';
@@ -52,6 +55,7 @@ interface Attempt {
   outdoors: boolean;
   claimed: Set<number>;
   retried: boolean;
+  cast?: KeptPerson[];
 }
 export interface LiveRun {
   guide?: Path;
@@ -139,7 +143,7 @@ export class Flow {
     keepAccounts(d, ctx.state);
     this.career = new Career(eco);
     this.cards = new Cards(ctx.ui);
-    this.people = new People(d); this.nudge = new Nudge(ctx);
+    this.people = new People(d); this.nudge = new Nudge(ctx); companyOnApproach(ctx.services.activities as Parameters<typeof companyOnApproach>[0]);
     this.guided = q.has('guide') || (!ctx.config.capture && !q.has('noguide'));
     const all = d.list() as Activity[];
     this.career.backfill(withParked(ctx.state), all.map((a) => ({ slot: b.slot(a), kind: a.kind })));
@@ -148,7 +152,7 @@ export class Flow {
     deepenJobs(all, d.sites, () => ({ level: this.reputation.level, owns: this.career.owns, walk: (a, b) => this.walkLength(a, b) }));
     this.company = new Company(d, this.people, (title, parts, secs) => { this.cards.pop(title, parts); this.popLeft = secs; });
     const ev = ctx.events;
-    watchWins(ctx);
+    watchWins(ctx); walkAlone(this, d, b);
     ev.on('activity:collected', () => this.trickle(KEEPSAKE_POINTS));
     ev.on('activity:discovered', () => this.trickle(DISCOVERY_POINTS));
     ev.on('player:died', () => { if (b.run()) this.cause = ['down', 'You wiped out']; });
@@ -187,7 +191,9 @@ export class Flow {
     };
     const nth = t.retried && a.pack ? Math.max(t.n, 1) : t.n;
     this.company.planning(t.seed);
-    return { plan: a.plan(a.dynamic ? t.from : a.at, nth, rngFrom(t.seed)), t };
+    const plan = a.plan(a.dynamic ? t.from : a.at, nth, rngFrom(t.seed));
+    if (plan) t.cast = castPlan(plan, t.cast, this.d.ctx.services.characters);
+    return { plan, t };
   }
   title(a: Activity, p: Plan) { return jobOf(p)?.title ?? a.name; }
 
@@ -202,6 +208,7 @@ export class Flow {
   describe(r: LiveRun, o: Objective) {
     const s = r.plan.steps[r.i], c = r.plan.course;
     if (r.approach) return;
+    showCompany(r, o);
     mendObjective(this.d, r, o);
     if (c) {
       const path = coursePath(c, r.s, s.s, o.target);
@@ -219,7 +226,7 @@ export class Flow {
     }
     dismountHint(this.d, s, o);
   }
-  ownArrows(r: LiveRun) { const ride = r.session ? rideOf(r.plan) : undefined; return !!ride && r.i >= ride.first && !!this.d.car(); }
+  ownArrows(r: LiveRun) { const ride = r.session ? rideOf(r.plan) : undefined; return !!ride && r.i >= ride.first && !!this.d.car() && !leadOf(r); }
   ready(s: Step) { return this.meter && this.people.handles(s) ? this.people.ready(s) : undefined; }
   sendOff(n: NonNullable<Step['npc']>, anim: Anim, secs: number) { const r = this.b.run(); return !!r && (!r.session || !!rideOf(r.plan)) && this.people.sendOff(n, anim, Math.min(4, secs * 0.6)); }
   get resting() { return !!this.meter && this.people.resting; }

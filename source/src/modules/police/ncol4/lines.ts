@@ -4,11 +4,11 @@ export const LINES = {
   chase: ['I train for this every morning!', 'You cannot outride me!', 'Pull over and we can talk!', 'I have got twenty-one gears!', 'Stop that bike!', 'This is not the Tour de Quad!'],
   grab: ['Got you now!', 'Coming alongside!', 'That is far enough!', 'Hold still!'],
   hit: ['I have got your handlebar!', 'Slow it down!', 'Not so fast!', 'Got a hand on you!'],
-  miss: ['Whoa, whoa!', 'Hey! Come back!', 'Missed! Keep after them!', 'Nearly had them!'],
+  miss: ['Whoa, whoa!', 'Hey! Come back!', 'Missed! Keep after {him}!', 'Nearly had {him}!'],
   tired: ['Need a second... keep going!', 'My legs are gone!', 'Give me a breath!', 'I skipped breakfast for this?'],
-  shaken: ['Where did they go?', 'I overshot! Which way?', 'Lost the rider!', 'Hang on, wrong path!'],
-  ahead: ['Cutting them off up ahead!', 'I will meet them at the next crossing.', 'Heading them off!'],
-  found: ['There is our rider!', 'Found them! Back on the pedals!'],
+  shaken: ['Where did {she} go?', 'I overshot! Which way?', 'Lost the rider!', 'Hang on, wrong path!'],
+  ahead: ['Cutting {him} off up ahead!', 'I will meet {him} at the next crossing.', 'Heading {him} off!'],
+  found: ['There is our rider!', 'Found {him}! Back on the pedals!'],
   lost: ['Lost sight of the rider. Check the paths.', 'Rider slipped away. Sweep the walkways.'],
 } satisfies Record<string, string[]>;
 

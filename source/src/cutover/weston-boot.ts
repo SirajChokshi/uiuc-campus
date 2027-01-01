@@ -1,4 +1,5 @@
 import type { Any } from './api.ts';
+import { prepareBoot } from './weston-boot-home.ts';
 import type { Known } from './weston-known.ts';
 import { charge, payable, type Pay } from './weston-pay.ts';
 
@@ -50,7 +51,7 @@ export async function beforePlay(W: BootParts, S = bootStats(), hold = HOLD) {
     const A = W.ahead();
     if (!A) return S;
     known.join(A);
-    const load = home.model ? null : Promise.resolve(home.prepare?.()).catch(() => {});
+    const load = prepareBoot(home);
     P.ready();
     const I = W.inbind(), rig = env.indoor, q = I?.q;
     if (!payable(q) || !rig?.ahead?.view) return S;

@@ -1,12 +1,15 @@
 import { gigHidden } from '../../peaceful-gigs/index.ts';
 import type { XZ } from '../../../../core/data.ts';
 import { yawForward } from '../../../../core/geo.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
+import { hostOf, regular } from '../../missions/regulars.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { dist } from '../../graph.ts';
 import type { PackHost } from '../../packs.ts';
 import type { Activity } from '../../plan.ts';
 import { layer, noticed, xz, yawTo } from './cast.ts';
+import { castLook, fitsRole } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 export const COME = 140, GO = 165, MOST = 6;
 const CLEAR = 25;
@@ -24,13 +27,14 @@ export class Keepers {
 
   far(d: number) { return d > GO; }
 
-  recall(id: string, idle: Anim): Actor | undefined {
+  recall(id: string, idle: Anim, look?: Stamped): Actor | undefined {
     const o = this.off.get(id);
     if (!o) return undefined;
     this.off.delete(id);
     o.order++;
     const { who, post } = o.l;
     if (who.state === 'removed') return undefined;
+    if (look && !fitsRole(who, look)) { who.remove(); return undefined; }
     const gap = dist(xz(who), post.at), [fx, fz] = yawForward(post.yaw);
     const settle = () => { if (who.state !== 'removed' && !this.off.has(id)) { who.face([post.at[0] + fx * 3, post.at[1] + fz * 3]); who.play(idle); } };
     if (gap < 1) { who.stop(); settle(); }
@@ -105,6 +109,13 @@ interface Hosts<L extends Live> {
   update(dt: number): void;
 }
 
+export function hostLook(C: CharactersService | undefined, a: Pick<Activity, 'name' | 'kind'>, look: Appearance): Stamped {
+  if (hostOf(look)) return castLook(regular(C, look), { role: 'host' }, C);
+  if (look.gender && look.role) return castLook(look, { role: 'host' }, C);
+  const team = a.kind === 'dash' || a.kind === 'bike_race' || look.outfit === 'athlete';
+  return castLook(look, { role: 'host', places: team ? [a.name] : undefined }, C);
+}
+
 export function keepHosts<T extends object>(h: PackHost, owner: T): T {
   const k = Keepers.of(h);
   if (!k) return owner;
@@ -147,7 +158,9 @@ export function keepHosts<T extends object>(h: PackHost, owner: T): T {
       const post = o.post(a);
       if (!post) continue;
       const idle = o.clip(post.role.idle, 'idle');
-      const who = k.recall(a.id, idle) ?? S.pedestrians.spawnActor(post.at, post.yaw, { appearance: post.look, anim: idle, indoor: false, greet: true, invulnerable: true, unseen: k.shy(post.at, o.fresh > 0) });
+      const look = hostLook(S.characters, a, post.look);
+      post.look = look;
+      const who = k.recall(a.id, idle, look) ?? S.pedestrians.spawnActor(post.at, post.yaw, { appearance: look, gender: look.gender, role: look.role, anim: idle, indoor: false, greet: true, invulnerable: true, unseen: k.shy(post.at, o.fresh > 0) });
       if (!who) { none.add(a.id); continue; }
       o.live.set(a.id, { a, post, who, hailed: false, fidget: 3, again: 0 });
       if (o.fresh <= 0 || ++made >= 3) break;

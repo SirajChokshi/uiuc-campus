@@ -49,7 +49,7 @@ fn run(g: u32, groups: u32, from_: u32) {
     if (kind >= 8u || e.count < 3u) { continue; }
     let b0 = ctr[bk * 8u + 2u];
     var o = e.out;
-    if (kind < 5u && e.key != NONE) { o += ctr[CBIN + e.key * 2u + 1u]; } else { o += b0; }
+    if (kind < 5u && e.key != NONE) { o += ctr[CBIN + (e.key & 0xffffu) * 2u + 1u]; } else { o += b0; }
     let end = b0 + ctr[bk * 8u];
     if (o >= end) { continue; }
     if (e.inst != NONE) { let k = T_INST + e.inst * 4u; xa = bitcast<vec4f>(tab[k]); xb = bitcast<vec4f>(tab[k + 1u]); xc = bitcast<vec4f>(tab[k + 2u]); }

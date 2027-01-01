@@ -41,7 +41,7 @@ const pitches: Record<string, Pitch> = {
       ['Same chaos, even better driving. Gerald’s honking in your honor'],
     ],
     lost: [
-      ['Okay that was a practice run!!', 'Chip’s doing a victory lap in his SUV. Want to ruin it?'],
+      ['Okay that was a practice run!!', 'Chip’s doing a victory lap in {his@story.chip} SUV. Want to ruin it?'],
       ['Deep breath! Gerald believes in you. I checked'],
       ['We’re calling that one a dress rehearsal. Bea’s idea'],
     ],
@@ -73,11 +73,11 @@ const pitches: Record<string, Pitch> = {
       { say: 'charm’s in the wash. coming anyway', back: ['Perfect. Borrow mine. I have a surplus.'], react: '❤️' },
       { say: 'please say this is a spy thing', back: ['It’s a spy thing. In a pink hatchback. We work with what we have.'] },
     ],
-    ask: { say: 'why is chip inviting us?', back: ['He calls it a “synergy drive.”', 'His club has 200 members, darling. We’re going to steal their secrets. Politely.'] },
+    ask: { say: 'why is chip inviting us?', back: ['{He@story.chip} calls it a “synergy drive.”', '{His@story.chip} club has 200 members, darling. We’re going to steal their secrets. Politely.'] },
     later: { say: 'rain check? i’m not brunch-ready', back: ['*gasps* …Fine. The curtain will hold for you.'] },
     nudge: ['Darling, I’ve been acting casual on this corner for ages.', 'A man just asked if I was street theatre. I said yes.'],
     won: [
-      ['Bravo!! A triumph of diplomacy.', 'I took four muffins for research. Do not tell Arlo. He’ll tax them.'],
+      ['Bravo!! A triumph of diplomacy.', 'I took four muffins for research. Do not tell Arlo. {He@story.arlo}’ll tax them.'],
       ['An encore performance! The muffins were somehow even better.'],
     ],
     lost: [
@@ -118,7 +118,7 @@ const pitches: Record<string, Pitch> = {
     nudge: ['Still here!! The fair’s being weirdly patient with us', 'Chip offered to “circle back” on my behalf. Please hurry'],
     won: [
       ['We actually did it. The club is SAVED 🥹', 'Thanks for stopping that day. Really.'],
-      ['Reliving our big day never gets old. Kofi lost his umbrella again, obviously'],
+      ['Reliving our big day never gets old. Kofi lost {his@world.kofi} umbrella again, obviously'],
     ],
     lost: [
       ['Okay!! Minor setback on the biggest day of our lives!!', 'I talked them into a do-over. Round two?'],
@@ -204,9 +204,9 @@ export const EXTRA: Record<string, ChapterTexts> = {
     resume: { say: 'intermission’s over. i’m back' },
     group: [
       { by: BEA, text: 'Intel report: Chip’s 200 members only come for the muffins.' },
-      { by: ARLO, text: 'So his retention strategy is carbohydrates.' },
+      { by: ARLO, text: 'So {his@story.chip} retention strategy is carbohydrates.' },
       { by: JUNIE, text: 'Wait is Chip… nice now?' },
-      { by: BEA, text: 'He’s complicated, darling. Like a good scone.' },
+      { by: BEA, text: '{He@story.chip}’s complicated, darling. Like a good scone.' },
     ],
     chat: {
       [BEA]: [{ say: 'did you keep chip’s business card', back: ['“Chief Handshake Officer.” It’s on my mirror.', 'For motivation. And a little bit for fear.'] }],
@@ -227,7 +227,7 @@ export const EXTRA: Record<string, ChapterTexts> = {
       { by: JUNIE, text: 'Not too much rest, Sal' },
     ],
     chat: {
-      [SAL]: [{ say: 'did mo ever find his phone', back: ['yeah. it was in a box.', 'he had nine missed calls. all me.'] }],
+      [SAL]: [{ say: 'did mo ever find {his@world.mo} phone', back: ['yeah. it was in a box.', '{he@world.mo} had nine missed calls. all me.'] }],
       [CLUB]: [{ say: 'is everyone ready for tomorrow', by: JUNIE, back: ['Born ready!!'], more: [{ by: ARLO, text: 'I have prepared a checklist for my checklist.' }, { by: BEA, text: 'I’ve been ready since birth, darling.' }] }],
     },
   },

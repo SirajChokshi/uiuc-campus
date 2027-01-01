@@ -1,4 +1,7 @@
 import type { XZ } from '../../../core/data.ts';
+import { fillPronouns, roleGender, type Appearance, type Gender } from '../../characters/api.ts';
+import { roleAmong } from '../persona.ts';
+import { genderLook, houseRole, type Casters } from '../play-uniforms/gender.ts';
 import type { Icon } from '../icons.ts';
 import { dist, Path } from '../graph.ts';
 import { SOLEMN, UNSUITABLE } from '../landmarks.ts';
@@ -37,14 +40,21 @@ export interface Persona {
 
 export const PERSONAS: Record<string, Persona> = {
   'Cooldown jogger': { style: 'intervals', go: 'Tag me three times and I’ll stop!', slip: ['Lucky! Sprint interval!', 'Okay, last interval!'], trick: ['Interval time!', 'Picking it up!'], cue: 'Sprint interval! Hang on', drops: ['water bottle', 'headband'], icon: 'bolt', caught: 'Three for three. Hand it over!' },
-  'Running captain': { style: 'drill', go: 'Drill time! Tag me three times!', slip: ['Not bad, recruit!', 'Show me one more!'], trick: ['Recovery jog!', 'Form check!'], cue: 'Recovery jog. Tag them!', drops: ['whistle', 'stopwatch'], icon: 'bolt', caught: 'You pass. Lunch, please!' },
-  'Tour guide': { style: 'tour', go: 'Catch the guide three times, folks!', slip: ['And this is our courier!', 'Moving right along, folks!'], trick: ['On your left, history!', 'Notice the architecture!', 'Fun fact, everyone!'], cue: 'They’re pointing out sights. Tag them!', drops: ['campus map', 'tour flag'], icon: 'book', caught: 'And that concludes the tour!' },
-  'Daydream jogger': { style: 'wander', go: 'Hm? Tag? Okay, three times!', slip: ['Oh! Was that a tag?', 'Wait, which way was I going?'], trick: ['Ooh, a cloud.', 'Where am I?', 'Is that a squirrel?'], cue: 'They’re daydreaming. Go!', drops: ['earbuds', 'keys'], icon: 'bag', caught: 'Oh right, lunch!' },
-  'Step-count rival': { style: 'weave', go: 'Three tags! Zigzags count double!', slip: ['More steps for me!', 'Dad’s gonna hear about this!'], trick: ['Extra steps!', 'Can’t catch a zigzag!'], cue: 'They’re weaving. Cut the corner!', drops: ['step counter', 'sweatband'], icon: 'bolt', caught: 'Fine! That’s plenty of steps.' },
-  'Cross-country kid': { style: 'tempo', go: 'Three exchanges! Keep pace!', slip: ['Negative split!', 'Final kick!'], trick: ['Kicking now!', 'Feel the burn!'], cue: 'They’re kicking. Stay close', drops: ['race bib', 'energy gel'], icon: 'bolt', caught: 'Clean exchange! I’m yours.' },
+  'Running captain': { style: 'drill', go: 'Drill time! Tag me three times!', slip: ['Not bad, recruit!', 'Show me one more!'], trick: ['Recovery jog!', 'Form check!'], cue: 'Recovery jog. Tag {him}!', drops: ['whistle', 'stopwatch'], icon: 'bolt', caught: 'You pass. Lunch, please!' },
+  'Tour guide': { style: 'tour', go: 'Catch the guide three times, folks!', slip: ['And this is our courier!', 'Moving right along, folks!'], trick: ['On your left, history!', 'Notice the architecture!', 'Fun fact, everyone!'], cue: '{He}’s pointing out sights. Tag {him}!', drops: ['campus map', 'tour flag'], icon: 'book', caught: 'And that concludes the tour!' },
+  'Daydream jogger': { style: 'wander', go: 'Hm? Tag? Okay, three times!', slip: ['Oh! Was that a tag?', 'Wait, which way was I going?'], trick: ['Ooh, a cloud.', 'Where am I?', 'Is that a squirrel?'], cue: '{He}’s daydreaming. Go!', drops: ['earbuds', 'keys'], icon: 'bag', caught: 'Oh right, lunch!' },
+  'Step-count rival': { style: 'weave', go: 'Three tags! Zigzags count double!', slip: ['More steps for me!', 'Dad’s gonna hear about this!'], trick: ['Extra steps!', 'Can’t catch a zigzag!'], cue: '{He}’s weaving. Cut the corner!', drops: ['step counter', 'sweatband'], icon: 'bolt', caught: 'Fine! That’s plenty of steps.' },
+  'Cross-country kid': { style: 'tempo', go: 'Three exchanges! Keep pace!', slip: ['Negative split!', 'Final kick!'], trick: ['Kicking now!', 'Feel the burn!'], cue: '{He}’s kicking. Stay close', drops: ['race bib', 'energy gel'], icon: 'bolt', caught: 'Clean exchange! I’m yours.' },
 };
 export const personaOf = (who: string) => PERSONAS[who] ?? PERSONAS['Cooldown jogger'];
 export const BRIEF = 'Your customer wants a game of tag. Catch them three times to hand over lunch!';
+export const briefFor = (gender: Gender) => fillPronouns('Your customer wants a game of tag. Catch {him} three times to hand over lunch!', gender);
+export const cueFor = (who: Persona, gender: Gender) => fillPronouns(who.cue, gender);
+
+export function tagLook(look: Appearance, who: string, drop: string, C?: Casters) {
+  const role = houseRole(drop) ?? (roleGender(who) ? who : roleAmong(who.toLowerCase(), look.role)!);
+  return genderLook({ ...look, role }, { role, name: who }, C);
+}
 
 export type Beat = 'run' | 'burst' | 'kick' | 'dawdle';
 

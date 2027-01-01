@@ -17,6 +17,7 @@ import { rngFrom } from '../../sites.ts';
 import type { Keep, QuestSet, QuestWorld } from '../api.ts';
 import { adoptCar, clearArea, offered } from '../hooks.ts';
 import { carId, inTheWay, propId, type FolkPart, type Layout, type Part } from './layout.ts';
+import { castLook, driverOf, fitsLook, seedOf } from '../persona.ts';
 import { Folk, type Yard } from './people.ts';
 
 interface Prop { o: THREE.Object3D; at: XZ }
@@ -140,6 +141,7 @@ export class FireScene {
         } catch (e) { console.warn('[activities] spawn', e); }
         pending = false;
         if (!v) return null;
+        if (o.driver === 'ai') driverOf(S.characters, v, { seed: seedOf(`fire:${v.id}`), outfit: 'casual', backpack: false });
         S.vehicles.setDamageRules?.(v, { scale: 0 });
         return { v, at: [at[0], at[1]], paint: o.color ?? paintOf(v), burnt: false };
       },
@@ -199,13 +201,15 @@ export class FireScene {
     this.folk.push(f);
   }
 
-  private person(m: Pick<FolkPart, 'at' | 'yaw' | 'anim' | 'look' | 'part' | 'up' | 'car'>): Folk | null {
+  private person(m: Pick<FolkPart, 'at' | 'yaw' | 'anim' | 'look' | 'part' | 'up' | 'car' | 'who'>): Folk | null {
     this.kept.folk = this.kept.folk.filter((f) => !f.gone);
-    const old = this.kept.folk.filter((f) => f.free(m.at, m.part, this.seen)).sort((a, b) => dist(a.home, m.at) - dist(b.home, m.at))[0];
+    const C = this.ctx.services.characters, who = { role: m.part === 'crowd' ? 'bystander' : m.part, ...m.who };
+    const want = m.look?.gender || m.who ? castLook(m.look, who, C) : null;
+    const old = this.kept.folk.filter((f) => f.free(m.at, m.part, this.seen) && (!want || (fitsLook(f.f.ch, want) && fitsLook(f.look, want)))).sort((a, b) => dist(a.home, m.at) - dist(b.home, m.at))[0];
     let f: Folk | null = old ?? null;
     if (f) { f.setAround(this.around); f.recall(m.at, m.yaw, m.anim, this.seen); }
     else {
-      f = Folk.make(this.y, m.at, m.yaw, m.anim, kit.student(this.rng, { backpack: false, ...m.look }), m.part);
+      f = Folk.make(this.y, m.at, m.yaw, m.anim, kit.student(this.rng, { backpack: false, ...m.look }), m.part, m.who);
       if (!f) return null;
       f.setAround(this.around);
       this.kept.folk.push(f);
@@ -246,8 +250,8 @@ export class FireScene {
   claim(sh: Shift<unknown>, at: XZ, yaw: number, anim: Anim, look?: Partial<Appearance>): Figure | null {
     let f = this.folk.find((q) => q.state === 'wait' && !q.gone && dist(q.home, at) < 0.05);
     if (!f) {
-      const part: Part = this.L.folk.find((m) => dist(m.at, at) < 0.05)?.part ?? 'crowd';
-      f = this.person({ at, yaw, anim, look, part }) ?? undefined;
+      const m = this.L.folk.find((q) => dist(q.at, at) < 0.05) ?? this.L.cast?.find((q) => dist(q.at, at) < 0.05), part: Part = m?.part ?? 'crowd';
+      f = this.person({ at, yaw, anim, look: m?.look ?? look, part, who: m?.who }) ?? undefined;
       if (!f) return null;
     }
     if (f.part === 'victim') { f.f.lift = 0; f.f.p = [at[0], at[1]]; f.f.yaw = yaw; f.f.place(); }

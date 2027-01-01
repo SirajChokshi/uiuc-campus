@@ -53,6 +53,9 @@ import { dressBody, type Dressing } from './spec-surface.ts';
 import { addSurface } from './surface.ts';
 import { canTint, readTint, type Tinting } from './tint.ts';
 import { heroMask } from './hero-cloth.ts';
+import { authoredGender, type Gender } from './gender/index.ts';
+import { wantedGender as askedGender, shownBy, wearable, wears } from './identity/gender.ts';
+import { bodyOf, declaredBody, reservedBody } from './gender/register.ts';
 
 const ALIASES: Record<string, string[]> = {
   idle: ['idle', 'stand'], walk: ['walk'], run: ['run', 'jog'], jog: ['jog'], walk_brisk: ['walk_brisk'], sprint: ['sprint'], jump: ['jump'], fall: ['fall', 'falling', 'jump_loop'],
@@ -291,7 +294,7 @@ const boneM = (bm: Float32Array, j: number) => new THREE.Matrix4().fromArray(bm,
 export interface Model {
   id: string; role: Outfit; height: number; backpack: boolean; scale: number;
   proxy?: Partial<Look> | null;
-  name: string; job: string; female?: boolean; season: string; tags: string[];
+  name: string; job: string; female?: boolean; season: string; tags: string[]; roles?: string[]; for?: string;
   common: boolean;
   summons?: Summons;
   retired?: boolean;
@@ -330,6 +333,7 @@ const roleOf = (e: AssetEntry): Outfit | null => {
 export class Wardrobe {
   models: Model[] = [];
   onCall: Model[] = [];
+  reserved: Model[] = [];
   season: Season = 'summer';
   hero: Appearance | null = null;
   images: LevelImages | null = null;
@@ -338,7 +342,8 @@ export class Wardrobe {
   async init(assets: Assets, rig: Rig, limit: number, near: number, season: Season = 'summer') {
     this.season = season;
     const lead = (e: AssetEntry) => playerLead(e, roleOf(e) === 'player');
-    const all = assets.find('characters').filter((e) => roleOf(e) && /\.(glb|gltf)$/i.test(e.path)).sort((a, b) => lead(a) - lead(b) || (a.id < b.id ? -1 : 1));
+    const every = assets.find('characters').map(declaredBody).filter((e) => roleOf(e) && /\.(glb|gltf)$/i.test(e.path)).sort((a, b) => lead(a) - lead(b) || (a.id < b.id ? -1 : 1));
+    const all = every.filter((e) => !reservedBody(e));
     const str = (v: unknown, d: string) => (typeof v === 'string' && v ? norm(v) : d);
     const worn = (e: AssetEntry) => str(e.extra?.season, (e.tags ?? []).some((t) => /^(winter|snow|puffer|parka|beanie)$/.test(t)) || /(^|_)winter(_|$)/.test(e.id) ? 'winter' : 'any');
     const called = (e: AssetEntry) => !isKit(e) && roleOf(e) !== 'player' && isOnCall(str(e.extra?.occupation, ''));
@@ -370,16 +375,17 @@ export class Wardrobe {
       shown = shown.filter((e) => kept.has(e));
     }
     let booting = true;
-    const models = await Promise.all([...shown, ...reserve].map(async (e): Promise<Model | null> => {
+    const models = await Promise.all([...shown, ...reserve, ...every.filter(reservedBody)].map(async (e): Promise<Model | null> => {
       const role = roleOf(e)!, levels = tiersOf(e, nearMost(role), 15000, (e.lods?.filter((l) => l.path).map((l) => l.level) ?? [0]).sort((a, b) => a - b));
       if (!levels.length) levels.push(0);
       const pending = new Map<number, Promise<Piece[] | null>>(), lods = new Map<number, Piece[]>(), missed = new Backoff();
-      const height = Number(e.extra?.height_m ?? e.scale?.size_m?.[1] ?? 1.72) || 1.72, sex = e.extra?.sex;
+      const height = Number(e.extra?.height_m ?? e.scale?.size_m?.[1] ?? 1.72) || 1.72;
+      const sex = authoredGender({ gender: e.extra?.gender, sex: e.extra?.sex, id: e.id, name: e.name, tags: e.tags, kit: kits.has(e) ? readKit(e) : null });
       const stated = Number(e.extra?.height_m) > 0, tint = readTint(e), spec = specOf(e) === 1;
       if (spec) calmMicro();
       const m: Model = {
         id: e.id, role, height, scale: 1, tint, levels, lods, spare: spareLevel(e, levels, role === 'player'), name: e.name ?? e.id, job: str(e.extra?.occupation, ''), season: worn(e), tags: e.tags ?? [],
-        female: sex === 'female' ? true : sex === 'male' ? false : undefined, common: common.has(e),
+        female: sex ? sex === 'female' : undefined, common: common.has(e), ...(e.extra?.roles !== undefined || e.extra?.for !== undefined ? { roles: bodyOf(e).roles, for: bodyOf(e).for } : {}),
         far: levels.includes(e.extra?.crowd_lod as number) ? e.extra!.crowd_lod as number : levels[levels.length - 1], backpack: e.extra?.backpack === true || !!e.tags?.includes('backpack'),
         load(level) {
           const have = pending.get(level);
@@ -424,7 +430,7 @@ export class Wardrobe {
       };
       const kit = kits.has(e) ? readKit(e) : null;
       if (kit) {
-        m.kit = kit; m.backpack = false; m.female ??= kit.family === 'f'; setSeats(kit, kits.get(e)!);
+        m.kit = kit; m.backpack = false; m.female = kit.family === 'f'; setSeats(kit, kits.get(e)!);
         const K = kitLoader({ assets, e, m, kit, rig, spec, booting: () => booting, bind: (g, dress, look) => rebind(g, rig, dress, e.extra?.material_roles, e.extra?.face_range, look), scale: (top, k) => (stated ? stature(height, top, k) : k) });
         m.load = K.load;
         if (await m.load(m.far)) return m;
@@ -456,61 +462,64 @@ export class Wardrobe {
       return (await m.load(first)) ? m : null;
     }));
     booting = false;
-    this.models = models.filter((m): m is Model => !!m && !m.summons);
+    const apart = new Set(every.filter(reservedBody).map((e) => e.id));
+    this.reserved = models.filter((m): m is Model => !!m && apart.has(m.id));
+    this.models = models.filter((m): m is Model => !!m && !m.summons && !apart.has(m.id));
     this.onCall = models.filter((m): m is Model => !!m?.summons);
     this.kitless = !kits.size && found.some(isKit);
   }
 
   list(outfit?: Outfit): ModelInfo[] {
     return (this.onCall.length ? [...this.models, ...this.onCall] : this.models).filter((m) => !outfit || m.role === outfit).map((m) => ({ id: m.id, name: m.name, outfit: m.role, occupation: m.job || undefined,
-      sex: m.female === undefined ? undefined : m.female ? 'female' : 'male', season: m.season, backpack: m.backpack, tintable: !m.summons && (!!m.tint || !!m.kit), ...(m.kit && m.common && { uniforms: Object.keys(m.kit.uniforms) }),
+      sex: shownBy(m) ?? undefined, gender: shownBy(m) ?? undefined, season: m.season, backpack: m.backpack, tintable: !m.summons && (!!m.tint || !!m.kit), ...(m.kit && m.common && { uniforms: Object.keys(m.kit.uniforms) }),
       ...(m.summons && { onCall: true as const }) }));
   }
   streetStaff: ((m: Model) => boolean) | null = null;
-  post(jobs: string[], r: number, mixed = false): Model | null | undefined {
-    const staff = this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season)), kits = this.kits();
+  post(jobs: string[], r: number, mixed = false, gender?: Gender): Model | null | undefined {
+    const staff = wearable(this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season)), gender), kits = this.kits(gender);
     if (!staff.length && !kits.length) return undefined;
-    const list = this.fitting(jobs, mixed);
+    const list = this.fitting(jobs, mixed, gender);
     const street = mixed && this.streetStaff ? list.filter((m) => this.streetStaff!(m)) : [];
     if (street.length && !kits.length) return street[Math.floor(r * street.length) % street.length];
     const own = street.length ? street : list;
     if (own.length && r < 0.55) return own[Math.floor((r / 0.55) * own.length) % own.length];
-    if (kits.length) return this.kitStaff(r, own.length ? 0.55 : 0);
+    if (kits.length) return this.kitStaff(r, own.length ? 0.55 : 0, { gender });
     if (!this.kitless) return null;
-    const spare = this.spareStaff({}, jobs);
+    const spare = this.spareStaff({ gender }, jobs);
     return spare.length ? spare[Math.floor(((r * 7919) % 1) * spare.length) % spare.length] : null;
   }
-  fitting(jobs: string[], mixed = false) {
-    const staff = this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season));
+  fitting(jobs: string[], mixed = false, gender?: Gender) {
+    const staff = wearable(this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season)), gender);
     const fits = (j: string) => staff.filter((m) => m.job === j).concat(staff.filter((m) => m.job !== j && m.tags.includes(j) && !ON_DUTY.test(m.job)));
     return mixed ? [...new Set(jobs.flatMap(fits))] : jobs.map(fits).find((l) => l.length) ?? [];
   }
   spareStaff(a: Appearance, jobs: string[] = []) {
-    const staff = this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season) && dyeable(m, a, 'staff'));
+    const staff = wearable(this.models.filter((m) => m.role === 'staff' && !m.kit && inSeason(m.season, this.season) && dyeable(m, a, 'staff')), askedGender(a));
     const fit = staff.filter((m) => jobs.includes(m.job) || jobs.some((j) => m.tags.includes(j) && !ON_DUTY.test(m.job)));
     if (fit.length) return fit;
     const plain = staff.filter((m) => /professor|clerk|receptionist|librarian|office|business/.test(m.job));
     return plain.length ? plain : staff.filter((m) => !ON_DUTY.test(m.job));
   }
   kitStaff(r: number, from = 0, a: Appearance = {}) {
-    const all = this.kits(), ok = all.filter((m) => dyeable(m, a, 'casual')), kits = ok.length ? ok : all;
+    const all = this.kits(askedGender(a)), ok = all.filter((m) => dyeable(m, a, 'casual')), kits = ok.length ? ok : all;
     return kits[Math.floor(Math.max(0, (r - from) / (1 - from)) * kits.length) % kits.length];
   }
-  crew(job: string) {
-    const want = norm(job), exact = this.onCall.filter((m) => m.job === want);
-    return exact.length ? exact : this.onCall.filter((m) => sameCrew(m.job, want));
+  crew(job: string, gender?: Gender) {
+    const want = norm(job), all = wearable(this.onCall, gender), exact = all.filter((m) => m.job === want);
+    return exact.length ? exact : all.filter((m) => sameCrew(m.job, want));
   }
-  kits() { return this.models.filter((m) => m.kit && m.common); }
-  named(a: Appearance) { return (a.model && (this.models.find((m) => m.id === a.model) ?? this.onCall.find((m) => m.id === a.model))) || null; }
+  kits(gender?: Gender | null) { return wearable(this.models.filter((m) => m.kit && m.common), gender); }
+  named(a: Appearance) { return (a.model && (this.models.find((m) => m.id === a.model) ?? this.onCall.find((m) => m.id === a.model) ?? this.reserved.find((m) => m.id === a.model))) || null; }
+  namedFor(a: Appearance) { const m = this.named(a); return m && wears(m, askedGender(a)) ? m : null; }
 
   choose(a: Appearance, outfit: Outfit, r: number): Model | null {
     if (a.skin) return null;
-    if (outfit !== 'staff' || this.named(a)) return this.pick(a, outfit, r);
-    const kits = this.kits();
+    if (outfit !== 'staff' || this.namedFor(a)) return this.pick(a, outfit, r);
+    const g = askedGender(a), kits = this.kits(g);
     if (!kits.length && !this.kitless) return this.pick(a, outfit, r);
     const job = a.occupation ? norm(a.occupation) : '';
-    if (job && kits.length && isTrade(job) && !kits.some((m) => workUniform(m.kit!, job)) && !this.crew(job).length
-      && !this.models.some((m) => !m.kit && m.role !== 'player' && inSeason(m.season, this.season) && (m.job === job || m.tags.includes(job)))) return this.kitStaff(r, 0, a);
+    if (job && kits.length && isTrade(job) && !kits.some((m) => workUniform(m.kit!, job)) && !this.crew(job, g ?? undefined).length
+      && !wearable(this.models, g).some((m) => !m.kit && m.role !== 'player' && inSeason(m.season, this.season) && (m.job === job || m.tags.includes(job)))) return this.kitStaff(r, 0, a);
     const m = this.pick(a, outfit, r);
     if (m) return m;
     if (kits.length) return this.kitStaff((r * 7919) % 1, 0, a);
@@ -519,19 +528,21 @@ export class Wardrobe {
   }
   private pick(a: Appearance, outfit: Outfit, r: number): Model | null {
     const ok = (m: Model) => dyeable(m, a, outfit), dyed = !!(a.shirt || a.pants);
-    const named = this.named(a);
+    const g = askedGender(a), named = this.namedFor(a);
     if (named) return ok(named) ? named : null;
+    const models = wearable(this.models, g);
     if (outfit === 'player') {
-      const list = this.models.filter((m) => m.role === 'player');
+      const list = models.filter((m) => m.role === 'player');
       const first = list[0];
       if (first && !ok(first)) return null;
-      return !first || !a.backpack || first.backpack ? first ?? null : list.find((m) => m.backpack && m.female === first.female) ?? first;
+      return !first || !a.backpack || first.backpack ? first ?? null : list.find((m) => m.backpack && shownBy(m) === shownBy(first)) ?? first;
     }
     if (a.occupation && this.onCall.length) {
-      const want = norm(a.occupation), list = this.onCall.filter((m) => m.job === want);
+      const want = norm(a.occupation), exact = wearable(this.onCall, g).filter((m) => m.job === want);
+      const list = !exact.length && g && this.onCall.some((m) => m.job === want) ? this.crew(want, g) : exact;
       if (list.length) return list[Math.floor(r * list.length) % list.length];
     }
-    const kits = this.kits();
+    const kits = this.kits(g);
     if (kits.length) {
       const job = a.occupation ? norm(a.occupation) : '';
       const fit = kits.filter((m) => (job ? !!workUniform(m.kit!, job) || (outfit === 'police' && !!uniformFor(m.kit!, 'police'))
@@ -539,22 +550,22 @@ export class Wardrobe {
       if (fit.length && (!dyed || (job && fit.some((m) => workUniform(m.kit!, job))))) return fit[Math.floor(r * fit.length) % fit.length];
     }
     if (a.occupation) {
-      const want = norm(a.occupation), exact = this.models.filter((m) => m.job === want && m.role !== 'player' && !m.kit);
-      let list = exact.length ? exact : this.models.filter((m) => m.role !== 'player' && !m.kit && m.tags.includes(want));
+      const want = norm(a.occupation), exact = models.filter((m) => m.job === want && m.role !== 'player' && !m.kit);
+      let list = exact.length ? exact : models.filter((m) => m.role !== 'player' && !m.kit && m.tags.includes(want));
       const seasonal = list.filter((m) => inSeason(m.season, this.season));
       list = seasonal;
       if (list.length) { const m = list[Math.floor(r * list.length) % list.length]; return ok(m) ? m : list.find(ok) ?? null; }
     }
-    const usual = (o: Outfit) => this.models.filter((m) => m.common && (m.kit ? dresses(m.kit, o) : m.role === o) && (!dyed || ok(m)));
+    const usual = (o: Outfit) => models.filter((m) => m.common && (m.kit ? dresses(m.kit, o) : m.role === o) && (!dyed || ok(m)));
     let list = usual(outfit);
     if (!list.length && (outfit === 'student' || outfit === 'casual')) list = usual(outfit === 'student' ? 'casual' : 'student');
-    if (!list.length) list = this.models.filter((m) => m.retired && m.role === outfit && ok(m));
+    if (!list.length) list = models.filter((m) => m.retired && m.role === outfit && ok(m));
     if (!list.length) return null;
     const seasonal = list.filter((m) => /^(winter|cold|snow)$/.test(m.season));
     if (seasonal.length && r < 0.6) list = seasonal;
     let pool = a.backpack === undefined ? list : [...list, ...list.filter((m) => m.kit || m.backpack === a.backpack)];
     if (kits.length) pool = pool.flatMap((m) => (m.kit ? Array<Model>(seatsOf(m.kit)).fill(m) : [m]));
-    const each = outfit === 'staff' || outfit === 'athlete' ? 0.45 : 0.18, p = Math.min(0.85, list.reduce((n, m) => n + seatsOf(m.kit), 0) * each);
+    const each = (outfit === 'staff' || outfit === 'athlete' ? 0.45 : 0.18) * (g ? 2 : 1), p = Math.min(0.85, list.reduce((n, m) => n + seatsOf(m.kit), 0) * each);
     if (outfit === 'police') return pool[Math.floor(r * pool.length) % pool.length];
     const u = seasonal.length && r < 0.6 ? r / 0.6 : r;
     if (u >= p && list !== seasonal) return null;

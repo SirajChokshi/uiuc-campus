@@ -24,7 +24,7 @@ const DIRECTED: [string, Cue][] = [
   ['Meet Gerald', URGE], ['Was forty', SORRY], ['cavalry arrives', CLAP], ['dramatic monologue', cue('hands_on_hips', 'laugh', 'greet')],
   ['Vice President of Enthusiasm', WARM], ['there is no food', NO], ['Today you find out', WARM],
   ['Returns day!', JOY], ['Fewer speeches', WARM], ['Behind my ear', DRY], ['Don’t ask how', cue('calm_down', 'shrug', 'chatter', true)],
-  ['Handle with reverence', EASY], ['He waves again', cue('wave', 'laugh', 'greet', true)], ['Squirrels!', cue('startle', 'laugh', 'panic')],
+  ['Handle with reverence', EASY], ['waves again', cue('wave', 'laugh', 'greet', true)], ['Squirrels!', cue('startle', 'laugh', 'panic')],
   ['My guitar!', JOY], ['Bea wants balloons', WONDER], ['Sensible.', WARM], ['So many balloons', SORRY], ['Fourth time this year', cue('shake_head', 'laugh', 'chatter', true)],
   ['fifth rescue', DRY], ['We made it. Mostly', DRY], ['Run!', URGE], ['Nobody breathe', EASY], ['Not a scratch', JOY], ['that’s character', cue('shrug', 'laugh', 'greet')],
   ['before thinking', DRY], ['more synergy', WARM], ['learn how', WARM], ['Ours is… pink', DRY],

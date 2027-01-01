@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { firstName, nameFor, personaOf, type Appearance } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { RideAlong } from '../../bugseat/ridealong.ts';
 import { dist } from '../../graph.ts';
@@ -15,6 +15,7 @@ import { local, type Rng, type Roads, type Stop } from './roads.ts';
 import { CARGO, Load, cargoPay, clamp, driveTime, ease, moveLevel, type CargoKind, type MoveLevel } from './rules.ts';
 import { NAMES, Shift, shuffled, wageFor, type Figure, type Setup } from './shift.ts';
 import { moveJudged } from '../../nplay/goals.ts';
+import { kept, person, restore, wear, type Look } from './people.ts';
 
 const HOMES = /^(dorm|residential)/;
 const PAVEMENT = ['That’s a lawn! Lawns have lumps!', 'Why are we farming?', 'The road! Remember the road?'];
@@ -23,16 +24,32 @@ const BRACED = ['Strapped in. Feel that security.', 'Good call. Hold on, everybo
 const KNOCK: Record<string, [string, string]> = { dresser: ['impact_wood', 'wood_break'], bookshelf: ['impact_wood', 'wood_break'], fishtank: ['splash', 'glass_break'], cake: ['impact_soft', 'impact_soft'], dishes: ['dishes', 'glass_break'], tv: ['impact_plastic', 'glass_break'] };
 const TIP = { turns: 'Slow down before corners', brakes: 'Brake early and gently', bumps: 'Stay on smooth pavement' };
 
-interface Leg { from?: Stop; to: Stop; cargo: CargoKind; name: string; look: Appearance; approach: number; time: number }
+interface Leg { from?: Stop; to: Stop; cargo: CargoKind; name: string; look: Look; friend: Look; approach: number; time: number }
 interface Plan { l: MoveLevel; legs: Leg[] }
+
+export function movers(from: string | undefined, to: string, look: Appearance, taken?: Set<string>) {
+  const { gender, role } = wear(look, { role: 'resident', place: [from, to] });
+  const name = personaOf({ gender, role, seed: look.seed, names: NAMES.filter((n) => !taken?.has(n)) }).name;
+  const who = person(look, { name, gender, role: 'resident', place: [from, to] }, taken, NAMES);
+  return { ...who, friend: wear({ seed: (look.seed ?? 1) + 17, outfit: 'casual', backpack: false }, { role: 'resident', place: [to] }) };
+}
+
+export function moversBack(g: { name: string; look: Appearance; friend?: Appearance }, from: string | undefined, to: string, C?: Parameters<typeof restore>[2], taken?: Set<string>) {
+  const { look } = restore(g.look, { name: g.name, role: g.look.role || 'resident', place: [from, to] }, C);
+  let name = nameFor(look.gender, look.seed ?? 0, g.name, NAMES);
+  for (let i = 1; name !== g.name && taken?.has(name) && i < 20; i++) name = firstName(look.gender, `${g.name}:${i}`, NAMES.filter((n) => !taken.has(n)));
+  taken?.add(name);
+  return { look, name,
+    friend: restore(g.friend ?? { seed: (g.look.seed ?? 1) + 17, outfit: 'casual', backpack: false }, { role: 'resident', place: [to] }, C).look };
+}
 
 export function planMoving(roads: Roads, from: XZ, level: number, rng: Rng, rough: boolean): Setup<Plan> | null {
   const start = roads.origin(from);
   if (!start) return null;
-  const l = moveLevel(level), kinds = shuffled(CARGO, rng), names = shuffled(NAMES, rng), legs: Leg[] = [];
+  const l = moveLevel(level), kinds = shuffled(CARGO, rng), names = new Set<string>(), legs: Leg[] = [];
   const order = kinds.filter((c, i) => kinds.findIndex((o) => o.weak === c.weak) === i);
   let prev = start.center, work = 0;
-  let came = prev;
+  let came = prev, prevName: string | undefined;
   const avoid = [start.lane];
   for (let i = 0; i < l.drops; i++) {
     const src = i === 0 ? roads.find(prev, 80, 260, rng, { avoid, kinds: rough ? undefined : HOMES, homes: true, rough }) : undefined;
@@ -42,10 +59,10 @@ export function planMoving(roads: Roads, from: XZ, level: number, rng: Rng, roug
     const to = findOnward(roads, came, a, l.far * 0.55, l.far, rng, { avoid, kinds: rough ? undefined : HOMES, homes: true, anchor: start.center, rough });
     if (!to) { if (i) break; return null; }
     avoid.push(to.lane);
-    legs.push({ from: src ?? undefined, to, cargo: order[i], name: names[i], look: kit.student(rng, { outfit: rng() < 0.5 ? 'casual' : 'student', backpack: false }),
+    legs.push({ from: src ?? undefined, to, cargo: order[i], ...movers(src?.name ?? prevName, to.name, kit.student(rng, { outfit: rng() < 0.5 ? 'casual' : 'student', backpack: false }), names),
       approach: src ? driveTime(src.leg, level, 7.5, 10, 16) : 0, time: driveTime(to.leg, level, 7, 9, 14) });
     work += ((src?.leg ?? 0) + to.leg) / 10 + 10;
-    came = a; prev = to.center;
+    came = a; prev = to.center; prevName = to.name;
   }
   return { level, start: roads.origin(from, legs[0].from!.lane) ?? start, rng, roads, pay: wageFor(work, level), plan: { l, legs }, room: { prefer: ['veh_car_pickup'] } };
 }
@@ -63,10 +80,19 @@ export class MovingShift extends Shift<Plan> {
   private guest: RideAlong | null = null;
   private tale?: string; private chats = 0; private dashed = 0;
 
-  constructor(s: Session, c: Setup<Plan>, v: Vehicle, tale?: string) { super(s, c, v); this.verb = 'truck'; this.tale = tale; }
+  constructor(s: Session, c: Setup<Plan>, v: Vehicle, tale?: string) { super(s, c, v); this.verb = 'truck'; this.tale = tale;
+    this.settleMovers(); }
+  private settleMovers() {
+    const taken = new Set(this.L.legs.map((g) => g.name));
+    this.L.legs.forEach((g, i) => {
+      const b = moversBack(g, g.from?.name ?? this.L.legs[i - 1]?.to.name, g.to.name, this.S.characters, taken);
+      g.name = b.name; g.look = kept(g.look, b.look); g.friend = g.friend ? kept(g.friend, b.friend) : b.friend;
+    });
+  }
   get leg() { return this.L.legs[this.i]; }
 
   start() {
+    this.settleMovers();
     const v = this.ride, pickup = v.kind === 'pickup';
     this.attach(this.bed, 0, pickup ? v.size.y * 0.62 : v.size.y, pickup ? v.size.z * 0.31 : v.size.z * 0.08);
     this.action({ label: () => 'Brace the load', ready: () => !!this.load && this.phase === 'haul' && this.wait <= 0 && this.load.cooldown <= 0, run: () => this.brace(),
@@ -230,7 +256,7 @@ export class MovingShift extends Shift<Plan> {
       this.wait = clamp(dist(f.p, door) / 4.6 + 0.8, 1.3, 3.4);
       this.takeIn(f, door, Math.max(3, dist(f.p, door) / 2), () => { this.sound('car_door', 0.8); this.wait = Math.min(this.wait, 0.1); });
     }
-    this.meet(leg.to, { seed: (leg.look.seed ?? 1) + 17, outfit: 'casual', backpack: false });
+    this.meet(leg.to, leg.friend);
   }
 
   private spill() {

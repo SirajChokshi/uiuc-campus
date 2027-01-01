@@ -11,6 +11,7 @@ import { MARSHAL, RIVALS, type Host, type Place, type PlaceKind, type PlanCtx, t
 import { placeAt } from '../places.ts';
 import { jostle, severity } from '../temper.ts';
 import { onRoute, sideStreet, smooth } from '../route.ts';
+import { castLook } from '../../persona.ts';
 
 export const PURPLE = RIVALS.shirt;
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -74,13 +75,13 @@ export function puff(h: Host, p: XZ, color = PURPLE, count = 70) {
 }
 
 export const rival = (h: Host, p: XZ, face: XZ, anim: Anim = 'idle', hit?: (k: number) => void) => {
-  const f = h.person(p, kit.yawTo(p, face), h.looks?.person('prankster', Math.floor(h.rng() * 1e6)) ?? kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), 'idle',
+  const f = h.person(p, kit.yawTo(p, face), h.looks?.person('prankster', Math.floor(h.rng() * 1e6)) ?? castLook(kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), { role: 'prankster' }), 'idle',
     { role: 'foe', name: RIVALS.short, judge: (o) => { if (o.byPlayer) hit?.(severity(o)); return true; } });
   f?.play(anim, 'cheer');
   return f;
 };
 export const fan = (h: Host, p: XZ, face: XZ, i: number, hit?: (k: number) => void) =>
-  h.person(p, kit.yawTo(p, face), kit.student(h.rng, { outfit: 'casual', shirt: ['#f26a1b', '#1c3f7a', '#f5c518', '#3fb37f'][i % 4], backpack: false }), 'idle',
+  h.person(p, kit.yawTo(p, face), castLook(kit.student(h.rng, { outfit: 'casual', shirt: ['#f26a1b', '#1c3f7a', '#f5c518', '#3fb37f'][i % 4], backpack: false }), { role: 'spectator' }), 'idle',
     { role: 'extra', judge: (o) => { if (!o.byPlayer) return false; const q = jostle(h, o, 0.03); if (q) hit?.(q.k); return true; } });
 
 export const alive = (h: Host, fs: (Figure | null)[]) => fs.filter((f): f is Figure => !h.lost(f));

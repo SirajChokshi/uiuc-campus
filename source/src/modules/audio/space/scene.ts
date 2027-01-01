@@ -1,3 +1,4 @@
+import type { Gender } from '../../characters/api.ts';
 import { clamp, lerp, smoothstep } from '../dsp.ts';
 import { UNDERPASS, droneOf } from '../nsound/porches.ts';
 import { outdoorMix, rainOf, windOf, type Surroundings } from '../model.ts';
@@ -91,7 +92,7 @@ export function districtMix(s: Surroundings, sc: Scene): Record<string, number> 
   return capBeds(m);
 }
 
-export interface Placed { key: string; name: string; at: { x: number; y: number; z: number }; level: number; range?: number; cutoff?: number }
+export interface Placed { key: string; name: string; at: { x: number; y: number; z: number }; level: number; range?: number; cutoff?: number; gender?: Gender }
 
 export function placedMix(s: Surroundings, sc: Scene, listener: { x: number; y: number; z: number }): Placed[] {
   const out: Placed[] = [], a = sc.at, rain = s.rain ?? rainOf(s.weather), wind = s.wind ?? windOf(s.weather);

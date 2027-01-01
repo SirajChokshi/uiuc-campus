@@ -4,6 +4,7 @@ import type { Ctx } from '../../../core/types.ts';
 import { driveAway } from '../../traffic/peaceful-chase/block.ts';
 import type { Car } from '../vehicle.ts';
 import { upness } from './state.ts';
+import { borrowed } from '../../../core/peaceful-borrow/borrow.ts';
 
 const ROADWORTHY = 30;
 
@@ -22,7 +23,7 @@ export class Departures {
   constructor(ctx: Ctx, unseen: (v: Car) => boolean, kept: (v: Car) => boolean) { this.ctx = ctx; this.unseen = unseen; this.kept = kept; }
 
   free(v: Car) {
-    if (!v.alive || v.owner !== 'traffic' || v.driver !== 'none' || v.health < ROADWORTHY || v.disabled || v.depth || Math.abs(v.speed) > 1 || upness(v) < 0.9 || !v.enterable || this.kept(v)) return false;
+    if (!v.alive || borrowed(v) || v.owner !== 'traffic' || v.driver !== 'none' || v.health < ROADWORTHY || v.disabled || v.depth || Math.abs(v.speed) > 1 || upness(v) < 0.9 || !v.enterable || this.kept(v)) return false;
     return !!this.ctx.services.traffic?.info && !!this.ctx.geo.nearestRoad(v.position.x, v.position.z, 25, any);
   }
 
@@ -72,7 +73,7 @@ export class Departures {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const q = this.list[i], v = q.v;
       const drop = () => { this.list.splice(i, 1); };
-      if (!v.alive || v.owner !== 'traffic' || v.driver === 'player' || this.kept(v)) { drop(); continue; }
+      if (!v.alive || borrowed(v) || v.owner !== 'traffic' || v.driver === 'player' || this.kept(v)) { drop(); continue; }
       const d = far(v.position, S.player.position);
       if (T.driver?.(v)) {
         if (!q.lead) { drop(); continue; }

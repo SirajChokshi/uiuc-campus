@@ -4,6 +4,7 @@ import type { Anim, Appearance, Character } from '../../../characters/api.ts';
 import type { ActivityInfo } from '../../api.ts';
 import type { Enrolled, Registry } from '../registry.ts';
 import { claim } from './origin.ts';
+import { ahead } from './gender.ts';
 import { bodyRole, PARLOUR, standIn } from './roles.ts';
 
 export const guessed = new WeakSet<object>();
@@ -23,7 +24,7 @@ export function enrolBodies(ctx: Ctx, reg: Registry, added?: (p: Enrolled, from:
   const create = chars.create.bind(chars);
   let made: { c: Character; from: string; a: ActivityInfo | null; gone: boolean }[] = [];
   chars.create = (look?: Appearance) => {
-    const from = claim(), c = create(look);
+    const from = claim(), c = create(from && look && !standIn(look) ? ahead(look, undefined, bodyRole(from, reg.activity()), chars) : look);
     if (!from || !c?.object || standIn(look, (c as { hero?: boolean }).hero)) return c;
     const m = { c, from, a: reg.activity(), gone: false }, dispose = c.dispose;
     if (typeof dispose === 'function') c.dispose = () => { m.gone = true; c.dispose = dispose; dispose.call(c); };

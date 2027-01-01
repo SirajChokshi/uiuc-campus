@@ -18,8 +18,8 @@ export interface Pursuit {
   pacer: { unit: Unit | null }; bumper: { unit: Unit | null }; box: { has(c: Cruiser): boolean };
 }
 
-const PULL = ['Cutting in front of them now!', 'Pulling out ahead. I will slow them down.', 'Got in front! Braking them up.'];
-const PAST = ['They got round me!', 'Slipped right past. Stay on them.'];
+const PULL = ['Cutting in front of {him} now!', 'Pulling out ahead. I will slow {him} down.', 'Got in front! Braking {him} up.'];
+const PAST = ['{She} got round me!', 'Slipped right past. Stay on {him}.'];
 
 export class Intercepts {
   readonly cut: CutIn;

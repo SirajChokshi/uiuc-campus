@@ -1,8 +1,10 @@
+import { ownRide } from '../../../core/peaceful-borrow/borrow.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Anim, Appearance } from '../../characters/api.ts';
 import type { Actor, ActorHit } from '../../pedestrians/api.ts';
 import type { CabinSeat, Vehicle } from '../../vehicles/api.ts';
 import { meetsCab } from '../bugseat/fare.ts';
+import { keepCast, partyLook } from '../cabby-core/gender.ts';
 import type { Passengers, RiderCast } from '../cabby-core/parts.ts';
 import { carWatched } from '../entry-cast/view.ts';
 import { dist } from '../graph.ts';
@@ -31,6 +33,7 @@ const BOARDING = new Set<Doing>(['queue', 'walk', 'linger', 'sat', 'off']);
 interface Member {
   k: number;
   a: Actor;
+  look: Appearance;
   post: Post;
   doing: Doing;
   next: number;
@@ -72,7 +75,7 @@ export class Party implements Passengers {
   private owed?: { text: string; left: number };
 
   constructor(host: PackHost, cast: RiderCast, at: XZ, yaw: number) {
-    this.w = new World(host); this.cast = cast;
+    this.w = new World(host); this.cast = keepCast(cast);
     this.at = valid(at) ? [at[0], at[1]] : this.w.here(); this.last = this.at;
     this.yaw = Number.isFinite(yaw) ? yaw : 0;
     const r = cast?.rider;
@@ -106,29 +109,33 @@ export class Party implements Passengers {
     const P = this.w.S?.pedestrians;
     if (!P?.spawnActor) return;
     const n = Math.min(this.size, this.expected()), spots = posts(this.w, this.at, this.yaw, n);
-    spots.forEach((post, k) => {
-      const f: Member = { k, a: null!, post, doing: 'stand', next: 3 + this.rng() * this.m.every, greeted: false, t: 0, most: 0, door: -1, tries: 0, failed: false, order: 0, far: 0, graced: false, still: 0, shaken: false, waved: false };
+    let k = 0;
+    for (const post of spots) {
+      const look = this.lookOf(k);
+      const f: Member = { k, a: null!, look, post, doing: 'stand', next: 3 + this.rng() * this.m.every, greeted: false, t: 0, most: 0, door: -1, tries: 0, failed: false, order: 0, far: 0, graced: false, still: 0, shaken: false, waved: false };
       const name = k ? undefined : this.cast?.rider?.name;
       const a = attempt(() => P.spawnActor?.(post.at, post.yaw, {
-        appearance: this.lookOf(k), anim: this.idle(k), indoor: false, greet: false, unseen: true, ...(name ? { name } : {}),
+        appearance: look, gender: look.gender, role: look.role, anim: this.idle(k), indoor: false, greet: false, unseen: true, ...(name ? { name } : {}),
         onHit: (h) => this.hit(f, h), tone: (text) => tone(this.cast?.lines, text),
       }), null);
-      if (!a) return;
+      if (!a) continue;
       f.a = a;
+      k++;
       if (a.state === 'walk') f.doing = 'come';
       this.folk.push(f);
       enrol(this.w.ctx, a, {
-        role: 'client', name: name ?? (this.cast?.rider?.name ? `${this.cast.rider.name}’s friend` : undefined),
+        role: 'client', name: name ?? (this.cast?.rider?.name ? `${this.cast.rider.name}’s friend` : undefined), look,
         touchable: () => this.phase === 'wait' || this.phase === 'gone' || f.doing === 'off',
         judge: (o) => this.judge(o),
       });
-    });
+    }
   }
 
   private lookOf(k: number): Appearance {
-    const looks = this.cast?.looks ?? [], seed = this.cast?.rider?.seed ?? 1;
-    const l: Appearance = looks[k] ?? { outfit: looks[0]?.outfit ?? 'casual', seed: seed + 101 * (k + 1) };
-    return attempt(() => this.w.S.characters?.resolve?.(l, { unpacked: true }), undefined) ?? l;
+    const l = partyLook(this.cast ?? { rider: { name: '', seed: 1 } as RiderCast['rider'], looks: [] }, k);
+    const out = attempt(() => this.w.S.characters?.resolve?.(l, { unpacked: true }), undefined) ?? l;
+    if (this.cast?.looks?.[k]) this.cast.looks[k] = out;
+    return out;
   }
 
   private idle(k: number): Anim { return k === 2 ? this.w.anim('phone_call', 'phone') : 'phone'; }
@@ -411,7 +418,7 @@ export class Party implements Passengers {
     const speed = run ? clamp(far / Math.min(2.3, left), this.hurry ? 4.2 : 3.4, 6.3) : clamp((far / 2.2) * this.m.brisk, 1.8, 2.25);
     f.most = clamp(far / speed + 2.2, 3.6, Math.max(2.5, this.most - this.t));
 
-    const p = taking(car.cabin, f.seat, () => a.enter!(car, { seat: 'passenger', role: 'fare', run: true, speed }));
+    const p = taking(car.cabin, f.seat, () => ownRide(a, car).enter!(car, { seat: 'passenger', role: 'fare', run: true, speed }));
     after(p, (ok) => {
       if (n !== f.order || f.doing !== 'walk') return;
       if (ok) this.sat(f, car); else f.failed = true;
@@ -436,7 +443,7 @@ export class Party implements Passengers {
     attempt(() => {
       letGo(this.w.ctx, f.a);
       const seat = f.a.cabinSeat ?? f.seat;
-      after(taking(car.cabin, seat, () => f.a.enter?.(car, { seat: 'passenger', role: 'fare', instant: true })), () => {});
+      after(taking(car.cabin, seat, () => ownRide(f.a, car).enter?.(car, { seat: 'passenger', role: 'fare', instant: true })), () => {});
     }, undefined);
     if (f.a.vehicle === car) this.sat(f, car); else this.drop(f);
   }
@@ -577,7 +584,10 @@ export class Party implements Passengers {
     }, undefined);
   }
 
-  private speaker() { return this.folk.find((q) => q.doing !== 'off' && q.a.state !== 'removed'); }
+  private speaker() {
+    const here = this.folk.filter((q) => q.doing !== 'off' && q.a.state !== 'removed'), g = this.cast?.rider?.gender;
+    return here.find((q) => q.k === 0) ?? here.find((q) => q.look.gender === g) ?? here[0];
+  }
 
   tick(dt: number): boolean {
     if (!(dt > 0)) dt = 0;

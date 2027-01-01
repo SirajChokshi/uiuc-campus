@@ -5,12 +5,13 @@
 // ?off=gc-wgeo at load leaves the engine untouched. The switch toggles live. ?wgeo=N sets the block edge in pixels.
 
 import { FAMILY as FAMILIES } from '../format.js';
+import { PAVING } from '../steady-paving.js';
 import { measuring } from '../boot.js';
 import { FAMILY, MARK, ROUGH, block, lighting, coarse, fine, frameFor, cull, SPLIT } from './wgeo-wgsl.js';
 
 // As the renderer draws blended surfaces.
 const BLEND = { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
-const DEPTH = { format: 'depth32float', depthWriteEnabled: false, depthCompare: 'less', depthBias: -4, depthBiasSlopeScale: -1 };
+const DEPTH = { format: 'depth32float', depthWriteEnabled: false, depthCompare: 'less', depthBias: -4 - PAVING, depthBiasSlopeScale: -1 };
 
 const famOf = (f) => (typeof f === 'number' ? f & 255 : FAMILIES[f ?? 'standard'] ?? 0);
 const has = (m, k) => (m.tex?.[k] ?? -1) >= 0;

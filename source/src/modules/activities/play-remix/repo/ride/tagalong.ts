@@ -10,6 +10,7 @@ import { ramp } from '../temper.ts';
 import { Careful, clockBar, DEZ, fill, offWay, Passing, pct, Sensor, start, tone } from './common.ts';
 import { Knocks, rideGrade, Sour, Stretch } from './feel.ts';
 import { BREATHER, BREATHERS, CROWD, ERRANDS, RIDERS, SHOWS, STYLES, type Mood, type StopKind, type StyleKind } from './lines.ts';
+import { friendLook } from '../people.ts';
 
 interface StopAsk { kind: 'stop'; how: StopKind; place: Place; what: string; ask: string; thanks: string; icon: Icon; wait: number;   cost: number }
 interface StyleAsk { kind: 'style'; how: StyleKind; need: number; span: number }
@@ -32,7 +33,7 @@ class Tagalong implements Gig {
 
   begin() {
     this.r.keepsClient = true;
-    for (const a of this.d.asks) if (a.kind === 'stop') for (const at of this.spots(a)) this.r.expect?.(at, a.place.yaw + Math.PI / 2, { anim: 'idle', role: 'extra' });
+    for (const a of this.d.asks) if (a.kind === 'stop') for (const at of this.spots(a)) this.r.expect?.(at, a.place.yaw + Math.PI / 2, { look: friendLook(undefined, a.place.name, 'friend', Math.round(Math.abs(at[0] * 31 + at[1]))), anim: 'idle', role: 'extra' });
     this.r.on('vehicle:horn', (e) => {
       const a = this.now;
       if (e.vehicle !== this.r.car || a?.kind !== 'stop' || a.how !== 'show' || this.honked || !this.r.near(a.place.lane, 30)) return;
@@ -113,7 +114,7 @@ class Tagalong implements Gig {
     const r = this.r, p = a.place;
     this.met = true;
     for (const at of this.spots(a)) {
-      const f = r.person(at, p.yaw + Math.PI / 2, { anim: a.how === 'show' ? 'cheer' : 'wave', role: 'extra' });
+      const f = r.person(at, p.yaw + Math.PI / 2, { look: friendLook(undefined, p.name, 'friend', Math.round(Math.abs(at[0] * 31 + at[1]))), anim: a.how === 'show' ? 'cheer' : 'wave', role: 'extra' });
       if (f) this.crowd.push(f);
     }
   }

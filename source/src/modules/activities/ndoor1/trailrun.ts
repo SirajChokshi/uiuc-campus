@@ -1,3 +1,4 @@
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { distance } from '../../hud/util.ts';
 import type { Markers } from '../fx.ts';
@@ -73,7 +74,7 @@ class TrailRun extends Outing {
     this.list.className = 'tr-list';
     const cards = this.ctx.ui.querySelectorAll('.gm.ex');
     cards[cards.length - 1]?.querySelector('.ex-body')?.after(this.list);
-    const host = this.person(HOST, s.sites.nearby(this.here, 4, 5.5, this.P.cameraYaw - 0.3), looks.odette(this.ctx));
+    const host = this.person(HOST, s.sites.nearby(this.here, 4, 5.5, this.P.cameraYaw - 0.3), personLook(looks.odette(this.ctx), { name: HOST, role: 'host' }, this.ctx.services.characters));
     host.stand(this.here); host.gesture('wave', 2.2);
     this.use('Field notes', null, 0, () => this.solving && this.speed < 2.5, () => this.notes(), false);
   }

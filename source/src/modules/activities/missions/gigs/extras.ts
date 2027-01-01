@@ -1,3 +1,4 @@
+import { personLook, spawned } from '../../persona.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
 import type { CueName } from '../../../feedback/api.ts';
@@ -8,7 +9,7 @@ import { kit } from '../../plan.ts';
 import type { Director } from '../../session.ts';
 import type { Deck } from './deck.ts';
 import * as L from './lines.ts';
-import { regular } from '../regulars.ts';
+import { hostLook, hostOf, regular } from '../regulars.ts';
 import { rivalHeld, rivalPerson, walkOnPerson } from '../../play-real/jobs/gigs.ts';
 import { rivalPace, segDist, strings } from './stunts.ts';
 import { enlist, partWith, waitingRival } from '../../play-world/gigs/rivals.ts';
@@ -32,7 +33,10 @@ export function accent(d: Director, cue: CueName, sound: string, o: { at?: XZ; p
 }
 
 export function walkOn(d: Director, p: XZ, yaw: number, appearance: Appearance, anim: Anim = 'wave', unseen = true): Actor | null {
-  try { return walkOnPerson(d, d.ctx.services.pedestrians?.spawnActor?.(p, yaw, { appearance: regular(d.ctx.services.characters, appearance), anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen }) ?? null, appearance, unseen); } catch { return null; }
+  try {
+    const C = d.ctx.services.characters, name = hostOf(appearance ?? {})?.name, look = personLook(regular(C, appearance), { name }, C), who = spawned(look, name);
+    return walkOnPerson(d, d.ctx.services.pedestrians?.spawnActor?.(p, yaw, { ...who, gender: who.gender, role: who.role, anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen }) ?? null, look, unseen);
+  } catch { return null; }
 }
 export function sendAway(a: Actor | null | undefined, delay = 0, run = false) {
   if (!a || partWith(a, delay, run)) return;
@@ -87,7 +91,7 @@ export class Extra {
 
   private startRival(way: Path, pace: number, dash: boolean) {
     if (way.length < 70) return false;
-    const d = this.h.d, look: Appearance = { seed: dash ? 7311 : 9077, outfit: 'athlete', backpack: dash, shirt: '#d8264f' }, yaw = kit.yawTo(d.here(), way.sample(15).at);
+    const d = this.h.d, look: Appearance = hostLook({ seed: dash ? 7311 : 9077, outfit: 'athlete', backpack: dash, shirt: '#d8264f' }), yaw = kit.yawTo(d.here(), way.sample(15).at);
     let a: Actor | null = waitingRival(d);
     for (const turn of [2.6, -2.6, 3.14, 2.1, -2.1]) {
       if (a) break;

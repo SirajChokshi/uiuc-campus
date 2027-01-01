@@ -32,6 +32,8 @@ import { Cover } from './popin/cost-cover.ts';
 import { Frame, Standins, between, type Choice, type Crowds } from './crowds/index.ts';
 import { unmirrored, type Stature, type Rider } from './identity/cabin.ts';
 import { choose, holds, lodOf } from './identity/steady.ts';
+import { batchOf, copied, drawnGenders, noteBatch, genderDrawn, genderOfMade, madeGender } from './identity/drawn.ts';
+import type { Gender } from './gender/index.ts';
 import { jackPose } from './climb/jack/jack.ts';
 import { JumpPoser } from './jumpb/poser.ts';
 import { lendCrowd } from './animcrowd/rain.ts';
@@ -100,6 +102,22 @@ export class Single implements Character {
   get hero() { return !!this.m.guise; }
   get appearance() { return this.R.appearanceOf(this.m); }
   get member() { return this.m; }
+  get gender() {
+    if (this.m.open && this.m.id?.waits === 'post' && !this.dead && this.object.parent) this.recast(this.cast(this.object.getWorldPosition(new THREE.Vector3())));
+    this.followHero();
+    if (this.m.open && this.m.id && this.m.id.form.look.female !== this.m.look.female && !this.dead) this.recast(this.cast(this.object.getWorldPosition(new THREE.Vector3())));
+    return this.R.genderOf(this.m);
+  }
+  private followHero() { if (!this.dead && !this.m.open && this.m.guise && this.R.stale(this.m)) this.recast(this.R.follow(this.m)); }
+  drawnGenders() {
+    this.followHero();
+    if (this.m.open && this.m.id && this.m.id.form.look.female !== this.m.look.female && !this.dead) this.recast(this.cast(this.object.getWorldPosition(new THREE.Vector3())));
+    const R = this.R, m = this.m, model = m.model, row = R.rowGender(m.slot);
+    const of = (g: THREE.Group) => genderOfMade(R, m, (g.children[0] as THREE.Mesh | undefined)?.geometry);
+    const levels = model ? model.levels.map((l) => { const g = this.groups.get(l); return g ? of(g) : genderDrawn(R, m, model); }) : this.bands.map(() => row);
+    const now = this.shared ? madeGender(batchOf(m) ?? this.crowds?.entry(m)) ?? genderDrawn(R, m, model) : this.shown ? of(this.shown) : null;
+    return drawnGenders(R, m, now, levels, this.shared);
+  }
 
   setAppearance(a: Appearance) {
     const was = this.m.id;
@@ -220,6 +238,7 @@ export class Single implements Character {
 
   sync(dist: number, at: THREE.Vector3, ground: Ground | null = null, shadows?: Shadows, crowds?: Crowds | null) {
     const R = this.R, T = this.tier;
+    this.crowds = crowds ?? null;
     R.lineup?.settle();
     if (this.m.open) this.recast(this.cast(at));
     else if (R.stale(this.m)) this.recast(R.follow(this.m));
@@ -307,6 +326,7 @@ export class Single implements Character {
     if (own) drawArms(R.joints, this.holder, this.shown);
   }
   private shared = false;
+  private crowds: Crowds | null = null;
   private full: Choice | null = null;
   private cover = new Cover();
   private share(C: Crowds, dist: number, at: THREE.Vector3, row: number, turn: number) {
@@ -322,6 +342,7 @@ export class Single implements Character {
       if (i && this.lod < 0) this.lod = lodOf(i);
       this.lod = C.drawIn(frame.set(this.flipped ?? this.object.matrixWorld), m, entry, dist, seen, this.full, this.lod, 0, 0, 0, turn, row, own);
       if (i?.detail && seen) i.detail.lod = this.lod;
+      noteBatch(m, entry);
       return !this.full;
     }
     const e = this.object.matrixWorld.elements;
@@ -335,7 +356,7 @@ export class Single implements Character {
   dispose() { if (this.dead) return; this.dead = true; this.object.removeFromParent(); this.clear(); this.R.release(this.m); }
 }
 
-interface Walker { m: Member; x: number; y: number; z: number; yaw: number; d: number; seen?: boolean; step?: number; lod?: number; due?: boolean; owed?: Owed | null; rests?: boolean }
+interface Walker { m: Member; x: number; y: number; z: number; yaw: number; d: number; seen?: boolean; step?: number; lod?: number; due?: boolean; owed?: Owed | null; rests?: boolean; drew?: Gender; drewOf?: Member; batched?: boolean }
 const frame = new Frame();
 interface Batch { meshes: THREE.Mesh[]; slots: THREE.InstancedBufferAttribute; n: number; kit?: KitFallback | null }
 
@@ -369,7 +390,7 @@ export class Horde implements Crowd {
     const meshes = (item?.list ?? this.R.batch(lod, model)).map((d) => {
       const g = new THREE.InstancedBufferGeometry();
       for (const k in d.geometry.attributes) g.setAttribute(k, d.geometry.attributes[k]);
-      g.setIndex(d.geometry.index); g.setAttribute('aSlot', slots); g.instanceCount = 0;
+      g.setIndex(d.geometry.index); g.setAttribute('aSlot', slots); copied(d.geometry, g); g.instanceCount = 0;
       wide(g);
       const mesh = new THREE.Mesh(g, d.material);
       mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = !!model && !model.proxy && this.tier.shadows > 0; mesh.visible = false;
@@ -390,6 +411,8 @@ export class Horde implements Crowd {
     return id;
   }
   appearance(id: number) { const w = this.all[id]; return w ? this.R.appearanceOf(w.m) : null; }
+  gender(id: number) { const w = this.all[id]; if (w) this.dress(w); return w ? this.R.genderOf(w.m) : null; }
+  drawnGenders(id: number) { const w = this.all[id]; if (w) this.dress(w); return w ? drawnGenders(this.R, w.m, w.drewOf === w.m ? w.drew ?? null : null, [], !!w.batched) : null; }
   remove(id: number) {
     const w = this.all[id];
     if (!w) return;
@@ -448,6 +471,8 @@ export class Horde implements Crowd {
         w.step = full?.step;
         w.lod = C!.drawIn(frame, m, e, w.d, !!w.seen, full, w.lod ?? (i ? lodOf(i) : -1), w.x, w.y, w.z, w.yaw);
         if (i?.detail && open) i.detail.lod = w.lod;
+        w.batched = true; w.drewOf = m;
+        w.drew = full ? genderOfMade(R, m, R.singleModel(m.model!, full.level, full.pieces)[0]?.geometry) : madeGender(e) ?? genderDrawn(this.R, m, m.model);
         if (full) { R.pose(m); R.mixLive(m, R.liveRow(m), between(m.anim)); this.near!.show(m, full, w.x, w.y, w.z, w.yaw, w.d); }
         else if (w.seen && this.hold(w)) R.pose(m, w.x, w.y, w.z, w.yaw);
         if (full) R.detail?.crowd(w, full.pieces, W, this.eye, this.owed, R.joints);
@@ -460,6 +485,7 @@ export class Horde implements Crowd {
       if (own && !ready && !w.m.proxy) continue;
       const b = ready ? this.batch(model, 1, this.max) : (this.plain[i] ??= this.batch(null, bands[i][2], bands[i][1]));
       b.slots.array[b.n++] = w.m.slot;
+      w.drew = ready ? genderOfMade(this.R, w.m, b.meshes[0]?.geometry) : this.R.rowGender(w.m.slot); w.batched = false; w.drewOf = w.m;
       b.kit?.put(w.m);
       this.hold(w);
       if (this.shade && w.d < this.tier.shadows && (w.m.proxy || !model)) this.shade.slots.array[this.shade.n++] = w.m.slot;

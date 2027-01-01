@@ -1,6 +1,7 @@
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Appearance } from '../../characters/api.ts';
+import { genderOf, type Appearance } from '../../characters/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { dist } from '../graph.ts';
 import type { Person, Stage as Scene } from '../packs/encounters/stage.ts';
@@ -17,7 +18,7 @@ export function ownDoor(ctx: Ctx, v: Vehicle, blocked: (p: XZ) => boolean): CarD
 
 export function driverOut(sh: Shift<unknown>, v: Vehicle, look: Appearance, done: (f: Figure) => void): Figure | null {
   const d = ownDoor(sh.s.ctx, v, (p) => dist(p, sh.here) < 2.6 || sh.s.sites.blocked(p, 0.3));
-  const f = d && sh.person([d.at.x, d.at.z], v.yaw, look);
+  const f = d && sh.person([d.at.x, d.at.z], v.yaw, personLook(look, { role: look.role ?? 'driver' }, sh.s.ctx.services.characters));
   const c = f && d.climb(f.ch, true);
   if (!f || !c) { sh.drop(f); return null; }
   v.unoccupied = true;
@@ -52,8 +53,10 @@ export function driverIn(st: Scene, p: Person, v: Vehicle, seated: (climbed: boo
     const k = st.alive(v) && p.ch ? d.climb(p.ch, false) : null;
     if (!k) { st.drop(p); seated(false); return; }
     p.update = () => {};
+    const C = st.ctx.services.characters, worn = p.ch?.appearance;
+    const look = worn && personLook(worn, { gender: genderOf(p.ch), role: worn.role ?? 'driver', name: p.name }, C);
     st.sound('car_door_open', door, 0.7);
-    const handOver = () => { if (st.alive(v) && v.driver === 'none') { v.driver = 'ai'; v.control(0, 0, 1); } };
+    const handOver = () => { if (st.alive(v) && v.driver === 'none') { if (look) C?.setDriver?.(v, look); v.driver = 'ai'; v.control(0, 0, 1); } };
     let over = false;
     st.every((dt) => {
       if (over || (p.ch && !k.update(dt))) return;

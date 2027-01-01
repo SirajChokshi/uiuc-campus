@@ -55,6 +55,7 @@ export class Hand {
     this.unbind();
     if (!c?.object.parent || !posable(c)) return false;
     if (this.own && !authored(c)) this.own = false;
+    if (this.shape && this.who !== whoIs(c)) { this.worn?.dispose(); this.worn = null; this.shape = null; }
     const make = !this.own && !this.shape;
     if (make && !may && this.a.state === 'ride') return false;
     this.who = whoIs(c); this.made = !authored(c);

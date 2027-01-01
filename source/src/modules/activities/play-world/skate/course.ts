@@ -4,10 +4,11 @@ import type { Ctx } from '../../../../core/types.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { dist } from '../../graph.ts';
 import type { PackHost } from '../../packs.ts';
+import { hostLook, hostOf } from '../../packs/skate/hosts.ts';
 import { Ground, lay, LAYOUTS, Park, type Piece } from '../../packs/skate/park.ts';
 import { local, offsets, type Venue } from '../../packs/skate/venues.ts';
 import { kit } from '../../plan.ts';
-import { rngFrom, type Sites } from '../../sites.ts';
+import type { Sites } from '../../sites.ts';
 import { clearArea } from '../hooks.ts';
 import { questWorld, type Area, type QuestSet, type QuestWorld, type SetOpts } from '../index.ts';
 
@@ -85,9 +86,11 @@ export function course(set: QuestSet, h: PackHost, s: Spot): Course {
 }
 
 const where = (a: Actor): XZ => [a.position.x, a.position.z];
+const coaches = new WeakMap<Actor, string>();
 function spawn(ctx: Ctx, s: Spot, at: XZ, face: XZ) {
-  const a = ctx.services.pedestrians?.spawnActor?.(at, kit.yawTo(at, face), { name: s.who ?? 'Coach', appearance: kit.student(rngFrom(`skate:${s.id}`), { backpack: false }), indoor: false, greet: false, invulnerable: true, crime: false }) ?? null;
-  a?.play('idle');
+  const h = hostOf(s.kind, s.who), coach = hostLook(s.id, h, ctx.services.characters);
+  const a = ctx.services.pedestrians?.spawnActor?.(at, kit.yawTo(at, face), { name: h.name, appearance: coach, gender: coach.gender, role: coach.role, indoor: false, greet: false, invulnerable: true, crime: false }) ?? null;
+  if (a) { coaches.set(a, h.name); a.play('idle'); }
   return a;
 }
 const home = (a: Actor, c: Course, v: Venue) => {
@@ -100,7 +103,7 @@ function coach(set: QuestSet, h: PackHost, s: Spot, c: Course, from: XZ = c.host
     build: () => spawn(h.ctx, s, from, c.start),
     drop: (a) => { if (a && a.state !== 'removed') a.remove(); },
     alive: (a) => !!a && a.state !== 'removed',
-    reuse: (a) => { a!.stop(); },
+    reuse: (a) => { if (coaches.get(a!) !== hostOf(s.kind, s.who).name) return false; a!.stop(); },
     rest: (a) => {
       if (!a) return;
       const tied = h.ctx.services.real?.find?.(a) as { opts?: { judge?: unknown } } | null | undefined;

@@ -17,6 +17,7 @@ import type { ChaseOpts, Line, Runner } from './contract.ts';
 import { Queue, roomOn, tailing } from './queue.ts';
 import { clamp, roadworthy, rideScale, type How } from './rules.ts';
 import type { World } from './scene.ts';
+import { keepLook } from '../persona.ts';
 
 const RAM = { hit: 0.04, push: 0.045, lean: 0.02 };
 const LEVEL = 1;
@@ -44,7 +45,7 @@ export class Car implements Runner {
   private worn = 0; private sent = false;
 
   constructor(w: World, v: Vehicle, name: string, look: Appearance) {
-    this.w = w; this.v = v; this.name = name; this.look = look;
+    this.w = w; this.v = v; this.name = name; this.look = keepLook(look, { role: 'driver', name }, w.ctx.services.characters);
     this.home = xz(v);
     this.d = new Wheel(w.ctx, v, () => w.me);
   }

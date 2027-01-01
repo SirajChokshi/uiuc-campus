@@ -1,3 +1,5 @@
+import { namesFor } from '../persona.ts';
+import { decideGender, personaOf, type Gender } from '../../characters/api.ts';
 import type { CallKind } from './dispatch.ts';
 
 export const RIDERS = ['Riley', 'Sam', 'Alex', 'Jamie', 'Quinn', 'Avery', 'Jordan', 'Morgan', 'Taylor', 'Kai', 'Noor', 'Sage', 'Emery', 'Rowan', 'Jules', 'Ari', 'Charlie', 'Drew', 'Frankie', 'Reese', 'Sky', 'Remy'];
@@ -39,5 +41,19 @@ export class Deck<T> {
   draw(): T {
     if (!this.left.length) this.left = [...this.all];
     return this.left.splice(Math.floor(this.rng() * this.left.length), 1)[0];
+  }
+}
+
+export interface Rider { name: string; gender: Gender; role: string }
+
+export class RiderDeck {
+  private left = [...RIDERS]; private rng: () => number;
+  constructor(rng: () => number) { this.rng = rng; }
+  draw(): Rider {
+    const seed = Math.floor(this.rng() * 1e6), role = 'veo rider', gender = decideGender({ role, seed });
+    if (!namesFor(gender, this.left).length) this.left = [...RIDERS];
+    const { name } = personaOf({ gender, role, seed, names: namesFor(gender, this.left) });
+    this.left = this.left.filter((n) => n !== name);
+    return { name, gender, role };
   }
 }

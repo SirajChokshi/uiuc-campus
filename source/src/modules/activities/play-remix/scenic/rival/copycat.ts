@@ -5,7 +5,7 @@ import { clamp, local, relative, short } from '../../../packs/roadtrips/routes.t
 import type { Row } from '../../../packs/roadtrips/ui.ts';
 import { clockText, type Detour, type Hint, type Reaction, type Stop, type Tag, type Tour } from '../api.ts';
 import { BAD, CALM, Contest, free, go, GOOD, open } from './contest.ts';
-import { FOOLED, KIP } from './guides.ts';
+import { FOOLED, KIP, ofKip } from './guides.ts';
 import { Van } from './van.ts';
 
 const NEAR = 22, LOST = 110, SLIP = 65;
@@ -36,9 +36,9 @@ export class Copycat extends Contest {
     this.time = t.allow(t.way(at), 45);
     this.offBait = t.flag('rival-bait', at, this.bait.name, CALM);
     this.van.follow(this.gap, this.pace);
-    t.announce('Copycat on your tail!', `Lure Kip to ${name}, or outrun him`, KIP.color);
+    t.announce('Copycat on your tail!', ofKip(`Lure Kip to ${name}, or outrun {him}`), KIP.color);
     this.shout(KIP.hello, '', !t.crowded);
-    this.guest(this.calm ? 'He’s copying us. Lead him somewhere boring.' : 'A copycat? Floor it and lose him!');
+    this.guest(this.calm ? ofKip('{He}’s copying us. Lead {him} somewhere boring.') : ofKip('A copycat? Floor it and lose {him}!'));
     if (!t.crowded) t.lead(this.bait);
   }
   private place: string;
@@ -48,7 +48,7 @@ export class Copycat extends Contest {
     const t = this.t, me = t.here;
     this.time -= dt;
     if (this.phase === 'gloat') {
-      if (this.due(this.time, t.at, dt, 0)) { this.settle(0); t.announce('Kip got the shot', 'He copied your route', BAD); }
+      if (this.due(this.time, t.at, dt, 0)) { this.settle(0); t.announce('Kip got the shot', ofKip('{He} copied your route'), BAD); }
       return;
     }
     if (this.phase === 'dash') {
@@ -56,7 +56,7 @@ export class Copycat extends Contest {
       if (!open(s)) { this.settle(0.5); return; }
       if (!this.due(this.time, s, dt, 1)) return;
       this.snatch(s);
-      t.announce(`Kip snatched ${s.name}`, this.over ? 'He copied your route' : 'Grab another sight while he gloats', BAD);
+      t.announce(`Kip snatched ${s.name}`, this.over ? ofKip('{He} copied your route') : ofKip('Grab another sight while {he} gloats'), BAD);
       this.shout(KIP.gloat, s.name, true);
       this.guest(this.voice.beaten);
       return;
@@ -69,7 +69,7 @@ export class Copycat extends Contest {
     if (dist(me, this.bait.at) < 40) {
       this.settle(1, 12, this.bait.at);
       t.cheer(this.calm ? 0.1 : 0.06); t.reward(2);
-      t.trip.feelGood('Kip took the bait!', `He’s touring ${this.place} now`, GOOD, 'coins');
+      t.trip.feelGood('Kip took the bait!', ofKip(`{He}’s touring ${this.place} now`), GOOD, 'coins');
       t.trip.pop(this.bait.at, KIP.color);
       this.shout(FOOLED, this.place, true);
       this.guest(this.voice.beat);
@@ -78,14 +78,14 @@ export class Copycat extends Contest {
     if (this.gap >= LOST) {
       this.settle(1);
       t.cheer(this.calm ? 0.03 : 0.1); t.reward(3);
-      t.trip.feelGood('Lost him!', 'Kip has no idea where to go', GOOD, 'coins');
+      t.trip.feelGood(ofKip('Lost {him}!'), 'Kip has no idea where to go', GOOD, 'coins');
       this.shout(KIP.sulk, '', true);
       this.guest(this.voice.beat);
       return;
     }
     if (this.time <= 0) {
       this.settle(0.3);
-      t.announce('Kip got bored', 'He wandered off to copy someone else', CALM);
+      t.announce('Kip got bored', ofKip('{He} wandered off to copy someone else'), CALM);
       return;
     }
 
@@ -107,7 +107,7 @@ export class Copycat extends Contest {
     this.offBait();
     this.van.go(s.stop.at, this.time);
     this.van.honk();
-    this.t.announce('Kip’s cutting in!', `He’s racing you to ${s.name}`, KIP.color);
+    this.t.announce('Kip’s cutting in!', ofKip(`{He}’s racing you to ${s.name}`), KIP.color);
     this.shout(['Ooh, {TO}! Race you!', 'I call dibs on {TO}!'], s.name, true);
   }
 
@@ -159,7 +159,7 @@ export class Copycat extends Contest {
   note() {
     if (this.phase === 'gloat') return `Snap another sight in ${clockText(this.time)}`;
     if (this.phase === 'dash') return `Kip is cutting in at ${this.prey!.name}!`;
-    return `Lure Kip to ${this.place} or speed away to lose him`;
+    return ofKip(`Lure Kip to ${this.place} or speed away to lose {him}`);
   }
   override paint(fx: Markers) {
     super.paint(fx);

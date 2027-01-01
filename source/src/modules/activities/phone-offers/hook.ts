@@ -7,6 +7,7 @@ import { calmDesk, offerAllowed } from '../../hud/peaceful-texts/desk.ts';
 import { pitchFor, walkable, type Mood } from '../missions/recommend.ts';
 import { missionOpen } from '../peaceful-missions/guard.ts';
 import { quietHeld } from '../play-story/bridge.ts';
+import { hostIn, worldPerson, type WorldPerson } from './people.ts';
 
 export interface Job {
   key: string;
@@ -17,6 +18,7 @@ export interface Job {
   fresh?: { title: string; text: string };
   invited?: boolean;
   passing?: boolean;
+  host?: WorldPerson;
 }
 
 export interface Desk {
@@ -36,6 +38,7 @@ export interface Desk {
   pass(j: Job): void;
   keyOf(a: ActivityInfo): string;
   chain?(): string;
+  person?(id: string): WorldPerson | null;
 }
 
 export interface Listener {
@@ -169,6 +172,7 @@ class FlowDesk implements Desk {
   }
 
   keyOf(a: ActivityInfo) { return this.f.b.slot(a as Act); }
+  person(id: string) { return worldPerson(id, this.ctx); }
 
   private aliases(a: Act, key: string) {
     if (!a.dynamic || a.themed) return [];
@@ -184,6 +188,8 @@ class FlowDesk implements Desk {
     const pay = a.reward > 0 ? Math.round(f.b.scale(a, a.reward) * (1 + (f.reputation?.payBonus ?? 0))) : 0;
     const j: Job = { key, a, aliases: this.aliases(a, key), pay, pitch: v?.text || pitchFor(a.kind, a.description ?? '') };
     if (passing(a)) j.passing = true;
+    const host = hostIn(this.ctx, a.id);
+    if (host) j.host = host;
     if (lead && v) {
       leads.set(j, lead);
       if (v.eyebrow === 'Just unlocked') j.fresh = { title: v.title, text: v.text };

@@ -1,7 +1,8 @@
+import { ownRide } from '../../../../core/peaceful-borrow/borrow.ts';
 import { shield } from '../../peaceful-missions/jobs/people.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { type Anim, type Appearance, type CharactersService, roleGender } from '../../../characters/api.ts';
 import type { Actor, DismissOptions } from '../../../pedestrians/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
@@ -9,12 +10,17 @@ import type { Person } from '../../play-real/api.ts';
 import type { Folk, FolkOpts } from './contract.ts';
 import { questWorld } from '../../play-world/index.ts';
 import { sendOff } from '../../play-world/garage/keep.ts';
+import { actorOf, bodyFits, type CastLook, castNameFor, keepLook, wore } from '../persona.ts';
+import { folkLook } from './people.ts';
 
 const xz = (p: { x: number; z: number }): XZ => [p.x, p.z];
+
+export const fits = (a: Actor, look: CastLook, C?: CharactersService) => bodyFits(a, look, C) && (!roleGender(look.role) || !a.role || a.role === look.role);
 
 export class Body implements Folk {
   readonly name: string;
   readonly actor: Actor;
+  readonly look: CastLook;
   gone = false;
   private who: Person | null;
   private seat: Vehicle | null = null;
@@ -27,8 +33,8 @@ export class Body implements Folk {
 
   private ctx: Ctx;
 
-  private constructor(ctx: Ctx, a: Actor, o: FolkOpts, look: Appearance) {
-    this.ctx = ctx; this.actor = a; this.name = o.name ?? o.who?.name ?? '';
+  private constructor(ctx: Ctx, a: Actor, o: FolkOpts, look: CastLook) {
+    this.ctx = ctx; this.actor = a; this.look = look; this.name = o.name ?? o.who?.name ?? '';
     this.who = ctx.services.real?.person(a, {
       role: o.role ?? 'client', name: this.name || undefined, look, ...(ctx.services.real.activity?.() ? { activity: ctx.services.real.activity() } : {}),
       touchable: () => !this.actor.vehicle && this.boarding < 0,
@@ -37,15 +43,21 @@ export class Body implements Folk {
     shield(this.who);
   }
 
-  static look(ctx: Ctx, o: FolkOpts, fallback: Appearance) { return (o.who && ctx.services.characters?.castFor?.(o.who)) || o.look || fallback; }
-  static actor(ctx: Ctx, at: XZ, yaw: number, o: FolkOpts, look: Appearance): Actor | null {
+  static look(ctx: Ctx, o: FolkOpts, fallback: Appearance) { return folkLook(o, fallback, ctx.services.characters); }
+  static actor(ctx: Ctx, at: XZ, yaw: number, o: FolkOpts, plain: Appearance): Actor | null {
+    const look = keepLook(plain, { role: o.who?.role || 'owner', name: o.name ?? o.who?.name, gender: o.who?.gender }, ctx.services.characters);
     try {
-      return ctx.services.pedestrians?.spawnActor?.(at, yaw, { appearance: look, anim: o.anim ?? 'idle', name: o.name ?? o.who?.name, indoor: false, greet: false, unseen: o.unseen ?? true }) ?? null;
+      const a = ctx.services.pedestrians?.spawnActor?.(at, yaw, { ...actorOf(look), gender: look.gender, role: look.role, anim: o.anim ?? 'idle', name: o.name ?? o.who?.name, indoor: false, greet: false, unseen: o.unseen ?? true }) ?? null;
+      wore(a, look);
+      return a;
     } catch (e) { console.warn('[activities] pickup person', e); return null; }
   }
-  static make(ctx: Ctx, at: XZ, yaw: number, o: FolkOpts, fallback: Appearance, keep?: (make: () => Actor | null) => Actor | null): Body | null {
-    const look = Body.look(ctx, o, fallback), make = () => Body.actor(ctx, at, yaw, o, look);
-    const a = keep ? keep(make) : make();
+  static make(ctx: Ctx, at: XZ, yaw: number, o: FolkOpts, fallback: Appearance, keep?: (make: () => Actor | null, look: CastLook) => Actor | null): Body | null {
+    const look = Body.look(ctx, o, fallback);
+    if (o.name) o = { ...o, name: castNameFor(look.gender, look.seed ?? 0, o.name) };
+    const make = () => Body.actor(ctx, at, yaw, o, look);
+    let a = keep ? keep(make, look) : make();
+    if (a && !fits(a, look, ctx.services.characters)) { a.remove(); a = keep ? keep(make, look) : make(); }
     return a ? new Body(ctx, a, o, look) : null;
   }
   release() { this.gone = true; this.again = null; this.order++; }
@@ -90,7 +102,7 @@ export class Body implements Folk {
     const a = this.actor;
     if (!a.enter) { this.boarding = 99; return; }
     a.play('idle');
-    void a.enter(v, { seat: 'passenger', role: 'companion', run: dist(this.at, xz(v.position)) > 5 }).then((ok) => {
+    void ownRide(a, v).enter!(v, { seat: 'passenger', role: 'companion', run: dist(this.at, xz(v.position)) > 5 }).then((ok) => {
       if (!ok && this.seat === v && this.boarding >= 0 && !this.gone && !this.hurt) this.boarding = Math.max(this.boarding, 6);
     });
   }
@@ -121,7 +133,7 @@ export class Body implements Folk {
       this.boarding += dt;
       if (this.boarding > (a.vehicle === v ? 9 : 7) || (this.boarding > 2.5 && !a.vehicle && Math.abs(v.speed) > 4)) {
         this.boarding = -1; this.again = null;
-        if (a.enter) { a.stop(); void a.enter(v, { seat: 'passenger', role: 'companion', instant: true }); }
+        if (a.enter) { a.stop(); void ownRide(a, v).enter!(v, { seat: 'passenger', role: 'companion', instant: true }); }
       }
     } else if (this.leaving >= 0 && (this.leaving += dt) > 6) {
       if (a.vehicle) void a.exit?.({ instant: true });

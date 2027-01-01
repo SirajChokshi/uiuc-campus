@@ -1,6 +1,9 @@
+import { watchOwnPassengers } from './passengers.ts';
+import { keepBorrowedRides } from './borrow.ts';
 import { calmMissions, parkedAt } from './park.ts';
 import { actAllowed, guardEncounters } from './entries.ts';
 import { allows } from '../../../core/peaceful.ts';
+import type { Ctx } from '../../../core/types.ts';
 import type { Activity, Plan, Step } from '../plan.ts';
 import { missionAllowed, planAllowed, stepAllowed, type Mission } from './index.ts';
 import { allowedRows, guardPacks, guardPrompts, offerAllowed } from './prompts.ts';
@@ -152,7 +155,7 @@ export function guardMissions(director: unknown, host: Host, b: Bridge, flow: Fl
   };
 
   sweep();
-  guardPrompts({ interactions: d.ctx?.interactions, hud: d.ctx?.services?.hud }, gone, () => d.acts);
+  guardPrompts({ interactions: d.ctx?.interactions, hud: d.ctx?.services?.hud, ctx: (d.ctx ?? host.ctx) as Ctx | undefined }, gone, () => d.acts);
   if (d.packs) d.packs = guardPacks(d.packs, new Set(gone.map((a) => a.kind as string)), new Set(d.acts.map((a) => a.kind as string)));
   let lead = flow.lead, failed = flow.failed;
   Object.defineProperties(flow, {
@@ -319,5 +322,7 @@ export function guardMissions(director: unknown, host: Host, b: Bridge, flow: Fl
     r.plan = null;
     return r;
   };
+  watchOwnPassengers();
+  keepBorrowedRides(d, (d.ctx ?? host.ctx) as Ctx | undefined);
   return true;
 }

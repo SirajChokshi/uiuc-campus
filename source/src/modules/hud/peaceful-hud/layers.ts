@@ -5,8 +5,8 @@ export const MORE_HIDDEN = [
   '[data-chase]', '[data-pursuit]', '[data-brawl]', '[data-takedown]', '[data-wanted]',
 ].join(', ');
 
-const ANY = /fight|fray|brawl|melee|foe|pursu|busted|knockout|wanted|threat|takedown|thief|theft|suspect|suspicion|roadblock|hideout|getaway|heist|sparring/i;
-const ROUGH = /(^|[-_])(fight|fights|fighter|fray|brawl|brawls|melee|foe|foes|pursuit|pursuer|pursuers|busted|knockout|wanted|threat|threats|takedown|thief|theft|suspect|suspicion|roadblock|hideout|getaway|heist|sparring)([-_]|$)/i;
+const ANY = /fight|fray|brawl|melee|foe|pursu|busted|knockout|wanted|threat|takedown|thief|theft|suspect|suspicion|roadblock|hideout|getaway|heist|sparring|breakin|carjack|witness|car-?alarm/i;
+const ROUGH = /(^|[-_])(fight|fights|fighter|fray|brawl|brawls|melee|foe|foes|pursuit|pursuer|pursuers|busted|knockout|wanted|threat|threats|takedown|thief|theft|suspect|suspicion|roadblock|hideout|getaway|heist|sparring|breakin|carjack|witness|car-?alarm)([-_]|$)/i;
 const PLAY = /fire|snow|water|food|rover|parade|kazoo|skate|race|racing|cabby|veo|errand|explore|pastime|quadlife|story|ghost|disco|dance|song|confetti|balloon/i;
 const KEEP = '.gc-prompts, .gc-prompt, .gcw, [class*="gcw-"], [class*="ph-"], .gc-hud, .gc, .gc-tl, .gc-tr, .gc-bl, .gc-br, .gc-bc, .gc-pins, .gc-obj, .gc-toast, .gc-banner, .gc-bark, .gc-wpin, .gc-tocar, .gc-mapbox, .gc-icon, .gc-row, .gc-card, svg';
 const INSIDE = '.gc-prompts, .gc-screens, .gcw, [class*="gcw-"], .gc-pins, .gc-mapbox';

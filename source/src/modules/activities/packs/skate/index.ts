@@ -1,7 +1,7 @@
 import type { XZ } from '../../../../core/data.ts';
 import { definePack, type PackActivity, type PackHost, type Session } from '../../packs.ts';
 import { kit, type Plan, type Step } from '../../plan.ts';
-import { RORY, TESS } from './banter.ts';
+import { HOSTS } from './hosts.ts';
 import { ahead, install, onCourse } from '../../play-world/skate/course.ts';
 import { recordKey, Round, rulesOf, type Game } from './round.ts';
 import { fmt } from './rules.ts';
@@ -13,7 +13,7 @@ const pay = (g: Game) => kit.wage(rulesOf(g.kind).seconds, g.kind === 'jam' ? 1 
 
 function about(g: Game & { about: string }, best = 0) {
   const [b, s, o] = rulesOf(g.kind).ladder;
-  const more = best && g.kind === 'school' ? ' Rory now mixes up the calls.' : '';
+  const more = best && g.kind === 'school' ? ` ${g.who} now mixes up the calls.` : '';
   return `${g.about}${g.venue.place ? ` Held ${g.venue.place}.` : ''} Bronze ${fmt(b)}, silver ${fmt(s)}, gold ${fmt(o)}.${best ? ` Your best: ${fmt(best)}.` : ''}${more}`;
 }
 
@@ -55,9 +55,9 @@ export default definePack({
       ...(world?.propsNear?.(p[0], p[1], r) ?? []).filter((q) => q.kind !== 'crossing').map((q) => ({ x: q.x, z: q.z, r: Math.max(1.2, q.radius || 1) })),
     ] : undefined);
     const add = (g: Game & { id: string; name: string; about: string }) => games.set(g.id, g);
-    add({ id: 'skate-calls', kind: 'school', name: 'Skate callouts', who: 'Rory', venue: v.school, text: 'Land the tricks Rory calls', voice: RORY,
-      about: 'Rory yells tricks, you land them. Ninety seconds, from ollies to linked combos.' });
-    add({ id: 'skate-jam', kind: 'jam', name: 'Pop-up skate jam', who: 'Tess', venue: v.jam, text: 'Score as many points as you can', voice: TESS,
+    add({ id: 'skate-calls', kind: 'school', name: 'Skate callouts', who: HOSTS.school.name, venue: v.school, text: `Land the tricks ${HOSTS.school.name} calls`, voice: HOSTS.school.voice,
+      about: `${HOSTS.school.name} yells tricks, you land them. Ninety seconds, from ollies to linked combos.` });
+    add({ id: 'skate-jam', kind: 'jam', name: 'Pop-up skate jam', who: HOSTS.jam.name, venue: v.jam, text: 'Score as many points as you can', voice: HOSTS.jam.voice,
       about: 'A temporary skate spot and ninety seconds to bank the biggest combos. Mixing up tricks pays more.' });
     return [...games.values()].map((g): PackActivity => ({ id: g.id, kind: 'skate_session', name: g.name, description: about(g), reward: pay(g), meet: true, suggest: 4,
       at: local(g.venue.at, g.venue.yaw, -g.venue.len / 2 - 2, 0), available: (h) => !!h.ctx.services.skate?.mount, plan: (from) => plan(g, from) }));

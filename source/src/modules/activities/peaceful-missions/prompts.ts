@@ -1,12 +1,14 @@
+import type { Ctx } from '../../../core/types.ts';
+import { borrowPrompt } from './borrow.ts';
 import { over } from './over.ts';
 import { allows } from '../../../core/peaceful.ts';
 import { OFFER_WORDS } from './offers.ts';
 
-interface Prompt { label: string | (() => string); enabled?: () => boolean; run: () => void }
+interface Prompt { label: string | (() => string); action?: string; enabled?: () => boolean; run: () => void }
 interface Row { label: string; detail?: string }
 interface Mark { id: string; label: string }
 interface Pack { kinds?: Record<string, unknown>; shop?(s: never, h: never): Row[] }
-interface Where { interactions?: { add(p: never): () => void; items?: Set<Prompt> }; hud?: { addMarker?(m: never): () => void } }
+interface Where { interactions?: { add(p: never): () => void; items?: Set<Prompt> }; hud?: { addMarker?(m: never): () => void }; ctx?: Ctx }
 
 const base = (name: string) => name.split(' · ')[0].trim().toLowerCase();
 let removed: readonly { name?: string }[] = [], names: string[] = [], counted = -1, kept: () => readonly { name?: string }[] = () => [];
@@ -34,16 +36,20 @@ export function offerAllowed(text: string | undefined): boolean {
 }
 
 const sealed = new WeakSet<object>();
+let world: Ctx | undefined;
 function seal(p: Prompt) {
   if (sealed.has(p)) return;
   sealed.add(p);
-  const ok = () => offerAllowed(typeof p.label === 'function' ? p.label() : p.label);
+  const ok = () => {
+    const l = typeof p.label === 'function' ? p.label() : p.label;
+    return offerAllowed(l) || (p.action === 'vehicle' && !!world && borrowPrompt(world, l));
+  };
   over<() => boolean>(p, 'enabled', (f) => () => (f()?.call(p) ?? true) && ok());
   over<() => void>(p, 'run', (f) => () => { if (ok()) f()?.call(p); });
 }
 
 export function guardPrompts(w: Where, gone: readonly { name?: string }[], open: () => readonly { name?: string }[]) {
-  removed = gone; kept = open; counted = -1;
+  removed = gone; kept = open; counted = -1; world = w.ctx;
   const I = w.interactions;
   if (I && !sealed.has(I)) {
     sealed.add(I);

@@ -1,14 +1,13 @@
 import { NO_CHAIN } from '../../../peaceful-missions/jobs/patrol.ts';
 import { jobAllowed } from '../../../peaceful-missions/jobs/variants.ts';
 import type { XZ } from '../../../../../core/data.ts';
-import type { Appearance } from '../../../../characters/api.ts';
 import type { VehicleKind } from '../../../../vehicles/api.ts';
 import type { Rng } from '../../../packs/jobs/roads.ts';
 import { clamp, driveTime, hardness, mix } from '../../../packs/jobs/rules.ts';
 import { pick } from '../../../sites.ts';
 import type { CaseKind, DriveStyle, Reach, StopHow } from '../api.ts';
 import type { Atlas, CaseSpec, Chain, Ledger, Outcome, Persona, Place, Slot } from '../contract.ts';
-import { bare, BOSSES, CAST, DISPATCH, PAINTS, schemeOf, traits } from './cast.ts';
+import { bare, BOSSES, CAST, DISPATCH, PAINTS, plainLook, schemeOf, traits } from './cast.ts';
 import { callFor, SIGNOFF } from './dispatch.ts';
 import { bandOf, driveBetween, REACH, reachOf, suits } from './places.ts';
 
@@ -103,7 +102,7 @@ export function makeChain(atlas: Atlas, level: number, turn: number, rng: Rng, h
     let color = paint ?? t.paint ?? pick(PAINTS, rng);
     if (paints.has(color)) color = PAINTS.find((c) => !paints.has(c)) ?? color;
     paints.add(color);
-    const look: Appearance = { seed: [...who.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1e6, 7), outfit: 'casual', shirt: color, backpack: false };
+    const look = plainLook(who, { seed: [...who.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1e6, 7), outfit: 'casual', shirt: color, backpack: false });
     const own = t.car && (INFO[kind].cars.includes(t.car) || !['speeder', 'dodger'].includes(kind)) ? t.car : undefined;
     return { who, car: car ?? own ?? pick(INFO[kind].cars, rng), color, look };
   };

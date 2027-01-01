@@ -86,7 +86,7 @@ export const GETAWAY: string[][] = [
   ['They had better things to do. Like lunch.', 'Hardly a chase. More of a brisk disagreement.'],
   ['Gone without a trace. Mostly without tire marks.', 'The report will say "suspect was very slippery".'],
   ['Three stars of mischief, zero stars of consequences.', 'Dispatch is going to need a bigger whiteboard.'],
-  ['The precinct will be talking about this one.', 'Somewhere, a sergeant just dropped his muffin.'],
+  ['The precinct will be talking about this one.', 'Somewhere, a sergeant just dropped {sergeant} muffin.'],
   ['A whole helicopter and they still lost you.', 'Legendary. Now please go to class.'],
 ];
 

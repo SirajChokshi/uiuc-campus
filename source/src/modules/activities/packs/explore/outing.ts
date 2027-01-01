@@ -5,19 +5,22 @@ import { wrapAngle } from '../../../../core/geo.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { ScoreMood } from '../../../audio/api.ts';
-import type { Anim, Appearance, Character } from '../../../characters/api.ts';
+import type { Anim, Appearance, Character, Gender } from '../../../characters/api.ts';
 import type { MenuItem } from '../../../hud/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { Markers } from '../../fx.ts';
 import { watchOutings } from '../../play-real/sweep/explore.ts';
 import { groundOutings } from '../../play-world/explore/outings.ts';
 import { footpaths } from '../../footpath.ts';
+import { watchExplore } from '../../companions/explore.ts';
 import { dist, Path } from '../../graph.ts';
 import { sentences } from '../../lore.ts';
 import { outingJudged } from '../../nplay/goals.ts';
 import type { PlanScript, Session } from '../../packs.ts';
 import { kit, type Plan, type Step } from '../../plan.ts';
 import type { Sites } from '../../sites.ts';
+import { seedFor } from '../jobs/people.ts';
+import { met } from './people.ts';
 import { Props, type Prop, type PropKind } from './props.ts';
 import { clamp, Gait, headingOf } from './rules.ts';
 import { Panel } from './ui.ts';
@@ -36,7 +39,8 @@ const walkTrail = (ctx: Ctx, sites: Sites, at: () => XZ, b: XZ) => safely(() => 
 const groundAt = (ctx: Ctx, p: XZ, near?: number) => { const y = ctx.services.world?.groundY(p[0], p[1], near) ?? NaN; return Number.isFinite(y) ? y : ctx.geo.height(p[0], p[1]); };
 
 export class Person {
-  name: string; at: XZ; y: number;
+  name: string; gender: Gender; at: XZ; y: number;
+  was: string;
   gone = false;
   private ctx: Ctx; private sites: Sites;
   actor: Actor | null;
@@ -47,8 +51,10 @@ export class Person {
   private look?: XZ;
 
   constructor(ctx: Ctx, sites: Sites, name: string, at: XZ, yaw: number, look: Appearance) {
+    const who = met(name, look.seed === undefined && !look.identity && !look.model ? { ...look, seed: seedFor(`${at[0]}:${at[1]}`) } : look, ctx.services.characters), { gender, role } = who.look;
+    this.was = name; name = who.name; look = who.look; this.gender = gender;
     this.ctx = ctx; this.sites = sites; this.name = name; this.at = [at[0], at[1]]; this.yaw = yaw; this.y = groundAt(ctx, at);
-    this.actor = safely(() => ctx.services.pedestrians?.spawnActor?.({ x: at[0], y: this.y, z: at[1] }, yaw, { name, appearance: look, indoor: false, greet: false, invulnerable: true, crime: false })) ?? null;
+    this.actor = safely(() => ctx.services.pedestrians?.spawnActor?.({ x: at[0], y: this.y, z: at[1] }, yaw, { name, appearance: look, gender, role, indoor: false, greet: false, invulnerable: true, crime: false })) ?? null;
     if (!this.actor && ctx.services.characters) {
       this.body = safely(() => ctx.services.characters.create(look)) ?? null;
       if (this.body) { ctx.scene.add(this.body.object); this.sync(); }
@@ -154,6 +160,7 @@ export abstract class Outing {
   key() { return named(this.ctx.input, 'interact', this.ctx.input.usingPad ? 'X' : 'E', 'foot'); }
 
   say(who: string, text: string, now = false) {
+    for (const p of this.people) if (p.was && p.was !== p.name) { if (who === p.was) who = p.name; text = text.replace(new RegExp(`\\b${p.was.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'), p.name); }
     if (now) { this.queue = []; this.left = 0; }
     let part = '';
     for (const q of sentences(text)) { if (part && part.length + q.length > 130) { this.queue.push([who, part]); part = q; } else part = part ? `${part} ${q}` : q; }
@@ -256,3 +263,5 @@ export function outingPlan<T extends Outing>(start: XZ, reward: number, beats: B
 export const sample = (at: XZ, reward: number, timed = false): Plan => ({ reward, ...(timed ? { time: 300 } : {}), steps: [{ type: 'custom', text: 'Explore', at, radius: 3 }] });
 watchOutings(Outing.prototype, Person.prototype, Props.prototype);
 groundOutings(Outing, Person);
+
+watchExplore(Outing.prototype, Person.prototype);

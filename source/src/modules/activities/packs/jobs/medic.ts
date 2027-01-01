@@ -1,5 +1,5 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import { fillPronouns, firstName, nameFor, personaOf, roleGender, type Appearance } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
 import type { Session } from '../../packs.ts';
@@ -12,9 +12,17 @@ import { clamp, medicScore, medicSeconds, MEDIC_ABOARD, Patient, medicBudget, to
 import { NAMES, Shift, shuffled, wageFor, type Figure, type Setup } from './shift.ts';
 import { leg, medicJudged } from '../../nplay/goals.ts';
 import { RearBoarding } from '../../entry-rear/boarding.ts';
-import { tentMedic } from '../../play-uniforms/uniforms.ts';
+import { uniform } from '../../play-uniforms/uniforms.ts';
+import { castLook, kept, part, person, restore, wear, type Look } from './people.ts';
 
 const WHO = 'Nurse Odessa';
+const ODESSA = part({ name: WHO, id: 'medic:Odessa', age: 'adult', outfit: 'staff', jobs: ['paramedic', 'nurse'], shirt: '#2f6f8f', backpack: false }, 'nurse');
+export const nurse = (C: Parameters<typeof uniform>[0]): Look => {
+  const look = castLook(C, ODESSA, { seed: 7311, outfit: 'staff', shirt: '#2f6f8f', backpack: false });
+  if (look.occupation === 'paramedic') return look;
+  const worn = uniform(C, 'paramedic', look, WHO);
+  return restore(worn, { name: WHO, gender: ODESSA.gender, role: ODESSA.role }, C).look;
+};
 const AILMENTS: { what: string; hello: string; ride: string; thanks: string; outfit: Appearance['outfit'] }[] = [
   { what: 'twisted an ankle celebrating a goal', hello: 'Funny thing. It was an own goal.', ride: 'Do you think the replay caught my good side?', thanks: 'Tell my team I was brave!', outfit: 'athlete' },
   { what: 'crammed for 40 hours straight', hello: 'Is it Tuesday? You look like Tuesday.', ride: 'I solved calculus in a dream. Then it unsolved.', thanks: 'I’m going to sleep until graduation.', outfit: 'student' },
@@ -33,8 +41,26 @@ const MENDED = ['A dinosaur bandage. I feel invincible.', 'A lollipop? I’m bas
 const CALLS = ['Is that your siren? Please let it be yours.', 'Hurry, a squirrel is circling my granola bar.', 'I’ll be the one waving tragically.'];
 const PLACES = /^(dorm|academic|library|stadium|arena|dining|residential)/;
 
-interface Call { name: string; ail: (typeof AILMENTS)[number]; stop: Stop; urgent: boolean; p: Patient; look: Appearance; fig?: Figure | null; boarding?: boolean; warned?: boolean; chatted?: boolean; rang?: boolean; unmark?: () => void; back: number }
+interface Call { name: string; ail: (typeof AILMENTS)[number]; stop: Stop; urgent: boolean; p: Patient; look: Look; fig?: Figure | null; boarding?: boolean; warned?: boolean; chatted?: boolean; rang?: boolean; unmark?: () => void; back: number }
 interface Plan { l: MedicLevel; care: Stop; tent: boolean; calls: Call[]; time: number }
+
+const patientRole = (look: Appearance) => (look.outfit === 'athlete' ? 'athlete' : 'patient');
+export const patientAt = (place: string, look: Appearance, taken?: Set<string>) => {
+  const role = patientRole(look), { gender } = wear(look, { role, place: [place] });
+  const name = personaOf({ gender, role, seed: look.seed, names: NAMES.filter((n) => !taken?.has(n)) }).name;
+  return person(look, { name, gender, role, place: [place] }, taken, NAMES);
+};
+export const patientBack = (k: { name: string; look: Appearance; stop: { name: string } }, C?: Parameters<typeof restore>[2], taken?: Set<string>) => {
+  const { look } = restore(k.look, { name: k.name, role: roleGender(k.look.role) ? k.look.role! : patientRole(k.look), place: [k.stop.name] }, C);
+  let name = nameFor(look.gender, look.seed ?? 0, k.name, NAMES);
+  for (let i = 1; name !== k.name && taken?.has(name) && i < 20; i++) name = firstName(look.gender, `${k.name}:${i}`, NAMES.filter((n) => !taken.has(n)));
+  taken?.add(name);
+  return { look, name };
+};
+export function patientsBack(calls: { name: string; look: Appearance; stop: { name: string } }[], C?: Parameters<typeof restore>[2]) {
+  const taken = new Set(calls.map((k) => k.name));
+  for (const k of calls) { const b = patientBack(k, C, taken); k.name = b.name; k.look = kept(k.look, b.look); }
+}
 
 export function planMedic(roads: Roads, care: ReturnType<Roads['careSites']>, from: XZ, level: number, rng: Rng, rough: boolean): Setup<Plan> | null {
   const start = roads.origin(from);
@@ -69,7 +95,7 @@ export function planMedic(roads: Roads, care: ReturnType<Roads['careSites']>, fr
     if (!base) return null;
     base.name = 'the medic tent';
   }
-  const names = shuffled(NAMES, rng), ails = shuffled(AILMENTS, rng), calls: Call[] = [], home = base.center;
+  const names = new Set<string>(), ails = shuffled(AILMENTS, rng), calls: Call[] = [], home = base.center;
   for (let i = 0; i < l.patients; i++) {
     const origin = i === 0 && dist(start.center, home) > 450 ? ([(start.center[0] * 0.45 + home[0] * 0.55), start.center[1] * 0.45 + home[1] * 0.55] as XZ) : home;
     const o = { avoid: [base.lane, start.lane, ...calls.map((c) => c.stop.lane)], kinds: rough ? undefined : PLACES, rough: true };
@@ -79,7 +105,8 @@ export function planMedic(roads: Roads, care: ReturnType<Roads['careSites']>, fr
     if (!stop) break;
     const back = Math.max(120, roads.length(stop.center, home, rough));
     const ail = ails[i % ails.length];
-    calls.push({ name: names[i], ail, stop, back, urgent: false, p: new Patient(), look: kit.student(rng, { outfit: ail.outfit, backpack: false }) });
+    const { name, look } = patientAt(stop.name, kit.student(rng, { outfit: ail.outfit, backpack: false }), names);
+    calls.push({ name, ail, stop, back, urgent: false, p: new Patient(), look });
   }
   if (!calls.length) return null;
   const leads = new Map(calls.map((c) => [c, drive(start.center, c.stop.center)]));
@@ -125,7 +152,8 @@ export class MedicShift extends Shift<Plan> {
   private met = false; private quality = 0; private jolted = false; private wear = 0; private joltAt = -9; private pitched = false; private think = 0.5; private rethink = 0; private loading: Call | null = null; private homeward = false; private beatAt = 0; private nurse: Figure | null = null;
   private rearWay: RearBoarding;
 
-  constructor(s: Session, c: Setup<Plan>, v: Vehicle) { super(s, c, v); this.verb = 'ambulance'; this.kits = this.L.l.kits; this.rearWay = new RearBoarding(this); tentMedic(s.ctx.services.characters); }
+  constructor(s: Session, c: Setup<Plan>, v: Vehicle) { super(s, c, v); this.verb = 'ambulance'; this.kits = this.L.l.kits; this.rearWay = new RearBoarding(this); nurse(s.ctx.services.characters);
+    patientsBack(this.L.calls, this.S.characters); }
 
   get waiting() { return this.L.calls.filter((c) => !c.p.saved && !c.p.aboard); }
   get aboard() { return this.L.calls.filter((c) => c.p.aboard); }
@@ -133,10 +161,11 @@ export class MedicShift extends Shift<Plan> {
   private get weakest() { return this.aboard.reduce<Call | undefined>((w, c) => (!w || c.p.condition < w.p.condition ? c : w), undefined); }
 
   start() {
+    patientsBack(this.L.calls, this.S.characters);
     const { calls, care, tent } = this.L, first = calls[0];
     this.ride.siren = true;
     this.sound('police_radio', 0.7);
-    this.say(WHO, `${calls.length === 1 ? '' : `${calls.length} calls! `}${first.name} ${first.ail.what}.${first.urgent ? ' Get them first!' : ''}${calls.length > this.L.l.seats ? ` Only ${this.L.l.seats} seats.` : ''}`);
+    this.say(WHO, `${calls.length === 1 ? '' : `${calls.length} calls! `}${first.name} ${first.ail.what}.${first.urgent ? fillPronouns(' Get {him} first!', first.look.gender) : ''}${calls.length > this.L.l.seats ? ` Only ${this.L.l.seats} seats.` : ''}`);
     for (const c of calls) c.unmark = this.s.marker({ id: `jobs-patient-${c.name}`, at: c.stop.lane, kind: 'medic', icon: 'cross', label: `Patient: ${c.name}`, ...(c.urgent ? { color: BAD } : {}) });
     this.s.marker({ id: 'jobs-care', at: care.lane, kind: 'hospital', icon: 'cross', color: COOL, label: tent ? 'Medic tent' : care.name });
     this.action({ label: () => `Look after ${this.weakest?.name ?? ''} (${this.kits} left)`, ready: () => this.kits > 0 && (this.weakest?.p.condition ?? 1) < 0.8, run: () => this.treat(),
@@ -222,7 +251,7 @@ export class MedicShift extends Shift<Plan> {
       if (p) {
         const yaw = kit.yawTo(care.lane, p);
         this.put('tent', p, yaw);
-        this.nurse = this.person(local(p, yaw, -2.2, 2.5), yaw + Math.PI, tentMedic(this.S.characters));
+        this.nurse = this.person(local(p, yaw, -2.2, 2.5), yaw + Math.PI, nurse(this.S.characters));
       }
     }
 

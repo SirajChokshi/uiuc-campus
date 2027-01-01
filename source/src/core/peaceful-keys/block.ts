@@ -3,6 +3,7 @@ import { allows, peaceful, type Rough } from '../peaceful.ts';
 import { lawfulRows, theftRefused, widenGuard, type Deed } from '../peaceful-theft/guard.ts';
 import type { Ctx } from '../types.ts';
 import { skipStrangers, strangerRide, watchRides } from './rides.ts';
+import { borrowOffer, borrowRefused, markBorrow } from './borrow.ts';
 import { missionSeam } from './seams.ts';
 import { keepLift, roughLeft, withoutChase, withoutRooms } from './ways.ts';
 import { roughBesidesTheft, roughIn, withoutFriendly } from './words.ts';
@@ -36,7 +37,7 @@ export function watchPeace(c: Ctx) {
   watchRides(c);
 }
 
-export function peaceStep() { if (peaceful()) skipStrangers(); }
+export function peaceStep() { if (peaceful()) { skipStrangers(); const items = (ctx?.interactions as unknown as { items?: Set<Interaction> } | undefined)?.items; if (items) markBorrow(everyPrompt(items)); } }
 
 function work(name: string) {
   const A = works(), list = A?.acts ?? A?.list ?? [], t = Math.floor(ctx?.time ?? 0);
@@ -76,6 +77,8 @@ function lawful(label: string, play: boolean, theftJudged: boolean): boolean {
 
 export function promptText(label: string): boolean {
   if (!peaceful() || !label) return true;
+  const b = borrowOffer(label, 'vehicle');
+  if (b !== null) return b;
   return !theftRefused({ label }) && lawful(label, false, false);
 }
 
@@ -167,6 +170,7 @@ export function mayShow(p: ActivePrompt, drawn = false) {
 
 export function keepPeaceful(list: ActivePrompt[], drawn = false): ActivePrompt[] {
   if (!peaceful()) return list;
-  for (let k = 0; k < list.length; k++) if (!mayShow(list[k], drawn)) return list.filter((p) => mayShow(p, drawn));
+  const shows = (p: ActivePrompt) => !borrowRefused(p.item, p.label) && borrowOffer(p.label, p.action) !== false && mayShow(p, drawn);
+  for (let k = 0; k < list.length; k++) if (!shows(list[k])) return list.filter(shows);
   return list;
 }

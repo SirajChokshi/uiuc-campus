@@ -1,13 +1,17 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { ScoreMood } from '../../../audio/api.ts';
-import type { Anim } from '../../../characters/api.ts';
+import type { Anim, Appearance } from '../../../characters/api.ts';
+import { lookOf } from './common.ts';
+import { actorOf, roleOn } from '../../play-story/people.ts';
 import type { Actor, ActorOptions } from '../../../pedestrians/api.ts';
 import type { Session } from '../../packs.ts';
 import { calmPose } from '../../peaceful-people/rules.ts';
 
 export function walker(ctx: Ctx, at: XZ, yaw: number, opts: ActorOptions): Actor | null {
-  try { return ctx.services.pedestrians?.spawnActor?.(at, yaw, { indoor: false, invulnerable: true, greet: false, crime: false, ...opts }) ?? null; }
+  const was: Appearance = opts.appearance ?? { seed: Math.round(at[0] * 31 + at[1] * 17), outfit: 'student', gender: opts.gender, role: opts.role };
+  const role = roleOn(was, opts.role), a = lookOf(opts.name ?? '', role === was.role ? was : { ...was, role });
+  try { return ctx.services.pedestrians?.spawnActor?.(at, yaw, { indoor: false, invulnerable: true, greet: false, crime: false, ...opts, ...actorOf(a, opts.role) }) ?? null; }
   catch (e) { console.warn('[encounters] actor', e); return null; }
 }
 const STAND_IN: Partial<Record<Anim, Anim | null>> = {

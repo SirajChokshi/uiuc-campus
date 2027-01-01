@@ -8,7 +8,7 @@ export interface RunChoice {
   blocked?: string;
   run(): void;
 }
-export interface PausedRun { title: string; text: string; facts: string; choices: RunChoice[] }
+export interface PausedRun { company?: string; title: string; text: string; facts: string; choices: RunChoice[] }
 
 export function pausedRun(S: Partial<Services>, away = '', failed: (why: string) => void = () => {}): PausedRun | null {
   const A = S.activities, o = A?.objective;
@@ -27,5 +27,5 @@ export function pausedRun(S: Partial<Services>, away = '', failed: (why: string)
   }
   choices.push({ label: 'Quit activity', ask: 'Quit activity?', warn: `Your progress in ${title} will be lost.`, yes: 'Quit', run: only(() => A.abandon()) });
   const left = typeof o.timeLeft === 'number' && Number.isFinite(o.timeLeft) ? `${timer(o.timeLeft)} left` : '';
-  return { title, text: o.text ?? '', facts: [o.progress, away, left].filter(Boolean).join(' · '), choices };
+  return { ...(o.company ? { company: o.company } : {}), title, text: o.text ?? '', facts: [o.progress, away, left].filter(Boolean).join(' · '), choices };
 }

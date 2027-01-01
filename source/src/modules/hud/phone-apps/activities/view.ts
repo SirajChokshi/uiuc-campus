@@ -5,6 +5,7 @@ import { activityKind } from '../../catalog.ts';
 import { say, set, show } from '../../dom.ts';
 import { restart, shortcuts, type Shortcut } from '../../gameplay.ts';
 import { objectiveInUnits } from '../../move-guide/units.ts';
+import { companyLine, setCompany } from '../../casey-objective/line.ts';
 import { activityIcon, onDemand, type Spot } from '../../places.ts';
 import type { AppHost, Child, KeyHint, Kit, Page, PhoneApp, PhoneService } from '../../phone-os/api.ts';
 import { capital, dist, isXZ, money, timer } from '../../util.ts';
@@ -170,14 +171,14 @@ export const actsNow = (w: World) => (w.A?.objective ? runActs(w.A, { restart: !
 
 export function readout(c: Ctx, live: Live) {
   const { w, ui } = c;
-  const text = ui.div('activities-goal'), prog = ui.div('activities-prog'), track = bar(ui, 0);
+  const company = companyLine(), text = ui.div('activities-goal'), prog = ui.div('activities-prog'), track = bar(ui, 0);
   const stat = (g: string, label: string) => { const v = ui.div('activities-fig'); return { v, el: ui.div('activities-stat', ui.div('activities-cap', glyph(ui, g), label), v) }; };
   const away = stat('nav-fill', 'Distance'), clock = stat('timer', 'Time left');
   const stats = ui.div('activities-stats', away.el, clock.el), progBox = ui.div('activities-progbox', prog, track);
   live.add(() => {
     const o = w.now();
     if (!o) return;
-    set(text, say(o.text ?? ''));
+    set(text, say(o.text ?? '')); setCompany(company, o, w.A?.active);
     const p = o.progress ? say(o.progress) : '', s = share(o.progress);
     show(progBox, !!p); set(prog, p); show(track, s !== null); if (s !== null) fill(track, s);
     const hasAt = isXZ(o.target), hasT = timed(o);
@@ -185,7 +186,7 @@ export function readout(c: Ctx, live: Live) {
     if (hasAt) set(away.v, w.goal(o.target!));
     if (hasT) { set(clock.v, timer(o.timeLeft!)); clock.el.classList.toggle('low', o.timeLeft! <= 10); }
   });
-  return ui.div('activities-readout', text, progBox, stats);
+  return ui.div('activities-readout', text, company, progBox, stats);
 }
 
 export function runButtons(c: Ctx, acts: RunAct[]) {

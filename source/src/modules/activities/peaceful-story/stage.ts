@@ -1,5 +1,6 @@
 import type { Anim } from '../../characters/api.ts';
 import type { Stage } from '../packs/story/stage.ts';
+import { keepStoryRides } from './car.ts';
 import { peacefulStory, storyId, storyStepAllowed, storyText } from './gate.ts';
 import { friendly } from './words.ts';
 
@@ -11,6 +12,7 @@ const label = (t: string) => friendly(storyText(t));
 export function guardStage(st: Stage) {
   if (!peacefulStory()) return;
   const s = st.s, id = storyId(st);
+  keepStoryRides(st);
   const ok = (t: string) => storyStepAllowed(t, id);
   if (s.prompt) {
     const prompt = s.prompt.bind(s);

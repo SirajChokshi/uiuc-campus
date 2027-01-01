@@ -17,6 +17,8 @@ import type { Sites } from '../../sites.ts';
 import type { Area, Clearing, QuestSet, QuestWorld, Soon } from '../api.ts';
 import { adoptPerson, type Adopted } from '../hooks.ts';
 import { questWorld } from '../index.ts';
+import { castLook, driverOf, fitsLook, seedOf, shownLook } from '../persona.ts';
+import { tripLook } from './persona.ts';
 
 const xz = (o: { position: { x: number; z: number } }): XZ => [o.position.x, o.position.z];
 const yawTo = (a: XZ, b: XZ) => Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));
@@ -80,6 +82,7 @@ export class Folk extends Member {
 
   fits(w: Want) {
     if (!this.alive || seized(this.a) || enrolled(this.a)?.released) return false;
+    if (w.look.gender && !fitsLook({ gender: this.a.gender ?? this.look.gender }, castLook(w.look, {}, this.lot.ctx.services.characters))) return false;
     const p = this.at, d = dist(p, w.at), seen = this.lot.w.seen(p, 1);
     if (w.rider) return !seen || d < 15 || (!!this.a.vehicle && this.a.vehicle === this.lot.ctx.services.player?.vehicle);
     if (!seen && !this.lot.w.seen(w.at, 1)) return true;
@@ -112,6 +115,7 @@ export class Folk extends Member {
     t.people.push(this.f);
     this.first = t.people[0] === this.f;
     const ctx = this.lot.ctx, had = enrolled(this.a);
+    this.look = shownLook(this.a, this.look, {}, ctx.services.characters);
     if (!had) {
       tripPerson(t, this.f, this.look);
       const p = enrolled(this.a);
@@ -231,6 +235,7 @@ export class Car extends Member {
     safe(() => S.traffic?.release(v), undefined);
     if (v.health < 100) S.vehicles.repair?.(v);
     v.driver = 'ai'; v.setKinematic(true); v.indicator = null;
+    driverOf(S.characters, v, { seed: seedOf(this.who), outfit: 'casual', backpack: false });
     if (!w.anywhere) v.place(w.at[0], ground(this.lot.ctx, w.at), w.at[1], w.yaw, 0);
     return true;
   }
@@ -370,18 +375,21 @@ export class TripWorld {
     m.who = '';
   }
 
-  person(id: string, who: string, w: Want): Folk | null {
+  private stamped(who: string, w: Want): Want { return { ...w, look: tripLook(this.ctx.services.characters, who, w.look, w.rider) }; }
+  person(id: string, who: string, asked: Want): Folk | null {
+    const w = this.stamped(who, asked);
     const wait = this.waits.get(id);
     if (wait) { this.waits.delete(id); return wait.now() as Folk | null; }
     return this.claim(Folk, id, who, 1, (m) => m.fits(w), (m) => m.take(w), () => this.makeFolk(id, who, w));
   }
   private makeFolk(id: string, who: string, w: Want) {
-    const unseen = !!w.walkUp && this.w.seen(w.at, 1);
-    const a = safe(() => this.ctx.services.pedestrians?.spawnActor?.(w.at, w.yaw, { appearance: w.look, anim: w.anim ?? 'idle', indoor: false, greet: false, invulnerable: true, crime: false, ...(unseen ? { unseen: true } : {}) }) ?? null, null);
+    const unseen = !!w.walkUp && this.w.seen(w.at, 1), look = castLook(w.look, {}, this.ctx.services.characters);
+    const a = safe(() => this.ctx.services.pedestrians?.spawnActor?.(w.at, w.yaw, { appearance: look, gender: look.gender, role: look.role, anim: w.anim ?? 'idle', indoor: false, greet: false, invulnerable: true, crime: false, ...(unseen ? { unseen: true } : {}) }) ?? null, null);
     if (!a) return null;
     return new Folk(this.lot, this.set, id, who, a, w);
   }
-  personSoon(id: string, who: string, w: Want) {
+  personSoon(id: string, who: string, asked: Want) {
+    const w = this.stamped(who, asked);
     if (this.travelling && this.left(who) && !this.spare(Folk, who, (m) => m.fits(w))) { this.held.push(() => this.personSoon(id, who, w)); return; }
     const old = this.set.get<Folk>(id);
     if (old?.resting && !old.fits(w)) this.aside(old);
@@ -389,7 +397,7 @@ export class TripWorld {
       !!this.spare(Folk, who, (m) => m.fits(w)));
   }
 
-  canMeet(who: string, w: Want) { return !!this.spare(Folk, who, (m) => m.fits(w)); }
+  canMeet(who: string, asked: Want) { const w = this.stamped(who, asked); return !!this.spare(Folk, who, (m) => m.fits(w)); }
   canTake(who: string, w: CarWant) { return !!this.spare(Car, who, (m) => m.fits(w)); }
   car(id: string, who: string, w: CarWant): Car | null {
     const wait = this.waits.get(id);
@@ -399,6 +407,7 @@ export class TripWorld {
   private claimCar(id: string, who: string, w: CarWant) {
     return this.claim(Car, id, who, 3, (m) => m.fits(w), (m) => m.take(w), () => {
       const v = safe(() => this.ctx.services.vehicles?.spawn(w.kind, w.at[0], w.at[1], w.yaw, { owner: 'activities', ...w.opts }) ?? null, null);
+      if (v && w.opts?.driver === 'ai') driverOf(this.ctx.services.characters, v, { seed: seedOf(who), outfit: 'casual', backpack: false });
       return v ? new Car(this.lot, this.set, id, who, v, w.kind) : null;
     });
   }

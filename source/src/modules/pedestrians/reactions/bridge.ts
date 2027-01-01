@@ -2,6 +2,7 @@ import { maySay } from '../../audio/peaceful-audio/lines.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Anim } from '../../characters/api.ts';
 import { makeWayForOfficers } from '../../police/njam/makeway.ts';
+import { spokenBy } from '../people-pdata9/persona.ts';
 import { peacefulStarts } from '../../player/peaceful-start/start.ts';
 import '../../activities/api.ts';
 import { claimTurn, waits } from '../../activities/nhome/turns.ts';
@@ -71,17 +72,19 @@ export function connect(ctx: Ctx, sim: Sim) {
       S.audio?.play('impact_soft', { at: { x: S.player.position.x, y: S.player.position.y + 1.2, z: S.player.position.z }, volume: 0.25 + k });
     },
     caption(a, who, text, hello) {
+      text = spokenBy(a, text);
       const { x, y, z } = a.position, sub = !!S.hud && !S.activities?.active;
       if (!stage(a, hello) && hello) mimic(ctx, 'wave', 1.1);
       if (hello) { ctx.input.rumble?.(0.1, 50); }
       if (sub) S.hud.subtitle(who, text, Math.max(3, 1.5 + text.length * 0.065));
-      ev.emit('ped:say', { text, x, y: y + (a.grounded ? 1.15 : a.anim === 'sit' ? 1.5 : 1.95), z, ped: a, name: sub ? undefined : who, kind: 'greet' });
+      ev.emit('ped:say', { text, x, y: y + (a.grounded ? 1.15 : a.anim === 'sit' ? 1.5 : 1.95), z, ped: a, name: sub ? undefined : who, kind: 'greet', gender: a.gender, voice: a.voice });
     },
     shout(a, text, kind) {
       if (!maySay(text, kind)) return;
+      text = spokenBy(a, text);
       const { x, y, z } = a.position;
       if (S.hud && !S.activities?.active) S.hud.subtitle(whoIs(a), text, 2.6);
-      ev.emit('ped:say', { text, x, y: y + 1.95, z, ped: a, kind });
+      ev.emit('ped:say', { text, x, y: y + 1.95, z, ped: a, kind, gender: a.gender, voice: a.voice });
     },
     reacted(a, reaction) { if (NOTABLE.has(reaction)) ev.emit('ped:react', { ped: a, reaction, x: a.position.x, y: a.position.y, z: a.position.z }); },
     guiding: () => !!ctx.state.waypoint || !!S.activities?.active,

@@ -13,16 +13,21 @@ import type { Leg } from '../missions/leg.ts';
 import { regular } from '../missions/regulars.ts';
 import type { GaugePanel, Session } from '../packs.ts';
 import { parseLine } from '../packs/story/cast.ts';
-import { Escort } from '../packs/story/escort.ts';
 import { anim, attempt } from '../packs/story/hooks.ts';
 import { Person, type Crowd } from '../packs/story/person.ts';
-import { clamp, lineTime, segDist, toPath } from '../packs/story/rules.ts';
-import { inSight, offstage } from '../packs/story/sight.ts';
+import { clamp, lineTime, toPath } from '../packs/story/rules.ts';
+import { inSight } from '../packs/story/sight.ts';
 import { crowdFor } from '../packs/story/stage.ts';
 import { kit, type Plan, type Step } from '../plan.ts';
 import * as L from './firstday-lines.ts';
 import { linger } from './flow.ts';
-import { FETCH, metCasey } from '../play-fix/tours/race.ts';
+import type { Company } from '../companions/api.ts';
+import type { CaseyLandmark } from '../companions/casey.ts';
+import { CaseyCompany } from './casey.ts';
+import { nextLine, showLeaving, stopLeaving } from './casey-heard.ts';
+import { Offer } from './casey-offer.ts';
+import { noteStart, startedAt } from './casey-start.ts';
+import { introduces } from './casey-state.ts';
 import { CaseyWorld } from '../play-world/tours/casey.ts';
 import { friendlyLine, raceAllowed } from '../peaceful-missions/intro-guard.ts';
 
@@ -31,17 +36,20 @@ const PACE = 5.9;
 const SOLID = GROUP.ground | GROUP.static | GROUP.vehicle | GROUP.prop;
 
 interface Host { plan: Plan; leg: Leg; walks: number; first: number }
-interface Race { phase: 'later' | 'offer' | 'run' | 'over'; way: Path; from: number; to: number; end: XZ; yaw: number; t: number; next: number; lead: number; drank: boolean; could: boolean; later: string[]; step: Step; text: string; panel: GaugePanel; still: number; mark: XZ }
+interface Race { phase: 'later' | 'reach' | 'offer' | 'run' | 'over'; way: Path; from: number; to: number; end: XZ; yaw: number; t: number; next: number; lead: number; drank: boolean; could: boolean; later: string[]; step: Step; text: string; panel: GaugePanel; still: number; mark: XZ }
 
 export function firstDay(host: Host) {
   const { plan } = host, sc = plan.script, head = plan.steps[0];
   if (!sc || !head?.npc || host.walks < 2) return;
-  const f = new FirstDay(host, head.npc), { begin, enter, tick, draw, end } = sc;
+  const f = new FirstDay(host, head.npc), { begin, enter, tick, draw, end, stage } = sc;
+  sc.stage = (w, h, ahead, p) => { noteStart(h.ctx); stage?.(w, h, ahead, p); };
   sc.begin = (s) => { begin?.(s); f.begin(s); };
   sc.enter = (s) => { enter?.(s); f.enter(); };
   sc.tick = (s, dt) => { tick?.(s, dt); f.tick(dt); };
   sc.draw = (s, fx) => { draw?.(s, fx); f.draw(fx); };
   sc.end = (s, won) => { end?.(s, won); f.end(won); };
+  const map = plan.steps[host.walks]?.script;
+  if (map && host.first - host.walks > 1) { const open = map.enter; map.enter = (s) => { open?.(s); f.watchMap(); }; }
 }
 
 export class FirstDay {
@@ -57,17 +65,25 @@ export class FirstDay {
   private gems: number;
   private queue: [string, string][] = [];
   private left = 0;
+  private speaker = '';
   private full = 0;
+  private text = '';
+  private n = 0;
+  private pointed: { at: CaseyLandmark; text: string } | null = null;
+  private gave: number | null = null;
+  private offer: Offer | null = null;
   private scene: { t: number; at: XZ; pose: CameraPose | null; off?: () => void; side: number } | null = null;
   private sight: L.Sight | null = null;
   private sightWay: Path | null = null;
   private race: Race | null = null;
   private spare = false;
   private gift = false;
-  private prev: XZ = [0, 0];
+  private with!: CaseyCompany;
+  private told = -1;
+  private raced0 = false;
   private burst: XZ | null = null;
   private world?: CaseyWorld;
-  readonly log = { met: false, together: 0, sight: '', drank: false, race: '', said: [] as string[] };
+  readonly log = { met: false, together: 0, sight: '', drank: false, race: '', said: [] as string[], sentOff: 0, waited: 0, joined: 0 };
 
   constructor(host: Host, post: NonNullable<Step['npc']>) {
     this.host = host; this.post = post;
@@ -82,19 +98,46 @@ export class FirstDay {
 
   get now() { return this.scene ? 'hello' : this.race?.phase === 'offer' ? 'offer' : this.race?.phase === 'run' ? 'race' : 'walk'; }
   get finishLine() { return this.race?.end; }
+  get company(): Company | null { return this.with?.company ?? null; }
+  watchMap() { this.with.watchMap(); }
+  talkTo() { this.with?.talkTo(); }
+  sendOff() { this.with?.sendOff(); }
+  resume() { this.with?.resume(); }
 
   private get P() { return this.s.ctx.services.player; }
   private get steps() { return this.host.plan.steps; }
   private get onFoot() { return this.P.mode === 'foot' && !this.P.vehicle && !this.s.indoors; }
 
   begin(s: Session) {
-    this.s = s; s.data.firstDay = this; this.prev = s.here;
+    this.s = s; s.data.firstDay = this;
     this.crowd = crowdFor(s.ctx, s.sites);
     this.world = CaseyWorld.of(s.ctx, s.sites);
-    if (this.world) delete this.steps[0].npc;
+    delete this.steps[0].npc;
     const story = s.activities.find((a) => a.id === 'story-1'), c = this.host.leg.course;
     this.junie = !!story && missionAllowed('story-1') && !s.completions('story-1') && dist(story.at, c.sample(c.length).at) < 250;
+    const { walks, first, leg } = this.host, at = startedAt(s.ctx);
+    const spot = at && dist(at, s.here) < 1 ? s.sites.nearby(s.here, 1.5, 2.5, this.P.cameraYaw) : at;
+    this.with = new CaseyCompany({
+      s, steps: this.steps, walks, first, post: this.post.at, fresh: this.fresh, where: leg.name ?? 'the other side of campus', what: leg.car ? 'car' : 'bike', log: this.log,
+      person: () => this.casey,
+      spawn: (q, posted) => this.summon(q, posted),
+      way: (a, b) => this.way(a, b),
+      greet: (join) => this.greet(join),
+      endHello: () => this.endScene(true),
+      joined: () => this.tell(),
+      parted: () => this.dropRace(),
+      say: (lines, now) => { this.say(lines, now); if (now) this.speak(); },
+      hush: () => this.hush(),
+      busy: () => this.busy,
+      occupied: () => !!this.scene || this.offering || this.with.m.state === 'racing' || this.with.m.state === 'regroup',
+      give: () => this.give(),
+      line: () => (this.left > 0 ? { line: { speaker: this.speaker, text: this.text, seconds: this.full, left: this.left }, n: this.n } : null),
+      landmark: () => (this.pointed && this.left > 0 && this.speaker === 'Casey' && this.text === this.pointed.text ? { name: this.pointed.at.name, at: { ...this.pointed.at.at } } : null),
+      drink: () => ({ holds: this.gift && !this.s.eco.num('intro.gift'), gave: this.gave }),
+      offering: () => this.offering,
+    }, spot);
     if (this.junie) this.pointOn();
+    s.cleanup(() => this.with.leave());
     s.prompt({ label: 'Next', at: null, priority: 8, enabled: () => !!this.scene && this.scene.t > 0.6, run: () => { this.left = 0; } });
     s.prompt({ label: 'Chug energy drink and race', at: null, priority: 8, enabled: () => this.race?.phase === 'offer' && this.onFoot && this.s.eco.num(`item.${DRINK}`) > 0, run: () => this.drink() });
   }
@@ -118,15 +161,24 @@ export class FirstDay {
   private get busy() { return this.queue.length > 0 || this.left > 0; }
   private hush() { this.queue = []; if (this.left > 0) this.s.hud.subtitle('', ''); this.left = 0; }
 
+  private speak() { this.left = 0; this.talk(0); }
   private talk(dt: number) {
     if ((this.left -= dt) > 0) return;
     const l = this.queue.shift();
     if (!l) return;
     const [who, said] = l, text = friendlyLine(said), c = this.casey;
     if (!text) return;
+    if (this.with.m.state === 'hello' && !this.with.m.introduced) {
+      if (!this.with.hears || !introduces(who, text)) return;
+    } else if (!this.with.speaks) {
+      if (this.with.canFollow) this.queue.unshift(l); else this.queue = [];
+      return;
+    }
     this.left = this.full = lineTime(text);
+    this.speaker = who; this.text = text; this.n = nextLine();
     this.log.said.push(`${who}: ${text}`);
     this.s.hud.subtitle(who, text, this.left + (this.queue.length ? 0.3 : 0.6));
+    this.with.heard(who, text);
     if (who === 'Casey' && c?.mode === 'stand') c.gesture('talk', this.left);
     if (this.scene) {
       if (who === 'You') this.hold('talk'); else this.hold('idle');
@@ -138,50 +190,53 @@ export class FirstDay {
     const S = this.s.sites;
     return toPath(dist(a, b) < 120 && S.clearLine(a, b) && !S.fenced(a, b) ? [a, b] : [a, ...this.crowd.route(a, b), b], 2);
   }
-  private summon(at: XZ) {
+  private summon(at: XZ, posted: boolean) {
     const look = regular(this.s.ctx.services.characters, this.post.appearance);
-    const posted = !!this.world && this.i === 0;
     const make = () => new Person(this.crowd, { name: 'Casey', role: 'orientation leader', sex: 'female', pick: 0, look, kept: true }, at, posted ? this.post.yaw : kit.yawTo(at, this.s.here), posted ? this.post.anim : 'idle');
+    stopLeaving();
     this.casey = this.world ? this.world.call(at, kit.yawTo(at, this.s.here), make, posted) : make();
     return this.casey;
   }
-  private beside(): XZ { return offstage(this.s.ctx, this.s.sites, this.s.here, [5, 7, 10]) ?? this.s.sites.nearby(this.s.here, 2.5, 4, this.P.cameraYaw + 1.2); }
-  private come() {
-    const c = this.casey;
-    if (!c) return;
-    const goal = () => this.s.step.at;
-    if (c.escort) { c.escort.goal = goal; return; }
-    c.accompany(new Escort(this.s.ctx, this.s.sites, (a, b) => this.way(a, b), 0, c.at, this.s.here, goal, true));
-  }
-  private leave() {
+  private come() { this.with.come(); }
+  private leave(stays = false) {
     const c = this.casey;
     if (!c) return;
     this.casey = null;
-    if (this.world) { this.world.leave(); return; }
+    if (this.world) { this.world.leave(stays); if (!stays) showLeaving(this.s.ctx, c, this.gave); return; }
     c.stand('idle', this.s.here); c.gesture('wave', 1.5);
     if (!c.dismiss()) c.remove();
+    else if (!stays) showLeaving(this.s.ctx, c, this.gave);
   }
 
   enter() {
-    const was = this.i, i = (this.i = this.steps.indexOf(this.s.step)), q = this.s.step, { walks, first } = this.host;
-    this.endScene(false);
-    this.stopRace();
-    if (i === 0 && this.world && !this.casey) this.summon(this.post.at);
+    const was = this.i, i = (this.i = this.steps.indexOf(this.s.step)), { walks, first } = this.host;
+    const keeps = was === 0 && i === 1 && !!this.scene;
+    if (!keeps) this.endScene(true);
+    if (this.race) this.stopRace();
+    this.with.enter(i);
     if (i <= 0) return;
-    if (i >= first) { this.give(); this.leave(); return; }
-    const met = i === 1 && was === 0 && metCasey(dist(this.s.here, this.post.at), this.steps[0].radius, !!this.s.car);
-    if (!this.casey) this.summon(met ? this.post.at : this.beside());
-    else if (dist(this.casey.at, this.s.here) > 30) { if (this.world) this.world.rejoin(this.casey, this.beside()); else this.casey.place(this.beside()); }
+    if (i >= first) { this.give(); this.hush(); this.with.leave(); this.leave(); return; }
     if (i >= walks) {
       this.give();
-      this.queue = []; this.left = 0;
-      if (i === first - 1) this.wait(q.at);
+      if (this.with.canFollow) { this.queue = []; this.left = 0; }
       return;
     }
-    if (met) this.greet(); else this.come();
+    if (this.with.canFollow || keeps) this.tell();
+  }
+
+  private tell() {
+    const i = this.i, q = this.s.step;
+    if (i <= 0 || i >= this.host.walks || !this.casey) return;
     const lines: string[] = [];
     const way = this.way(this.s.here, q.at);
-    if (!this.log.sight && !this.sight) {
+    if (this.told === i) {
+      if (q.type !== 'collect' && !this.raced0 && !this.race) this.planRace(way);
+      if (this.race && !this.race.later.length) this.race.later = [this.errand(q)];
+      return;
+    }
+    if (this.told > 0 && this.steps[this.told].type === 'collect') lines.push(L.KEEPSAKE_FOUND);
+    this.told = i;
+    if (!this.log.sight) {
       this.sight = L.sightAlong(this.s.sites, way, q.type === 'go' ? q.site?.name : undefined);
       this.sightWay = way;
     }
@@ -189,57 +244,65 @@ export class FirstDay {
     if (q.type === 'collect') lines.push(L.keepsake(this.gems || this.s.sites.collectibles().length));
     else {
       if (this.fresh) lines.push(...L.goal(this.junie));
-      this.planRace(way);
-      const errand = q.type === 'buy' ? L.treat(this.where(q), this.cash) : `Casey: Stretch those travel legs. ${q.site?.name ?? 'Our next stop'} is this way.`;
+      if (!this.raced0) this.planRace(way);
+      const errand = this.errand(q);
       if (this.race) { this.race.later = [...(this.fresh ? L.after(this.junie) : []), errand]; if (!this.fresh) lines.push(L.onward(q.site?.name ?? 'Our next stop')); }
       else { lines.push(errand); if (this.give()) lines.push(L.GIFT); }
     }
     this.queue = this.queue.slice(0, this.scene ? 9 : 1);
     this.say(lines);
   }
+  private errand(q: Step) { return q.type === 'buy' ? L.treat(this.where(q), this.cash) : `Casey: Stretch those travel legs. ${q.site?.name ?? 'Our next stop'} is this way.`; }
 
   private where(q: Step) {
     const name = q.site?.name ?? 'the shop', host = this.s.sites.shops.find((o) => o.business.id === q.site?.id)?.host;
     return host ? `${name} inside ${host}` : name;
   }
-  private pointOut() { const v = this.sight!; this.sight = null; this.log.sight = v.name; return v.line; }
-
-  private wait(at: XZ) {
-    const c = this.casey!, spot = this.s.sites.nearby(at, 2.5, 4, kit.yawTo(at, this.s.here) + 1.3);
-    c.walk(spot, 3, () => c.stand('idle', this.s.here));
+  private pointOut() {
+    const v = this.sight!;
+    this.sight = null; this.log.sight = v.name;
+    const b = this.s.ctx.geo?.buildingAt?.(v.at[0], v.at[1]), up = b ? Math.min(12, Math.max(2, (b.height || 5) * 0.6)) : 1.5;
+    const g = this.s.ctx.geo?.height?.(v.at[0], v.at[1]);
+    this.pointed = { at: { name: v.name, at: { x: v.at[0], y: (Number.isFinite(g) ? g : this.s.ground(v.at).y) + up, z: v.at[1] } }, text: friendlyLine(parseLine(v.line)[1]) };
+    return v.line;
   }
 
   tick(dt: number) {
-    const me = this.s.here, { walks } = this.host, q = this.s.step;
-    if (this.i === 0 && this.world) this.casey?.update(dt, me);
-    if (this.i === 0) { if (q.npc && segDist(q.at, this.prev, me) < q.radius + (this.s.car ? 10 : 0)) delete q.npc; this.prev = me; return; }
-    this.prev = me;
-    const c = this.casey;
+    const me = this.s.here, { walks } = this.host, c = this.casey;
     if (!c) return;
+    this.with.tick(dt);
+    if (this.casey !== c) return;
     c.update(dt, me);
-    if (this.i >= walks) { if (c.mode === 'stand') c.face(me); return; }
     this.talk(dt);
     if (this.scene) { this.tendScene(dt); return; }
+    if (this.i >= walks || this.i <= 0) return;
     if (c.mode === 'follow' && c.speed > 1 && dist(c.at, me) < 12) this.log.together += c.speed * dt;
-    if (this.sight && this.sightWay && this.sightWay.project(me).s >= this.sight.s) this.say(this.pointOut());
+    if (this.with.canFollow && this.sight && this.sightWay && this.sightWay.project(me).s >= this.sight.s) this.say(this.pointOut());
     if (this.race) this.tendRace(this.race, dt);
   }
 
-  private greet() {
-    const c = this.casey!, me = this.s.here;
-    this.log.met = true;
-    if (!this.fresh) { this.come(); this.say(L.AGAIN); return; }
-    this.say(L.HELLO);
+  private greet(join: boolean) {
+    const c = this.casey!, me = this.s.here, lines = this.with.intro(join);
+    this.hush();
     this.s.hush();
+    this.say(lines);
     const P = this.P;
-    if (!this.onFoot || !P.perform || !P.cameraShot) { this.come(); return; }
-    const d = dist(me, c.at) || 1, spot: XZ = [me[0] + ((c.at[0] - me[0]) / d) * 1.8, me[1] + ((c.at[1] - me[1]) / d) * 1.8];
-    const cam = this.s.ctx.camera.position, side = (cam.x - me[0]) * -(c.at[1] - me[1]) + (cam.z - me[1]) * (c.at[0] - me[0]) >= 0 ? 1 : -1;
-    this.scene = { t: 0, at: [me[0], me[1]], pose: null, side };
-    if (!this.hold('idle')) { this.scene = null; this.come(); return; }
-    if (d > 2.4 && !this.s.sites.blocked(spot, 0.4)) c.walk(spot, 2.2, () => { c.stand('idle', this.s.here); if (this.scene && this.log.said.at(-1)?.startsWith('Casey')) c.gesture('talk', this.left); }, true);
-    else c.stand('idle', me);
-    this.scene.off = this.world ? this.world.room(me) : attempt(() => this.s.ctx.services.pedestrians?.keepOut?.(me[0], me[1], 4));
+    if (lines === L.HELLO && this.onFoot && P.perform && P.cameraShot && this.i < this.host.walks) {
+      const d = dist(me, c.at) || 1, spot: XZ = [me[0] + ((c.at[0] - me[0]) / d) * 1.8, me[1] + ((c.at[1] - me[1]) / d) * 1.8];
+      const cam = this.s.ctx.camera.position, side = (cam.x - me[0]) * -(c.at[1] - me[1]) + (cam.z - me[1]) * (c.at[0] - me[0]) >= 0 ? 1 : -1;
+      this.scene = { t: 0, at: [me[0], me[1]], pose: null, side };
+      if (!this.hold('idle')) this.scene = null;
+      else {
+        if (d > 2.4 && !this.s.sites.blocked(spot, 0.4)) c.walk(spot, 2.2, () => { c.stand('idle', this.s.here); if (this.scene && this.log.said.at(-1)?.startsWith('Casey')) c.gesture('talk', this.left); }, true);
+        else c.stand('idle', me);
+        this.scene.off = this.world ? this.world.room(me) : attempt(() => this.s.ctx.services.pedestrians?.keepOut?.(me[0], me[1], 4));
+      }
+    }
+    this.speak();
+    if (!this.with.m.introduced) { this.endScene(false); this.hush(); return; }
+    if (this.scene) { this.tell(); return; }
+    c.stand('idle', me);
+    this.with.endHello();
   }
   private hold(a: Anim) {
     void attempt(() => this.P.perform?.(a, 30, { face: kit.yawTo(this.s.here, this.casey!.at), hold: true }));
@@ -283,14 +346,14 @@ export class FirstDay {
     if (P.performing) attempt(() => void P.perform?.('idle', 0));
     if (sc.pose && P.cameraShotActive) attempt(() => P.cameraShot?.(null, { blend: 0.7 }));
     if (!on) return;
-    this.come();
+    this.with.endHello();
     const to = this.way(this.s.here, this.s.step.at).sample(15).at;
     attempt(() => P.focusCamera?.(this.s.ground(to, 1.5), { seconds: 1.5 }));
   }
 
   private planRace(way: Path) {
     const len = way.length;
-    if (len < 110 || !this.casey || !partAllowed('story:firstday-race') || !raceAllowed(`Race Casey toward ${this.s.step.site?.name ?? 'the finish'}`)) return;
+    if (len < 110 || !this.casey || !this.with.m.introduced || !partAllowed('story:firstday-race') || !raceAllowed(`Race Casey toward ${this.s.step.site?.name ?? 'the finish'}`)) return;
     const S = this.s.sites, from = clamp(len * 0.15, 12, 30);
     let to = Math.min(len - 25, from + 125);
     for (let k = from + 85; k < to + 4; k += 3) if (S.onRoadway(way.sample(k).at)) { to = k - 10; break; }
@@ -315,6 +378,9 @@ export class FirstDay {
   }
   private start(r: Race) {
     const c = this.casey!;
+    if (!this.with.race()) { this.stopRace(); return; }
+    this.raced0 = true;
+    this.offer = null;
     r.phase = 'run'; r.t = 0; r.next = 0.5; r.mark = [c.at[0], c.at[1]];
     r.from = Math.min(r.way.project(this.s.here).s, r.to - 40);
     r.step.text = `Race Casey toward ${r.step.site?.name ?? 'the finish'}`;
@@ -328,13 +394,29 @@ export class FirstDay {
   private tendRace(r: Race, dt: number) {
     const me = this.s.here, c = this.casey!, mine = r.way.project(me), st = this.s.ctx.state;
     r.t += dt;
-    if (r.phase === 'over') { if (r.t > 4 && this.s.gauges === r.panel) this.s.gauges = null; if (r.t > 2.5 && (dist(me, c.at) < 8 || r.t > FETCH) && c.mode === 'stand') this.come(); return; }
+    if (r.phase === 'over') {
+      if (r.t > 4 && this.s.gauges === r.panel) this.s.gauges = null;
+      if (this.with.m.state !== 'racing') return;
+      const won = this.log.race === 'won', gap = dist(me, c.at);
+      if (won && gap > 7 && (gap > 12 || dist(me, r.step.at) < dist(r.end, r.step.at))) { this.with.raced(true); this.tellAfter(r); return; }
+      if (r.t < 2.5) return;
+      if (won && c.mode === 'walk' && gap < 8) c.stand('idle', me);
+      if (c.mode === 'stand' || r.t > 5) { this.with.raced(won); this.tellAfter(r); }
+      return;
+    }
+    if (r.phase !== 'run' && !this.with.canFollow) return;
     if (r.phase !== 'run' && (mine.s > r.to - 50 || this.s.indoors)) { this.stopRace(); return; }
     if (!this.onFoot) { if (r.phase === 'run') this.stopRace(); return; }
+    if (r.phase === 'run' && dist(me, c.at) > 25 && mine.d > 45) { this.stopRace(false); return; }
     r.panel.gauges[0].value = clamp(st.stamina / 100, 0, 1);
     if (r.phase === 'later') {
       if (mine.s < r.from * 0.4 || (this.busy && mine.s < Math.min(r.from + 25, r.to - 75))) return;
-      if (dist(c.at, me) > 15) return;
+      if (dist(c.at, me) > 12 || this.with.m.state !== 'together') return;
+      r.phase = 'reach';
+      this.offer = new Offer(c, this.s.sites, () => this.s.here, () => [this.P.velocity.x, this.P.velocity.z], () => this.with.come());
+    }
+    if (r.phase === 'reach') {
+      if (!this.offer!.step(dt) && mine.s < r.to - 55) return;
       const given = this.give(), drink = this.s.eco.num(`item.${DRINK}`) > 0;
       r.phase = 'offer'; r.t = 0; r.could = drink; r.mark = [me[0], me[1]];
       this.s.gauges = r.panel;
@@ -344,6 +426,7 @@ export class FirstDay {
       return;
     }
     if (r.phase === 'offer') {
+      this.offer?.tend(dt);
       if (this.s.eco.effects.some((e) => e.name === 'Supercharged') && !this.s.eco.num(`item.${DRINK}`)) { this.drank(r); this.start(r); return; }
       const drink = this.s.eco.num(`item.${DRINK}`) > 0;
       if (r.t > (drink ? 9 : 4.5) || (r.t > 2.5 && dist(me, r.mark) > (drink ? 30 : 12))) this.start(r);
@@ -365,7 +448,7 @@ export class FirstDay {
   }
 
   private finish(r: Race, won: boolean) {
-    const c = this.casey!;
+    const c = this.casey!, me = this.s.here;
     r.phase = 'over'; r.t = 0;
     this.log.race = won ? 'won' : 'lost';
     r.step.text = r.text;
@@ -379,48 +462,73 @@ export class FirstDay {
     }
     const lines = [won ? L.won(PRIZE) : L.LOST];
     if (this.spare) lines.push(L.SPARE);
-    this.say([...lines, ...r.later], true);
+    r.later = [...lines, ...r.later];
     const pose = won ? anim(this.s.ctx, 'catch_breath', 'idle') : 'cheer';
-    if (c.mode === 'walk' && dist(c.at, r.end) < 15) c.walk(r.end, 5, () => { c.stand('idle', this.s.here); c.gesture(pose, 2.5); });
-    else if (c.mode === 'stand') { c.face(this.s.here); c.gesture(pose, 2.5); }
-    else this.come();
+    if (c.mode === 'walk' && (won || dist(c.at, r.end) < 15)) c.walk(r.end, 5, () => { c.stand('idle', this.s.here); c.gesture(pose, 2.5); });
+    else { c.stand('idle', me); c.gesture(pose, 2.5); }
+    if (this.with.hears) this.tellAfter(r);
   }
+  private tellAfter(r: Race) {
+    if (!r.later.length || (!this.with.canFollow && (!this.with.hears || this.with.m.state !== 'racing'))) return;
+    this.say(r.later, true);
+    r.later = [];
+  }
+
+  private get offering() { return this.race?.phase === 'reach' || this.race?.phase === 'offer'; }
 
   private give() {
     if (!this.gift) return false;
     this.gift = false;
     const eco = this.s.eco;
     if (eco.num('intro.gift')) return false;
+    this.gave = this.s.ctx.time ?? 0;
     eco.set('intro.gift', 1); eco.bump(`item.${DRINK}`); eco.cue('pickup');
     eco.hud.toast('Energy drink added to your backpack', 3);
     return true;
   }
 
-  private stopRace() {
+  private stopRace(won = this.race?.phase !== 'over' || this.log.race === 'won') {
     const r = this.race;
     this.spare = false;
     if (!r) return;
     this.give();
     this.race = null;
+    if (this.offer && this.casey?.escort) this.casey.stand('idle', this.s.here);
+    this.offer = null;
     r.step.text = r.text;
     if (this.s.gauges === r.panel) this.s.gauges = null;
-    if (this.s.step !== r.step) return;
+    if (r.phase === 'run') this.casey?.stand('idle', this.s.here);
+    if (this.with.m.state === 'racing') this.with.raced(won);
+    if (this.s.step !== r.step || !this.with.canFollow) return;
     if (r.phase !== 'over') this.say(r.later.slice(-1));
-    if (r.phase !== 'later') this.come();
+    this.come();
+  }
+  private dropRace() {
+    const r = this.race;
+    if (!r) return;
+    this.race = null;
+    this.offer = null;
+    this.spare = false;
+    r.step.text = r.text;
+    if (this.s.gauges === r.panel) this.s.gauges = null;
   }
 
   draw(fx: Markers) {
     if (this.burst) { const b = this.s.ground(this.burst); fx.burst(b.x, b.y, b.z, COLOR); this.burst = null; }
     const r = this.race;
     if (r?.phase === 'run') fx.gate(r.end[0], r.end[1], r.yaw, 6, COLOR, 'finish', 0);
+    const back = this.i > 0 ? this.with?.leads : null;
+    if (back) fx.cue(back[0], back[1], COLOR, 'intro');
   }
 
   end(won: boolean) {
     this.endScene(false);
-    this.stopRace();
+    const stays = this.with.end(won);
+    this.dropRace();
+    if (won) this.give();
     this.hush();
     if (won && this.junie) this.host.plan.finale = L.farewell(/Fast finish/.test(this.s.note), !this.mapped);
     const c = this.casey;
-    if (c && !this.world && !inSight(this.s.ctx, c.at)) { c.remove(); this.casey = null; } else this.leave();
+    if (c && !this.world && !inSight(this.s.ctx, c.at)) { c.remove(); this.casey = null; } else this.leave(stays);
   }
 }

@@ -8,7 +8,7 @@ import { staged } from '../../packs/errands/stage.ts';
 import { kit, type Plan } from '../../plan.ts';
 import { mailLayout } from '../../play-world/errands/mail.ts';
 import { rngFrom } from '../../sites.ts';
-import { ROUNDS } from './cast.ts';
+import { ROUNDS, stopHelper, stopWho } from './cast.ts';
 import { layOut } from './plan.ts';
 import { CLERK, MailRound } from './round.ts';
 import { KINDS, kindFor, type Kind } from './rules.ts';
@@ -63,6 +63,6 @@ export function planMailRound(g: Ground, post: XZ, n: number, rng: () => number)
       r.s.step.progress = r.s.car && !r.riding ? 'Mail goes by bike or on foot' : r.count;
       r.go(at, true, true, r.reach());
     } },
-  ], { reward, script: { timeout: 'The parcels gave up and went home', traffic: 0.6, crowd: 0.7 } }), post, L.spots.slice(1).map((s, i) => s.who ? { at: s.at, name: s.who.name, seed: s.who.seed, sex: s.who.sex, role: s.who.role, anim: L.spec.parcels.find((p) => p.to === i + 1)?.lost ? 'talk' as const : 'phone' as const }
-    : s.helper ? { at: s.at, name: s.helper.name, seed: 2300 + (i + 1) * 17, sex: s.helper.sex, anim: 'idle' as const, helper: true, cart: s.cart } : { at: s.at }));
+  ], { reward, script: { timeout: 'The parcels gave up and went home', traffic: 0.6, crowd: 0.7 } }), post, L.spots.slice(1).map((s, i) => s.who ? { at: s.at, ...stopWho(s.who, s.name), anim: L.spec.parcels.find((p) => p.to === i + 1)?.lost ? 'talk' as const : 'phone' as const }
+    : s.helper ? { at: s.at, ...stopHelper(s.helper), seed: 2300 + (i + 1) * 17, anim: 'idle' as const, cart: s.cart } : { at: s.at }));
 }

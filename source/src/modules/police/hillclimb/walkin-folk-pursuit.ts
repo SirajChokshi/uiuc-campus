@@ -5,12 +5,13 @@ import { allows } from '../../../core/peaceful.ts';
 import { depthOf, Once, passingOf, spotOf, type Passage } from '../../../core/hillclimb/walkin-folk-reach.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
-import type { Character } from '../../characters/api.ts';
+import type { Appearance, Character } from '../../characters/api.ts';
+import { personaFor, shownBy } from '../people-cops/persona.ts';
 import type { Host, Officer } from '../tactics/host.ts';
 
-interface Chaser { position: V3 & { set(x: number, y: number, z: number): unknown }; yaw: number; ch: Character; i: number; speed: number; n: number; sees: boolean; way?: unknown; direct?: boolean; down?: boolean }
+interface Chaser { position: V3 & { set(x: number, y: number, z: number): unknown }; yaw: number; ch: Character; look?: Appearance; i: number; speed: number; n: number; sees: boolean; way?: unknown; direct?: boolean; down?: boolean }
 interface Pursuit {
-  squad: Chaser[]; trail: V3[]; door: XZ; eta: number; total: number; close: boolean;
+  squad: Chaser[]; known?: number; trail: V3[]; door: XZ; eta: number; total: number; close: boolean;
   floor?: unknown; key?: unknown; look?: number; spawned?: V3; onEnter?: () => void; halls?: { entry?(i: unknown, w: number, f: () => unknown): unknown; how?: string }; letGo?: () => void;
   enter(): void; dispose(): void; update(dt: number): void; entry?: () => unknown;
 }
@@ -35,7 +36,7 @@ function quietly<T>(ctx: Ctx, T: Tactics, fn: () => T): T {
   try { return fn(); } finally { for (const u of undo) u(); }
 }
 
-interface Left { d: Passage; t: number; I: Pursuit; out: { ch: Character; eta: number; cop?: Officer }[] }
+interface Left { d: Passage; t: number; I: Pursuit; out: { ch: Character; look?: Appearance; eta: number; cop?: Officer }[] }
 
 export function pursueThrough(ctx: Ctx) {
   if (!allows('police')) return null;
@@ -153,13 +154,14 @@ export function pursueThrough(ctx: Ctx) {
     now = null;
     forget();
     I.letGo?.();
+    I.known = Infinity;
     const dispose = I.dispose;
     I.dispose = () => {};
     try { emerged(); } finally { delete (I as Partial<Pursuit>).dispose; if (I.dispose !== dispose) I.dispose = dispose; }
     const L: Left = { d, t: ctx.time, I, out: [] };
     I.squad.forEach((r, k) => {
       r.ch.object.removeFromParent();
-      L.out.push({ ch: r.ch, eta: r.down ? Infinity : Math.min(8, flat(r.position, d.at) / 5.5) + k * 0.5 });
+      L.out.push({ ch: r.ch, look: r.look, eta: r.down ? Infinity : Math.min(8, flat(r.position, d.at) / 5.5) + k * 0.5 });
     });
     left = L;
   };
@@ -177,9 +179,11 @@ export function pursueThrough(ctx: Ctx) {
         const spare = F.cops.filter((c) => c.state !== 'down' && !L.out.some((q) => q.cop === c)).sort((a, b) => flat(a.position, s) - flat(b.position, s))[0];
         if (spare && (F.cops.length >= F.q.cops || flat(spare.position, s) < 25) && !F.inView(spare.position.x, spare.position.z)) F.dropCop(spare);
         else if (spare && flat(spare.position, s) < 6) { o.eta = Infinity; continue; }
-        const c = F.makeCop(x, z, yawFromDir(L.d.nx, L.d.nz), 'chase', null);
+        const C = ctx.services.characters, look = shownBy(C, o.ch, o.look);
+        const c = (F.makeCop as (x: number, z: number, yaw: number, s: 'chase', car: null, from: null, who: Appearance | null) => Officer)(x, z, yawFromDir(L.d.nx, L.d.nz), 'chase', null, null, look);
         c.ch.object.removeFromParent(); c.ch.dispose();
-        c.ch = o.ch; c.anim = ''; c.speed = 3; c.sees = true;
+        c.ch = o.ch; c.anim = '';
+        if (look) { const { gender, name } = personaFor(C, look, o.ch); Object.assign(c, { look, gender, name }); } c.speed = 3; c.sees = true;
         c.ch.object.position.set(c.position.x, c.position.y, c.position.z);
         ctx.scene.add(c.ch.object);
         o.cop = c;

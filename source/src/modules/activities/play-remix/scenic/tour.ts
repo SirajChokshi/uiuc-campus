@@ -10,10 +10,10 @@ import type { Session } from '../../packs.ts';
 import { clamp, local, pullUp, relative, shuffled, short, xz, type PullUp, type Rng } from '../../packs/roadtrips/routes.ts';
 import { Mood } from '../../packs/roadtrips/rules.ts';
 import { SCENIC, Scenic, type Sight } from '../../packs/roadtrips/scenic.ts';
-import { dressed, type Person } from '../../packs/roadtrips/trip.ts';
+import type { Person } from '../../packs/roadtrips/trip.ts';
 import { BAD, type Row } from '../../packs/roadtrips/ui.ts';
 import { kit } from '../../plan.ts';
-import { attach, worldOf, type TripWorld } from '../../play-world/trips/cast.ts';
+import { attach, worldOf, type Folk, type TripWorld } from '../../play-world/trips/cast.ts';
 import { canAppear, castFor, friendSpot, scenicWorld, unused } from '../../play-world/trips/scenic.ts';
 import type { Detour, Hint, Place, Reaction, Rider, Stop, Surprise, SurpriseDef, Tag, Tour } from './api.ts';
 import { inner, mouthOf, type Inner, type Visit } from './bridge.ts';
@@ -26,6 +26,9 @@ import type { Cue } from '../../packs/roadtrips/voices.ts';
 import { Nerves, type Felt2 } from './nerves.ts';
 import { Errand, titleOf } from './purpose.ts';
 import { Chores, CUES, Routes } from './warm.ts';
+import { keepLook } from '../persona.ts';
+import { keeps, keptFolk, tripLook } from '../trip-cast.ts';
+import { castOuting } from './people.ts';
 
 const SEP = '\u0001';
 export const lately = new Set<string>();
@@ -60,6 +63,7 @@ export class Drive extends Scenic implements Tour {
   spare: Sight[] = [];
 
   constructor(s: Session, car: Vehicle, o: Outing, home: PullUp, lore: Almanac | undefined, rng: Rng, big: boolean, defs: readonly SurpriseDef[], forced = false) {
+    castOuting(o);
     if (!worldOf(s)) attach(s, scenicWorld(s.ctx, s, o, home, { at: xz(car), yaw: car.yaw }));
     super(s, car, o.sights, o.need, o.guest, home, lore, rng);
     this.world = worldOf(s)!;
@@ -81,7 +85,7 @@ export class Drive extends Scenic implements Tour {
       const side = clamp(relative(me, car.yaw, first)[1], car.size.x / 2 + 1.2, 3.5);
       const spot = [-1.2, -2.4, 0.4].map((f) => local(me, car.yaw, f, side + 0.3)).find((q) => !s.sites.blocked(q, 0.5));
       const roomy = !car.cabin || car.cabin.seats.length >= 3;
-      const look = dressed(s.ctx, g.look, g.sex, g.part);
+      const look = tripLook(s.ctx, g.look, { role: 'tour guest', name: g.name, gender: g.sex }, g.part);
       const body = b.rider && spot && roomy ? this.person(look, spot, kit.yawTo(spot, me), 'wave') : null;
       this.riders.push({ guest: g, mood: new Mood(g.thrill), body });
       s.gauges?.gauges.splice(0, 1, { name: o.guest.name, value: 0.55 }, { name: g.name, value: 0.55 });
@@ -110,9 +114,13 @@ export class Drive extends Scenic implements Tour {
     });
   }
   readonly world: TripWorld;
-  override person(look: Appearance, p: XZ, yaw: number, anim: Anim = 'idle'): Person | null {
-    const tw = worldOf(this.s)!, n = (tw.set.data.cast = (tw.set.data.cast ?? 0) + 1) - 1;
-    const m = castFor(tw, n, look, p, yaw, anim, !!this.s.retried);
+  override person(plain: Appearance, p: XZ, yaw: number, anim: Anim = 'idle', name?: string): Person | null {
+    const tw = worldOf(this.s)!, n = (tw.set.data.cast = (tw.set.data.cast ?? 0) + 1) - 1, C = this.S.characters;
+    const id = ((tw.set.data.guests ?? []) as string[])[n], g = id ? (n === 0 ? this.guest : this.outing?.partner ?? this.guest) : null;
+    const look = g ? tripLook(this.s.ctx, g.look, { role: 'tour guest', name: g.name, gender: g.sex }, g.part) : (plain.role ? keepLook(plain, { role: plain.role, name }, C) : tripLook(this.s.ctx, { seed: plain.seed, outfit: 'student' }, { role: 'friend', name, gender: this.guest.friend }));
+    const ok = (q: Folk | null | undefined) => keeps(q, look, g?.name ?? name, C);
+    if (id) ok(tw.set?.get?.<Folk>(id));
+    const m = keptFolk(tw, () => castFor(tw, n, look, p, yaw, anim, !!this.s.retried), ok);
     m?.join(this);
     return m?.f ?? null;
   }
@@ -273,7 +281,7 @@ export class Drive extends Scenic implements Tour {
   reward(n: number) { this.tips += n; }
   extra(look: Appearance, p: XZ, anim: 'idle' | 'wave' | 'phone' | 'talk' = 'idle') {
     if (!canAppear(this.world, p, this.here)) return null;
-    return this.person(look, p, kit.yawTo(p, this.here), anim);
+    return this.person(keepLook(look, { role: 'passerby' }, this.S.characters), p, kit.yawTo(p, this.here), anim);
   }
   dismiss(f: Person | null) {
     if (!f || f.gone) return;

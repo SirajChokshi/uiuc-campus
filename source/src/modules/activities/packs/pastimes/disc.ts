@@ -4,6 +4,7 @@ import { wrapAngle, yawForward } from '../../../../core/geo.ts';
 import { dist } from '../../graph.ts';
 import type { Session } from '../../packs.ts';
 import { Crew } from './cast.ts';
+import { hostAt, HOSTS } from './hosts.ts';
 import { piece } from '../../play-real/sweep/pastimes.ts';
 import { aura, cone, disc, flagPole, NAVY, ORANGE, pennant, Scoreboard, trail, type Halo } from './props.ts';
 import { canCatch, catchPoints, clamp, DISC, discRun, discTime, glide, isHigh, type Flight } from './rules.ts';
@@ -13,7 +14,7 @@ import { segDist, type Lawn } from './venues.ts';
 const TRAIL = 24;
 const BLUE = 0x27c4f5;
 
-export const discCrew = (l: Lawn) => new Crew(l.frame, l.frame.at, [{ x: 0, z: -(l.radius + 8), look: { seed: 20917 }, sex: 'female' },
+export const discCrew = (l: Lawn) => new Crew(l.frame, l.frame.at, [{ x: 0, z: -(l.radius + 8), look: { seed: 20917 }, who: hostAt(HOSTS.disc, l.place) },
   { x: 5, z: -(l.radius + 7.2), look: { seed: 4410, outfit: 'casual' }, rest: 'sit_ground' }], { r: l.radius + 3 });
 
 export class Catch extends Stage {

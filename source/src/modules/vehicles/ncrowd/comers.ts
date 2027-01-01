@@ -1,3 +1,4 @@
+import { driverOf, driverRole, noteWalker, personOf, onFoot } from '../occupant.ts';
 import { Vector3 } from 'three';
 import type { Road } from '../../../core/data.ts';
 import { yawFromDir } from '../../../core/geo.ts';
@@ -5,6 +6,7 @@ import type { V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { ActorHit } from '../../pedestrians/api.ts';
 import type { CurbPlace, Curbside } from '../../traffic/ncrowd/api.ts';
+import { keptBorrow } from '../peaceful-borrow-keep/keep.ts';
 import { curbSides, type ParkingIndex } from '../parking.ts';
 import { inGarage } from '../drive-garages/parked.ts';
 import { upness } from '../roadlife/state.ts';
@@ -54,7 +56,7 @@ export class Comers {
     const me = P.position;
     for (let i = this.left.length - 1; i >= 0; i--) {
       const v = this.left[i];
-      if (!v.alive || v.driver !== 'none' || v.owner !== 'vehicles' || this.host.kept(v)) { this.left.splice(i, 1); continue; }
+      if (!v.alive || v.driver !== 'none' || v.owner !== 'vehicles' || this.host.kept(v) || keptBorrow(v)) { this.left.splice(i, 1); continue; }
       const d = gap(v.position, me);
       if (d > 260 || (d > 120 && !this.seen(v.position))) { this.left.splice(i, 1); S.vehicles.remove(v); }
     }
@@ -81,7 +83,7 @@ export class Comers {
 
   private follow(C: Curbside, c: { v: Car; rest: number }) {
     const v = c.v, st = v.alive ? C.state(v) : null, d = gap(v.position, this.ctx.services.player.position);
-    if (!st) { this.coming = null; this.nextIn = this.ctx.time + 4; return; }
+    if (!st || keptBorrow(v)) { this.coming = null; this.nextIn = this.ctx.time + 4; return; }
     if (st === 'in') return;
     c.rest += 0.5;
     if (c.rest < 1) return;
@@ -140,7 +142,7 @@ export class Comers {
   }
 
   private free(v: Car) {
-    return v.alive && v.owner === 'vehicles' && v.driver === 'none' && !inGarage(v) && !v.chassis && !v.waiting && v.enterable && !v.model.utility && v.health >= 90 && !v.depth && !v.disabled && upness(v) > 0.95 && !this.host.kept(v);
+    return !keptBorrow(v) && v.alive && v.owner === 'vehicles' && v.driver === 'none' && !inGarage(v) && !v.chassis && !v.waiting && v.enterable && !v.model.utility && v.health >= 90 && !v.depth && !v.disabled && upness(v) > 0.95 && !this.host.kept(v);
   }
 
   private send(C: Curbside) {
@@ -178,22 +180,21 @@ export class Comers {
     if (peds.borrow) {
       const near = peds.near(door.x, door.z, 26).filter((p) => p.state === 'walk' && gap(p.position, door) > 6 && gap(p.position, me) > 5 && Math.abs(p.position.y - door.y) < 3)
         .sort((a, b) => Math.abs(gap(a.position, door) - 13) - Math.abs(gap(b.position, door) - 13));
-      for (const p of near.slice(0, 8)) { const got = peds.borrow(p, opts); if (got) return got; }
+      for (const p of near.slice(0, 8)) { const got = peds.borrow(p, opts); if (got) return { actor: got.actor, look: noteWalker(S.characters, got.actor, personOf(S.characters, got.look, p.role || driverRole(v), { ...got.look, gender: got.look.gender ?? p.gender }, false, p.name)) }; }
     }
-    const usual = { seed: v.id * 7919, outfit: 'casual' as const, backpack: false };
-    const look = S.characters?.resolve?.(usual) ?? usual;
+    const look = driverOf(S.characters, v);
     const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), first = this.rng() < 0.5 ? 1 : -1;
     for (const r of [14, 20, 27]) for (const k of [first, -first]) for (const side of [1, -1]) {
       const h = this.ctx.geo.nearestRoad(door.x + fx * r * k - fz * side * 5, door.z + fz * r * k + fx * side * 5, 8, walk);
       if (!h) continue;
       const at = { x: h.x, y: door.y, z: h.z };
       if (gap(at, door) < 8 || gap(at, me) < 10 || this.seen(at) || this.ctx.geo.buildingAt(at.x, at.z)) continue;
-      const actor = peds.spawnActor!(at, yawFromDir(door.x - at.x, door.z - at.z), { ...opts, appearance: look });
-      if (actor) return { actor, look };
+      const actor = peds.spawnActor!(at, yawFromDir(door.x - at.x, door.z - at.z), { ...opts, ...onFoot(look) });
+      if (actor) return { actor, look: noteWalker(S.characters, actor, look) };
     }
-    const actor = peds.spawnActor!(door, v.yaw, { ...opts, appearance: look, unseen: true });
+    const actor = peds.spawnActor!(door, v.yaw, { ...opts, ...onFoot(look), unseen: true });
     if (!actor) return null;
     if (gap(actor.position, door) < 4 || gap(actor.position, door) > 40) { actor.remove(); return null; }
-    return { actor, look };
+    return { actor, look: noteWalker(S.characters, actor, look) };
   }
 }

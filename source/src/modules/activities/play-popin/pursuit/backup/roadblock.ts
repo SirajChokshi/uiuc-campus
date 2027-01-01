@@ -6,7 +6,7 @@ import { at, local } from '../../../packs/jobs/roads.ts';
 import { clamp } from '../../../packs/jobs/rules.ts';
 import type { Figure } from '../../../packs/jobs/shift.ts';
 import { spareClips } from './hard-pursuit-backup/officer.ts';
-import { cruiser, flag, tacticsOf, type Call, type Help } from './help.ts';
+import { cruiser, flag, officerLook, tacticsOf, type Call, type Help } from './help.ts';
 import * as L from './lines.ts';
 import { layout, line, slice, type BlockSite } from './plan.ts';
 import { Props, stock } from './props.ts';
@@ -72,7 +72,7 @@ export class Roadblock implements Help {
     this.props = new Props(sh, stock(sc.ctx.assets, sh.low), at, plan.props);
     const post = plan.posts.find((p) => !sh.s.sites.blocked(p.at, 0.4) && !sh.s.sites.onRoadway(p.at));
     if (post) {
-      this.cop = sh.person(post.at, post.yaw, { seed: 777 + sc.spec.index, outfit: 'police' }, 'guard', 'idle');
+      this.cop = sh.person(post.at, post.yaw, officerLook(sh, 777 + sc.spec.index), 'guard', 'idle');
       this.cop?.watch(this.c.chase.suspect.v);
       if (this.cop) spareClips(sh, this.cop.ch);
     }

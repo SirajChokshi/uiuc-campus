@@ -14,6 +14,7 @@ import { shiftPerson } from '../../play-real/jobs/shift.ts';
 import { findPath, gapTo, type Block, type Ground } from '../../play-jobs/fire/rescue/path.ts';
 import type { Sites } from '../../sites.ts';
 import type { Part } from './layout.ts';
+import { castLook, shownLook, type Cast } from '../persona.ts';
 
 export interface Grounds { ctx: Ctx; sites: Sites; ground(p: XZ, dy?: number): { x: number; y: number; z: number } }
 
@@ -58,9 +59,10 @@ export class Folk {
   private arrived?: () => boolean;
   private pose: Anim; private yaw: number;
 
-  static make(y: Yard, at: XZ, yaw: number, anim: Anim, look: Appearance, part: Part): Folk | null {
+  static make(y: Yard, at: XZ, yaw: number, anim: Anim, asked: Appearance, part: Part, who?: Cast): Folk | null {
     const C = y.g.ctx.services.characters;
     if (!C) return null;
+    const look = castLook(asked, { role: part === 'crowd' ? 'bystander' : part, ...who }, C);
     const ch = C.create(look);
     y.root.add(ch.object);
     const a = anim !== 'idle' && C.clipInfo && !C.clipInfo(anim) ? 'idle' : anim;
@@ -99,6 +101,11 @@ export class Folk {
     this.route(to, dist(f.p, to) > 14 ? 3 : 1.8, end);
   }
 
+  private named(sh: Shift<unknown>) {
+    const v = (sh as unknown as { call?: { recipe: { victims?: { name: string; at: XZ }[] } } }).call?.recipe.victims?.find((o) => dist(o.at, this.home) < 0.05);
+    return v ? { name: v.name } : {};
+  }
+
   join(sh: Shift<unknown>) {
     const f = this.f, was = f.p, real = this.yard.g.ctx.services.real;
     this.state = 'on';
@@ -106,7 +113,7 @@ export class Folk {
     sh.stage.figs.add(f);
     const had = enrolled(f.ch);
     if (had?.alive && real) {
-      shield(real.person(f.ch, { role: this.part === 'crowd' ? 'extra' : 'client', activity: sh.s.activity ?? null, ...this.hooks() }));
+      shield(real.person(f.ch, { role: this.part === 'crowd' ? 'extra' : 'client', ...(this.part === 'victim' ? this.named(sh) : {}), activity: sh.s.activity ?? null, ...this.hooks() }));
       return;
     }
     f.p = [this.home[0], this.home[1]];
@@ -137,7 +144,7 @@ export class Folk {
     if (p?.alive && !p.released) {
       p.role = 'extra';
       if (!f.each) this.loosen();
-    } else if (!p) enrol(this.yard.g.ctx, f.ch, { role: 'extra', look: f.ch.appearance ?? this.look, activity: null, source: SOURCE, ...this.hooks() });
+    } else if (!p) enrol(this.yard.g.ctx, f.ch, { role: 'extra', look: shownLook(f.ch, this.look, { role: this.look.role }, this.yard.g.ctx.services.characters), activity: null, source: SOURCE, ...this.hooks() });
   }
   private hooks() {
     const f = this.f;

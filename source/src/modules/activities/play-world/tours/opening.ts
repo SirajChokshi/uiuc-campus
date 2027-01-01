@@ -12,6 +12,7 @@ import { kit } from '../../plan.ts';
 import type { Area, Keep, QuestSet, QuestWorld } from '../api.ts';
 import { offered } from '../hooks.ts';
 import { farewell, guest, layer, layoutOf, lend, noticed, rideKeep, safely, shift, xz, type Guest } from './keep.ts';
+import { castLook, fitsLook } from '../persona.ts';
 
 export const OPENING = 'tours:opening';
 const COLOR = '#ff6a13', RULES = { scale: 0 };
@@ -29,7 +30,7 @@ export function welcomeSpots(leg: Leg, sites: PackHost['sites']): Contact[] {
   [-1, 1].forEach((side, i) => {
     const at = sites.open([m.at[0] - m.dz * off * side, m.at[1] + m.dx * off * side], 6, 0.8);
     if (c.project(at).d < 3) return;
-    out.push({ at, yaw: kit.yawTo(at, m.at), appearance: { seed: 812 + i * 31, outfit: 'student', shirt: i ? '#13294b' : '#ff5f05' }, anim: 'cheer' });
+    out.push({ at, yaw: kit.yawTo(at, m.at), appearance: castLook({ seed: 812 + i * 31, outfit: 'student', shirt: i ? '#13294b' : '#ff5f05' }, { role: 'greeter' }), anim: 'cheer' });
   });
   return out;
 }
@@ -68,15 +69,16 @@ export class OpeningWorld {
     if (left && (dist(xz(left), start.at) < 40 || left.driver === 'player')) this.take(left);
     const peds = this.ctx.services.pedestrians;
     if (peds?.spawnActor) welcomeSpots(leg, h.sites).forEach((c, i) => {
-      const id = `welcome${i}`;
+      const id = `welcome${i}`, look = castLook(c.appearance, { role: 'greeter' }, this.ctx.services.characters);
       const k = guest(this.ctx, h.sites, this.set, id, {
         role: 'extra',
-        make: () => peds.spawnActor!(h.ground(c.at), c.yaw, { appearance: c.appearance, anim: 'idle', indoor: false, greet: false, invulnerable: true, unseen: w.seen(c.at, 1) }),
+        make: () => peds.spawnActor!(h.ground(c.at), c.yaw, { appearance: look, gender: look.gender, role: look.role, anim: 'idle', indoor: false, greet: false, invulnerable: true, unseen: w.seen(c.at, 1) }),
         fits: (a) => dist(xz(a), c.at) < 25,
+        look,
         bye: farewell(this.ctx, (won) => (won ? 4 : 0.5)),
       });
       const q: Waiting = { id, c, k };
-      const was = this.set.get<Guest>(id)?.a;
+      const had = this.set.get<Guest>(id)?.a, was = had && fitsLook(had, look) ? had : undefined;
       if (was && dist(xz(was), c.at) < 25) q.g = this.set.keep(id, k);
       this.crowd.push(q);
     });

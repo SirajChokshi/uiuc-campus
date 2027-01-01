@@ -3,18 +3,19 @@ import type { XZ } from '../../../../core/data.ts';
 import type { V3 } from '../../../../core/physics.ts';
 import type { Session } from '../../packs.ts';
 import { Crew, quietSpot } from './cast.ts';
+import { hostAt, HOSTS } from './hosts.ts';
 import { aura, flagPole, NAVY, ORANGE, pennant, Scoreboard, TEAL, trail, volleyball, volleyLines, volleyNet, WHITE, type Halo } from './props.ts';
 import { aimReturn, along, arc, clamp, fence, formOn, rivalGets, gradeTouch, medal, playerPace, rivalForm, rivalPace, smashPace, stretch, timeTo, VOLLEY, volleyScore, type Arc, type Play, type Touch } from './rules.ts';
 import { Stage } from './stage.ts';
 import { toWorld, type NetCourt } from './venues.ts';
 
-export const RIVAL = 'Marisol';
+export const RIVAL = HOSTS.volley.name;
 const TRAIL = 14, R = 0.17;
 const LINES = {
   loses: ['That was my warm-up. All of these are warm-ups.', 'I let you have that. For morale.', 'Okay, who taught you that?', 'Lucky bounce. I’m blaming the wind.', 'I’m protesting to the ref. Oh wait, that’s me.'],
   wins: ['Too easy!', 'I’d go easy, but my mom is watching.', 'Gotta move those feet.', 'Saw that coming from across campus.', 'Were you waiting for an invitation?'],
   yours: 'Match point for you? Don’t get cocky.',
-  hers: 'One more. Want me to go easy? I won’t.',
+  theirs: 'One more. Want me to go easy? I won’t.',
 };
 
 export function volleyVerdict(won: boolean, mine: number, theirs: number) {
@@ -25,7 +26,7 @@ export function volleyVerdict(won: boolean, mine: number, theirs: number) {
 export function volleyCrew(c: NetCourt) {
   const fan = (o: number): [number, number][] => [[c.hw + 2.2, -3 - o], [c.hw + 3.5, -1.5 - o], [-1 + o, -c.hl - 2.2], [c.hw + 2.2, 5.5 + o]];
   const [a, b] = [fan(0), fan(1.3)].map((l) => { const [p, ...or] = l; return { x: p[0], z: p[1], or }; });
-  return new Crew(c.frame, c.frame.at, [{ x: 0, z: -c.hl * 0.6, look: { seed: 30977, shirt: '#e8550a' }, sex: 'female' },
+  return new Crew(c.frame, c.frame.at, [{ x: 0, z: -c.hl * 0.6, look: { seed: 30977, shirt: '#e8550a' }, who: hostAt(HOSTS.volley, c.place) },
     { ...a, look: { seed: 6211, outfit: 'casual' } }, { ...b, look: { seed: 7188, outfit: 'student' }, optional: true }], { x: c.hw + 1.5, z0: -c.hl - 1, z1: c.hl + 1 });
 }
 
@@ -52,6 +53,7 @@ export class Rally extends Stage {
   private lines = 0; private spoke = -8; private limit: { x0: number; x1: number; z1: number };
   private floorMe = 0; private saved = 0; private hits = 0; private missed = false;
 
+  get rival() { return this.crew.host ?? HOSTS.volley.name; }
   constructor(s: Session, c: NetCourt, crew: Crew) {
     super(s, c.frame, c.frame.at, VOLLEY, VOLLEY.win * 2, { at: c.frame.at, r: 30 }, crew);
     this.net = c; this.wide = true; this.lingers = true;
@@ -88,22 +90,22 @@ export class Rally extends Stage {
       P.mesh(b, P.paint, g); this.flag = pennant(P); g.add(this.flag); this.flag.position.y = 2.9;
     }
     this.lamp(0, 7, 0, 24, 10);
-    this.ui.versus('You', RIVAL);
+    this.ui.versus('You', this.rival);
     this.scoreboard();
   }
   get goal(): XZ | null { return null; }
 
   private scoreboard() {
     const over = Math.max(this.mine, this.theirs) >= VOLLEY.win, mp = this.mine === VOLLEY.win - 1 || this.theirs === VOLLEY.win - 1, best = this.s.completions(this.s.activity.id);
-    this.ui.match(this.mine, this.theirs, over ? 'Final' : mp ? 'Match point' : `First to ${VOLLEY.win}`, best ? `You’ve beaten ${RIVAL} ${best}×` : `Beat ${RIVAL}`);
+    this.ui.match(this.mine, this.theirs, over ? 'Final' : mp ? 'Match point' : `First to ${VOLLEY.win}`, best ? `You’ve beaten ${this.rival} ${best}×` : `Beat ${this.rival}`);
     for (let i = 0; i < VOLLEY.win; i++) { this.ui.pip(i, i < this.mine ? 'hit' : 'wait'); this.ui.pip(VOLLEY.win + i, i < this.theirs ? 'miss' : 'wait'); }
-    this.board.show(`${this.mine}:${this.theirs}`, 'YOU', RIVAL.toUpperCase());
+    this.board.show(`${this.mine}:${this.theirs}`, 'YOU', this.rival.toUpperCase());
   }
   summary = () => `${this.mine}–${this.theirs}`;
-  loss() { return `${RIVAL} won ${this.theirs}–${this.mine}`; }
+  loss() { return `${this.rival} won ${this.theirs}–${this.mine}`; }
   award() { return `${medal(this.score, this.ladder).name} · You win!`; }
   keeps(won: boolean) { return won; }
-  epilogue() { return this.won ? `Beat ${RIVAL} ${this.summary()}` : `${RIVAL} takes it ${this.theirs}–${this.mine}`; }
+  epilogue() { return this.won ? `Beat ${this.rival} ${this.summary()}` : `${this.rival} takes it ${this.theirs}–${this.mine}`; }
   shortfall(line: string) { return line; }
   intensity() { return clamp(0.4 + Math.max(this.mine, this.theirs) * 0.08 + this.rally * 0.02, 0, 0.9); }
   outcome(won: boolean) {
@@ -113,7 +115,7 @@ export class Rally extends Stage {
     }
     this.act(won ? 'cheer_jump' : 'shake_head', null, won ? 2 : 1.3);
     this.s.hush();
-    this.s.say(RIVAL, volleyVerdict(won, this.mine, this.theirs));
+    this.s.say(this.rival, volleyVerdict(won, this.mine, this.theirs));
   }
 
   start() {
@@ -147,7 +149,7 @@ export class Rally extends Stage {
   private serve(who: Who) {
     this.server = who; this.state = 'serve'; this.wait = 0; this.f = null; this.rally = 0; this.from = { ...this.poss }; this.blend = 0; this.queued = null; this.called = null;
     this.buffer.clear();
-    this.ui.setInfo(who === 'me' ? 'Your serve' : `${RIVAL} serves`);
+    this.ui.setInfo(who === 'me' ? 'Your serve' : `${this.rival} serves`);
     this.sound('whistle', undefined, 0.35, 1.1);
   }
   private hand(who: Who): [number, number, number] {
@@ -341,7 +343,7 @@ export class Rally extends Stage {
 
   private attack() {
     const f = this.f!, k = this.choice();
-    if (k && !this.told.has('wait')) { this.told.add('wait'); this.refuse(`Let ${RIVAL} play it back`); }
+    if (k && !this.told.has('wait')) { this.told.add('wait'); this.refuse(`Let ${this.rival} play it back`); }
     if (this.hits < 3) this.ui.setHint(['Move', 'Get back in position']); else this.ui.setHint();
     const gap = Math.hypot(f.bx - this.rx, f.bz - this.rz);
     if (this.willGet && this.wait >= f.T - 0.24 && !this.swung) { this.swung = true; this.host?.gesture('throw', 'interact', 0.5, true); }
@@ -368,7 +370,7 @@ export class Rally extends Stage {
     this.sound('clap', w, smash ? 1.1 : 0.7, 0.75); this.sound('ball_bounce', w, 0.7, 1.3);
     if (smash) { this.sound('whoosh_post', w, 1.1, 0.9); this.host?.hop(0.4); this.rumble(0.15, 90); }
     (this.trail.material as THREE.MeshBasicNodeMaterial).color.set(smash ? 0xff6a40 : 0xfff1b0);
-    this.ui.setInfo(smash ? `${RIVAL} smashes! Get there!` : this.rally > 1 ? `Rally · ${this.rally}` : '');
+    this.ui.setInfo(smash ? `${this.rival} smashes! Get there!` : this.rally > 1 ? `Rally · ${this.rally}` : '');
   }
 
   private grounded(f: Arc, winner: Who) {
@@ -392,20 +394,20 @@ export class Rally extends Stage {
     } else {
       const close = Math.hypot(f.bx - this.px, f.bz - this.pz) < VOLLEY.dig + 1;
       this.theirs++;
-      this.ui.shout(`${RIVAL}’s point`, close ? `Press ${this.ui.key('Space')} when the rings meet` : 'Move into the ring sooner', '#ff8a80', 1.5);
+      this.ui.shout(`${this.rival}’s point`, close ? `Press ${this.ui.key('Space')} when the rings meet` : 'Move into the ring sooner', '#ff8a80', 1.5);
       this.sound('back', undefined, 0.7); this.rumble(0.2, 160); this.ui.flash('bad', 0.5);
       this.host?.gesture('cheer_pump', 'cheer', 1.2);
       if (this.mine + this.theirs > 1) this.banter(LINES.wins);
       this.act('shrug', null, 1);
     }
     if ((this.mine === VOLLEY.win - 1 || this.theirs === VOLLEY.win - 1) && Math.max(this.mine, this.theirs) < VOLLEY.win && !this.told.has('mp')) {
-      this.told.add('mp'); this.s.hush(); this.s.say(RIVAL, this.mine > this.theirs ? LINES.yours : LINES.hers); this.sound('notify', undefined, 0.6);
+      this.told.add('mp'); this.s.hush(); this.s.say(this.rival, this.mine > this.theirs ? LINES.yours : LINES.theirs); this.sound('notify', undefined, 0.6);
     }
     this.ui.setInfo(''); this.ui.setHint();
     if (Math.max(this.mine, this.theirs) >= VOLLEY.win) this.wait = 0.8;
     this.scoreboard();
   }
-  private banter(l: string[]) { if (this.t - this.spoke > 12 && Math.max(this.mine, this.theirs) < VOLLEY.win - 1) { this.spoke = this.t; this.s.say(RIVAL, l[this.lines++ % l.length]); } }
+  private banter(l: string[]) { if (this.t - this.spoke > 12 && Math.max(this.mine, this.theirs) < VOLLEY.win - 1) { this.spoke = this.t; this.s.say(this.rival, l[this.lines++ % l.length]); } }
 
   private settle(dt: number) {
     if (this.state !== 'dead') return;

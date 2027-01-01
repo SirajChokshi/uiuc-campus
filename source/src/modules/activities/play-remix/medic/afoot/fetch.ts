@@ -5,6 +5,7 @@ import { legTime, patientScore } from '../model.ts';
 import { beside, locate, meadow, yawTo } from './ground.ts';
 import { Live } from './live.ts';
 import { STRANDED, type Stranded } from './tales.ts';
+import { patientRole } from '../people.ts';
 
 interface Data { name: string; tale: Stranded; at: XZ; go: XZ; fix: XZ; item: XZ | null; prop: XZ | null }
 
@@ -23,7 +24,7 @@ export const fetch: CallDef<Data> = {
       return go && fix ? { at, go, fix, back, side } : null;
     });
     if (!got) return null;
-    const { venue, tale, lay: { at, go, fix, back, side } } = got, name = c.name(), clinic = c.care[0].stop.center;
+    const { venue, tale, lay: { at, go, fix, back, side } } = got, name = c.name(patientRole(tale.id, venue.name, tale.outfit)), clinic = c.care[0].stop.center;
     const item = tale.item && !c.rough ? beside(c.roads, at, back - side * 3 + side * 0.6, 16, [at, go], [fix], 9) : null;
     const prop = tale.prop && !c.rough ? beside(c.roads, at, back + side * 2.2, 3.5, [at], [go, fix], 4.5) : null;
     return {

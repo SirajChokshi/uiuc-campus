@@ -1,6 +1,7 @@
 
 
 import { homehopKeeps } from './homehop.js';
+import { arenaRoom } from './roam-cramp-room.js';
 import { CLASSES } from './format.js';
 import { codecOf, codecUrls } from './load-codec.js';
 import { chain, guessGeo, hopped } from './roam-plan.js';
@@ -170,7 +171,8 @@ export function shareArenas(app, list) {
   R.peakHeld = 0; R.grown = 0;
   R.geometry = () => { let used = 0, held = 0; for (const A of list) { used += A.r.used * A.stride; held += A.bytes; } return [used, held]; };
   const note = (at) => { let used = 0; for (const A of list) used += A.r.used * A.stride; if (used > R.peakHeld) R.peakHeld = used; return at; };
-  for (const A of list) {
+  const room = (R.room = arenaRoom(list, most, list.map((A) => A.max)));
+  for (const [i, A] of list.entries()) {
     const alloc = A.alloc.bind(A), top = A.max;
     A.alloc = (n) => {
       const limit = (k = 1) => { A.max = Math.max(A.r.cap, Math.min(top, Math.floor((most * k - list.reduce((s, o) => s + (o === A ? 0 : o.bytes), 0)) / A.stride))); };
@@ -184,6 +186,7 @@ export function shareArenas(app, list) {
       at = alloc(n);
       if (at >= 0) return note(at);
       limit(1.15);
+      room.cramped(i, n);
       R.cramped?.();
       return note(alloc(n));
     };

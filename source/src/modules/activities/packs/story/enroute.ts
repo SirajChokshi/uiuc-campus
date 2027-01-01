@@ -52,7 +52,7 @@ interface Item {
 }
 
 const CHEERS = ['Go, Gerald!', 'Best car on campus!', 'Honk again sometime!', 'Love the commitment!'];
-const NAMES = ['Priya', 'Marcus', 'Tess', 'Omar', 'Lena', 'Dev', 'Grace', 'Nadia'];
+export const NAMES = ['Priya', 'Marcus', 'Tess', 'Omar', 'Lena', 'Dev', 'Grace', 'Nadia'];
 
 export class EnRoute {
   readonly items: Item[] = [];

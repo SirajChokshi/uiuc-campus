@@ -4,10 +4,11 @@ import { dist } from '../../graph.ts';
 import { driveFrom } from '../../njobs/oneway.ts';
 import { clamp, shuffled, type Rng } from '../../packs/roadtrips/routes.ts';
 import type { Sight } from '../../packs/roadtrips/scenic.ts';
-import { GUESTS, type Guest } from '../../packs/roadtrips/voices.ts';
+import type { Guest } from '../../packs/roadtrips/voices.ts';
 import type { Sites } from '../../sites.ts';
 import type { Flavor, Kind } from './api.ts';
 import { flavorOf, PURPOSES, VOICES, type Purpose } from './cast.ts';
+import { GUESTS } from './people.ts';
 
 export interface Forced { kinds?: { kind: Kind; variant?: string }[]; purpose?: string; guest?: string }
 export interface Beat { kind: Kind; variant: string;   after: number;   delay: number }

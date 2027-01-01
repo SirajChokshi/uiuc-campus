@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu';
+import { watchShifts } from '../../companions/jobs.ts';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance, Character } from '../../../characters/api.ts';
+import { nameFor, type Anim, type Appearance, type Character } from '../../../characters/api.ts';
 import type { CueName } from '../../../feedback/api.ts';
 import type { FxEmitter, FxEmitterOpts, FxKind, FxOpts } from '../../../fx/api.ts';
 import type { ScoreMood, SoundHandle } from '../../../audio/api.ts';
@@ -19,6 +20,7 @@ import { kit, type Plan } from '../../plan.ts';
 import { rngFrom } from '../../sites.ts';
 import { live, useToken } from '../../keys-jobs/caps.ts';
 import { BAD, GOOD, Panel, WARN } from './panel.ts';
+import { fits, keep, seedFor } from './people.ts';
 import { prop } from './props.ts';
 import { at, local, type Rng, type Roads, type Stop } from './roads.ts';
 import { handOver, stageOf } from '../../play-world/fire/leftovers.ts';
@@ -26,6 +28,17 @@ import { keepCalls, keepsStreak, promptAllowed, shiftAllowed, shiftMood, shiftSo
 import { Career, Combo, clamp, Deck, ease, lineSeconds, MAX_LEVEL, levelRate, rankOf, toward, Trigger } from './rules.ts';
 
 export const NAMES = ['Avery', 'Bea', 'Cyrus', 'Dina', 'Eli', 'Farah', 'Gus', 'Hana', 'Ivo', 'June', 'Kofi', 'Lucia', 'Milo', 'Noor', 'Otis', 'Paloma', 'Quinn', 'Rosa', 'Sami', 'Tess', 'Umar', 'Vera', 'Wes', 'Yuki', 'Zane'];
+function namedIn(plan: unknown, look: Appearance, depth = 0): { name: string } | undefined {
+  if (!plan || typeof plan !== 'object' || depth > 6) return undefined;
+  const p = plan as { name?: unknown; who?: { name?: unknown }; look?: Appearance };
+  if (p.look === look) return typeof p.name === 'string' ? p as { name: string } : typeof p.who?.name === 'string' ? p.who as { name: string } : undefined;
+  if (!Array.isArray(p) && Object.getPrototypeOf(p) !== Object.prototype) return undefined;
+  for (const v of Object.values(p)) {
+    const n = v && typeof v === 'object' ? namedIn(v, look, depth + 1) : undefined;
+    if (n) return n;
+  }
+  return undefined;
+}
 export const shuffled = <T>(a: readonly T[], rng: Rng) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 
 export interface Setup<T> { level: number; start: Stop; rng: Rng; roads: Roads; pay: number; plan: T; room?: SpawnOpts['room'] }
@@ -230,6 +243,7 @@ const chatter = rngFrom('jobs-chatter'), spoken = new Map<readonly unknown[], De
 export function line<X>(list: readonly X[]): X { let d = spoken.get(list); if (!d) spoken.set(list, (d = new Deck<unknown>(list, chatter))); return d.next() as X; }
 
 export abstract class Shift<T> {
+  static { watchShifts(Shift.prototype, Stage.prototype); }
   s: Session; c: Setup<T>; L: T; level: number; rng: Rng; ride: Vehicle;
   panel: Panel; combo = new Combo(); stage: Stage; root: THREE.Group;
   target?: XZ; hidden = false;
@@ -389,6 +403,11 @@ export abstract class Shift<T> {
   person(p: XZ, yaw: number, look: Appearance, anim: Anim = 'idle', or?: Anim): Figure | null {
     const chars = this.S.characters;
     if (!chars) return null;
+    const named = namedIn(this.L, look);
+    if (look.seed === undefined && !look.identity && !look.model && !Object.isFrozen(look)) look.seed = seedFor(`${p[0]}:${p[1]}`);
+    const who = keep(look, look.occupation ?? 'bystander', named?.name, chars);
+    if (named && !Object.isFrozen(named) && !fits(named.name, who.gender)) named.name = nameFor(who.gender, who.seed ?? 0, named.name, NAMES);
+    look = who;
     const ch = chars.create(look);
     this.root.add(ch.object);
     const f = new Figure(this.stage, ch, p, yaw, or ? gesture(this.s.ctx, anim, or) : anim);

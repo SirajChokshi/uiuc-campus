@@ -1,9 +1,10 @@
 import type { V3 } from '../../../core/physics.ts';
-import type { Anim, Appearance, ModelInfo } from '../../characters/api.ts';
+import { genderOf, type Anim, type Appearance, type ModelInfo } from '../../characters/api.ts';
+import { personOf, resolvedGender, type Person } from '../../vehicles/occupant.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Jet } from '../nchase/respond.ts';
-import { dress, type Dressed, type Job } from './looks.ts';
+import { crewModelGender, dress, offers, standIn, type Dressed, type Job } from './looks.ts';
 
 export interface Scene { kind: 'firetruck' | 'ambulance'; v: Vehicle; wrecks: Vehicle[]; x: number; y: number; z: number }
 
@@ -25,18 +26,44 @@ export class Wardrobe {
   private models: () => readonly ModelInfo[];
   private tags?: (id: string) => readonly string[] | undefined;
   private settle?: (a: Appearance) => Appearance;
-  private of: object | null = null; private turn = 0; private list: readonly ModelInfo[] = []; private ready: Dressed[] = [];
+  private of: object | null = null; private list: readonly ModelInfo[] = []; private ready: Dressed[] = [];
   constructor(models: () => readonly ModelInfo[], tags?: (id: string) => readonly string[] | undefined, settle?: (a: Appearance) => Appearance) { this.models = models; this.tags = tags; this.settle = settle; }
-  prepare(s: Scene, seeds: number[]) {
-    const ready = seeds.map((seed, i) => {
-      const d = this.pick(s, seed, i);
-      return d.own && this.settle ? { own: true, look: this.settle(d.look) } : d;
-    });
-    this.ready = ready;
+  prepare(s: Scene, seeds: number[], lead?: Appearance) {
+    this.begin(s);
+    seeds.forEach((seed, i) => { this.pick(s, seed, i, i ? undefined : lead); });
   }
-  pick(s: Scene, seed: number, i: number): Dressed {
-    if (this.of !== s) { this.of = s; this.turn = seed; this.list = this.models(); this.ready = []; }
-    return this.ready[i] ?? dress(jobOf(s.kind), seed, i, this.list, this.tags, this.turn);
+  pick(s: Scene, seed: number, i: number, riding?: Appearance): Dressed {
+    this.begin(s);
+    const job = jobOf(s.kind), gender = riding ? resolvedGender({ models: () => [...this.list] }, riding) ?? undefined : undefined;
+    const had = this.ready[i], kept = riding && gender ? this.worn(job, riding, gender) : null;
+    if (kept) return (this.ready[i] = kept);
+    if (had && (!gender || had.look.gender === gender)) return had;
+    const taken = this.ready.filter((d, k) => k !== i && d?.look.model).map((d) => d.look.model!);
+    const d = dress(job, seed, i, this.list, this.tags, gender, taken);
+    return (this.ready[i] = this.settled(job, d, !!gender));
+  }
+  private begin(s: Scene) { if (this.of !== s) { this.of = s; this.list = this.models(); this.ready = []; } }
+  private fits(job: Job, look: Person) {
+    return !!look.model && offers(job, this.list, this.tags, look.gender).some((o) => o.m.id === look.model);
+  }
+  private worn(job: Job, riding: Appearance, gender: Person['gender']): Dressed | null {
+    const look = personOf(undefined, riding, job, { ...riding, gender }, true);
+    if (this.fits(job, look)) return { own: true, look };
+    return !look.model && look.skin && look.occupation === job ? { own: false, look } : null;
+  }
+  private settled(job: Job, d: Dressed, hold: boolean): Dressed {
+    if (!this.settle) return d;
+    const got = this.settle(d.look), gender = hold ? d.look.gender : genderOf(got) ?? d.look.gender;
+    const look = personOf(undefined, got, job, { ...d.look, gender }, true);
+    if (!d.own) return { own: false, look };
+    const m = look.model ? this.list.find((o) => o.id === look.model) : undefined;
+    if (m && crewModelGender(m, this.tags) === gender && this.fits(job, look)) return { own: true, look };
+    const again = dress(job, d.look.seed ?? 0, 0, m ? this.list.filter((o) => o.id !== m.id) : [], this.tags, gender);
+    const back = again.own ? personOf(undefined, this.settle(again.look), job, again.look, true) : null;
+    if (back && this.fits(job, back)) return { own: true, look: back };
+    const plain = standIn(job, d.look.seed ?? 0, gender);
+    const { model: _, ...made } = this.settle(plain.look);
+    return { own: false, look: personOf(undefined, _ ? { ...plain.look } : made, job, plain.look, true) };
   }
 }
 

@@ -1,4 +1,5 @@
 import type * as THREE from 'three/webgpu';
+import { partEncounter } from '../../companions/encounters.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
@@ -61,6 +62,7 @@ export class Scene<B extends { k: Kerb }> {
   discard(o: THREE.Object3D | null) { if (o?.parent) this.gone.push(o); }
 
   sendOff(p: Person | null, delay = 0) {
+    partEncounter(p);
     if (!p || this.leaving.has(p)) return;
     this.leaving.add(p);
     this.st.after(delay, () => {

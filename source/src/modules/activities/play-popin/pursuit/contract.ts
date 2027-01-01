@@ -1,6 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx, GameEvents } from '../../../../core/types.ts';
-import type { Appearance } from '../../../characters/api.ts';
+import type { Appearance, Gender } from '../../../characters/api.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
 import type { Path } from '../../graph.ts';
@@ -15,6 +15,7 @@ export interface Place { name: string; setting: Setting; stop: Stop; ground: XZ 
 
 export interface Persona {
   name: string; what: string;
+    gender?: Gender;
     bolt: string;
     order: string; back: string;
     ouch: string; fret: string; yield: string;

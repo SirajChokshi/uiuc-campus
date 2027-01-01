@@ -2,7 +2,9 @@
 import { refused } from '../peaceful-cops/seal.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Ctx, GameEvents } from '../../../core/types.ts';
-import type { Character } from '../../characters/api.ts';
+import type { Appearance, Character } from '../../characters/api.ts';
+import { callerName, dressed, suspectGender, voiceFor } from '../people-cops/persona.ts';
+import { pronouns } from '../people-cops/words.ts';
 import type { Ped } from '../../pedestrians/api.ts';
 import type { CallState, PhoneCall } from '../api.ts';
 
@@ -71,11 +73,14 @@ export class CastCall implements PhoneCall {
     if ((this.steady += dt) < 0) return 'wait';
     if (!this.up) this.show(this.left + 2);
     if (this.line) {
-      const text = this.line, me = S.player.position, { x, y, z } = this.at;
+      const text = pronouns(this.line, suspectGender(S)), me = S.player.position, { x, y, z } = this.at;
       this.line = '';
       if (Math.hypot(me.x - x, me.z - z) < 30) {
-        if (!S.activities?.active) S.hud?.subtitle?.(p.name || 'Bystander', text, 2.6);
-        this.ctx.events.emit('ped:say', { text, x, y: y + 1.95, z, ped: { id: this.ped.id, position: this.at, state: 'npc' }, kind: 'annoyed' });
+        if (!S.activities?.active) S.hud?.subtitle?.(callerName(S.characters, b, p.name, this.p.id), text, 2.6);
+        const look = b.appearance && dressed(S.characters, b.appearance, 'bystander', b);
+        const voice = voiceFor(look ?? { gender: b.gender }, p.id);
+        const ped: Ped & { appearance?: Appearance } = { id: this.ped.id, position: this.at, state: 'npc', appearance: look, role: look?.role, ...voice };
+        this.ctx.events.emit('ped:say', { text, x, y: y + 1.95, z, ped, kind: 'annoyed', ...voice });
       }
     }
     this.left = Math.max(0.5, this.left - dt);

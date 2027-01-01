@@ -36,7 +36,7 @@ export const LINES: readonly Exchange[] = [
     ] },
 
   { id: 'lv2', on: 'level', who: 'teddy', min: 2, max: 3,
-    open: ['dude someone in my lecture asked if i know you', 'i said we’re basically business partners'],
+    open: ['{dude=girl|dude@me} someone in my lecture asked if i know you', 'i said we’re basically business partners'],
     turns: [
       ['what business', ['that’s the beauty of it. pre-revenue', 'pre-idea honestly'], [
         ['i want equity', 'you get 4%. vesting over the length of this lease', [
@@ -58,7 +58,7 @@ export const LINES: readonly Exchange[] = [
       ]],
       ['who told you that', 'Anika: I keep a spreadsheet. You’ve moved up a tab.', [
         ['there are tabs??', 'Anika: There have always been tabs.', [
-          ['show me mine', ['Anika: After finals.', 'Zoe: she showed me mine once. i had to sit down']],
+          ['show me mine', ['Anika: After finals.', 'Zoe: {she@life.anika} showed me mine once. i had to sit down']],
         ]],
         ['what tab is rafa on', ['Anika: “Miscellaneous.”', 'Rafa: LET’S GO']],
       ]],
@@ -89,7 +89,7 @@ export const LINES: readonly Exchange[] = [
   { id: 'lv10', on: 'level', who: 'crew', min: 10, art: 'trophy',
     open: ['Rafa: they’re calling you “{title}” now???', 'Rafa: I KNEW YOU BEFORE YOU WERE FAMOUS', 'Zoe: i’m going to sell the napkin you drew on', 'Anika: I’ve made a press statement on your behalf.'],
     turns: [
-      ['read me the statement', 'Anika: “They thank their study group, especially Anika, who did the slides.”', [
+      ['read me the statement', 'Anika: “{They thank their=She thanks her|He thanks his@me} study group, especially Anika, who did the slides.”', [
         ['accurate. release it', ['~❤️', 'Anika: Already did.']],
         ['rafa did one slide', ['Rafa: it was the TITLE slide', 'Zoe: it had a transition and everything']],
       ]],
@@ -311,7 +311,7 @@ export const LINES: readonly Exchange[] = [
     ] },
 
   { id: 'find10', on: 'found', who: 'crew', min: 10, max: 24, art: 'map',
-    open: ['Zoe: have you been collecting campus lore', 'Anika: They’ve found {n} things. I have a list too. Mine is shorter. I don’t like that.'],
+    open: ['Zoe: have you been collecting campus lore', 'Anika: {They’ve=She’s|He’s@me} found {n} things. I have a list too. Mine is shorter. I don’t like that.'],
     turns: [
       ['i’m basically a tour guide', 'Rafa: give me a tour that ends at cocomero', [
         ['every tour ends at cocomero', 'Rafa: five stars. would wander again'],
@@ -762,8 +762,8 @@ export const LINES: readonly Exchange[] = [
           ['pizza is a flat soup', 'I’m hanging up on a text.'],
         ]],
       ]],
-      ['asking for teddy', 'Tell Teddy I said three days and to call his mother.', [
-        ['he says his mom says five', 'Then Teddy’s mother and I need to talk.'],
+      ['asking for teddy', 'Tell Teddy I said three days and to call {his@life.teddy} mother.', [
+        ['{he@life.teddy} says {his@life.teddy} mom says five', 'Then Teddy’s mother and I need to talk.'],
       ]],
     ] },
   { id: 'm-home', on: 'open', who: 'mom', say: 'what’s for dinner at home',
@@ -962,7 +962,7 @@ export const LINES: readonly Exchange[] = [
       ]],
     ] },
   { id: 'c-bored', on: 'open', who: 'crew', say: 'i’m bored. entertain me',
-    open: ['Rafa: a goose chased me for six minutes today', 'Zoe: he had it coming', 'Rafa: i DID have it coming'],
+    open: ['Rafa: a goose chased me for six minutes today', 'Zoe: {he@life.rafa} had it coming', 'Rafa: i DID have it coming'],
     turns: [
       ['what did you do to the goose', 'Rafa: made eye contact and said “what’s up king”', [
         ['you challenged him', 'Anika: In goose that’s a formal duel.'],
@@ -1008,7 +1008,7 @@ export const LINES: readonly Exchange[] = [
         ['you’ll be back', 'Anika: I’m back. It’s still not soup.'],
       ]],
       ['go to sleep rafa', 'Rafa: not until justice is served. with milk', [
-        ['justice can wait', 'Zoe: let the man cook. or pour'],
+        ['justice can wait', 'Zoe: let the {man=woman|man@life.rafa} cook. or pour'],
       ]],
     ] },
   { id: 'c-rain', on: 'open', who: 'crew', tag: 'rain', say: 'rain ruined my plans',
@@ -1057,7 +1057,7 @@ export const LINES: readonly Exchange[] = [
   { id: 'd-zoe', on: 'open', who: 'zoe', say: 'what are you working on',
     open: ['a sculpture about group projects', 'it’s four chairs facing away from each other. one is on fire. conceptually'],
     turns: [
-      ['which chair is rafa', 'the one with crumbs. i didn’t add those. he visited', [
+      ['which chair is rafa', 'the one with crumbs. i didn’t add those. {he@life.rafa} visited', [
         ['and mine?', 'yours is fine. it’s slightly tilted. think about that'],
       ]],
       ['i want to buy it', 'it’s $40,000 or one iced coffee'],
@@ -1085,7 +1085,7 @@ export const LINES: readonly Exchange[] = [
     turns: [['which grass', 'Rafa: all of it. systematically'], ['come hang out', 'Anika: Can’t. Looking at your photo and sighing supportively.']] },
   { id: 'p-altgeld', on: 'snap', who: 'crew', at: /altgeld/i,
     open: ['Zoe: altgeld looks like a castle where they teach calculus', 'Rafa: when the chimes hit i feel like i should be knighted'],
-    turns: [['i knight thee rafa', 'Rafa: SIR rafa. finally'], ['it’s giving hogwarts', 'Anika: With worse parking.']] },
+    turns: [['i knight thee rafa', 'Rafa: {SIR=LADY|SIR@life.rafa} rafa. finally'], ['it’s giving hogwarts', 'Anika: With worse parking.']] },
   { id: 'p-foellinger', on: 'snap', who: 'crew', at: /foellinger aud/i,
     open: ['Anika: Foellinger. I took an exam in there with 900 strangers and one shared cough.', 'Zoe: there’s a pineapple on top of the dome. look it up'],
     turns: [['why a pineapple', 'Zoe: hospitality. or the architect was hungry'], ['i sat in the back and ascended', 'Rafa: the back row is a different zip code']] },
@@ -1169,7 +1169,7 @@ export const LINES: readonly Exchange[] = [
     open: ['Rafa: {place}! save me a seat', 'Anika: Water between every drink. I’m not asking.'],
     turns: [['yes doctor', 'Anika: Not yet. But yes.'], ['seat’s saved', 'Rafa: omw. which way is it. don’t tell me. i’ll sense it']] },
   { id: 'p-eat', on: 'snap', who: 'crew', tag: 'food',
-    open: ['Rafa: {place}?? what did you get. describe it slowly', 'Zoe: he’s pressed against his phone'],
+    open: ['Rafa: {place}?? what did you get. describe it slowly', 'Zoe: {he@life.rafa}’s pressed against {his@life.rafa} phone'],
     turns: [['it was incredible', 'Rafa: i have never been more betrayed or more proud'], ['mid honestly', 'Anika: Noted in the spreadsheet.']] },
   { id: 'p-eat2', on: 'snap', who: 'crew', tag: 'food',
     open: ['Anika: Is that lunch or an emotional support meal?', 'Rafa: both are valid'],
@@ -1233,16 +1233,16 @@ export const LINES: readonly Exchange[] = [
     open: ['Anika: Why are you at {place}?', 'Anika: Not judging. Plotting it on my map.'],
     turns: [['side quest', 'Rafa: the side quests are the real game'], ['stop mapping me', 'Anika: No. 📍']] },
   { id: 'p-any3', on: 'snap', who: 'crew', tag: 'any',
-    open: ['Zoe: {place} in this light? stunning. marry the light', 'Rafa: can i be the best man'],
-    turns: [['you’re the best man', 'Rafa: i’m gonna cry during the toast']] },
+    open: ['Zoe: {place} in this light? stunning. marry the light', 'Rafa: can i be the {best man=maid of honor|best man@life.rafa}'],
+    turns: [['you’re the {best man=maid of honor|best man@life.rafa}', 'Rafa: i’m gonna cry during the toast']] },
   { id: 'p-any4', on: 'snap', who: 'crew', tag: 'any',
     open: 'Rafa: posting this on the fridge. we don’t have a shared fridge. i’ll find one',
     turns: [['use teddy’s', 'Anika: Teddy’s fridge is a biohazard with a light on.']] },
   { id: 'p-any5', on: 'snap', who: 'crew', tag: 'any',
-    open: ['Anika: {place}. Solid. Very well documented.', 'Rafa: she’s going to grade it'],
+    open: ['Anika: {place}. Solid. Very well documented.', 'Rafa: {she@life.anika}’s going to grade it'],
     turns: [['what’s my grade', 'Anika: B+. Take the lens cap off your soul next time.']] },
   { id: 'p-any6', on: 'snap', who: 'crew', tag: 'any',
-    open: ['Rafa: wait is there food near {place}', 'Zoe: his only question. ever. about anything'],
+    open: ['Rafa: wait is there food near {place}', 'Zoe: {his@life.rafa} only question. ever. about anything'],
     turns: [['there’s always food', 'Rafa: say no more. already walking'], ['just vibes', 'Rafa: can’t eat vibes. i’ve tried']] },
   { id: 'p-vague1', on: 'snap', who: 'crew', tag: 'vague',
     open: ['Rafa: where IS this. i love it. i’m lost', 'Zoe: liminal. obsessed'],

@@ -5,6 +5,7 @@ import { shuffled, type Figure } from '../../../packs/jobs/shift.ts';
 import { kit } from '../../../plan.ts';
 import type { Behaviour, Crew, KindDef, Place, PlanCtx } from '../api.ts';
 import { makeCall } from '../kit.ts';
+import { bystander, settleCall } from '../people.ts';
 import { sideOf } from '../scout/scout.ts';
 import { blaze } from './blaze.ts';
 import { CHIEF, isFinale, linesFor } from './lines.ts';
@@ -67,6 +68,7 @@ const CHEER_ON = ['You’ve got this!', 'Get it! Get it!', 'Woo! Soak it!'];
 
 function direct(crew: Crew): Behaviour {
   const { shift: sh, sim, call } = crew;
+  settleCall(call, crew.ctx?.services?.characters, sim.victims);
   if (!isFinale(call.variant)) return {};
   const id = call.variant, S = SCRIPTS[call.variant], last = S.acts.length - 1;
   let act = 0, since = 0, over = false, close = false;
@@ -85,7 +87,7 @@ function direct(crew: Crew): Behaviour {
     for (const u of [-22, 22]) {
       const q = sh.c.roads.verge(local(s.center, s.yaw, u), s.yaw, s.width, side, 0.6);
       if (!q || sim.cells.some((c) => dist(c.spec.at, q) < 6)) continue;
-      const f = crew.actor(q, kit.yawTo(q, call.place.center), 'cower');
+      const f = crew.actor(q, kit.yawTo(q, call.place.center), 'cower', bystander(call, q));
       if (f) fans.push(f);
     }
   }

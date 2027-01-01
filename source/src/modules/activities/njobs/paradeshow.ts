@@ -1,14 +1,15 @@
+import { personLook, roleAmong } from '../persona.ts';
 import type * as THREE from 'three/webgpu';
 import type { XZ } from '../../../core/data.ts';
 import { yawFromDir } from '../../../core/geo.ts';
-import type { Appearance } from '../../characters/api.ts';
+import { roleGender, type Appearance } from '../../characters/api.ts';
 import type { Path } from '../graph.ts';
 import { GOOD, WARN } from '../packs/jobs/panel.ts';
 import { local } from '../packs/jobs/roads.ts';
 import type { ParadeLevel, Spirit } from '../packs/jobs/rules.ts';
 import type { Figure, Shift } from '../packs/jobs/shift.ts';
 import { kit } from '../plan.ts';
-import { asksFor, CHANT, fansOf, swingNeed, type Ask } from './paradefans.ts';
+import { asksFor, CHANT, fanRole, fansOf, swingNeed, type Ask } from './paradefans.ts';
 import { finaleDue } from '../play-world/gigs/finale.ts';
 
 interface Crowd { s: number; at: XZ; yaw: number; width: number; halt: boolean; spots: XZ[]; fansOf?: { name: string; short: string }; done?: 'cheered' | 'missed'; fans?: Figure[] }
@@ -41,9 +42,10 @@ export class Show {
   askOf(c: object) { return this.bits.get(c as Crowd)?.ask; }
 
   look(c: Crowd, usual: Appearance): Appearance {
-    if (!c.fansOf) return usual;
+    const C = this.sh.s.ctx.services.characters, own = personLook(usual, { role: usual.role ?? 'fan' }, C);
+    if (!c.fansOf) return own;
     const k = fansOf(c.fansOf.short), i = c.fans?.length ?? 0;
-    return { seed: usual.seed, outfit: k.outfit, backpack: false, ...(k.occupation && i % 2 ? { occupation: k.occupation } : { shirt: k.shirt }) };
+    return personLook({ seed: usual.seed, outfit: k.outfit, backpack: false, ...(k.occupation && i % 2 ? { occupation: k.occupation } : { shirt: k.shirt }) }, { gender: own.gender, role: roleAmong(roleGender(own.role) ? own.role : null, roleGender(c.fansOf.name) ? c.fansOf.name : null) ?? fanRole(c.fansOf.short) }, C);
   }
   dress(c: Crowd) {
     const k = fansOf(c.fansOf?.short);
@@ -133,7 +135,7 @@ export class Show {
       for (const extra of [1.6 + (row % 2) * 0.9, 3.4, 5]) {
         const at = local(q.at, yaw, 0, side * (q.width / 2 + extra));
         if (s.blocked(at, 0.5) || s.onRoadway(at) || s.fenced(q.at, at)) continue;
-        const f = sh.person(at, kit.yawTo(at, q.at), kit.student(sh.rng, { outfit: i % 3 ? 'casual' : 'athlete', shirt: ['#f26a1b', '#1c3f7a', '#f5c518'][i % 3], backpack: false }), 'wave');
+        const f = sh.person(at, kit.yawTo(at, q.at), kit.student(sh.rng, { outfit: i % 3 ? 'casual' : 'athlete', shirt: ['#f26a1b', '#1c3f7a', '#f5c518'][i % 3], backpack: false }, { role: 'fan' }), 'wave');
         if (f) { f.play(i % 5 === 0 ? 'film' : 'wave', 'wave'); f.watch(sh.ride); this.finale.push(f); }
         if (row === 4) { const o: THREE.Object3D = sh.put('balloons', local(at, yaw, 0, side * 1.2), i); o.scale.setScalar(1.5); }
         break;

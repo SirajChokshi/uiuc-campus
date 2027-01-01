@@ -26,7 +26,7 @@ function feedback(ui: Kit, r: Receipt, who: string): HTMLElement {
   const review = r.review?.trim(), badges = r.badges ?? [];
   return ui.div('cbe-slip-sec',
     ui.div('cbe-rider',
-      face(ui, who, r.seed, 46),
+      face(ui, who, r.seed, 46, r),
       ui.div('cbe-grow', ui.div('cbe-rider-name', who), ui.div('cbe-stars', ui.stars(r.stars), ui.el('span', 'cbe-sub', verdict(r.stars))))),
     review ? ui.div('cbe-quote', ui.div('cbe-quote-mark', '“'), ui.div('cbe-quote-text', review)) : null,
     badges.length ? ui.div('cbe-badges', ...badges.map((b) => badge(ui, b))) : null,

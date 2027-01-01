@@ -9,6 +9,7 @@ import { onceOut, ownerOutNear } from '../../entry-cast/owner.ts';
 import type { Markers } from '../../fx.ts';
 import { Asking } from '../../nstory/choice.ts';
 import { dist, type Path } from '../../graph.ts';
+import { meetStory } from '../../companions/story.ts';
 import type { Icon } from '../../icons.ts';
 import { getInFirst, runAhead } from '../../nfollow/hopin.ts';
 import { layOut, raced } from '../../nstory/duel.ts';
@@ -203,6 +204,7 @@ export function meet(c: Common & { who: Char; at: XZ; call?: string }): Step {
     open(st) { hailed = false; p = st.get(c.who) ?? (st.s.elapsed > 1 ? st.enter(c.who, c.at, 'wave') : st.cast(c.who, c.at, 'wave')); if (p.mode !== 'stand' && dist(p.at, c.at) < 3) p.stand('wave'); },
     tick(st) {
       const d = st.d(p.at);
+      meetStory(st, p);
       st.goal = { mode: 'walk', at: p.at };
       if (!hailed && d < 16 && d > 5) { hailed = true; p.gesture('wave', 2.5); if (c.call) p.bark(c.call); }
       return d < 3.6;

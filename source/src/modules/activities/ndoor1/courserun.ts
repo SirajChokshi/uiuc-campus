@@ -1,3 +1,4 @@
+import { personLook } from '../persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import type { Gazetteer } from '../packs/explore/gazetteer.ts';
 import { Outing, outingPlan, type Beat, type Goal, type Person } from '../packs/explore/outing.ts';
@@ -38,7 +39,7 @@ class CourseRun extends Outing {
     this.grounds = grounds.join(s); castFor(this);
     this.grounds.judged((p) => () => !this.flags.some((f) => gap(f, p.at) < 1));
     this.explain = explainIdle(this, c.flatMap((l, i) => [l, ...(l.decoy ? [l.decoy] : [])].map((f) => ({ at: f.at, label: `Check control ${f.code}`, say: () => (i === this.i ? null : i < this.i ? `Control ${f.code} is behind you` : `Control ${f.code} belongs to a later leg`) }))), REACH, () => this.live);
-    this.host = this.person(HOST, s.sites.nearby(this.here, 4, 5.5, this.P.cameraYaw - 0.3), looks.mikko(s.ctx));
+    this.host = this.person(HOST, s.sites.nearby(this.here, 4, 5.5, this.P.cameraYaw - 0.3), personLook(looks.mikko(s.ctx), { name: HOST, role: 'host' }, s.ctx.services.characters));
     this.host.stand(this.here); this.host.gesture('wave', 2.2);
     this.music(0.5, 'quest');
   }

@@ -58,7 +58,7 @@ export function gigsLive(phone: PhoneService, gigs: GigsService): Background {
   ];
 
   M.contact({
-    id: C.GIGS, name: 'Gigs', about: 'Quick paid work around campus', glyph: 'briefcase', color: '#ff6a2b',
+    id: C.GIGS, name: 'Gigs', service: true, about: 'Quick paid work around campus', glyph: 'briefcase', color: '#ff6a2b',
     openers: () => (gigs.active() ? [] : [{ id: 'find', intent: 'accept', text: C.gigAsk(turn), hint: 'See a featured gig', run: () => { pitch(true); } }]),
   });
   const last = M.thread(C.GIGS)?.messages.at(-1);

@@ -1,3 +1,4 @@
+import { about } from '../play-story/people.ts';
 import type { StepRule, Table, Verdict } from './kinds.ts';
 
 export const STORY: Table = {
@@ -19,13 +20,13 @@ export const STORY_CHAPTERS: Record<string, StoryStep[]> = {
     ...ok('Celebrate with the club'),
   ],
   'story-2': ok('Clock in with Arlo', 'Get your orders from Arlo', 'Follow Arlo to the stash', 'Find Sir Acorn’s missing bits', 'Return Ines’s guitar',
-    'Break the tie on the budget', 'Load up Gerald and get in', 'Get Kofi his umbrella. Again.', 'Get Sir Acorn to Bea in one piece', 'Rush Sir Acorn to Bea', 'Save Sir Acorn'),
+    'Break the tie on the budget', 'Load up Gerald and get in', about('Kofi', 'Get Kofi {his} umbrella. Again.'), 'Get Sir Acorn to Bea in one piece', 'Rush Sir Acorn to Bea', 'Save Sir Acorn'),
   'story-3': [
     ...ok('Rendezvous with Bea', 'Join Bea’s brunch scheme'),
     rough('Take Gerald undercover', 'chase', 'Get in Gerald with Bea'),
-    rough('Tail Chip. Casually.', 'chase', 'Follow Chip on his tour'),
-    rough('Tail Chip*', 'chase', 'Follow Chip on his tour'),
-    ...ok('Go schmooze with Chip', 'Schmooze with Chip', 'Round up Chip’s business cards', 'Rush Chip his cards', 'Rush to Chip at *',
+    rough('Tail Chip. Casually.', 'chase', about('Chip', 'Follow Chip on {his} tour')),
+    rough('Tail Chip*', 'chase', about('Chip', 'Follow Chip on {his} tour')),
+    ...ok('Go schmooze with Chip', 'Schmooze with Chip', 'Round up Chip’s business cards', about('Chip', 'Rush Chip {his} cards'), 'Rush to Chip at *',
       'Learn Chip’s big secret', 'Toss muffins to Chip’s members', 'Celebrate brunch'),
   ],
   'story-4': [
@@ -44,7 +45,7 @@ export const STORY_CHAPTERS: Record<string, StoryStep[]> = {
     ...ok('Chase Arlo’s runaway ledger', 'Catch Arlo’s runaway ledger', 'Save the loose receipts'),
     rough('Race Chip’s members to the flyers', 'raid', 'Save Bea’s flyers with Chip’s members'),
     ...ok('Get Bea off the stage', 'Lure Bea’s fans away with muffins', 'Hit your marks in Bea’s scene', 'Play Bea’s overture on the horn',
-      'Wake Sal: tuba or coffee?', 'Toot Sal awake with the tuba', 'Bring Sal his coffee', 'Catch Sal’s runaway suitcase', 'Find Sal’s keys in the boxes',
+      'Wake Sal: tuba or coffee?', 'Toot Sal awake with the tuba', about('Sal', 'Bring Sal {his} coffee'), 'Catch Sal’s runaway suitcase', 'Find Sal’s keys in the boxes',
       'Floor it to *', 'Floor it and open the Returns Sale', 'Floor it and make your premiere', 'Floor it and reach Sal’s lounge',
       'Rush to your table with the crew', 'Hurry to open the Returns Sale', 'Make your entrance at Opening Night', 'Hustle over to Sal’s lounge', 'Open for *'),
   ],

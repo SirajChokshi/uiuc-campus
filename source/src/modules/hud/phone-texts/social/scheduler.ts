@@ -174,7 +174,7 @@ export class Scheduler {
   }
 
   tick(dt: number) {
-    if (this.h.intro()) { this.calm = 0; this.roamed = 0; return; }
+    if (this.h.intro()) { this.calm = 0; return; }
     if (!this.h.free()) { this.calm = 0; return; }
     this.calm += dt; this.roamed += dt; this.lull += dt;
     if (this.calm < PACE.settle) return;

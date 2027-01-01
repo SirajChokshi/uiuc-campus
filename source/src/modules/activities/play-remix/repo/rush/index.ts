@@ -1,3 +1,4 @@
+import { firstName, type Gender, nameFor } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import { dist } from '../../../graph.ts';
 import type { Icon } from '../../../icons.ts';
@@ -8,11 +9,17 @@ import { gigDef, type Folk, type Gig, type Hint, type Offer, type Place, type Ru
 import { clamp, mix, mmss, paceScore } from '../rules.ts';
 import { detours } from './detours.ts';
 import { Race, type RaceData } from './race.ts';
+import { drawNamed, type Namer } from '../../persona.ts';
+import { drawFriend, friendGender, friendLook } from '../people.ts';
 
-interface Stop {   credit: number; place: Place; what: string; ask: string; thanks: string; icon: Icon;   wait: number; friend: string }
-interface Data { stops: Stop[]; par: number; why: string; rival?: string }
+interface Stop {   credit: number; place: Place; what: string; ask: string; thanks: string; icon: Icon;   wait: number; friend: string; gender?: Gender }
+interface Data { stops: Stop[]; par: number; why: string; rival?: string; rivalGender?: Gender }
 
-const FRIENDS = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena'];
+export const FRIENDS = ['Jules', 'Sam', 'Nico', 'Bea', 'Kofi', 'Lena'];
+export const friendNamer: Namer = (g, s, used) => firstName(g, s, FRIENDS.filter((n) => !used.has(n)));
+export const friendName = (g: Gender, n: string, used: readonly string[] = []) => nameFor(g, n, n, FRIENDS.filter((q) => !used.includes(q)));
+export const RIVALS = ['Vic', 'Dash', 'Marlo', 'Skye'];
+export const rivalNamer: Namer = (g, s, used) => firstName(g, s, RIVALS.filter((n) => !used.has(n)));
 
 const FAVORS: Partial<Record<Setting, [string, string, string, Icon]>> = {
   cafe: ['a coffee order', 'My order at {p} is getting cold. Swing by? I’ll owe you.', 'Lifesaver. That latte had a name and everything.', 'coffee'],
@@ -40,9 +47,10 @@ class Rush implements Gig {
   private open: { s: Stop; off: () => void; f: Folk | null; held: number }[] = [];
   private got = 0; private par = 0; private asked = false; private late = false; private t = 0;
   private must: boolean; private lean = false; private turned = false;
-  constructor(r: Run, o: Offer<Data>) { this.r = r; this.o = o; this.d = o.data; this.must = o.variant === 'papers'; this.par = o.data.par; }
+  constructor(r: Run, o: Offer<Data>) { this.r = r; this.o = o; this.d = o.data; this.must = o.variant === 'papers'; this.par = o.data.par;
+    for (const s of this.d.stops) s.friend = friendName(friendGender(s.friend, s.place.name), s.friend, this.d.stops.map((q) => q.friend)); }
 
-  begin() { for (const s of this.d.stops) this.r.expect?.(s.place.curb, s.place.yaw + Math.PI / 2, { name: s.friend, anim: 'idle', role: 'extra' }); }
+  begin() { for (const s of this.d.stops) this.r.expect?.(s.place.curb, s.place.yaw + Math.PI / 2, { name: s.friend, look: friendLook(s.friend, s.place.name, 'friend', 0, s.gender), anim: 'idle', role: 'extra' }); }
   haul() {
     const r = this.r;
     r.later(3.5, () => this.ask());
@@ -81,7 +89,7 @@ class Rush implements Gig {
     }
     for (const q of [...this.open]) {
       const p = q.s.place, d = dist(r.me, p.lane);
-      if (!q.f && d < 280) q.f = r.person(p.curb, p.yaw + Math.PI / 2, { name: q.s.friend, anim: 'wave', role: 'extra' });
+      if (!q.f && d < 280) q.f = r.person(p.curb, p.yaw + Math.PI / 2, { name: q.s.friend, look: friendLook(q.s.friend, p.name, 'friend', 0, q.s.gender), anim: 'wave', role: 'extra' });
       const v = r.driving ? r.car! : null;
       if ((v && d < 13 && Math.abs(v.speed) < 4) || (!v && r.car && d < 18 && afootAtStop(dist(r.carAt, p.lane), r.car.speed, d))) {
         if (q.held === 0 && q.s.wait > 3) { q.f?.bubble('Hang on, it’s in here somewhere…'); q.f?.play('look_around'); }
@@ -151,16 +159,17 @@ export const rush = gigDef<Data>({
     const place = b.atlas.find({ from: b.from, near: 70, far: b.driving ? 380 : 180, avoid: b.taken, like: ['dorm', 'class', 'library', 'home'] }, b.rng);
     if (!place) return null;
     const car = b.car(), A: XZ = place.lane, Z = b.lot.at, D = b.atlas.drive(A, Z), why = pick(WHY, b.rng);
-    const k = Math.floor(b.rng() * FRIENDS.length), friends = [FRIENDS[k], FRIENDS[(k + 1) % FRIENDS.length]], stops: Stop[] = [];
+    const k = b.rng(), used = new Set<string>(), stops: Stop[] = [];
+    const friend = (p: Place) => { const q = drawFriend(friendNamer, k, p.name, used); used.add(q.name); return { friend: q.name, gender: q.gender }; };
     let extra = 0;
     if (variant === 'race' && D < 500) variant = 'favor';
     if (variant === 'race') {
-      const c = b.client, rival = pick(['Vic', 'Dash', 'Marlo', 'Skye'], b.rng);
+      const c = b.client, rival = drawNamed(rivalNamer, b.rng(), { role: 'rival driver' });
       return {
         kind: 'rush', variant, title: 'Last bay standing', pitch: 'race another driver to the shop', place, car, client: c, work: 20, rate: 1.1, gold: 'win the race cleanly',
         intro: `${c.whose} ${car.name} is by ${place.name}. ${b.lot.name} has one bay left and I may have promised it twice.`,
         handover: 'Floor it. Responsibly. Mostly floor it.',
-        data: { stops: [], par: Math.round(D / 13 + 15), why, rival },
+        data: { stops: [], par: Math.round(D / 13 + 15), why, rival: rival.name, rivalGender: rival.gender },
       };
     }
     if (variant === 'papers') {
@@ -168,8 +177,8 @@ export const rush = gigDef<Data>({
       const find = detours(b, A), near = find(80, 0, 250, { like: ['dorm', 'home', 'greek', 'class'] });
       const more = (near?.extra ?? 0) / b.atlas.scale, other = near && find(more + 150, more + 60, more + 280, { like: ['cafe', 'food', 'library', 'shop'], avoid: [near.place.lane] });
       const far = other && near && other.extra > near.extra + 30 * b.atlas.scale && other.extra < near.extra + 400 * b.atlas.scale ? other : null;
-      if (near) stops.push({ credit: 0, place: near.place, what, ask: '', thanks: 'Found them! Under a pizza box, obviously.', icon: 'book', wait: far ? 9 : 2, friend: friends[0] });
-      if (far) stops.push({ credit: 0, place: far.place, what, ask: '', thanks: 'In and out. That’s why I keep a backup friend.', icon: 'book', wait: 1.5, friend: friends[1] });
+      if (near) stops.push({ credit: 0, place: near.place, what, ask: '', thanks: 'Found them! Under a pizza box, obviously.', icon: 'book', wait: far ? 9 : 2, ...friend(near.place) });
+      if (far) stops.push({ credit: 0, place: far.place, what, ask: '', thanks: 'In and out. That’s why I keep a backup friend.', icon: 'book', wait: 1.5, ...friend(far.place) });
       if (near) extra = Math.max(near.extra / 12 + stops[0].wait, far ? far.extra / 12 + 1.5 : 0) + 6;
     } else {
       const n = D > 1100 ? 2 : 1, find = detours(b, A);
@@ -179,7 +188,7 @@ export const rush = gigDef<Data>({
         const p = w.place;
         const [what, ask, thanks, icon] = FAVORS[p.setting] ?? FAVORS.shop!;
         const credit = Math.round(w.extra / 12 + 8);
-        stops.push({ credit, place: p, what, ask: fill(ask, p), thanks, icon, wait: 1.2, friend: friends[i] });
+        stops.push({ credit, place: p, what, ask: fill(ask, p), thanks, icon, wait: 1.2, ...friend(p) });
       }
     }
     const par = Math.round(D / mix(12.5, 14.5, b.hard) + 14 + extra);

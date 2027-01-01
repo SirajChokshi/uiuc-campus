@@ -4,6 +4,8 @@ import type { Ctx } from '../../core/types.ts';
 import type { CueChannel, CueName, CueOpts, FeedbackStats, PlayedCue } from './api.ts';
 import { CUES, gainOf, isCue, type Lens } from './cues.ts';
 import { Haptics, listenIn, type Pattern } from './haptics.ts';
+import { asksSolo, registerOf } from '../audio/voice/register.ts';
+import { asked, unnamed } from '../audio/voice/speakers.ts';
 import { clamp01 } from './sense.ts';
 
 export interface AutoOpts extends CueOpts {
@@ -58,7 +60,7 @@ export class Director {
     }
     const at = o.at && Number.isFinite(o.at.x + o.at.y + o.at.z) ? { x: o.at.x, y: o.at.y, z: o.at.z } : undefined;
     const strength = typeof o.strength === 'number' && !Number.isNaN(o.strength) ? clamp01(o.strength) : 0.5;
-    const opts: AutoOpts = auto ? { ...o, at } : { at, color: o.color, sound: o.sound, pitch: o.pitch, skip: o.skip, only: o.only, radius: o.radius, dir: o.dir };
+    const opts: AutoOpts = auto ? { ...o, at } : { at, color: o.color, sound: o.sound, pitch: o.pitch, skip: o.skip, only: o.only, radius: o.radius, dir: o.dir, who: o.who, appearance: o.appearance, gender: o.gender, voice: o.voice };
     const from = this.haptics.time - 0.2 + (delay > 0.6 ? delay : 0);
     this.queue.push({ name, o: opts, strength, auto, due, from });
     return true;
@@ -122,7 +124,8 @@ export class Director {
         if (!A || !name || !mayCue(q.name)) break;
         if (!o.sound && d.backup && !A.has(name)) name = d.backup;
         const at = d.placed && o.at && P && Math.hypot(o.at.x - P.position.x, o.at.z - P.position.z) > 3 ? o.at : undefined;
-        A.play(name, { at, volume: (d.volume ?? 1) * (0.75 + k * 0.5), pitch: typeof o.pitch === 'number' && o.pitch > 0 ? Math.min(2, Math.max(0.5, o.pitch)) : undefined });
+        const said = asked(S, o), gender = said.gender ?? (o.sound && asksSolo(name) ? unnamed(S, { name }, o.at) : undefined);
+        A.play(name, { at, volume: (d.volume ?? 1) * (0.75 + k * 0.5), pitch: typeof o.pitch === 'number' && o.pitch > 0 ? Math.min(2, Math.max(0.5, o.pitch)) : undefined, ...(gender && { gender, voice: o.voice ?? said.voice ?? registerOf(gender), ...(o.who ? { who: o.who } : {}), ...(o.appearance && { appearance: o.appearance }) }) });
         out.push(c);
         break;
       }

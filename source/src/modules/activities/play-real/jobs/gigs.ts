@@ -12,6 +12,7 @@ import { Approach } from '../../njobs/handover.ts';
 import type { Plan, Step } from '../../plan.ts';
 import type { Director } from '../../session.ts';
 import type { Person, Role } from '../api.ts';
+import { ahead } from '../cast/gender.ts';
 import { enrolled, enrol, forget, goHome, held, letGo, roster, safe } from './enrol.ts';
 
 export interface StandIn { ch: Character; handBack(at: V3, yaw: number): void }
@@ -31,7 +32,7 @@ export function gigPerson(owner: object, d: Director, a: Actor, c: Contact, stan
     const p = enrol(d.ctx, stand ? stand.ch : a, {
       role: !job.cab && !deal ? 'host' : 'client',
       name: deal?.who ?? (job.cab ? s.done?.[0] : undefined),
-      look: stand?.ch.appearance ?? c.appearance,
+      look: ahead(stand?.ch.appearance ?? c.appearance, deal?.who ?? (job.cab ? s.done?.[0] : undefined), !job.cab && !deal ? 'host' : 'client'),
       touchable: () => { if (job.cab && !ridersMayBeHurt()) return false; const m = mine()?.mood; return m !== 'board' && m !== 'ride' && !a.vehicle; },
       resume: (at, yaw) => {
         stand?.handBack(at, yaw);
@@ -67,7 +68,7 @@ export const dropStandIn = (ch: Character) => forget(ch);
 export function walkOnPerson(d: Director, a: Actor | null, look: Contact['appearance'], waits = true): Actor | null {
   if (!a) return a;
   const buddy = waits && roster(d.ctx)?.real.activity()?.kind === 'dash';
-  const p = enrol(d.ctx, a, { role: buddy ? 'ally' : 'extra', name: buddy ? 'Study buddy' : undefined, look });
+  const p = enrol(d.ctx, a, { role: buddy ? 'ally' : 'extra', name: buddy ? 'Study buddy' : undefined, look: ahead(look, buddy ? 'Study buddy' : undefined, buddy ? 'ally' : 'extra') });
   if (p) owners.set(a, d);
   const now = roster(d.ctx)?.real.activity();
   if (now && isRide(now)) { shield(a); shieldPerson(p); calmRider(a); }

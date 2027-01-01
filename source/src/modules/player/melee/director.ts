@@ -3,6 +3,7 @@ import { fightKeys } from '../keys-fight/hands.ts';
 import type { Sight, Slip, Blow } from '../brawl/api.ts';
 import type { Field } from '../fray/api.ts';
 import { Fray } from '../fray/index.ts';
+import { fighterSaid } from '../voice/fighter.ts';
 import { noBlow, sendBack, Wards } from '../peaceful-fight/inner.ts';
 import { wrestle } from '../entry-struggle/wrestle.ts';
 import { CIVILIAN, Civilians } from '../brawl/civilian.ts';
@@ -263,7 +264,7 @@ export class Melee implements MeleeService, Ring {
     const S = this.ctx.services, f = new Foe(this, body, ped, { ...o, ground: this.h.body, inside: !!(S.interiors?.inside || S.homes?.current) }, opts);
     this.foes.push(f); this.door.join(f); this.lending.joined(f); this.lending.spare(f, opts);
     f.doll.bind(body.character());
-    if (!o.timid) { this.list.push(f); this.ctx.events.emit('melee:engage', { ped, fighter: f }); }
+    if (!o.timid) { this.list.push(f); this.ctx.events.emit('melee:engage', { ped, fighter: f, ...fighterSaid(this.ctx.services, f, ped) }); }
     this.fray.joined(f);
     return f;
   }
@@ -315,7 +316,7 @@ export class Melee implements MeleeService, Ring {
   }
 
   private base(by: 'player' | 'opponent', f: Foe | null | undefined, at: V3, dx: number, dz: number, strength: number, ped?: Ped): MeleeEventBase {
-    return { by, ...(f ? { ped: f.ped, ...(f.timid ? {} : { fighter: f }) } : ped ? { ped } : {}), x: at.x, y: at.y, z: at.z, dirX: dx, dirZ: dz, strength: clamp(strength, 0, 1) };
+    return { by, ...(f ? { ped: f.ped, ...(f.timid ? {} : { fighter: f }) } : ped ? { ped } : {}), ...(f || ped ? fighterSaid(this.ctx.services, f, ped) : {}), x: at.x, y: at.y, z: at.z, dirX: dx, dirZ: dz, strength: clamp(strength, 0, 1) };
   }
   private toward(f: Foe): [number, number] {
     const dx = this.me.x - f.position.x, dz = this.me.z - f.position.z, d = Math.hypot(dx, dz) || 1;

@@ -2,6 +2,8 @@
 
 
 import { MAGIC, readPiece } from '../format.js';
+import { keptNone, keptPrefix } from '../big-cells-kept.js';
+import { EXTENT, copyExtents, joinExtent, splitDone, splitExtents } from '../big-cells-records.js';
 
 const MOST = 16 << 20;
 
@@ -15,7 +17,7 @@ let now = new Uint32Array(1 << 14), next = new Uint32Array(1 << 14), nowLen = 0;
 function survey(piece) {
   const { buf } = piece, nc = piece.cluster.count, nv = piece.vert.count;
   const si = new Uint32Array(buf, piece.index.off, piece.index.count), su = new Uint32Array(buf, piece.cluster.off, nc * 12), sv = new Uint16Array(buf, piece.vert.off, nv * 16);
-  lent = null;
+  lent = null; splitDone(null, null, null); keptNone();
   let R = (now = grow(now, nc + 2)), w = nc + 2;
   R[0] = nc;
   for (let c = 0; c < nc; c++) {
@@ -125,6 +127,7 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
   const I = new Uint32Array(out, io, ib >> 2), C = new Uint32Array(out, co, cb >> 2);
 
   const total = nc + moreC, T = (next = grow(next, len + moreC));
+  const kept = lend && splitExtents(piece, ((len + moreC) >> 1) * EXTENT), was = nc + 2, will = total + 2;
   T[0] = total;
   let ni = si.length, k = 0, w = total + 2, from = 0;
   for (let j = 0; j <= nm; j += 2) {
@@ -133,6 +136,7 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
       C.set(su.subarray(from * 12, c * 12), k * 12);
       const a = R[from + 1], z = R[c + 1];
       for (let q = from; q < c; q++) T[1 + k++] = R[q + 1] - a + w;
+      if (kept) copyExtents(piece, (a - was) >> 1, (w - will) >> 1, (z - a) >> 1);
       T.set(R.subarray(a, z), w); w += z - a;
     }
     if (c === nc) break;
@@ -148,13 +152,17 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
       for (let r = a; r < z; r += 2) {
         const m = R[r];
         if (memo[m] !== g) continue;
-        if (m !== prev) { T[w++] = m; T[w++] = ni; prev = m; }
+        const start = m !== prev;
+        if (start) { T[w++] = m; T[w++] = ni; prev = m; }
+        if (kept) joinExtent(piece, (r - was) >> 1, ((w - will) >> 1) - 1, start);
         for (let i = R[r + 1], e = r + 2 < z ? R[r + 3] : stop; i < e; i++) I[ni++] = si[i];
       }
     }
   }
   T[k + 1] = w;
   const res = readPiece(out);
+  splitDone(piece, kept ? res : null, T);
+  keptPrefix(piece, res, si.length);
   if (lend) { next = now; now = T; nowLen = w; lent = res; }
   return res;
 }

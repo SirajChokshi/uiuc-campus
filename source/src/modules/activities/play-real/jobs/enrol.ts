@@ -1,3 +1,4 @@
+import { ahead } from '../cast/gender.ts';
 import { shield, shielded } from '../../peaceful-missions/jobs/people.ts';
 import type { Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
@@ -40,12 +41,13 @@ export class Roster {
     const opts: PersonOpts = { ...spec };
     if (!prior?.source) opts.source = SOURCE;
     if (!opts.name) delete opts.name;
-    if (prior?.look || !opts.look) delete opts.look;
+    if ((prior?.look && !(prior as { unlooked?: boolean }).unlooked) || !opts.look) delete opts.look;
     if (was.touchable && spec.touchable) opts.touchable = () => was.touchable!() && spec.touchable!();
     if (was.seize && spec.seize) opts.seize = () => { was.seize!(); spec.seize!(); };
     const actor = !('object' in who);
     if (actor) delete opts.resume;
     else if (was.resume && spec.resume) opts.resume = (at, yaw) => { was.resume!(at, yaw); spec.resume!(at, yaw); };
+    if (opts.look) opts.look = ahead(opts.look, opts.name, opts.role ?? 'client');
     const p = this.real.person(who, opts);
     if (!p) return null;
     if (shielded((p.activity ?? spec.activity ?? this.real.activity())?.id)) shield(p);

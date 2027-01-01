@@ -1,4 +1,7 @@
+import { fillPronouns, type Gender } from '../../characters/api.ts';
 import type { Level, Result, Went } from '../brawl/api.ts';
+import { fighterGender, fighterSaid } from '../voice/fighter.ts';
+import { playerGender } from '../voice/gender.ts';
 import { BLOWS, strikeOf, type Kind } from '../entry-attack/blows.ts';
 import type { Field, Part } from '../fray/api.ts';
 import type { Foe } from '../melee/foe.ts';
@@ -17,12 +20,15 @@ const WARN = 0.6;
 const PLAIN: Kind[] = ['straight', 'hook', 'left', 'body'];
 
 export const SHOUTS = {
-  rescue: ['Leave them alone!', 'Hey! Pick on me!', 'Back off my friend!', 'I\'ve got you!'],
-  cover: ['Get up, I\'ve got this!', 'Stay back!', 'Up you get, I\'ll hold them!'],
-  rush: ['All together, now!', 'Rush them! Go!', 'Now! Everybody!'],
+  rescue: ['Leave {him} alone!', 'Hey! Pick on me!', 'Back off my friend!', 'I\'ve got you!'],
+  cover: ['Get up, I\'ve got this!', 'Stay back!', 'Up you get, I\'ll hold {him}!'],
+  rush: ['All together, now!', 'Rush {him}! Go!', 'Now! Everybody!'],
   back: ['I need a breather!', 'Tag in, I\'m spent!', 'Give me a second...'],
 } satisfies Record<string, string[]>;
 type Shout = keyof typeof SHOUTS;
+
+export const shoutOf = (what: Shout, i: number, player: Gender, friend: Gender = player) =>
+  fillPronouns(SHOUTS[what][i % SHOUTS[what].length], what === 'rescue' ? friend : player);
 
 interface Mate {
   f: Foe; post: Post; posted: boolean; pose: object | null;
@@ -87,11 +93,12 @@ export class Team implements Part {
     m.posted = false; m.due = 0; m.vx = m.vz = 0;
     this.show(m, null);
   }
-  private shout(f: Foe, what: Shout) {
+  private shout(f: Foe, what: Shout, friend?: Foe) {
     if (f.scripted || (this.now - this.said < 2.5 && what !== 'rush')) return;
     this.said = this.now;
-    const L = SHOUTS[what], p = f.position;
-    this.F.ctx.events?.emit('ped:say', { text: L[this.line++ % L.length], x: p.x, y: p.y + 1.95, z: p.z, ped: f.ped, kind: what === 'back' ? 'pain' : 'annoyed' });
+    const p = f.position, S = this.F.ctx.services, me = playerGender({ player: S?.player ?? this.F.player, characters: S?.characters, homes: S?.homes });
+    const said = { text: shoutOf(what, this.line++, me, friend && fighterGender(S, friend)), x: p.x, y: p.y + 1.95, z: p.z, ped: f.ped, kind: what === 'back' ? 'pain' as const : 'annoyed' as const, ...fighterSaid(S, f) };
+    this.F.ctx.events?.emit('ped:say', said);
   }
 
   private helper(f: Foe, far: number, strike = false) {
@@ -128,7 +135,7 @@ export class Team implements Part {
     if (h.f.rng() > 0.6 * this.nerve(h.f)) return;
     this.rescueAt = this.now + RESCUE; m.heat = 0;
     this.tally.rescue++;
-    this.shout(h.f, 'rescue');
+    this.shout(h.f, 'rescue', m.f);
     h.due = this.now + 1.3; h.tries = 2;
   }
 

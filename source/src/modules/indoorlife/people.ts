@@ -18,6 +18,15 @@ import { Doorways, HALLWAY, choose, crossings, keepRight, lengthOf, onward, pass
 import { tradeIn, type Hall, type Place } from './rooms.ts';
 import { allot, order, roster, type Member } from './stream.ts';
 import type { Trade } from './wardrobe.ts';
+import { admits, barred, castIn, keepIn, openWay, stopsAt, walksTo } from './people-hours9/gender-cast.ts';
+import { WCS_OFFICE } from './people-hours9/wcs-stand.ts';
+import { firstName } from '../characters/api.ts';
+import { distinctByGender, type Faces } from './people-hours9/gender-look.ts';
+
+function distinctLooks(faces: Faces | undefined, room: string, kind: string, cast: Part[], where: { hall: Hall; p: Place }) {
+  for (const q of cast) q.look = keepIn(where.hall, where.p, q, faces);
+  distinctByGender(faces, cast, (own, list, key) => distinct(own, `${room}|${key}`, kind, list, where));
+}
 
 export const BUDGET: Record<Quality, { total: number; lively: number; reach: number; perRoom: number; hall: number; audience: number }> = {
   low: { total: 14, lively: 6, reach: 18, perRoom: 7, hall: 24, audience: 36 },
@@ -167,6 +176,7 @@ export class Populace {
     let R = this.rosters.get(p.i);
     if (R && ((Math.abs(R.hour - hour) < 1 && R.kept === this.reserved.length) || R.all.some((m) => this.present.has(m)))) return R.all;
     if (R && Math.abs(R.hour - hour) < 1 && !R.all.some((m) => this.reserved.some((a) => dist(a, m.tpl.at) < 1.6))) { R.kept = this.reserved.length; return R.all; }
+    const distinct = distinctLooks;
     const rnd = makeRng(this.ctx.config.seed ?? 1, `${this.key}:${p.info.room.id}`);
     const H = this.hall, free = H.seats(p).filter((s) => s.taken), posts = H.stations(p).filter((s) => s.taken);
     for (const s of [...free, ...posts]) s.taken = false;
@@ -202,6 +212,7 @@ export class Populace {
       const d = dist(o.at, me);
       if (closed(o.place, hour) || o.body || d > reach + 10 || d < 1.2 || (!this.rush && this.seen(o.at))) continue;
       const part: Part = { role: 'desk', at: o.at, yaw: o.yaw, lift: 0, pace: 1, look: dress(H, { per: 1, max: 1, seated: 0, roam: 0, chat: 0, min: 0, acts: [], trade: o.trade ?? o.place.use?.trade ?? tradeIn(o.place.info.kind, H.venue, (o.place.info.room.kind ?? '').toLowerCase()) }, makeRng(7, o.place.info.room.id), true, false), anim: 'idle', acts: ['idle', 'interact', 'idle', 'handoff'] };
+      part.look = castIn(H, o.place, part, this.ctx.services.characters);
       o.body = this.place({ tpl: part, place: o.place, extra: false });
     }
 
@@ -267,7 +278,7 @@ export class Populace {
       this.rested.set(m.place.i, this.clock + 3);
       const going = this.bodies.filter((b) => b.goal || (b.actor && this.adrift(b)));
       if (going.length >= 2 || going.some((b) => b.origin === m.place || b.place === m.place)) return;
-      const start = this.entry(m.place);
+      const start = this.entry(m.place, m.tpl.look);
       if (!start) return;
       const b = this.place(m, start);
       if (b && !this.setOff(b)) { b.left = true; this.rested.set(m.place.i, this.clock + 10); }
@@ -275,16 +286,16 @@ export class Populace {
     }
     this.place(m);
   }
-  private entry(p: Place): { at: XZ; yaw: number } | null {
+  private entry(p: Place, look: Part['look']): { at: XZ; yaw: number } | null {
     const H = this.hall, W = H.W, me = this.here, r = this.rnd;
-    const ways = p.ways.filter((q) => { const d = dist(q.at, me); return d > 5 && d < Math.min(20, this.budget.reach); });
+    const ways = p.ways.filter((q) => { const d = dist(q.at, me); return d > 5 && d < Math.min(20, this.budget.reach) && admits(H, H.places[q.a === p.i ? q.b : q.a], look); });
     const s0 = Math.floor(r() * ways.length);
     for (let i = 0; i < Math.min(ways.length, 8); i++) {
       const q = ways[(s0 + i) % ways.length], k = q.a === p.i ? -1 : 1;
       const c = W.near([q.at[0] + q.dir[0] * k * 1.2, q.at[1] + q.dir[1] * k * 1.2], 1.5, (n) => W.g.room[n] === p.i && !W.taken(n) && H.space.stand(W.at(n)));
       if (c < 0) continue;
       const at = W.at(c);
-      if (!this.inside(at) || dist(at, me) < 5 || this.reserved.some((o) => dist(o, at) < 2)) continue;
+      if (!this.inside(at) || !stopsAt(H, at) || dist(at, me) < 5 || this.reserved.some((o) => dist(o, at) < 2)) continue;
       if (this.bodies.some((b) => b.part.role !== 'seat' && dist(this.pos(b), at) < 3)) continue;
       if (!this.rush && (this.seen(at) || [0, 1.57, 3.14, 4.71].some((a) => { const e = beside(at, a, 1.2); return W.free(e) && this.seen(e); }))) continue;
       return { at, yaw: yawTo(at, me) + (r() - 0.5) * 1.5 };
@@ -294,6 +305,7 @@ export class Populace {
   private place(member: Member, start?: { at: XZ; yaw: number }): Body | undefined {
     const peds = this.ctx.services.pedestrians, place = member.place, part: Part = { ...member.tpl, ...start };
     if (!peds) return;
+    member.tpl.look = part.look = keepIn(this.hall, place, part, this.ctx.services.characters);
     if (part.seat) part.seat.taken = true;
     if (part.station) { if (part.station.taken) part.station = undefined; else part.station.taken = true; }
     const at = { x: part.at[0], y: this.y + part.lift, z: part.at[1] }, kind = place.info.kind, staff = (part.look.outfit === 'staff' || part.look.outfit === 'police') && part.role !== 'seat';
@@ -307,8 +319,8 @@ export class Populace {
     }
     this.present.set(member, b); this.count++;
     const moves = part.role === 'roam' || part.role === 'work' || part.role === 'teach';
-    const greet = part.role === 'desk' || (part.role !== 'seat' && part.role !== 'chat' && !QUIET.has(kind) && this.rnd() < 0.2);
-    const lines = greet ? greetings(kind, staff, this.hall.venue.setting) : undefined;
+    const wcs = part.look.role === 'wcs', greet = wcs || part.role === 'desk' || (part.role !== 'seat' && part.role !== 'chat' && !QUIET.has(kind) && this.rnd() < 0.2);
+    const lines = wcs ? WCS_OFFICE : greet ? greetings(kind, staff, this.hall.venue.setting) : undefined;
     b.hello = lines;
     if (part.role !== 'seat' && !part.fixed && this.inside(part.at) && peds.spawnActor) {
       const lively = this.bodies.reduce((n, o) => n + (o.actor ? 1 : 0), 0);
@@ -331,7 +343,7 @@ export class Populace {
       else if (part.role === 'desk' || moves) b.anim = 'idle';
       else { const a = this.anim(actFor(part.station?.kind, part.busy ? part.anim : this.pick(part.acts), part.role)); b.anim = this.loops(a) ? a : 'idle'; }
       if (part.group) this.turns.set(part.group.id, 0);
-      b.off = peds.spawnNpc(at, part.yaw, { indoor: true, anim: b.anim, appearance: { ...part.look }, greet, lines, reserved: part.role !== 'desk', ...(part.busy && { acts: part.acts }), ...(part.gestures && { gestures: part.gestures, company: part.company && { x: part.company[0], y: at.y, z: part.company[1] } }) });
+      b.off = peds.spawnNpc(at, part.yaw, { indoor: true, anim: b.anim, appearance: { ...part.look }, greet, lines, reserved: part.role !== 'desk', ...(wcs && { name: firstName(part.look.gender!, part.look.seed ?? 0) }), ...(part.busy && { acts: part.acts }), ...(part.gestures && { gestures: part.gestures, company: part.company && { x: part.company[0], y: at.y, z: part.company[1] } }) });
     }
     this.bodies.push(b);
     return b;
@@ -341,6 +353,7 @@ export class Populace {
     let pick: Body | undefined, far = dist(to, me) - 6;
     for (const b of this.bodies) if (b.actor && !b.alarm && (b.part.role === 'idle' || b.part.role === 'desk' || b.part.role === 'chat') && dist(b.part.at, me) > far) { far = dist(b.part.at, me); pick = b; }
     if (!pick) return false;
+    pick.part.look = keepIn(this.hall, pick.origin, pick.part, this.ctx.services.characters);
     pick.actor!.remove(); pick.actor = null;
     pick.anim = pick.part.role === 'chat' ? 'talk' : 'idle';
     pick.off = this.ctx.services.pedestrians.spawnNpc({ x: pick.part.at[0], y: this.y, z: pick.part.at[1] }, pick.part.yaw, { indoor: true, anim: pick.anim, appearance: { ...pick.part.look }, greet: false });
@@ -390,7 +403,7 @@ export class Populace {
       const k = W.near(beside(from, away + (this.rnd() - 0.5) * 3, 5 + this.rnd() * 9), 1, (n) => W.room(n) >= 0.2 && this.hall.space.stand(W.at(n)));
       if (k < 0) continue;
       const c = W.at(k), d = dist(c, me);
-      if (d > best && this.inside(c) && W.clear(from, c) && this.passable(from, c)) { to = c; best = d; }
+      if (d > best && this.inside(c) && admits(this.hall, this.hall.places[W.roomAt(c)], p.look) && openWay(this.hall, from, c, barred(this.hall, p.look)) && stopsAt(this.hall, c) && walksTo(this.hall, from, c) && W.clear(from, c) && this.passable(from, c)) { to = c; best = d; }
     }
     if (!to) { b.actor!.face(me); this.show(b, 'cower'); return; }
     if (p.station) p.station.taken = false;
@@ -535,8 +548,10 @@ export class Populace {
     for (const o of others) for (const d of o.way?.doors ?? []) taken.add(d.seam);
     const roam = lost || (!!p.wander && (HALLWAY.has(b.origin.info.kind) || home !== b.origin || !!to || !others.some((o) => o.origin === home && o.place !== home)));
     const who = { at: from, yaw: b.actor!.yaw, place: home, wander: roam, was: b.was };
-    const o: Others = { me, busy, taken, heads: (q) => others.filter((x) => x.place === q).length, seen: (q) => this.seen(q), shun: b.shun };
+    const shut = barred(H, p.look), shun = shut.size ? new Set([...shut, ...(b.shun ?? [])]) : b.shun;
+    const o: Others = { me, busy, taken, heads: (q) => others.filter((x) => x.place === q).length, seen: (q) => this.seen(q), shun, clear: (q) => stopsAt(H, q) && walksTo(H, from, q) };
     const trip = to ?? (lost ? onward(H, who, o, r) : choose(H, who, o, r, span, this.budget.reach));
+    if (trip && trip.place !== here && shut.has(trip.place.i)) return false;
     if (!trip || !this.inside(trip.to)) { if (trip) (b.shun ??= new Set()).add(trip.place.i); return false; }
     b.leaving = !!trip.leave;
     const had = p.station;
@@ -545,19 +560,19 @@ export class Populace {
     p.yaw = trip.station?.yaw ?? yawTo(from, trip.to);
     b.place = trip.place;
     const goal = trip.to;
-    if (W.clear(from, goal, 0.2, roam ? -1 : home.i) && standing.every((q) => segGap(q, from, goal) > 0.6) && segGap(me, from, goal) > 0.9) {
+    if (W.clear(from, goal, 0.2, roam ? -1 : home.i) && openWay(H, from, goal, shut) && standing.every((q) => segGap(q, from, goal) > 0.6) && segGap(me, from, goal) > 0.9) {
       if (this.passable(from, goal)) { this.walk(b, [from, goal], p.pace, retried); return true; }
     }
     b.goal = goal;
     const job = W.routing(from, goal, {
       careful: true, limit: lost ? 12000 : 7000, avoid: retried ? [me, beside(me, yawTo(me, from), 0.5), beside(me, yawTo(me, from), 0, 0.5), beside(me, yawTo(me, from), 0, -0.5), ...standing] : [me, ...standing],
-      rooms: (i) => (roam ? i === trip.place.i || i === home.i || !!H.places[i]?.use || HALLWAY.has(H.places[i]?.info.kind) : home.joins.includes(i)),
+      rooms: (i) => (i === home.i || i === here?.i || !shut.has(i)) && (roam ? i === trip.place.i || i === home.i || !!H.places[i]?.use || HALLWAY.has(H.places[i]?.info.kind) : home.joins.includes(i)),
     });
     this.seeking = { b, job, then: (found) => {
       if (found && lengthOf(found) < dist(from, goal) * 2.2 + 8) {
         const path = keepRight(H, [from, ...found.slice(1)]);
         if (path.length > 1) p.yaw = trip.station?.yaw ?? yawTo(path[path.length - 2], goal);
-        if (path.every((q, i) => !i || (this.inside(q) && this.passable(path[i - 1], q)))) { this.walk(b, path, p.pace, retried); return; }
+        if (path.every((q, i) => !i || (this.inside(q) && walksTo(H, path[i - 1], q) && this.passable(path[i - 1], q)))) { this.walk(b, path, p.pace, retried); return; }
       }
       if (to) { this.settle(b, false); return; }
       this.halt(b);
@@ -660,7 +675,7 @@ export class Populace {
   }
 
   list(): Dweller[] {
-    return this.bodies.map((b) => { const [x, z] = this.pos(b); const at = (b.way && this.hall.places[this.hall.W.roomAt([x, z])]) || b.place; return { id: b.id, role: b.part.role, room: at.info.room.id, kind: at.info.kind, x, z, moving: !!b.way && !b.way.held, anim: b.anim, outfit: b.part.look.outfit ?? '' }; });
+    return this.bodies.map((b) => { const [x, z] = this.pos(b); const at = (b.way && this.hall.places[this.hall.W.roomAt([x, z])]) || b.place; return { id: b.id, role: b.part.role, room: at.info.room.id, kind: at.info.kind, x, z, moving: !!b.way && !b.way.held, anim: b.anim, outfit: b.part.look.outfit ?? '', gender: b.part.look.gender, genderRole: b.part.look.role }; });
   }
 }
 

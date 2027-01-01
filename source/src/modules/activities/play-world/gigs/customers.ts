@@ -1,5 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Anim } from '../../../characters/api.ts';
+import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
+import { hostOf, regular } from '../../missions/regulars.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { dist } from '../../graph.ts';
 import type { Contract } from '../../missions/gigs.ts';
@@ -10,11 +11,18 @@ import type { Director } from '../../session.ts';
 import { makeProp, type PropKind } from '../../missions/props.ts';
 import { AHEAD, castFor, detain, doorNear, memberOf, sendOff, xz, type Bye, type Cast, type Door } from './cast.ts';
 import { Goods } from './goods.ts';
+import { castLook } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 interface Guest { a: Actor; home: XZ; mood: string; route?: XZ[]; pause: number }
 interface Owner { who?: Guest; leaving: unknown[] }
 
 const MOST = 4;
+
+export function customerLook(C: CharactersService | undefined, look: Appearance, who?: string, place?: string): Stamped {
+  if (hostOf(look)) return castLook(regular(C, look), { name: who, role: 'customer' }, C);
+  return castLook(look, who ? { name: who, role: 'customer', places: [place], keepsName: true } : { role: 'staff' }, C);
+}
 
 export class Customers {
   private d: Director;
@@ -51,12 +59,14 @@ export class Customers {
     const c = this.job?.people.get(s), id = this.ids.get(s);
     if (!c || !id || !this.cast) return null;
     const S = this.d.ctx.services, job = this.job!, plan = this.plan!, owner = this.owner;
+    const deal = job.deals.get(s) as Contract | undefined, look = customerLook(S.characters, c.appearance, deal?.who, s.site?.name);
+    c.appearance = look;
     const a = this.cast.get(id, {
-      at: c.at, yaw: c.yaw, anim: c.anim, now,
+      at: c.at, yaw: c.yaw, anim: c.anim, now, look,
       bye: { wait: 1.2, door: s.site?.buildingId ? doorNear(this.d.ctx, this.d.sites, c.at, 40, s.site.buildingId) : undefined },
       make: (unseen) => {
         try {
-          const who = S.pedestrians?.spawnActor?.(c.at, c.yaw, { appearance: c.appearance, anim: c.anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen });
+          const who = S.pedestrians?.spawnActor?.(c.at, c.yaw, { appearance: look, gender: look.gender, role: look.role, anim: c.anim, indoor: false, greet: false, invulnerable: true, crime: false, unseen });
           if (!who) return null;
           const view = { job, plan, step: s, deal: job.deals.get(s) as Contract | undefined, get who() { return owner.who; }, get leaving() { return owner.leaving; } };
           return gigPerson(view, this.d, who, c);

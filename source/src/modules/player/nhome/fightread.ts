@@ -1,4 +1,6 @@
 import type { V3 } from '../../../core/physics.ts';
+import { fillPronouns, type Gender } from '../../characters/api.ts';
+import { fighterGender } from '../voice/fighter.ts';
 import type { GameEvents } from '../../../core/types.ts';
 import type { Mind } from '../brawl/mind.ts';
 import { REACT, WITHIN, ahead, arrival, signalOf, type Signal } from '../bugwalk/signal.ts';
@@ -60,13 +62,13 @@ export { REACT };
 const BUFFERED = 0.2;
 const WISE = 5;
 const ADVICE: Record<string, string> = {
-  scrapper: 'Dodge their flurry, then hit back',
-  bruiser: 'Wait out their slow swing, then dodge',
-  shell: 'Break their guard with a heavy punch',
+  scrapper: 'Dodge {his} flurry, then hit back',
+  bruiser: 'Wait out {his} slow swing, then dodge',
+  shell: 'Break {his} guard with a heavy punch',
   slick: 'Stop swinging. Dodge and counter',
   thief: 'Watch for fakes, then dodge and counter',
 };
-const WAIT = 'Wait for their swing, then dodge';
+const WAIT = 'Wait for {his} swing, then dodge';
 
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const standing = (f: Fighter) => f.health > 0 && f.state !== 'down' && f.state !== 'out' && f.state !== 'rising';
@@ -114,6 +116,8 @@ export class FightRead {
 
   get busy() { return this.on || !!this.call || !!this.threat || this.card > 0 || this.guard.alpha > 0 || this.fought; }
 
+  genderOf: (f: Fighter) => Gender = (f) => fighterGender(undefined, f);
+  private of(f: Fighter | null | undefined, t: string) { return f ? fillPronouns(t, this.genderOf(f)) : t.replace('{his}', 'their'); }
   private learn(l: Lesson) { if (this.coach.did(l)) this.dirty = true; }
   private say(text: string, tone: Tone, at: V3, o: Partial<Call> = {}) {
     const c: Call = { text, note: '', tone, age: 0, life: 1.1, rank: 1, big: false, at: spot(at), mine: false, ...o };
@@ -121,16 +125,16 @@ export class FightRead {
     if (this.call && this.call.rank > c.rank && this.call.age < 0.5) return;
     this.call = c;
   }
-  private tip(note: string, always = false) { return always || this.coach.learning ? note : ''; }
+  private tip(note: string, always = false, f = this.facing) { return always || this.coach.learning ? this.of(f, note) : ''; }
 
   private advice(f: Opponent | undefined) {
     if (this.guarded % 3 !== 1) return '';
     const m = f?.mind;
-    if (!m) return this.tip(WAIT);
+    if (!m) return this.tip(WAIT, false, f ?? this.facing);
     if (m.read.mash > 0.6 && this.guarded > 3) return this.tip("Mashing won't work. Dodge, then counter", this.told++ < 2);
     let a = ADVICE[m.profile.style] ?? WAIT;
     if (m.profile.style === 'shell' && this.wise(f!)) a = WAIT;
-    return this.tip(a);
+    return this.tip(a, false, f ?? this.facing);
   }
   private wise(f: Fighter) { return this.time - (this.smashed.get(f) ?? -99) < WISE; }
 
@@ -155,7 +159,7 @@ export class FightRead {
     this.offer(e.fighter, e.clean ? 1.3 : 1.0);
     this.say(e.clean ? 'Clean dodge' : 'Dodged', 'good', this.me, { mine: true, rank: 2, life: 0.9 });
   }
-  private get when() { return this.keen ? 'Dodge as their blow comes in' : 'Dodge when their mark appears'; }
+  private get when() { return this.keen ? 'Dodge as {his} blow comes in' : 'Dodge when {his} mark appears'; }
   private offer(f: Fighter | undefined, s: number) { this.opener = f ?? null; this.open = this.span = s; }
 
   hit(e: GameEvents['melee:hit']) {
@@ -190,10 +194,10 @@ export class FightRead {
     const early = f.mind ? this.sinceDodge : this.time - this.dodged, w = num(f.tier?.window, 0.43);
     if (early > w * 0.95 && early < 1.1 && !this.used.on) {
       this.late = true;
-      const note = !f.mind ? 'Wait a moment after their mark appears' : early > num(f.warning, 0.5) ? 'Save your dodge for their swing' : 'Dodge just before the blow lands';
-      this.say('Too early', 'warn', this.me, { mine: true, rank: 2, note: this.tip(note) });
+      const note = !f.mind ? 'Wait a moment after {his} mark appears' : early > num(f.warning, 0.5) ? 'Save your dodge for {his} swing' : 'Dodge just before the blow lands';
+      this.say('Too early', 'warn', this.me, { mine: true, rank: 2, note: this.tip(note, false, f) });
     }
-    else if (!this.coach.knows('dodge') && this.trouble % 3 === 2) this.say('Try a dodge', 'warn', this.me, { mine: true, note: f.mind ? 'Dodge as their blow comes in' : 'Dodge when their mark appears' });
+    else if (!this.coach.knows('dodge') && this.trouble % 3 === 2) this.say('Try a dodge', 'warn', this.me, { mine: true, note: this.of(f, f.mind ? 'Dodge as {his} blow comes in' : 'Dodge when {his} mark appears') });
   }
 
   end(e: GameEvents['melee:end']) {

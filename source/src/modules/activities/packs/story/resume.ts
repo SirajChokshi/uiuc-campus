@@ -1,8 +1,10 @@
 import type { XZ } from '../../../../core/data.ts';
+import { noteStory } from '../../free-roam/story.ts';
 import type { Step } from '../../plan.ts';
 import type { Stop } from './atlas.ts';
 import type { Mark } from './pacing.ts';
 import type { PropKind } from './props.ts';
+import { CAST_KEY, restoreCast, writeCast } from '../../play-story/people.ts';
 import type { Char, Stage } from './stage.ts';
 
 export interface Resume {
@@ -22,14 +24,20 @@ export const resumeAt = (step: Step | undefined) => (step ? marks.get(step) : un
 export const spotOf = (r: Resume): XZ => r.walk ?? r.at ?? r.car!.lane;
 
 export function save(id: string, index: number, total: number, st: Stage): Saved {
+  writeCast(st.s.eco);
   const { s } = st;
-  return { id, index, total, marks: [...st.marks], bonus: s.bonus, note: s.note, data: { saved: s.data.saved } };
+  const k = { id, index, total, marks: [...st.marks], bonus: s.bonus, note: s.note, data: { saved: s.data.saved } };
+  noteStory(k);
+  return k;
 }
 
 export function restore(st: Stage, r: Resume, k: Saved) {
   const { s } = st;
   for (const m of k.marks) st.rate(m.v, m.w);
   s.bonus = k.bonus; s.note = k.note; s.data.saved = k.data.saved; s.data.resumed = k.index;
+  restoreCast(s.ctx?.state?.flags?.[`activities.${CAST_KEY}`] ?? k.data.cast);
+  delete k.data.cast;
+  writeCast(s.eco);
   for (const w of r.gone ?? []) st.exit(w);
   if (r.car) {
     const v = st.lend(r.car), here = spotOf(r);

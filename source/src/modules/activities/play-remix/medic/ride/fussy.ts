@@ -5,6 +5,7 @@ import type { Bar, CallDef, Dest, Errand, Icon, Outfit, Patient, Setting, Venue 
 import { legTime } from '../model.ts';
 import { destAt } from '../places.ts';
 import { bumps, find, firstFit, paced, speedText, sway } from './common.ts';
+import { patientRole } from '../people.ts';
 
 type Limit = 'speed' | 'turns' | 'bumps';
 type Whim = 'detour' | 'air' | 'favour';
@@ -80,7 +81,7 @@ export const fussy: CallDef<Data> = {
         via = c.venue({ ...ask, fallback: false }) ?? c.venue({ ...ask, settings: ['food', 'shop', 'dorm', 'study', 'plaza', 'green', 'sport'], fallback: false }) ?? c.venue({ ...ask, from: [(here[0] + end[0]) / 2, (here[1] + end[1]) / 2], near: 60, far: 260, settings: ['food', 'shop', 'dorm', 'study', 'plaza', 'green', 'sport'], fallback: false });
         if (via) extra = Math.max(0, cost(via));
       }
-      const name = c.name();
+      const name = c.name(patientRole(guest.id, venue.name, guest.outfit));
       return { kind: 'fussy', variant: guest.id, title: guest.title, venue, stop: venue.stop, icon: guest.limit === 'speed' ? 'food' : 'cross', radio: `${name} ${guest.what} at ${venue.name}. Drive gently.`, work: legTime(ride) * 1.1 + 8, end, data: { name, guest, dest, ride, via, extra } };
     });
   },

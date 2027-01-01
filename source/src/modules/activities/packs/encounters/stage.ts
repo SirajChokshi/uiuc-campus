@@ -19,6 +19,9 @@ import { clamp, fwd, right } from './layout.ts';
 import { castMember, dropProp, held, stageProp, watchScene } from '../../play-real/sweep/encounters.ts';
 import type { Scene } from '../../play-world/encounters/scene.ts';
 import { castHurtable } from '../../peaceful-encounters/rules.ts';
+import { fillPronouns, type Gender, type GenderVoice } from '../../../characters/api.ts';
+import { actorOf, voiceFor } from '../../play-story/people.ts';
+import { drivers, lookOf } from './common.ts';
 
 const OWNER = 'activities';
 export const xz = (v: { position: { x: number; z: number } }): XZ => [v.position.x, v.position.z];
@@ -50,7 +53,8 @@ let nextId = 900000;
 export class Person {
   readonly pos: XZ;
   readonly position = new THREE.Vector3();
-  readonly ped: { id: number; position: THREE.Vector3; state: string; name: string };
+  readonly ped: { id: number; position: THREE.Vector3; state: string; name: string; gender?: Gender; role: string; appearance: Appearance; voice: GenderVoice };
+  readonly look: Appearance;
   yaw: number;
   speed = 0;
   name: string;
@@ -71,13 +75,17 @@ export class Person {
   private last: Anim | '' = '';
   private sample = -1;
 
-  constructor(ctx: Ctx, root: THREE.Object3D, name: string, at: XZ, yaw: number, look: Appearance, pose: Anim = 'idle', free = false) {
+  constructor(ctx: Ctx, root: THREE.Object3D, name: string, at: XZ, yaw: number, was: Appearance, pose: Anim = 'idle', free = false) {
+    const look = lookOf(name, was);
     this.ctx = ctx; this.name = name; this.pos = [at[0], at[1]]; this.yaw = yaw; this.pose = pose;
     this.position.set(at[0], groundAt(ctx, at[0], at[1]), at[1]);
-    this.ped = { id: nextId++, position: this.position, state: 'npc', name };
-    if (free) this.actor = walker(ctx, at, yaw, { name, appearance: look, anim: pose });
+    this.look = look;
+    this.ped = { id: nextId++, position: this.position, state: 'npc', name, gender: look.gender, role: look.role, appearance: look, voice: voiceFor(look, name) };
+    if (free) this.actor = walker(ctx, at, yaw, { name, ...actorOf(look, was.role), anim: pose });
     this.ch = this.actor ? null : ctx.services.characters?.create(look) ?? null;
     if (this.ch) {
+      const ch = this.ch, wear = ch.setAppearance?.bind(ch);
+      if (wear) ch.setAppearance = (a) => wear({ ...a, gender: look.gender, role: look.role });
       const me = ctx.services.player.position;
       this.ch.lookAt?.(() => (!this.moving && !this.hidden && dist(this.pos, [me.x, me.z]) < 14 ? { x: me.x, y: me.y + 1.6, z: me.z } : null));
       this.ch.play(pose, 0); this.ch.update(1);
@@ -122,7 +130,8 @@ export class Person {
   say(text: string, kind: SayKind = 'greet') {
     if (this.actor) { this.actor.say(text); return; }
     const { x, y, z } = this.position;
-    this.ctx.events.emit('ped:say', { text, x, y: y + 2.05, z, ped: this.ped, name: this.name, kind });
+    if (this.ped.gender) text = fillPronouns(text, this.ped.gender);
+    this.ctx.events.emit('ped:say', { text, x, y: y + 2.05, z, ped: this.ped, name: this.name, kind, gender: this.ped.gender, voice: this.ped.voice });
   }
 
   private dodge = new Sidestep();
@@ -301,8 +310,9 @@ export class Stage {
   constructor(host: PackHost) { this.host = host; this.ctx = host.ctx; this.root.name = 'encounter'; this.ctx.scene.add(this.root); }
 
   person(name: string, at: XZ, yaw: number, look: Appearance, pose?: Anim, free = false) {
-    const p = new Person(this.ctx, this.root, name, at, yaw, look, pose, free);
-    this.people.push(p); castMember(this, p, look);
+    const rode = name === 'Thief' && this.cars.map((v) => drivers.get(v)).find((a) => a?.role === 'thief');
+    const p = new Person(this.ctx, this.root, name, at, yaw, rode ? { ...look, gender: rode.gender, role: rode.role } : look, pose, free);
+    this.people.push(p); castMember(this, p, p.look);
     return p;
   }
   drop(p: Person) { p.remove(); this.people = this.people.filter((q) => q !== p); }
@@ -313,6 +323,12 @@ export class Stage {
       if (v) this.cars.push(v);
       return v ?? null;
     } catch (e) { console.warn('[encounters] spawn', e); return null; }
+  }
+  driver(v: Vehicle, name: string, look: Appearance) {
+    const a = lookOf(name, look);
+    drivers.set(v, a);
+    this.ctx.services.characters?.setDriver?.(v, a);
+    return a;
   }
   drive(v: Vehicle, path: Path, s = 0) { v.driver = 'ai'; const r = new Rover(this.ctx, v, path, s); this.rovers.push(r); return r; }
   alive(v: Vehicle | null | undefined): v is Vehicle { return !!v && !!this.ctx.services.vehicles?.all.includes(v); }

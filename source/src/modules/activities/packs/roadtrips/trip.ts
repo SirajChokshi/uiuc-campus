@@ -1,9 +1,10 @@
 import { tripTokens } from '../../keys-story/words.ts';
+import { watchTrips } from '../../companions/trips.ts';
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
-import type { Anim, Appearance } from '../../../characters/api.ts';
+import { nameFor, pickModel, type Anim, type Appearance, type Gender } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { boardNow, stepOut } from '../../entry-cast/trip.ts';
@@ -14,24 +15,33 @@ import { kit, type Plan, type Step } from '../../plan.ts';
 import { tripBoard, tripPerson, tripWalk } from '../../play-real/jobs/trips.ts';
 import { sweepArea } from '../../play-world/parking/sweep.ts';
 import { keepWalking } from '../../../pedestrians/people-pop/onward.ts';
+import { roleAmong } from '../../persona.ts';
+import { castLook, fits, seedFor, sure, wear, type Look } from '../jobs/people.ts';
 import { Banter } from './banter.ts';
 import { Paint, prop, type PropName } from './props.ts';
 import { local, xz, type Rng } from './routes.ts';
 import type { Box } from './rules.ts';
 import { Panel } from './ui.ts';
+import { hostOf, renamed, TRIP_CAST } from './voices.ts';
 
 export const isCar = (k: VehicleKind) => !['bike', 'scooter', 'bus', 'truck', 'firetruck', 'ambulance', 'police'].includes(k);
 export const isCompact = (k: VehicleKind) => k === 'hatchback' || k === 'sedan' || k === 'sports';
 export const boxOf = (v: Vehicle): Box => ({ w: v.size.x, l: v.size.z });
 
-export function dressed(ctx: Ctx, look: Appearance, sex: 'male' | 'female', part?: RegExp): Appearance {
-  const cast = (ctx.services.characters?.models?.() ?? []).filter((m) => m.sex === sex && m.outfit !== 'player' && m.outfit !== 'police' && !/winter/i.test(m.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
-  
+export function dressed(ctx: Ctx, look: Appearance, given?: Gender, part?: RegExp): Look {
+  const known = hostOf(look.seed), host = known && (look.gender ?? given ?? known.gender) === known.gender && (look.role ?? known.role) === known.role ? known : undefined;
+  const who = wear(look, { gender: look.gender ?? host?.gender ?? given, role: roleAmong(look.role, host?.role, look.occupation) ?? 'rider' }, ctx.services.characters);
+  const plain = model(ctx, who, part);
+  return host ? castLook(ctx.services.characters, host, plain, TRIP_CAST) : plain;
+}
+
+function model(ctx: Ctx, who: Look, part?: RegExp): Look {
+  const cast = (ctx.services.characters?.models?.() ?? []).filter((m) => m.outfit !== 'player' && m.outfit !== 'police' && !m.onCall && !/winter/i.test(m.season)).sort((a, b) => (a.id < b.id ? -1 : 1));
   const plain = cast.filter((m) => (m.outfit === 'casual' || m.outfit === 'student') && /^(student|grad_student|casual|visitor|fan)?$/.test(m.occupation ?? '') && !m.backpack);
   const fit = part ? cast.filter((m) => part.test(`${m.id} ${m.occupation ?? ''}`)) : [];
-  const same = plain.filter((m) => m.outfit === look.outfit), pool = fit.length ? fit : same.length ? same : plain;
-  if (!pool.length) return look;
-  const m = pool[(look.seed ?? 0) % pool.length], { shirt, ...rest } = look;
+  const m = pickModel(fit, who.gender, who.seed ?? 0) ?? pickModel(plain, who.gender, who.seed ?? 0, (k) => k.outfit === who.outfit);
+  if (!m) return who;
+  const { shirt, identity: _i, ...rest } = who;
   return { ...rest, outfit: m.outfit, backpack: false, model: m.id, ...(m.tintable && shirt ? { shirt } : {}) };
 }
 
@@ -112,7 +122,7 @@ export abstract class Trip {
 
   constructor(s: Session, car: Vehicle, title: string, gauges: string[], who: string, gap?: [number, number]) {
     this.s = s; this.car = car; this.box = boxOf(car); this.low = s.ctx.config.quality === 'low';
-    this.talk = new Banter(who, { say: (w, t) => s.say(w, s.ctx.input.controls ? tripTokens(t) : this.ui.keys(t)), hush: () => s.hush() }, s.ctx.rng(`roadtrips.${s.activity.id}`), gap);
+    this.talk = new Banter(who, { say: (w, t) => { const l = renamed(t, this.renamed); s.say(this.renamed.get(w) ?? w, s.ctx.input.controls ? tripTokens(l) : this.ui.keys(l)); }, hush: () => s.hush() }, s.ctx.rng(`roadtrips.${s.activity.id}`), gap);
     this.ui = new Panel(s, title, gauges);
     this.root.name = 'roadtrips';
     s.ctx.scene.add(this.root);
@@ -174,11 +184,14 @@ export abstract class Trip {
     return hit && hit.collider.parent()?.handle === v.body?.handle ? Math.min(v.size.y, Math.max(v.size.y * 0.8, top - hit.dist)) : v.size.y * 0.97;
   }
   decal() { const d = new Paint((x, z) => this.ground(x, z, this.car.position.y)); this.paints.push(d); this.root.add(d.mesh); return d; }
-  person(look: Appearance, p: XZ, yaw: number, anim: Anim = 'idle'): Person | null {
+  private renamed = new Map<string, string>();
+  person(look: Appearance, p: XZ, yaw: number, anim: Anim = 'idle', name?: string): Person | null {
+    const who = sure(look.seed === undefined && !look.identity && !look.model ? { ...look, seed: seedFor(`${p[0]}:${p[1]}`) } : look, look.occupation ?? 'rider', name, this.S.characters);
+    if (name && !fits(name, who.gender)) { const to = nameFor(who.gender, who.seed ?? 0, name); this.renamed.set(name, to); name = to; }
     try {
-      const a = this.S.pedestrians?.spawnActor?.(p, yaw, { appearance: look, anim, indoor: false, greet: false, invulnerable: true, crime: false });
+      const a = this.S.pedestrians?.spawnActor?.(p, yaw, { appearance: who, gender: who.gender, role: who.role, ...(name ? { name } : {}), anim, indoor: false, greet: false, invulnerable: true, crime: false });
       if (!a) return null;
-      const f = new Person(a); this.people.push(f); tripPerson(this, f, look); return f;
+      const f = new Person(a); this.people.push(f); tripPerson(this, f, who); return f;
     } catch (e) { console.warn('[roadtrips] person', e); return null; }
   }
   takeAboard(f: Person) { if (!boardNow(this.s.ctx, f, this.car, meanwhile)) f.sit(this.car); }
@@ -338,3 +351,5 @@ export function tripPlan(o: TripSpec): Plan {
     },
   };
 }
+
+watchTrips(Trip.prototype, Person.prototype);

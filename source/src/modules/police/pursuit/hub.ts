@@ -9,6 +9,7 @@ import { again, due, follow, meant, outranks, room, sayClear, unsay, urgent, typ
 import type { Jink } from '../tactics/footwork.ts';
 import type { Cruiser, Host, Officer } from '../tactics/host.ts';
 import { SHAKE } from '../tactics/pressure.ts';
+import { sayAs } from '../people-cops/speakers.ts';
 import { callsign } from '../tactics/radio.ts';
 import type { Tactics } from '../tactics/tactics.ts';
 import { RESPONSE } from '../wanted.ts';
@@ -48,7 +49,7 @@ export class Hub implements Chase {
   private line = '';
   private aside = '';
   private aired = -99;
-  private waiting: { who: string; text: string; at: number; search: boolean } | null = null;
+  private waiting: { who: string; text: string; at: number; search: boolean; by?: object | null } | null = null;
   private shownAt = -99;
   private lastToast = '';
   private tapped: object | null = null;
@@ -294,9 +295,9 @@ export class Hub implements Chase {
   }
   radio(text: string, u?: Unit | null, now = false) {
     const who = !u ? 'Dispatch' : isCar(u) ? callsign(u.v.id) : 'Officer';
-    if (!now && this.onAir()) { this.waiting = { who, text, at: this.ctx.time, search: this.h.wanted.searching }; return; }
+    if (!now && this.onAir()) { this.waiting = { who, text, at: this.ctx.time, search: this.h.wanted.searching, by: u }; return; }
     this.waiting = null;
-    this.speak(who, text);
+    sayAs(this.h, u, () => this.speak(who, text));
   }
   private tap() {
     const hud = (this.tapped = this.ctx.services.hud), ctx = this.ctx;
@@ -315,7 +316,7 @@ export class Hub implements Chase {
     const q = this.waiting;
     if (q) {
       if (q.search !== this.h.wanted.searching || !this.within(q.at, AIR.radioWait)) this.waiting = null;
-      else if (!this.onAir()) { this.waiting = null; this.speak(q.who, q.text); }
+      else if (!this.onAir()) { this.waiting = null; sayAs(this.h, q.by, () => this.speak(q.who, q.text)); }
     }
     if (!this.lessons.length) return;
     const l = due(this, this.lessons, this.within(this.shownAt, AIR.lesson) ? this.ctx.time - this.shownAt : Infinity, AIR.lesson, AIR.lessonWait);

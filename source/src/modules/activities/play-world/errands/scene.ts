@@ -15,6 +15,7 @@ import { forget, held, roster } from '../../play-real/jobs/enrol.ts';
 import { kit, type Activity } from '../../plan.ts';
 import { offered } from '../hooks.ts';
 import { questWorld, type After, type Area, type Keep, type QuestSet, type QuestWorld } from '../index.ts';
+import { castName, fitsRole, shownLook, stampLook } from '../persona.ts';
 
 export const xz = (p: { x: number; z: number }): XZ => [p.x, p.z];
 export const spotKey = (p: XZ) => `${Math.round(p[0])},${Math.round(p[1])}`;
@@ -48,8 +49,12 @@ export interface Cast { id: string; name: string; at: XZ; yaw: number; look: App
 
 const seated = (a: Anim) => a === 'sit_ground' || a === 'sit' || a === 'kneel';
 
-export function spawn(ctx: Ctx, c: Pick<Cast, 'name' | 'at' | 'yaw' | 'look' | 'anim' | 'named'>, unseen = false): Actor | null {
-  const o: ActorOptions = { appearance: c.look, anim: c.anim, greet: false, invulnerable: true, indoor: false, ...(c.named ? { name: c.name } : {}), ...(unseen ? { unseen } : {}) };
+const lookOf = (ctx: Ctx, c: Pick<Cast, 'name' | 'look' | 'named'> & { role?: Role }) =>
+  stampLook(c.look, { name: c.named ? c.name : undefined, role: c.role ?? 'client' }, ctx.services.characters);
+
+export function spawn(ctx: Ctx, c: Pick<Cast, 'name' | 'at' | 'yaw' | 'look' | 'anim' | 'named'> & { role?: Role }, unseen = false): Actor | null {
+  const look = lookOf(ctx, c);
+  const o: ActorOptions = { appearance: look, gender: look.gender, role: look.role, anim: c.anim, greet: false, invulnerable: true, indoor: false, ...(c.named ? { name: castName(c.name, look) } : {}), ...(unseen ? { unseen } : {}) };
   try { return ctx.services.pedestrians?.spawnActor?.(c.at, c.yaw, o) ?? null; } catch (e) { console.warn('[errands] actor', e); return null; }
 }
 
@@ -59,7 +64,7 @@ function offDuty(ctx: Ctx, m: Member) {
   const p = realOf(ctx, m.a);
   if (!p || p.released) return;
   forget(m.a);
-  ctx.services.real?.person(m.a, { role: m.stays ? 'host' : 'extra', activity: null, look: m.look, ...(m.named ? { name: p.name || undefined } : {}) });
+  ctx.services.real?.person(m.a, { role: m.stays ? 'host' : 'extra', activity: null, look: shownLook(m.a, m.look, { name: m.named ? p.name : undefined, role: m.role }, ctx.services.characters), ...(m.named ? { name: p.name || undefined } : {}) });
 }
 
 function settle(m: Member) {
@@ -145,7 +150,7 @@ export class Scene {
         const a = spawn(this.ctx, c, shy);
         if (!a) return null;
         a.play(c.anim);
-        const m: Member = { id: c.id, a, look: c.look, named: c.named, home: c.at, yaw: c.yaw, pose: c.pose ?? c.anim, stays, lane: c.lane, role: c.role ?? 'client', t: 0, wait: 0, next: 0, leg: 0, tries: 0, going: false, posed: false };
+        const m: Member = { id: c.id, a, look: lookOf(this.ctx, c), named: c.named, home: c.at, yaw: c.yaw, pose: c.pose ?? c.anim, stays, lane: c.lane, role: c.role ?? 'client', t: 0, wait: 0, next: 0, leg: 0, tries: 0, going: false, posed: false };
         members.set(a, m);
         return m;
       },
@@ -158,12 +163,14 @@ export class Scene {
 
   person(c: Cast, once = !c.stays): Member | null {
     const had = this.get<Member>(c.id);
+    lookOf(this.ctx, c);
     return this.keep<Member | null>(c.id, this.personKeep(had, c), once);
   }
 
   private recall(m: Member, c: Cast) {
     const a = m.a, now = xz(a.position), d = dist(now, c.at), p = realOf(this.ctx, a);
     if (p?.released) return false;
+    if (!fitsRole({ gender: m.a.gender ?? m.look.gender, role: m.a.role ?? m.look.role }, lookOf(this.ctx, c))) { this.strand(m); return false; }
     if (held(a) || p?.hurt || p?.seized || a.state === 'down' || a.state === 'hurt') {
       if (p?.ped) this.ctx.services.player?.melee?.release?.(p.ped);
       p?.resume();

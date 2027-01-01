@@ -2,6 +2,7 @@ import type { Child, Glyph, Kit, TapOptions } from '../../../hud/phone-os/api.ts
 import type { CabbyCar, Rider, RiderMood, RideTier } from '../../cabby-core/api.ts';
 import { lookOf, tierInfo } from '../earn/model.ts';
 import { carArt, face, figure, legs, rating, TIERS } from '../kit/index.ts';
+import type { CabbyWho } from '../../cabby-core/api.ts';
 import { clamp01, surgeText } from './model.ts';
 
 export const tierOf = (t: RideTier) => TIERS[t] ?? TIERS.standard;
@@ -42,7 +43,7 @@ export function parts(ui: Kit) {
   const tag = (r: Rider) => { const [g, c] = MOODS[r.mood] ?? MOODS.regular; return r.tag ? chip(r.tag, { glyph: g, color: c }) : null; };
   const badge = (b: string) => { const l = lookOf(b); return chip(b, { glyph: l.glyph, color: l.color, cls: 'cbd-badge' }); };
   const party = (n: number) => { const e = div('cbd-party', ui.glyph(n > 1 ? 'people' : 'person'), String(Math.max(1, n))); e.setAttribute('aria-label', `${n} riding`); return e; };
-  const avatar = (name: string, seed: number, size = 36) => div('cbd-face', face(ui, name, seed, size));
+  const avatar = (name: string, seed: number, size: number, who: CabbyWho) => div('cbd-face', face(ui, name, seed, size, who));
   const stars = (v: number, cls = '') => {
     const e = div(`cbd-stars ${cls}`);
     for (let i = 0; i < 5; i++) e.append(ui.glyph('star-fill', i < Math.round(v) ? 'cbd-on' : ''));

@@ -5,9 +5,11 @@ import type { JackBeat, JackView } from '../carin/api.ts';
 import { jacking } from '../carin/state.ts';
 import { pullAway } from '../entry-cover/reach.ts';
 import { frontTorn } from '../entry-cover/torn.ts';
+import { driverOf, heroOf, voiceFor, type Person } from '../occupant.ts';
 import { spot } from '../roadlife/state.ts';
 import { JackFrame } from './frame.ts';
 import { Rock } from './rock.ts';
+import type { Car } from '../vehicle.ts';
 import { takeoverAt } from './staged.ts';
 import { coverTheftOff } from '../peaceful-cover/off.ts';
 
@@ -49,6 +51,7 @@ export class Feel {
   private shoutAt = -99;
   private feet = footing('');
   private high = false;
+  private driver: Person | null = null;
 
   constructor(ctx: Ctx) {
     this.ctx = ctx;
@@ -60,9 +63,10 @@ export class Feel {
   }
 
   private rand() { return (this.rng ??= this.ctx.rng?.('jackfeel') ?? Math.random)(); }
-  private sound(name: string, volume: number, pitch = 1, at?: V3) {
+  private sound(name: string, volume: number, pitch = 1, at?: V3, who?: Person) {
     if (this.j && name.startsWith('car_door') && frontTorn(this.j.v, this.j.side)) return;
-    this.ctx.services.audio?.play(name, { volume, pitch: pitch * (0.96 + this.rand() * 0.08), ...(at ? { at } : {}) });
+    const o = { volume, pitch: pitch * (0.96 + this.rand() * 0.08), ...(at ? { at } : {}), ...(who ? voiceFor(who) : {}) };
+    this.ctx.services.audio?.play(name, o);
   }
   private buzz(k: number, ms: number) { this.ctx.input?.rumble?.(k, ms); }
 
@@ -76,7 +80,8 @@ export class Feel {
   private voice(who: 'thief' | 'driver', name: string, volume: number) {
     if (who === 'driver' && this.shouter === this.j!.v.id && this.ctx.time - this.shoutAt < SHOUTING) return;
     this.voiceAt = this.age;
-    this.sound(name, volume, 1, who === 'driver' ? this.door(0.1, 1.1) : undefined);
+    const S = this.ctx.services, person = who === 'driver' ? this.driver ?? driverOf(S.characters, this.j!.v as Car) : heroOf(S.characters, this.ctx.config?.seed ?? 0, S.player?.character);
+    this.sound(name, volume, 1, who === 'driver' ? this.door(0.1, 1.1) : undefined, person);
   }
 
   private nudge(way: number, k: number) {
@@ -107,6 +112,7 @@ export class Feel {
   private begin(j: JackView) {
     this.end();
     this.j = j;
+    this.driver = driverOf(this.ctx.services.characters, j.v as Car);
     this.age = this.tugs = 0;
     this.tugAt = this.voiceAt = -9;
     this.rolled = j.v.speed || 0; this.seen = 0;

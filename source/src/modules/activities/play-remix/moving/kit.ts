@@ -1,4 +1,5 @@
 import type { XZ } from '../../../../core/data.ts';
+import { type Appearance, firstName, nameFor } from '../../../characters/api.ts';
 import { dist, type Path } from '../../graph.ts';
 import type { Stop } from '../../packs/jobs/roads.ts';
 import { NAMES, shuffled } from '../../packs/jobs/shift.ts';
@@ -8,6 +9,7 @@ import type { Cargo, Item, PlanCtx, Round, Setting } from './api.ts';
 import { STOCK } from './cargo.ts';
 import { seek, settingAt, type Seek } from './places.ts';
 import { clockFor, parFor, required } from './rules.ts';
+import { castLook, drawNamed, keepLook, type Namer } from '../persona.ts';
 
 export { seek, settingAt, wayBetween };
 export { clockFor, parFor };
@@ -23,10 +25,19 @@ export function pickCargo(c: PlanCtx, n: number, ok: (k: Cargo) => boolean = () 
 }
 export const tagged = (tag: string) => (k: Cargo) => k.tags.includes(tag);
 
-export function customer(c: PlanCtx, taken: readonly { name: string }[] = []) {
-  const had = new Set([...used(c), ...taken].map((i) => i.name)), free = NAMES.filter((n) => !had.has(n));
-  const list = free.length ? free : NAMES;
-  return { name: list[Math.floor(c.rng() * list.length)], look: kit.student(c.rng, { outfit: c.rng() < 0.5 ? 'casual' : 'student', backpack: false }) };
+const customerNamer: Namer = (g, s, had) => firstName(g, s, NAMES.filter((n) => !had.has(n)));
+
+export function customer(c: PlanCtx, taken: readonly { name: string }[] = [], group?: string) {
+  const had = new Set([...used(c), ...taken].map((i) => i.name));
+  const { name, gender } = drawNamed(customerNamer, c.rng(), { role: 'customer', group }, had);
+  return { name, look: castLook(kit.student(c.rng, { outfit: c.rng() < 0.5 ? 'casual' : 'student', backpack: false }), { role: 'customer', group, gender }) };
+}
+
+export function recast<T extends { name: string; look: Appearance }>(who: T, group?: string): T {
+  const look = keepLook(who.look ?? {}, { role: 'customer', name: who.name, group });
+  who.look = look;
+  who.name = nameFor(look.gender, look.seed ?? 0, who.name, NAMES);
+  return who;
 }
 
 export function pickup(c: PlanCtx, want?: readonly Setting[], o: Seek = {}): Stop | null {
@@ -43,7 +54,8 @@ export const route = (c: PlanCtx, a: XZ, b: XZ): Path | null => wayBetween(c.roa
 
 export function item(c: PlanCtx, cargo: Cargo, from: Stop, to: Stop, more: Partial<Item> = {}, taken: readonly Item[] = []): Item {
   const leg = to.leg && more.leg === undefined ? to.leg : metres(c, from.center, to.center);
-  return { cargo, ...customer(c, taken), from, to, leg, ...more };
+  const it = { cargo, ...customer(c, taken, to.name), from, to, leg, ...more };
+  return more.name || more.look ? recast(it, to.name) : it;
 }
 
 export function simple(c: PlanCtx, cargo: Cargo, more: Partial<Item> = {}): Item | null {

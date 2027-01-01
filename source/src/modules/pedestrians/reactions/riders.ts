@@ -1,4 +1,5 @@
 import type { Vehicle } from '../../vehicles/api.ts';
+import { keptLook } from '../people-pdata9/persona.ts';
 import type { Agent } from '../agent.ts';
 import { BusDoors } from '../ncrowd/busdoor.ts';
 import type { Slot, Spot } from '../spots.ts';
@@ -35,13 +36,14 @@ export class Riders {
     const d = far(a.position, x, z), door = !bus || Math.hypot(x - s.x, z - s.z) > 0.1;
     if (bus && (!door || d > 11)) return false;
     c.host.release(a);
+    keptLook(a);
     a.state = 'walk'; a.goal = { ...this.doors.aim(x, z), then: 'door' };
     mindOf(a).rider = 'on';
     if (bus) this.boarding.set(a, { bus, x: bus.position.x, z: bus.position.z, s, q });
     return true;
   }
 
-  alighted(a: Agent) { mindOf(a).rider = 'off'; }
+  alighted(a: Agent) { keptLook(a); mindOf(a).rider = 'off'; }
 
   private waiting(b: Ride) { return far(b.bus.position, b.x, b.z) < 1.5 && Math.abs(b.bus.speed || 0) < 1; }
 

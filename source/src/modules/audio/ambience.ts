@@ -1,4 +1,5 @@
 import type { V3 } from '../../core/physics.ts';
+import type { Gender } from '../characters/api.ts';
 import { clamp, pick, type Rng } from './dsp.ts';
 import { SOUNDS } from './library.ts';
 import type { Loop, Mixer } from './mixer.ts';
@@ -6,8 +7,10 @@ import { bedLevel, crowdLevel, stirring } from './nsound/hours.ts';
 import { OUTDOOR_BEDS, outdoorMix, rainOf, windOf, type Surroundings } from './model.ts';
 import type { Director } from './space/director.ts';
 import { standIn } from './recorded/tuning.ts';
+import { hasVoices, isSolo } from './voice/register.ts';
+import { unseenSpeaker } from './voice/speakers.ts';
 
-interface Bed { loop: Loop | null; level: number; target: number; outside: boolean; idle: number }
+interface Bed { loop: Loop | null; level: number; target: number; outside: boolean; idle: number; gender?: Gender }
 
 export class Ambience {
   readonly beds = new Map<string, Bed>();
@@ -42,7 +45,9 @@ export class Ambience {
     for (const [k, b] of this.beds) {
       const rate = instant ? 1 : 1 - Math.exp(-dt * (b.outside ? 0.8 : this.space ? 1.8 : 2.5));
       if (instant || !b.target || !b.loop?.waiting || !this.m.takes) b.level += (b.target - b.level) * rate;
-      if (b.target > 0.01 && !b.loop) b.loop = this.m.loop(SOUNDS.get(k.replace('in:', ''))!, { volume: b.level, outside: b.outside, bus: 'ambience' });
+      const name = k.replace('in:', ''), gender = !b.outside && !name.startsWith('tv_') && hasVoices({ name }) ? this.space?.roomVoice ?? undefined : undefined;
+      if (b.loop && b.gender !== gender && b.target > 0.01) { b.loop.stop(0.5); b.loop = null; }
+      if (b.target > 0.01 && !b.loop) { b.gender = gender; b.loop = this.m.loop(SOUNDS.get(name)!, { volume: b.level, outside: b.outside, bus: 'ambience', ...(gender && { gender }) }); }
       b.loop?.setVolume(b.level);
       b.idle = b.target <= 0.01 && b.level < 0.02 ? b.idle + dt : 0;
       if (b.idle > 3) { b.loop?.stop(0.5); this.beds.delete(k); }
@@ -57,7 +62,11 @@ export class Ambience {
     const a = this.rng() * Math.PI * 2, d = min + this.rng() * (max - min), l = this.m.listener;
     return { x: l.x + Math.cos(a) * d, y: l.y + up, z: l.z + Math.sin(a) * d };
   }
-  private shot(name: string, at: V3 | null, volume = 1, outside = true, delay = 0) { return this.m.play(SOUNDS.get(name)!, { at, volume, outside, delay }); }
+  private shot(name: string, at: V3 | null, volume = 1, outside = true, delay = 0) {
+    const def = SOUNDS.get(name)!;
+    const who = isSolo(def) ? unseenSpeaker(Math.floor(this.rng() * 64), this.space?.roomVoice) : {};
+    return this.m.play(def, { at, volume, outside, delay, ...who });
+  }
 
   thunder(distance: number, at?: V3) {
     const now = this.m.ac.currentTime;

@@ -8,6 +8,7 @@
 // runs out under the lawn. Vertices are moved and recoloured, never added, and copies of one point move together.
 // Only this one curb is mended. Elsewhere on the map the same bank would cover parts of walks and cycle tracks.
 
+import { dropAhead } from '../big-cells-records.js';
 import { octEncode, readPiece } from '../format.js';
 
 export const BANK = {
@@ -338,7 +339,7 @@ export function settleBanks(app, half) {
     try {
       m = layBanks(piece, r, half);
       // A layout packed ahead holds the old vertices.
-      if (m) piece.geopack = undefined;
+      if (m) { piece.geopack = piece.repack = undefined; dropAhead(piece); }
     } catch (e) { console.warn('curb banks left as baked', e); }
     stats.ms += performance.now() - t;
     return m;

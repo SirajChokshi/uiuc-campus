@@ -13,15 +13,18 @@ import { OAK, QUIPS } from '../../packs/roadtrips/voices.ts';
 import { prop } from '../../packs/roadtrips/props.ts';
 import { attach, fitting, makeRoom, worldOf, type TripWorld } from '../../play-world/trips/cast.ts';
 import { examiner, examWorld, laidOut, nameOf } from '../../play-world/trips/exam.ts';
-import { DILEMMAS, fill, type DilemmaId } from './cast.ts';
+import { DILEMMAS, EXAMINER, fill, ofExaminer, type DilemmaId } from './cast.ts';
 import { Choice, type Side } from './choice.ts';
 import { GOLD, sceneFor, type Advice, type Scene } from './dilemmas.ts';
 import type { Spot } from './layout.ts';
 import { Ears, EDGE, HONKS, STRAYED, UNTESTED } from './temper.ts';
 import { sentence } from '../../play-fix/roadtrips/lines.ts';
 import { Doze, MEDALS, parFor, parFrom, punctuality, timeWorth, settle, Sheet, stakes, Stomach, WAKES, type Day } from './rules.ts';
+import { keepLook, spawning } from '../persona.ts';
+import { tripLook, tripPerson } from '../trip-cast.ts';
+import { examWorldOf } from './people.ts';
 
-const WHO = 'Mr. Okafor';
+const WHO = EXAMINER;
 const clock = (t: number) => { const n = Math.ceil(Math.abs(t)); return `${t < 0 ? '+' : ''}${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 export interface Setup { day: Day; place: string; spots: Spot[]; rng: Rng }
 
@@ -52,7 +55,7 @@ export class Exam extends Trip {
   private finished = false;
 
   constructor(s: Session, car: Vehicle, route: Route, o: Setup) {
-    super(s, car, 'Score sheet', o.day.mood.id === 'queasy' ? ['Score', 'His stomach'] : ['Score'], WHO, [8, 13]);
+    super(s, car, 'Score sheet', o.day.mood.id === 'queasy' ? ['Score', ofExaminer('{His} stomach')] : ['Score'], WHO, [8, 13]);
     this.choice = new Choice(this.ui);
     this.day = o.day; this.dest = o.place; this.rng = o.rng;
     const m = o.day.mood;
@@ -64,8 +67,9 @@ export class Exam extends Trip {
     this.route = route; this.limit = route.at(0).limit;
     this.watches = route.controls.map((c) => ({ c, a: new Approach(c.kind) }));
     this.line = this.decal();
-    this.world = worldOf(s) ?? attach(s, examWorld(s.ctx, s, route, o.spots));
-    const ex = this.world.person('examiner', 'examiner', examiner(s.ctx, this.door(), car.yaw));
+    this.world = worldOf(s) ?? attach(s, examWorldOf(() => examWorld(s.ctx, s, route, o.spots), route, o.spots, o.day.order));
+    const ask = { role: 'examiner', name: WHO }, w = examiner(s.ctx, this.door(), car.yaw);
+    const ex = tripPerson(this.world, 'examiner', 'examiner', { ...w, look: tripLook(s.ctx, { seed: 8123, outfit: 'casual', shirt: '#5a6b7d', backpack: false }, ask, /professor/) }, ask);
     ex?.join(this);
     this.examiner = ex?.f ?? null;
     this.examiner?.sit(car);
@@ -76,6 +80,7 @@ export class Exam extends Trip {
     }
     this.world.settled();
   }
+  override person(...a: Parameters<Trip['person']>) { return spawning(this.S.pedestrians, () => super.person(keepLook(a[0], { role: 'bystander', name: a[4] }, this.S.characters), a[1], a[2], a[3], a[4])); }
   get scene() { return this.scenes.find((q) => q.state === 'open'); }
   private get distracted() { return !!this.doze?.asleep || this.scenes.some((q) => q.blind); }
   get nextTurn(): Turn | undefined { return this.route.turns[this.turn]; }
@@ -166,7 +171,7 @@ export class Exam extends Trip {
     if (this.finished || this.s.elapsed < 1.5) return;
     if (this.scenes.some((q) => q.state !== 'ahead' && q.excuses(f))) return;
     if (this.doze?.asleep) {
-      if (!WAKES.has(f)) { this.card.excuse(f, this.s.elapsed + 6); this.ui.shout('Unnoticed', `${FAULTS[f].label} · he’s asleep`, '#9fd0ff', 1.6); return; }
+      if (!WAKES.has(f)) { this.card.excuse(f, this.s.elapsed + 6); this.ui.shout('Unnoticed', ofExaminer(`${FAULTS[f].label} · {he}’s asleep`), '#9fd0ff', 1.6); return; }
       this.doze.wake();
     }
     const n = this.card.mark(f, this.s.elapsed, cost), left = this.card.points;
@@ -271,12 +276,12 @@ export class Exam extends Trip {
     if (!this.warned && this.left < 15 && this.route.length - this.along > 150) { this.warned = true; this.sound('timer_tick', 0.8); this.talk.react('clock', ['We’re cutting it fine!', 'The clock, the clock!'], 60, 1); }
     if (!this.lateTold && this.left < 0) { this.lateTold = true; this.ui.shout('Running late', 'The punctuality credit is slipping away', WARN, 2.2); this.sound('error', 0.4); }
     if (this.stomach && this.settle <= 0 && this.stomach.feel(dt, this.accel, this.load, sp)) {
-      this.ui.shout('', 'Easy! His stomach felt that', WARN, 1.4);
+      this.ui.shout('', ofExaminer('Easy! {His} stomach felt that'), WARN, 1.4);
       this.talk.react('queasy', ['Gently! GENTLY!', 'Oof. Slosh. That was a slosh.', 'I felt that in all seven layers.'], 8, 4);
     }
     if (this.doze) {
       const z = this.doze.tick(dt, !this.scene && this.route.length - this.along > 120);
-      if (z === 'nod') { this.talk.cut(['I’ll just rest my… zzz…', 'Carry on… I’m… zzz…']); this.ui.shout('He’s dozing', 'Small slips go unnoticed · {H} wakes him', '#9fd0ff', 2.4); }
+      if (z === 'nod') { this.talk.cut(['I’ll just rest my… zzz…', 'Carry on… I’m… zzz…']); this.ui.shout(ofExaminer('{He}’s dozing'), ofExaminer('Small slips go unnoticed · {H} wakes {him}'), '#9fd0ff', 2.4); }
       else if (z === 'wake') this.talk.cut(['I wasn’t asleep! Continue.', '*snort* Mirrors! Check mirrors!']);
     }
     if (this.day.mood.id === 'rushed') {

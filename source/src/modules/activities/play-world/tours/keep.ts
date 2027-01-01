@@ -11,6 +11,8 @@ import type { Person as Cast, Role } from '../../play-real/api.ts';
 import type { Sites } from '../../sites.ts';
 import type { Keep, QuestSet, QuestWorld } from '../api.ts';
 import { adoptPerson, type Adopted } from '../hooks.ts';
+import { castName, fitsLook, shownLook, suitsName } from '../persona.ts';
+import type { Stamped } from '../../persona.ts';
 
 export const xz = (o: { position: { x: number; z: number } }): XZ => [o.position.x, o.position.z];
 export const me = (ctx: Ctx): XZ => xz(ctx.services.player);
@@ -20,7 +22,8 @@ export const layoutOf = (pts: readonly XZ[]) => pts.map((p) => `${Math.round(p[0
 export const layer = (ctx: Ctx | undefined): QuestWorld | undefined => ctx?.services?.questWorld;
 
 export function cast(ctx: Ctx, a: Actor, role: Role, activity: ActivityInfo | null, name?: string) {
-  safely(() => ctx.services.real?.person(a, { role, activity, source: 'missions', ...(name ? { name } : {}) }), null);
+  const look = shownLook(a, undefined, { name, role }, ctx.services.characters);
+  safely(() => ctx.services.real?.person(a, { role, activity, source: 'missions', ...(a.gender ? { look, ...(name ? { name: castName(name, look) } : {}) } : name ? { name } : {}) }), null);
 }
 const shaken = (ctx: Ctx, a: Actor) => {
   const p = ctx.services.real?.find(a) as Cast | null | undefined;
@@ -45,6 +48,7 @@ export interface GuestOpts {
   bye?(a: Actor, won: boolean): number;
   home?(a: Actor): Guest['home'];
   fits?(a: Actor): boolean;
+  look?: Stamped;
   role?: Role;
   name?: string;
 }
@@ -76,7 +80,7 @@ export function guest(ctx: Ctx, sites: Sites, set: QuestSet, id: string, o: Gues
     reuse: (g) => {
       if (g!.out) { g!.a = g!.out.release(); g!.out = null; }
       const a = g!.a;
-      if (!a || a.state === 'removed' || shaken(ctx, a) || (o.fits && !o.fits(a))) return false;
+      if (!a || a.state === 'removed' || shaken(ctx, a) || (o.fits && !o.fits(a)) || !suitsName(a, o.name) || (o.look && !fitsLook(a, o.look))) return false;
       g!.home = undefined; g!.gone = -1; g!.wait = 0;
       a.stop(); a.play('idle');
       join(g!);

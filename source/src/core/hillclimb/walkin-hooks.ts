@@ -17,7 +17,11 @@ export class Hooks {
   put<T extends object, K extends keyof T>(o: T, k: K, mine: T[K]) {
     const r = o as Any, own = Object.hasOwn(r, k), was = r[k];
     r[k] = mine;
-    this.undo.push(() => { if (r[k] !== mine) { unlink(r[k], mine, was, own); return; } if (own) r[k] = was; else delete r[k]; });
+    const put = r[k];
+    this.undo.push(() => {
+      if (r[k] !== mine && (put === was || r[k] !== put)) { unlink(r[k], mine, was, own); return; }
+      if (own) r[k] = was; else delete r[k];
+    });
   }
   wrap<T extends object, K extends keyof T>(o: T, k: K, make: (was: T[K]) => T[K]) { this.put(o, k, make((o as Any)[k].bind(o))); }
   get<T extends object, K extends keyof T>(o: T, k: K, make: (was: () => T[K]) => () => T[K]) {

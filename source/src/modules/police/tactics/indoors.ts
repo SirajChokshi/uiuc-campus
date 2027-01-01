@@ -4,6 +4,7 @@ import { wrapAngle, yawFromDir } from '../../../core/geo.ts';
 import { GROUP } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Anim, Appearance, Character } from '../../characters/api.ts';
+import { newOfficer, settle, shownBy } from '../people-cops/persona.ts';
 import { approach } from '../driver.ts';
 import { delayFor as entryDelay } from '../footcops/rules.ts';
 import { FloorPath } from '../footcops/floorpath.ts';
@@ -13,7 +14,7 @@ import type { Brawler } from '../footcops/scuffle.ts';
 import { clamp } from '../nav.ts';
 
 interface Crumb { x: number; y: number; z: number }
-interface Follower { position: THREE.Vector3; yaw: number; ch: Character; i: number; speed: number; anim: string; n: number; sees: boolean; direct: boolean; way: Crumb | null; down: boolean; lent?: Brawler }
+interface Follower { position: THREE.Vector3; yaw: number; ch: Character; look?: Appearance; i: number; speed: number; anim: string; n: number; sees: boolean; direct: boolean; way: Crumb | null; down: boolean; lent?: Brawler }
 
 const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 1.1);
 
@@ -38,6 +39,7 @@ export class Indoors {
   private replan = 0;
   private held = false;
   faces: Appearance[] = [];
+  known = 0;
   borrowed: (r: { ch: Character }) => boolean = () => false;
   letGo: () => void = () => {};
 
@@ -153,8 +155,9 @@ export class Indoors {
     if (!e) { this.waited += 0.5; this.eta = 0.5; return; }
     this.first = e; this.waited = n ? 0 : this.halls.shown ? 0 : 4;
     const at = e.at;
-    const ch = this.ctx.services.characters.create((this.faces[n] ??= { outfit: 'police', seed: 4001 + n * 977 + Math.floor(Math.abs(p.x)), backpack: false }));
-    const r: Follower = { position: new THREE.Vector3(at.x, at.y, at.z), yaw: yawFromDir(p.x - at.x, p.z - at.z), ch, i: Math.max(0, e.i), speed: 0, anim: '', n, sees: false, direct: false, way: null, down: false };
+    const C = this.ctx.services.characters, asked = settle(C, this.faces[n] ?? newOfficer(C, 4001 + n * 977 + Math.floor(Math.abs(p.x)))), ch = C.create(asked);
+    const look = (this.faces[n] = shownBy(C, ch, asked) ?? asked);
+    const r: Follower = { position: new THREE.Vector3(at.x, at.y, at.z), yaw: yawFromDir(p.x - at.x, p.z - at.z), ch, look, i: Math.max(0, e.i), speed: 0, anim: '', n, sees: false, direct: false, way: null, down: false };
     ch.object.position.copy(r.position); ch.object.rotation.y = r.yaw;
     this.ctx.scene.add(ch.object);
     this.squad.push(r);

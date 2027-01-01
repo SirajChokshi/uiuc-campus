@@ -1,4 +1,6 @@
 import type { AppIcon, ButtonSpec, Child, Color, Content, Glyph, Kit, LiveMap, MapSpec, RowSpec } from './api.ts';
+import type { Gender } from '../../characters/api.ts';
+import { faceOf } from './avatar.ts';
 import { tap } from './focus.ts';
 import { filled } from './nav-scheme.ts';
 import { glyph } from './glyphs.ts';
@@ -66,13 +68,16 @@ export function appIcon(i: AppIcon, size?: number) {
 }
 
 const AVATARS = ['blue', 'orange', 'purple', 'green', 'pink', 'teal', 'indigo', 'red'];
-export function avatar(o: { name: string; color?: Color; glyph?: Glyph; emoji?: string; size?: number }) {
-  let n = 0; for (const ch of o.name) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  const words = o.name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean);
+export function avatar(o: { name: string; color?: Color; glyph?: Glyph; emoji?: string; size?: number; gender?: Gender }) {
+  const who = faceOf(o);
+  let n = 0; for (const ch of who.name) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  const words = who.name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean);
   const first = (w: string) => [...w][0];
   const ini = (words.length ? first(words[0]) + (words.length > 1 ? first(words[words.length - 1]) : '') : '').toUpperCase();
-  const face = o.emoji ? el('span', 'ph-emoji', o.emoji) : o.glyph ? glyph(o.glyph) : ini || glyph('person-fill');
-  return sized(tint(div('ph-avatar', face), o.color ?? (ini || o.emoji || o.glyph ? AVATARS[n % AVATARS.length] : 'gray')), o.size);
+  const face = who.emoji ? el('span', 'ph-emoji', who.emoji) : o.glyph ? glyph(o.glyph) : ini || glyph('person-fill');
+  const e = sized(tint(div('ph-avatar', face), o.color ?? (ini || who.emoji || o.glyph ? AVATARS[n % AVATARS.length] : 'gray')), o.size);
+  if (who.gender) e.setAttribute('data-gender', who.gender);
+  return e;
 }
 
 const leads = new WeakMap<Element, number>();

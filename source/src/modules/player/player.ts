@@ -1,3 +1,4 @@
+import { aboutPlayer, playerGender, playerPronouns, playerVoice } from './voice/gender.ts';
 import { landing } from '../../cutover/build-bounds.ts';
 import { mayHarm, refuse, refuseBy } from '../../core/peaceful-vehicles.ts';
 import { sunk } from './sunk-floor.ts';
@@ -108,6 +109,11 @@ export class Player implements PlayerService {
   readonly position = new THREE.Vector3();
   readonly velocity = new THREE.Vector3();
   readonly character: Character;
+  private get self() { const S = this.ctx.services; return { characters: S.characters, homes: S.homes, player: this }; }
+  get gender() { return playerGender(this.self); }
+  get voice() { return playerVoice(this.self); }
+  get pronouns() { return playerPronouns(this.self); }
+  about(text: string) { return aboutPlayer(this.self, text); }
   yaw = 0;
   mode: PlayerMode = 'foot';
   vehicle: Vehicle | null = null;

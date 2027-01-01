@@ -8,6 +8,7 @@ import type { EngageOptions, MeleeBody, MeleeOutcome, MeleeWho } from '../melee/
 import type { Foe } from '../melee/foe.ts';
 import type { Ground } from '../melee/footing.ts';
 import type { Move } from '../melee/rules.ts';
+import { carrying } from '../voice/fighter.ts';
 import { Adapter, type Surroundings } from './adapter.ts';
 import { CastBody } from './cast.ts';
 import { rise, type Riser } from './rise.ts';
@@ -32,7 +33,7 @@ const guard = <T>(f: () => T, or: T): T => { try { return f(); } catch (e) { con
 export const isBody = (w: unknown): w is MeleeBody => !!w && (w as MeleeBody).brawler === true;
 const sound = (b: MeleeBody) => !!b.position && typeof b.move === 'function' && Number.isFinite(b.position.x + b.position.y + b.position.z);
 const takeActor = (L: Lender, ped: Ped) => L.street()?.take(ped, true) ?? null;
-const standIn = (b: MeleeBody): Ped => ({ id: b.id, position: b.position, get yaw() { return b.yaw; }, get state() { return 'npc'; } });
+const standIn = (b: MeleeBody, c?: Ctx['services']['characters']): Ped => carrying({ id: b.id, position: b.position, get yaw() { return b.yaw; }, get state() { return 'npc'; } }, () => b, c);
 
 export class Lending {
   private L: Lender;
@@ -138,7 +139,7 @@ export class Lending {
 
   fit(b: MeleeBody) { if (!peacefulStarts()) return false; return b instanceof Adapter ? b.ready() : b instanceof CastBody ? b.borrow() : sound(b); }
   actorOf(b: MeleeBody) { return b instanceof CastBody ? b.actor : undefined; }
-  standIn(o: Offered): Ped { return (this.names.get(o) ?? this.names.set(o, { id: -2, get position() { return o.who.position; }, state: 'npc' }).get(o))!; }
+  standIn(o: Offered): Ped { return (this.names.get(o) ?? this.names.set(o, carrying({ id: -2, get position() { return o.who.position; }, state: 'npc' }, () => o.lent ?? o.who, this.L.ctx.services?.characters)).get(o))!; }
   private names = new WeakMap<Offered, Ped>();
 
   joined(f: Foe) { if (f.body instanceof CastBody) f.body.bind(f); else this.grab(f.body, f); }
@@ -238,7 +239,7 @@ export class Lending {
       if (f) return { foe: f };
       if (this.L.falling(w) || !this.fit(w)) return null;
       if ((w as Riser).person) return { b: w, ped: (w as Riser).person!, actor: (w as Riser).walker };
-      return w instanceof CastBody ? { b: w, ped: w.actor.ped!, actor: w.actor } : { b: w, ped: standIn(w) };
+      return w instanceof CastBody ? { b: w, ped: w.actor.ped!, actor: w.actor } : { b: w, ped: standIn(w, this.L.ctx.services?.characters) };
     }
     const S = this.L.street(), ped = (w as Actor).ped ?? (w as Ped);
     if (!S || !ped?.position) return null;

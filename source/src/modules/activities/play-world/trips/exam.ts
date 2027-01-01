@@ -4,13 +4,14 @@ import type { Anim } from '../../../characters/api.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { PackHost } from '../../packs.ts';
 import { local, type Route } from '../../packs/roadtrips/routes.ts';
-import { dressed } from '../../packs/roadtrips/trip.ts';
 import { kit } from '../../plan.ts';
 import { bayAt } from '../../play-remix/exam/bay.ts';
 import { across, spotAt, type Spot } from '../../play-remix/exam/layout.ts';
 import { rngFrom, type Sites } from '../../sites.ts';
 import type { Area } from '../api.ts';
 import { TripWorld, type CarWant, type Want } from './cast.ts';
+import { castLook } from '../persona.ts';
+import { examinerLook } from './persona.ts';
 
 const FLEET: Partial<Record<Spot['id'], { kind: VehicleKind; color: string; lead: number }>> = {
   jam: { kind: 'van', color: '#e07b1f', lead: 0 },
@@ -18,7 +19,7 @@ const FLEET: Partial<Record<Spot['id'], { kind: VehicleKind; color: string; lead
 };
 const place = (p: XZ) => `${Math.round(p[0])},${Math.round(p[1])}`;
 
-export const examiner = (ctx: Ctx, at: XZ, yaw: number): Want => ({ look: dressed(ctx, { seed: 8123, outfit: 'casual', shirt: '#5a6b7d', backpack: false }, 'male', /professor/), at, yaw, rider: true });
+export const examiner = (ctx: Ctx, at: XZ, yaw: number): Want => ({ look: examinerLook(ctx.services.characters), at, yaw, rider: true });
 
 export function stretch(r: Route, a: number, b: number, rad: number, off?: number): Area {
   const at = (d: number) => (off === undefined ? r.inLane(d) : across(r, d, off)), path: XZ[] = [], end = Math.min(b, r.length);
@@ -30,7 +31,7 @@ export function stretch(r: Route, a: number, b: number, rad: number, off?: numbe
 export function castOf(r: Route, spot: Spot, anim: Anim = 'idle'): { who: string; w: Want } | null {
   if (!spot.kerb || spot.id === 'sneak') return null;
   const who = `exam:${spot.id}@${place(spot.kerb)}`;
-  return { who, w: { look: kit.student(rngFrom(who)), at: spot.kerb, yaw: kit.yawTo(spot.kerb, r.inLane(spot.s - 8)), anim, walkUp: true } };
+  return { who, w: { look: castLook(kit.student(rngFrom(who)), { role: 'passer-by' }), at: spot.kerb, yaw: kit.yawTo(spot.kerb, r.inLane(spot.s - 8)), anim, walkUp: true } };
 }
 
 export function carFor(r: Route, spot: Spot) {

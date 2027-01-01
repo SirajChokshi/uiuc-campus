@@ -10,6 +10,8 @@ import type { Sim } from '../sim.ts';
 import type { View } from '../view.ts';
 import { Cast } from './cast.ts';
 import { shielded, type Sight } from './cover.ts';
+import { fitHandover } from './handover.ts';
+import { keepPersona, settled, useLooks, useRedraw } from './persona.ts';
 import { doorway, rider } from './rider.ts';
 import { watchBrawl } from '../entry-pal/brawl.ts';
 
@@ -55,8 +57,14 @@ export function installActors(ctx: Ctx, svc: PedestriansService, sim: Sim, view:
   let cast: Cast | null = null;
   const fight = watchBrawl(ctx, sim.focus);
   const looking = new Set<Lively>();
-  const release = (a: Agent) => { const c = fullOf(a); if (c && looking.delete(c)) c.lookAt?.(null); view.release(a); };
+  const release = (a: Agent) => { const c = fullOf(a); if (c && looking.delete(c)) c.lookAt?.(null); view.release(a); keepPersona(a); };
+  useLooks(() => s.characters);
+  useRedraw((a) => view.release(a));
+  const wheels = new WeakMap<object, unknown>();
+  fitHandover(svc, sim);
   svc.spawnActor = (at, yaw, opts) => {
+    fitHandover(svc, sim);
+    try { if (opts?.appearance) opts = settled(opts); } catch (e) { console.warn('[actors]', e); }
     cast ??= new Cast(sim, ctx.rng('actors'), {
       slice: 2, brawl: fight.brawl,
       sight: cameraSight(ctx, sim),
@@ -105,13 +113,14 @@ export function installActors(ctx: Ctx, svc: PedestriansService, sim: Sim, view:
   const wheel = new WeakMap<object, unknown>();
   return (dt: number) => {
     fight.hear();
+    fitHandover(svc, sim);
     if (!cast) return;
     fight.update(dt);
     cast.update(dt, s.vehicles?.all ?? []);
     for (const c of looking) if (!c.object.parent) { c.lookAt?.(null); looking.delete(c); }
     for (const a of cast.list) {
       const v = a.driving ? a.vehicle : null;
-      if (v && wheel.get(v) !== a) { wheel.set(v, a); s.characters?.setDriver?.(v, a.body.look); }
+      if (v && (wheel.get(v) !== a || wheels.get(v) !== a.appearance)) { wheel.set(v, a); wheels.set(v, a.appearance); s.characters?.setDriver?.(v, a.appearance); }
       const c = fullOf(a.body);
       if (!c?.lookAt) continue;
       const gaze = directed(a.body, ctx.time) ?? a.gaze;

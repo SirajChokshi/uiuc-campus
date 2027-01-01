@@ -1,5 +1,6 @@
 import { SOUNDS, group } from '../catalog.ts';
 import type { Synth } from '../dsp.ts';
+import { formants, voiceHz } from '../voice/synth.ts';
 import { arc, body, contact, rustle, texture } from './strokes.ts';
 import { hiss } from './impact-sound.ts';
 import { decay, glue, lay, swell } from './kit.ts';
@@ -79,10 +80,11 @@ function grunt(s: Synth, t: number, f: number, dur = 0.22, to = 0.8) {
   const l = s.layer(dur);
   l.tone(f, { wave: 'saw', to: f * to, dur, a: 0.02, r: dur * 0.5, vib: [28, 0.03] });
   l.noise({ f: 1000, dur, amp: 0.15, a: 0.02, r: dur * 0.5 });
-  s.mix(l.layer(dur).mix(l).filter('bp', 650, 2.5), t, 1.2);
-  s.mix(l.filter('bp', 1150, 3), t, 0.8);
+  const up = formants(f);
+  s.mix(l.layer(dur).mix(l).filter('bp', 650 * up, 2.5), t, 1.2);
+  s.mix(l.filter('bp', 1150 * up, 3), t, 0.8);
 }
 
 const voice = group('Fight voices', { level: 0.14, vars: 3, jitter: 0.07, range: 6, gap: 0.06 });
-if (!SOUNDS.has('grunt_effort')) voice('grunt_effort', 'Short effort grunt when throwing a punch', 0.3, (s) => { grunt(s, 0, s.rand(120, 165), 0.15, 0.95); }, { level: 0.05, gap: 0.1 });
-if (!SOUNDS.has('grunt_heavy')) voice('grunt_heavy', 'Harder grunt on a heavy hit or knockdown', 0.6, (s) => { grunt(s, 0, s.rand(105, 150), 0.38, 0.7); }, { level: 0.085, gap: 0.15 });
+if (!SOUNDS.has('grunt_effort')) voice('grunt_effort', 'Short effort grunt when throwing a punch', 0.3, (s) => { grunt(s, 0, voiceHz(s.rng()), 0.15, 0.95); }, { level: 0.05, gap: 0.1 });
+if (!SOUNDS.has('grunt_heavy')) voice('grunt_heavy', 'Harder grunt on a heavy hit or knockdown', 0.6, (s) => { grunt(s, 0, voiceHz(s.rng() * 0.7), 0.38, 0.9); }, { level: 0.085, gap: 0.15 });

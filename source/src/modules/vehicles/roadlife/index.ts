@@ -14,6 +14,7 @@ import { JackFeel } from '../carin/feel.ts';
 import { jackHolds, keepWay, keptWay } from '../carin/state.ts';
 import { Object3D, Vector3 } from 'three';
 import { Comers } from '../ncrowd/comers.ts';
+import { borrowFreeFirst, borrowKept, borrowKnow, borrowLock, borrowMayNow, borrowOffered, borrowPrompt, borrowQuiet, borrowTick, borrowUnlock } from '../peaceful-entry/borrow.ts';
 import { restsNow } from '../entry-riders/crash.ts';
 import { yawForward, yawFromDir } from '../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../core/physics.ts';
@@ -115,6 +116,7 @@ export class RoadLife {
     this.people = new People(ctx, this.ground, this.rng, this.doors, (v) => this.kept(v));
     this.comers = new Comers(ctx, { all: host.all, unpark: (v) => host.unpark?.(v), target: () => this.target, kept: (v) => this.kept(v), parking: lot.parking }, this.people, ctx.rng('comers'));
     this.people.blink = (v) => this.comers.blink(v);
+    borrowKnow(this);
   }
 
   start() {
@@ -153,7 +155,7 @@ export class RoadLife {
 
   status(veh: Vehicle): VehicleStatus {
     const v = veh as Car, l = this.lives.get(v), condition = conditionOf(v.health, v.flooded);
-    return { condition, drivable: condition !== 'wrecked' && condition !== 'flooded', flipped: upness(v) < 0.5, water: v.depth, locked: !!l?.lock };
+    return { condition, drivable: condition !== 'wrecked' && condition !== 'flooded', flipped: upness(v) < 0.5, water: v.depth, locked: !!borrowLock(v, l?.lock) };
   }
 
   setLocked(veh: Vehicle, locked: boolean, o: LockOpts = {}) {
@@ -167,7 +169,7 @@ export class RoadLife {
   holdDriver(veh: Vehicle, reason: string | null) { const v = veh as Car; if (v?.alive) this.lives.of(v).hold = reason; }
   setDamageRules(veh: Vehicle, r: DamageOpts | null) { const v = veh as Car; if (v?.alive) this.lives.of(v).rules = r && { ...r }; }
   findSpawnSpot(kind: VehicleKind, x: number, z: number, o?: SpawnSpotOpts) { return this.ground.find(kind, x, z, o); }
-  kept(v: Car) { const l = this.lives.get(v); return !!l && !!(l.lock || l.hold || l.rules); }
+  kept(v: Car) { const l = this.lives.get(v); return borrowKept(v) || !!l && !!(l.lock || l.hold || l.rules); }
   forget(v: Car) {
     const l = this.lives.get(v);
     if (l) { l.alarm?.loop?.stop(); this.lives.map.delete(v); }
@@ -196,22 +198,22 @@ export class RoadLife {
     if (this.target || !this.free) return null;
     const { x, z } = this.ctx.services.player.velocity, sp = Math.hypot(x, z);
     const v = sp > 2 ? this.choose(null, Math.min(1.8, sp * EARLY)) : null;
-    return v && !v.spec.two && !this.lives.get(v)?.lock && catchesEarly(v) ? v : null;
+    return v && !v.spec.two && !borrowLock(v, this.lives.get(v)?.lock) && catchesEarly(v) ? v : null;
   }
   private whyNot() {
     const p = this.ctx.services.player.position, [fx, fz] = yawForward(this.ctx.services.player.cameraYaw ?? this.ctx.services.player.yaw);
     let near: Car | null = null, d = 3;
     for (const v of this.host.all) {
       const dx = v.position.x - p.x, dz = v.position.z - p.z;
-      if (Math.abs(dx) > 12 || Math.abs(dz) > 12 || v.spec.two || !v.enterable || Math.abs(v.position.y - p.y) > 2.5 || !mayDrive(v)) continue;
+      if (Math.abs(dx) > 12 || Math.abs(dz) > 12 || v.spec.two || !borrowOffered(v) || Math.abs(v.position.y - p.y) > 2.5 || !mayDrive(v)) continue;
       const g = gapTo({ x: v.position.x, z: v.position.z, yaw: v.yaw, w: v.spec.w, l: v.spec.l, seat: 0 }, p.x, p.z);
       if (g < d && (v.disabled ? g < 2.4 : grabbable(v.speed) ? g < 2.2 && this.aftOfCab(v, p) : dx * fx + dz * fz > 0)) { d = g; near = v; }
     }
-    if (near) this.refuse(near.flooded ? 'The engine is flooded' : near.disabled ? 'This car is wrecked' : grabbable(near.speed) ? 'Get in by the door at the front' : 'That car is moving too fast');
+    if (near && !borrowQuiet(near)) this.refuse(near.flooded ? 'The engine is flooded' : near.disabled ? 'This car is wrecked' : grabbable(near.speed) ? 'Get in by the door at the front' : 'That car is moving too fast');
   }
 
   private cabOnly(v: Car) {
-    if (v.spec.l < 7 || !AMBIENT.has(v.owner) || this.kept(v)) return false;
+    if (v.spec.l < 7 || !AMBIENT.has(v.owner) || (this.kept(v) && !borrowKept(v))) return false;
     const hw = v.spec.w / 2;
     const open = (s: number, dz: number) => {
       const a = spot(v, s * hw, 0.8, v.seat.z + dz), b = spot(v, s * (hw + 1), 0.8, v.seat.z + dz);
@@ -219,7 +221,7 @@ export class RoadLife {
     };
     return (open(-1, -0.3) && open(-1, 0.3)) || (open(1, -0.3) && open(1, 0.3));
   }
-  private aftOfCab(v: Car, p: V3) { return v.spec.l >= 7 && Math.abs(frame(v, p.x, p.z)[1] - v.seat.z) > CAB_REACH && !this.lives.get(v)?.lock && this.cabOnly(v);
+  private aftOfCab(v: Car, p: V3) { return v.spec.l >= 7 && Math.abs(frame(v, p.x, p.z)[1] - v.seat.z) > CAB_REACH && !borrowLock(v, this.lives.get(v)?.lock) && this.cabOnly(v);
   }
 
   private choose(prev: Car | null, early: number): Car | null {
@@ -230,20 +232,20 @@ export class RoadLife {
     let best: Car | null = null, score = Infinity;
     for (const v of this.host.all) {
       const dx = x - v.position.x, dz = z - v.position.z;
-      if (Math.abs(dx) > 13 || Math.abs(dz) > 13 || !v.enterable || !grabbable(v.speed, v === prev, v.spec.two)) continue;
+      if (Math.abs(dx) > 13 || Math.abs(dz) > 13 || !borrowOffered(v) || !grabbable(v.speed, v === prev, v.spec.two)) continue;
       const l = this.lives.get(v);
-      if (v.disabled || l?.lock?.hidden || shielded(v)) continue;
+      if (v.disabled || borrowLock(v, l?.lock)?.hidden || shielded(v)) continue;
       const rise = v.position.y - y;
       if (!mayDrive(v)) continue;
       if (rise < -2.2 || (rise > 2.2 && (rise > v.spec.h + 1 || upness(v) > 0.5))) continue;
-      const bias = (l?.lock ? 1.2 : v.owner === 'activities' ? -1 : v === this.last ? -0.35 : 0) + (v.health < CRITICAL ? 0.6 : 0);
+      const bias = (borrowLock(v, l?.lock) ? 1.2 : v.owner === 'activities' ? -1 : v === this.last ? -0.35 : 0) + (v.health < CRITICAL ? 0.6 : 0);
       const c = { x: v.position.x, z: v.position.z, yaw: v.yaw, w: v.spec.w, l: v.spec.l, seat: v.seat.z, two: v.spec.two, bias };
       let k = offerScore(s, c, v === prev, early);
       if (k < score && v.spec.l >= 7 && offerScore(s, { ...c, cab: true }, v === prev, early) === Infinity && this.cabOnly(v)) k = Infinity;
       if (k < score && !coverMayWalk(v)) continue;
       if (k < score && this.reachable(p.position, v)) { score = k; best = v; }
     }
-    return best;
+    return borrowFreeFirst(this.host.all, best, prev, (q) => this.choose(q, early));
   }
 
   private reachable(p: V3, v: Car) {
@@ -257,6 +259,7 @@ export class RoadLife {
 
   label(v: Car) {
     if (!mayDrive(v)) return '';
+    const says = borrowPrompt(v); if (says) return says;
     const lock = this.lives.get(v)?.lock;
     if (lock) return lock.reason ? `Locked: ${lock.reason}` : `${v.name} is locked`;
     if (v.spec.two) return `${v.driver === 'ai' && !coverTheftOff() ? 'Steal' : 'Ride'} ${v.name}`;
@@ -269,12 +272,14 @@ export class RoadLife {
   exitLabel(v: Car) { return this.lives.get(v)?.hold ? 'Stay in the vehicle' : null; }
 
   board(v: Car) {
-    if (!mayDrive(v)) return;
+    if (!mayDrive(v) || !borrowMayNow(v)) return;
+    borrowUnlock(v);
     if (!v.spec.two && !this.approach?.car && !keptWay(v)) keepWay(v, chooseWay(this.ctx, v, this.ctx.services.player.position));
     if (this.approach?.board(v)) return;
     if (!coverMayWalk(v)) { keepWay(v, null); return; }
     const lock = this.lives.get(v)?.lock;
     if (!lock && theftAllowed() && this.breakIns.board(v)) return;
+    if (!lock && borrowQuiet(v) && !grabbable(v.speed, true, v.spec.two)) { keepWay(v, null); return; }
     if (!lock && this.righting?.ask(v, () => this.board(v))) return;
     if (!lock) {
       if (!grabbable(v.speed, true, v.spec.two)) { keepWay(v, null); if (!v.spec.two) this.refuse('That car is moving too fast'); return; }
@@ -285,9 +290,9 @@ export class RoadLife {
     }
     keepWay(v, null);
     this.sound('door_locked', 1, v.position); this.buzz(0.2, 90);
-    this.toast(lock.reason ?? 'This vehicle is locked', 2.2);
+    if (lock.reason || !borrowQuiet(v)) this.toast(lock.reason ?? 'This vehicle is locked', 2.2);
     this.flash(v);
-    this.ctx.events.emit('vehicle:locked', { vehicle: v });
+    if (lock.reason || !borrowQuiet(v)) this.ctx.events.emit('vehicle:locked', { vehicle: v });
   }
 
   private flash(v: Car) {
@@ -422,7 +427,7 @@ export class RoadLife {
     const struck = mine && (v === mine ? o : o === mine ? v : undefined);
     if (!struck || struck.spec.two || !AMBIENT.has(struck.owner)) return;
     const l = this.lives.of(struck);
-    if (struck === o && was === 'parked' && o.owner === 'vehicles' && o.health > 0 && dv > 4 && this.rng() < 0.4) {
+    if (theftAllowed() && struck === o && was === 'parked' && o.owner === 'vehicles' && o.health > 0 && dv > 4 && this.rng() < 0.4) {
       for (const q of this.lives.map.values()) if (q.alarm) return;
       l.alarm = { until: this.ctx.time + 8, loop: S.audio?.loop('car_alarm', { at: o.position, volume: 0.6 }) ?? null };
       o.indicator = 'hazard';
@@ -458,6 +463,7 @@ export class RoadLife {
 
 
   update(dt: number) {
+    borrowTick();
     const held = this.host.current;
     if (held && inTransit(this.ctx)) this.halting.drop();
     if (held && this.halting.due(dt, held)) {
@@ -466,6 +472,7 @@ export class RoadLife {
     } else if (!held) this.halting.drop();
     const now = this.ctx.time, mine = this.host.current;
     if (!mine && !this.target && this.ctx.input.pressed('vehicle') && this.free && !this.ctx.interactions.active.some((q) => q.action === 'vehicle')) this.whyNot();
+    borrowTick();
     this.righting?.update(dt);
     this.doors.update(dt, mine);
     openForDriver(dt);

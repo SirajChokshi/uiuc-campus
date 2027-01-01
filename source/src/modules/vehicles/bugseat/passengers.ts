@@ -1,11 +1,12 @@
 import type { Ctx } from '../../../core/types.ts';
-import type { Appearance, Character } from '../../characters/api.ts';
+import type { Character, CharactersService } from '../../characters/api.ts';
 import type { CabinSeat, SeatRole } from '../cabinfit/api.ts';
 import { chooseSeat } from '../cabinfit/cabin.ts';
 import { drivesAlone } from '../ngarage/alone.ts';
 import type { Car } from '../vehicle.ts';
 import { hasOwnDoor, inSeat } from '../entry-riders/sameSeat.ts';
 import { coverRobbed } from '../peaceful-cover/off.ts';
+import { leavingPassenger, noteWalker, passengerOf, seatedPassenger, type Person, onFoot } from '../occupant.ts';
 
 const SHARE: Partial<Record<Car['kind'], number>> = { taxi: 0.4, suv: 0.35, sedan: 0.25, hatchback: 0.25, pickup: 0.2, sports: 0.2, van: 0.15 };
 const LINES = ['Hey! I was riding in that!', 'Whoa, whoa! Let me out!', 'Take it, I’m gone!', 'Are you kidding me?'];
@@ -29,20 +30,21 @@ export function passengerSeats(v: Car, seats: readonly CabinSeat[]): CabinSeat[]
   return out;
 }
 
-export function passengerLook(v: Car, k: number): Appearance {
-  if (v.kind === 'police' && v.cabin?.partner) return v.cabin.partner;
-  return { seed: v.id * 7919 + 211 + k * 53, outfit: mix(v.id * 7 + k) < 0.5 ? 'student' : 'casual', backpack: false };
+export function passengerLook(v: Car, k: number, C?: CharactersService): Person {
+  return passengerOf(C, v, k, v.cabin?.partner);
 }
+passengerLook.body = (C: CharactersService, v: Car, k: number) => seatedPassenger(C, v, k, v.cabin?.partner);
 export function noteFront(v: Car, on: boolean) { if (on) front.add(v); else front.delete(v); }
 
 export function bailOut(ctx: Ctx, v: Car, riders: readonly Character[], seats: readonly CabinSeat[]) {
   left.add(v); front.delete(v);
   const P = ctx.services.pedestrians, robbed = coverRobbed(v);
   riders.forEach((ch, k) => {
-    const look = ch.appearance ?? passengerLook(v, k), at = v.cabin!.doorAt(seats[k]);
+    const look = leavingPassenger(ctx.services.characters, v, k, ch, v.cabin?.partner), at = v.cabin!.doorAt(seats[k]);
     ch.object.removeFromParent(); ch.dispose();
-    const a = P?.spawnActor?.(at, v.yaw, { appearance: look, anim: 'idle', greet: false, indoor: false });
+    const a = P?.spawnActor?.(at, v.yaw, { ...onFoot(look), anim: 'idle', greet: false, indoor: false });
     if (!a) return;
+    noteWalker(ctx.services.characters, a, look);
     inSeat(v.cabin, seats[k], () => a.enter?.(v, { seat: 'passenger', role: roleOf(v), instant: true }));
     const off = () => { if (a.dismiss) void a.dismiss({ run: robbed, delay: robbed ? 0 : 3 }); else a.remove(); };
     if (robbed && a.flee) void a.flee({ x: v.position.x, z: v.position.z }, { distance: 25, time: 8, line: k ? undefined : LINES[v.id % LINES.length] }).then(off, off);

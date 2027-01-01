@@ -1,3 +1,5 @@
+import { voiceFor } from '../../play-story/people.ts';
+import { drivers, lookOf } from './common.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
@@ -43,8 +45,9 @@ export class Mouth {
 }
 
 export function shout(ctx: Ctx, v: Vehicle, who: string, text: string) {
-  const { x, y, z } = v.position;
-  ctx.events.emit('ped:say', { text, x, y: y + v.size.y + 0.7, z, ped: { id: v.id, position: v.position, state: 'drive' }, name: who, kind: 'greet' });
+  const { x, y, z } = v.position, look = drivers.get(v) ?? lookOf(who, { seed: v.id * 7919, role: 'driver' });
+  const ped = { id: v.id, position: v.position, state: 'drive', gender: look.gender, role: look.role, appearance: look, voice: voiceFor(look, who) };
+  ctx.events.emit('ped:say', { text, x, y: y + v.size.y + 0.7, z, ped, name: who, kind: 'greet', gender: ped.gender, voice: ped.voice });
 }
 
 export function bystander(ctx: Ctx, at: XZ, lines: readonly string[], rng: () => number) {
@@ -52,7 +55,7 @@ export function bystander(ctx: Ctx, at: XZ, lines: readonly string[], rng: () =>
   const ped = ctx.services.pedestrians?.near(at[0], at[1], 12).find((p) => /^(walk|wait|idle|chat|cross|sit)$/.test(p.state) && Math.hypot(p.position.x - me.x, p.position.z - me.z) < 15);
   if (!ped) return false;
   const { x, y, z } = ped.position;
-  ctx.events.emit('ped:say', { text: fresh(lines, rng), x, y: y + 1.95, z, ped, kind: 'greet' });
+  ctx.events.emit('ped:say', { text: fresh(lines, rng), x, y: y + 1.95, z, ped, kind: 'greet', gender: ped.gender, voice: ped.voice });
   return true;
 }
 

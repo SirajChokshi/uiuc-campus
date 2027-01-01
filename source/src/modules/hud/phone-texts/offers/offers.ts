@@ -1,5 +1,8 @@
 import type { ActivityInfo } from '../../../activities/api.ts';
 import type { Desk, Job } from '../../../activities/phone-offers/hook.ts';
+import { sameGender } from '../../../characters/api.ts';
+import { hostsActivity } from '../../../activities/phone-offers/people.ts';
+import { written } from '../../phone-messages/persona.ts';
 import type { Attachment, Contact, PhoneService, Reply, TextSpec } from '../../phone-os/api.ts';
 import { calmAbout, offerAllowed } from '../../peaceful-texts/desk.ts';
 import { calmPlay, calmText, jobAllowed, textAllowed } from '../../peaceful-texts/judge.ts';
@@ -96,7 +99,7 @@ export class Offers {
 
   private register(c: Contact) {
     const had = this.M.get(c.id), other = had?.openers ?? c.openers;
-    const { openers: _, ...merged } = { ...c, ...strip(had) };
+    const { openers: _, ...merged } = { ...c, ...strip(had, this.M.restored?.(c.id)) };
     if (!this.met.has(c.id)) { this.M.contact(other ? { ...merged, openers: other } : merged); return; }
     this.M.contact({ ...merged, openers: () => {
       const first = other ? [...safe(other, [])] : [];
@@ -213,9 +216,23 @@ export class Offers {
     if (!ids?.length) return undefined;
     return speaker(ids.map((k) => this.M.get(k) ?? { id: k, name: k }), ask, back, this.rng)?.id;
   }
-  private static id(p: Pitch) { return `p:${p.from}:${lines(p.open)[0] ?? ''}`; }
+  private static id(p: Pitch) { return `p:${p.from}:${written(lines(p.open)[0] ?? '')}`; }
 
-  private facts(j: Job): Facts {
+  private words = (id: string) => (s: string) => this.M.words?.(s, id) ?? written(s);
+
+  private hosted(j: Job, pool: Pitch[]) {
+    const host = j.host, desk = this.o.desk();
+    if (!host || !desk?.person) return pool;
+    const own = pool.filter((p) => {
+      const id = p.by ?? p.from, who = desk.person!(id);
+      return !!who && who.gender === host.gender && (host.name ? who.name === host.name : hostsActivity(id, j.a.id));
+    });
+    if (own.length) return own;
+    const alike = sameGender(pool, host.gender, (p) => desk.person!(p.by ?? p.from)?.gender ?? null);
+    return alike.concat(pool.filter((p) => !desk.person!(p.by ?? p.from)));
+  }
+
+  private facts(j: Job, who: string): Facts {
     const a = j.a, P = this.phone, me = P.me();
     const place = plainPlace(safe(() => (a.dynamic ? P.placeName() : P.placeName(a.at)), ''));
     const d = a.dynamic || !a.at ? 0 : Math.hypot(a.at[0] - me[0], a.at[1] - me[1]);
@@ -224,6 +241,7 @@ export class Offers {
       pay: j.pay > 0 ? P.fmt.money(j.pay) : '',
       dist: d > 0 ? P.fmt.dist(d) : '',
       about: about(calmAbout(j.fresh?.text || (j.invited ? j.pitch : a.description)), 130) || about(calmAbout(j.pitch)),
+      words: this.words(who),
     };
   }
 
@@ -232,13 +250,13 @@ export class Offers {
     const { list, stock } = this.pitches(j);
     let pool = from ? list.filter((p) => p.from === from) : list;
     if (from && !pool.length) pool = list.filter((p) => p.by === from).map((p) => ({ ...p, from, by: undefined }));
-    const idle = pool.filter((p) => !this.waiting(p.from)), other = idle.filter((q) => !this.said.rank(Offers.id(q)) && !this.recent.lately(`c:${q.from}`, 3));
+    const idle = this.hosted(j, pool.filter((p) => !this.waiting(p.from))), other = idle.filter((q) => !this.said.rank(Offers.id(q)) && !this.recent.lately(`c:${q.from}`, 3));
     const p = this.said.pick(other.length ? other : idle, Offers.id, this.rng);
     if (!p) return false;
     const pitch = ready(p, { kind: j.a.kind, known: this.known, stock });
     pitch.by ??= this.voice(pitch.from);
     if (this.waiting(pitch.from)) return false;
-    const facts = this.facts(j);
+    const facts = this.facts(j, pitch.by ?? pitch.from);
     let text = bubbles(pitch.open, facts);
     if (j.fresh && !stock) text = [...text, ...bubbles([`oh also: ${j.fresh.title} just opened up.`, calmAbout(j.fresh.text)], facts)];
     if (!text.length) text = [facts.name];
@@ -308,7 +326,7 @@ export class Offers {
       const pitch = ready(src.from === from ? src : { ...src, from, by: undefined }, { kind: job.a.kind, known: this.known, stock });
       if (pitch.from !== from) continue;
       if (by && this.known(by)) pitch.by = by; else pitch.by ??= this.voice(from);
-      const facts = this.facts(job), text = bubbles(pitch.open, facts);
+      const facts = this.facts(job, pitch.by ?? from), text = bubbles(pitch.open, facts);
       const o = this.make(job, pitch, facts, t, !!(f & ASKED), text);
       if (calmPlay() && !this.mayOpen(o, text)) { this.hidden.push(row); continue; }
       const left = Math.min(ends - this.clock(), PACE.late);
@@ -549,13 +567,14 @@ export class Offers {
       .map((c) => ({ ...c, r: this.said.rank(c.k) || this.rng() / 2 - 1 }))
       .sort((x, y) => x.r - y.r);
     for (const { a, k, i } of chat.slice(0, CHATS)) {
-      const v = /\{place\}/.test(a.say + lines(a.back).join()) ? { place: plainPlace(safe(() => this.phone.placeName(), '')) } : {};
+      const by = this.voice(id, a.say, lines(a.back));
+      const v = { ...(/\{place\}/.test(a.say + lines(a.back).join()) ? { place: plainPlace(safe(() => this.phone.placeName(), '')) } : {}), words: this.words(by ?? id) };
       out.push({ id: `offers.chat${i}`, text: say(a.say, v), run: () => {
         this.rest(k, CHAT_REST);
         this.said.note(k);
         this.react(id, a.react);
         const back = bubbles(a.back, v);
-        if (back.length) this.reply(id, back, a.say);
+        if (back.length) this.send({ from: id, by, text: back });
       } });
     }
     return out;
@@ -584,8 +603,9 @@ export class Offers {
 }
 
 function safe<T>(f: () => T, d: T): T { try { return f(); } catch { return d; } }
-function strip(c?: Contact): Partial<Contact> {
-  if (!c || Object.keys(c).every((k) => k === 'id' || k === 'name')) return {};
+const SAVED = new Set(['id', 'name', 'gender', 'role', 'identity', 'voice', 'pronouns', 'service']);
+function strip(c?: Contact, restored?: boolean): Partial<Contact> {
+  if (!c || restored || Object.keys(c).every((k) => SAVED.has(k))) return {};
   const { openers: _, ...rest } = c;
   return rest;
 }

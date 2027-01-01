@@ -1,3 +1,4 @@
+import { playerGender } from '../voice/gender.ts';
 import * as THREE from 'three/webgpu';
 import { wrapAngle } from '../../../core/geo.ts';
 import type { Ctx, Quality } from '../../../core/types.ts';
@@ -102,7 +103,7 @@ export class CabinRide {
         this.seat = riderSeat(cabin.seats, taken, car.trailer?.joint.z); this.stand = null;
         const C = this.ctx.services.characters;
         if (this.seat && C && !this.body) {
-          this.body = C.create({ outfit: 'player', seed: this.ctx.config.seed, backpack: false });
+          this.body = C.create({ outfit: 'player', seed: this.ctx.config.seed, backpack: false, gender: playerGender(this.ctx.services) });
           this.body.play('drive', 0); this.body.update(1.5);
         }
         if (this.body) { if (this.seat) cabin.sit(this.body.object, this.seat); else this.body.object.removeFromParent(); }

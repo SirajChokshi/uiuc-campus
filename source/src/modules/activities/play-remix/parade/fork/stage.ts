@@ -12,6 +12,7 @@ import { kerbSpots, onRoute } from '../route.ts';
 import { jostle } from '../temper.ts';
 import { closing, finaleScore, legacy, titleFor, type Legacy, type Variant } from './legacy.ts';
 import { memory } from './offers.ts';
+import { castLook } from '../../persona.ts';
 
 export const CAP = 32;
 export const LEAST = 20;
@@ -43,7 +44,7 @@ export class Finale {
       kerbSpots(S, path, q.s, each + (avoid.length ? 8 : 2)).filter((p) => !h.seen(p) && avoid.every((a) => dist(a, p) > 5)).slice(0, each).forEach((p, n) => {
         const boo = k < heckle && n === 1;
         if (boo) k++;
-        const look = boo ? kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }) : fanLook(c, n, h.rng);
+        const look = boo ? castLook(kit.student(h.rng, { outfit: 'casual', shirt: RIVALS.shirt, backpack: false }), { role: 'prankster' }) : fanLook(c, n, h.rng);
         const f = h.person(p, kit.yawTo(p, q.at), look, 'idle', { role: 'extra', judge: (o) => { if (o.byPlayer) jostle(h, o, 0.03); return true; } });
         if (!f) return;
         f.play(boo ? 'hands_on_hips' : fanIdle(c, n), 'wave');

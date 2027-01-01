@@ -9,8 +9,10 @@ import { careFor, driveLen, shownLen, findVenue, forgetPlaces, guessed, used } f
 import { DEFS } from './registry.ts';
 import { allowedVariants, kindAllowed, planAllowedVariant } from '../../peaceful-missions/jobs/variants.ts';
 import type { Plan } from './rounds.ts';
+import type { Gender } from '../../../characters/api.ts';
+import { castCall, drawName, NAMES } from './people.ts';
 
-export const NAMES = ['Avery', 'Bea', 'Cyrus', 'Dina', 'Eli', 'Farah', 'Gus', 'Hana', 'Ivo', 'June', 'Kofi', 'Lucia', 'Milo', 'Noor', 'Otis', 'Paloma', 'Quinn', 'Rosa', 'Sami', 'Tess', 'Umar', 'Vera', 'Wes', 'Yuki', 'Zane'];
+export { NAMES };
 const shuffled = <T>(a: readonly T[], rng: Rng) => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 
 export const brief = (n: number) => `${callsAt(n)} calls${wavesAt(n).some((w) => w > 1) ? ', some at once,' : ''} building to a rush.`;
@@ -19,7 +21,7 @@ const seen: { kind: string; variant: string }[] = [];
 export function forgetShifts() { seen.length = 0; forgetPlaces(); }
 const lately = (f: (s: { kind: string; variant: string }) => boolean, n = 5) => seen.slice(-n).reduce((t, s, i, a) => t + (f(s) ? (i + 1) / a.length : 0), 0);
 
-export interface Base { roads: Roads; home: XZ; level: number; rng: Rng; rough: boolean; care: Dest[]; names: string[]; strict?: boolean }
+export interface Base { roads: Roads; home: XZ; level: number; rng: Rng; rough: boolean; care: Dest[]; names: string[]; seed?: number; drawn?: Record<string, Gender>; strict?: boolean }
 
 export function planCtx(b: Base, o: Partial<PlanCtx> & { from: XZ }, mid?: XZ): PlanCtx {
   const c: PlanCtx = {
@@ -32,7 +34,12 @@ export function planCtx(b: Base, o: Partial<PlanCtx> & { from: XZ }, mid?: XZ): 
       }
       return findVenue(b.roads, q, ask);
     },
-    name: () => { if (!b.names.length) b.names = shuffled(NAMES, b.rng); return b.names.pop()!; },
+    name: (role = 'patient') => {
+      if (b.seed === undefined) b.seed = Math.floor(b.rng() * 1e6);
+      const { name, gender } = drawName(b.names, `${b.seed}:${b.names.join()}`, role);
+      (b.drawn ??= {})[name] = gender;
+      return name;
+    },
     drive: (x, y) => driveLen(b.roads, x, y),
     ...o,
   };
@@ -65,7 +72,7 @@ function lay(roads: Roads, from: XZ, level: number, rng: Rng, rough: boolean) {
   const k = hardness(level), calls: Plan['calls'] = [];
   const avoid = () => [start.center, ...b.care.map((d) => d.stop.center), ...calls.map((c) => c.stop.center)];
   let prev = start.center;
-  const add = (s: CallSpec, wave: number) => { s.stop.leg = driveLen(roads, prev, s.stop.center); calls.push({ ...s, wave }); prev = s.end; };
+  const add = (s: CallSpec, wave: number) => { castCall(s, b.drawn); s.stop.leg = driveLen(roads, prev, s.stop.center); calls.push({ ...s, wave }); prev = s.end; };
 
   if (forced) {
     for (const f of forced.calls) {

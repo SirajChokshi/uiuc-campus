@@ -1,3 +1,4 @@
+import { reloadEnds } from '../activities/free-roam/waits/state.ts';
 import { CAP, heldNote } from '../../core/hillclimb/gpuloss/glrecover-fallback.ts';
 import { QUALITIES, storeQuality } from '../../core/quality.ts';
 import type { Quality } from '../../core/types.ts';
@@ -26,7 +27,7 @@ export function graphicsPicker(app: App, nav: Nav, how: How) {
   let at = Math.max(0, all.indexOf(now)), busy = false;
   const label = now === 'auto' ? `Auto (${pretty(quality)})` : pretty(quality);
   const keeps = how.title ? 'Reloads the game.' : !how.canSave ? 'Reloads the game where you stand. Progress is not kept in this session.'
-    : app.ctx.services.activities?.objective && !app.ctx.state.flags['activities.intro.resume'] ? 'Reloads here and ends this activity. Progress is kept.' : 'Reloads the game. Progress and position are kept.';
+    : reloadEnds(app.ctx) ? 'Reloads here and ends this activity. Progress is kept.' : 'Reloads the game. Progress and position are kept.';
   const held = (pick?: Pick) => heldNote(pretty(CAP), pick);
   const idle = held() || `Pick a level to apply it. ${keeps}`;
   const note = text('span', 'gc-gfx-note', idle);

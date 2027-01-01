@@ -1,4 +1,5 @@
 import type { CabbyCar, DrivePhase, Earnings, LiveRide, Receipt, RideOffer } from '../cabby-core/api.ts';
+import { aboutRider } from '../cabby-core/gender.ts';
 import { TIER_NAMES } from '../cabby-core/parts.ts';
 import { distance, mileage } from '../controls/units.ts';
 
@@ -43,7 +44,7 @@ export function summary(phase: DrivePhase, car: CabbyCar | null, offer: RideOffe
     case 'offer': return offer ? `New ride · ${money(offer.fare)} to ${offer.dropoff.name}` : 'New ride';
     case 'toPickup': return `Pick up ${o?.rider.name ?? 'your rider'}${last}`;
     case 'boarding': return `Waiting for ${o?.rider.name ?? 'your rider'}${last}`;
-    case 'riding': return `Drive ${o?.rider.name ?? 'your rider'} to ${o?.dropoff.name ?? 'their stop'}${last}`;
+    case 'riding': return `Drive ${o?.rider.name ?? 'your rider'} to ${o?.dropoff.name ?? (o ? aboutRider('{his} stop', o.rider) : 'their stop')}${last}`;
     case 'dropoff': return `Dropping off ${o?.rider.name ?? 'your rider'}${last}`;
     case 'receipt': return receipt ? `Earned ${money(receipt.total)} · ${stars(receipt.stars)}` : 'Ride complete';
     default: { const never: never = phase; return never; }

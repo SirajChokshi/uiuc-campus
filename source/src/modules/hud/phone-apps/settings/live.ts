@@ -1,4 +1,5 @@
 import type { Glyph, LiveActivity } from '../../phone-os/api.ts';
+import { companyOf } from '../../casey-objective/words.ts';
 
 export interface Shown { key: string; a: LiveActivity }
 
@@ -42,7 +43,7 @@ export const glyphKey = (g: Glyph | undefined) => (g === undefined ? '' : typeof
 export const shapeOf = (s: Shown | undefined) => (s ? `${s.key}|${s.a.app}|${glyphKey(s.a.glyph)}|${s.a.color ?? ''}` : '');
 
 
-export interface Goal { title?: string; text?: string; timeLeft?: number; progress?: string; target?: readonly [number, number] }
+export interface Goal { company?: string; title?: string; text?: string; timeLeft?: number; progress?: string; target?: readonly [number, number] }
 export interface Run { id: string; kind: string; name: string; color?: string }
 
 export function counted(s: string | undefined): { text: string; v: number } | null {
@@ -69,8 +70,9 @@ export function objectiveLive(o: {
   const extra = String(goal.progress ?? '').trim();
   const tail = [extra && extra !== short ? extra : '', far && far !== short ? `${far} away` : ''].filter(Boolean).join(' · ');
   const detail = [title && text !== title ? text : '', tail].filter(Boolean).join(text && !/[.!?]$/.test(text) ? ' · ' : ' ');
+  const all = [detail, ...companyOf(goal, run)].filter(Boolean).join('\n');
   return {
-    app: 'activities', title: title || text, detail: detail || undefined, short: short || undefined,
+    app: 'activities', title: title || text, detail: all || undefined, short: short || undefined,
     glyph: o.glyph ?? 'flag', color: timed && goal.timeLeft! <= 10 ? 'red' : run?.color || 'orange',
     progress: count?.v,
   };

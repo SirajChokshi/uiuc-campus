@@ -1,3 +1,4 @@
+import type { Gender } from '../../../../characters/api.ts';
 import { pickupKindAllows } from '../../../peaceful-missions/jobs/pickup.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import type { Anim } from '../../../../characters/api.ts';
@@ -15,11 +16,13 @@ import { clamp, mix, mmss, paceScore } from '../rules.ts';
 import { fit, local, rel, rowNear, type Pose, type Row } from './layout.ts';
 import { due, up, where } from './live.ts';
 import { Hollering, Scuffs, WINCE } from './scuffs.ts';
-import { BOXED, fill, NAMES, type BoxedTale } from './tales.ts';
+import { BOXED, fill, witnessName, witnessNamer, type BoxedTale } from './tales.ts';
 import { lowBodies, lowest, roofLimit } from './view.ts';
 import { renameCar, scrapCar, settleCar } from '../../../play-world/garage/keep.ts';
+import { nthNamed, seatDriver } from '../../persona.ts';
+import { driverOf, friendGender, friendLook, houseRole } from '../people.ts';
 
-interface Guest { at: XZ; name: string; pose: Anim; clue: string; owner: boolean }
+interface Guest { at: XZ; name: string; gender?: Gender; pose: Anim; clue: string; owner: boolean }
 interface Data { row: Row; crowd: XZ; guests: Guest[]; gap: number; par: number }
 
 export type Out = 'asked' | 'squeezed';
@@ -53,7 +56,8 @@ class Boxed implements Gig {
   private exit: XZ[] = [];
   private frontAt = 0;
 
-  constructor(r: Run, o: Offer<Data>) { this.r = r; this.o = o; this.d = o.data; this.tale = BOXED.find((v) => v.id === o.variant) ?? BOXED[0]; this.home = o.data.row; }
+  constructor(r: Run, o: Offer<Data>) { this.r = r; this.o = o; this.d = o.data; this.tale = BOXED.find((v) => v.id === o.variant) ?? BOXED[0]; this.home = o.data.row;
+    this.d.guests.forEach((g) => { g.name = witnessName(friendGender(g.name, o.place.name), g.name, this.d.guests.map((q) => q.name)); }); }
   private get owner() { return this.crowd.find((q) => q.g.owner)!; }
   private get S() { return this.r.ctx.services; }
 
@@ -93,7 +97,7 @@ class Boxed implements Gig {
     this.S.vehicles.setDamageRules?.(car, { floor: 70, scale: 0.4 });
     r.cleanup(() => this.S.vehicles.setDamageRules?.(car, null));
 
-    this.crowd = this.d.guests.map((g) => ({ g, asked: false, off: () => {}, f: r.person(g.at, kit.yawTo(g.at, this.d.crowd) + (g.at === this.d.crowd ? 1 : 0), { name: g.name, anim: g.pose, role: 'extra' }) }));
+    this.crowd = this.d.guests.map((g) => ({ g, asked: false, off: () => {}, f: r.person(g.at, kit.yawTo(g.at, this.d.crowd) + (g.at === this.d.crowd ? 1 : 0), { name: g.name, look: friendLook(g.name, this.o.place.name, 'bystander', 0, g.gender), anim: g.pose, role: 'extra' }) }));
     this.tale.props.forEach((ids, i) => {
       const p = local(this.home, -4 + i * 5, dist(row.at, row.curb) + 2.6);
       if (!r.sites.blocked(p, 1.2) && !r.sites.onRoadway(p) && this.d.guests.every((g) => dist(g.at, p) > 2.5)) r.prop(ids, p, this.home.yaw + Math.PI / 2, 'table');
@@ -165,6 +169,7 @@ class Boxed implements Gig {
     const r = this.r, v = this.front, f = this.owner?.f;
     if (!v || this.left) return;
     this.left = true; this.debug.seat = this.wait;
+    if (this.owner && f?.actor.vehicle !== v) seatDriver(r.ctx.services.characters, v, driverOf(this.owner.g.name, houseRole('driver', this.o.place.name), this.owner.g.gender));
     if (up(f)) {
       if (f.actor.vehicle === v && f.actor.state === 'ride') v.unoccupied = true;
       else if (f.actor.vehicle === v || !r.seen(f.at) || dist(f.at, where(v)) < 4) { void f.actor.enter?.(v, { seat: 'driver', instant: true }); v.unoccupied = true; }
@@ -369,7 +374,7 @@ export const boxed = gigDef<Data>({
     const along = rng() < 0.5 ? 1 : -1, want = local(row, along * (14 + rng() * 6), 9);
     let crowd = sites.open(want, 20, 1.5);
     if (!sites.clearLine(row.curb, crowd) || sites.fenced(row.curb, crowd)) crowd = sites.nearby(row.curb, 14, 22, row.yaw + (along > 0 ? -0.5 : Math.PI + 0.5));
-    const k = Math.floor(rng() * NAMES.length), own = Math.floor(rng() * v.poses.length), turn = rng() * 6.28;
+    const k = Math.floor(rng() * 1000), own = Math.floor(rng() * v.poses.length), turn = rng() * 6.28;
     const guests: Guest[] = [];
     v.poses.forEach(([pose, clue], i) => {
       let at = crowd;
@@ -377,7 +382,8 @@ export const boxed = gigDef<Data>({
         at = sites.nearby(crowd, 5 + j * 0.5, 7 + j, turn + (i / v.poses.length) * Math.PI * 2 + j * 0.7);
         if (guests.every((g) => dist(g.at, at) > 6) && !sites.fenced(row.curb, at) && sites.clearLine(row.curb, at)) break;
       }
-      guests.push({ at, name: NAMES[(k + i) % NAMES.length], pose, clue, owner: i === own });
+      const { name, gender } = nthNamed(witnessNamer, i, k, { role: houseRole('bystander', place.name) });
+      guests.push({ at, name, gender, pose, clue, owner: i === own });
     });
     const car = b.car(['sedan', 'hatchback', 'suv']), c = b.client, w = { c: c.name, w: c.whose, car: car.name, p: place.name };
     const stand = local(row, -3, dist(row.at, row.curb) + 0.8);

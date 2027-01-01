@@ -1,3 +1,4 @@
+import { shownGender } from '../nstory/persona.ts';
 import type { XZ } from '../../../core/data.ts';
 import { yawFromDir } from '../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../core/physics.ts';
@@ -38,7 +39,7 @@ function curtain(root: HTMLElement | undefined, on: boolean) {
   hud.classList.toggle(MARK, on);
 }
 
-const eyesOf = (p: Person) => (p.who.sex === 'female' ? 1.55 : 1.64);
+const eyesOf = (p: Person) => (shownGender(p) === 'female' ? 1.55 : 1.64);
 const bodyOf = (p: Person, at: XZ = p.at): Body => ({ x: at[0], y: p.y, z: at[1], eyes: eyesOf(p) });
 
 class Conversation {

@@ -1,13 +1,16 @@
+import type { Gender, ModelInfo } from '../../../characters/api.ts';
+import { actorOf, castAs, recastActor } from '../../play-story/people.ts';
 import { ticked } from '../../keys-story/words.ts';
 import { Vector3, type Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../../core/geo.ts';
 import { GROUP, type V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
+import { watchErrands } from '../../companions/errands.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
 import type { FxKind, FxOpts } from '../../../fx/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
-import { errandRegular } from '../../missions/regulars.ts';
+import { errandLook } from './look.ts';
 import type { Markers } from '../../fx.ts';
 import { dist, type Path } from '../../graph.ts';
 import type { Icon } from '../../icons.ts';
@@ -70,8 +73,9 @@ export class Person {
 
   constructor(st: Stage, name: string, at: XZ, yaw: number, look: Appearance, anim: Anim, named: boolean, had?: Actor) {
     this.st = st; this.name = name; this.heading = yaw; this.rest = anim;
-    const peds = st.s.ctx.services.pedestrians, opts = { appearance: look, anim, greet: false, invulnerable: true, indoor: false, ...(named ? { name } : {}) };
+    const peds = st.s.ctx.services.pedestrians, worn = castAs(look, { name, role: look.role || 'student' }, st.s.ctx.services.characters), opts = { ...actorOf(worn, look.role), anim, greet: false, invulnerable: true, indoor: false, ...(named ? { name } : {}) };
     let a: Actor | null = had ?? null;
+    recastActor(a, worn, named ? name : undefined);
     if (!a) try { a = peds?.spawnActor?.(at, yaw, opts) ?? null; } catch (e) { console.warn('[errands] actor', e); }
     this.actor = a;
     if (a) { a.play(anim); this.sync(); }
@@ -256,11 +260,12 @@ export abstract class Stage {
 
   after(t: number, fn: () => void) { this.timers.push({ t, fn }); }
 
-  cast(seed: number, sex: 'male' | 'female', role: 'young' | 'grown' = 'young'): Appearance {
-    const known = errandRegular(this.s.ctx.services.characters, seed);
-    if (known) { if (known.model) this.used.add(known.model); return known; }
-    const fits = role === 'young' ? /^(student|grad_student|casual|fan)?$/ : /^(professor|researcher|clerk|receptionist|casual)$/;
-    const list = (this.s.ctx.services.characters?.models?.() ?? []).filter((m) => m.sex === sex && m.outfit !== 'player' && m.outfit !== 'police' && fits.test(m.occupation ?? '') && !/winter/i.test(m.season) && !this.used.has(m.id))
+  cast(seed: number, given?: Gender, role: 'young' | 'grown' = 'young', name?: string, part?: string): Appearance {
+    return errandLook(this.s.ctx.services.characters, this.used, seed, given, role, name, part, this.dressed ? (m, gender) => this.dressed(seed, gender, role, m ? [m] : []) : undefined);
+  }
+
+  private dressed(seed: number, sex: Gender, role: 'young' | 'grown', picked: ModelInfo[]): Appearance {
+    const list = picked.slice()
       .sort((a, b) => (a.id < b.id ? -1 : 1));
     const plainJob = role === 'grown' ? list.filter((m) => m.occupation !== 'casual') : list, pool = plainJob.length ? plainJob : list;
     const m = pool[seed % Math.max(1, pool.length)];
@@ -270,9 +275,10 @@ export abstract class Stage {
   }
 
   person(name: string, at: XZ, look: Appearance, anim: Anim = 'idle', facing: XZ = this.here, named = true) {
+    look = castAs(look, { name, role: look.role || 'student' }, this.s.ctx.services.characters);
     const c = this.world?.cast(name, at, kit.yawTo(at, facing), look, anim, named, !this.people.length);
     const p = new Person(this, name, at, kit.yawTo(at, facing), look, anim, named, c?.a);
-    if (c) { this.people.push(p); this.world!.enrol(p, () => errandPerson(this, p, c.m.look, named)); if (c.walk) p.walk(c.walk, 3, () => p.face(facing)); return p; }
+    if (c) { this.people.push(p); this.world!.enrol(p, () => errandPerson(this, p, castAs(c.m.look, { name, role: look.role, gender: look.gender }, this.s.ctx.services.characters), named)); if (c.walk) p.walk(c.walk, 3, () => p.face(facing)); return p; }
     this.people.push(p); errandPerson(this, p, look, named);
     return p;
   }
@@ -398,3 +404,5 @@ export function staged<T extends Stage>(make: (s: Session) => T, beats: Beat<T>[
 }
 
 useSurveyor((s) => Object.assign(Object.create(Stage.prototype) as Stage, { s, used: new Set() }));
+
+watchErrands(Stage.prototype, Person.prototype);

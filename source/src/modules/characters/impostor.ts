@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Model, Piece } from './authored.ts';
 import { kitLevel, type Assembly, type KitLevel } from './kit/assemble.ts';
+import { shownBy } from './identity/gender.ts';
 import { packed } from './kit/cast.ts';
 import { SLOTS, partKey, type Channel, type KitLook, type Slot } from './kit/format.ts';
 import { STYLE, bit, type Look, type Part } from './looks.ts';
@@ -122,7 +123,7 @@ function standIn(m: Model, B: Seen): Partial<Look> | null {
   const skin = typical(B.skin), shirt = typical([...B.chest, ...B.arm, ...B.arm]), pants = typical(B.thigh);
   if (!skin || !shirt || !pants) return null;
   const bare = (cloth: C, part: C | null) => !!part && apart(part, skin) < 50 && apart(part, skin) < apart(part, cloth);
-  const has = (t: RegExp) => m.tags.some((g) => t.test(g)), female = !!m.female;
+  const has = (t: RegExp) => m.tags.some((g) => t.test(g)), female = shownBy(m) === 'female';
   const hair: Part = female ? 'hairLong' : 'hairCrop';
   const hat = m.role === 'police' ? bit('policeCap') : has(/^beanie$/) ? bit('beanie') : has(/^cap$/) ? bit('cap') : 0;
   const hairC = hex(typical(B.hair) ?? [30, 24, 20]), pack = typical(B.pack) ?? shirt;

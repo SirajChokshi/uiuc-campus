@@ -14,6 +14,9 @@ import { aboveBar, BAR, GUIDE_KEY, GuideBar, pressAgain } from '../nwater/guide.
 import { climbSaid } from '../nwater/tidy.ts';
 import { drawPlanPursuers, planPursuers } from '../move-action/indoors.ts';
 import { clamp, dist, pathLength } from '../util.ts';
+import { addCompany } from '../casey-objective/line.ts';
+import { planTag } from '../casey-objective/tag.ts';
+import { companyOf } from '../casey-objective/words.ts';
 import { counters, floorsSaid, goalsFor, legTo, listedOn, nearestLevel, type Goal, type Leg } from './goals.ts';
 import { backdrop, compass, drawPlan, edgeMark, ghost, pip, plate, ring, SIGN, Surroundings, TINT, walkLine, waySign } from './paint.ts';
 import { fold, generic } from './names.ts';
@@ -124,7 +127,7 @@ export class IndoorView {
     const app = this.app, ctx = app.ctx, mine = I.plan(I.level)!;
     this.I = I; this.pick = null; this.p = null; this.guide.reset(); this.navAt = app.nav.target;
     this.hood = new Surroundings(ctx, I, union([mine.bounds, ...I.storeys.flatMap((s) => (s.rooms.length ? [boundsOf(s.rooms.flatMap((r) => r[0]))] : []))]));
-    this.goals = [];
+    this.goals = []; this.goalKey = this.goalNow();
     try {
       const main = goalsFor(ctx, I, {
         goal: app.goal.target, goalColor: app.goal.color || MAP.objective, path: app.goal.prescribed ? app.goal.line() : undefined,
@@ -151,10 +154,13 @@ export class IndoorView {
   get ready() { return !!this.I; }
   resume(live: Spot[]) {
     const was = this.goals.find((q) => q.role === 'waypoint'), nav = this.app.nav;
+    if (this.goalKey !== this.goalNow()) { this.open(this.I!, live); return; }
     if (!!was === !!nav.target && (!was || (was.name === (nav.name || 'Waypoint') && this.navAt && dist(this.navAt, nav.target!) < 1))) { this.dirty = true; return; }
     this.open(this.I!, live);
   }
   private navAt: XZ | null = null;
+  private goalKey = '';
+  private goalNow() { const o = this.app.ctx.services.activities?.objective; return o ? `${o.title}|${(o.text ?? '').replace(/\d+/g, '0')}|${o.company ?? ''}|${!!o.companyLead}|${o.companyLead ? o.target : ''}` : ''; }
   close() { this.I = this.p = this.hood = null; this.goals = []; this.legs.clear(); this.hits = []; this.pick = null; this.guide.reset(); this.held.clear(); this.nav.clear(); this.rows = []; this.floorList.replaceChildren(); this.canvas.width = this.canvas.height = 1; }
 
   private get mine() { return this.p!.level === this.I!.level; }
@@ -246,7 +252,7 @@ export class IndoorView {
       else if (q.level !== I.level) detail = this.name(q.level) + (leg?.way ? ` · ${leg.way.kind === 'elevator' ? 'take the elevator' : leg.way.kind === 'stairs' ? 'take the stairs' : leg.way.name}` : '');
       else trail = this.fmt(leg?.path.length ? pathLength(leg.path) : dist(I.me, q.at));
       const el = row(q.name, detail, chip(q.icon, q.color), trail);
-      el.style.setProperty('--c', q.color); el.classList.add('gc-plan-goal');
+      el.style.setProperty('--c', q.color); el.classList.add('gc-plan-goal'); addCompany(el, q, this.app.ctx.services.activities?.active);
       this.add(ofGoal(q), el);
     }
     const far = (a: XZ) => (mine ? dist(a, I.me) : 0), trail = (a: XZ) => (mine ? this.fmt(dist(a, I.me)) : undefined);
@@ -508,6 +514,10 @@ export class IndoorView {
       }
       if (force) { const tx = X(0), ty = y + r + 14 > H - 14 ? y - r - 14 : y + r + 14; boxes.push([tx - hw, ty - 11, tx + hw, ty + 11]); tags.push(() => plate(g, s, tx, ty, c, c)); }
     };
+    const goalTag = (q: Goal, s: string, x: number, y: number) => {
+      const t = planTag(g, s, companyOf(q, this.app.ctx.services.activities?.active), x, y, [Math.max(0, Math.min(A.L, W * 0.4) - 20), A.T - 10, W - 50, A.B + 10], q.color, (l) => this.width(l, 600, 12.5));
+      boxes.push(t.room); tags.push(t.draw);
+    };
     const note = (s: string, x: number, y: number, r: number, wt: number, sz: number, c: string) => notes.push(() => {
       const hw = this.width(s, wt, sz) / 2 + 3;
       for (const dy of [r + 10, -r - 11]) if (free(x - hw, y + dy - 8, x + hw, y + dy + 8)) { label(g, s, x, y + dy, wt, sz, c); return; }
@@ -544,7 +554,8 @@ export class IndoorView {
         const X = x, Y = y;
         hold(x, y, 18);
         top.push(() => { if (s < 1) edgeMark(g, X, Y, Math.atan2(dx, -dy), q.color); disc(g, X, Y, hot ? 14 : 12, q.color, q.icon, q.glyph); hit(X, Y, 14, t); });
-        tag(`${clip(q.name, 24)} · ${q.level === null ? this.app.fmtDist(this.far(q)) : q.level === p.level ? this.fmt(dist(I.me, q.at)) : this.name(q.level)}`, x, y, 18, q.color, true);
+        if (q.role === 'goal') goalTag(q, `${q.name} · ${q.level === null ? this.app.fmtDist(this.far(q)) : q.level === p.level ? this.fmt(dist(I.me, q.at)) : this.name(q.level)}`, x, y);
+        else tag(`${clip(q.name, 24)} · ${q.level === null ? this.app.fmtDist(this.far(q)) : q.level === p.level ? this.fmt(dist(I.me, q.at)) : this.name(q.level)}`, x, y, 18, q.color, true);
         continue;
       }
       if (!vis(x, y)) continue;
@@ -553,12 +564,13 @@ export class IndoorView {
         if (!strong && !free(x - r, y - r, x + r, y + r)) continue;
         hold(x, y, r + 2); hit(x, y, r, t);
         (strong ? top : mid).push(() => { if (strong || hot) halo(g, x, y, 34, q.color, 0.6); if (q.role === 'goal') dest(g, x, y, 10, q.color); else if (q.role === 'waypoint') pin(g, x, y, 10, q.color); else disc(g, x, y, hot ? r + 2 : r, q.color, q.icon, q.glyph); });
-        if (strong || !q.minor) tag(clip(q.name, 32), x, y, r + 4, q.color, strong); else note(q.name, x, y, r, 600, 12, '#f2f5fa');
+        if (q.role === 'goal') goalTag(q, q.name, x, y); else if (strong || !q.minor) tag(clip(q.name, 32), x, y, r + 4, q.color, strong); else note(q.name, x, y, r, 600, 12, '#f2f5fa');
       } else if (!q.minor || chosen) {
         hold(x, y, 13); hit(x, y, 13, t);
         mid.push(() => ghost(g, x, y, hot ? 14 : 12, q.color, this.rank(q.level!) > now));
         const led = [...via.values()].some((o) => o.q === q);
-        tag(led ? clip(q.name, 24) : `${clip(q.name, 24)} · ${bare(this.name(q.level))}`, x, y, 14, q.color, strong && !led);
+        if (q.role === 'goal') goalTag(q, led ? q.name : `${q.name} · ${bare(this.name(q.level))}`, x, y);
+        else tag(led ? clip(q.name, 24) : `${clip(q.name, 24)} · ${bare(this.name(q.level))}`, x, y, 14, q.color, strong && !led);
       }
     }
 

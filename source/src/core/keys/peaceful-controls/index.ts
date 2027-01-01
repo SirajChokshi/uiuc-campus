@@ -2,13 +2,14 @@
 
 
 import { allows } from '../../peaceful.ts';
+import { borrowOffer } from '../../peaceful-keys/borrow.ts';
 import { roughIn } from '../../peaceful-keys/words.ts';
 import { BUTTONS, CONTEXTS, EXTRA, KEYS, useIn, type Button, type Context, type Slot, type Use } from '../scheme.ts';
 
 export const mayFight = () => allows('fight');
 
 const FIGHT = new Set(['heavy', 'guard', 'dodge', 'block', 'punch', 'jab', 'shove', 'throw', 'grab', 'clinch', 'counter', 'parry', 'strike', 'melee', 'fight', 'tackle', 'kick', 'haymaker', 'combo', 'attackkey', 'attack', 'vehiclefire', 'steal', 'carjack', 'hijack', 'breakin', 'takedown', 'surrender', 'ram']);
-const ROUGH_ID = /punch|fight|attack|melee|shove|tackle|jab|uppercut|haymaker|brawl|clinch|counter|dodge|guard|wrestle|steal|carjack|hijack|weapon/i;
+const ROUGH_ID = /punch|fight|attack|melee|shove|tackle|jab|uppercut|haymaker|brawl|clinch|counter|dodge|guard|wrestle|steal|carjack|hijack|weapon|hotwire|lockpick|breakin|shoplift|pickpocket/i;
 const KNOWN = new Set<string>([...Object.keys(EXTRA), 'forward', 'back', 'left', 'right', 'sprint', 'jump', 'interact', 'vehicle', 'heal', 'horn', 'radio', 'camera', 'map', 'phone', 'unstick', 'walk', 'pause', 'lights', 'time', 'weather', 'lookLeft', 'lookRight', 'skateboard', 'slide', 'more', 'tuner', 'move', 'steer', 'pedals', 'look', 'updown']);
 
 export const contextAllowed = (c: string) => mayFight() || c !== 'fight';
@@ -83,6 +84,7 @@ export function offerAllowed(a: string, c: Context, label = '', marks?: Marks, w
   const play = !!marks?.play || work;
   const shared = a === 'attack' || a === 'vehicleFire';
   if (!actionAllowed(a, c) && !(shared && c === 'foot' && (rough === false || play || PLAY.test(label)))) return false;
+  if (a === 'vehicle' && c === 'foot') { const b = borrowOffer(label, a); if (b !== null) return b; }
   if (rough === false) return true;
   if (AT_SOMEONE.test(label)) return false;
   const k = roughWords(label, play);

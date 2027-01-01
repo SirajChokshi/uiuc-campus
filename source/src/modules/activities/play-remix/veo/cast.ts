@@ -1,5 +1,4 @@
 import type { XZ } from '../../../../core/data.ts';
-import type { Appearance } from '../../../characters/api.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { dist } from '../../graph.ts';
 import type { Session } from '../../packs.ts';
@@ -15,9 +14,12 @@ import type { QuestSet } from '../../play-world/index.ts';
 import { kit } from '../../plan.ts';
 import type { CastOpts } from './api.ts';
 import { costOf, forgivable, ONLOOKER, REACT } from './temper.ts';
+import { castGender, castLook, type CastLook, castNameFor, keptFits, settleLook } from '../persona.ts';
+import { LEAD } from './api.ts';
+import { leadLook } from './robin.ts';
 
 interface Member { p: Person; hold: Hold | null; gone: boolean; own: boolean; last: number; set: QuestSet; id: string }
-interface Kept extends Body { hold: Hold | null; m: Member | null; judge: ((f: Offence) => boolean) | null }
+interface Kept extends Body { look?: CastLook; hold: Hold | null; m: Member | null; judge: ((f: Offence) => boolean) | null }
 
 export const xz = (v: { position: { x: number; z: number } }): XZ => [v.position.x, v.position.z];
 
@@ -39,7 +41,11 @@ export class Cast {
     const { s } = this, pose = (o.pose && anim(s.ctx, o.pose)) || 'idle';
     let id = castId(s.ctx, set, key, at);
     for (let i = 1; set.get<Kept>(id)?.m; i++) id = `${key}~${i}`;
-    const b = cast(s.ctx, s.sites, set, id, at, () => stand(s, set, name, at, o)) as Kept, p = b.p;
+    const want = wearer(name, o), was = set.get<Kept>(id);
+    name = castNameFor(want.gender, want.seed ?? 0, name);
+    if (was && !keptFits(was.look ?? was.p.look, want, s.ctx.services.characters)) set.release(id, 'now');
+    const b = cast(s.ctx, s.sites, set, id, at, () => stand(s, set, name, at, { ...o, look: want }), { look: want }) as Kept, p = b.p;
+    if (p.name !== name) { p.name = name; p.ped.name = name; }
     p.play(pose);
     p.face = o.face === undefined ? () => s.here : o.face;
     const m: Member = { p, hold: b.hold, gone: false, own: !!o.own, last: -9, set, id };
@@ -92,15 +98,24 @@ export class Cast {
   }
 }
 
+export { leadLook };
+
+export function wearer(name: string, o: CastOpts = {}): CastLook {
+  const plain = kit.student(Math.random, o.look);
+  if (name === LEAD) return leadLook(plain);
+  return castLook(plain, { role: o.look?.role || (o.role === 'client' ? 'rider' : 'bystander'), name, gender: o.look?.gender ?? castGender({ role: o.look?.role || 'rider', name, seed: o.look?.seed ?? name }) });
+}
+
 export function stand(s: { ctx: Session['ctx']; here: XZ; activity?: Session['activity'] }, set: QuestSet, name: string, at: XZ, o: CastOpts = {}): Kept {
   const C = s.ctx.services.characters;
-  const base = kit.student(Math.random, o.look), look: Appearance = C?.resolve?.(base) ?? base;
+  const look = settleLook(C, wearer(name, o));
+  name = castNameFor(look.gender, look.seed ?? 0, name);
   const pose = (o.pose && anim(s.ctx, o.pose)) || 'idle';
   const p = new Person(s.ctx, set.root, name, at, kit.yawTo(at, o.face ?? s.here), look, pose);
   const put = (q: { x: number; y: number; z: number }, yaw: number) => { p.pos[0] = q.x; p.pos[1] = q.z; p.position.set(q.x, q.y, q.z); p.yaw = yaw; };
   const inner = p as unknown as { last: string; dodge: { reset(): void } };
   const r = roster(s.ctx);
-  const b: Kept = { p, home: [at[0], at[1]], t: 0, hold: null, m: null, judge: null, held: () => !!b.hold?.held, drop: () => { b.hold?.drop(); p.remove(); } };
+  const b: Kept = { p, look, home: [at[0], at[1]], t: 0, hold: null, m: null, judge: null, held: () => !!b.hold?.held, drop: () => { b.hold?.drop(); p.remove(); } };
   const hold = b.hold = r?.enrol(p.actor ?? p.ch, {
     source: 'jobs', role: o.role ?? 'extra', name, look, activity: s.activity ?? r.activity('veo-shift'),
     touchable: () => !p.hidden,

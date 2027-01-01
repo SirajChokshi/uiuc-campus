@@ -1,4 +1,5 @@
 import { shielded } from '../actors/cover.ts';
+import { fitsDoor } from '../people-pdata9/members.ts';
 import type { Agent } from '../agent.ts';
 import { Passages } from '../bugpeds/through.ts';
 import type { Sim } from '../sim.ts';
@@ -31,6 +32,7 @@ export class Doorways {
   }
 
   takes(a: Agent, d: Door) {
+    if (!fitsDoor(a, d)) return false;
     if (!this.near(d.x, d.z, RANGE + LEAD)) return true;
     const p = a.position, dx = d.x - p.x, dz = d.z - p.z, l = Math.hypot(dx, dz) || 1, v = Math.hypot(a.velocity.x, a.velocity.z);
     if (!this.wet && v > 0.5 && l > 1.5 && (dx * a.velocity.x + dz * a.velocity.z) / (l * v) < -0.3) return false;

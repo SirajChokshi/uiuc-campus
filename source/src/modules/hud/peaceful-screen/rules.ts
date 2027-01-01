@@ -1,5 +1,6 @@
 import { allows, peaceful, type Rough } from '../../../core/peaceful.ts';
 import { roughIn } from '../../../core/peaceful-keys/words.ts';
+import { borrowWords } from '../peaceful-hud/borrow.ts';
 import { CONTEXTS, useIn, type Context, type Slot, type Use } from '../../../core/keys/scheme.ts';
 
 export interface Marked { rough?: Rough | boolean; fight?: boolean; theft?: boolean | (() => boolean); play?: boolean }
@@ -86,7 +87,7 @@ export function calmUse(u: Use | undefined, c: Context): Use | undefined {
     return sayable(u.label, m) && !/^vehicle action$/i.test(u.label) ? u : { ...u, label };
   }
   if (does && !idAllowed(does)) return u.does === 'more' ? { does: 'more', label: 'Answer offer' } : undefined;
-  if (does === 'vehicle' && c === 'foot') return { ...u, label: withNote(sayable(u.label, m) ? u.label.replace(/ \(.*\)$/, '') : 'Enter vehicle', friendly.own ? 'Your car, Veo or bus' : 'Veo, buses and rides') };
+  if (does === 'vehicle' && c === 'foot') return { ...u, label: withNote(sayable(u.label, m) ? u.label.replace(/ \(.*\)$/, '') : 'Enter vehicle', friendly.own ? 'Your car, any empty vehicle or bus' : 'Any empty vehicle or bus') };
   if (sayable(u.label, m)) return u;
   const bare = u.label.replace(/ \(.*\)$/, ''), kept = bare.split(' / ').filter((p) => sayable(p, m));
   if (kept.length && kept.length === bare.split(' / ').length) return { ...u, label: bare };
@@ -117,7 +118,7 @@ export function calmName(s: Slot): string {
   return '';
 }
 
-export const calmNote = (t: string) => (!peaceful() || sayable(t) ? t : t.split(/(?<=[.!])\s+/).filter((x) => sayable(x)).join(' '));
+export const calmNote = (t: string) => (!peaceful() ? t : sayable(t) ? borrowWords(t) : borrowWords(t).split(/(?<=[.!])\s+/).filter((x) => sayable(x)).join(' '));
 
 export function moveAllowed(m: { label: string; detail?: string; steps: readonly (readonly string[])[] }) {
   if (!peaceful()) return true;

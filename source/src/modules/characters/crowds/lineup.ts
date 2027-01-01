@@ -4,6 +4,7 @@ import { dresses, likeness, sameShade, seatsOf } from '../kit/cast.ts';
 import type { KitLook } from '../kit/format.ts';
 import type { Outfit } from '../looks.ts';
 import type { Mix } from '../mix.ts';
+import { takesUnstated, wantedGender, wears } from '../identity/gender.ts';
 
 export interface Spot { x: number; z: number; on: boolean }
 interface Wearer { model: Model; key: string; spot: () => Spot | null; kit?: KitLook }
@@ -112,7 +113,7 @@ export class Lineup {
   }
 
   private pool(a: Appearance, role: Outfit) {
-    const k = `${role}:${a.backpack}:${!!a.shirt}:${!!a.pants}`;
+    const k = `${role}:${a.backpack}:${!!a.shirt}:${!!a.pants}:${wantedGender(a)}:${takesUnstated(a)}`;
     let p = this.pools.get(k);
     if (p) return p;
     p = this.offer(a, role, false);
@@ -122,7 +123,7 @@ export class Lineup {
   }
   private offer(a: Appearance, role: Outfit, retired: boolean) {
     let p: Offer[] = [];
-    const able = (m: Model) => (retired ? !!m.retired : m.common && (!this.renewed || newer(m)));
+    const g = wantedGender(a), unstated = takesUnstated(a), able = (m: Model) => wears(m, g, unstated) && (retired ? !!m.retired : m.common && (!this.renewed || newer(m)));
     const own = this.w.models.some((m) => able(m) && (m.role === role || (!!m.kit && dresses(m.kit, role))));
     for (const m of this.w.models) {
       if (!able(m) || !dyeable(m, a, role)) continue;
@@ -140,7 +141,7 @@ export class Lineup {
     const kits = p.filter((o) => o.m.kit);
     if (kits.length) p = p.filter((o) => !o.m.kit);
     if (kits.length && p.every((o) => o.m.role === 'staff') && role !== 'staff') p = [];
-    if (role !== 'athlete' || this.w.models.some((m) => m.common && m.role === role && prime.has(m))) p = favour(p);
+    if (role !== 'athlete' || this.w.models.some((m) => m.common && m.role === role && prime.has(m) && wears(m, g, unstated))) p = favour(p);
     else for (const o of p) delete o.part;
     if (kits.length) {
       const mass = p.reduce((n, o) => n + o.w, 0), held = p.some((o) => o.part !== undefined);
@@ -153,15 +154,20 @@ export class Lineup {
     return p;
   }
 
+  private name(a: Appearance, key: string) { return `${key}:${!!a.shirt}:${!!a.pants}:${a.backpack}`; }
+  private keptFor(a: Appearance, k: string) {
+    const g = wantedGender(a), had = this.kept.get(k);
+    return !g || (had && wears(had, g, takesUnstated(a))) ? had : this.kept.get(`${k}:${g}`);
+  }
   pick(a: Appearance, role: Outfit, r: number, key: string | null): Model | null | undefined {
     if (!key || !MIX[role] || role === 'staff' || role === 'police' || a.skin || a.model || a.occupation) return undefined;
-    const k = `${key}:${!!a.shirt}:${!!a.pants}:${a.backpack}`, had = this.kept.get(k);
+    const had = this.keptFor(a, this.name(a, key));
     if (had) return had;
     const pool = this.pool(a, role);
     let mass = 0;
     for (const p of pool) mass += p.w;
     if (!mass) return undefined;
-    const cover = this.renewed ? 1 : Math.min(1, pool.reduce((n, p) => n + (p.m.kit ? Math.max(ENOUGH, seatsOf(p.m.kit)) : 1), 0) / ENOUGH);
+    const cover = this.renewed ? 1 : Math.min(1, pool.reduce((n, p) => n + (p.m.kit ? Math.max(ENOUGH, seatsOf(p.m.kit)) : 1), 0) / (wantedGender(a) ? ENOUGH / 2 : ENOUGH));
     if (r >= cover) return null;
     let u = (r / cover) * mass, m = pool[pool.length - 1].m;
     for (const p of pool) if ((u -= p.w) <= 0) { m = p.m; break; }
@@ -169,11 +175,14 @@ export class Lineup {
   }
 
   place(owner: number, a: Appearance, role: Outfit, r: number, key: string, model: Model, x: number, z: number, spot: () => Spot | null): Model {
-    const k = `${key}:${!!a.shirt}:${!!a.pants}:${a.backpack}`;
+    const g = wantedGender(a), unstated = takesUnstated(a), name = this.name(a, key), had = this.kept.get(name);
+    const k = g && had && !wears(had, g, unstated) ? `${name}:${g}` : name;
     this.drop(owner);
     let m = this.kept.get(k);
+    if (m && !wears(m, g, unstated)) m = undefined;
     if (!m) {
-      m = a.shirt || a.pants ? model : this.spread(this.pool(a, role), model, r, key, x, z);
+      const pool = this.pool(a, role);
+      m = a.shirt || a.pants || !pool.length ? model : this.spread(pool, wears(model, g, unstated) ? model : pool[0].m, r, key, x, z);
       if (this.kept.size > 4000) this.kept.delete(this.kept.keys().next().value!);
     } else this.kept.delete(k);
     this.kept.set(k, m);
@@ -215,7 +224,7 @@ export class Lineup {
   private wear(owner: number, kit: KitLook) { const w = this.worn.get(owner); if (w) w.kit = kit; }
 
   private back: (() => void)[] = []; private waiting: (() => void)[] = [];
-  defer(a: Appearance, key: string, cast: () => void, back = false) { (back || this.kept.has(`${key}:${!!a.shirt}:${!!a.pants}:${a.backpack}`) ? this.back : this.waiting).push(cast); }
+  defer(a: Appearance, key: string, cast: () => void, back = false) { (back || !!this.keptFor(a, this.name(a, key)) ? this.back : this.waiting).push(cast); }
   settle() {
     if (!this.back.length && !this.waiting.length) return;
     const due = this.back.concat(this.waiting); this.back = []; this.waiting = [];
