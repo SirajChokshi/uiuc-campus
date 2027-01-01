@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/898593803": {
+   "kind": "shed",
+   "height": 2.8,
+   "facade": {
+    "material": "siding",
+    "color": "#dcdad2",
+    "windowStyle": "none"
+   },
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#cfd3d3"
+   },
+   "confirmed": [
+    "height"
+   ]
+  }
+ }
+}

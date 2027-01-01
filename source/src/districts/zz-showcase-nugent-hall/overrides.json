@@ -1,0 +1,21 @@
+{
+  "buildings": {
+    "osm:way/265726376": {
+      "confirmed": ["facade"],
+      "facade": {
+        "material": "brick_red",
+        "color": "#a65c3a",
+        "trimMaterial": "cast_stone",
+        "trimColor": "#e6dcc8",
+        "frameColor": "#d6d8d8",
+        "glassColor": "#3c4e58",
+        "surround": ["surround", "sill", "transom"],
+        "recessDepth": 0.15,
+        "ground": { "material": "brick_red", "color": "#a65c3a", "windowStyle": "paired", "windowWidth": 3.1, "windowHeight": 1.78, "sillHeight": 1.1, "bayWidth": 5.6, "glazing": 0.25, "groupSize": 2, "widthIsGroup": true, "frameColor": "#d6d8d8", "surround": ["surround", "sill", "transom"] },
+        "top": { "color": "#e6dcc8", "windowStyle": "punched", "windowWidth": 2.25, "windowHeight": 2.05, "sillHeight": 0.5, "bayWidth": 2.84, "glazing": 0.45, "groupSize": 1, "widthIsGroup": false, "muntins": [2, 3], "frameColor": "#c3c8ca", "surround": [] }
+      },
+      "panels": [],
+      "bands": []
+    }
+  }
+}

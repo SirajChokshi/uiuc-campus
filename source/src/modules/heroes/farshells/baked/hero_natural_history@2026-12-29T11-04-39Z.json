@@ -1,0 +1,23 @@
+{
+ "hero": "hero_natural_history",
+ "revision": "2026-12-29T11:04:39Z",
+ "level": 2,
+ "file": "modules/farshells/hero_natural_history@2026-12-29T11-04-39Z.bin",
+ "bytes": 224095,
+ "print": {
+  "tris": 4110,
+  "box": [
+   -23.02,
+   -3.2,
+   -44.71,
+   24.39,
+   25.9,
+   45.03
+  ],
+  "area": 16206.4
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_natural_history model (2026-12-29T11:04:39Z) of the game's asset library, whose credits list its parts"
+ }
+}

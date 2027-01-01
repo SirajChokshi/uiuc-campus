@@ -1,0 +1,23 @@
+{
+ "hero": "hero_english_building",
+ "revision": "2026-12-29T06:15:43Z",
+ "level": 2,
+ "file": "modules/farshells/hero_english_building@2026-12-29T06-15-43Z.bin",
+ "bytes": 270148,
+ "print": {
+  "tris": 3703,
+  "box": [
+   -32.28,
+   -3,
+   -33.53,
+   36.58,
+   28,
+   35.23
+  ],
+  "area": 16918.3
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_english_building model (2026-12-29T06:15:43Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

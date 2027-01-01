@@ -1,0 +1,131 @@
+{
+ "buildings": {
+  "osm:way/557571005": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "height": 7.8,
+   "levels": 3,
+   "groundFloorHeight": null,
+   "floorHeight": 2.5,
+   "absent": [
+    "hvac",
+    "signage"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#45444a",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_smooth",
+    "color": "#d08458",
+    "trimMaterial": "paint",
+    "trimColor": "#eceae2",
+    "windowStyle": "none",
+    "surround": [],
+    "frameColor": "#e8e6e0",
+    "weathering": 0.9,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "accent": null,
+    "plinth": {
+     "height": 0,
+     "material": "cast_stone_smooth",
+     "color": "#e6dcc4"
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        344.4,
+        -704.4
+       ],
+       [
+        344.5,
+        -688
+       ],
+       [
+        353.9,
+        -688
+       ],
+       [
+        353.9,
+        -690.8
+       ],
+       [
+        362.7,
+        -690.8
+       ],
+       [
+        362.6,
+        -707
+       ],
+       [
+        353.6,
+        -707
+       ],
+       [
+        353.6,
+        -704.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.8,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#45444a",
+      "parapet": 0,
+      "elements": []
+     },
+     "kind": "main",
+     "levels": 3
+    }
+   ],
+   "panels": [],
+   "basements": [],
+   "entrances": [
+    {
+     "at": [
+      355.3,
+      -690.8
+     ],
+     "yaw": -3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#eceae2",
+     "steps": 3
+    }
+   ]
+  }
+ }
+}

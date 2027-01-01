@@ -1,0 +1,116 @@
+{
+ "buildings": {
+  "osm:way/904628665": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 5.7,
+   "floorHeight": null,
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "color": "#8a8d8c",
+    "overhang": 0.5,
+    "height": 3.0,
+    "yaw": 0
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [1160.6, -160.1],
+       [1171.1, -160.1],
+       [1171.1, -153.6],
+       [1160.6, -153.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.7,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#8a8d8c",
+      "overhang": 0.5,
+      "height": 3.0,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [1168.6, -155]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [1161.2, -153.6],
+       [1171.1, -153.6],
+       [1171.1, -148],
+       [1161.2, -148]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.7,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#8a8d8c",
+      "overhang": 0.4,
+      "height": 2.9,
+      "yaw": 0,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "features": [
+     "porch"
+    ],
+    "top": {
+     "sillHeight": 1.2,
+     "windowHeight": 1.3
+    }
+   },
+   "dormers": [],
+   "entrances": [
+    {
+     "at": [1163.6, -160.6],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0,
+     "sillHeight": 0.3,
+     "muntins": [1, 2],
+     "side": "N",
+     "part": 0,
+     "width": 5.2,
+     "along": 0.3
+    },
+    {
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.2,
+     "sillHeight": 0.6,
+     "muntins": [1, 2],
+     "side": "S",
+     "part": 1
+    }
+   ]
+  }
+ }
+}

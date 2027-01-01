@@ -1,0 +1,246 @@
+{
+ "buildings": {
+  "osm:way/643246832": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "front"
+   ],
+   "height": 13.6,
+   "levels": 4,
+   "groundFloorHeight": null,
+   "roof": {
+    "shape": "flat",
+    "material": "concrete",
+    "color": "#6f6f72",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "precast_concrete",
+    "color": "#d8c9a8",
+    "trimMaterial": "precast_concrete",
+    "trimColor": "#d8c9a8",
+    "windowStyle": "ribbon",
+    "windowWidth": 5.4,
+    "windowHeight": 1.6,
+    "sillHeight": 1.2,
+    "bayWidth": 6.1,
+    "bays": null,
+    "glazing": null,
+    "frameColor": "#d8c9a8",
+    "glassColor": "#26282a",
+    "features": [
+     "no_sign",
+     "no_clutter"
+    ]
+   },
+   "columns": null,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1103.2,
+        -1056.1
+       ],
+       [
+        1103.2,
+        -1087
+       ],
+       [
+        1105.2,
+        -1087
+       ],
+       [
+        1105.2,
+        -1088.5
+       ],
+       [
+        1181.6,
+        -1088.8
+       ],
+       [
+        1181.8,
+        -1069
+       ],
+       [
+        1145.5,
+        -1069
+       ],
+       [
+        1145.5,
+        -1049.67
+       ],
+       [
+        1108.9,
+        -1049.04
+       ],
+       [
+        1108.9,
+        -1056.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 13.6,
+     "levels": 4,
+     "kind": "main",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f6f72",
+      "parapet": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1145.5,
+        -1049.67
+       ],
+       [
+        1145.5,
+        -1069
+       ],
+       [
+        1181.8,
+        -1069
+       ],
+       [
+        1182,
+        -1050.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 12.0,
+     "levels": 4,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f6f72",
+      "parapet": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1095.6,
+        -1087.0
+       ],
+       [
+        1105.2,
+        -1087.0
+       ],
+       [
+        1105.2,
+        -1079.8
+       ],
+       [
+        1095.6,
+        -1079.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 21.2,
+     "kind": "stair_tower",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f6e6c",
+      "parapet": 0.3
+     },
+     "facade": {
+      "material": "precast_concrete",
+      "color": "#dccdb0",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dccdb0",
+      "windowStyle": "none",
+      "features": [],
+      "sides": {}
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1100.8,
+        -1056.1
+       ],
+       [
+        1108.9,
+        -1056.1
+       ],
+       [
+        1108.9,
+        -1048.9
+       ],
+       [
+        1100.8,
+        -1048.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 21.6,
+     "kind": "stair_tower",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f6e6c",
+      "parapet": 0.3
+     },
+     "facade": {
+      "material": "precast_concrete",
+      "color": "#dccdb0",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dccdb0",
+      "windowStyle": "none",
+      "features": [],
+      "sides": {}
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1124.15,
+      -1049.3
+     ],
+     "yaw": -3.124,
+     "main": true,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 5.0,
+     "height": 2.9
+    },
+    {
+     "at": [
+      1130.25,
+      -1049.41
+     ],
+     "yaw": -3.124,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 5.0,
+     "height": 2.9
+    },
+    {
+     "at": [
+      1121.12,
+      -1088.56
+     ],
+     "yaw": 0.004,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 5.2,
+     "height": 3.0
+    }
+   ]
+  }
+ }
+}

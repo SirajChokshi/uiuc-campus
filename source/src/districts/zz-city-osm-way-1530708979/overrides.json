@@ -1,0 +1,74 @@
+{
+ "buildings": {
+  "osm:way/1530708979": {
+   "height": 3.9,
+   "roof": {
+    "shape": "hipped",
+    "height": 0.9,
+    "material": "standing_seam_metal",
+    "color": "#3a6c9a",
+    "overhang": 0
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#2f363b",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#2f363b"
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -1586.6,
+        1291.8
+       ],
+       [
+        -1581.4,
+        1291.8
+       ],
+       [
+        -1581.4,
+        1298.4
+       ],
+       [
+        -1586.6,
+        1298.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.9,
+     "roof": {
+      "shape": "hipped",
+      "height": 0.9,
+      "material": "standing_seam_metal",
+      "color": "#3a6c9a",
+      "overhang": 0
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "at": [
+      -1584,
+      1292.6
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.8,
+     "order": "square",
+     "diameter": 0.3,
+     "height": 3.8,
+     "material": "metal_panel",
+     "color": "#8d9296"
+    }
+   ],
+   "confirmed": [
+    "facade"
+   ]
+  }
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "buildings": {
+  "osm:way/897350670": {
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.3,
+    "yaw": 1.571,
+    "color": "#7a7068",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1475.0,
+        817.0
+       ],
+       [
+        1485.1,
+        817.0
+       ],
+       [
+        1485.1,
+        829.7
+       ],
+       [
+        1475.0,
+        829.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#7a7068",
+      "overhang": 0.4,
+      "height": 3.3,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1480,
+         825.8
+        ]
+       }
+      ],
+      "ridge": 0.67,
+      "slopeYaw": 3.1416
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1473.0,
+        820.5
+       ],
+       [
+        1475.5,
+        820.5
+       ],
+       [
+        1475.5,
+        827.5
+       ],
+       [
+        1473.0,
+        827.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#7a7068",
+      "overhang": 0.3,
+      "height": 2.5,
+      "yaw": 1.571,
+      "elements": []
+     }
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.2,
+     "sillHeight": 0.4,
+     "part": 0,
+     "side": "E"
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      1480,
+      829.7
+     ],
+     "kind": "shed",
+     "width": 6.0,
+     "height": 1.1,
+     "setback": 0.0,
+     "windowStyle": "paired",
+     "bays": 2,
+     "windowWidth": 1.5,
+     "windowHeight": 0.8
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1480,
+      830.2
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "chimney",
+     "no_porch"
+    ]
+   }
+  }
+ }
+}

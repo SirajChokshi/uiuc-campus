@@ -1,0 +1,154 @@
+{
+ "buildings": {
+  "osm:way/175637444": {
+   "height": 8.2,
+   "floorHeight": null,
+   "front": 0.02,
+   "roof": {
+    "shape": "gabled",
+    "variant": "half_hipped",
+    "height": 2.4,
+    "yaw": 0.017,
+    "material": "roof_shingle",
+    "color": "#6a5a54",
+    "overhang": 0.6
+   },
+   "facade": {
+    "material": "brick_orange",
+    "color": "#c98a62",
+    "trimMaterial": "wood",
+    "trimColor": "#5a3a2e",
+    "windowStyle": "punched",
+    "windowWidth": 2.0,
+    "windowHeight": 1.5,
+    "sillHeight": 0.85,
+    "muntins": [
+     2,
+     2
+    ],
+    "surround": [],
+    "frameColor": "#4e3428",
+    "bayWidth": 7.2,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "glazing": null,
+    "features": [
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "W": {
+      "material": "brick_orange",
+      "color": "#c98a62",
+      "accent": null,
+      "glazing": null,
+      "windowStyle": "none"
+     },
+     "E": {
+      "windowStyle": "none"
+     },
+     "N": {
+      "bays": 2
+     },
+     "S": {
+      "bays": 2
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      645.0,
+      95.4
+     ],
+     "side": "E",
+     "width": 7.0,
+     "heights": [
+      0,
+      8.2
+     ],
+     "depth": -2.2,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a3a2e",
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.2,
+     "windowHeight": 2.0,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#5a3a2e"
+    },
+    {
+     "at": [
+      630.6,
+      95.4
+     ],
+     "side": "W",
+     "width": 7.0,
+     "heights": [
+      0,
+      8.2
+     ],
+     "depth": -2.2,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a3a2e",
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.2,
+     "windowHeight": 2.0,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#5a3a2e"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      645.05,
+      97.6
+     ],
+     "yaw": -1.5536,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "wood",
+     "doorColor": "#4a3026"
+    },
+    {
+     "at": [
+      630.65,
+      97.6
+     ],
+     "yaw": 1.588,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "wood",
+     "doorColor": "#4a3026"
+    }
+   ],
+   "absent": [
+    "hvac",
+    "chimney"
+   ],
+   "confirmed": [
+    "facade"
+   ]
+  }
+ }
+}

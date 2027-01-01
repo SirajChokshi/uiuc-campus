@@ -1,0 +1,126 @@
+{
+ "buildings": {
+  "osm:way/1221802124": {
+   "confirmed": ["facade", "roof", "levels"],
+   "kind": "residential",
+   "style": "craftsman",
+   "units": 2,
+   "height": 6.9,
+   "levels": 2,
+   "floorHeight": null,
+   "columns": null,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.3,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#85776a",
+    "overhang": 0.8,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#9a6c52",
+    "trimMaterial": "limestone",
+    "trimColor": "#d8d0c0",
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 1.8,
+    "windowHeight": 1.5,
+    "bayWidth": 4.2,
+    "sillHeight": 1.0,
+    "bays": null,
+    "muntins": [1, 2],
+    "surround": ["sill"],
+    "frameColor": "#f0eee8",
+    "features": ["no_porch", "no_cornice"],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "parts": [
+    {
+     "polygon": [[[716.2,-69.5],[724.9,-69.5],[724.9,-53.3],[716.2,-53.3]]],
+     "minHeight": 0,
+     "height": 6.9,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#85776a",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ],
+      "height": 1.3,
+      "overhang": 0.8,
+      "yaw": 0
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "N": {
+        "windowStyle": "punched",
+        "windowWidth": 1.6,
+        "groupSize": 1,
+        "bayWidth": 20
+       }
+      }
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [720.55, -69.5],
+     "width": 6.3,
+     "heights": [0, 3.35],
+     "depth": -2.2,
+     "doors": true,
+     "material": "brick_brown",
+     "color": "#9a6c52",
+     "bays": 2,
+     "windowStyle": "paired",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "windowWidth": 1.7,
+     "windowHeight": 1.4,
+     "sillHeight": 1.3,
+     "surround": ["sill"]
+    }
+   ],
+   "balconies": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [720.55, -69.5],
+     "width": 6.3,
+     "kind": "loggia",
+     "storeys": [2, 2],
+     "depth": 2.2,
+     "rail": "solid",
+     "material": "brick_brown",
+     "color": "#9a6c52",
+     "railColor": "#9a6c52"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [722.7, -69.5],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "steps": 4,
+     "main": true,
+     "door": "wood",
+     "doorColor": "#3e2c22"
+    }
+   ]
+  }
+ }
+}

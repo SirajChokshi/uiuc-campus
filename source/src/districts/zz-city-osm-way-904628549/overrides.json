@@ -1,0 +1,59 @@
+{
+ "buildings": {
+  "osm:way/904628549": {
+   "confirmed": [
+    "roof",
+    "levels"
+   ],
+   "height": 10.2,
+   "floorHeight": 3.3,
+   "roof": {
+    "parapet": 0.5,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [
+       1268.6,
+       -26.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowWidth": 1.9,
+    "windowHeight": 1.5,
+    "bayWidth": 4.3,
+    "bays": 3,
+    "surround": [
+     "sill",
+     "lintel"
+    ],
+    "features": [
+     "cornice"
+    ],
+    "trimColor": "#cfc6b4",
+    "trimMaterial": "cast_stone"
+   },
+   "entrances": [
+    {
+     "at": [
+      1268.7,
+      -16.6
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "canopy",
+     "width": 1.4,
+     "steps": 2,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "canopy": {
+      "width": 2.8,
+      "depth": 1.5,
+      "color": "#4a4640"
+     }
+    }
+   ]
+  }
+ }
+}

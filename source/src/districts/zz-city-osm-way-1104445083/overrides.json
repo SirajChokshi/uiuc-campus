@@ -1,0 +1,178 @@
+{
+ "buildings": {
+  "osm:way/1104445083": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height",
+    "levels",
+    "parts"
+   ],
+   "height": 3.3,
+   "levels": 1,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 5.6,
+    "material": "roof_metal",
+    "color": "#827d76",
+    "overhang": 0.1,
+    "yaw": -0.754
+   },
+   "facade": {
+    "material": "brick_buff_mottled",
+    "color": "#b89478",
+    "accent": null,
+    "trimMaterial": "paint",
+    "trimColor": "#e4e2da",
+    "bays": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.2,
+    "sillHeight": 1.1,
+    "bayWidth": 3.2,
+    "muntins": [
+     3,
+     3
+    ],
+    "surround": [],
+    "frameColor": "#e4e2da",
+    "plinth": {
+     "material": "concrete",
+     "color": "#aaa498",
+     "height": 0.45
+    },
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "sides": {
+     "SW": {
+      "windowStyle": "none"
+     }
+    },
+    "recessDepth": 0.18
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        598.3,
+        2031.6
+       ],
+       [
+        622.7,
+        2005.6
+       ],
+       [
+        631.06,
+        2013.44
+       ],
+       [
+        606.66,
+        2039.44
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.3,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "elements": [],
+      "shape": "gabled",
+      "height": 5.6,
+      "material": "roof_metal",
+      "color": "#827d76",
+      "overhang": 0.1,
+      "yaw": -0.754,
+      "variant": "gambrel"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        624.76,
+        2008.22
+       ],
+       [
+        629.21,
+        2003.48
+       ],
+       [
+        633.95,
+        2007.93
+       ],
+       [
+        629.5,
+        2012.67
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "elements": [],
+      "shape": "gabled",
+      "height": 1.4,
+      "material": "roof_metal",
+      "color": "#827d76",
+      "overhang": 0.2,
+      "yaw": -0.754
+     },
+     "facade": {
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      602.48,
+      2035.52
+     ],
+     "yaw": 2.388,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.5,
+     "door": "wood",
+     "doorColor": "#e4e2da",
+     "main": true
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "at": [
+      612.03,
+      2033.72
+     ],
+     "width": 2.6,
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "at": [
+      621.79,
+      2023.32
+     ],
+     "width": 2.6,
+     "windowStyle": "none"
+    }
+   ],
+   "dormers": []
+  }
+ }
+}

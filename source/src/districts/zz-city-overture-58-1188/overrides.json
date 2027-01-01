@@ -1,0 +1,19 @@
+{"buildings": {"overture:-58_1188": {
+  "kind": "shed",
+  "height": 2.7,
+  "floorHeight": 2.7,
+  "confirmed": ["facade", "roof", "entrances"],
+  "roof": {"shape": "gabled", "height": 0.6, "material": "roof_shingle", "color": "#6c7074", "overhang": 0.25},
+  "facade": {"material": "siding", "color": "#2c3646", "trimMaterial": "paint", "trimColor": "#3a4558", "windowStyle": "none", "plinth": {"height": 0.2, "material": "concrete", "color": "#8f8b83"}, "features": ["no_clutter", "no_sign"]},
+  "panels": [
+   {"side": "S", "at": [-62.6, 1190.1], "width": 1.0, "heights": [1.0, 2.15], "windowStyle": "punched", "bays": 1, "windowWidth": 0.75, "windowHeight": 1.0, "sillHeight": 0.08, "muntins": [1, 2], "surround": ["casing"], "frameColor": "#d9dadb", "trimMaterial": "paint", "trimColor": "#d9dadb", "glassColor": "#2a3036"},
+   {"side": "S", "at": [-57.2, 1190.1], "width": 1.0, "heights": [1.0, 2.15], "windowStyle": "punched", "bays": 1, "windowWidth": 0.75, "windowHeight": 1.0, "sillHeight": 0.08, "muntins": [1, 2], "surround": ["casing"], "frameColor": "#d9dadb", "trimMaterial": "paint", "trimColor": "#d9dadb", "glassColor": "#2a3036"},
+   {"side": "E", "at": [-52.1, 1188.9], "width": 0.9, "heights": [1.5, 2.4], "depth": 0.25, "material": "paint", "color": "#c9c3b0", "windowStyle": "none"}
+  ],
+  "bands": [
+   {"height": 2.45, "thickness": 0.25, "depth": 0.04, "material": "paint", "color": "#46536a"}
+  ],
+  "entrances": [
+   {"at": [-55.6, 1190.1], "yaw": 3.14, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "door": "metal", "doorColor": "#6f757c", "steps": 0}
+  ]
+}}}

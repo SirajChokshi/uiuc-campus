@@ -1,0 +1,101 @@
+{
+ "buildings": {
+  "osm:way/897350433": {
+   "roof": {
+    "elements": []
+   },
+   "style": "american_foursquare",
+   "facade": {
+    "material": "siding",
+    "trimMaterial": "wood",
+    "trimColor": "#f0eee8",
+    "frameColor": "#f0eee8",
+    "ground": null,
+    "glazing": 0.15,
+    "features": [
+     "porch"
+    ],
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "color": "#d9d4c7"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1197.8,
+        777.7
+       ],
+       [
+        1208.6,
+        777.7
+       ],
+       [
+        1208.6,
+        787.0
+       ],
+       [
+        1197.8,
+        787.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#46494b",
+      "height": 2.2,
+      "overhang": 0.6,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1203.5,
+         783.8
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    }
+   ],
+   "dormers": [
+    {
+     "side": "N",
+     "kind": "hipped",
+     "width": 2.6,
+     "height": 1.1,
+     "setback": 1.2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1202.8,
+      777.2
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

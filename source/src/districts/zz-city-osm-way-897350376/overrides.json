@@ -1,0 +1,190 @@
+{
+ "buildings": {
+  "osm:way/897350376": {
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 2.9,
+    "material": "roof_shingle",
+    "color": "#8c8d8e",
+    "overhang": 0.6,
+    "yaw": 1.5708
+   },
+   "facade": {
+    "sillHeight": 1.3,
+    "windowHeight": 1.5,
+    "bayWidth": 4.2,
+    "features": [
+     "brackets",
+     "no_porch"
+    ]
+   },
+   "columns": [],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [1372.2, 287.6],
+       [1385.0, 287.6],
+       [1385.0, 295.9],
+       [1372.2, 295.9]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.9,
+      "material": "roof_shingle",
+      "color": "#8c8d8e",
+      "overhang": 0.6,
+      "elements": [],
+      "yaw": 1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1380.0, 283.4],
+       [1384.9, 283.4],
+       [1384.9, 291.7],
+       [1380.0, 291.7]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#8c8d8e",
+      "overhang": 0.4,
+      "elements": [],
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1385.0, 287.6],
+       [1387.9, 287.6],
+       [1387.9, 294.6],
+       [1385.0, 294.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "material": "roof_shingle",
+      "color": "#8c8d8e",
+      "overhang": 0.3,
+      "elements": [],
+      "yaw": 1.5708
+     },
+     "facade": {
+      "sillHeight": 1.0,
+      "windowHeight": 1.3,
+      "bayWidth": 3.4
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1381.6, 295.9],
+     "kind": "shed",
+     "width": 3.6,
+     "height": 1.2,
+     "setback": 0.2,
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 2.0,
+     "windowHeight": 0.75,
+     "muntins": [1, 1],
+     "sillHeight": 0.25
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1376.0, 295.9],
+     "kind": "gabled",
+     "width": 1.8,
+     "height": 1.0,
+     "setback": 0.3,
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.65,
+     "sillHeight": 0.2,
+     "muntins": [1, 1]
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [1378.5, 287.6],
+     "kind": "shed",
+     "width": 3.0,
+     "height": 1.4,
+     "setback": 0.3,
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 1.6,
+     "windowHeight": 0.95,
+     "muntins": [1, 2]
+    }
+   ],
+   "gables": [
+    {
+     "side": "W",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.1,
+     "sillHeight": 0.3,
+     "muntins": [1, 2],
+     "part": 0
+    },
+    {
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1,
+     "sillHeight": 0.4,
+     "muntins": [1, 2],
+     "part": 0
+    },
+    {
+     "side": "N",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 1.0,
+     "sillHeight": 0.3,
+     "muntins": [1, 2],
+     "part": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [1376.4, 295.9],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

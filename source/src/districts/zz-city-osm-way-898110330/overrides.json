@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/898110330": {
+   "roof": {
+    "color": "#5e5a54"
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#c4c0b4",
+    "trimColor": "#eeeae0",
+    "surround": [
+     "casing"
+    ],
+    "features": []
+   }
+  }
+ }
+}

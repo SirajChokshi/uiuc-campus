@@ -1,0 +1,29 @@
+{
+ "buildings": {
+  "osm:way/1567213572": {
+   "height": 3.4,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.5,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [],
+    "color": "#5f4a48",
+    "variant": null
+   },
+   "gables": [
+    {
+     "side": "all",
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.1
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

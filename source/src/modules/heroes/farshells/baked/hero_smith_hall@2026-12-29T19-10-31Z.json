@@ -1,0 +1,23 @@
+{
+ "hero": "hero_smith_hall",
+ "revision": "2026-12-29T19:10:31Z",
+ "level": 2,
+ "file": "modules/farshells/hero_smith_hall@2026-12-29T19-10-31Z.bin",
+ "bytes": 109894,
+ "print": {
+  "tris": 915,
+  "box": [
+   -33.3,
+   -3.6,
+   -23.5,
+   36.2,
+   19.8,
+   26.5
+  ],
+  "area": 12850.2
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_smith_hall model (2026-12-29T19:10:31Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

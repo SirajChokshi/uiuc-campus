@@ -1,0 +1,11 @@
+{"buildings": {"osm:way/651220160": {
+  "confirmed": ["facade","levels"],
+  "height": 9.3,
+  "floorHeight": 3.1,
+  "roof": {"shape":"gabled","height":1.2,"yaw":-1.59,"material":"roof_shingle","color":"#55524f","overhang":0.4},
+  "facade": {"material":"siding","color":"#b3aa9e","trimColor":"#d9d5cb","accent":null,"features":[],"plinth":{"height":0.2},"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"sillHeight":0.8,"bayWidth":4.5,"muntins":[1,2],"frameColor":"#6a6a68","glazing":null,"bays":null,"sides":{"E":{"color":"#b3aa9e","accent":null,"windowStyle":"none"},"S":{"color":"#b3aa9e","accent":null,"windowStyle":"none"},"N":{"color":"#b3aa9e","accent":null,"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"sillHeight":0.8,"bayWidth":4.5,"muntins":[1,2],"frameColor":"#6a6a68","glazing":null,"bays":null},"W":{"color":"#b3aa9e","accent":null,"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"sillHeight":0.8,"bayWidth":4.5,"muntins":[1,2],"frameColor":"#6a6a68","glazing":null,"bays":null}}},
+  "entrances": [
+   {"at":[1149.18,-806.1],"yaw":-1.59,"main":true,"treatment":"flush","width":1.0,"height":2.1,"steps":0,"door":"wood","doorColor":"#d8d6cc"}
+  ],
+  "balconies": []
+}}}

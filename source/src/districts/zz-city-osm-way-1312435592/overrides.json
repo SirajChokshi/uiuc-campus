@@ -1,0 +1,72 @@
+{
+ "buildings": {
+  "osm:way/1312435592": {
+   "confirmed": ["facade","roof"],
+   "front": -1.571,
+   "roof": {"shape":"gabled","height":3.8,"material":"roof_shingle","color":"#6f6d6b","overhang":0.45,"yaw":0.0,"elements":[],"variant":null},
+   "facade": {
+    "material": "siding_fiber_cement_lap",
+    "color": "#b8b4ab",
+    "trimMaterial": "paint",
+    "trimColor": "#8f8b84",
+    "windowStyle": "punched",
+    "groupSize": null,
+    "widthIsGroup": null,
+    "windowWidth": 1.8,
+    "windowHeight": 1.5,
+    "sillHeight": 0.85,
+    "bayWidth": 6,
+    "muntins": [2,2],
+    "surround": ["casing"],
+    "frameColor": "#f1eee6",
+    "features": ["no_clutter","no_porch"],
+    "sides": null,
+    "ground": null,
+    "bays": null,
+    "glazing": null,
+    "plinth": {"material":"concrete","color":"#a8a49c","height":0.4}
+   },
+   "height": 9.0,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "yearBuilt": 2019,
+   "parts": [
+    {
+     "polygon": [[[640.6,-1165.75],[640.6,-1177.75],[629.6,-1177.75],[629.6,-1165.75]]],
+     "minHeight": 0,
+     "height": 9.0,
+     "roof": {"shape":"gabled","height":2.3,"material":"roof_shingle","color":"#6f6d6b","overhang":0.45,"yaw":0.0,"variant":"half_hipped"},
+     "kind": "main",
+     "levels": 3,
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.0,
+      "windowHeight": 1.5,
+      "sillHeight": 0.9,
+      "muntins": [1,2],
+      "surround": ["casing"],
+      "bayWidth": 6.2,
+      "bays": 2,
+      "sides": {"E":{"windowStyle":"none"},"W":{"windowStyle":"punched","windowWidth":1.0,"windowHeight":1.5,"sillHeight":0.9,"muntins":[1,2],"surround":["casing"],"bayWidth":6.2,"bays":2,"ground":{"floors":1,"windowStyle":"none"}},"S":{"windowStyle":"none"},"N":{"windowStyle":"none"}}
+     }
+    }
+   ],
+   "panels": [
+    {"at":[640.6,-1168.12],"yaw":-1.571,"part":0,"width":2.8,"storeys":[1,1],"windowStyle":"punched","windowWidth":2.3,"windowHeight":1.25,"sillHeight":1.2,"muntins":[2,2],"surround":["casing"],"bays":1},
+    {"at":[640.6,-1167.42],"yaw":-1.571,"part":0,"width":1.45,"storeys":[2,2],"windowStyle":"punched","windowWidth":0.95,"windowHeight":2.05,"sillHeight":0.1,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[640.6,-1168.82],"yaw":-1.571,"part":0,"width":1.5,"storeys":[2,2],"windowStyle":"punched","windowWidth":1.0,"windowHeight":1.4,"sillHeight":0.75,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[640.6,-1175.38],"yaw":-1.571,"part":0,"width":2.8,"storeys":[1,1],"windowStyle":"punched","windowWidth":2.3,"windowHeight":1.25,"sillHeight":1.2,"muntins":[2,2],"surround":["casing"],"bays":1},
+    {"at":[640.6,-1176.08],"yaw":-1.571,"part":0,"width":1.45,"storeys":[2,2],"windowStyle":"punched","windowWidth":0.95,"windowHeight":2.05,"sillHeight":0.1,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[640.6,-1174.68],"yaw":-1.571,"part":0,"width":1.5,"storeys":[2,2],"windowStyle":"punched","windowWidth":1.0,"windowHeight":1.4,"sillHeight":0.75,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[638.8,-1177.75],"yaw":0.0,"part":0,"width":1.4,"storeys":[1,1],"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.5,"sillHeight":0.95,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[638.8,-1177.75],"yaw":0.0,"part":0,"width":1.4,"storeys":[3,3],"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.5,"sillHeight":0.95,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[638.8,-1165.75],"yaw":-3.142,"part":0,"width":1.4,"storeys":[1,1],"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.5,"sillHeight":0.95,"muntins":[1,2],"surround":["casing"],"bays":1},
+    {"at":[638.8,-1165.75],"yaw":-3.142,"part":0,"width":1.4,"storeys":[3,3],"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.5,"sillHeight":0.95,"muntins":[1,2],"surround":["casing"],"bays":1}
+   ],
+   "dormers": [],
+   "balconies": [],
+   "columns": [],
+   "entrances": [{"at":[640.6,-1170.9],"yaw":-1.571,"treatment":"flush","width":1.0,"height":2.15,"door":"wood","doorColor":"#5a3c2c","steps":0,"main":true},{"at":[640.6,-1172.6],"yaw":-1.571,"treatment":"flush","width":1.0,"height":2.15,"door":"wood","doorColor":"#5a3c2c","steps":0}]
+  }
+ }
+}

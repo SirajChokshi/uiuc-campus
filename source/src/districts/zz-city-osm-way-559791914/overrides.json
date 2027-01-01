@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/559791914": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "roof"
+   ],
+   "height": 13.2,
+   "levels": 1,
+   "groundFloorHeight": null,
+   "absent": [
+    "signage",
+    "hvac"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#d4d5d2",
+    "parapet": 0.5,
+    "overhang": 0
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#96604c",
+    "windowStyle": "none",
+    "trimMaterial": "limestone",
+    "trimColor": "#cfc6b4",
+    "sides": null,
+    "features": [
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "limestone",
+     "color": "#c4bba8",
+     "height": 1.2
+    }
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-1324.5, 568.9],
+       [-1300.5, 568.7],
+       [-1300.21, 593.5],
+       [-1324.22, 593.5]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 13.2,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d4d5d2",
+      "parapet": 0.5,
+      "overhang": 0,
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [-1311.5, 573]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1303.5, 576]
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1324.22, 593.5],
+       [-1300.21, 593.5],
+       [-1300, 611.9],
+       [-1324, 612.1]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 11.5,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 0.7,
+      "yaw": 0,
+      "material": "roof_metal",
+      "color": "#9d9c98",
+      "overhang": 0.15
+     }
+    }
+   ],
+   "bands": [
+    {
+     "part": 0,
+     "side": "all",
+     "height": 11.5,
+     "thickness": 0.3,
+     "depth": 0.05,
+     "material": "limestone",
+     "color": "#cfc6b4"
+    },
+    {
+     "part": 0,
+     "side": "all",
+     "height": 13.35,
+     "thickness": 0.35,
+     "depth": 0.06,
+     "material": "limestone",
+     "color": "#cfc6b4"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "along": 0.5,
+     "width": 1.0,
+     "heights": [11.8, 13.2],
+     "material": "limestone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "along": 0.5,
+     "width": 1.0,
+     "heights": [11.8, 13.2],
+     "material": "limestone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    }
+   ],
+   "gables": [
+    {
+     "part": 1,
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1306.1, 568.2],
+     "yaw": 0.008,
+     "main": true,
+     "kind": "garage",
+     "door": "overhead",
+     "doorColor": "#c9ccc8",
+     "width": 3.6,
+     "height": 4.2,
+     "steps": 0
+    },
+    {
+     "at": [-1299.7, 595.8],
+     "yaw": -1.56,
+     "kind": "service",
+     "treatment": "flush",
+     "door": "metal",
+     "doorColor": "#8d8f8c",
+     "width": 1.0,
+     "height": 2.1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/904628507": {
+   "height": 4.6,
+   "levels": 1,
+   "roof": {"shape": "gabled", "height": 4.0, "yaw": 0},
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": true,
+    "windowWidth": 1.6,
+    "windowHeight": 1.5,
+    "bayWidth": 4.0,
+    "sillHeight": 1.3,
+    "muntins": [3, 2],
+    "surround": ["sill", "casing"],
+    "bays": null,
+    "glazing": null,
+    "ground": null,
+    "top": null,
+    "sides": null,
+    "features": ["porch", "brackets"]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [[929.9, -110.3], [938.4, -110.3], [938.4, -102.8], [929.9, -102.8]]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#8d8c8a", "elements": [], "height": 4.0, "yaw": 0, "overhang": 0.6},
+     "levels": 1
+    }
+   ],
+   "gables": [
+    {"part": 0, "windowStyle": "paired", "windowWidth": 1.7, "windowHeight": 1.3, "sillHeight": 0.3, "muntins": [3, 2]}
+   ],
+   "dormers": [
+    {"side": "E", "along": 0.5067, "part": 0, "kind": "gabled", "width": 2.4, "height": 1.5, "setback": 1.0, "windowWidth": 1.32, "windowHeight": 1.0, "muntins": [2, 1]}
+   ],
+   "entrances": [
+    {"at": [934.15, -102.8], "yaw": -3.142, "main": true, "treatment": "porch", "width": 1.0, "steps": 3, "height": 2.1, "door": "wood"}
+   ],
+   "columns": [
+    {"yaw": -3.142, "kind": "porch_posts", "count": 4, "spacing": 2.53, "depth": 2.3, "diameter": 0.22, "order": "square", "material": "wood", "color": "#f1efe9", "pediment": false, "along": 0.5}
+   ],
+   "floorHeight": null
+  }
+ }
+}

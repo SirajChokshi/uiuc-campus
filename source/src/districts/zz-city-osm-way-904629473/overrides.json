@@ -1,0 +1,5 @@
+{"buildings":{"osm:way/904629473":{
+ "confirmed":["entrances"],
+ "facade":{"features":[]},
+ "entrances":[{"at":[912.4,-240.8],"yaw":0.013,"main":true,"treatment":"stoop","width":1,"steps":3,"height":2.1,"door":"glazed_wood","doorColor":"#3a3633","ramp":false}]
+}}}

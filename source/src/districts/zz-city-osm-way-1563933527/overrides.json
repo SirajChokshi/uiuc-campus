@@ -1,0 +1,276 @@
+{
+ "buildings": {
+  "osm:way/1563933527": {
+   "yearBuilt": 2014,
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.3,
+    "yaw": -1.571,
+    "color": "#6a6764",
+    "variant": null,
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#7d8990",
+    "trimColor": "#f1efe9",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.6,
+    "bayWidth": 3.6,
+    "sillHeight": 0.85,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ],
+    "features": [],
+    "shutterColor": "#7c858b",
+    "plinth": {
+     "material": "rough_stone",
+     "color": "#9a9184",
+     "height": 0.45
+    },
+    "sides": {
+     "N": {
+      "material": "siding",
+      "color": "#7d8990"
+     },
+     "E": {
+      "material": "siding",
+      "color": "#7d8990"
+     },
+     "W": {
+      "material": "siding",
+      "color": "#7d8990"
+     }
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1149.6,
+        -120.8
+       ],
+       [
+        1161.6,
+        -121
+       ],
+       [
+        1161.73,
+        -111.3
+       ],
+       [
+        1155.4,
+        -111.2
+       ],
+       [
+        1149.8,
+        -111.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.3,
+      "material": "roof_shingle",
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "color": "#6a6764"
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1155.33,
+        -116
+       ],
+       [
+        1161.67,
+        -116.1
+       ],
+       [
+        1161.8,
+        -106.2
+       ],
+       [
+        1155.5,
+        -106.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.2,
+      "material": "roof_shingle",
+      "overhang": 0.4,
+      "yaw": 0,
+      "color": "#6a6764"
+     },
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1154.05,
+      -110.7
+     ],
+     "yaw": -3.124,
+     "main": true,
+     "treatment": "porch",
+     "width": 1.48,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#d9d6cf"
+    },
+    {
+     "at": [
+      1157.2,
+      -105.63
+     ],
+     "yaw": -3.126,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.2,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    },
+    {
+     "at": [
+      1160.1,
+      -105.67
+     ],
+     "yaw": -3.126,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.2,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    }
+   ],
+   "gables": [
+    {
+     "side": "S",
+     "part": 1,
+     "material": "wood_shingle",
+     "color": "#7a858c",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "part": 0,
+     "along": 0.2,
+     "width": 3.6,
+     "material": "wood_shingle",
+     "color": "#7a858c",
+     "windowStyle": "none"
+    }
+   ],
+   "panels": [
+    {
+     "part": 1,
+     "side": "S",
+     "along": 0.19,
+     "width": 1.5,
+     "storeys": [
+      2,
+      2
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 1.25,
+     "sillHeight": 1.0,
+     "muntins": [
+      3,
+      4
+     ],
+     "surround": [
+      "casing"
+     ]
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "span": [
+      0,
+      0.47
+     ],
+     "storeys": [
+      2,
+      2
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 0.9,
+     "windowHeight": 1.5,
+     "muntins": [
+      3,
+      4
+     ],
+     "surround": [
+      "casing",
+      "shutters"
+     ],
+     "shutterColor": "#6f787e"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "span": [
+      0,
+      0.25
+     ],
+     "storeys": [
+      1,
+      1
+     ],
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "widthIsGroup": false,
+     "windowHeight": 1.6,
+     "muntins": [
+      3,
+      4
+     ],
+     "surround": [
+      "casing",
+      "shutters"
+     ],
+     "shutterColor": "#6f787e"
+    }
+   ],
+   "confirmed": [
+    "facade",
+    "roof.height"
+   ]
+  }
+ }
+}

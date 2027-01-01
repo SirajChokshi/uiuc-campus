@@ -1,0 +1,12 @@
+{
+  "buildings": {
+    "osm:way/585465848": {
+      "entrances": [
+        {"at": [-1379.5, -477.5], "yaw": 1.582, "main": true, "treatment": "canopy", "width": 1.8, "inferred": true, "height": 2.3, "door": "glass"},
+        {"at": [-1371.5, -492.1], "yaw": 1.571, "kind": "garage", "treatment": "flush", "width": 3.7, "inferred": true, "height": 4, "door": "overhead", "doorColor": "#ebe9e2"},
+        {"at": [-1340.2, -477.6], "yaw": -1.571, "kind": "garage", "treatment": "flush", "width": 3.7, "height": 4, "door": "overhead"},
+        {"at": [-1340.2, -482.4], "yaw": -1.571, "kind": "garage", "treatment": "flush", "width": 3.7, "height": 4, "door": "overhead"}
+      ]
+    }
+  }
+}

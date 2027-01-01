@@ -1,0 +1,20 @@
+{
+ "buildings": {
+  "osm:way/1373383456": {
+   "height": 4.9,
+   "levels": 2,
+   "roof": {"shape": "gabled", "height": 0.9, "yaw": -1.571, "material": "roof_shingle", "overhang": 0.4, "color": "#737779", "variant": null},
+   "facade": {"windowStyle": "paired", "windowWidth": 1.8, "windowHeight": 1.15, "sillHeight": 1.0, "bayWidth": 4.2, "bays": null, "glazing": null, "muntins": [1, 2], "frameColor": "#efede6", "trimColor": "#efede6", "surround": ["casing"], "sides": null, "features": [], "plinth": {"material": "concrete", "color": "#a39e95", "height": 0.4}, "groupSize": 2, "widthIsGroup": true, "windowsAboveCover": true},
+   "parts": [
+    {"kind": "main", "polygon": [[[-700.75, -1553.65], [-690.55, -1553.65], [-690.55, -1545.0], [-700.75, -1545.0]]], "minHeight": 0, "height": 4.9, "levels": 2, "roof": {"shape": "gabled", "height": 0.9, "yaw": -1.571, "material": "roof_shingle", "overhang": 0.4, "color": "#737779"}},
+    {"kind": "wing", "polygon": [[[-700.75, -1545.0], [-690.55, -1545.0], [-690.55, -1538.75], [-700.75, -1538.75]]], "minHeight": 0, "height": 3.1, "levels": 1, "roof": {"shape": "gabled", "height": 1.1, "yaw": 0.0, "material": "roof_shingle", "overhang": 0.4, "color": "#737779"}, "facade": {"sillHeight": 0.95, "windowHeight": 1.2}},
+    {"kind": "addition", "polygon": [[[-690.55, -1553.65], [-684.35, -1553.65], [-684.35, -1545.75], [-690.55, -1545.75]]], "minHeight": 0, "height": 3.0, "levels": 1, "roof": {"shape": "gabled", "height": 0.9, "yaw": -1.571, "material": "roof_shingle", "overhang": 0.4, "color": "#737779"}, "facade": {"windowStyle": "none"}}
+   ],
+   "entrances": [
+    {"at": [-690.55, -1543.6], "yaw": -1.571, "treatment": "stoop", "width": 1.0, "height": 2.1, "door": "wood", "doorColor": "#5a3c2c", "steps": 2, "main": true},
+    {"at": [-684.35, -1549.7], "yaw": -1.571, "kind": "garage", "treatment": "flush", "width": 4.9, "height": 2.15, "door": "overhead", "doorColor": "#e8e6df"}
+   ],
+   "floorHeight": null
+  }
+ }
+}

@@ -1,0 +1,10 @@
+export const WHO = 'Nurse Odessa';
+export const OOPS = ['Whoa! I am the fragile cargo!', 'I had one owie. Now I have a set!', 'Is your suspension on a gap year?', 'Less bounce, more care!', 'My hiccups have hiccups now!'];
+export const CHUMMY = ['So, what are you in for?', 'Carpool buddies! Rough way to meet.', 'Fair warning, I narrate my dreams.'];
+export const MENDED = ['A dinosaur bandage. I feel invincible.', 'A lollipop? I’m basically cured.', 'Ice pack. Sweet, sweet ice pack.', 'Ten out of ten bedside manner.'];
+export const GAVE_UP = ['{n} got tired of waiting and caught the bus.', '{n}’s roommate came with a laundry cart. We lost that one.', 'Another crew scooped up {n}. They waved. Smugly.'];
+export const HURRY = ['{n}’s still waiting out there. Move it!', '{n} has started writing a strongly worded poem. Hurry!', 'Don’t forget {n}!'];
+export const LOW = ['First aid? A hug? Anything?', 'Are we there yet? My bones are asking.', 'Could we arrive sooner? Asking for my spleen.'];
+export const THANKS = ['Tell everyone I was brave!', 'Five stars. Would get rescued again.', 'I’m going to lie down somewhere sensible.'];
+export const OPENERS = ['Busy day on campus. Somebody always trips.', 'Phones are ringing off the hook. Let’s roll.', 'Grab your keys. Campus is being clumsy again.'];
+export const CLOSERS = ['That’s the board clear. Go put your feet up.', 'Not a single owie left on campus. For now.', 'Shift’s done. You earned the good donut.'];

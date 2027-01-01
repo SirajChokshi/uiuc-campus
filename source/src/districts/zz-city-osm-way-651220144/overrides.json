@@ -1,0 +1,256 @@
+{
+ "buildings": {
+  "osm:way/651220144": {
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": 2.7,
+   "groundFloorHeight": 3.6,
+   "roof": {
+    "color": "#74767c",
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 0.85,
+    "windowHeight": 1.6,
+    "bayWidth": 3.6,
+    "sillHeight": 0.5,
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#8a3a4c",
+    "surround": [
+     "casing"
+    ],
+    "material": "wood_shingle",
+    "color": "#8090b6",
+    "bays": null,
+    "glazing": null,
+    "features": [
+     "no_clutter"
+    ],
+    "trimMaterial": "paint",
+    "trimColor": "#ece8dc",
+    "plinth": {
+     "material": "concrete",
+     "color": "#9c9a94",
+     "height": 0.6
+    },
+    "sides": {
+     "S": {
+      "windowStyle": "none",
+      "material": "wood_shingle",
+      "color": "#8090b6",
+      "ground": {
+       "windowStyle": "none",
+       "windowWidth": 0.85,
+       "windowHeight": 1.6,
+       "bayWidth": 3.6,
+       "sillHeight": 1.3,
+       "groupSize": 1,
+       "widthIsGroup": false,
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#8a3a4c",
+       "surround": [
+        "casing"
+       ],
+       "material": "wood_shingle",
+       "color": "#8090b6",
+       "floors": 1
+      }
+     },
+     "E": {
+      "windowStyle": "none",
+      "material": "wood_shingle",
+      "color": "#8090b6",
+      "ground": {
+       "windowStyle": "none",
+       "windowWidth": 0.85,
+       "windowHeight": 1.6,
+       "bayWidth": 3.6,
+       "sillHeight": 1.3,
+       "groupSize": 1,
+       "widthIsGroup": false,
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#8a3a4c",
+       "surround": [
+        "casing"
+       ],
+       "material": "wood_shingle",
+       "color": "#8090b6",
+       "floors": 1
+      }
+     },
+     "N": {
+      "windowStyle": "punched",
+      "windowWidth": 0.85,
+      "windowHeight": 1.6,
+      "bayWidth": 3.6,
+      "sillHeight": 0.5,
+      "groupSize": 1,
+      "widthIsGroup": false,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#8a3a4c",
+      "surround": [
+       "casing"
+      ],
+      "material": "wood_shingle",
+      "color": "#8090b6",
+      "glazing": null,
+      "ground": {
+       "windowStyle": "punched",
+       "windowWidth": 0.85,
+       "windowHeight": 1.6,
+       "bayWidth": 3.6,
+       "sillHeight": 1.3,
+       "groupSize": 1,
+       "widthIsGroup": false,
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#8a3a4c",
+       "surround": [
+        "casing"
+       ],
+       "material": "wood_shingle",
+       "color": "#8090b6",
+       "floors": 1
+      }
+     },
+     "W": {
+      "windowStyle": "punched",
+      "windowWidth": 0.85,
+      "windowHeight": 1.6,
+      "bayWidth": 3.6,
+      "sillHeight": 0.5,
+      "groupSize": 1,
+      "widthIsGroup": false,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#8a3a4c",
+      "surround": [
+       "casing"
+      ],
+      "material": "wood_shingle",
+      "color": "#8090b6",
+      "glazing": null,
+      "ground": {
+       "windowStyle": "punched",
+       "windowWidth": 0.85,
+       "windowHeight": 1.6,
+       "bayWidth": 3.6,
+       "sillHeight": 1.3,
+       "groupSize": 1,
+       "widthIsGroup": false,
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#8a3a4c",
+       "surround": [
+        "casing"
+       ],
+       "material": "wood_shingle",
+       "color": "#8090b6",
+       "floors": 1
+      }
+     }
+    },
+    "ground": {
+     "windowStyle": "punched",
+     "windowWidth": 0.85,
+     "windowHeight": 1.6,
+     "bayWidth": 3.6,
+     "sillHeight": 1.3,
+     "groupSize": 1,
+     "widthIsGroup": false,
+     "muntins": [
+      1,
+      2
+     ],
+     "frameColor": "#8a3a4c",
+     "surround": [
+      "casing"
+     ],
+     "material": "wood_shingle",
+     "color": "#8090b6",
+     "floors": 1,
+     "glazing": null
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1038.36,
+        -749.4
+       ],
+       [
+        1046.79,
+        -747.71
+       ],
+       [
+        1044.73,
+        -737.41
+       ],
+       [
+        1036.3,
+        -739.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.8,
+      "yaw": -1.768,
+      "material": "roof_shingle",
+      "color": "#74767c",
+      "overhang": 0.35
+     }
+    }
+   ],
+   "absent": [
+    "hvac",
+    "chimney"
+   ],
+   "gables": [],
+   "dormers": [],
+   "entrances": [
+    {
+     "at": [
+      1040.0,
+      -737.95
+     ],
+     "yaw": 2.944,
+     "main": true,
+     "treatment": "porch",
+     "width": 1.0,
+     "steps": 3,
+     "height": 2.05,
+     "door": "glazed_wood",
+     "doorColor": "#5a2a30"
+    }
+   ]
+  }
+ }
+}

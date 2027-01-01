@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/1579327557": {
+   "height": 4.9,
+   "floorHeight": 4.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.5,
+    "yaw": 0,
+    "material": "standing_seam_metal",
+    "color": "#3f6658",
+    "parapet": 0,
+    "overhang": 0.2
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#3f6658",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#3f6658"
+   }
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "buildings": {
+  "osm:way/897350522": {
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": 1.571,
+    "color": "#7c7a7a",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1380.7,
+        776.8
+       ],
+       [
+        1389.1,
+        776.8
+       ],
+       [
+        1389.1,
+        784.8
+       ],
+       [
+        1380.7,
+        784.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#7c7a7a",
+      "overhang": 0.45,
+      "height": 2.4,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1380.8,
+        784.3
+       ],
+       [
+        1389.0,
+        784.3
+       ],
+       [
+        1389.0,
+        789.5
+       ],
+       [
+        1380.8,
+        789.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.1,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#a8a6a2",
+      "elements": [],
+      "parapet": 0.1
+     }
+    }
+   ],
+   "facade": {
+    "windowsAboveCover": true
+   }
+  }
+ }
+}

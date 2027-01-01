@@ -1,0 +1,31 @@
+{
+  "businesses": {
+    "the-caffeine-rx": {
+      "detail": {
+        "mount": "window",
+        "signAt": [-1313.45, -1031.43],
+        "signW": 1.1,
+        "signH": 1.2,
+        "signY": 0.9,
+        "runs": [
+          { "text": "YOUR\n" },
+          { "text": "LOCAL\n", "color": "#f4b3a8" },
+          { "text": "CAFFEINE\n" },
+          { "text": "DEALER", "color": "#f4b3a8" }
+        ]
+      }
+    },
+    "les-gourmets-cuisine": {
+      "detail": {
+        "mount": "wall",
+        "type": "painted",
+        "fascia": true,
+        "signY": null,
+        "signW": 7,
+        "signH": 0.9,
+        "band": "#2f2b2a",
+        "backing": true
+      }
+    }
+  }
+}

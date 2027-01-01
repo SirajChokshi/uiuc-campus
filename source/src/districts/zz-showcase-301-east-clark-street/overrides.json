@@ -1,0 +1,142 @@
+{
+ "buildings": {
+  "osm:way/245375016": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "entrances"
+   ],
+   "balconies": [],
+   "columns": [],
+   "signs": [],
+   "absent": [
+    "hvac",
+    "chimney"
+   ],
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": 2.9,
+   "front": 0,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.9,
+    "yaw": 0,
+    "color": "#5d5d60",
+    "overhang": 0.4,
+    "elements": [],
+    "material": "roof_shingle"
+   },
+   "facade": {
+    "material": "siding_fine_vinyl",
+    "color": "#c3c6c9",
+    "trimMaterial": "paint",
+    "trimColor": "#eeeeea",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.4,
+    "bayWidth": 3.4,
+    "sillHeight": 0.9,
+    "glazing": null,
+    "bays": null,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#e6e4de",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "features": [
+     "no_sign",
+     "no_clutter",
+     "no_cornice",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "top": null,
+    "accent": null,
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.45,
+    "glassColor": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -688.8,
+        -858.5
+       ],
+       [
+        -680.0,
+        -858.5
+       ],
+       [
+        -680.0,
+        -828.3
+       ],
+       [
+        -688.8,
+        -828.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.9,
+      "material": "roof_shingle",
+      "color": "#5d5d60",
+      "overhang": 0.4,
+      "elements": [],
+      "yaw": 0
+     },
+     "levels": 2
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "canopies": [],
+   "dormers": [],
+   "entrances": [
+    {
+     "at": [
+      -687.6,
+      -858.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#8e2a2a",
+     "approach": false
+    },
+    {
+     "at": [
+      -688.8,
+      -843.4
+     ],
+     "yaw": 1.5708,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#8e2a2a"
+    }
+   ]
+  }
+ }
+}

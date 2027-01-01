@@ -1,0 +1,24 @@
+{
+ "buildings": {
+  "osm:way/1581714090": {
+   "height": 5.6,
+   "floorHeight": 2.7,
+   "front": 1.5708,
+   "roof": {"shape": "gabled", "height": 3.3, "yaw": 1.5708, "material": "roof_shingle", "color": "#5c5a52", "overhang": 0.4},
+   "facade": {"features": ["shutters"], "muntins": [1, 2], "windowHeight": 1.4, "sillHeight": 0.8, "ground": {"muntins": [1, 2], "windowHeight": 1.4, "sillHeight": 0.8}},
+   "parts": [
+    {"kind": "main", "polygon": [[[823.2, -612.4], [830.0, -612.4], [830.0, -605.6], [823.2, -605.6]]], "minHeight": 0, "height": 5.6, "levels": 2, "roof": {"shape": "gabled", "height": 3.3, "yaw": 1.5708, "material": "roof_shingle", "color": "#5c5a52", "overhang": 0.4}},
+    {"kind": "wing", "polygon": [[[826.6, -612.8], [832.4, -612.8], [832.4, -604.6], [826.6, -604.6]]], "minHeight": 0, "height": 5.6, "levels": 2, "roof": {"shape": "gabled", "height": 2.7, "yaw": 0, "material": "roof_shingle", "color": "#5c5a52", "overhang": 0.4}},
+    {"kind": "addition", "polygon": [[[832.4, -611.0], [835.4, -611.0], [835.4, -604.6], [832.4, -604.6]]], "minHeight": 0, "height": 5.6, "levels": 2, "roof": {"shape": "gabled", "height": 1.8, "yaw": 1.5708, "material": "roof_shingle", "color": "#5c5a52", "overhang": 0.2}}
+   ],
+   "entrances": [
+    {"at": [822.7, -608.0], "yaw": 1.5708, "treatment": "porch", "width": 1.0, "height": 2.1, "steps": 3, "door": "wood", "main": true},
+    {"at": [827.8, -604.1], "yaw": 3.1416, "treatment": "stoop", "width": 1.0, "height": 2.1, "steps": 2, "door": "wood"}
+   ],
+   "gables": [
+    {"part": 0, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.2, "sillHeight": 0.4},
+    {"part": 1, "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 1.0, "sillHeight": 0.3}
+   ]
+  }
+ }
+}

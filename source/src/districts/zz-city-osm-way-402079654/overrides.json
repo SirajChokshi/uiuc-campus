@@ -1,0 +1,141 @@
+{
+ "buildings": {
+  "osm:way/402079654": {
+   "confirmed": [
+    "facade"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1564.4,
+        -535.2
+       ],
+       [
+        1564.9,
+        -500.9
+       ],
+       [
+        1577.1,
+        -501.1
+       ],
+       [
+        1576.6,
+        -535.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 8.8,
+     "roof": {
+      "shape": "flat",
+      "parapet": 0.8
+     },
+     "kind": "main",
+     "levels": 2
+    }
+   ],
+   "canopies": [],
+   "signs": [],
+   "facade": {
+    "material": "paint",
+    "color": "#e2d3b6",
+    "trimColor": "#e2d3b6",
+    "features": [
+     "no_cornice"
+    ],
+    "ground": {
+     "material": "paint",
+     "features": [],
+     "color": "#e2d3b6"
+    },
+    "sides": {
+     "N": {
+      "windowStyle": "none",
+      "bays": null,
+      "features": [
+       "no_cornice",
+       "no_clutter",
+       "no_sign"
+      ],
+      "ground": {
+       "windowStyle": "none",
+       "bays": null,
+       "features": [],
+       "color": "#e2d3b6"
+      }
+     },
+     "W": {
+      "windowStyle": "none",
+      "bays": null,
+      "features": [
+       "no_cornice",
+       "no_clutter",
+       "no_sign"
+      ],
+      "ground": {
+       "windowStyle": "none",
+       "bays": null,
+       "features": [],
+       "color": "#e2d3b6"
+      }
+     },
+     "S": {
+      "color": "#8c5a46",
+      "windowStyle": "none",
+      "features": [
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1564.2,
+      -518.05
+     ],
+     "yaw": 1.585,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#cfc6b4"
+    },
+    {
+     "at": [
+      1570.5,
+      -535.8
+     ],
+     "yaw": 0.008,
+     "name": "Bohemia",
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.5,
+     "door": "glass",
+     "doorColor": "#6e4034"
+    }
+   ],
+   "panels": [
+    {
+     "side": "W",
+     "along": 0.5,
+     "width": 2.64,
+     "heights": [
+      0,
+      2.95
+     ],
+     "depth": -0.9,
+     "doors": true,
+     "material": "limestone",
+     "color": "#cdbfa5",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

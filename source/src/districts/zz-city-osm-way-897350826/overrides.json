@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/897350826": {
+   "confirmed": ["facade", "levels"],
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": 2.9,
+   "roof": {"shape": "skillion", "material": "membrane_white", "elements": [], "height": 0.9, "overhang": 0.5, "color": "#d4d6d4", "slopeYaw": -3.142},
+   "facade": {"windowStyle": "paired", "groupSize": 2, "windowWidth": 1.0, "widthIsGroup": false, "windowHeight": 1.5, "sillHeight": 0.8, "bayWidth": 4.5, "muntins": [1, 1], "features": []},
+   "parts": [
+    {"polygon": [[[1054.0, 333.6], [1067.8, 333.6], [1067.8, 341.8], [1054.0, 341.8]]], "minHeight": 0, "height": 5.8, "kind": "main", "roof": {"shape": "skillion", "material": "membrane_white", "elements": [{"kind": "skylight", "count": 1, "at": [1057.5, 337.5]}], "height": 0.9, "overhang": 0.5, "color": "#d4d6d4", "slopeYaw": -3.142}, "levels": 2},
+    {"polygon": [[[1050.7, 333.6], [1054.0, 333.6], [1054.0, 341.8], [1050.7, 341.8]]], "minHeight": 0, "height": 3.0, "kind": "wing", "roof": {"shape": "flat", "material": "membrane_white", "elements": [], "parapet": 0, "color": "#c8cac8"}, "levels": 1, "facade": {"windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.3, "bayWidth": 4}}
+   ]
+  }
+ }
+}

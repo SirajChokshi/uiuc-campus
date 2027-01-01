@@ -1,0 +1,178 @@
+{
+ "buildings": {
+  "osm:way/402050786": {
+   "kind": "mixed_use",
+   "confirmed": [
+    "kind",
+    "facade"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1480.4,
+        -594.8
+       ],
+       [
+        1493.8,
+        -595.1
+       ],
+       [
+        1494.6,
+        -559.2
+       ],
+       [
+        1481.4,
+        -565
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.1,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6b616d",
+      "parapet": 0.6
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [
+      [
+       [
+        1481.66,
+        -565.1
+       ],
+       [
+        1484.87,
+        -563.69
+       ],
+       [
+        1484.75,
+        -563.42
+       ],
+       [
+        1483.74,
+        -562.99
+       ],
+       [
+        1481.91,
+        -563.79
+       ],
+       [
+        1481.54,
+        -564.83
+       ]
+      ]
+     ],
+     "minHeight": 4.0,
+     "height": 10.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#6b616d",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#a65a42",
+      "features": [
+       "no_clutter",
+       "no_cornice"
+      ],
+      "windowStyle": "none",
+      "sides": {}
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [
+      [
+       [
+        1491.29,
+        -560.87
+       ],
+       [
+        1494.5,
+        -559.46
+       ],
+       [
+        1494.38,
+        -559.19
+       ],
+       [
+        1493.37,
+        -558.76
+       ],
+       [
+        1491.54,
+        -559.56
+       ],
+       [
+        1491.17,
+        -560.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.0,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#6b616d",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#a65a42",
+      "features": [
+       "no_clutter",
+       "no_cornice"
+      ],
+      "windowStyle": "none",
+      "sides": {}
+     }
+    }
+   ],
+   "panels": [],
+   "facade": {
+    "color": "#a65a42",
+    "features": [
+     "no_cornice"
+    ],
+    "ground": {
+     "accent": null,
+     "color": "#a65a42"
+    },
+    "sides": {
+     "SW": {
+      "ground": {
+       "color": "#a65a42"
+      }
+     }
+    }
+   },
+   "signs": [
+    {
+     "text": "Beau Visage Spa",
+     "style": "window",
+     "color": "#ff4a5a",
+     "yaw": 2.728,
+     "width": 1,
+     "height": 1,
+     "mountHeight": 1.4,
+     "lit": true,
+     "font": "script",
+     "part": 0,
+     "along": 0.3
+    }
+   ]
+  }
+ }
+}

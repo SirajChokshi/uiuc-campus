@@ -1,0 +1,170 @@
+{
+ "buildings": {
+  "osm:way/1553404876": {
+   "facade": {
+    "color": "#d6c79a",
+    "trimColor": "#5a3a30",
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.2
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1293,
+      2131.8
+     ],
+     "yaw": 0.003,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1267.9,
+      2147.2
+     ],
+     "yaw": -3.138,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1263.9,
+      2132.3
+     ],
+     "yaw": -1.564,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1271.2,
+      2131.7
+     ],
+     "yaw": 0.003,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.3,
+     "door": "overhead",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1282.6,
+      2131.8
+     ],
+     "yaw": 0.003,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "N",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": [
+    {
+     "text": "South Studio 4",
+     "style": "wall_sign",
+     "color": "#f2f2f2",
+     "background": "#1e2433",
+     "side": "N",
+     "at": [
+      -1290.8,
+      2132.3
+     ],
+     "width": 1.0,
+     "height": 0.5,
+     "mountHeight": 1.9,
+     "lit": false,
+     "font": "sans",
+     "keep": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{"buildings": {"osm:way/1164985615": {
+  "kind": "other",
+  "height": 3.75,
+  "confirmed": ["roof", "facade", "parts", "height"],
+  "absent": ["towers", "signage", "hvac"],
+  "roof": {"shape": "flat", "height": null, "material": "roof_metal", "color": "#3d5f9c", "parapet": 0, "overhang": 0},
+  "facade": {"material": "paint", "color": "#2f4c84", "trimMaterial": "paint", "trimColor": "#2f4c84", "windowStyle": "none", "features": ["no_clutter", "no_sign", "no_cornice"]},
+  "parts": [
+   {"polygon": [[[-90.35, 1234.75], [-88.2, 1234.75], [-86.9, 1236.05], [-84.1, 1236.05], [-82.8, 1234.75], [-80.65, 1234.75], [-80.65, 1236.9], [-81.95, 1238.2], [-81.95, 1241.0], [-80.65, 1242.3], [-80.65, 1244.45], [-82.8, 1244.45], [-84.1, 1243.15], [-86.9, 1243.15], [-88.2, 1244.45], [-90.35, 1244.45], [-90.35, 1242.3], [-89.05, 1241.0], [-89.05, 1238.2], [-90.35, 1236.9]], [[-86.75, 1240.85], [-84.25, 1240.85], [-84.25, 1238.35], [-86.75, 1238.35]]], "minHeight": 3.3, "height": 3.7, "kind": "other"}
+  ],
+  "columns": [
+   {"kind": "pilotis", "order": "square", "at": [-85.5, 1242.35], "yaw": 0, "count": 2, "spacing": 5.5, "diameter": 0.25, "height": 3.3, "material": "limestone", "color": "#cfc6b2"}
+  ]
+}}}

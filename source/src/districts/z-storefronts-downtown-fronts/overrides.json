@@ -1,0 +1,38 @@
+{
+  "buildings": {
+    "osm:way/614483586": {
+      "entrances": [
+        { "at": [-1334.45, -967.1], "yaw": -1.385, "main": true, "name": "Brass Rail", "kind": "storefront", "width": 1.0, "height": 2.25, "steps": 0, "door": "glass", "doorColor": "#b4b8bc" },
+        { "at": [-1342.9, -968.3], "yaw": 0.011, "treatment": "flush", "width": 1, "height": 2.2, "steps": 0, "door": "wood", "doorColor": "#a89880" }
+      ],
+      "facade": { "features": ["cornice"], "ground": { "windowStyle": "none" } },
+      "panels": [
+        { "side": "E", "span": [0.75, 0.92], "storeys": [1, 1], "windowStyle": "punched", "windowWidth": 1.4, "windowHeight": 0.75, "sillHeight": 1.6, "bays": 1, "muntins": [1, 1], "surround": ["sill"] },
+        { "side": "E", "span": [0, 0.7], "storeys": [1, 1], "color": "#7f5a50", "windowStyle": "none" },
+        { "at": [-1336.65, -967.88], "width": 2.4, "heights": [1.2, 2.75], "windowStyle": "punched", "windowWidth": 1.5, "windowHeight": 0.75, "bays": 1, "muntins": [1, 1], "surround": ["sill"], "frameColor": "#d8d8d4", "glassColor": "#34404a" },
+        { "at": [-1334.45, -967.1], "storeys": [1, 1], "material": "paint", "color": "#3e2c2a", "windowStyle": "none" },
+        { "at": [-1334.45, -967.1], "width": 1.4, "heights": [0, 4.0], "depth": -0.3, "doors": true, "material": "paint", "color": "#3e2c2a", "windowStyle": "storefront", "windowWidth": 1.4, "bayWidth": 1.4, "sillHeight": 0, "windowHeight": 3.8, "muntins": [3, 3], "frameColor": "#b4b8bc", "glassColor": "#34404a" },
+        { "at": [-1334.72, -967.9], "width": 0.24, "storeys": [1, 1], "material": "paint", "color": "#3e2c2a", "windowStyle": "none" },
+        { "at": [-1334.34, -966.18], "width": 0.24, "storeys": [1, 1], "material": "paint", "color": "#3e2c2a", "windowStyle": "none" }
+      ]
+    }
+  },
+  "businesses": {
+    "brass-rail": {
+      "detail": {
+        "form": "wall", "signAt": [-1336.65, -967.88], "signY": 2.35, "signW": 3.2, "signH": 0.5,
+        "extraSigns": [{ "signAt": [-1335.2, -963.44], "signY": 2.45, "signW": 2.6, "signH": 0.45 }]
+      }
+    },
+    "haypenny-market": {
+      "hours": "Mo-Su 07:30-21:00",
+      "detail": {
+        "fascia": true, "h": 4.2, "band": "#262b33",
+        "extraSigns": [{ "text": "HAYPENNY MARKET", "sub": "OPEN 7:30AM DAILY", "fg": "#c8323c", "backing": "#ffffff", "type": "painted", "signY": 3.24, "signW": 3.0, "signH": 0.68 }]
+      }
+    },
+    "furniture-lounge": {
+      "detail": { "fascia": false, "h": 4.0, "signW": 3.4, "signH": 0.6 }
+    }
+  }
+}

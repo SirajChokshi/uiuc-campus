@@ -1,0 +1,22 @@
+{"buildings": {
+  "osm:way/613892708": {
+   "height": 9.3,
+   "roof": {"parapet": 0},
+   "facade": {"material": "brick_red", "color": "#94503e", "trimMaterial": "cast_stone", "trimColor": "#d2c6ae", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 3.4, "bayWidth": 5.0, "sillHeight": 2.3, "muntins": [2, 2], "surround": [], "frameColor": "#ecebe6", "glassColor": "#6a7378", "features": ["no_cornice", "no_clutter", "no_sign"], "plinth": {"material": "limestone", "color": "#d2c6ae", "height": 0}, "accent": null, "glazing": null, "bays": null, "sides": {"N": null, "S": null, "W": null}},
+   "parts": [
+    {"kind": "main", "polygon": [[[-1584.9, -1244], [-1584.3, -1208.8], [-1548.1, -1209.1], [-1547.8, -1238.6], [-1564, -1238.6], [-1564.1, -1243.9]]], "minHeight": 0, "height": 9.3, "levels": 1, "roof": {"shape": "flat", "material": "membrane_white", "color": "#cfd0cc", "parapet": 0, "elements": []}, "facade": {"material": "brick_red", "color": "#94503e", "trimMaterial": "cast_stone", "trimColor": "#d2c6ae", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 3.4, "bayWidth": 5.0, "sillHeight": 2.3, "muntins": [2, 2], "surround": [], "frameColor": "#ecebe6", "glassColor": "#6a7378", "features": ["no_cornice", "no_clutter", "no_sign"], "plinth": {"material": "limestone", "color": "#d2c6ae", "height": 0}, "sides": {}}},
+    {"kind": "addition", "polygon": [[[-1584.8881, -1243.3], [-1584.5693, -1224.6], [-1587.5693, -1224.6], [-1587.8881, -1243.3]]], "minHeight": 0, "height": 6.1, "levels": 1, "roof": {"shape": "flat", "material": "membrane_white", "color": "#cfd0cc", "parapet": 0, "elements": []}, "facade": {"material": "brick_red", "color": "#94503e", "trimMaterial": "cast_stone", "trimColor": "#d2c6ae", "windowStyle": "punched", "windowWidth": 1.0, "windowHeight": 1.6, "bayWidth": 5.0, "sillHeight": 2.4, "muntins": [2, 2], "surround": [], "frameColor": "#ecebe6", "glassColor": "#6a7378", "features": ["no_cornice", "no_clutter", "no_sign"], "plinth": {"material": "limestone", "color": "#d2c6ae", "height": 0}, "sides": {}}}
+   ],
+   "entrances": [
+    {"treatment": "stoop", "door": "glass", "doorColor": "#e6e6e2", "at": [-1551.2, -1209.0743], "yaw": -3.142, "main": true, "name": "Church Street entrance", "width": 1.8, "steps": 10, "height": 2.5},
+    {"treatment": "stoop", "door": "glass", "doorColor": "#e6e6e2", "at": [-1547.95, -1223.85], "yaw": -1.581, "name": "Original post office entrance", "width": 1.9, "steps": 9, "height": 2.9},
+    {"treatment": "stoop", "door": "glass", "doorColor": "#e6e6e2", "at": [-1587.8148, -1239.0], "yaw": 1.571, "name": "West entrance", "width": 1.8, "steps": 5, "height": 2.3}
+   ],
+   "columns": [],
+   "panels": [],
+   "parapets": [],
+   "basements": [],
+   "signs": [],
+   "absent": []
+  }
+}}

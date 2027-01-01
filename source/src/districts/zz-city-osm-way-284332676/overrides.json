@@ -1,0 +1,124 @@
+{
+ "buildings": {
+  "osm:way/284332676": {
+   "kind": "retail",
+   "style": "commercial_vernacular",
+   "roof": {
+    "parapet": 0.3,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#cfc8b8",
+    "trimMaterial": "paint",
+    "trimColor": "#55585a",
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 1.25,
+    "bayWidth": 4.0,
+    "sillHeight": 0.85,
+    "glazing": 0.2,
+    "bays": 3,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [
+     "sill"
+    ],
+    "frameColor": "#3a3d40",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8b83",
+     "height": 0.4
+    },
+    "sides": {
+     "N": {
+      "windowStyle": "sparse",
+      "windowWidth": 1.2,
+      "windowHeight": 1.1,
+      "bayWidth": 9,
+      "sillHeight": 1.0,
+      "bays": 1,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "frameColor": "#3a3d40"
+     },
+     "E": {
+      "windowStyle": "sparse",
+      "windowWidth": 1.2,
+      "windowHeight": 1.1,
+      "bayWidth": 9,
+      "sillHeight": 1.0,
+      "bays": 1,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "frameColor": "#3a3d40"
+     },
+     "W": {
+      "windowStyle": "sparse",
+      "windowWidth": 1.2,
+      "windowHeight": 1.1,
+      "bayWidth": 9,
+      "sillHeight": 1.0,
+      "bays": 1,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "frameColor": "#3a3d40"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      583.3,
+      -1013.0
+     ],
+     "yaw": -3.125,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "glass",
+     "doorColor": "#3a3d40",
+     "steps": 0
+    }
+   ],
+   "signs": [
+    {
+     "text": "University Ave. Auto Source",
+     "style": "wall_sign",
+     "side": "S",
+     "along": 0.5,
+     "color": "#222222",
+     "background": "#eeeeea",
+     "width": 4.6,
+     "height": 0.6,
+     "mountHeight": 2.55,
+     "lit": false,
+     "keep": true,
+     "font": "sans"
+    }
+   ]
+  }
+ }
+}

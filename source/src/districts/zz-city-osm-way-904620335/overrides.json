@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/904620335": {
+   "height": 5.9,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.2,
+    "yaw": -1.571,
+    "color": "#4c4c4a"
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing",
+     "shutters"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f0ea",
+    "shutterColor": "#2e3640",
+    "features": [
+     "chimney",
+     "columns"
+    ],
+    "glazing": null
+   },
+   "columns": [
+    {
+     "kind": "portico",
+     "order": "tuscan",
+     "count": 2,
+     "height": 2.7,
+     "diameter": 0.25,
+     "spacing": 2.0,
+     "depth": 1.5,
+     "material": "wood",
+     "color": "#f2f0ea",
+     "pediment": true
+    }
+   ]
+  }
+ }
+}

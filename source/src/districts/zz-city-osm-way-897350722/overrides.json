@@ -1,0 +1,85 @@
+{
+ "buildings": {
+  "osm:way/897350722": {
+   "height": 5.3,
+   "levels": 2,
+   "style": "residential_vernacular",
+   "roof": {
+    "shape": "hipped",
+    "height": 3.3,
+    "material": "roof_shingle",
+    "color": "#7c7c7a",
+    "overhang": 0.5,
+    "variant": null,
+    "yaw": 1.571,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1016,
+       495.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.4,
+    "bayWidth": 3.4,
+    "sillHeight": 0.85,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing",
+     "sill",
+     "shutters"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f1efe7",
+    "frameColor": "#f1efe7",
+    "shutterColor": "#3a4650",
+    "features": []
+   },
+   "gables": [
+    {
+     "side": "S",
+     "along": 0.78,
+     "width": 5.0,
+     "windowStyle": "paired",
+     "windowWidth": 1.3,
+     "windowHeight": 1.0,
+     "sillHeight": 0.2,
+     "muntins": [
+      2,
+      2
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1014.1,
+      500.7
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#3a4650"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

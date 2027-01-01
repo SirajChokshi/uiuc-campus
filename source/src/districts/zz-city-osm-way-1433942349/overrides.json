@@ -1,0 +1,24 @@
+{
+ "buildings": {
+  "osm:way/1433942349": {
+   "facade": {"material": "terracotta", "color": "#a8503a", "trimMaterial": "cast_stone", "trimColor": "#dccba6", "accent": null, "sides": null, "windowStyle": "none", "windowWidth": null, "windowHeight": null, "bayWidth": null, "sillHeight": null, "glazing": null, "bays": null, "muntins": null, "features": ["no_cornice"], "plinth": {"material": "terracotta", "color": "#dccba6", "height": 1.4}},
+   "entrances": [{"at": [734.55, -327.95], "yaw": 0, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "steps": 0, "door": "glass", "doorColor": "#6b6a64"}],
+   "panels": [
+    {"at": [734.35, -268.35], "side": "S", "span": [0.3679, 0.783], "heights": [0, 2.63], "depth": -0.35, "doors": true, "material": "terracotta", "color": "#dccba6", "windowStyle": "none"},
+    {"at": [734.35, -268.35], "side": "S", "span": [0.3679, 0.783], "heights": [2.63, 7.9], "depth": -0.35, "material": "terracotta", "color": "#a8503a", "windowStyle": "punched", "bays": 1, "windowWidth": 1.5, "windowHeight": 1.15, "sillHeight": 0.75, "muntins": [2, 1], "surround": [], "frameColor": "#eeece4"},
+    {"at": [742.4, -278.1], "side": "E", "span": [0.0924, 0.9076], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [742.65, -291.15], "side": "E", "span": [0.0825, 0.9175], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [743.85, -307.25], "side": "E", "span": [0.0895, 0.9105], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [744.15, -321.1], "side": "E", "span": [0.0773, 0.9227], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [734.95, -327.95], "side": "N", "span": [0.3293, 0.8657], "heights": [0, 2.63], "depth": -0.35, "doors": true, "material": "terracotta", "color": "#dccba6", "windowStyle": "none"},
+    {"at": [734.95, -327.95], "side": "N", "span": [0.3293, 0.8657], "heights": [2.63, 7.9], "depth": -0.35, "material": "terracotta", "color": "#a8503a", "windowStyle": "punched", "bays": 1, "windowWidth": 1.5, "windowHeight": 1.15, "sillHeight": 0.75, "muntins": [2, 1], "surround": [], "frameColor": "#eeece4"},
+    {"at": [730.55, -321.05], "side": "W", "span": [0.0825, 0.9175], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [730.55, -306.55], "side": "W", "span": [0.0895, 0.9105], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [728.65, -290.9], "side": "W", "span": [0.0885, 0.9115], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"},
+    {"at": [728.6, -277.65], "side": "W", "span": [0.0825, 0.9175], "material": "paint", "color": "#8a8b86", "depth": -0.3, "windowStyle": "none"}
+   ],
+   "balconies": [],
+   "confirmed": ["facade", "entrances"]
+  }
+ }
+}

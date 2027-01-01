@@ -1,0 +1,33 @@
+{
+  "buildings": {
+    "osm:way/605445344": {
+      "confirmed": ["facade.color", "roof.color", "roof.height"],
+      "height": 3.0,
+      "roof": {"height": 1.5, "color": "#989a9c"},
+      "facade": {
+        "material": "concrete_block",
+        "color": "#86aecf",
+        "trimColor": "#b4b6b6",
+        "features": ["no_porch", "no_cornice", "no_sign", "no_clutter"],
+        "sides": {"N": {"material": "concrete_block", "color": "#86aecf", "trimColor": "#b4b6b6"}}
+      },
+      "gables": [],
+      "panels": [],
+      "bands": [],
+      "entrances": [
+        {
+          "at": [1084.8, 2250.4],
+          "yaw": -1.571,
+          "main": true,
+          "treatment": "flush",
+          "width": 1.8,
+          "steps": 0,
+          "inferred": true,
+          "height": 2.3,
+          "door": "glass",
+          "doorColor": "#c8ccce"
+        }
+      ]
+    }
+  }
+}

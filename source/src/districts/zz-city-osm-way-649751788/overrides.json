@@ -1,0 +1,51 @@
+{
+  "buildings": {
+    "osm:way/649751788": {
+      "front": 3.128,
+      "height": 2.7,
+      "roof": {"height": 1.3, "ridge": 0.35, "slopeYaw": 3.128, "color": "#8f8d88", "overhang": 0.3, "elements": [{"kind": "solar", "count": 2}]},
+      "facade": {
+        "material": "siding",
+        "color": "#c9b98f",
+        "trimMaterial": "paint",
+        "trimColor": "#ece8dc",
+        "plinth": {"material": "concrete", "color": "#9a968e", "height": 0.2},
+        "sides": {
+          "E": {
+            "windowStyle": "punched",
+            "windowWidth": 0.9,
+            "windowHeight": 1.0,
+            "sillHeight": 1.0,
+            "bayWidth": 5,
+            "muntins": [2, 2],
+            "surround": ["casing"],
+            "frameColor": "#ece8dc"
+          },
+          "W": {
+            "windowStyle": "punched",
+            "windowWidth": 0.9,
+            "windowHeight": 1.0,
+            "sillHeight": 1.0,
+            "bayWidth": 5,
+            "muntins": [2, 2],
+            "surround": ["casing"],
+            "frameColor": "#ece8dc"
+          }
+        }
+      },
+      "entrances": [
+        {
+          "at": [781.9, 1237.95],
+          "yaw": 3.128,
+          "main": true,
+          "treatment": "flush",
+          "width": 1.6,
+          "inferred": true,
+          "height": 2.1,
+          "door": "wood",
+          "doorColor": "#e4e0d4"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/989318149": {
+   "height": 4.8,
+   "floorHeight": null,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4c4d52",
+    "parapet": 0.4,
+    "elements": [
+     {"kind": "hvac", "count": 1, "at": [439,1618.5]}
+    ]
+   },
+   "facade": {"material": "split_face_block", "color": "#b8a88e", "trimMaterial": "concrete", "trimColor": "#a39a8a", "windowStyle": "none", "features": ["no_sign","no_clutter"]},
+   "absent": ["signage"],
+   "entrances": [
+    {"at": [453.4,1616.9], "yaw": -1.545, "main": true, "treatment": "flush", "width": 2.4, "height": 2.7, "door": "metal", "doorColor": "#5d625f", "steps": 0}
+   ],
+   "panels": []
+  }
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "buildings": {
+  "osm:way/286198564": {
+   "height": 19.4,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#eceeec",
+    "parapet": 0.6,
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 8,
+      "at": [
+       -612,
+       -1017
+      ]
+     }
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -661.8,
+        -1027.511
+       ],
+       [
+        -637.6,
+        -1027.6
+       ],
+       [
+        -637.6,
+        -1024.9
+       ],
+       [
+        -621.1,
+        -1024.9
+       ],
+       [
+        -621.2,
+        -1027.6
+       ],
+       [
+        -572.9,
+        -1027.7
+       ],
+       [
+        -572.8,
+        -996.6
+       ],
+       [
+        -661.8,
+        -996.301
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 19.4,
+     "levels": 5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#eceeec",
+      "parapet": 0.6,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 8,
+        "at": [
+         -612,
+         -1017
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        -691.9,
+        -1027.4
+       ],
+       [
+        -661.8,
+        -1027.511
+       ],
+       [
+        -661.8,
+        -996.301
+       ],
+       [
+        -691.8,
+        -996.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 17.2,
+     "levels": 5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#eceeec",
+      "parapet": 0.6,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "material": "stucco",
+    "color": "#c4c6c4",
+    "trimMaterial": "paint",
+    "trimColor": "#b8bab8",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter",
+     "no_cornice"
+    ],
+    "sides": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#a8a69f",
+     "height": 0.3
+    }
+   },
+   "panels": [],
+   "bands": [],
+   "entrances": [
+    {
+     "at": [
+      -633.0,
+      -995.8
+     ],
+     "yaw": -3.138,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.5,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -596.6,
+      -1028.2
+     ],
+     "yaw": 0.002,
+     "kind": "loading",
+     "treatment": "flush",
+     "width": 4,
+     "height": 4.0,
+     "door": "overhead",
+     "doorColor": "#2e2a28"
+    },
+    {
+     "at": [
+      -642.2,
+      -1028.0
+     ],
+     "yaw": 0.002,
+     "kind": "loading",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.8,
+     "door": "overhead",
+     "doorColor": "#2e2a28"
+    },
+    {
+     "at": [
+      -647.4,
+      -1028.0
+     ],
+     "yaw": 0.002,
+     "kind": "loading",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.8,
+     "door": "overhead",
+     "doorColor": "#2e2a28"
+    },
+    {
+     "at": [
+      -652.6,
+      -1028.0
+     ],
+     "yaw": 0.002,
+     "kind": "loading",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.8,
+     "door": "overhead",
+     "doorColor": "#2e2a28"
+    },
+    {
+     "at": [
+      -629.4,
+      -1025.4
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 2,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -656.2,
+      -1028.0
+     ],
+     "yaw": 0.002,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#1f8f9c",
+     "steps": 0
+    }
+   ],
+   "signs": [],
+   "confirmed": [
+    "facade"
+   ]
+  }
+ }
+}

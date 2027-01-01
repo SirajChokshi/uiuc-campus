@@ -1,0 +1,228 @@
+{
+ "buildings": {
+  "osm:way/546353379": {
+   "confirmed": ["facade", "entrances"],
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#5a5b5d",
+    "parapet": 0,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [-636.5, -942.5]
+     }
+    ]
+   },
+   "facade": {
+    "material": "split_face_block",
+    "color": "#e4e3dc",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#b3202a",
+    "windowStyle": "none",
+    "features": ["no_clutter"],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "split_face_block",
+      "color": "#e4e3dc",
+      "windowStyle": "none",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#26282a"
+     },
+     "S": null,
+     "W": null
+    }
+   },
+   "bands": [
+    {
+     "side": "N",
+     "height": 3.3,
+     "thickness": 1.7,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a"
+    },
+    {
+     "side": "E",
+     "height": 2.7,
+     "thickness": 2.3,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a",
+     "part": 0
+    },
+    {
+     "side": "S",
+     "height": 3.3,
+     "thickness": 1.7,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a"
+    },
+    {
+     "side": "W",
+     "height": 3.3,
+     "thickness": 1.7,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a",
+     "part": 2
+    },
+    {
+     "side": "W",
+     "height": 3.3,
+     "thickness": 1.7,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a",
+     "part": 0,
+     "span": [0.7176, 1]
+    },
+    {
+     "side": "S",
+     "span": [0.7277, 1],
+     "height": 2.7,
+     "thickness": 0.6,
+     "depth": 0.05,
+     "material": "corrugated",
+     "color": "#b3202a"
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "along": 0.12207,
+     "width": 2.8,
+     "heights": [0, 3.3],
+     "material": "split_face_block",
+     "color": "#e4e3dc",
+     "windowStyle": "punched",
+     "windowWidth": 2.8,
+     "windowHeight": 1.6,
+     "sillHeight": 0.9,
+     "muntins": [3, 1],
+     "surround": [],
+     "frameColor": "#26282a",
+     "glassColor": "#2c3236",
+     "bays": 1
+    },
+    {
+     "side": "N",
+     "along": 0.30986,
+     "width": 2.8,
+     "heights": [0, 3.3],
+     "material": "split_face_block",
+     "color": "#e4e3dc",
+     "windowStyle": "punched",
+     "windowWidth": 2.8,
+     "windowHeight": 1.6,
+     "sillHeight": 0.9,
+     "muntins": [3, 1],
+     "surround": [],
+     "frameColor": "#26282a",
+     "glassColor": "#2c3236",
+     "bays": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-636.5, -948.1],
+     "yaw": 0,
+     "main": true,
+     "kind": "storefront",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.5,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#26282a"
+    },
+    {
+     "at": [-641.8, -946.6],
+     "yaw": 1.5708,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#26282a"
+    },
+    {
+     "at": [-653.2, -945.5],
+     "yaw": 1.5708,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#8a8c8c"
+    }
+   ],
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-641.8, -948.1],
+       [-631.9, -948.1],
+       [-631.9, -935],
+       [-637.7, -935],
+       [-637.7, -938.7],
+       [-641.8, -938.7]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [-652.6, -948.1],
+       [-641.8, -948.1],
+       [-641.8, -938.7],
+       [-652.6, -938.7]
+      ]
+     ],
+     "minHeight": 3.3,
+     "height": 5,
+     "roof": {
+      "shape": "flat",
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [-650.8, -942.5]
+       }
+      ]
+     },
+     "facade": {
+      "material": "corrugated",
+      "color": "#b3202a",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [-653.2, -948.1],
+       [-652.6, -948.1],
+       [-652.6, -938.7],
+       [-653.2, -938.7]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5,
+     "roof": {
+      "shape": "flat",
+      "elements": []
+     }
+    }
+   ]
+  }
+ }
+}

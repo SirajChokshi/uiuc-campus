@@ -1,0 +1,27 @@
+{"buildings": {"osm:way/557570975": {
+ "confirmed": ["roof.height", "levels"],
+ "height": 4.2,
+ "floorHeight": 3.0,
+ "style": "residential_vernacular",
+ "roof": {"height": 3.4, "color": "#7f7f80"},
+ "facade": {"features": [], "bays": null},
+ "parts": [
+  {"polygon": [[[647.5, -691.6], [656.8, -691.9], [656.5, -701.9], [647.2, -701.6]]], "minHeight": 0, "height": 4.2, "levels": 1, "kind": "main", "roof": {"shape": "gabled", "height": 3.4, "yaw": -3.107, "material": "roof_shingle", "color": "#7f7f80", "overhang": 0.35}},
+  {"polygon": [[[648.2, -701.3], [654.9, -701.6], [654.3, -720.4], [647.6, -720.2]]], "minHeight": 0, "height": 3.0, "levels": 1, "kind": "wing", "roof": {"shape": "gabled", "height": 2.3, "yaw": -3.107, "material": "roof_shingle", "color": "#7f7f80", "overhang": 0.35}}
+ ],
+ "dormers": [
+  {"part": 0, "side": "E", "at": [656.72, -694.7], "kind": "gabled", "width": 2.3, "height": 1.3, "setback": 0.5, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.0, "muntins": [1, 2]},
+  {"part": 0, "side": "E", "at": [656.58, -699.1], "kind": "gabled", "width": 2.3, "height": 1.3, "setback": 0.5, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.0, "muntins": [1, 2]}
+ ],
+ "parapets": [
+  {"part": 0, "side": "W", "at": [647.36, -696.2], "width": 4.2, "kind": "gable", "rise": 2.3, "window": true}
+ ],
+ "gables": [
+  {"part": 0, "side": "S", "windowStyle": "paired", "windowWidth": 1.8, "windowHeight": 1.3, "sillHeight": 0.3, "muntins": [1, 2]},
+  {"part": 0, "side": "N", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.0, "sillHeight": 1.3, "muntins": [1, 2]}
+ ],
+ "entrances": [
+  {"at": [654.85, -703.4], "yaw": -1.538, "main": true, "treatment": "stoop", "width": 1.0, "height": 2.1, "steps": 3, "door": "wood"},
+  {"at": [654.52, -713.5], "yaw": -1.538, "treatment": "stoop", "width": 1.0, "height": 2.1, "steps": 2, "door": "wood"}
+ ]
+}}}

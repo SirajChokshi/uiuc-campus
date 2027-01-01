@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "osm:way/1519290727": {
+   "confirmed": ["facade", "roof"],
+   "height": 4.1,
+   "front": 3.142,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.2,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#6c6c6e",
+    "overhang": 0.3,
+    "parapet": null
+   },
+   "facade": {
+    "color": "#e8e7e2",
+    "plinth": {
+     "height": 0
+    }
+   },
+   "parts": [
+    {
+     "polygon": [[[705.6,-103.2],[711.8,-103.2],[711.8,-97.3],[705.6,-97.3]]],
+     "minHeight": 0,
+     "height": 4.1,
+     "kind": "main",
+     "roof": {
+      "shape": "pyramidal",
+      "material": "roof_shingle",
+      "color": "#6c6c6e",
+      "elements": [],
+      "height": 1.2,
+      "overhang": 0.3,
+      "yaw": 0
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [[[705.6,-107.8],[711.8,-107.8],[711.8,-103.2],[705.6,-103.2]]],
+     "minHeight": 0,
+     "height": 4.1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#55555a",
+      "elements": [],
+      "parapet": 0
+     },
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [708.7, -97.3],
+     "yaw": 3.142,
+     "treatment": "flush",
+     "width": 4.6,
+     "height": 2.4,
+     "steps": 0,
+     "main": true,
+     "kind": "garage",
+     "door": "overhead",
+     "doorColor": "#e8e7e2"
+    },
+    {
+     "at": [711.8, -102.0],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "steps": 0,
+     "kind": "service",
+     "door": "metal",
+     "doorColor": "#e8e7e2"
+    }
+   ]
+  }
+ }
+}

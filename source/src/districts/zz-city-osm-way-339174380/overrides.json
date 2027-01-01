@@ -1,0 +1,56 @@
+{
+  "buildings": {
+    "osm:way/339174380": {
+      "confirmed": ["height", "roof", "facade"],
+      "height": 2.5,
+      "roof": {"shape": "gabled", "height": 2.8, "yaw": 0, "material": "wood_shingle", "color": "#7a7268", "overhang": 0.4},
+      "facade": {"material": "wood", "color": "#8f877c", "trimMaterial": "wood", "trimColor": "#8f877c"},
+      "columns": [
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [749.5, 1248.2],
+          "yaw": 1.571,
+          "count": 4,
+          "spacing": 1.3
+        },
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [753.0, 1248.2],
+          "yaw": -1.571,
+          "count": 4,
+          "spacing": 1.3
+        },
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [751.25, 1246.3],
+          "yaw": 0,
+          "count": 2,
+          "spacing": 1.6
+        },
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [751.25, 1250.1],
+          "yaw": 3.142,
+          "count": 2,
+          "spacing": 1.6
+        }
+      ]
+    }
+  }
+}

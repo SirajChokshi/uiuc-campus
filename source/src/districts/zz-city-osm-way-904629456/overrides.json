@@ -1,0 +1,10 @@
+{
+ "buildings": {
+  "osm:way/904629456": {
+   "confirmed": ["facade"],
+   "facade": {"material": "stucco", "color": "#e4dcc0", "trimMaterial": "paint", "trimColor": "#5a3c2c", "windowStyle": "punched", "windowWidth": 0.95, "windowHeight": 1.65, "bayWidth": 2.6, "sillHeight": 0.85, "groupSize": 1, "widthIsGroup": false, "muntins": [1, 2], "surround": ["casing", "sill"], "frameColor": "#4a3226"},
+   "roof": {"shape": "hipped", "height": 3.4, "yaw": -1.571, "material": "roof_shingle", "color": "#7a5a4c", "overhang": 0.6, "elements": [{"kind": "chimney", "at": [1214.5, -329.5]}, {"kind": "chimney", "at": [1216.5, -326.5]}]},
+   "bands": [{"height": 3.4, "thickness": 0.22, "depth": 0.05, "material": "paint", "color": "#5a3c2c"}]
+  }
+ }
+}

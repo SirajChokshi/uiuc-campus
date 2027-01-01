@@ -1,0 +1,11 @@
+{
+ "buildings": {
+  "osm:way/897350600": {
+   "roof": {
+    "variant": "cross_gabled",
+    "yaw": 1.5708,
+    "color": "#7d5a4e"
+   }
+  }
+ }
+}

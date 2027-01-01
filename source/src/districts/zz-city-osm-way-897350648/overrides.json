@@ -1,0 +1,83 @@
+{
+ "buildings": {
+  "osm:way/897350648": {
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.6,
+    "yaw": 1.571,
+    "color": "#37393f",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1473,
+        773.2
+       ],
+       [
+        1485.6,
+        773.2
+       ],
+       [
+        1485.6,
+        781.6
+       ],
+       [
+        1473,
+        781.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#37393f",
+      "overhang": 0.35,
+      "height": 2.6,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1482.5,
+         776.8
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "facade": {
+    "features": [
+     "shutters",
+     "porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1479.3,
+      772.7
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

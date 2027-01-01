@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/904629525": {
+   "gables": [
+    {"windowStyle": "paired", "windowWidth": 1.6, "windowHeight": 1.3, "sillHeight": 0.2},
+    {"side": "N", "along": 0.73, "width": 4.0, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.2},
+    {"side": "S", "along": 0.56, "width": 4.4, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.2}
+   ],
+   "facade": {"surround": ["sill", "lintel"]}
+  }
+ }
+}

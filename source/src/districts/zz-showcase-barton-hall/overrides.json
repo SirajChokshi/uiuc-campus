@@ -1,0 +1,158 @@
+{
+ "buildings": {
+  "osm:way/138062547": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "levels",
+    "front"
+   ],
+   "height": 12.3,
+   "levels": 3,
+   "floorHeight": 3.35,
+   "front": 0.012,
+   "roof": {
+    "shape": "hipped",
+    "height": 4.8,
+    "yaw": -1.5585,
+    "material": "standing_seam_metal",
+    "color": "#9aa0a4",
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#ac5c38",
+    "trimMaterial": "limestone",
+    "trimColor": "#fff4e0",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.8,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "glazing": 0.23,
+    "bays": null,
+    "muntins": [
+     4,
+     4
+    ],
+    "surround": [
+     "sill"
+    ],
+    "frameColor": "#eeece6",
+    "features": [
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -594.556,
+      465.637
+     ],
+     "yaw": 0.012,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "doorColor": "#eeece6",
+     "ramp": false,
+     "door": "glazed_wood",
+     "steps": 0,
+     "main": true
+    },
+    {
+     "at": [
+      -572.356,
+      465.363
+     ],
+     "yaw": 0.012,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "doorColor": "#eeece6",
+     "ramp": false,
+     "door": "glazed_wood",
+     "steps": 0
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -596.956,
+        465.666
+       ],
+       [
+        -569.956,
+        465.334
+       ],
+       [
+        -569.95,
+        465.834
+       ],
+       [
+        -559.1,
+        465.7
+       ],
+       [
+        -558.932,
+        479.349
+       ],
+       [
+        -569.782,
+        479.483
+       ],
+       [
+        -569.776,
+        479.983
+       ],
+       [
+        -596.776,
+        480.315
+       ],
+       [
+        -596.782,
+        479.815
+       ],
+       [
+        -607.632,
+        479.949
+       ],
+       [
+        -607.8,
+        466.3
+       ],
+       [
+        -596.95,
+        466.166
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 12.3,
+     "kind": "main",
+     "levels": 3,
+     "roof": {
+      "shape": "hipped",
+      "height": 4.8,
+      "yaw": -1.5585,
+      "material": "standing_seam_metal",
+      "color": "#9aa0a4",
+      "overhang": 0,
+      "elements": []
+     }
+    }
+   ],
+   "panels": [],
+   "dormers": [],
+   "columns": [],
+   "bands": [],
+   "basements": []
+  }
+ }
+}

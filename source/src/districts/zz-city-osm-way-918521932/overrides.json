@@ -1,0 +1,110 @@
+{
+ "buildings": {
+  "osm:way/918521932": {
+   "confirmed": ["facade", "height", "parts", "roof"],
+   "kind": "other",
+   "height": 8.0,
+   "roof": {"shape": "flat", "material": "roof_membrane", "color": "#77746f", "parapet": 0.2},
+   "facade": {"color": "#dccfb4", "trimColor": "#dccfb4", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}},
+   "absent": ["hvac", "chimney"],
+   "parts": [
+    {
+     "polygon": [[[-1620.2, 1162.5], [-1614.7, 1163], [-1614.7, 1182.5], [-1620.2, 1182.5]]],
+     "minHeight": 3.8,
+     "height": 8.0,
+     "roof": {"shape": "flat", "material": "roof_membrane", "color": "#77746f", "parapet": 0.2},
+     "kind": "connector",
+     "levels": 1
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "heights": [5.7, 7.3],
+     "material": "stucco",
+     "color": "#dccfb4",
+     "windowStyle": "ribbon",
+     "bayWidth": 1.5,
+     "windowHeight": 1.45,
+     "sillHeight": 0.07,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2b2a2a",
+     "glassColor": "#2c3034",
+     "at": [-1620.2, 1170.3],
+     "width": 14.6
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "heights": [5.7, 7.3],
+     "material": "stucco",
+     "color": "#dccfb4",
+     "windowStyle": "ribbon",
+     "bayWidth": 1.5,
+     "windowHeight": 1.45,
+     "sillHeight": 0.07,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2b2a2a",
+     "glassColor": "#2c3034",
+     "at": [-1620.2, 1181.0],
+     "width": 2.6
+    },
+    {
+     "part": 0,
+     "side": "E",
+     "heights": [5.7, 7.3],
+     "material": "stucco",
+     "color": "#dccfb4",
+     "windowStyle": "ribbon",
+     "bayWidth": 1.5,
+     "windowHeight": 1.45,
+     "sillHeight": 0.07,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2b2a2a",
+     "glassColor": "#2c3034",
+     "at": [-1614.7, 1170.3],
+     "width": 14.6
+    },
+    {
+     "part": 0,
+     "side": "E",
+     "heights": [5.7, 7.3],
+     "material": "stucco",
+     "color": "#dccfb4",
+     "windowStyle": "ribbon",
+     "bayWidth": 1.5,
+     "windowHeight": 1.45,
+     "sillHeight": 0.07,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2b2a2a",
+     "glassColor": "#2c3034",
+     "at": [-1614.7, 1181.0],
+     "width": 2.6
+    }
+   ],
+   "columns": [{"kind": "pilotis", "order": "square", "at": [-1619.6, 1178.6], "yaw": 0, "count": 1, "diameter": 0.9, "material": "stucco", "color": "#dccfb4"}],
+   "signs": [
+    {
+     "text": "Holiday Inn / Entrance",
+     "style": "channel_letters",
+     "color": "#2f8f2c",
+     "background": "#dccfb4",
+     "side": "W",
+     "at": [-1620.2, 1175.6],
+     "part": 0,
+     "width": 3.4,
+     "height": 1.25,
+     "mountHeight": 4.15,
+     "lit": true,
+     "font": "sans",
+     "keep": true
+    }
+   ]
+  }
+ }
+}

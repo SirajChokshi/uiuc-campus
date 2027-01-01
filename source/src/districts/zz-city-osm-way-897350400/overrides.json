@@ -1,0 +1,83 @@
+{
+ "buildings": {
+  "osm:way/897350400": {
+   "height": 3.9,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.7,
+    "material": "roof_shingle",
+    "color": "#86745e",
+    "overhang": 0.4,
+    "variant": null,
+    "yaw": 0,
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "paired",
+    "windowWidth": 0.8,
+    "windowHeight": 1.4,
+    "bayWidth": 4.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f1e9d6",
+    "frameColor": "#f5f2ea",
+    "features": [
+     "porch"
+    ]
+   },
+   "gables": [
+    {
+     "side": "E",
+     "along": 0.5,
+     "width": 5.5,
+     "windowStyle": "paired",
+     "windowWidth": 1.2,
+     "windowHeight": 0.9,
+     "sillHeight": 0.2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1074.9,
+      537.4
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#6a4630"
+    }
+   ],
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "count": 3,
+     "spacing": 2.4,
+     "depth": 2.0,
+     "diameter": 0.22,
+     "order": "square",
+     "color": "#f1e9d6"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

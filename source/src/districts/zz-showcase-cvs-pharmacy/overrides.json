@@ -1,0 +1,256 @@
+{
+ "buildings": {
+  "osm:way/218666794": {
+   "confirmed": [
+    "facade",
+    "facade.color",
+    "facade.sides",
+    "facade.windows",
+    "floorHeight",
+    "groundFloorHeight",
+    "parts",
+    "roof",
+    "roof.material",
+    "front"
+   ],
+   "height": 7.8,
+   "levels": 1,
+   "floorHeight": 7.8,
+   "groundFloorHeight": 7.8,
+   "front": 0,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4a4b4e",
+    "parapet": 0,
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#b08a6c",
+    "trimMaterial": "paint",
+    "trimColor": "#b9b2a8",
+    "accent": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "muntins": null,
+    "features": [
+     "no_cornice",
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.1,
+    "sides": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1417.632,
+        -242.6
+       ],
+       [
+        -1500.199,
+        -242.992
+       ],
+       [
+        -1500.7,
+        -209.5
+       ],
+       [
+        -1417.8,
+        -208.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4b4e",
+      "parapet": 0.38,
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#c98f62",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign"
+      ],
+      "sides": {
+       "E": {
+        "material": "stucco",
+        "color": "#b08a6c",
+        "windowStyle": "none"
+       },
+       "N": {
+        "material": "brick_blend",
+        "color": "#c98f62",
+        "windowStyle": "none"
+       },
+       "S": {
+        "material": "brick_blend",
+        "color": "#c98f62",
+        "windowStyle": "none"
+       },
+       "W": {
+        "material": "brick_blend",
+        "color": "#c98f62",
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1417.6,
+        -249
+       ],
+       [
+        -1501.8,
+        -249.4
+       ],
+       [
+        -1501.83,
+        -243.0
+       ],
+       [
+        -1417.632,
+        -242.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4b4e",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "stucco",
+      "color": "#b08a6c",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign"
+      ],
+      "sides": {
+       "E": {
+        "material": "stucco",
+        "color": "#b08a6c",
+        "windowStyle": "none"
+       },
+       "N": {
+        "material": "stucco",
+        "color": "#b08a6c",
+        "windowStyle": "none"
+       },
+       "S": {
+        "material": "stucco",
+        "color": "#b08a6c",
+        "windowStyle": "none"
+       },
+       "W": {
+        "material": "stucco",
+        "color": "#b08a6c",
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "panels": [],
+   "parapets": [],
+   "openings": [
+    {
+     "part": 1,
+     "side": "N",
+     "span": [
+      0.0,
+      0.10451
+     ],
+     "kind": "tuck_under",
+     "height": 3.3,
+     "depth": 3.2,
+     "posts": 0
+    },
+    {
+     "part": 1,
+     "side": "N",
+     "span": [
+      0.29453,
+      0.48099
+     ],
+     "kind": "tuck_under",
+     "height": 3.3,
+     "depth": 3.2,
+     "posts": 0
+    },
+    {
+     "part": 1,
+     "side": "N",
+     "span": [
+      0.83134,
+      1.0
+     ],
+     "kind": "tuck_under",
+     "height": 2.978,
+     "depth": 3.0,
+     "posts": 0
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "cvs-pharmacy": {
+   "detail": {
+    "wall": "brick",
+    "wallColor": "#c98f62",
+    "band": "#b08a6c",
+    "frame": "#d6d8d4",
+    "openings": "g3 D g3",
+    "feats": [
+     "pylon",
+     "full_height",
+     "plain"
+    ],
+    "icon": "none",
+    "observed": true,
+    "extraSigns": [
+     {
+      "signAt": [
+       -1417.63,
+       -243.6
+      ],
+      "signW": 4.4,
+      "signH": 0.9,
+      "signY": 5.8,
+      "backing": false
+     }
+    ]
+   }
+  }
+ }
+}

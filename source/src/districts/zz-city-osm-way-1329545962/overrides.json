@@ -1,0 +1,80 @@
+{
+ "buildings": {
+  "osm:way/1329545962": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 8.9,
+   "front": -3.1416,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.9,
+    "material": "roof_shingle",
+    "color": "#8a7258",
+    "overhang": 0.5,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#8e5640",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e1d6",
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 1.35,
+    "bayWidth": 3.8,
+    "sillHeight": 0.85,
+    "bays": null,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#ecebe6",
+    "plinth": {
+     "material": "concrete",
+     "color": "#a39d92",
+     "height": 0.5
+    },
+    "sides": {
+     "E": {
+      "bays": 4
+     },
+     "W": {
+      "bays": 4
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      618.6,
+      -1407.14
+     ],
+     "yaw": -3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.5,
+     "height": 2.15,
+     "steps": 1,
+     "door": "glass",
+     "doorColor": "#c8c8c4"
+    },
+    {
+     "at": [
+      616.4,
+      -1423.0
+     ],
+     "yaw": 0,
+     "kind": "exit",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.15,
+     "steps": 1,
+     "door": "glass",
+     "doorColor": "#c8c8c4"
+    }
+   ]
+  }
+ }
+}

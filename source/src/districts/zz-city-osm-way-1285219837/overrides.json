@@ -1,0 +1,98 @@
+{
+ "buildings": {
+  "osm:way/1285219837": {
+   "kind": "utility",
+   "style": "agricultural",
+   "height": 3.8,
+   "levels": 1,
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 4.4,
+    "yaw": -0.023,
+    "material": "standing_seam_metal",
+    "color": "#34403f",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "material": "wood",
+    "color": "#6e5a48",
+    "trimMaterial": "paint",
+    "trimColor": "#d8d2c4",
+    "windowStyle": "sparse",
+    "windowWidth": 1.0,
+    "windowHeight": 1.2,
+    "bayWidth": 6,
+    "sillHeight": 1.2,
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#d8d2c4",
+    "features": [
+     "no_sign",
+     "no_clutter",
+     "no_cornice"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a968e",
+     "height": 0.4
+    }
+   },
+   "parts": [
+    {
+     "kind": "cupola",
+     "polygon": [
+      [
+       [1606.1, 3038.0],
+       [1607.9, 3038.0],
+       [1607.9, 3039.8],
+       [1606.1, 3039.8]
+      ]
+     ],
+     "minHeight": 6.8,
+     "height": 9.0,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 0.9,
+      "material": "standing_seam_metal",
+      "color": "#34403f",
+      "overhang": 0.2
+     },
+     "facade": {
+      "material": "wood",
+      "color": "#6e5a48",
+      "trimColor": "#d8d2c4"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [1607, 3033],
+     "yaw": -0.023,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.6,
+     "steps": 0,
+     "door": "wood",
+     "doorColor": "#4e3f33"
+    },
+    {
+     "at": [1606.8, 3044.8],
+     "yaw": 3.1186,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "wood",
+     "doorColor": "#4e3f33"
+    }
+   ]
+  }
+ }
+}

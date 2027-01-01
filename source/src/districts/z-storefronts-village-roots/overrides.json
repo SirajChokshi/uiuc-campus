@@ -1,0 +1,15 @@
+{
+  "buildings": {
+    "osm:way/613546685": {
+      "facade": {
+        "features": [],
+        "sides": { "E": { "features": ["storefront"] } }
+      }
+    }
+  },
+  "businesses": {
+    "village-roots": {
+      "detail": { "panel": "village-roots" }
+    }
+  }
+}

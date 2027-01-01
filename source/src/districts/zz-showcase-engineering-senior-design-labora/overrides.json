@@ -1,0 +1,43 @@
+{
+ "buildings": {
+  "overture:498_-443": {
+   "entrances": [
+    {
+     "at": [
+      508.3,
+      -438.3
+     ],
+     "yaw": -1.561,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    },
+    {
+     "at": [
+      488.0,
+      -447.32
+     ],
+     "yaw": 0.01,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    },
+    {
+     "at": [
+      503.2,
+      -456.5
+     ],
+     "yaw": 0.009,
+     "name": "Annex, 111 S Gregory",
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "buildings": {
+  "osm:way/402050778": {
+   "confirmed": [
+    "facade"
+   ],
+   "roof": {
+    "parapet": 0.3
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#a86c55",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "ground": {
+     "material": "brick_blend",
+     "color": "#a86c55"
+    },
+    "sides": {
+     "E": {
+      "accent": null,
+      "material": "stucco",
+      "color": "#c9bfb1",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "stucco",
+       "color": "#c9bfb1",
+       "windowStyle": "none"
+      }
+     },
+     "N": {
+      "accent": null,
+      "material": "rough_stone",
+      "color": "#6e6964",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "painted_brick",
+       "color": "#c4ae90",
+       "windowStyle": "none"
+      }
+     }
+    }
+   },
+   "canopies": [],
+   "entrances": [
+    {
+     "at": [
+      1544.2,
+      -559.7
+     ],
+     "yaw": -3.127,
+     "main": true,
+     "treatment": "recessed",
+     "width": 1.7,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [
+      1547.7,
+      -591.2
+     ],
+     "yaw": -1.552,
+     "name": "103 N Race St",
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "glass",
+     "doorColor": "#1e1e1e",
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "side": "E",
+     "along": 0.903,
+     "width": 6.5,
+     "heights": [
+      0,
+      3.0
+     ],
+     "depth": -0.7,
+     "doors": true,
+     "material": "painted_brick",
+     "color": "#c9b394",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": [
+    {
+     "text": "Community Music School",
+     "style": "awning",
+     "color": "#ffffff",
+     "background": "#1f6fd6",
+     "yaw": -3.142,
+     "width": 3.2,
+     "height": 0.3,
+     "mountHeight": 3
+    }
+   ]
+  }
+ }
+}

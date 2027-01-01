@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/897350797": {
+   "confirmed": ["facade"],
+   "style": "craftsman",
+   "height": 5.7,
+   "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 3.3, "overhang": 0.6, "yaw": -1.571, "color": "#5a4c48"},
+   "facade": {"features": ["canopy"], "windowStyle": "paired", "groupSize": 2, "windowWidth": 0.85, "widthIsGroup": false, "windowHeight": 1.5, "bayWidth": 4.4, "muntins": [3, 2]},
+   "parts": [
+    {"polygon": [[[1106.3, 333.4], [1117.2, 333.4], [1117.2, 343.0], [1106.3, 343.0]]], "minHeight": 0, "height": 5.7, "kind": "main", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 3.3, "overhang": 0.6, "yaw": -1.571, "color": "#5a4c48"}, "levels": 2},
+    {"polygon": [[[1109.6, 333.4], [1114.8, 333.4], [1114.8, 343.0], [1109.6, 343.0]]], "minHeight": 0, "height": 5.7, "kind": "wing", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 2.4, "overhang": 0.5, "yaw": 0, "color": "#5a4c48"}, "levels": 2},
+    {"polygon": [[[1111.0, 340.75], [1112.0, 340.75], [1112.0, 341.65], [1111.0, 341.65]]], "minHeight": 6, "height": 10.0, "kind": "chimney"}
+   ],
+   "gables": [
+    {"windowStyle": "paired", "windowWidth": 1.6, "windowHeight": 1.1, "sillHeight": 0.5, "muntins": [3, 2]}
+   ]
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+  "businesses": {
+    "serene-crown-spa": {"detail": {"mount": "hidden", "fascia": true, "wall": "stone", "wallColor": "#cfc3ac", "band": "#cfc3ac", "frame": "#1d1d1e", "awning": "slope", "awningColor": "#1a1a1a", "awningDepth": 1.1, "patio": true, "neon": false, "posters": false, "board": false, "feats": ["patio", "string_lights"]}}
+  }
+}

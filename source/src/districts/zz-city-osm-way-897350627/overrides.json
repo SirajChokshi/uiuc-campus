@@ -1,0 +1,163 @@
+{
+ "buildings": {
+  "osm:way/897350627": {
+   "height": 5.6,
+   "levels": 2,
+   "style": "residential_vernacular",
+   "floorHeight": null,
+   "roof": {
+    "shape": "hipped",
+    "variant": null,
+    "height": 1.7,
+    "yaw": -1.571,
+    "color": "#5a4a43"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1260.3,
+        650.8
+       ],
+       [
+        1269.8,
+        650.8
+       ],
+       [
+        1269.8,
+        656.0
+       ],
+       [
+        1272.9,
+        656.0
+       ],
+       [
+        1272.9,
+        666.5
+       ],
+       [
+        1264.5,
+        666.5
+       ],
+       [
+        1264.5,
+        665.0
+       ],
+       [
+        1260.0,
+        665.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#5a4a43",
+      "height": 1.7,
+      "overhang": 0.5,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1267,
+         661.5
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1261.0,
+        665.0
+       ],
+       [
+        1272.0,
+        665.0
+       ],
+       [
+        1272.0,
+        678.5
+       ],
+       [
+        1261.0,
+        678.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5a4a43",
+      "height": 1.3,
+      "overhang": 0.4,
+      "yaw": 0,
+      "elements": []
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1272.0,
+        671.5
+       ],
+       [
+        1277.4,
+        671.5
+       ],
+       [
+        1277.4,
+        679.3
+       ],
+       [
+        1272.0,
+        679.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5a4a43",
+      "height": 1.0,
+      "overhang": 0.4,
+      "yaw": 0,
+      "elements": []
+     },
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1264.6,
+      650.4
+     ],
+     "yaw": 0.008,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

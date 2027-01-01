@@ -1,0 +1,54 @@
+{
+ "buildings": {
+  "osm:way/1330497628": {
+   "front": -3.13,
+   "roof": {
+    "color": "#857a70"
+   },
+   "facade": {
+    "bays": 2,
+    "accent": null,
+    "frameColor": "#f1efe9",
+    "sides": {
+     "S": null,
+     "E": {
+      "material": "siding",
+      "color": "#d9c58e",
+      "windowStyle": "punched",
+      "windowWidth": 0.85,
+      "windowHeight": 1.3,
+      "bayWidth": 4,
+      "sillHeight": 0.8,
+      "glazing": 0.09,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f1efe9"
+     },
+     "N": {
+      "frameColor": "#f1efe9"
+     },
+     "W": {
+      "frameColor": "#f1efe9"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      245.9,
+      -1435.5
+     ],
+     "yaw": -3.12,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "height": 2.2,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

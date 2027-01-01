@@ -1,0 +1,23 @@
+{
+ "hero": "hero_altgeld",
+ "revision": "2026-12-29T14:40:10Z",
+ "level": 2,
+ "file": "modules/farshells/hero_altgeld@2026-12-29T14-40-10Z.bin",
+ "bytes": 225546,
+ "print": {
+  "tris": 2619,
+  "box": [
+   -25.9,
+   -3.5,
+   -31.43,
+   25.3,
+   41.55,
+   29.8
+  ],
+  "area": 13375.4
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_altgeld model (2026-12-29T14:40:10Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

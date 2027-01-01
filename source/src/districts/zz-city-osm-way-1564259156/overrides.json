@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/1564259156": {
+   "height": 6.2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "variant": "cross_gabled",
+    "height": 2.4,
+    "yaw": 1.571,
+    "overhang": 0.5
+   }
+  }
+ }
+}

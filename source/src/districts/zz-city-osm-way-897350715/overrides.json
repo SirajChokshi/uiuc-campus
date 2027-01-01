@@ -1,0 +1,91 @@
+{
+ "buildings": {
+  "osm:way/897350715": {
+   "style": "cape_cod",
+   "height": 3.9,
+   "levels": 1,
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "sillHeight": 1.1,
+    "windowHeight": 1.6
+   },
+   "roof": {
+    "yaw": -1.571,
+    "height": 2.5,
+    "color": "#4c4f53",
+    "overhang": 0.4,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1638.3,
+       779.0
+      ]
+     }
+    ]
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.1,
+     "sillHeight": 0.1,
+     "bays": 1
+    }
+   ],
+   "parapets": [
+    {
+     "kind": "gable",
+     "at": [
+      1633.6,
+      773.2
+     ],
+     "width": 4.2,
+     "rise": 2.2
+    }
+   ],
+   "dormers": [
+    {
+     "side": "S",
+     "kind": "shed",
+     "width": 7,
+     "height": 1.4,
+     "setback": 1.0,
+     "windowStyle": "punched",
+     "bays": 3,
+     "windowWidth": 0.9,
+     "windowHeight": 1.0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1638.3,
+      772.7
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "basements": [
+    {
+     "windowStyle": "sparse",
+     "windowWidth": 0.8,
+     "windowHeight": 0.4,
+     "height": 0.75,
+     "sillHeight": 0.2
+    }
+   ],
+   "floorHeight": null
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "buildings": {
+  "osm:way/1104445095": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height",
+    "parts"
+   ],
+   "height": 4.6,
+   "floorHeight": 4.2,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 2.5,
+    "material": "roof_metal",
+    "color": "#74524a",
+    "overhang": 0.3,
+    "yaw": -1.571
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#dfe6e6",
+    "trimMaterial": "paint",
+    "trimColor": "#e3e4e0",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "bays": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.4
+    },
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        599.9,
+        2207.4
+       ],
+       [
+        631.6,
+        2207.4
+       ],
+       [
+        631.6,
+        2222.4
+       ],
+       [
+        599.9,
+        2222.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "elements": [],
+      "shape": "gabled",
+      "height": 2.5,
+      "material": "roof_metal",
+      "color": "#74524a",
+      "overhang": 0.3,
+      "yaw": -1.571
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        624.4,
+        2199.0
+       ],
+       [
+        631.6,
+        2199.0
+       ],
+       [
+        631.6,
+        2207.4
+       ],
+       [
+        624.4,
+        2207.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "elements": [],
+      "shape": "gabled",
+      "height": 1.2,
+      "material": "roof_metal",
+      "color": "#c8cbcc",
+      "overhang": 0.2,
+      "yaw": 0
+     }
+    }
+   ],
+   "openings": [
+    {
+     "kind": "tuck_under",
+     "side": "S",
+     "span": [
+      0.36,
+      0.53
+     ],
+     "height": 4.0,
+     "depth": 8,
+     "posts": 0,
+     "postColor": "#6b6258",
+     "part": 0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      614.0,
+      2222.4
+     ],
+     "yaw": 3.142,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#3b3631",
+     "kind": "gate",
+     "main": true
+    }
+   ]
+  }
+ }
+}

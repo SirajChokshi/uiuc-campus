@@ -1,0 +1,89 @@
+{
+ "buildings": {
+  "osm:way/620671702": {
+   "height": 3.0,
+   "floorHeight": null,
+   "entrances": [
+    {
+     "at": [
+      -1683.6,
+      163.25
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#1f1f21"
+    }
+   ],
+   "roof": {
+    "height": 2.0,
+    "color": "#c4c8ca",
+    "material": "standing_seam_metal",
+    "elements": []
+   },
+   "facade": {
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a79f",
+     "height": 0
+    },
+    "features": [
+     "shutters",
+     "no_clutter"
+    ],
+    "muntins": [
+     1,
+     2
+    ]
+   },
+   "panels": [
+    {
+     "side": "E",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1683.6,
+      165.5
+     ],
+     "width": 1.6,
+     "windowWidth": 0.95,
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowHeight": 1.2,
+     "sillHeight": 0.95,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": []
+    },
+    {
+     "at": [
+      -1683.6,
+      160.6
+     ],
+     "width": 1.8,
+     "windowWidth": 0.78,
+     "bays": 2,
+     "windowStyle": "punched",
+     "windowHeight": 1.2,
+     "sillHeight": 0.95,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": []
+    }
+   ],
+   "absent": [
+    "hvac",
+    "chimney"
+   ]
+  }
+ }
+}

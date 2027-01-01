@@ -1,0 +1,113 @@
+{
+ "buildings": {
+  "osm:way/821820309": {
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": null,
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "variant": "gambrel",
+    "height": 6.9,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#5e5658"
+   },
+   "facade": {
+    "material": "painted_brick",
+    "color": "#e6e5df",
+    "trimMaterial": "paint",
+    "trimColor": "#f2f1ec",
+    "ground": null,
+    "sides": null,
+    "features": [
+     "no_sign"
+    ],
+    "windowStyle": "punched",
+    "windowWidth": 1.1,
+    "windowHeight": 1.1,
+    "bayWidth": 4.5,
+    "sillHeight": 1.3,
+    "glazing": null,
+    "bays": null,
+    "muntins": [2, 2],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f1ec"
+   },
+   "entrances": [
+    {
+     "at": [-277.2, 1635.5],
+     "yaw": -0.027,
+     "main": true,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.4,
+     "height": 3.3,
+     "door": "overhead",
+     "doorColor": "#e8e7e2"
+    }
+   ],
+   "dormers": [
+    {
+     "side": "E",
+     "kind": "shed",
+     "span": [0.1, 0.9],
+     "count": 2,
+     "width": 3.8,
+     "height": 2.2,
+     "setback": 0.9,
+     "material": "siding",
+     "color": "#ecebe6",
+     "windowStyle": "punched",
+     "bays": 3,
+     "windowWidth": 3.0,
+     "windowHeight": 1.3,
+     "sillHeight": 0.5,
+     "muntins": [1, 2],
+     "frameColor": "#f4f3ef"
+    },
+    {
+     "side": "W",
+     "kind": "shed",
+     "span": [0.1, 0.9],
+     "count": 2,
+     "width": 3.8,
+     "height": 2.2,
+     "setback": 0.9,
+     "material": "siding",
+     "color": "#ecebe6",
+     "windowStyle": "punched",
+     "bays": 3,
+     "windowWidth": 3.0,
+     "windowHeight": 1.3,
+     "sillHeight": 0.5,
+     "muntins": [1, 2],
+     "frameColor": "#f4f3ef"
+    }
+   ],
+   "gables": [
+    {
+     "material": "wood",
+     "color": "#6b625c"
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "along": 0.5,
+     "width": 2.6,
+     "heights": [4.6, 7.6],
+     "aboveEaves": true,
+     "material": "wood",
+     "color": "#ecebe6",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

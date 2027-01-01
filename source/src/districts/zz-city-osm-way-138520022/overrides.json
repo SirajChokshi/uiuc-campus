@@ -1,0 +1,540 @@
+{
+ "buildings": {
+  "osm:way/138520022": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "absent": [
+    "chimney",
+    "signage"
+   ],
+   "roof": {
+    "parapet": 2.0,
+    "color": "#6f7172"
+   },
+   "facade": {
+    "color": "#8f5f4b",
+    "features": [
+     "no_sign"
+    ],
+    "trimMaterial": "metal_panel",
+    "trimColor": "#4a4c4e",
+    "plinth": {
+     "material": "concrete",
+     "color": "#8a847a",
+     "height": 0.35
+    },
+    "sides": {
+     "W": null
+    }
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        65.6,
+        -830.8
+       ],
+       [
+        65.7,
+        -863.9
+       ],
+       [
+        101.9,
+        -863.8
+       ],
+       [
+        101.8,
+        -830.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.9,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6f7172",
+      "parapet": 2.0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#8f5f4b"
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        70.5,
+        -850
+       ],
+       [
+        99.5,
+        -850
+       ],
+       [
+        99.5,
+        -845
+       ],
+       [
+        99.5,
+        -840
+       ],
+       [
+        70.5,
+        -840
+       ]
+      ]
+     ],
+     "minHeight": 7.9,
+     "height": 13.4,
+     "kind": "other",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#a3a7a8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "louver",
+      "color": "#565c60",
+      "windowStyle": "none",
+      "sides": {
+       "E": {
+        "material": "metal_panel",
+        "color": "#b4b8b8",
+        "windowStyle": "none"
+       },
+       "W": {
+        "material": "metal_panel",
+        "color": "#b4b8b8",
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        77.5,
+        -838.3
+       ],
+       [
+        99,
+        -838.3
+       ],
+       [
+        99,
+        -835
+       ],
+       [
+        99,
+        -831.6
+       ],
+       [
+        77.5,
+        -831.6
+       ]
+      ]
+     ],
+     "minHeight": 7.9,
+     "height": 12.2,
+     "kind": "other",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#b9bcbc",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#a9adad",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        75.7,
+        -845.0
+       ],
+       [
+        75.39,
+        -843.85
+       ],
+       [
+        74.55,
+        -843.01
+       ],
+       [
+        73.4,
+        -842.7
+       ],
+       [
+        72.25,
+        -843.01
+       ],
+       [
+        71.41,
+        -843.85
+       ],
+       [
+        71.1,
+        -845.0
+       ],
+       [
+        71.41,
+        -846.15
+       ],
+       [
+        72.25,
+        -846.99
+       ],
+       [
+        73.4,
+        -847.3
+       ],
+       [
+        74.55,
+        -846.99
+       ],
+       [
+        75.39,
+        -846.15
+       ]
+      ]
+     ],
+     "minHeight": 13.4,
+     "height": 15.0,
+     "kind": "other",
+     "curved": true,
+     "roof": {
+      "shape": "flat",
+      "color": "#2e3032",
+      "material": "roof_membrane",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e6e3d6",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        81.5,
+        -845.0
+       ],
+       [
+        81.19,
+        -843.85
+       ],
+       [
+        80.35,
+        -843.01
+       ],
+       [
+        79.2,
+        -842.7
+       ],
+       [
+        78.05,
+        -843.01
+       ],
+       [
+        77.21,
+        -843.85
+       ],
+       [
+        76.9,
+        -845.0
+       ],
+       [
+        77.21,
+        -846.15
+       ],
+       [
+        78.05,
+        -846.99
+       ],
+       [
+        79.2,
+        -847.3
+       ],
+       [
+        80.35,
+        -846.99
+       ],
+       [
+        81.19,
+        -846.15
+       ]
+      ]
+     ],
+     "minHeight": 13.4,
+     "height": 15.0,
+     "kind": "other",
+     "curved": true,
+     "roof": {
+      "shape": "flat",
+      "color": "#2e3032",
+      "material": "roof_membrane",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e6e3d6",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        87.3,
+        -845.0
+       ],
+       [
+        86.99,
+        -843.85
+       ],
+       [
+        86.15,
+        -843.01
+       ],
+       [
+        85.0,
+        -842.7
+       ],
+       [
+        83.85,
+        -843.01
+       ],
+       [
+        83.01,
+        -843.85
+       ],
+       [
+        82.7,
+        -845.0
+       ],
+       [
+        83.01,
+        -846.15
+       ],
+       [
+        83.85,
+        -846.99
+       ],
+       [
+        85.0,
+        -847.3
+       ],
+       [
+        86.15,
+        -846.99
+       ],
+       [
+        86.99,
+        -846.15
+       ]
+      ]
+     ],
+     "minHeight": 13.4,
+     "height": 15.0,
+     "kind": "other",
+     "curved": true,
+     "roof": {
+      "shape": "flat",
+      "color": "#2e3032",
+      "material": "roof_membrane",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e6e3d6",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        93.1,
+        -845.0
+       ],
+       [
+        92.79,
+        -843.85
+       ],
+       [
+        91.95,
+        -843.01
+       ],
+       [
+        90.8,
+        -842.7
+       ],
+       [
+        89.65,
+        -843.01
+       ],
+       [
+        88.81,
+        -843.85
+       ],
+       [
+        88.5,
+        -845.0
+       ],
+       [
+        88.81,
+        -846.15
+       ],
+       [
+        89.65,
+        -846.99
+       ],
+       [
+        90.8,
+        -847.3
+       ],
+       [
+        91.95,
+        -846.99
+       ],
+       [
+        92.79,
+        -846.15
+       ]
+      ]
+     ],
+     "minHeight": 13.4,
+     "height": 15.0,
+     "kind": "other",
+     "curved": true,
+     "roof": {
+      "shape": "flat",
+      "color": "#2e3032",
+      "material": "roof_membrane",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e6e3d6",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        98.9,
+        -845.0
+       ],
+       [
+        98.59,
+        -843.85
+       ],
+       [
+        97.75,
+        -843.01
+       ],
+       [
+        96.6,
+        -842.7
+       ],
+       [
+        95.45,
+        -843.01
+       ],
+       [
+        94.61,
+        -843.85
+       ],
+       [
+        94.3,
+        -845.0
+       ],
+       [
+        94.61,
+        -846.15
+       ],
+       [
+        95.45,
+        -846.99
+       ],
+       [
+        96.6,
+        -847.3
+       ],
+       [
+        97.75,
+        -846.99
+       ],
+       [
+        98.59,
+        -846.15
+       ]
+      ]
+     ],
+     "minHeight": 13.4,
+     "height": 15.0,
+     "kind": "other",
+     "curved": true,
+     "roof": {
+      "shape": "flat",
+      "color": "#2e3032",
+      "material": "roof_membrane",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e6e3d6",
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "bands": [
+    {
+     "part": 0,
+     "material": "cast_stone",
+     "color": "#a89382",
+     "heights": [
+      1.9,
+      3.9
+     ],
+     "thickness": 0.22,
+     "depth": 0.03
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "along": 0.2,
+     "width": 3.0,
+     "heights": [
+      0.35,
+      1.85
+     ],
+     "material": "louver",
+     "color": "#2c2e30",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

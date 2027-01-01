@@ -1,0 +1,95 @@
+{
+ "buildings": {
+  "osm:way/618536006": {
+   "confirmed": [
+    "roof",
+    "front"
+   ],
+   "style": "residential_vernacular",
+   "front": 3.1416,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.2,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#5a5658",
+    "overhang": 0.45
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#7c8a78",
+    "trimMaterial": "paint",
+    "trimColor": "#efece4",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.6,
+    "sillHeight": 0.8,
+    "bayWidth": 3.3,
+    "bays": 2,
+    "muntins": [1, 2],
+    "surround": [
+     "sill",
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "features": [
+     "porch"
+    ],
+    "weathering": 0.6
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-1613.1, -192.2],
+       [-1603.1, -192.2],
+       [-1603.1, -179.1],
+       [-1613.1, -179.1]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5a5658",
+      "overhang": 0.45
+     }
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.1,
+     "sillHeight": 0.4,
+     "muntins": [1, 2],
+     "rake": {
+      "kind": "board",
+      "thickness": 0.22,
+      "depth": 0.35,
+      "base": "returns"
+     }
+    }
+   ],
+   "dormers": [],
+   "entrances": [
+    {
+     "at": [-1605.7, -179.1],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "porch",
+     "width": 1.0,
+     "steps": 3,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#2f3d4c"
+    }
+   ]
+  }
+ }
+}

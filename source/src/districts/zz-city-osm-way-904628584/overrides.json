@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "osm:way/904628584": {
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 3.1,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#7d7f82",
+    "overhang": 0.45
+   },
+   "facade": {
+    "features": [],
+    "trimMaterial": "paint",
+    "trimColor": "#f1efe9",
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "sill"
+    ],
+    "bays": 3
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        911.6,
+        -71.3
+       ],
+       [
+        920.6,
+        -71.3
+       ],
+       [
+        920.6,
+        -60.7
+       ],
+       [
+        911.6,
+        -60.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 3.1,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#7d7f82",
+      "overhang": 0.45
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      913.8,
+      -71.6
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

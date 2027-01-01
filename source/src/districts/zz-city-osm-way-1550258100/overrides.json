@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/1550258100": {
+   "confirmed": ["roof", "height"],
+   "height": 3.4,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.9,
+    "yaw": -1.536,
+    "material": "roof_shingle",
+    "color": "#46494c",
+    "overhang": 0.4,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [845.5, -1454.5]
+     }
+    ]
+   }
+  }
+ }
+}

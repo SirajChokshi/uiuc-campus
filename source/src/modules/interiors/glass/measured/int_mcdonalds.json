@@ -1,0 +1,13 @@
+[
+ {
+  "key": "38c1d376",
+  "inner": [[-220.441,1.83,-320.566,5.4,2.8,0,-1],[-215.1,1.27,-324.162,1.83,2.13,0,-1]],
+  "outer": [-221.44,0.21,-320.306],
+  "revision": 2,
+  "panes": [[-2.639,2.641,-1.345,1.34,-0.005,13.062],[-0.8,0.798,-0.87,0.875,-0.003,2.391]],
+  "kinds": ["clear"],
+  "had": ["emissive_always_screens","emissive_furniture","emissive_room","emissive_room_deck","glass_storefront"],
+  "stand": [588.6,0.719],
+  "others": []
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "hero": "hero_wymer",
+ "revision": "2026-12-29T06:45:24Z",
+ "level": 2,
+ "file": "modules/farshells/hero_wymer@2026-12-29T06-45-24Z.bin",
+ "bytes": 169888,
+ "print": {
+  "tris": 2008,
+  "box": [
+   -19.38,
+   -2.5,
+   -40.58,
+   21.84,
+   24.15,
+   39.73
+  ],
+  "area": 11295.8
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_wymer model (2026-12-29T06:45:24Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

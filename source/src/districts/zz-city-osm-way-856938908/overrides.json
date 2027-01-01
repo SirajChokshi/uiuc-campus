@@ -1,0 +1,60 @@
+{
+ "buildings": {
+  "osm:way/856938908": {
+   "roof": {"material": "roof_metal", "color": "#a9adad", "overhang": 0.25, "height": 2.6},
+   "facade": {
+    "material": "corrugated",
+    "color": "#d6d7d3",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#85898a",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {
+     "at": [39.9, 1737],
+     "yaw": -1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 2.9,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#d6d7d3"
+    },
+    {
+     "at": [34.4, 1746.2],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 3.6,
+     "height": 3.0,
+     "door": "overhead",
+     "doorColor": "#d6d7d3"
+    },
+    {"at": [39.4, 1733.6], "yaw": -1.5708, "treatment": "flush", "width": 1.0, "height": 2.15, "door": "metal", "doorColor": "#d6d7d3"}
+   ],
+   "absent": ["signage", "hvac"],
+   "height": 3.2,
+   "floorHeight": 3.2,
+   "parts": [
+    {
+     "polygon": [[[29.4, 1728.2], [39.4, 1728.2], [39.4, 1746.2], [29.4, 1746.2]]],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "main",
+     "roof": {"shape": "gabled", "height": 2.6, "yaw": 0, "material": "roof_metal", "color": "#a9adad", "overhang": 0.25}
+    },
+    {
+     "polygon": [[[24.6, 1728.2], [29.4, 1728.2], [29.4, 1746.2], [24.6, 1746.2]]],
+     "minHeight": 0,
+     "height": 2.7,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {"shape": "skillion", "height": 0.4, "slopeYaw": 1.5708, "material": "roof_metal", "color": "#6f7272", "overhang": 0.2}
+    }
+   ]
+  }
+ }
+}

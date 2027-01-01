@@ -1,0 +1,247 @@
+{
+ "buildings": {
+  "osm:way/142439009": {
+   "facade": {
+    "weathering": 0.6,
+    "material": "brick_blend",
+    "color": "#8f5e50",
+    "windowStyle": "none",
+    "sides": null
+   },
+   "entrances": [
+    {
+     "at": [
+      432.2,
+      -568.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.9,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      471.5,
+      -562.8
+     ],
+     "yaw": -1.551,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      441.4,
+      -535.5
+     ],
+     "yaw": -3.121,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      417,
+      -537.9
+     ],
+     "yaw": 1.59,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      416.8,
+      -549.5
+     ],
+     "yaw": 1.59,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      471.4,
+      -538.2
+     ],
+     "yaw": -1.551,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "metal"
+    }
+   ],
+   "signs": [],
+   "panels": [],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        416.3,
+        -565.9
+       ],
+       [
+        426.6,
+        -565.9
+       ],
+       [
+        426.6,
+        -570.8
+       ],
+       [
+        431.0,
+        -570.8
+       ],
+       [
+        431.0,
+        -568.3
+       ],
+       [
+        433.4,
+        -568.3
+       ],
+       [
+        433.4,
+        -570.8
+       ],
+       [
+        438.2,
+        -570.8
+       ],
+       [
+        438.2,
+        -564.9
+       ],
+       [
+        442.1,
+        -564.9
+       ],
+       [
+        442.1,
+        -562.2
+       ],
+       [
+        443,
+        -562.2
+       ],
+       [
+        443,
+        -547
+       ],
+       [
+        446,
+        -547
+       ],
+       [
+        446,
+        -536
+       ],
+       [
+        416.3,
+        -536
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 16,
+     "kind": "main",
+     "levels": 3,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#cfcbc2"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        446,
+        -536
+       ],
+       [
+        446,
+        -547
+       ],
+       [
+        443,
+        -547
+       ],
+       [
+        443,
+        -562.2
+       ],
+       [
+        446.7,
+        -562.2
+       ],
+       [
+        446.7,
+        -565.2
+       ],
+       [
+        471.4,
+        -565.2
+       ],
+       [
+        471.4,
+        -536
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.8,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        419.5,
+        -561
+       ],
+       [
+        437.5,
+        -561
+       ],
+       [
+        437.5,
+        -551.5
+       ],
+       [
+        419.5,
+        -551.5
+       ]
+      ]
+     ],
+     "minHeight": 16,
+     "height": 19.6,
+     "kind": "penthouse",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#cfcbc2"
+     },
+     "facade": {
+      "weathering": 0.6,
+      "material": "metal_panel",
+      "color": "#d4d4cf"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,213 @@
+{
+ "businesses": {
+  "kung-fu-tea-2": {
+   "detail": {
+    "h": 4.45,
+    "exactBays": {
+     "awningLift": 0.55,
+     "awningDepth": 0.6,
+     "transomFill": "#f3f2ef",
+     "transomMark": "#c8404a",
+     "room": "kung-fu-tea-urbana",
+     "posters": [
+      [
+       {
+        "art": "wow",
+        "text": "BROWN SUGAR WOW BUBBLES",
+        "bg": "#c8a070",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0,
+         0.38,
+         0.36,
+         0.98
+        ]
+       },
+       {
+        "art": "fruit",
+        "text": "FRUIT MILK TEA SERIES",
+        "bg": "#f2c4d4",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0.46,
+         0.4,
+         0.9,
+         0.98
+        ]
+       },
+       {
+        "art": "band",
+        "text": "AMERICA'S BUBBLE TEA",
+        "bg": "#7fc4e8",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0,
+         0,
+         1,
+         0.38
+        ]
+       }
+      ],
+      [
+       {
+        "art": "neon",
+        "text": "OPEN",
+        "bg": "#1c1a4a",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0.7,
+         0.7,
+         0.98,
+         0.88
+        ]
+       },
+       {
+        "art": "menu",
+        "text": "",
+        "bg": "#f2f2ee",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0.47,
+         0.44,
+         0.71,
+         0.6
+        ]
+       },
+       {
+        "art": "hiring",
+        "text": "Hiring",
+        "bg": "#fbfaf7",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0.77,
+         0.44,
+         0.9,
+         0.6
+        ]
+       },
+       {
+        "art": "favorites",
+        "text": "FAN FAVORITES",
+        "bg": "#fbfaf7",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0.0,
+         0,
+         1,
+         0.4
+        ]
+       }
+      ],
+      [
+       {
+        "art": "side",
+        "text": "MANGO GREEN TEA / KUNG FU MILK TEA / COCOA CREAM WOW",
+        "bg": "#f4f0f2",
+        "ink": "#26232a",
+        "accent": "#d3203a",
+        "at": [
+         0,
+         0,
+         1,
+         1
+        ]
+       }
+      ]
+     ],
+     "doorRail": 1.13,
+     "doorPosters": [
+      {
+       "art": "hours",
+       "text": "BUSINESS HOURS",
+       "bg": "#fbfaf7",
+       "ink": "#26232a",
+       "accent": "#d3203a",
+       "at": [
+        0.33,
+        0.64,
+        0.79,
+        0.95
+       ]
+      },
+      {
+       "art": "open",
+       "text": "OPEN",
+       "bg": "#fbfaf7",
+       "ink": "#26232a",
+       "accent": "#d3203a",
+       "at": [
+        0.12,
+        0.52,
+        0.46,
+        0.63
+       ]
+      },
+      {
+       "art": "hersheys",
+       "text": "HERSHEY'S",
+       "bg": "#6a4a3c",
+       "ink": "#26232a",
+       "accent": "#d3203a",
+       "at": [
+        0.02,
+        0.12,
+        0.65,
+        0.48
+       ]
+      }
+     ],
+     "own": {
+      "front": [
+       497.4,
+       105.45,
+       497.48,
+       112.4
+      ],
+      "exact": true,
+      "h": 4.45,
+      "wall": "stone",
+      "wallColor": "#ddd5cb",
+      "band": "#ddd5cb",
+      "bandMaterial": "stone",
+      "base": "#ddd5cb",
+      "frame": "#5e1f22",
+      "awning": "round",
+      "awningColor": "#1c1d22",
+      "awningSpan": "full",
+      "outline": "#3a3632",
+      "feats": [
+       "plain",
+       "posters"
+      ],
+      "posters": true,
+      "observed": true,
+      "backing": false,
+      "signW": 3.6,
+      "skipFixtures": [
+       "sf_sixth_st_kung_fu_tea_gregory",
+       "awning",
+       "prop_front_awning_dome"
+      ]
+     },
+     "awningSkirt": 0.58,
+     "signGap": 0.27
+    }
+   }
+  },
+  "ascend-chc": {
+   "detail": {
+    "boardAt": [
+     497.4,
+     76.85
+    ]
+   }
+  }
+ }
+}

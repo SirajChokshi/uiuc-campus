@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/1566352327": {
+   "roof": {
+    "shape": "hipped",
+    "height": 1.1,
+    "material": "roof_shingle",
+    "color": "#75564a",
+    "overhang": 0.25,
+    "variant": null,
+    "yaw": 1.571
+   },
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

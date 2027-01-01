@@ -1,0 +1,14 @@
+{
+  "buildings": {
+    "osm:way/175621688": {
+      "facade": {"features": ["no_cornice"]},
+      "entrances": [{"at": [294.757, 91.157], "yaw": 1.587, "main": true, "kind": "storefront", "treatment": "flush", "width": 1.12, "height": 2.3, "door": "glazed_wood", "doorColor": "#6a2c24", "steps": 0}],
+      "confirmed": ["entrances"]
+    }
+  },
+  "businesses": {
+    "the-bread-company": {
+      "detail": {"front": [295.101, 81.35, 295.399, 100.05], "exact": true, "openings": "s4.37 w1.96 s1.24 w1.55 s0.12 d1.12 s0.12 w1.55 s1.24 w1.91 s3.52"}
+    }
+  }
+}

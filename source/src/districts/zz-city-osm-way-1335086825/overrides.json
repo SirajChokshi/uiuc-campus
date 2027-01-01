@@ -1,0 +1,19 @@
+{
+  "buildings": {
+    "osm:way/1335086825": {
+      "confirmed": ["roof"],
+      "height": 3.8,
+      "floorHeight": null,
+      "roof": {"shape": "gabled", "height": 4.0, "yaw": -1.5708, "material": "roof_shingle", "color": "#66676a", "overhang": 0.4, "elements": [], "variant": null},
+      "facade": {"features": ["shutters", "porch"], "sillHeight": 1.0},
+      "parts": [
+        {"polygon": [[[57.4, -1615.6], [68.9, -1615.6], [68.9, -1606.6], [57.4, -1606.6]]], "minHeight": 0, "height": 3.8, "levels": 1, "kind": "main", "roof": {"shape": "gabled", "height": 4.0, "yaw": -1.5708, "material": "roof_shingle", "color": "#66676a", "overhang": 0.4, "elements": [{"kind": "solar", "at": [61.2, -1613.6]}]}},
+        {"polygon": [[[57.4, -1606.6], [68.9, -1606.6], [68.9, -1603.3], [57.4, -1603.3]]], "minHeight": 0, "height": 3.3, "levels": 1, "kind": "wing", "roof": {"shape": "skillion", "height": 1.0, "slopeYaw": -3.1416, "material": "roof_shingle", "color": "#66676a", "overhang": 0.3, "elements": []}}
+      ],
+      "dormers": [],
+      "gables": [
+        {"windowStyle": "paired", "windowWidth": 1.6, "windowHeight": 1.3}
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "osm:way/856938912": {
+   "height": 6.0,
+   "curved": true,
+   "roof": {"shape": "pyramidal", "variant": "conical", "height": 1.8, "material": "corrugated", "color": "#6a5a52", "overhang": 0.1},
+   "absent": ["signage", "hvac"],
+   "facade": {
+    "material": "siding",
+    "color": "#8f8c86",
+    "trimColor": "#6a5a52",
+    "windowStyle": "none",
+    "features": ["no_clutter", "no_sign"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.3}
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [84.75, 1799.25],
+       [84.54, 1800.58],
+       [83.93, 1801.78],
+       [82.98, 1802.73],
+       [81.78, 1803.34],
+       [80.45, 1803.55],
+       [79.12, 1803.34],
+       [77.92, 1802.73],
+       [76.97, 1801.78],
+       [76.36, 1800.58],
+       [76.15, 1799.25],
+       [76.36, 1797.92],
+       [76.97, 1796.72],
+       [77.92, 1795.77],
+       [79.12, 1795.16],
+       [80.45, 1794.95],
+       [81.78, 1795.16],
+       [82.98, 1795.77],
+       [83.93, 1796.72],
+       [84.54, 1797.92]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 1,
+     "kind": "main",
+     "curved": true,
+     "roof": {"shape": "pyramidal", "variant": "conical", "height": 1.8, "material": "corrugated", "color": "#6a5a52", "overhang": 0.1}
+    }
+   ],
+   "entrances": [{"at": [75.85, 1799.25], "yaw": 1.5708, "treatment": "flush", "main": true, "width": 0.9, "height": 1.8, "door": "metal", "doorColor": "#77736c"}]
+  }
+ }
+}

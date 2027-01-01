@@ -1,0 +1,120 @@
+{
+ "buildings": {
+  "osm:way/897350425": {
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.7,
+    "yaw": 1.571,
+    "color": "#bbbebe",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1438.5,
+        821.3
+       ],
+       [
+        1448.0,
+        821.3
+       ],
+       [
+        1448.0,
+        830.6
+       ],
+       [
+        1438.5,
+        830.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#bbbebe",
+      "overhang": 0.45,
+      "height": 2.7,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1443,
+         826.2
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "bays": 3
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1447.8,
+        824.0
+       ],
+       [
+        1450.8,
+        824.0
+       ],
+       [
+        1450.8,
+        829.4
+       ],
+       [
+        1447.8,
+        829.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#bbbebe",
+      "overhang": 0.45,
+      "height": 1.4,
+      "yaw": 1.571,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1443.25,
+      831.1
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "shutters"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+  "buildings": {
+    "osm:way/138520011": {
+      "facade": {
+        "material": "brick_flecked",
+        "color": "#c28468",
+        "weathering": 1.0,
+        "sides": {
+          "N": {
+            "material": "brick_flecked",
+            "color": "#c28468"
+          },
+          "E": {
+            "material": "brick_flecked",
+            "color": "#c28468"
+          },
+          "W": {
+            "material": "brick_flecked",
+            "color": "#c28468"
+          }
+        }
+      },
+      "entrances": [
+        {"at": [8.9, -613.3], "yaw": 1.581, "main": true, "name": "West main entrance", "treatment": "flush", "width": 3.6, "height": 2.4, "door": "glass", "doorColor": "#2a3444"},
+        {"at": [112, -614.2], "yaw": -1.571, "name": "East main entrance", "treatment": "vestibule", "width": 1.9, "height": 2.4, "door": "glass"},
+        {"at": [26.5, -653.5], "yaw": 0.026, "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass"},
+        {"at": [42.6, -653.9], "yaw": 0.026, "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass"},
+        {"at": [72.4, -637], "yaw": 0, "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass"},
+        {"at": [80.6, -637], "yaw": 0, "name": "Loading dock", "kind": "loading", "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass"}
+      ],
+      "panels": [],
+      "gables": [
+        {
+          "part": 2,
+          "side": "W",
+          "followRoof": true,
+          "sillHeight": -13.3,
+          "bays": 2,
+          "windowHeight": 2.45,
+          "glassColor": "#3a5272",
+          "frameColor": "#22304a",
+          "muntins": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  }
+}

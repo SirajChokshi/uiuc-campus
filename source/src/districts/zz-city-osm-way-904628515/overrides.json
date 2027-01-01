@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "osm:way/904628515": {
+   "confirmed": ["roof"],
+   "height": 3.6,
+   "floorHeight": null,
+   "roof": {"shape":"gabled","height":3.0,"material":"roof_shingle","color":"#6f7375","overhang":0.4,"yaw":-1.571,"ridge":0.66,"slopeYaw":0,"elements":[{"kind":"chimney","at":[1400.3,117.6]}]},
+   "facade": {"sillHeight":1.0,"windowHeight":1.45,"windowWidth":0.9,"glazing":null},
+   "gables": [
+    {"windowStyle":"punched","windowWidth":0.85,"windowHeight":1.1,"sillHeight":0.1,"muntins":[1,2]}
+   ]
+  }
+ }
+}

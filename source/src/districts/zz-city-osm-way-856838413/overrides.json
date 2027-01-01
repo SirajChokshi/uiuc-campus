@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/856838413": {
+   "confirmed": ["height", "parts", "facade"],
+   "parts": [],
+   "height": 3.0,
+   "entrances": [],
+   "signs": [],
+   "absent": ["hvac", "towers", "signage"],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_membrane",
+    "color": "#b4b1aa",
+    "parapet": 0,
+    "elements": []
+   }
+  }
+ }
+}

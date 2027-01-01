@@ -1,0 +1,23 @@
+{
+ "hero": "hero_grainger",
+ "revision": "2026-12-29T20:10:42Z",
+ "level": 2,
+ "file": "modules/farshells/hero_grainger@2026-12-29T20-10-42Z.bin",
+ "bytes": 206471,
+ "print": {
+  "tris": 2542,
+  "box": [
+   -48.85,
+   -1,
+   -17.1,
+   51.55,
+   32.4,
+   18
+  ],
+  "area": 12533.5
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_grainger model (2026-12-29T20:10:42Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

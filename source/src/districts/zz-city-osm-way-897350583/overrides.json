@@ -1,0 +1,112 @@
+{
+ "buildings": {
+  "osm:way/897350583": {
+   "height": 5.7,
+   "levels": 2,
+   "floorHeight": 2.8,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1147.5,
+       196.5
+      ]
+     }
+    ],
+    "color": "#55585a",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1143.1,
+        191.4
+       ],
+       [
+        1154.7,
+        191.4
+       ],
+       [
+        1154.7,
+        200.2
+       ],
+       [
+        1143.1,
+        200.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.7,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1147.5,
+         196.5
+        ]
+       }
+      ],
+      "color": "#55585a"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1143.1,
+        181.7
+       ],
+       [
+        1151.8,
+        181.7
+       ],
+       [
+        1151.8,
+        191.4
+       ],
+       [
+        1143.1,
+        191.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.9,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "parapet": 0.2,
+      "elements": [],
+      "color": "#d6d6d2"
+     },
+     "facade": {
+      "features": []
+     }
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

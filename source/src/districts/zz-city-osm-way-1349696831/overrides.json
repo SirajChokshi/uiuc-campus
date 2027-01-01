@@ -1,0 +1,50 @@
+{
+ "buildings": {
+  "osm:way/1349696831": {
+   "style": "american_foursquare",
+   "height": 5.7,
+   "levels": 2,
+   "floorHeight": 2.85,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.2,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#4c4f50",
+    "overhang": 0.45
+   },
+   "facade": {
+    "windowHeight": 1.45,
+    "sillHeight": 0.8,
+    "frameColor": "#f1efe9",
+    "bays": 2,
+    "windowWidth": 1.0
+   },
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.8,
+     "sillHeight": 0.3
+    }
+   ],
+   "parapets": [
+    {
+     "kind": "gable",
+     "at": [
+      395.3,
+      -1214.5
+     ],
+     "width": 5.5,
+     "rise": 1.8,
+     "window": true
+    }
+   ],
+   "confirmed": [
+    "levels",
+    "height",
+    "roof"
+   ]
+  }
+ }
+}

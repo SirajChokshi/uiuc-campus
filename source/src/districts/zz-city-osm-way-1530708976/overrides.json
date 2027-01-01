@@ -1,0 +1,77 @@
+{
+ "buildings": {
+  "osm:way/1530708976": {
+   "height": 4.9,
+   "roof": {
+    "shape": "flat",
+    "material": "built_up_gravel",
+    "color": "#9a948c"
+   },
+   "columns": [
+    {
+     "kind": "pilotis",
+     "at": [
+      -1645.0,
+      1338.8
+     ],
+     "yaw": 1.571,
+     "count": 6,
+     "spacing": 3.6,
+     "order": "square",
+     "diameter": 0.28,
+     "height": 4.5,
+     "material": "paint",
+     "color": "#eeece6"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1621.0,
+      1349.5
+     ],
+     "yaw": 3.1416,
+     "count": 10,
+     "spacing": 3.7,
+     "order": "square",
+     "diameter": 0.28,
+     "height": 4.5,
+     "material": "paint",
+     "color": "#eeece6"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1603.1,
+      1342.5
+     ],
+     "yaw": -1.571,
+     "count": 4,
+     "spacing": 4.0,
+     "order": "square",
+     "diameter": 0.28,
+     "height": 4.5,
+     "material": "paint",
+     "color": "#eeece6"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1643.2,
+      1350.3
+     ],
+     "yaw": 2.356,
+     "count": 2,
+     "spacing": 4.6,
+     "order": "square",
+     "diameter": 0.28,
+     "height": 4.5,
+     "material": "paint",
+     "color": "#eeece6"
+    }
+   ],
+   "confirmed": [
+    "roof.color"
+   ]
+  }
+ }
+}

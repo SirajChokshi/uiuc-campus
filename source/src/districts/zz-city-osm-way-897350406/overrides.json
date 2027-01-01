@@ -1,0 +1,124 @@
+{
+ "buildings": {
+  "osm:way/897350406": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 5.9,
+   "floorHeight": 2.95,
+   "columns": null,
+   "absent": [
+    "columns"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 1.9,
+    "yaw": 0,
+    "color": "#6a6052",
+    "elements": []
+   },
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "windowsAboveCover": true,
+    "bays": 3,
+    "bayWidth": 2.8,
+    "windowWidth": 0.95,
+    "windowHeight": 1.4
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1468.9,
+        473.8
+       ],
+       [
+        1478.8,
+        473.8
+       ],
+       [
+        1478.8,
+        482.3
+       ],
+       [
+        1468.9,
+        482.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "material": "roof_shingle",
+      "color": "#6a6052",
+      "overhang": 0.45,
+      "elements": [],
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1469.6,
+        482.3
+       ],
+       [
+        1478.2,
+        482.3
+       ],
+       [
+        1478.2,
+        484.6
+       ],
+       [
+        1469.6,
+        484.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.1,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.1,
+      "material": "roof_shingle",
+      "color": "#6a6052",
+      "overhang": 0.3,
+      "elements": [],
+      "yaw": 0
+     },
+     "facade": {
+      "bays": 2,
+      "bayWidth": 4
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1479.3,
+      478.05
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 1,
+     "height": 2.05,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

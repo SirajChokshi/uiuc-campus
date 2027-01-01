@@ -1,0 +1,8 @@
+{
+ "buildings": {
+  "osm:way/904628634": {
+   "confirmed": ["roof"],
+   "roof": {"color":"#7a7c7e"}
+  }
+ }
+}

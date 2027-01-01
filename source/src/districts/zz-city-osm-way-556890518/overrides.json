@@ -1,0 +1,74 @@
+{
+ "buildings": {
+  "osm:way/556890518": {
+   "confirmed": [
+    "facade"
+   ],
+   "height": 9.3,
+   "levels": 3,
+   "floorHeight": 3.1,
+   "roof": {
+    "shape": "hipped",
+    "height": 4.2,
+    "color": "#4a4b4f"
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#8f9399",
+    "trimColor": "#eeeeea",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "features": [
+     "no_porch"
+    ],
+    "sides": null,
+    "plinth": {
+     "material": "rough_stone",
+     "color": "#7a6452",
+     "height": 0
+    }
+   },
+   "panels": [
+    {
+     "side": "N",
+     "at": [
+      514.3,
+      -763.85
+     ],
+     "width": 9.6,
+     "heights": [
+      0,
+      9.3
+     ],
+     "depth": -2.2,
+     "doors": true,
+     "material": "siding",
+     "color": "#8f9399",
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      514.3,
+      -763.85
+     ],
+     "yaw": 0.005,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "height": 2.2,
+     "door": "glazed_wood",
+     "doorColor": "#ebe9e2"
+    }
+   ]
+  }
+ }
+}

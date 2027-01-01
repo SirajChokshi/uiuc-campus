@@ -1,0 +1,80 @@
+{
+ "buildings": {
+  "osm:way/618856571": {
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "color": "#707273",
+    "overhang": 0.5,
+    "height": 2.1,
+    "yaw": -1.571
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-1649.5, -51.6],
+       [-1640.6, -51.6],
+       [-1640.6, -43.6],
+       [-1649.5, -43.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#707273",
+      "overhang": 0.5,
+      "height": 2.1,
+      "yaw": -1.571
+     }
+    },
+    {
+     "kind": "porch",
+     "polygon": [
+      [
+       [-1652.7, -52.5],
+       [-1649.5, -52.5],
+       [-1649.5, -46.9],
+       [-1652.7, -46.9]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#707273",
+      "overhang": 0.3,
+      "height": 0.8,
+      "yaw": 0
+     }
+    }
+   ],
+   "facade": {
+    "surround": [
+     "casing"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [-1650.0, -48.5],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

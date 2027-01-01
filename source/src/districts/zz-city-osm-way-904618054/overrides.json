@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/904618054": {
+   "confirmed": ["entrances", "roof.shape"],
+   "height": 2.9,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.4,
+    "color": "#565754",
+    "elements": [
+     {"kind": "chimney", "count": 1, "at": [1536.7, 1732.0]}
+    ]
+   },
+   "facade": {"bays": 5, "bayWidth": 3.8},
+   "entrances": [
+    {"at": [1532.2, 1731.5], "yaw": 1.571, "main": true, "treatment": "stoop", "width": 1, "steps": 2, "height": 2.1, "door": "wood"},
+    {"at": [1532.2, 1725.1], "yaw": 1.571, "kind": "garage", "treatment": "flush", "width": 2.7, "height": 2.1, "door": "overhead"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{"buildings": {"osm:way/615875534": {
+  "confirmed": ["facade"],
+  "roof": {"material":"roof_membrane","color":"#6a504a","parapet":0.3,"elements":[]},
+  "facade": {"material":"concrete_block","color":"#a39a8a","trimMaterial":"concrete","trimColor":"#8a847a","windowStyle":"none","plinth":{"material":"concrete","color":"#8a847a","height":0.5}},
+  "entrances": [
+   {"at":[-1232.9,-766.6],"yaw":1.28,"main":true,"treatment":"flush","width":1,"steps":0,"inferred":true,"height":2.3,"door":"metal","doorColor":"#4a403a","canopy":{"kind":"canopy","color":"#5a4a44","width":2.2,"depth":1.0,"fascia":0.2}},
+   {"at":[-1220,-762.9],"yaw":-1.864,"kind":"loading","treatment":"flush","width":3.4,"inferred":true,"height":3.3,"door":"overhead","doorColor":"#8d857a"}
+  ],
+  "panels": [
+   {"at":[-1232.45,-766.55],"yaw":1.28,"span":[0.0165,0.4445],"heights":[3.8,5.45],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.3,"sillHeight":0.1,"bays":2,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15},
+   {"at":[-1232.45,-766.55],"yaw":1.28,"span":[0.5433,0.9713],"heights":[3.8,5.45],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.3,"sillHeight":0.1,"bays":2,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15},
+   {"at":[-1232.45,-766.55],"yaw":1.28,"span":[0.3161,0.4083],"heights":[1.0,2.95],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.6,"sillHeight":0.1,"bays":1,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15},
+   {"at":[-1220.5,-762.95],"yaw":-1.864,"span":[0.0395,0.9605],"heights":[3.8,5.45],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.3,"sillHeight":0.1,"bays":4,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15},
+   {"at":[-1230.85,-750.2],"yaw":2.848,"span":[0.0978,0.9022],"heights":[3.8,5.45],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.3,"sillHeight":0.1,"bays":2,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15},
+   {"at":[-1222.1,-779.3],"yaw":-0.291,"span":[0.1009,0.8991],"heights":[3.8,5.45],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.3,"sillHeight":0.1,"bays":2,"surround":["sill"],"muntins":[3,2],"frameColor":"#3a3632","trimColor":"#8a847a","recessDepth":0.15}
+  ],
+  "bands": [
+   {"side":"all","height":7.1000000000000005,"thickness":0.4,"depth":0.08,"material":"metal_panel","color":"#5a4a44"}
+  ]
+}}}

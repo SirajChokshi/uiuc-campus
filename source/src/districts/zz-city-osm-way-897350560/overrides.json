@@ -1,0 +1,7 @@
+{"buildings": {"osm:way/897350560": {
+    "height": 6.4,
+    "floorHeight": null,
+    "style": "residential_vernacular",
+    "roof": {"shape": "hipped", "height": 2.4, "yaw": 1.571, "overhang": 0.5},
+    "facade": {"ground": null, "features": ["chimney", "porch"]}
+  }}}

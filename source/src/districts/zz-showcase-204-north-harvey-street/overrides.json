@@ -1,0 +1,104 @@
+{
+ "buildings": {
+  "osm:way/556890507": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "height": 9.0,
+   "levels": 3,
+   "floorHeight": 2.95,
+   "absent": [
+    "hvac",
+    "signage"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 2.9,
+    "yaw": -3.142,
+    "material": "roof_shingle",
+    "color": "#948a80",
+    "overhang": 0.45,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding_fine_vinyl",
+    "color": "#c6bea8",
+    "trimMaterial": "paint",
+    "trimColor": "#c4bcaa",
+    "windowStyle": "none",
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "weathering": 0.4,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "accent": null,
+    "plinth": {
+     "height": 0,
+     "material": "split_face_block",
+     "color": "#bcae94"
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null
+   },
+   "openings": [
+    {
+     "side": "W",
+     "kind": "tuck_under",
+     "span": [
+      0.4635,
+      0.5524
+     ],
+     "depth": 5.5,
+     "height": 2.6,
+     "posts": 0
+    },
+    {
+     "side": "W",
+     "kind": "tuck_under",
+     "span": [
+      0.5905,
+      0.9587
+     ],
+     "depth": 8,
+     "height": 2.6,
+     "posts": 0,
+     "postColor": "#c8902a"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      427.9,
+      -706.6
+     ],
+     "yaw": 1.58,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b8a88c",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

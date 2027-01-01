@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "overture:77_807": {
+   "confirmed": [
+    "facade",
+    "height",
+    "roof",
+    "entrances"
+   ],
+   "kind": "shed",
+   "height": 2.3,
+   "floorHeight": 2.3,
+   "roof": {
+    "shape": "gabled",
+    "height": 0.7,
+    "yaw": 0,
+    "material": "roof_metal",
+    "color": "#c3c5c9",
+    "overhang": 0.2
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#b5b3ab",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#7d8083",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.15
+    }
+   },
+   "entrances": [
+    {
+     "at": [77.2, 802.6],
+     "yaw": 0.022,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.05,
+     "door": "overhead",
+     "doorColor": "#c9c7c0",
+     "main": true
+    }
+   ]
+  }
+ }
+}

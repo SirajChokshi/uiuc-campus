@@ -1,0 +1,52 @@
+{
+ "buildings":{
+  "osm:way/275614096":{
+   "confirmed":["facade"],
+   "roof":{"overhang":0.9,"color":"#8a8c90"},
+   "facade":{
+    "color":"#9a5444",
+    "trimColor":"#d8d0c0",
+    "features":["no_cornice"],
+    "sillHeight":0.8,
+    "muntins":[3,4],
+    "plinth":{"material":"concrete","color":"#b8b2a6","height":0.5},
+    "sides":{"S":{"color":"#9a5444","sillHeight":0.8},"N":{"color":"#9a5444","bays":3,"bayWidth":7.0}}
+   },
+   "balconies":[
+    {"side":"W","at":[1563.93,-730.35],"width":3.4,"depth":1.6,"storeys":[2,4],"material":"concrete","color":"#cfc8b8","rail":"light","railColor":"#2c2c2e"},
+    {"side":"W","at":[1564.13,-718.35],"width":3.4,"depth":1.6,"storeys":[2,4],"material":"concrete","color":"#cfc8b8","rail":"light","railColor":"#2c2c2e"},
+    {"side":"W","at":[1564.32,-706.35],"width":3.4,"depth":1.6,"storeys":[2,4],"material":"concrete","color":"#cfc8b8","rail":"light","railColor":"#2c2c2e"},
+    {"side":"W","at":[1564.51,-694.35],"width":3.4,"depth":1.6,"storeys":[2,4],"material":"concrete","color":"#cfc8b8","rail":"light","railColor":"#2c2c2e"}
+   ],
+   "panels":[
+    {"material":"brick_red","color":"#9a5444","side":"S","at":[1578.78,-666.29],"width":16.8,"storeys":[1,1],"windowStyle":"none"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1564.78,-677.7],"width":11.8,"storeys":[1,1],"windowStyle":"none"},
+    {"material":"brick_red","color":"#9a5444","side":"E","at":[1587.15,-676],"width":20,"storeys":[1,1],"windowStyle":"none"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1563.93,-730.35],"width":8.0,"storeys":[2,4],"windowStyle":"punched","bays":2,"windowWidth":1.2,"windowHeight":2.1,"sillHeight":0.1,"muntins":[1,1],"surround":[],"frameColor":"#f2f0ea"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1564.13,-718.35],"width":3.0,"storeys":[2,4],"windowStyle":"punched","bays":2,"windowWidth":1.2,"windowHeight":2.1,"sillHeight":0.1,"muntins":[1,1],"surround":[],"frameColor":"#f2f0ea"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1564.32,-706.35],"width":3.0,"storeys":[2,4],"windowStyle":"punched","bays":2,"windowWidth":1.2,"windowHeight":2.1,"sillHeight":0.1,"muntins":[1,1],"surround":[],"frameColor":"#f2f0ea"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1564.51,-694.35],"width":3.0,"storeys":[2,4],"windowStyle":"punched","bays":2,"windowWidth":1.2,"windowHeight":2.1,"sillHeight":0.1,"muntins":[1,1],"surround":[],"frameColor":"#f2f0ea"},
+    {"material":"brick_red","color":"#9a5444","side":"W","at":[1564.62,-687.7],"width":5.0,"storeys":[1,2],"windowStyle":"none"},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":3,"windowWidth":0.8,"windowHeight":1.5,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.62,-687.7],"width":2.7,"heights":[6.6,9.0]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":3,"windowWidth":0.8,"windowHeight":1.5,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.62,-687.7],"width":2.7,"heights":[9.3,11.7]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":1,"windowWidth":0.9,"windowHeight":1.0,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.56,-691.1],"width":1.4,"heights":[2.3,3.9]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":1,"windowWidth":0.9,"windowHeight":1.5,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.56,-691.1],"width":1.4,"heights":[4.3,6.4]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":1,"windowWidth":0.9,"windowHeight":1.0,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.67,-684.3],"width":1.4,"heights":[2.3,3.9]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":1,"windowWidth":0.9,"windowHeight":1.5,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.67,-684.3],"width":1.4,"heights":[4.3,6.4]},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":4,"windowWidth":0.75,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","yaw":2.386,"at":[1566.6,-668.5],"width":3.5,"storeys":[3,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"S","at":[1575.76,-666.47],"width":2.0,"storeys":[2,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"S","at":[1583.74,-666.0],"width":2.0,"storeys":[2,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.03,-724.35],"width":2.0,"storeys":[2,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.22,-712.35],"width":2.0,"storeys":[2,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.41,-700.35],"width":2.0,"storeys":[2,4],"sillHeight":0.8},
+    {"material":"brick_red","color":"#9a5444","windowStyle":"punched","bays":2,"windowWidth":0.85,"windowHeight":1.6,"muntins":[3,4],"surround":[],"frameColor":"#f2f0ea","side":"W","at":[1564.74,-680.35],"width":2.0,"storeys":[2,4],"sillHeight":0.8}
+   ],
+   "entrances":[
+    {"at":[1564.1,-687.7],"yaw":1.587,"main":true,"treatment":"stoop","width":1.8,"steps":9,"height":2.5,"door":"glass","doorColor":"#ebe9e2"},
+    {"at":[1566.3,-668.1],"yaw":2.386,"name":"Masijta Grill","kind":"storefront","treatment":"flush","width":1.8,"steps":2,"height":2.2,"door":"glass","ramp":true}
+   ],
+   "bands":[{"height":3.5,"thickness":0.18,"depth":0.04,"material":"cast_stone","color":"#d8d0c0"}],
+   "signs":[{"text":"Masijta Grill","style":"wall_sign","color":"#ffffff","background":"#252527","yaw":2.356,"width":3.8,"height":0.7,"mountHeight":3.7,"lit":true,"font":"serif"}]
+  }
+ }
+}

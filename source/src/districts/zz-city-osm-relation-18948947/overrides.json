@@ -1,0 +1,54 @@
+{
+ "buildings": {
+  "osm:relation/18948947": {
+   "height": 5.3,
+   "roof": {"shape": "flat", "material": "membrane_dark", "color": "#3a3b3d", "parapet": 0, "eaves": {"depth": 0.45, "thickness": 1.2, "material": "metal_panel", "color": "#6a5448", "undersideColor": "#5a463c"}, "overhang": null},
+   "facade": {"material": "brick_red", "color": "#8c5444", "trimMaterial": "corrugated", "trimColor": "#6a5448", "features": ["no_cornice"], "plinth": {"material": "concrete", "color": "#a8a296", "height": 0.25}, "surround": [], "frameColor": "#4a403a", "glassColor": "#39444c", "sides": {"S": {"surround": [], "frameColor": "#4a403a", "glassColor": "#39444c", "color": "#8c5444", "bays": null}}},
+   "parts": [
+    {
+     "polygon": [[[-1232.6, 2428.9], [-1209.3, 2428.4], [-1209.3, 2435.7], [-1208.5, 2435.7], [-1209.2, 2468.5], [-1232.5, 2468.1], [-1232.6, 2435.4], [-1232.7, 2430]]],
+     "minHeight": 0,
+     "levels": 1,
+     "height": 5.3,
+     "kind": "main",
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#3a3b3d", "parapet": 0, "eaves": {"depth": 0.5, "thickness": 1.35, "material": "metal_panel", "color": "#6a5448", "undersideColor": "#5a463c"}, "elements": []}
+    },
+    {
+     "polygon": [[[-1239.9, 2435.3], [-1239.9, 2430.2], [-1232.7, 2430], [-1232.6, 2435.4]]],
+     "minHeight": 0,
+     "levels": 1,
+     "height": 4.1,
+     "kind": "connector",
+     "facade": {"windowStyle": "none", "sides": {"S": {"windowStyle": "none"}}},
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#3a3b3d", "parapet": 0, "eaves": {"depth": 0.45, "thickness": 1.0, "material": "metal_panel", "color": "#6a5448", "undersideColor": "#5a463c"}}
+    },
+    {
+     "polygon": [[[-1209.3, 2430], [-1201.1, 2430], [-1201.3, 2435.7], [-1209.3, 2435.7]]],
+     "minHeight": 0,
+     "levels": 1,
+     "height": 4.1,
+     "kind": "connector",
+     "facade": {"windowStyle": "none", "sides": {"S": {"windowStyle": "none"}}},
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#3a3b3d", "parapet": 0, "eaves": {"depth": 0.45, "thickness": 1.0, "material": "metal_panel", "color": "#6a5448", "undersideColor": "#5a463c"}}
+    }
+   ],
+   "panels": [
+    {"surround": [], "frameColor": "#8d8a84", "glassColor": "#39444c", "part": 2, "side": "S", "at": [-1205.3, 2435.7], "width": 7.6, "heights": [0.15, 3.05], "material": "brick_red", "color": "#8c5444", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.8, "sillHeight": 0.05, "muntins": [1, 2]},
+    {"surround": [], "frameColor": "#8d8a84", "glassColor": "#39444c", "part": 2, "side": "N", "at": [-1205.2, 2430], "width": 7.8, "heights": [0.15, 3.05], "material": "brick_red", "color": "#8c5444", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.8, "sillHeight": 0.05, "muntins": [1, 2]},
+    {"surround": [], "frameColor": "#8d8a84", "glassColor": "#39444c", "part": 1, "side": "S", "at": [-1236.2, 2435.35], "width": 6.8, "heights": [0.15, 3.05], "material": "brick_red", "color": "#8c5444", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.8, "sillHeight": 0.05, "muntins": [1, 2]},
+    {"surround": [], "frameColor": "#8d8a84", "glassColor": "#39444c", "part": 1, "side": "N", "at": [-1236.3, 2430.1], "width": 6.8, "heights": [0.15, 3.05], "material": "brick_red", "color": "#8c5444", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.8, "sillHeight": 0.05, "muntins": [1, 2]}
+   ],
+   "absent": ["hvac"],
+   "entrances": [
+    {"at": [-1219.5, 2468.8], "yaw": 3.124, "main": true, "treatment": "recessed", "width": 1.8, "height": 2.3, "door": "glass", "doorColor": "#b4b4ae"},
+    {"at": [-1235, 2429.6], "yaw": 0.028, "treatment": "flush", "width": 1, "height": 2.2, "door": "glass", "doorColor": "#b4b4ae"},
+    {"at": [-1203.1, 2429.5], "yaw": 0, "treatment": "flush", "width": 1, "height": 2.2, "door": "glass", "doorColor": "#b4b4ae"},
+    {"at": [-1202.6, 2435.7], "yaw": 3.1416, "treatment": "flush", "width": 1.1, "height": 2.2, "door": "glass", "doorColor": "#b4b4ae"},
+    {"at": [-1208.4, 2456.2], "yaw": -1.592, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal"},
+    {"at": [-1233.1, 2444.8], "yaw": 1.574, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal"},
+    {"at": [-1202.6, 2435.7], "yaw": -3.142, "treatment": "flush", "width": 1.1, "steps": 0, "height": 2.2, "door": "glass", "ramp": true, "doorColor": "#b4b4ae"}
+   ],
+   "canopies": [{"part": 2, "side": "S", "at": [-1202.6, 2435.7], "width": 2.2, "height": 2.7, "depth": 1.4, "fascia": 0.3, "material": "metal_panel", "color": "#5a463b", "undersideColor": "#4a3a32", "posts": 0}]
+  }
+ }
+}

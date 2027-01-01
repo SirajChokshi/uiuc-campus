@@ -1,0 +1,40 @@
+{
+ "buildings": {
+  "osm:way/904628636": {
+   "height": 6.3,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.7,
+    "yaw": -1.571,
+    "color": "#5a4c44",
+    "overhang": 0.4,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1544.5,
+       77.8
+      ]
+     }
+    ]
+   },
+   "gables": [
+    {
+     "side": "E",
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.1,
+     "sillHeight": 0.4,
+     "muntins": [
+      1,
+      2
+     ]
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ]
+  }
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "buildings": {
+  "osm:way/651220218": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 4.6,
+   "floorHeight": 4.6,
+   "groundFloorHeight": 4.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": -1.571,
+    "material": "standing_seam_metal",
+    "color": "#c3c8ce",
+    "overhang": 0.3
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#c6c3ba",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#8d8f8e",
+    "windowStyle": "none",
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.4
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        848.0,
+        -923.5
+       ],
+       [
+        859.2,
+        -923.6
+       ],
+       [
+        859.3,
+        -916.3
+       ],
+       [
+        860.1,
+        -916.3
+       ],
+       [
+        860.3,
+        -901.1
+       ],
+       [
+        848.3,
+        -900.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.8,
+      "ridge": 0.66,
+      "slopeYaw": 3.1416,
+      "material": "standing_seam_metal",
+      "color": "#c3c8ce",
+      "overhang": 0,
+      "elements": []
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        860.1,
+        -916.3
+       ],
+       [
+        873.7,
+        -916.5
+       ],
+       [
+        873.9,
+        -901.3
+       ],
+       [
+        860.3,
+        -901.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "standing_seam_metal",
+      "color": "#8f959b",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      864,
+      -900.7
+     ],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.8,
+     "door": "overhead",
+     "doorColor": "#7f858a",
+     "main": true
+    },
+    {
+     "at": [
+      869,
+      -900.7
+     ],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.8,
+     "door": "overhead",
+     "doorColor": "#7f858a"
+    },
+    {
+     "at": [
+      857.2,
+      -900.5
+     ],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.8,
+     "door": "overhead",
+     "doorColor": "#7f858a"
+    }
+   ]
+  }
+ }
+}

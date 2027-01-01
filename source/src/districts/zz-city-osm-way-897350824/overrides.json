@@ -1,0 +1,145 @@
+{
+ "buildings": {
+  "osm:way/897350824": {
+   "style": "residential_vernacular",
+   "height": 3.8,
+   "levels": 1,
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 3.1,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#74695e",
+    "overhang": 0.35,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     }
+    ]
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#7d5a48",
+    "trimMaterial": "wood",
+    "trimColor": "#efede6",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 1.1,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#efede6",
+    "features": [
+     "chimney"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1057.6,
+        446.7
+       ],
+       [
+        1071.7,
+        446.7
+       ],
+       [
+        1071.7,
+        457.5
+       ],
+       [
+        1057.6,
+        457.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.8,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 3.1,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#74695e",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       },
+       {
+        "kind": "solar",
+        "at": [
+         1063,
+         449.5
+        ],
+        "count": 8
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1054.1,
+        446.7
+       ],
+       [
+        1057.6,
+        446.7
+       ],
+       [
+        1057.6,
+        457.5
+       ],
+       [
+        1054.1,
+        457.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.9,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.8,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#74695e",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1072.2,
+      454.2
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

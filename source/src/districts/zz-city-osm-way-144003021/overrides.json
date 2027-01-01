@@ -1,0 +1,177 @@
+{
+ "buildings": {
+  "osm:way/144003021": {
+   "confirmed": ["facade", "entrances", "roof"],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3a3b3e",
+    "parapet": 0.15
+   },
+   "facade": {
+    "material": "granite",
+    "color": "#9c6452",
+    "windowStyle": "none",
+    "features": ["no_cornice", "no_clutter", "no_sign"],
+    "plinth": {
+     "height": 0
+    },
+    "trimMaterial": "steel",
+    "trimColor": "#8d8a86",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "muntins": null,
+    "ground": null,
+    "sides": null,
+    "frameColor": "#b4b2a8",
+    "glassColor": "#3a4652"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-1294.4, -1193.9],
+       [-1303.4, -1165.6],
+       [-1320.2, -1170.9],
+       [-1302.8, -1225.4],
+       [-1296.5, -1223.3],
+       [-1297.2, -1220.9],
+       [-1289.3, -1218.4],
+       [-1292.8, -1207.7],
+       [-1291.4, -1207.2],
+       [-1294.4, -1197.7],
+       [-1295.5, -1198.1],
+       [-1296.6, -1194.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 15.3,
+     "kind": "main",
+     "levels": 5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 5
+       }
+      ]
+     },
+     "facade": {
+      "material": "granite",
+      "color": "#9c6452",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter", "no_sign"],
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "steel",
+      "trimColor": "#8d8a86"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1303.4, -1165.6],
+       [-1294.4, -1193.9],
+       [-1282.6, -1190.2],
+       [-1291.6, -1161.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 1
+       }
+      ]
+     },
+     "facade": {
+      "material": "granite",
+      "color": "#9c6452",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter", "no_sign"],
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "steel",
+      "trimColor": "#8d8a86"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1299.21, -1199.2],
+       [-1294.45, -1197.69],
+       [-1291.44, -1207.23],
+       [-1296.21, -1208.73]
+      ]
+     ],
+     "minHeight": 15.3,
+     "height": 18.3,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "material": "granite",
+      "color": "#9c6452",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter", "no_sign"],
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "steel",
+      "trimColor": "#8d8a86"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1311.8, -1168.25],
+     "yaw": 2.836,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.2,
+     "height": 2.5,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#b4b2a8"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "at": [-1311.8, -1168.25],
+     "width": 13.22,
+     "heights": [0, 12.4],
+     "depth": -5.2,
+     "doors": true,
+     "material": "granite",
+     "color": "#9c6452",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

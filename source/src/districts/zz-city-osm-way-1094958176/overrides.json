@@ -1,0 +1,71 @@
+{
+ "buildings": {
+  "osm:way/1094958176": {
+   "front": 1.551,
+   "entrances": [
+    {
+     "at": [-1500.35, 2357],
+     "yaw": 1.551,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#b4b2ab",
+     "main": true
+    },
+    {
+     "at": [-1500.21, 2350],
+     "yaw": 1.551,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#b4b2ab"
+    },
+    {
+     "at": [-1500.49, 2364],
+     "yaw": 1.551,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#b4b2ab"
+    },
+    {
+     "at": [-1485.2, 2357],
+     "yaw": -1.587,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#5a524a"
+    },
+    {
+     "at": [-1498.0, 2369.7],
+     "yaw": 3.127,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#5a524a"
+    }
+   ],
+   "facade": {
+    "color": "#cfc8b8",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5c554d",
+    "features": ["no_clutter", "no_sign"],
+    "plinth": {
+     "material": "concrete",
+     "color": "#a19e96",
+     "height": 0.3
+    }
+   }
+  }
+ }
+}

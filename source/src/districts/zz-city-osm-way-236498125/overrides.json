@@ -1,0 +1,146 @@
+{
+ "buildings": {
+  "osm:way/236498125": {
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#b4b6b6",
+    "parapet": 0.4,
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [
+       1603,
+       -640
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "trimMaterial": "paint",
+    "trimColor": "#8a877f",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ],
+    "sides": {
+     "W": {
+      "material": "stucco",
+      "color": "#cfccc4",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "trimMaterial": "paint",
+      "trimColor": "#8a877f",
+      "plinth": {
+       "height": 0
+      }
+     },
+     "S": {
+      "material": "concrete_block",
+      "color": "#d6cfbf",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "trimMaterial": "paint",
+      "trimColor": "#8a877f",
+      "plinth": {
+       "height": 0
+      }
+     },
+     "SW": {
+      "material": "concrete_block",
+      "color": "#d6cfbf",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "trimMaterial": "paint",
+      "trimColor": "#8a877f",
+      "plinth": {
+       "height": 0
+      }
+     },
+     "N": {
+      "trimMaterial": "wood",
+      "trimColor": "#2f5f45",
+      "features": [
+       "awnings"
+      ]
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1602.5,
+      -655.2
+     ],
+     "yaw": 0.009,
+     "main": true,
+     "name": "Hertbert & Orville's",
+     "treatment": "awning",
+     "width": 1.1,
+     "height": 2.1,
+     "door": "glass"
+    },
+    {
+     "at": [
+      1597.301,
+      -645.301
+     ],
+     "yaw": 1.5816,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#4a4a48",
+     "steps": 0
+    },
+    {
+     "at": [
+      1597.358,
+      -640.101
+     ],
+     "yaw": 1.5816,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#4a4a48",
+     "steps": 0
+    }
+   ],
+   "confirmed": [
+    "facade"
+   ]
+  }
+ }
+}

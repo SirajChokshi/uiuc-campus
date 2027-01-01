@@ -1,0 +1,64 @@
+{
+ "buildings": {
+  "osm:way/235244502": {
+   "confirmed": [
+    "facade",
+    "height",
+    "roof",
+    "entrances"
+   ],
+   "height": 4.7,
+   "floorHeight": 4.7,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.4,
+    "yaw": 0,
+    "material": "roof_metal",
+    "color": "#c3c5c3",
+    "overhang": 0.3,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#d6d8d5",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#ecebe6",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#a3a097",
+     "height": 0.3
+    }
+   },
+   "entrances": [
+    {
+     "at": [-709.3, 1859.43],
+     "yaw": -0.016,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#e2e1dc",
+     "steps": 0,
+     "kind": "service"
+    },
+    {
+     "at": [-705.25, 1879.3],
+     "yaw": 3.126,
+     "treatment": "flush",
+     "width": 6.0,
+     "height": 4.0,
+     "door": "overhead",
+     "doorColor": "#d2d4d2",
+     "steps": 0,
+     "main": true,
+     "kind": "garage"
+    }
+   ]
+  }
+ }
+}

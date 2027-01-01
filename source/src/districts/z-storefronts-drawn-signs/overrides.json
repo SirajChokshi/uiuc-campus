@@ -1,0 +1,8 @@
+{
+ "businesses": {
+  "the-scratching-post": {"detail": {"art": "scratching-post", "signW": 3.4, "signH": 1.4, "signY": 0.6, "extraSigns": [{"art": "scratching-post-cat", "mount": "window", "signX": 1.02, "signW": 0.85, "signH": 1.02, "signY": 1.05}]}},
+  "avionics": {"detail": {"art": "avionics", "signW": 2.47, "signH": 1.2, "signY": 0.95}},
+  "the-main-scoop": {"detail": {"art": "main-scoop", "backing": false, "runs": null, "signW": 1, "signH": 1, "signY": 1.05, "extraSigns": [{"art": "main-scoop", "mount": "window", "signX": 3.78, "signW": 1, "signH": 1, "signY": 1.05}]}},
+  "einstein-bros-bagels-2": {"detail": {"art": "einstein-bros", "runs": null, "signW": 0.55, "signH": 0.55, "signY": 1.45}}
+ }
+}

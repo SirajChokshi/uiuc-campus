@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/609763806": {
+   "confirmed": ["roof"],
+   "kind": "other",
+   "style": "utilitarian",
+   "height": 3.35,
+   "entrances": [],
+   "columns": [],
+   "absent": ["towers","signage","hvac","chimney"],
+   "roof": {"shape":"gabled","height":2.1,"yaw":-1.571,"material":"roof_metal","color":"#6a8578","overhang":0.5,"elements":[]},
+   "facade": {"material":"wood","color":"#8a6a4c","trimMaterial":"paint","trimColor":"#6b5038","windowStyle":"none","glazing":0,"surround":[],"features":["no_clutter","no_cornice","no_sign","no_porch"],"plinth":{"height":0}},
+   "parts": [
+    {"kind":"other","polygon":[[[433.3,-1575.5],[433.3,-1582.8],[450.1,-1582.8],[450.1,-1575.5]]],"minHeight":3.0,"height":3.35,"levels":1,"roof":{"shape":"gabled","height":2.1,"yaw":-1.571,"material":"roof_metal","color":"#6a8578","overhang":0.5,"elements":[]},"facade":{"material":"wood","color":"#8a6a4c","trimMaterial":"paint","trimColor":"#6b5038","windowStyle":"none","glazing":0,"surround":[],"features":["no_clutter","no_cornice","no_sign","no_porch"],"plinth":{"height":0}}}
+   ]
+  }
+ }
+}

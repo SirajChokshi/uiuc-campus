@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/856838419": {
+  "kind": "other",
+  "height": 2.45,
+  "confirmed": ["roof", "facade", "parts", "height"],
+  "absent": ["towers", "signage", "hvac"],
+  "roof": {"shape": "flat", "material": "roof_metal", "color": "#d6d8da", "parapet": 0},
+  "facade": {"material": "paint", "color": "#c9ccce", "trimMaterial": "paint", "trimColor": "#c9ccce", "windowStyle": "none", "features": ["no_clutter", "no_sign", "no_cornice"]},
+  "parts": [
+   {"polygon": [[[153.6, 1129], [153.7, 1116.2], [156, 1116.2], [155.9, 1129.1]]], "minHeight": 2.14, "height": 2.45, "kind": "other"},
+   {"polygon": [[[153.701, 1128.9], [153.799, 1116.3], [153.949, 1116.302], [153.851, 1128.902]]], "minHeight": 0, "height": 2.1, "kind": "other", "facade": {"material": "brick_red", "color": "#a8604c"}}
+  ]
+}}}

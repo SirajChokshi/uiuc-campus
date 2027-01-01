@@ -1,0 +1,8 @@
+{"buildings": {
+ "osm:way/1549475903": {"height": 9.5, "levels": 3, "floorHeight": 3.1, "roof": {"height": 3.0}},
+ "osm:way/904629516": {"height": 9.6, "levels": 3, "floorHeight": 3.1, "roof": {"height": 2.0}},
+ "osm:way/904629394": {"height": 5.5, "levels": 2, "floorHeight": 2.75, "roof": {"height": 1.6}},
+ "osm:way/1395127562": {"height": 5.5, "levels": 2, "floorHeight": 2.75, "roof": {"height": 2.4, "elements": []}, "facade": {"features": ["brackets", "porch"], "windowHeight": 1.5}},
+ "osm:way/1547804669": {"height": 5.5, "levels": 2, "floorHeight": 2.75, "style": "residential_vernacular", "roof": {"height": 2.3}},
+ "osm:way/1352268362": {"height": 6.0, "levels": 2, "floorHeight": 3.0, "groundFloorHeight": 3.0, "style": "residential_vernacular", "roof": {"shape": "hipped", "height": 2.8}}
+}}

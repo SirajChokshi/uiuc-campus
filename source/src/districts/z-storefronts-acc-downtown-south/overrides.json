@@ -1,0 +1,38 @@
+{
+  "businesses": {
+    "suzus-bakery": {
+      "detail": {
+        "awning": "none",
+        "wall": "brick",
+        "wallColor": "#1f2023",
+        "base": "#1f2023",
+        "h": 4.1,
+        "openings": "w2 s0.8 w2 D w2 s0.8 w2",
+        "feats": [
+          "blade",
+          "plain"
+        ]
+      }
+    },
+    "the-caffeine-rx": {
+      "detail": {
+        "awning": "slope",
+        "awningColor": "#1e1e20",
+        "awningSpan": "full",
+        "frame": "#1f1f21"
+      }
+    },
+    "pizzeria-antica": {
+      "detail": {
+        "openings": "s3.61 w3.5 d1.12 w3 s1.02",
+        "base": "#80574b",
+        "awningSpan": "bays"
+      }
+    },
+    "mezza-house": {
+      "detail": {
+        "base": "#f2f1ec"
+      }
+    }
+  }
+}

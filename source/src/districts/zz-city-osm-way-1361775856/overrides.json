@@ -1,0 +1,23 @@
+{
+  "buildings": {
+    "osm:way/1361775856": {
+      "confirmed": ["roof", "facade"],
+      "front": -1.571,
+      "roof": {"height": 1.8, "overhang": 0},
+      "facade": {"features": ["no_sign", "no_clutter"]},
+      "entrances": [
+        {
+          "at": [1238.95, 2783.25],
+          "yaw": -1.571,
+          "main": true,
+          "treatment": "flush",
+          "width": 1.2,
+          "height": 2.1,
+          "door": "glass",
+          "doorColor": "#b9bebf",
+          "steps": 0
+        }
+      ]
+    }
+  }
+}

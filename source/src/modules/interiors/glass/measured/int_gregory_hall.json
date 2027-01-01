@@ -1,0 +1,13 @@
+[
+ {
+  "key": "7d3bcbc8",
+  "inner": [],
+  "outer": [-77.1,4.2,201.45],
+  "revision": "2026-12-29T14:23:31Z",
+  "panes": [[-1.2,1.2,-2.07,2.08,0,9.284],[-1.2,1.2,-2.07,2.08,0,9.284]],
+  "kinds": ["clear"],
+  "had": ["emissive_always_halls","glass_clear"],
+  "stand": [560.1,0.348],
+  "others": ["window_shr_windows_campus"]
+ }
+]

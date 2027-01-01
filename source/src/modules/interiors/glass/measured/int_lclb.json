@@ -1,0 +1,24 @@
+[
+ {
+  "key": "019dc51e",
+  "inner": [[76.1,5,126.83,7.7,2.3,0.015,1],[76.37,5,144.33,7.7,2.3,-0.015,-1]],
+  "outer": [87.4,3.6,135.4],
+  "revision": "2026-12-29T15:03:17Z",
+  "panes": [[-3.854,3.846,-1.15,1.15,-0.201,17.503],[-3.847,3.853,-1.15,1.15,-0.205,17.503]],
+  "kinds": ["opaque"],
+  "had": ["emissive_always_lobby","emissive_lounge","lobby_glass","window_shr_windows_modern__cdfe3e8"],
+  "stand": [1723.3,0.401],
+  "others": []
+ },
+ {
+  "key": "2faf285f",
+  "inner": [[76.1,5,126.83,7.7,2.3,0.015,1],[76.37,5,144.33,7.7,2.3,-0.015,-1]],
+  "outer": [87.4,3.6,135.4],
+  "revision": "2026-12-29T10:36:44Z",
+  "panes": [[-2.354,2.346,-1.15,1.15,0.001,10.81],[-2.346,2.353,-1.15,1.15,-0.003,10.81]],
+  "kinds": ["opaque"],
+  "had": ["emissive_always_lobby","lobby_glass","window_lounge","window_recess","window_shr_windows_modern__cdfe3e8"],
+  "stand": [720.4,0.495],
+  "others": []
+ }
+]

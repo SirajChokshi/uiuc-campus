@@ -1,0 +1,47 @@
+{
+ "buildings": {
+  "osm:way/593415989": {
+   "kind": "shed",
+   "height": 2.8,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "front": 3.1416,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.7,
+    "material": "roof_shingle",
+    "color": "#857a68",
+    "overhang": 0.3,
+    "yaw": 0
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#a89a86",
+    "trimMaterial": "wood",
+    "trimColor": "#ece9e1",
+    "windowStyle": "none",
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8b83",
+     "height": 0.25
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1592,
+      224.4
+     ],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.2,
+     "door": "overhead",
+     "doorColor": "#e6e3dc",
+     "main": true
+    }
+   ]
+  }
+ }
+}

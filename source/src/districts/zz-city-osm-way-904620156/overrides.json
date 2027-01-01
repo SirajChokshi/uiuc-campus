@@ -1,0 +1,110 @@
+{
+ "buildings": {
+  "osm:way/904620156": {
+   "height": 3.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.0,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "dormer",
+      "count": 2
+     }
+    ],
+    "color": "#443f45",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        753.1,
+        914.6
+       ],
+       [
+        765.7,
+        914.6
+       ],
+       [
+        765.7,
+        919.8
+       ],
+       [
+        753.1,
+        919.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "skillion",
+      "height": 2.0,
+      "material": "roof_shingle",
+      "elements": [],
+      "slopeYaw": 0,
+      "color": "#443f45",
+      "overhang": 0.3
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        753.1,
+        919.8
+       ],
+       [
+        765.7,
+        919.8
+       ],
+       [
+        765.7,
+        924.7
+       ],
+       [
+        753.1,
+        924.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "skillion",
+      "height": 4.2,
+      "material": "roof_shingle",
+      "elements": [],
+      "slopeYaw": 3.142,
+      "color": "#443f45",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 1,
+     "side": "S",
+     "count": 2,
+     "kind": "gabled",
+     "width": 1.8,
+     "height": 1.6,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

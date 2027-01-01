@@ -1,0 +1,8 @@
+{
+  "buildings": {
+    "osm:way/620963225": {
+      "facade": { "features": ["brackets", "porch"] },
+      "columns": [{ "yaw": -3.13, "kind": "porch_posts", "count": 2, "order": "square", "height": 2.4, "diameter": 0.25, "along": 0.5, "color": "#6e5244", "pediment": false }]
+    }
+  }
+}

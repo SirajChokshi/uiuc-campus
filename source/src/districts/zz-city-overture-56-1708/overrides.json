@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "overture:-56_1708": {
+   "height": 2.8,
+   "roof": {"shape": "round", "height": 2.1, "yaw": 1.588, "material": "roof_metal", "color": "#a9aeb1", "overhang": 0, "elements": []},
+   "facade": {
+    "material": "corrugated",
+    "color": "#a9aeb1",
+    "trimColor": "#8c9195",
+    "plinth": {"height": 0},
+    "features": ["no_clutter"]
+   },
+   "entrances": [
+    {"at": [-61.3, 1707.8], "yaw": 1.588, "kind": "garage", "treatment": "flush", "width": 3.0, "inferred": true, "height": 2.6, "door": "overhead", "main": true, "doorColor": "#c3c7c9"}
+   ]
+  }
+ }
+}

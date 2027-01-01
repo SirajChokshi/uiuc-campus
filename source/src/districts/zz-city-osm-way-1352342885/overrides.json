@@ -1,0 +1,98 @@
+{
+  "buildings": {
+    "osm:way/1352342885": {
+      "style": "ranch",
+      "parts": [
+        {
+          "polygon": [[[197.2, -1241.85], [207.15, -1241.85], [207.15, -1224.75], [197.2, -1224.75]]],
+          "minHeight": 0,
+          "height": 2.9,
+          "kind": "main",
+          "levels": 1,
+          "roof": {
+            "shape": "gabled",
+            "height": 1.7,
+            "yaw": 0,
+            "material": "roof_shingle",
+            "color": "#7b7d7e",
+            "overhang": 0.4,
+            "elements": [],
+            "variant": "half_hipped"
+          }
+        },
+        {
+          "polygon": [[[202.15, -1237.75], [212.05, -1237.75], [212.05, -1229.75], [202.15, -1229.75]]],
+          "minHeight": 0,
+          "height": 2.9,
+          "kind": "wing",
+          "levels": 1,
+          "roof": {"shape": "gabled", "height": 1.6, "yaw": 1.571, "material": "roof_shingle", "color": "#7b7d7e", "overhang": 0.4, "elements": []}
+        }
+      ],
+      "entrances": [
+        {"at": [205.25, -1224.25], "yaw": -3.142, "main": true, "treatment": "stoop", "width": 1, "steps": 1, "inferred": true, "height": 2.2, "door": "wood"},
+        {
+          "at": [209.65, -1229.25],
+          "yaw": -3.142,
+          "kind": "garage",
+          "treatment": "flush",
+          "width": 2.7,
+          "height": 2.2,
+          "steps": 0,
+          "door": "overhead",
+          "doorColor": "#e8e6e0"
+        }
+      ],
+      "facade": {
+        "material": "siding",
+        "color": "#c9c2b0",
+        "windowStyle": "paired",
+        "windowWidth": 1.8,
+        "windowHeight": 1.4,
+        "groupSize": 2,
+        "widthIsGroup": true,
+        "bays": 2,
+        "bayWidth": 4,
+        "glazing": null,
+        "sillHeight": 0.85,
+        "muntins": [1, 2],
+        "features": ["no_porch"],
+        "sides": {
+          "N": {
+            "material": "siding",
+            "color": "#c9c2b0",
+            "windowStyle": "punched",
+            "windowWidth": 1.0,
+            "windowHeight": 1.3,
+            "bayWidth": 4.2,
+            "sillHeight": 0.9,
+            "muntins": [1, 2],
+            "frameColor": "#f1efe9"
+          },
+          "E": {
+            "material": "siding",
+            "color": "#c9c2b0",
+            "windowStyle": "punched",
+            "windowWidth": 1.0,
+            "windowHeight": 1.3,
+            "bayWidth": 4.2,
+            "sillHeight": 0.9,
+            "muntins": [1, 2],
+            "frameColor": "#f1efe9"
+          },
+          "W": {
+            "material": "siding",
+            "color": "#c9c2b0",
+            "windowStyle": "punched",
+            "windowWidth": 1.0,
+            "windowHeight": 1.3,
+            "bayWidth": 4.2,
+            "sillHeight": 0.9,
+            "muntins": [1, 2],
+            "frameColor": "#f1efe9"
+          }
+        }
+      }
+    }
+  }
+}

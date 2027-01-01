@@ -1,0 +1,93 @@
+{
+ "buildings": {
+  "osm:way/138260144": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "built_up_gravel",
+    "color": "#9c968c",
+    "parapet": 0,
+    "overhang": 0.2,
+    "elements": [],
+    "skirt": {
+     "height": 1.7,
+     "depth": 4.0,
+     "material": "standing_seam_metal",
+     "color": "#c4c7c9",
+     "sides": [
+      "N",
+      "E",
+      "S",
+      "W"
+     ]
+    }
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#846d6e",
+    "trimMaterial": "cast_stone",
+    "trimColor": "#d8d2c4",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "muntins": null,
+    "glazing": null,
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "bands": [],
+   "entrances": [
+    {
+     "at": [-990.6, 1700.8],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#cfc2a4",
+     "steps": 0
+    },
+    {
+     "at": [-992.6, 1664.6],
+     "yaw": 0.003,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#cfc2a4",
+     "steps": 0
+    },
+    {
+     "at": [-1007, 1724.5],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#cfc2a4",
+     "steps": 0
+    },
+    {
+     "at": [-978.9, 1642.8],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#cfc2a4",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

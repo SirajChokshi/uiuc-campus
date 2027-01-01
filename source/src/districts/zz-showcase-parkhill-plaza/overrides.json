@@ -1,0 +1,73 @@
+{
+ "buildings": {
+  "osm:way/546424237": {
+   "roof": {
+    "color": "#b9b8b2",
+    "elements": []
+   },
+   "absent": [
+    "chimney",
+    "hvac"
+   ],
+   "facade": {
+    "material": "stucco",
+    "color": "#e4e1da",
+    "weathering": 0.1,
+    "windowStyle": "none",
+    "features": [
+     "no_cornice"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "color": "#e4e1da",
+      "windowStyle": "none"
+     },
+     "S": {
+      "color": "#e4e1da",
+      "windowStyle": "none"
+     },
+     "E": {
+      "color": "#e4e1da",
+      "windowStyle": "none"
+     },
+     "W": {
+      "color": "#e4e1da",
+      "windowStyle": "none"
+     }
+    }
+   }
+  }
+ },
+ "businesses": {
+  "classic-tan": {
+   "detail": {
+    "awning": "none",
+    "feats": [
+     "plain",
+     "full_height"
+    ],
+    "wall": "paint",
+    "wallColor": "#e4e1da",
+    "frame": "#262422",
+    "entryW": 0,
+    "mount": "door",
+    "h": 3.2,
+    "blade": "none"
+   }
+  },
+  "champaign-dental-group": {
+   "detail": {
+    "form": "none"
+   }
+  },
+  "little-caesars": {
+   "detail": {
+    "awning": "none",
+    "entryW": 0
+   }
+  }
+ }
+}

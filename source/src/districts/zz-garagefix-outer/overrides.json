@@ -1,0 +1,20 @@
+{
+  "buildings": {
+    "osm:way/142439015": { "parkingDecks": [
+      {"parts":[0],"zones":["main"],"fill":"open","stacks":{"width":1.8,"height":1.8,"sill":0.75,"pier":1,"surround":0.3,"color":"#d8d4cc"},"recorded":{"windowStyle":"paired","windowWidth":1.7}},
+      {"parts":[0],"zones":["ground"],"sides":["N","E","W"],"fill":"open","recorded":{"windowStyle":"punched","windowWidth":6.6,"glassColor":"#26282a"}}
+    ] },
+    "osm:way/144003022": { "parkingDecks": [
+      {"parts":[0],"zones":["main"],"fill":"grille","barColor":"#9a9c9c","recorded":{"windowStyle":"vertical","windowWidth":1}},
+      {"parts":[0],"zones":["ground"],"fill":"grille","barColor":"#9a9c9c","recorded":{"windowStyle":"punched","windowWidth":1}},
+      {"parts":[1],"fill":"grille","barColor":"#9a9c9c","recorded":{"windowWidth":1,"material":"brick_red"}},
+      {"parts":[1],"zones":["top"],"fill":"grille","barColor":"#9a9c9c","recorded":{"windowStyle":"vertical","windowWidth":2.5}}
+    ] },
+    "osm:way/613881399": { "parkingDecks": [
+      {"zones":["ground"],"sides":["N","E","S"],"fill":"grille","barColor":"#2e2e2e","recorded":{"windowStyle":"punched","windowWidth":2,"windowHeight":3.2}}
+    ] },
+    "osm:way/556890524": { "parkingDecks": [
+      {"zones":["ground"],"fill":"open","recorded":{"windowStyle":"punched","windowWidth":3.5,"windowHeight":1.3}}
+    ] }
+  }
+}

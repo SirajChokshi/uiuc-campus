@@ -1,0 +1,22 @@
+{"buildings": {"osm:way/904629574": {
+ "parapets": [],
+ "bayWindows": [],
+ "bands": [],
+ "height": 4.1,
+ "facade": {"color":"#e3d48c","trimColor":"#e3d48c","frameColor":"#ecebe4","features":["no_porch","no_cornice"],"bays":null,"sides":{"N":{"color":"#e3d48c","frameColor":"#ecebe4"},"S":{"color":"#e3d48c","frameColor":"#ecebe4"},"W":{"color":"#e3d48c","frameColor":"#ecebe4"}}},
+ "parts": [
+  {"polygon":[[[1044.5,-514.7],[1054,-514.7],[1054,-504],[1044.5,-504]]],"minHeight":0,"height":4.1,"levels":1,"kind":"main","facade":{"material":"stucco","color":"#e3d48c","trimMaterial":"paint","trimColor":"#e3d48c","windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"bayWidth":4.5,"sillHeight":1.3,"muntins":[1,2],"surround":["sill"],"frameColor":"#ecebe4","features":["no_porch","no_cornice"],"sides":{"N":{"material":"stucco","color":"#e3d48c","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.3,"bayWidth":3.8,"sillHeight":1.3,"glazing":0.12,"muntins":[1,2],"frameColor":"#ecebe4","features":["no_porch","no_cornice"]},"S":{"material":"stucco","color":"#e3d48c","windowStyle":"none","features":["no_porch","no_cornice"]},"W":{"material":"stucco","color":"#e3d48c","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.3,"bayWidth":3.8,"sillHeight":1.3,"glazing":0.12,"muntins":[1,2],"frameColor":"#ecebe4","features":["no_porch","no_cornice"]},"E":{"material":"stucco","color":"#e3d48c","windowStyle":"none","features":["no_porch","no_cornice"]}},"plinth":{"height":0}},"roof":{"shape":"flat","material":"membrane_white","color":"#d0d0cc","parapet":0,"elements":[]}},
+  {"polygon":[[[1054,-511.3],[1056.3,-511.3],[1056.3,-507.4],[1054,-507.4]]],"minHeight":0,"height":3.4,"levels":1,"kind":"addition","facade":{"material":"stucco","color":"#e3d48c","trimMaterial":"paint","trimColor":"#e3d48c","windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"bayWidth":4.5,"sillHeight":1.3,"muntins":[1,2],"surround":["sill"],"frameColor":"#ecebe4","features":["no_porch","no_cornice"],"sides":{"N":{"material":"stucco","color":"#e3d48c","windowStyle":"none"},"S":{"material":"stucco","color":"#e3d48c","windowStyle":"none"}},"plinth":{"height":0}},"roof":{"shape":"flat","material":"membrane_white","color":"#b8b8b4","parapet":0,"elements":[]}}
+ ],
+ "entrances": [
+  {"at":[1054.5,-512.2],"yaw":-1.571,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"glazed_wood"}
+ ],
+ "panels": [
+  {"part":1,"side":"E","at":[1056.3,-509.5],"width":3.3,"heights":[1.1,2.9],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":3.0,"windowHeight":1.6,"sillHeight":0.1,"muntins":[3,1],"surround":["sill"],"frameColor":"#9a3a2c","glassColor":"#3a4248"},
+  {"part":1,"side":"S","at":[1055.0,-507.4],"width":2.0,"heights":[1.1,2.9],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":1.7,"windowHeight":1.6,"sillHeight":0.1,"muntins":[3,1],"surround":["sill"],"frameColor":"#9a3a2c","glassColor":"#3a4248"},
+  {"part":1,"side":"N","at":[1055.15,-511.3],"width":2.0,"heights":[1.1,2.9],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":1.7,"windowHeight":1.6,"sillHeight":0.1,"muntins":[3,1],"surround":["sill"],"frameColor":"#9a3a2c","glassColor":"#3a4248"},
+  {"part":0,"side":"E","at":[1054,-506.0],"width":1.2,"heights":[1.2,2.8],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":0.9,"windowHeight":1.4,"sillHeight":0.1,"muntins":[1,2],"surround":["sill"],"frameColor":"#ecebe4","glassColor":"#3a4248"},
+  {"part":0,"side":"S","at":[1051.8,-504],"width":1.2,"heights":[1.2,2.8],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":0.9,"windowHeight":1.4,"sillHeight":0.1,"muntins":[1,2],"surround":["sill"],"frameColor":"#ecebe4","glassColor":"#3a4248"},
+  {"part":0,"side":"S","at":[1047,-504],"width":1.5,"heights":[1.2,2.8],"material":"stucco","color":"#e3d48c","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":1.2,"windowHeight":1.4,"sillHeight":0.1,"muntins":[2,2],"surround":["sill"],"frameColor":"#ecebe4","glassColor":"#3a4248"}
+ ]
+}}}

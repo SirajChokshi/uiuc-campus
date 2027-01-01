@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/897350558": {
+   "height": 6.2,
+   "roof": {
+    "height": 2.2
+   },
+   "confirmed": [
+    "roof.height"
+   ]
+  }
+ }
+}

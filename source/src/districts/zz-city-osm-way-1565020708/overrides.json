@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/1565020708": {
+   "confirmed": ["facade", "roof", "parts", "levels", "entrances"],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [964.2, -272.6],
+       [974.4, -272.6],
+       [974.4, -266.5],
+       [964.2, -266.5]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.3,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "material": "roof_shingle",
+      "color": "#4a484c",
+      "overhang": 0.45,
+      "elements": [],
+      "yaw": 1.571
+     },
+     "levels": 2,
+     "facade": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "widthIsGroup": false,
+      "windowWidth": 1.0,
+      "windowHeight": 1.95,
+      "sillHeight": 1.15,
+      "bayWidth": 3.8,
+      "muntins": [1, 2],
+      "frameColor": "#f0eee6",
+      "surround": ["casing", "sill"],
+      "material": "siding",
+      "color": "#dcd8cc"
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [964.2, -270.5],
+     "width": 1.5,
+     "storeys": [2, 2],
+     "bays": 1,
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "widthIsGroup": false,
+     "windowWidth": 1.0,
+     "windowHeight": 1.95,
+     "sillHeight": 1.15,
+     "muntins": [1, 2],
+     "frameColor": "#f0eee6",
+     "surround": ["casing", "sill"]
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [964.2, -268.3],
+     "width": 1.5,
+     "storeys": [2, 2],
+     "bays": 1,
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "widthIsGroup": false,
+     "windowWidth": 1.0,
+     "windowHeight": 1.95,
+     "sillHeight": 1.15,
+     "muntins": [1, 2],
+     "frameColor": "#f0eee6",
+     "surround": ["casing", "sill"]
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [964.2, -268.3],
+     "width": 1.8,
+     "storeys": [1, 1],
+     "bays": 1,
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "widthIsGroup": false,
+     "windowWidth": 1.3,
+     "windowHeight": 1.75,
+     "sillHeight": 1.3,
+     "muntins": [1, 2],
+     "frameColor": "#f0eee6",
+     "surround": ["casing", "sill"]
+    }
+   ],
+   "balconies": [],
+   "height": 7.3,
+   "levels": 2,
+   "floorHeight": 3.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "material": "roof_shingle",
+    "color": "#4a484c",
+    "overhang": 0.45,
+    "elements": [],
+    "yaw": 1.571
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 1.0,
+    "windowHeight": 1.95,
+    "sillHeight": 1.15,
+    "bayWidth": 3.8,
+    "muntins": [1, 2],
+    "frameColor": "#f0eee6",
+    "surround": ["casing", "sill"],
+    "material": "siding",
+    "color": "#dcd8cc",
+    "trimMaterial": "wood",
+    "trimColor": "#f0eee6",
+    "glazing": null,
+    "sides": null,
+    "features": ["no_clutter", "no_sign", "no_cornice"],
+    "bays": null,
+    "plinth": {
+     "height": 0.6,
+     "material": "brick_red",
+     "color": "#7a5444"
+    }
+   },
+   "gables": [
+    {
+     "part": 0,
+     "material": "wood_shingle",
+     "color": "#b9b4a6",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 1.0,
+     "sillHeight": 0.45,
+     "frameColor": "#f0eee6",
+     "muntins": [1, 2]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [964.2, -270.5],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 4,
+     "door": "glazed_wood",
+     "doorColor": "#6a4a32"
+    }
+   ]
+  }
+ }
+}

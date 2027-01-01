@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "osm:way/593415984": {
+   "dormers": [
+    {
+     "side": "N",
+     "kind": "gabled",
+     "width": 2.4,
+     "height": 1.4
+    }
+   ]
+  }
+ }
+}

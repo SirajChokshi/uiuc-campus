@@ -1,0 +1,41 @@
+{
+ "buildings": {
+  "osm:way/142439014": {
+   "parapets": [],
+   "bands": [],
+   "panels": [],
+   "gables": [],
+   "facade": {
+    "sides": null,
+    "material": "brick_crisp_neutral",
+    "color": "#d0582a"
+   },
+   "entrances": [
+    {
+     "at": [
+      539,
+      -361.9
+     ],
+     "yaw": 3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.9,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [
+      526.2,
+      -398.6
+     ],
+     "yaw": 0.016,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "metal"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "buildings": {
+  "osm:way/402050776": {
+   "kind": "mixed_use",
+   "confirmed": [
+    "kind",
+    "facade"
+   ],
+   "columns": [],
+   "roof": {
+    "parapet": 0.7
+   },
+   "parapets": [],
+   "signs": [
+    {
+     "text": "Sakura",
+     "style": "window",
+     "color": "#b7c46a",
+     "yaw": -3.142,
+     "width": 1.2,
+     "height": 0.8,
+     "mountHeight": 1.8,
+     "lit": false,
+     "font": "serif"
+    }
+   ],
+   "facade": {
+    "color": "#a8644f",
+    "trimColor": "#dccfb4",
+    "accent": null,
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "ground": {
+     "accent": null,
+     "color": "#dccfb4"
+    },
+    "sides": {
+     "S": {
+      "features": [
+       "storefront",
+       "no_cornice"
+      ]
+     },
+     "N": {
+      "color": "#a8644f",
+      "ground": {
+       "color": "#a8644f"
+      }
+     },
+     "W": {
+      "color": "#a8644f",
+      "accent": null,
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "ground": {
+       "color": "#a8644f",
+       "accent": null
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/904628704": {
+   "height": 5.5,
+   "roof": {
+    "height": 2.1,
+    "color": "#6c7274"
+   },
+   "gables": [
+    {
+     "side": "E",
+     "along": 0.42,
+     "width": 3.8,
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.9
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,207 @@
+{
+ "buildings": {
+  "osm:way/1547804677": {
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "accent": null
+   },
+   "entrances": [
+    {
+     "at": [
+      888.7,
+      -1345.8
+     ],
+     "yaw": 1.618,
+     "main": true,
+     "treatment": "stoop",
+     "width": 0.9,
+     "steps": 3,
+     "height": 2.1,
+     "door": "glazed_wood"
+    }
+   ],
+   "panels": [
+    {
+     "side": "W",
+     "material": "siding",
+     "color": "#d8d9d6",
+     "windowStyle": "grouped",
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "windowWidth": 2.8,
+     "windowHeight": 1.5,
+     "sillHeight": 1.1,
+     "bayWidth": 3.6,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": []
+    }
+   ]
+  },
+  "osm:way/406516981": {
+   "facade": {
+    "features": [
+     "brackets",
+     "balustrade",
+     "chimney",
+     "canopy",
+     "bay_window",
+     "no_porch"
+    ]
+   }
+  },
+  "osm:way/618856558": {
+   "facade": {
+    "features": [
+     "chimney",
+     "no_porch"
+    ]
+   }
+  },
+  "osm:way/897350434": {
+   "facade": {
+    "features": [
+     "brackets",
+     "chimney",
+     "no_porch"
+    ]
+   }
+  },
+  "osm:way/904629379": {
+   "facade": {
+    "features": [
+     "chimney",
+     "no_porch"
+    ]
+   },
+   "bayWindows": [
+    {
+     "side": "E",
+     "at": [
+      1054.5,
+      -474.5
+     ],
+     "width": 3,
+     "kind": "box",
+     "depth": 1.6,
+     "heights": [
+      0,
+      3.3
+     ],
+     "roof": "flat",
+     "windowStyle": "punched",
+     "windowHeight": 1.4,
+     "sillHeight": 1.4,
+     "bays": 1,
+     "muntins": [
+      2,
+      1
+     ]
+    }
+   ]
+  },
+  "osm:way/904629442": {
+   "facade": {
+    "features": [
+     "no_porch"
+    ]
+   }
+  },
+  "osm:way/904629535": {
+   "facade": {
+    "features": [
+     "fins",
+     "chimney",
+     "no_porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1055.5,
+      -459.8
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "bayWindows": [
+    {
+     "side": "E",
+     "at": [
+      1055,
+      -456.5
+     ],
+     "width": 4.2,
+     "kind": "box",
+     "depth": 1.6,
+     "heights": [
+      0,
+      3.3
+     ],
+     "roof": "hipped",
+     "windowStyle": "punched",
+     "windowHeight": 1.5,
+     "sillHeight": 1.4,
+     "bays": 1,
+     "muntins": [
+      4,
+      2
+     ]
+    }
+   ]
+  },
+  "osm:way/904629574": {
+   "facade": {
+    "features": [
+     "piers",
+     "no_porch"
+    ]
+   }
+  },
+  "osm:way/904629593": {
+   "facade": {
+    "features": [
+     "chimney",
+     "no_porch"
+    ]
+   },
+   "bayWindows": [
+    {
+     "side": "W",
+     "at": [
+      1066.9,
+      -457.6
+     ],
+     "width": 5,
+     "kind": "box",
+     "depth": 1.6,
+     "heights": [
+      0,
+      3.3
+     ],
+     "roof": "flat",
+     "windowStyle": "punched",
+     "windowHeight": 1.5,
+     "sillHeight": 1.4,
+     "bays": 1,
+     "muntins": [
+      4,
+      1
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "buildings": {
+  "osm:way/904620207": {
+   "height": 5.0,
+   "levels": 2,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.8,
+    "color": "#3e3e42"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1218.4,
+        909.5
+       ],
+       [
+        1228.6,
+        909.5
+       ],
+       [
+        1228.6,
+        919.8
+       ],
+       [
+        1218.4,
+        919.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.8,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#3e3e42",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1221.5,
+        906.4
+       ],
+       [
+        1227.5,
+        906.4
+       ],
+       [
+        1227.5,
+        914.0
+       ],
+       [
+        1221.5,
+        914.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#3e3e42",
+      "overhang": 0.35,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1228.6,
+        913.8
+       ],
+       [
+        1231.5,
+        913.8
+       ],
+       [
+        1231.5,
+        919.8
+       ],
+       [
+        1228.6,
+        919.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#3e3e42",
+      "overhang": 0.35,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1224.5,
+      920.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ]
+  }
+ }
+}

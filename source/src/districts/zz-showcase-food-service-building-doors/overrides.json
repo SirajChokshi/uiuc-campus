@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/899305029": {
+   "entrances": [
+    {"at": [498.4, -221.5], "yaw": -3.142, "main": true, "treatment": "flush", "width": 6, "height": 2.2, "door": "glass", "name": "ISR south lobby", "steps": 0, "doorColor": "#ebe9e2"},
+    {"at": [483, -243.9], "yaw": 1.571, "name": "Accessible side door", "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass", "doorY": -3.38, "level": -1},
+    {"at": [445.5, -309], "yaw": 1.571, "treatment": "flush", "width": 1.2, "height": 2.2, "door": "metal"},
+    {"at": [487.8, -316.123], "yaw": 0, "name": "Green Street entrance", "treatment": "flush", "width": 4.08, "height": 2.35, "door": "glass", "doorColor": "#c9cdcf", "doorY": -3.38, "level": -1},
+    {"at": [455.4, -243.9], "yaw": -3.142, "treatment": "flush", "width": 1.2, "height": 2.2, "door": "metal"},
+    {"at": [445.5, -262.4], "yaw": 1.571, "treatment": "flush", "width": 1.2, "height": 2.2, "door": "metal"},
+    {"at": [437.2, -272.8], "yaw": -3.142, "treatment": "flush"},
+    {"at": [431.9, -272.8], "yaw": -3.142, "treatment": "flush"},
+    {"at": [425.6, -309.2], "yaw": 0, "treatment": "flush", "width": 1.2, "height": 2.2, "door": "metal"},
+    {"at": [440.1, -305.4], "yaw": -1.571},
+    {"at": [506.5, -294.9], "yaw": -1.571}
+   ]
+  }
+ }
+}

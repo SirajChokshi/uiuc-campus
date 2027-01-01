@@ -1,0 +1,41 @@
+{
+ "buildings": {
+  "osm:way/620401454": {
+   "confirmed": ["roof", "facade"],
+   "roof": {"shape": "hipped", "height": 1.0, "yaw": null, "variant": null, "material": "roof_shingle", "color": "#7a6e64", "overhang": 0, "elements": []},
+   "facade": {
+    "features": ["no_porch"],
+    "trimMaterial": "paint",
+    "trimColor": "#eeece6",
+    "plinth": {"material": "painted_brick", "color": "#7a2a38", "height": 0.6},
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": false,
+    "windowWidth": 0.8,
+    "windowHeight": 1.6,
+    "sillHeight": 1.4,
+    "bayWidth": 4.2,
+    "muntins": [1, 2],
+    "surround": [],
+    "frameColor": "#f0eee8",
+    "glazing": null,
+    "sides": {"W": {"windowStyle": "none"}, "N": {"windowStyle": "none"}}
+   },
+   "gables": [],
+   "entrances": [
+    {
+     "at": [1325.45, -528.7],
+     "yaw": 0.011,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glass",
+     "doorColor": "#ebe9e2",
+     "ramp": false
+    }
+   ]
+  }
+ }
+}

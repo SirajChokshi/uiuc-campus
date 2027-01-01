@@ -1,0 +1,45 @@
+{
+ "buildings": {
+  "overture:-1545_2480": {
+   "height": 2.6,
+   "roof": {
+    "shape": "flat",
+    "height": null,
+    "material": "corrugated",
+    "color": "#7a4a38",
+    "parapet": 0,
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#7b3b2c",
+    "trimColor": "#5a2c22",
+    "plinth": {
+     "height": 0
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1540.8,
+      2478.5
+     ],
+     "yaw": -1.62,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#6b3a2e"
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

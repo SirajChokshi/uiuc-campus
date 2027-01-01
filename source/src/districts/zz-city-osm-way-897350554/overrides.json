@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/897350554": {
+   "confirmed": ["facade"],
+   "height": 6.6,
+   "roof": {"shape": "gabled", "height": 3.3, "yaw": -1.571, "color": "#6e5a4c", "elements": []},
+   "facade": {"features": ["porch"]},
+   "parts": [
+    {"polygon": [[[980.2, 652.5], [991.5, 652.5], [991.5, 660.3], [980.2, 660.3]]], "minHeight": 0, "height": 6.6, "kind": "main", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 3.3, "overhang": 0.5, "yaw": -1.571, "color": "#6e5a4c"}, "levels": 2},
+    {"polygon": [[[980.2, 656.4], [991.5, 656.4], [991.5, 663.4], [980.2, 663.4]]], "minHeight": 0, "height": 6.6, "kind": "wing", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 3.3, "overhang": 0.5, "yaw": 0, "color": "#6e5a4c"}, "levels": 2},
+    {"polygon": [[[991.5, 654.3], [996.5, 654.3], [996.5, 660.3], [991.5, 660.3]]], "minHeight": 0, "height": 6.4, "kind": "wing", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 2.0, "overhang": 0.4, "yaw": -1.571, "color": "#6e5a4c"}, "levels": 2},
+    {"polygon": [[[984.0, 660.35], [985.2, 660.35], [985.2, 661.25], [984.0, 661.25]]], "minHeight": 6, "height": 11.0, "kind": "chimney"}
+   ],
+   "dormers": [
+    {"part": 0, "side": "N", "count": 2, "kind": "gabled", "width": 2.0, "height": 1.4, "setback": 0.6}
+   ],
+   "gables": [
+    {"windowStyle": "paired", "windowWidth": 1.6, "windowHeight": 1.1, "sillHeight": 0.5, "muntins": [2, 2]}
+   ]
+  }
+ }
+}

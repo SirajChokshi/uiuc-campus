@@ -1,0 +1,16 @@
+{"buildings": {"osm:way/856838421": {
+  "kind": "utility",
+  "height": 4.1,
+  "confirmed": ["facade", "roof", "height"],
+  "roof": {"shape": "flat", "material": "membrane_dark", "color": "#4b4d50", "parapet": 0.3},
+  "facade": {"material": "brick_red", "color": "#a8604c", "trimMaterial": "paint", "trimColor": "#3a3a3c", "windowStyle": "none", "windowWidth": null, "windowHeight": null, "bayWidth": null, "sillHeight": null, "bays": null, "muntins": null, "glazing": null, "surround": null, "plinth": {"height": 0}, "features": ["no_clutter", "no_sign"], "sides": {"N": null, "E": null, "S": null}},
+  "bands": [
+   {"side": "all", "heights": [0.75, 1.5, 2.25, 3.4], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"}
+  ],
+  "entrances": [
+   {"at": [116.8, 1081.8], "yaw": 1.57, "main": true, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#23262b"}
+  ],
+  "signs": [
+   {"text": "ILLINOIS", "style": "channel_letters", "color": "#e84a27", "background": "#1c2a44", "width": 4.6, "height": 0.85, "mountHeight": 2.4, "at": [130.4, 1078.7]}
+  ]
+}}}

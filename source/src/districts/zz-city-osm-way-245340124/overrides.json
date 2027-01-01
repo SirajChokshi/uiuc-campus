@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/245340124": {
+   "confirmed": ["roof.color"],
+   "roof": { "color": "#d0d1cf" },
+   "facade": {
+    "sides": {
+     "W": { "windowStyle": "punched", "windowWidth": 2.4, "windowHeight": 1.6, "bayWidth": 6.5, "sillHeight": 1.7, "glazing": 0.1, "bays": 5, "muntins": [4, 3], "surround": ["sill", "lintel"], "frameColor": "#3d4246", "features": ["piers"] },
+     "S": { "windowStyle": "punched", "windowWidth": 2.4, "windowHeight": 1.6, "bayWidth": 6, "sillHeight": 1.7, "glazing": 0.1, "bays": 2, "muntins": [4, 3], "surround": ["sill", "lintel"], "frameColor": "#3d4246" },
+     "N": { "muntins": [1, 2], "surround": ["sill", "lintel"], "frameColor": "#3d4246" }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,418 @@
+{
+ "buildings": {
+  "osm:way/1136362606": {
+   "gables": [
+    {
+     "at": [
+      -1507.75,
+      -1544.4
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    },
+    {
+     "at": [
+      -1521.2,
+      -1544.1
+     ],
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    }
+   ]
+  },
+  "osm:way/1352268360": {
+   "gables": [
+    {
+     "at": [
+      1482.75,
+      -878.05
+     ],
+     "side": "S",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 1.2,
+     "sillHeight": 0.4,
+     "frameColor": "#eeede8"
+    }
+   ]
+  },
+  "osm:way/1359249676": {
+   "gables": [
+    {
+     "at": [
+      -356.15,
+      -1398.25
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    },
+    {
+     "at": [
+      -368.6,
+      -1398.25
+     ],
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    }
+   ]
+  },
+  "osm:way/1395255455": {
+   "gables": [
+    {
+     "at": [
+      -614.65,
+      -1182.65
+     ],
+     "side": "E",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.43
+    },
+    {
+     "at": [
+      -630.95,
+      -1182.5
+     ],
+     "side": "W",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.43
+    }
+   ]
+  },
+  "osm:way/1396475924": {
+   "gables": [
+    {
+     "at": [
+      -967.15,
+      -1277.25
+     ],
+     "side": "S",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    },
+    {
+     "at": [
+      -967.35,
+      -1291.25
+     ],
+     "side": "N",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.38
+    }
+   ]
+  },
+  "osm:way/1563933560": {
+   "gables": [
+    {
+     "at": [
+      1406.35,
+      18.55
+     ],
+     "side": "S",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.44
+    }
+   ]
+  },
+  "osm:way/406516981": {
+   "gables": [
+    {
+     "at": [
+      1395.1,
+      -243.1
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 0.6,
+     "windowHeight": 0.6,
+     "sillHeight": 0.4,
+     "frameColor": "#4a423c"
+    }
+   ]
+  },
+  "osm:way/614481839": {
+   "gables": [
+    {
+     "side": "N",
+     "along": 0.5,
+     "width": 7.5,
+     "windowStyle": "grouped",
+     "windowWidth": 2.4,
+     "windowHeight": 1.5,
+     "sillHeight": 0.5
+    }
+   ]
+  },
+  "osm:way/614573895": {
+   "gables": [
+    {
+     "at": [
+      -1641.15,
+      -647.5
+     ],
+     "side": "E",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.45
+    },
+    {
+     "at": [
+      -1659.45,
+      -647
+     ],
+     "side": "W",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.45
+    }
+   ]
+  },
+  "osm:way/618856558": {
+   "gables": [
+    {
+     "at": [
+      -1650.48,
+      7.42
+     ],
+     "side": "N",
+     "windowStyle": "punched",
+     "windowWidth": 0.85,
+     "windowHeight": 1.45,
+     "sillHeight": 0.4,
+     "frameColor": "#efede7"
+    }
+   ]
+  },
+  "osm:way/618856564": {
+   "gables": [
+    {
+     "at": [
+      -1639.6,
+      -7.8
+     ],
+     "side": "S",
+     "windowStyle": "punched",
+     "windowWidth": 0.7,
+     "windowHeight": 0.5,
+     "sillHeight": 0.4,
+     "frameColor": "#f0f0ea"
+    }
+   ]
+  },
+  "osm:way/643246732": {
+   "gables": [
+    {
+     "at": [
+      1105.99,
+      -473.34
+     ],
+     "side": "S",
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.1,
+     "sillHeight": 0.42
+    }
+   ]
+  },
+  "osm:way/850381888": {
+   "gables": [
+    {
+     "side": "S",
+     "part": 0,
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 0.85,
+     "windowHeight": 1.3,
+     "sillHeight": 0.1
+    }
+   ]
+  },
+  "osm:way/850381890": {
+   "gables": [
+    {
+     "at": [
+      -1653.45,
+      -1501.65
+     ],
+     "side": "N",
+     "windowStyle": "grouped",
+     "windowWidth": 2.8,
+     "windowHeight": 1.4,
+     "sillHeight": -1.3,
+     "frameColor": "#f0eee8"
+    }
+   ]
+  },
+  "osm:way/897350434": {
+   "gables": [
+    {
+     "side": "S",
+     "material": "wood_shingle"
+    },
+    {
+     "at": [
+      1394.8,
+      724.4
+     ],
+     "side": "S",
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 0.7,
+     "sillHeight": 0.4,
+     "frameColor": "#f0eee8"
+    }
+   ]
+  },
+  "osm:way/897350570": {
+   "gables": [
+    {
+     "at": [
+      1308.15,
+      256.5
+     ],
+     "side": "N",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.43
+    },
+    {
+     "at": [
+      1308.15,
+      265.2
+     ],
+     "side": "S",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "sillHeight": 0.43
+    }
+   ]
+  },
+  "osm:way/897350763": {
+   "gables": [
+    {
+     "at": [
+      936.1,
+      830.6
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.41
+    }
+   ]
+  },
+  "osm:way/904620273": {
+   "gables": [
+    {
+     "at": [
+      902.7,
+      875.3
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.36
+    },
+    {
+     "at": [
+      889.4,
+      875.3
+     ],
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.36
+    }
+   ]
+  },
+  "osm:way/904628509": {
+   "gables": [
+    {
+     "at": [
+      1038.3,
+      -156.65
+     ],
+     "side": "E",
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.1,
+     "sillHeight": 0.45
+    }
+   ]
+  },
+  "osm:way/904628571": {
+   "gables": [
+    {
+     "at": [
+      1338.55,
+      151.6
+     ],
+     "side": "S",
+     "windowStyle": "punched",
+     "windowWidth": 1,
+     "windowHeight": 1,
+     "sillHeight": 0.4,
+     "frameColor": "#f2f0ea"
+    }
+   ]
+  },
+  "osm:way/904628645": {
+   "gables": [
+    {
+     "at": [
+      1435.3,
+      40.7
+     ],
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 1,
+     "windowHeight": 1.2,
+     "sillHeight": 0.4,
+     "frameColor": "#f2f0ea"
+    }
+   ]
+  },
+  "osm:way/904629512": {
+   "gables": [
+    {
+     "side": "E",
+     "along": 0.3,
+     "width": 6,
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.3,
+     "sillHeight": 0.5
+    }
+   ]
+  }
+ }
+}

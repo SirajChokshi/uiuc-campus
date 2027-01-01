@@ -1,0 +1,115 @@
+{
+ "buildings": {
+  "osm:way/1094958164": {
+   "height": 3.8,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.1,
+    "material": "standing_seam_metal",
+    "color": "#a8432f",
+    "overhang": 0.6
+   },
+   "facade": {
+    "sides": {
+     "N": {
+      "material": "paint",
+      "color": "#cdbd9c",
+      "plinth": {
+       "material": "brick_tan",
+       "color": "#9c8468",
+       "height": 0.8
+      },
+      "features": [
+       "no_clutter"
+      ],
+      "surround": [],
+      "frameColor": "#3a3532"
+     },
+     "S": {
+      "material": "paint",
+      "color": "#cdbd9c",
+      "plinth": {
+       "material": "brick_tan",
+       "color": "#9c8468",
+       "height": 0.8
+      },
+      "features": [
+       "no_clutter"
+      ],
+      "surround": [],
+      "frameColor": "#3a3532"
+     },
+     "E": {
+      "material": "paint",
+      "color": "#cdbd9c",
+      "plinth": {
+       "material": "brick_tan",
+       "color": "#9c8468",
+       "height": 0.8
+      },
+      "features": [
+       "no_clutter"
+      ],
+      "surround": [],
+      "frameColor": "#3a3532",
+      "windowStyle": "none"
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      -1522.87,
+      1615.51
+     ],
+     "width": 1.6,
+     "heights": [
+      0.95,
+      2.35
+     ],
+     "material": "paint",
+     "color": "#cdbd9c",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 1.2,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#b9bcbe"
+    }
+   ],
+   "bands": [
+    {
+     "side": "N",
+     "height": 3.05,
+     "thickness": 0.3,
+     "depth": 0.05,
+     "material": "metal_panel",
+     "color": "#a8322c"
+    },
+    {
+     "side": "E",
+     "height": 3.05,
+     "thickness": 0.3,
+     "depth": 0.05,
+     "material": "metal_panel",
+     "color": "#a8322c"
+    },
+    {
+     "side": "S",
+     "height": 3.05,
+     "thickness": 0.3,
+     "depth": 0.05,
+     "material": "metal_panel",
+     "color": "#a8322c"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

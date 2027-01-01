@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/904628595": {
+   "confirmed": ["roof"],
+   "style": "residential_vernacular",
+   "height": 3.9,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {"shape":"hipped","height":3.5,"material":"roof_shingle","color":"#85878a","overhang":0.5,"yaw":0},
+   "facade": {"material":"siding","color":"#c9c3b0","trimMaterial":"wood","trimColor":"#f1efe9","windowStyle":"punched","windowWidth":0.95,"windowHeight":1.5,"bayWidth":3.8,"sillHeight":0.85,"glazing":null,"groupSize":null,"widthIsGroup":null,"bays":null,"muntins":[1,2],"surround":null,"shutterColor":null,"frameColor":"#f3f1ec","features":[],"sides":null,"ground":null,"top":null},
+   "parapets": [
+    {"side":"N","along":0.5,"kind":"gable","width":4.6,"rise":2.4,"window":true}
+   ],
+   "entrances": [
+    {"at":[1473.8,8.2],"yaw":0,"main":true,"treatment":"porch","width":1,"steps":4,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "buildings": {
+  "osm:way/570295740": {
+   "kind": "office",
+   "confirmed": ["front"],
+   "height": 4.3,
+   "floorHeight": null,
+   "front": 2.82,
+   "roof": {
+    "color": "#3a3c40",
+    "parapet": 0.4,
+    "elements": [
+     { "kind": "hvac", "count": 1, "at": [-1062.15, -758.47] },
+     { "kind": "hvac", "count": 1, "at": [-1063.49, -754.46] },
+     { "kind": "hvac", "count": 1, "at": [-1064.56, -751.25] },
+     { "kind": "hvac", "count": 1, "at": [-1059.73, -752.33] },
+     { "kind": "hvac", "count": 1, "at": [-1060.81, -749.13] },
+     { "kind": "hvac", "count": 1, "at": [-1063.89, -746.58] }
+    ]
+   },
+   "facade": {
+    "material": "brick_tan",
+    "color": "#a88a6c",
+    "trimColor": "#4e4640",
+    "features": ["no_cornice"],
+    "windowStyle": "punched",
+    "windowWidth": 2.2,
+    "windowHeight": 1.6,
+    "bayWidth": 4.2,
+    "sillHeight": 0.9,
+    "glazing": 0.2,
+    "muntins": [2, 1],
+    "surround": ["sill"],
+    "frameColor": "#3a3632",
+    "sides": {
+     "E": null,
+     "S": null,
+     "W": { "material": "brick_tan", "color": "#a88a6c", "windowStyle": "none" }
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1061.87, -744.14],
+     "yaw": 2.82,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "glass",
+     "main": true,
+     "canopy": { "kind": "canopy", "width": 4.0, "depth": 1.8, "fascia": 0.3, "color": "#4e4640", "undersideColor": "#c8c2b6" }
+    },
+    { "at": [-1066.38, -763.44], "yaw": -0.32, "treatment": "flush", "width": 1.0, "height": 2.2, "steps": 0, "door": "glass", "kind": "exit" },
+    { "at": [-1075.65, -748.66], "yaw": 2.82, "treatment": "flush", "width": 1.0, "height": 2.2, "steps": 0, "door": "metal", "kind": "exit", "doorColor": "#5a524c" }
+   ]
+  }
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "buildings": {
+  "osm:way/1094958159": {
+   "roof": {
+    "parapet": 0.4,
+    "color": "#dcdedd",
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [-1300, 510]
+     }
+    ]
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#7a3433",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#b9b6b0",
+    "windowStyle": "none",
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a968e",
+     "height": 0.45
+    },
+    "features": ["no_sign", "no_clutter"]
+   },
+   "absent": ["signage"],
+   "entrances": [
+    {
+     "at": [-1295.8, 507.1],
+     "yaw": -1.565,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "metal",
+     "steps": 0,
+     "doorColor": "#6a3432",
+     "kind": "service"
+    },
+    {
+     "at": [-1296.0, 476.0],
+     "yaw": -1.565,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#6a3432",
+     "kind": "service"
+    }
+   ],
+   "bands": [
+    {
+     "height": 5.45,
+     "thickness": 0.15,
+     "depth": 0.05,
+     "material": "metal_panel",
+     "color": "#b9b6b0"
+    }
+   ]
+  }
+ }
+}

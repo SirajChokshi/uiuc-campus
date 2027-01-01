@@ -1,0 +1,23 @@
+{
+ "hero": "hero_harker_hall",
+ "revision": "2026-12-29T02:31:27Z",
+ "level": 2,
+ "file": "modules/farshells/hero_harker_hall@2026-12-29T02-31-27Z.bin",
+ "bytes": 224951,
+ "print": {
+  "tris": 2926,
+  "box": [
+   -12.62,
+   -3,
+   -20.9,
+   24.6,
+   22.35,
+   37.1
+  ],
+  "area": 7231.6
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_harker_hall model (2026-12-29T02:31:27Z) of the game's asset library, whose credits list its parts"
+ }
+}

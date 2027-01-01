@@ -1,0 +1,42 @@
+{
+  "buildings": {
+    "osm:way/738048067": {
+      "confirmed": ["facade"],
+      "facade": {"plinth": {"material": "concrete", "color": "#9d9a94", "height": 0.4}, "features": ["no_sign"]},
+      "panels": [{"side": "E", "at": [1141.5, 1943.05], "width": 8.2, "heights": [0, 4.2], "material": "paint", "color": "#2a2b2c", "windowStyle": "none"}],
+      "entrances": [
+        {
+          "at": [1142.3, 1986],
+          "yaw": -1.563,
+          "main": true,
+          "treatment": "canopy",
+          "width": 1,
+          "height": 2.2,
+          "door": "metal",
+          "canopy": {"width": 2.2, "depth": 1.0, "fascia": 0.2, "color": "#a9aeb0", "material": "metal_panel"}
+        },
+        {"at": [1119, 1951.2], "yaw": 1.579, "kind": "service", "treatment": "flush", "width": 1, "height": 2.1, "door": "metal"},
+        {
+          "at": [1142, 1945],
+          "yaw": -1.563,
+          "kind": "loading",
+          "treatment": "flush",
+          "width": 3,
+          "height": 3.4,
+          "door": "overhead",
+          "doorColor": "#e2e2de"
+        },
+        {
+          "at": [1142, 1941.1],
+          "yaw": -1.563,
+          "kind": "loading",
+          "treatment": "flush",
+          "width": 3,
+          "height": 3.4,
+          "door": "overhead",
+          "doorColor": "#e2e2de"
+        }
+      ]
+    }
+  }
+}

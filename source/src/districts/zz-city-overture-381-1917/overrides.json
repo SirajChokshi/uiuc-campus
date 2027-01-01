@@ -1,0 +1,70 @@
+{
+ "buildings": {
+  "overture:381_1917": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height"
+   ],
+   "height": 2.7,
+   "floorHeight": 2.7,
+   "roof": {
+    "shape": "skillion",
+    "height": 1.2,
+    "slopeYaw": -1.571,
+    "material": "corrugated",
+    "color": "#7f9a78",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "wood",
+    "color": "#6f5a49",
+    "trimMaterial": "wood",
+    "trimColor": "#5a4839",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "bays": null,
+    "glazing": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#7d786f",
+     "height": 0.3
+    },
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      377.94,
+      1914.2
+     ],
+     "yaw": 1.591,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#6e5a4a",
+     "main": true
+    }
+   ],
+   "openings": [
+    {
+     "kind": "tuck_under",
+     "side": "E",
+     "span": [
+      0.04,
+      0.96
+     ],
+     "height": 2.4,
+     "depth": 1.5,
+     "posts": 0
+    }
+   ]
+  }
+ }
+}

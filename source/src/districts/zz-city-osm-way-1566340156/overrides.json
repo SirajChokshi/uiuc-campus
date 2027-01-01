@@ -1,0 +1,9 @@
+{
+ "buildings": {
+  "osm:way/1566340156": {
+   "height": 6.4,
+   "roof": {"height": 2.3, "yaw": 0},
+   "floorHeight": null
+  }
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "buildings": {
+  "osm:way/1563933566": {
+   "kind": "utility",
+   "height": 3.0,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "color": "#6e5a50"
+   },
+   "facade": {
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a968e",
+     "height": 0.2
+    },
+    "sides": {
+     "W": {
+      "windowStyle": "punched",
+      "windowWidth": 1.0,
+      "windowHeight": 0.9,
+      "sillHeight": 1.2,
+      "bayWidth": 7,
+      "bays": 1,
+      "muntins": [
+       2,
+       2
+      ],
+      "frameColor": "#f1efe9",
+      "surround": [
+       "casing"
+      ]
+     },
+     "E": {
+      "windowStyle": "punched",
+      "windowWidth": 1.0,
+      "windowHeight": 0.9,
+      "sillHeight": 1.2,
+      "bayWidth": 7,
+      "bays": 1,
+      "muntins": [
+       2,
+       2
+      ],
+      "frameColor": "#f1efe9",
+      "surround": [
+       "casing"
+      ]
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1520.1,
+      52.9
+     ],
+     "yaw": 0.013,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.2,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#e2ddd2"
+    },
+    {
+     "at": [
+      1518.3,
+      61.7
+     ],
+     "yaw": -3.13,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 0.9,
+     "height": 2.05,
+     "door": "wood",
+     "doorColor": "#d9d4c8",
+     "steps": 0
+    }
+   ],
+   "confirmed": [
+    "roof.color"
+   ]
+  }
+ }
+}

@@ -1,0 +1,255 @@
+{
+ "buildings": {
+  "osm:way/175628242": {
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3a3b3d",
+    "height": null
+   },
+   "facade": {
+    "color": "#a35a46",
+    "trimMaterial": "paint",
+    "trimColor": "#f0eee8",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ],
+    "muntins": [3, 2],
+    "windowWidth": 1.2,
+    "windowHeight": 1.7,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "glazing": null,
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "ground": {
+     "material": "rough_stone",
+     "color": "#b8a68e",
+     "windowStyle": "none",
+     "floors": 1
+    },
+    "plinth": {
+     "height": 0
+    }
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [633.1, 180.4],
+       [651.9, 180],
+       [652.5, 206.2],
+       [633.7, 206.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 12.4,
+     "kind": "main",
+     "levels": 4,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3d",
+      "parapet": 0,
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [644.13, 190.17]
+       },
+       {
+        "kind": "hvac",
+        "at": [642.13, 190.21]
+       },
+       {
+        "kind": "hvac",
+        "at": [644.25, 195.17]
+       },
+       {
+        "kind": "hvac",
+        "at": [642.25, 195.21]
+       },
+       {
+        "kind": "hvac",
+        "at": [643.34, 199.19]
+       }
+      ]
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "at": [650.15, 180.04],
+     "width": 1.2,
+     "heights": [4.3, 12.4],
+     "material": "siding",
+     "color": "#b8b99c",
+     "windowStyle": "punched",
+     "windowWidth": 0.95,
+     "windowHeight": 1.6,
+     "sillHeight": 1.0,
+     "bays": 1,
+     "muntins": [1, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#f0eee8"
+    },
+    {
+     "part": 0,
+     "at": [646.15, 180.12],
+     "width": 3.0,
+     "heights": [3.4, 12.1],
+     "material": "siding",
+     "color": "#b8b99c",
+     "windowStyle": "punched",
+     "depth": -0.8,
+     "windowWidth": 1.75,
+     "windowHeight": 2.2,
+     "sillHeight": 0.15,
+     "bays": 1,
+     "muntins": [2, 1],
+     "surround": [
+      "casing",
+      "transom"
+     ],
+     "frameColor": "#f0eee8"
+    },
+    {
+     "part": 0,
+     "at": [641.7, 180.22],
+     "width": 3.4,
+     "heights": [3.4, 12.4],
+     "material": "siding",
+     "color": "#b8b99c",
+     "windowStyle": "punched",
+     "windowWidth": 0.95,
+     "windowHeight": 1.6,
+     "sillHeight": 1.0,
+     "bays": 1,
+     "muntins": [1, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#f0eee8"
+    },
+    {
+     "part": 0,
+     "at": [648.3, 180.08],
+     "width": 1.3,
+     "heights": [0, 12.4],
+     "material": "rough_stone",
+     "color": "#b8a68e",
+     "windowStyle": "none",
+     "depth": 0.6
+    },
+    {
+     "part": 0,
+     "at": [644.05, 180.17],
+     "width": 1.3,
+     "heights": [0, 12.4],
+     "material": "rough_stone",
+     "color": "#b8a68e",
+     "windowStyle": "none",
+     "depth": 0.6
+    },
+    {
+     "part": 0,
+     "at": [638.52, 180.28],
+     "width": 1.7,
+     "heights": [0, 2.75],
+     "material": "rough_stone",
+     "color": "#b8a68e",
+     "windowStyle": "none",
+     "depth": -0.7,
+     "doors": true
+    }
+   ],
+   "entrances": [
+    {
+     "at": [638.51, 179.99],
+     "yaw": 0.021,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.4,
+     "height": 2.5,
+     "steps": 0,
+     "door": "glazed_wood",
+     "doorColor": "#5a3a2a"
+    },
+    {
+     "at": [646.19, 179.82],
+     "yaw": 0.021,
+     "kind": "garage",
+     "treatment": "arch",
+     "width": 2.8,
+     "height": 2.9,
+     "door": "metal",
+     "doorColor": "#141414",
+     "steps": 0
+    },
+    {
+     "at": [641.61, 179.92],
+     "yaw": 0.021,
+     "kind": "garage",
+     "treatment": "arch",
+     "width": 2.9,
+     "height": 2.9,
+     "door": "metal",
+     "doorColor": "#141414",
+     "steps": 0
+    }
+   ],
+   "openings": [
+    {
+     "part": 0,
+     "at": [643.85, 180.17],
+     "width": 7.5,
+     "kind": "tuck_under",
+     "depth": 12,
+     "height": 3.0,
+     "posts": 0
+    }
+   ],
+   "signs": [],
+   "balconies": [],
+   "bands": [
+    {
+     "part": 0,
+     "side": "E",
+     "height": 3.15,
+     "thickness": 0.3,
+     "depth": 0.04,
+     "material": "cast_stone",
+     "color": "#ddd2bd"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "height": 3.15,
+     "thickness": 0.3,
+     "depth": 0.04,
+     "material": "cast_stone",
+     "color": "#ddd2bd"
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "height": 3.15,
+     "thickness": 0.3,
+     "depth": 0.04,
+     "material": "cast_stone",
+     "color": "#ddd2bd"
+    }
+   ],
+   "confirmed": [
+    "facade",
+    "roof",
+    "front"
+   ]
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/614573894": {
+   "roof": {"height": 4.0, "color": "#4a4d50"},
+   "dormers": [
+    {
+     "side": "W",
+     "kind": "gabled",
+     "width": 3.8,
+     "height": 1.8,
+     "setback": 0.8,
+     "windowStyle": "punched",
+     "bays": 1,
+     "muntins": [2, 1],
+     "windowWidth": 1.7,
+     "windowHeight": 1.2
+    }
+   ]
+  }
+ }
+}

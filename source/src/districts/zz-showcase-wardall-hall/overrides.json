@@ -1,0 +1,94 @@
+{
+ "buildings": {
+  "osm:way/899305030": {
+   "entrances": [
+    {
+     "at": [
+      478.8,
+      -231.5
+     ],
+     "yaw": 0.013,
+     "main": true,
+     "name": "Courtyard door",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": false
+    },
+    {
+     "at": [
+      457.9,
+      -210.1
+     ],
+     "yaw": -3.132,
+     "name": "South exit",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": true
+    },
+    {
+     "at": [
+      473,
+      -210.3
+     ],
+     "yaw": -3.132,
+     "name": "South exit",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": true
+    },
+    {
+     "at": [
+      450.1,
+      -231.2
+     ],
+     "yaw": 0.013,
+     "name": "Courtyard door",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": false
+    },
+    {
+     "at": [
+      456.6,
+      -231.3
+     ],
+     "yaw": 0.013,
+     "name": "Courtyard door",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": false
+    },
+    {
+     "at": [
+      470.7,
+      -231.4
+     ],
+     "yaw": 0.013,
+     "name": "Courtyard door",
+     "treatment": "flush",
+     "width": 1.7,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": false
+    }
+   ],
+   "columns": [],
+   "absent": [
+    "towers",
+    "hvac",
+    "chimney",
+    "columns"
+   ]
+  }
+ }
+}

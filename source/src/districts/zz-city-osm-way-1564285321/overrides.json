@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/1564285321": {
+   "confirmed": [
+    "entrances"
+   ],
+   "entrances": [
+    {
+     "at": [
+      1450.83,
+      786.0
+     ],
+     "yaw": -1.557,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.05,
+     "door": "wood",
+     "doorColor": "#d8d4ca",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

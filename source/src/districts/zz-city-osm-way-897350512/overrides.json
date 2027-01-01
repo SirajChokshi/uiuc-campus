@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/897350512": {
+   "roof": {
+    "yaw": -1.571,
+    "height": 1.6,
+    "color": "#6a645c",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1582.6,
+       822.6
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

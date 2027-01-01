@@ -1,0 +1,107 @@
+{
+ "buildings": {
+  "osm:way/207763836": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "height": 7.5,
+   "levels": 3,
+   "floorHeight": 2.5,
+   "front": -3.13,
+   "absent": [
+    "hvac"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#cfcdc6",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding_fine_vinyl",
+    "color": "#dccaa6",
+    "trimMaterial": "concrete_block_painted",
+    "trimColor": "#d8ccb2",
+    "windowStyle": "none",
+    "surround": [],
+    "frameColor": "#c4bba8",
+    "weathering": 0.6,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "accent": null,
+    "plinth": {
+     "height": 0,
+     "material": "brick_split_face",
+     "color": "#c8a882"
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        286.2,
+        -705.22
+       ],
+       [
+        319.9,
+        -705.58
+       ],
+       [
+        320.1,
+        -687.98
+       ],
+       [
+        286.4,
+        -687.62
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.5,
+     "kind": "main",
+     "levels": 3
+    }
+   ],
+   "panels": [],
+   "entrances": [
+    {
+     "at": [
+      312.4,
+      -687.9
+     ],
+     "yaw": -3.131,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.05,
+     "door": "glass",
+     "doorColor": "#b8b4aa",
+     "steps": 4
+    }
+   ],
+   "signs": []
+  }
+ }
+}

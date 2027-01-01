@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "fixture": true,
+ "frame": {
+  "origin": {
+   "lat": 40.1075,
+   "lon": -88.2272,
+   "elevation_m": 220
+  },
+  "projection": {
+   "meters_per_degree_lon": 85259.796,
+   "meters_per_degree_lat": 111036.699
+  }
+ },
+ "bounds": {
+  "minX": -512,
+  "minZ": -512,
+  "maxX": 512,
+  "maxZ": 512
+ },
+ "spawn": {
+  "at": [
+   0,
+   40
+  ],
+  "yaw": 0
+ },
+ "attribution": [],
+ "files": {
+  "terrain": "terrain.json",
+  "roads": "roads.json",
+  "buildings": "buildings.json",
+  "props": "props.json",
+  "businesses": "businesses.json",
+  "areas": "areas.json",
+  "homes": "homes.json",
+  "transit": "transit.json",
+  "places": "places.json"
+ },
+ "interiors": []
+}

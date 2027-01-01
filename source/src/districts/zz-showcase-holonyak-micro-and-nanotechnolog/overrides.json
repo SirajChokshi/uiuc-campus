@@ -1,0 +1,127 @@
+{
+ "buildings": {
+  "osm:relation/8840903": {
+   "entrances": [
+    {
+     "at": [
+      -32.9,
+      -748.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.9,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -32.1,
+      -674.5
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -37.4,
+      -674.5
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": true
+    },
+    {
+     "at": [
+      -68.5,
+      -706.2
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -78.1,
+      -708.5
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -99.6,
+      -719.5
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -90.9,
+      -708.5
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -115.5,
+      -722.7
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -84.1,
+      -759.5
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -50.1,
+      -748.5
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -115.5,
+      -755.8
+     ],
+     "yaw": 1.571
+    }
+   ]
+  }
+ }
+}

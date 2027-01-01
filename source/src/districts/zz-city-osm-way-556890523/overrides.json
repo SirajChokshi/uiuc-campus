@@ -1,0 +1,143 @@
+{
+ "buildings": {
+  "osm:way/556890523": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "height": 8.4,
+   "levels": 3,
+   "floorHeight": 2.7,
+   "absent": [
+    "chimney"
+   ],
+   "roof": {
+    "color": "#5e5f62",
+    "height": 1.9
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        508.5,
+        -704.5
+       ],
+       [
+        521.2,
+        -704.5
+       ],
+       [
+        521.2,
+        -688.3
+       ],
+       [
+        508.5,
+        -688.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 8.4,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5e5f62",
+      "overhang": 0.4
+     },
+     "kind": "main",
+     "levels": 3
+    },
+    {
+     "polygon": [
+      [
+       [
+        508.5,
+        -711.2
+       ],
+       [
+        521.2,
+        -711.2
+       ],
+       [
+        521.2,
+        -704.5
+       ],
+       [
+        508.5,
+        -704.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.3,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.6,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5e5f62",
+      "overhang": 0.4
+     },
+     "kind": "wing",
+     "levels": 2
+    }
+   ],
+   "facade": {
+    "material": "split_face_block",
+    "color": "#c4b09a",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.25,
+    "bayWidth": 4.2,
+    "bays": null,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "features": [],
+    "sides": {
+     "W": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "bands": [],
+   "columns": [],
+   "gables": [],
+   "balconies": [],
+   "entrances": [
+    {
+     "at": [
+      508.5,
+      -693.3
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "width": 1.0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26282a",
+     "treatment": "flush",
+     "steps": 0
+    },
+    {
+     "at": [
+      508.5,
+      -699.9
+     ],
+     "yaw": 1.571,
+     "width": 1.0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26282a",
+     "treatment": "flush",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

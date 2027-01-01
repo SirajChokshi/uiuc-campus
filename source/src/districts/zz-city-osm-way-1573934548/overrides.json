@@ -1,0 +1,8 @@
+{"buildings": {"osm:way/1573934548": {
+  "confirmed": ["entrances", "front"],
+  "front": -3.138,
+  "entrances": [
+    {"at": [310.5, -1589.62], "yaw": -3.138, "main": true, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal"},
+    {"at": [317.5, -1589.65], "yaw": -3.138, "kind": "loading", "treatment": "flush", "width": 3.6, "height": 4, "door": "overhead", "doorColor": "#6f7578"}
+  ]
+}}}

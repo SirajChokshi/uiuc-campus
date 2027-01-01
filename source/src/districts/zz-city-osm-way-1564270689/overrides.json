@@ -1,0 +1,87 @@
+{
+ "buildings": {
+  "osm:way/1564270689": {
+   "front": -1.5708,
+   "facade": {
+    "windowStyle": "none",
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null
+   },
+   "roof": {
+    "material": "roof_membrane",
+    "color": "#55565a",
+    "eaves": {
+     "depth": 0.25,
+     "thickness": 0.2,
+     "material": "wood",
+     "color": "#d8d4cc"
+    }
+   },
+   "entrances": [
+    {
+     "at": [1551.4, 858.47],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de",
+     "main": true
+    },
+    {
+     "at": [1551.4, 861.6],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    },
+    {
+     "at": [1551.4, 864.73],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    },
+    {
+     "at": [1551.4, 867.87],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    },
+    {
+     "at": [1551.4, 871.0],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    },
+    {
+     "at": [1551.4, 874.13],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#e6e4de"
+    }
+   ]
+  }
+ }
+}

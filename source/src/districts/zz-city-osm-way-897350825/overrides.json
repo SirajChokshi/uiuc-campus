@@ -1,0 +1,151 @@
+{
+ "buildings": {
+  "osm:way/897350825": {
+   "style": "colonial_revival",
+   "height": 5.9,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1045.8,
+        593
+       ],
+       [
+        1055.4,
+        593
+       ],
+       [
+        1055.4,
+        600.15
+       ],
+       [
+        1045.8,
+        600.15
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#555a5e",
+      "overhang": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1045.8,
+        589.25
+       ],
+       [
+        1052,
+        589.25
+       ],
+       [
+        1052,
+        593
+       ],
+       [
+        1045.8,
+        593
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.9,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#555a5e",
+      "overhang": 0.3,
+      "elements": [],
+      "slopeYaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1050.35,
+        595.6999999999999
+       ],
+       [
+        1051.25,
+        595.6999999999999
+       ],
+       [
+        1051.25,
+        596.9
+       ],
+       [
+        1050.35,
+        596.9
+       ]
+      ]
+     ],
+     "minHeight": 5,
+     "height": 9.0,
+     "kind": "chimney",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#8a4a38"
+     }
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.1,
+    "windowHeight": 1.6,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#e4ded0",
+    "features": [],
+    "glazing": null
+   },
+   "entrances": [
+    {
+     "at": [
+      1050.6,
+      600.6
+     ],
+     "yaw": 3.131,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

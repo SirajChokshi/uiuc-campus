@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/904629455": {
+   "confirmed": ["roof"],
+   "height": 6.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.2,
+    "yaw": 0
+   }
+  }
+ }
+}

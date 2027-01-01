@@ -1,0 +1,134 @@
+{
+ "buildings": {
+  "osm:way/614573912": {
+   "kind": "house",
+   "style": "residential_vernacular",
+   "units": 2,
+   "confirmed": ["kind", "levels", "facade", "entrances"],
+   "height": 5.1,
+   "levels": 2,
+   "floorHeight": 2.55,
+   "groundFloorHeight": null,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#d4d7d6",
+    "parapet": 0,
+    "eaves": {
+     "depth": 0.4,
+     "thickness": 0.22,
+     "material": "paint",
+     "color": "#f0eee8"
+    }
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#e6dcb4",
+    "trimMaterial": "paint",
+    "trimColor": "#f0eee8",
+    "windowStyle": "punched",
+    "windowWidth": 0.85,
+    "windowHeight": 1.4,
+    "bayWidth": 4.2,
+    "sillHeight": 0.7,
+    "muntins": [1, 2],
+    "surround": ["casing", "shutters"],
+    "shutterColor": "#6b2f33",
+    "frameColor": "#f0eee8",
+    "features": ["no_porch", "no_clutter", "no_sign"],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "W": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [-1657.04, -728.1],
+     "width": 2.9,
+     "heights": [0.7, 2.25],
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 1.6,
+     "windowHeight": 1.45,
+     "sillHeight": 0.05,
+     "muntins": [1, 2],
+     "surround": ["casing", "shutters"],
+     "frameColor": "#f0eee8",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "shutterColor": "#6b2f33"
+    },
+    {
+     "at": [-1657.04, -728.1],
+     "width": 2.9,
+     "heights": [3.2, 4.75],
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 1.6,
+     "windowHeight": 1.45,
+     "sillHeight": 0.05,
+     "muntins": [1, 2],
+     "surround": ["casing", "shutters"],
+     "frameColor": "#f0eee8",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "shutterColor": "#6b2f33"
+    },
+    {
+     "at": [-1656.95, -724.7],
+     "width": 2.1,
+     "heights": [3.2, 4.75],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.85,
+     "windowHeight": 1.45,
+     "sillHeight": 0.05,
+     "muntins": [1, 2],
+     "surround": ["casing", "shutters"],
+     "frameColor": "#f0eee8",
+     "shutterColor": "#6b2f33"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1656.1, -730.12],
+     "yaw": 0.02,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.05,
+     "door": "glazed_wood",
+     "doorColor": "#f0eee8",
+     "steps": 0
+    }
+   ],
+   "balconies": [
+    {
+     "kind": "gallery",
+     "at": [-1653.9, -730.17],
+     "width": 5.6,
+     "storeys": [2, 2],
+     "depth": 1.3,
+     "cover": "shed",
+     "rail": "light",
+     "material": "wood",
+     "railColor": "#5a4a3c",
+     "color": "#5a4a3c"
+    },
+    {
+     "kind": "stair",
+     "at": [-1652.9, -730.19],
+     "width": 3.4,
+     "storeys": [2, 2],
+     "rail": "light",
+     "railColor": "#5a4a3c",
+     "color": "#5a4a3c"
+    }
+   ]
+  }
+ }
+}

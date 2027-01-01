@@ -1,0 +1,33 @@
+{
+ "buildings": {
+  "osm:way/900450737": {
+   "roof": {
+    "color": "#666c6a"
+   },
+   "facade": {
+    "color": "#e6e4dc",
+    "features": [],
+    "surround": [
+     "shutters"
+    ],
+    "shutterColor": "#7a2e2a"
+   },
+   "entrances": [
+    {
+     "at": [
+      -1492.2,
+      292.4
+     ],
+     "yaw": -0.011,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#3a3a3c"
+    }
+   ]
+  }
+ }
+}

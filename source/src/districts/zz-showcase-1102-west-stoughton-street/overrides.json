@@ -1,0 +1,98 @@
+{
+ "buildings": {
+  "osm:way/557571002": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "height": 8.4,
+   "levels": 3,
+   "floorHeight": 2.8,
+   "absent": [
+    "hvac",
+    "signage"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.0,
+    "yaw": -1.553,
+    "material": "roof_shingle",
+    "color": "#6e6664",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_soldier_stack",
+    "color": "#c4b294",
+    "trimMaterial": "paint",
+    "trimColor": "#5e463c",
+    "windowStyle": "none",
+    "surround": [],
+    "frameColor": "#5c4c44",
+    "weathering": 0.4,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "accent": null,
+    "plinth": {
+     "height": 0
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null
+   },
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "columns": [],
+   "balconies": [],
+   "entrances": [
+    {
+     "at": [
+      372.9,
+      -706.14
+     ],
+     "yaw": -3.136,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#d8d8d4",
+     "steps": 0,
+     "approach": false
+    },
+    {
+     "at": [
+      389.7,
+      -706.24
+     ],
+     "yaw": -3.136,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#d8d8d4",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

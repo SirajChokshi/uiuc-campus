@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/900893241": {
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": 3.1,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.7,
+    "color": "#5e5d56",
+    "overhang": 0.5
+   },
+   "dormers": [
+    {
+     "side": "N",
+     "kind": "gabled",
+     "width": 2.4,
+     "height": 1.6
+    }
+   ]
+  }
+ }
+}

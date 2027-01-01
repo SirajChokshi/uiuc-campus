@@ -1,0 +1,4 @@
+{
+ "materials": {"window_transom": "keep", "2/emissive_farlight": "far"},
+ "far": {"2/emissive_farlight": {"glass": [[0, 0, 1, 1]], "dark": 0.15, "cell": [4, 6.2], "lit": 0.45}}
+}

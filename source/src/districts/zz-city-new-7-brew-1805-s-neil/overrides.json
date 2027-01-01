@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "new:7-brew-1805-s-neil": {
+   "parts": [
+    {
+     "polygon": [
+      [[-1573, 1474.8], [-1573, 1484.2], [-1578, 1484.2], [-1578, 1474.8]]
+     ],
+     "minHeight": 0,
+     "height": 4.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d8dadc",
+      "parapet": 0,
+      "elements": []
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [[-1578, 1474.8], [-1573, 1474.8], [-1573, 1484.2], [-1578, 1484.2]]
+     ],
+     "minHeight": 4.5,
+     "height": 6.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#8f9396",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "corrugated",
+      "color": "#8f9396",
+      "windowStyle": "none",
+      "features": ["no_cornice"]
+     },
+     "kind": "penthouse"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1572.5, 1482.9],
+     "yaw": -1.571,
+     "main": true,
+     "name": "7 Brew",
+     "treatment": "flush",
+     "width": 1,
+     "inferred": true,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#d8d8d4"
+    },
+    {
+     "at": [-1578.5, 1476.1],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1,
+     "inferred": true,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#d8d8d4"
+    }
+   ],
+   "facade": {
+    "color": "#8f9396",
+    "features": ["no_cornice", "no_clutter"],
+    "trimColor": "#8f9396",
+    "sides": {
+     "E": {
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "bays": null,
+      "muntins": null,
+      "surround": null,
+      "windowStyle": "none",
+      "material": "corrugated",
+      "color": "#8f9396"
+     },
+     "W": {
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "bays": null,
+      "muntins": null,
+      "surround": null,
+      "windowStyle": "none",
+      "material": "corrugated",
+      "color": "#8f9396"
+     },
+     "N": {
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "bays": null,
+      "muntins": null,
+      "surround": null,
+      "windowStyle": "none",
+      "material": "corrugated",
+      "color": "#8f9396"
+     }
+    },
+    "trimMaterial": "corrugated",
+    "plinth": {
+     "material": "paint",
+     "color": "#2a2c30",
+     "height": 1.15
+    }
+   },
+   "panels": [
+    {
+     "part": 0,
+     "side": "E",
+     "at": [-1573, 1478.8],
+     "width": 6.0,
+     "heights": [1.2, 2.95],
+     "windowStyle": "ribbon",
+     "windowWidth": 1.5,
+     "bayWidth": 1.5,
+     "windowHeight": 1.65,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#d8d8d4",
+     "glassColor": "#3b4650"
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [-1578, 1480.2],
+     "width": 6.0,
+     "heights": [1.2, 2.95],
+     "windowStyle": "ribbon",
+     "windowWidth": 1.5,
+     "bayWidth": 1.5,
+     "windowHeight": 1.65,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#d8d8d4",
+     "glassColor": "#3b4650"
+    }
+   ],
+   "canopies": [],
+   "confirmed": ["facade"]
+  }
+ }
+}

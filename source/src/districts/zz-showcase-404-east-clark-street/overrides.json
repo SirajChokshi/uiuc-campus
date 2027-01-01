@@ -1,0 +1,100 @@
+{
+ "buildings": {
+  "osm:way/286198554": {
+   "front": 3.1416,
+   "height": 10.5,
+   "levels": 3,
+   "floorHeight": 3.4,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#6a6d72",
+    "parapet": 0.5,
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "muntins": null,
+    "groupSize": null,
+    "bays": null,
+    "surround": [],
+    "sides": null,
+    "accent": null,
+    "ground": null,
+    "top": null,
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "glassColor": "#56656f",
+    "weathering": 0.2,
+    "material": "siding_fine_vinyl",
+    "color": "#62666c",
+    "trimMaterial": "steel",
+    "trimColor": "#3a3d44",
+    "frameColor": "#3a3c40"
+   },
+   "entrances": [
+    {
+     "at": [
+      -523.9,
+      -891.2
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.5,
+     "door": "glass",
+     "doorColor": "#2a2a2c"
+    }
+   ],
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "absent": [
+    "chimney",
+    "hvac",
+    "signage"
+   ],
+   "balconies": [],
+   "bands": [],
+   "dormers": [],
+   "bayWindows": [],
+   "basements": [],
+   "panels": [
+    {
+     "side": "E",
+     "span": [
+      0.5,
+      0.51
+     ],
+     "heights": [
+      0,
+      0.1
+     ],
+     "material": "brick_crisp_neutral",
+     "color": "#45464a",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

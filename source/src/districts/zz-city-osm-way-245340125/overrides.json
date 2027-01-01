@@ -1,0 +1,20 @@
+{
+  "buildings": {
+    "osm:way/245340125": {
+      "height": 4.7,
+      "roof": {"parapet": 1.0, "elements": [{"kind": "hvac", "count": 1, "at": [-964.5, -1059.3]}, {"kind": "hvac", "count": 1, "at": [-958.5, -1059.4]}]},
+      "facade": {
+        "color": "#a8685a",
+        "accent": null,
+        "features": ["no_cornice"],
+        "trimMaterial": "cast_stone",
+        "trimColor": "#b8b2a6",
+        "sides": {"E": {"material": "brick_red", "color": "#9a6456", "windowStyle": "none"}}
+      },
+      "parapets": [],
+      "signs": [],
+      "panels": [{"side": "E", "at": [-943.25, -1059.5], "width": 1.0, "heights": [-0.4, 1.8], "material": "paint", "color": "#4b4a47", "windowStyle": "none"}],
+      "confirmed": ["height", "facade.color"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{"buildings": {"osm:way/618856476": {
+  "height": 7.0,
+  "floorHeight": 3.3,
+  "roof": {"shape":"gabled","height":3.2,"yaw":0.0,"material":"roof_shingle","color":"#666b6e","overhang":0.4},
+  "facade": {"color":"#b3ab98","surround":["casing"],"features":[]},
+  "entrances": [
+   {"at":[-1657.7,-150.7],"yaw":1.56,"main":true,"treatment":"porch","width":1,"steps":3,"height":2.1,"door":"wood"}
+  ]
+}}}

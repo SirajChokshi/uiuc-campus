@@ -1,0 +1,20 @@
+{
+ "buildings": {
+  "osm:way/821820307": {
+   "confirmed": ["entrances", "front", "roof.height"],
+   "height": 5.1,
+   "front": 0.015,
+   "roof": {"height": 1.7, "color": "#d6d7d3", "overhang": 0.25, "elements": []},
+   "facade": {
+    "trimMaterial": "metal_panel",
+    "trimColor": "#8b9094",
+    "plinth": {"material": "concrete", "color": "#a9a69f", "height": 0.3},
+    "features": ["no_clutter"]
+   },
+   "entrances": [
+    {"at": [-177.5, 1775.24], "yaw": 0.015, "kind": "garage", "treatment": "flush", "width": 3.7, "height": 3.7, "door": "overhead", "doorColor": "#d3d5d2", "main": true},
+    {"at": [-172.5, 1775.17], "yaw": 0.015, "kind": "service", "treatment": "flush", "width": 1.0, "height": 2.1, "door": "metal", "doorColor": "#8f9497"}
+   ]
+  }
+ }
+}

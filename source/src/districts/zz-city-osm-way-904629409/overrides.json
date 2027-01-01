@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/904629409": {
+   "style": "american_foursquare",
+   "height": 6.8,
+   "levels": 2,
+   "floorHeight": 3.3,
+   "groundFloorHeight": 3.5,
+   "roof": {
+    "height": 3.2,
+    "overhang": 0.6,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1008.5,
+       -234.5
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

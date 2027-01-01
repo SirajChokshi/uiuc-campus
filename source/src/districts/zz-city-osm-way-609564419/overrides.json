@@ -1,0 +1,46 @@
+{
+ "buildings": {
+  "osm:way/609564419": {
+   "confirmed": [
+    "roof",
+    "entrances"
+   ],
+   "front": -3.142,
+   "facade": {
+    "bays": 2,
+    "sides": {
+     "S": null,
+     "W": {
+      "material": "siding",
+      "color": "#7d8a90",
+      "windowStyle": "sparse",
+      "windowWidth": 1.1,
+      "windowHeight": 1,
+      "bayWidth": 4.5,
+      "sillHeight": 1.1,
+      "glazing": 0.08,
+      "frameColor": "#f1efe9"
+     }
+    }
+   },
+   "roof": {
+    "color": "#8c7f6e"
+   },
+   "entrances": [
+    {
+     "at": [
+      25.4,
+      -1540.6
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.2,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

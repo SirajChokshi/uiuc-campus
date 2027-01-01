@@ -1,0 +1,462 @@
+{
+ "buildings": {
+  "osm:way/904629491": {
+   "facade": {
+    "material": "brick_deep_red",
+    "color": "#a4927a",
+    "trimMaterial": "brick_deep_red",
+    "trimColor": "#8c7a64",
+    "windowStyle": "none",
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "muntins": null,
+    "sillHeight": null,
+    "frameColor": "#4a3c32",
+    "features": [
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "roof": {
+    "color": "#4a474c",
+    "parapet": 0.3,
+    "elements": [
+     {
+      "kind": "antenna",
+      "count": 2,
+      "at": [
+       1595,
+       -160
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1591.7,
+      -168.94
+     ],
+     "yaw": 0.012,
+     "main": true,
+     "treatment": "awning",
+     "width": 1.9,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#3a2e26"
+    },
+    {
+     "at": [
+      1605.48,
+      -170.3
+     ],
+     "yaw": 1.59,
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#26221f"
+    }
+   ],
+   "canopies": [],
+   "panels": [
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.96,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1616.57,
+      -174.38
+     ],
+     "width": 5.52,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.96,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1609.32,
+      -174.33
+     ],
+     "width": 5.52,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.7,
+     "windowHeight": 1.3,
+     "sillHeight": 0.9,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1601.5,
+      -169.05
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      1,
+      1
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.2,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1601.5,
+      -169.05
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.8,
+     "windowHeight": 2.0,
+     "sillHeight": 0.25,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1594.45,
+      -168.97
+     ],
+     "width": 3.0,
+     "bays": 1,
+     "storeys": [
+      1,
+      1
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.1,
+     "windowHeight": 2.0,
+     "sillHeight": 0.25,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1589.75,
+      -168.92
+     ],
+     "width": 1.3,
+     "bays": 1,
+     "storeys": [
+      1,
+      1
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.2,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1592.9,
+      -168.95
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.7,
+     "windowHeight": 1.3,
+     "sillHeight": 0.9,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1584.3,
+      -168.85
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      1,
+      1
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.2,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "N",
+     "at": [
+      1584.3,
+      -168.85
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.92,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "S",
+     "at": [
+      1583.18,
+      -149.93
+     ],
+     "width": 5.44,
+     "bays": 2,
+     "storeys": [
+      1,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.92,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "S",
+     "at": [
+      1590.35,
+      -150.0
+     ],
+     "width": 5.44,
+     "bays": 2,
+     "storeys": [
+      1,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 1.92,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "S",
+     "at": [
+      1597.52,
+      -150.06
+     ],
+     "width": 5.44,
+     "bays": 2,
+     "storeys": [
+      1,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.2,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "S",
+     "at": [
+      1605.78,
+      -155.37
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    },
+    {
+     "material": "brick_deep_red",
+     "color": "#a4927a",
+     "windowStyle": "punched",
+     "windowWidth": 2.2,
+     "windowHeight": 1.6,
+     "sillHeight": 0.8,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a3c32",
+     "recessDepth": 0.18,
+     "side": "S",
+     "at": [
+      1615.13,
+      -155.52
+     ],
+     "width": 6.2,
+     "bays": 2,
+     "storeys": [
+      2,
+      6
+     ]
+    }
+   ],
+   "openings": [
+    {
+     "side": "N",
+     "span": [
+      0.025,
+      0.335
+     ],
+     "kind": "tuck_under",
+     "depth": 8,
+     "height": 2.8,
+     "posts": 1,
+     "postColor": "#a4927a"
+    },
+    {
+     "side": "S",
+     "span": [
+      0.56,
+      0.97
+     ],
+     "kind": "tuck_under",
+     "depth": 8,
+     "height": 2.8,
+     "posts": 1,
+     "postColor": "#a4927a"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "buildings": {
+  "osm:way/1566340144": {
+   "confirmed": ["facade", "roof"],
+   "height": 7.2,
+   "levels": 2,
+   "floorHeight": null,
+   "groundFloorHeight": 3.9,
+   "roof": {
+    "height": 4.4,
+    "yaw": 0,
+    "overhang": 0.5
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "muntins": [1, 2],
+    "windowWidth": 0.9,
+    "windowHeight": 1.5,
+    "bayWidth": 3.6,
+    "sillHeight": 1.0,
+    "bays": null,
+    "ground": null,
+    "sides": null,
+    "features": [],
+    "surround": ["casing"],
+    "plinth": {
+     "material": "brick_red",
+     "color": "#7c4a40",
+     "height": 0.9
+    },
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [[[742.6,28.0],[752.4,28.0],[752.4,39.3],[742.6,39.3]]],
+     "minHeight": 0,
+     "height": 7.2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#4f5257",
+      "elements": [],
+      "height": 4.4,
+      "overhang": 0.5,
+      "yaw": 0
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [[[752.4,29.0],[754.8,29.0],[754.8,33.5],[752.4,33.5]]],
+     "minHeight": 0,
+     "height": 3.5,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#4f5257",
+      "elements": [],
+      "height": 0.7,
+      "overhang": 0.2,
+      "slopeYaw": -1.571
+     },
+     "levels": 1,
+     "facade": {
+      "windowStyle": "paired",
+      "groupSize": 2,
+      "widthIsGroup": true,
+      "windowWidth": 1.8,
+      "windowHeight": 1.5,
+      "sillHeight": 1.4,
+      "bayWidth": 2.2,
+      "muntins": [1, 2]
+     }
+    }
+   ],
+   "gables": [
+    {
+     "material": "wood_shingle",
+     "color": "#6f8194"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "windowStyle": "none"
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [742.6, 34.5],
+     "kind": "gabled",
+     "width": 2.6,
+     "height": 1.6,
+     "material": "wood_shingle",
+     "color": "#6f8194"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [746.4, 28.0],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "steps": 5,
+     "main": true,
+     "door": "glazed_wood",
+     "doorColor": "#4a2620"
+    }
+   ],
+   "columns": []
+  }
+ }
+}

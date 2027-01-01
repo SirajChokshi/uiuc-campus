@@ -1,0 +1,116 @@
+{
+ "buildings": {
+  "osm:way/284332679": {
+   "style": "contemporary",
+   "confirmed": ["roof", "facade", "entrances", "columns"],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": 0,
+    "material": "roof_metal",
+    "color": "#d2d4d2",
+    "overhang": 0.5
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [[ [-729.6, -1136.7], [-715, -1136.7], [-714.9, -1110.4], [-729.5, -1110.3]]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "yaw": 0,
+      "material": "roof_metal",
+      "color": "#d2d4d2",
+      "overhang": 0.5
+     }
+    }
+   ],
+   "facade": {
+    "material": "paint",
+    "color": "#ebe4cc",
+    "trimMaterial": "paint",
+    "trimColor": "#f3f2ec",
+    "windowStyle": "none",
+    "sides": null,
+    "features": ["no_porch", "no_cornice", "no_sign"],
+    "plinth": {
+     "material": "brick_tan",
+     "color": "#e0c79c",
+     "height": 1.05
+    }
+   },
+   "panels": [
+    {
+     "part": 0,
+     "side": "E",
+     "at": [-715.0, -1128.6],
+     "width": 12.0,
+     "heights": [1.25, 3.05],
+     "windowStyle": "punched",
+     "windowWidth": 0.75,
+     "windowHeight": 1.6,
+     "sillHeight": 0.1,
+     "muntins": [1, 1],
+     "surround": ["casing"],
+     "frameColor": "#d8d8d4",
+     "bays": 4
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [-729.55, -1128.6],
+     "width": 12.0,
+     "heights": [1.25, 3.05],
+     "windowStyle": "punched",
+     "windowWidth": 0.75,
+     "windowHeight": 1.6,
+     "sillHeight": 0.1,
+     "muntins": [1, 1],
+     "surround": ["casing"],
+     "frameColor": "#d8d8d4",
+     "bays": 4
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [-722.3, -1136.7],
+     "width": 10.0,
+     "heights": [1.25, 3.05],
+     "windowStyle": "punched",
+     "windowWidth": 0.75,
+     "windowHeight": 1.6,
+     "sillHeight": 0.1,
+     "muntins": [1, 1],
+     "surround": ["casing"],
+     "frameColor": "#d8d8d4",
+     "bays": 2
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-722.2, -1109.9],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#eeeeea",
+     "steps": 0
+    }
+   ],
+   "columns": [],
+   "absent": ["columns", "chimney", "hvac", "towers", "signage"],
+   "signs": []
+  }
+ }
+}

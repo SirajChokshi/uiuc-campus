@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/1547804687": {
+   "confirmed": ["roof"],
+   "panels": [
+    {"side":"S","at":[736.4,-1206.9],"width":4.0,"windowStyle":"grouped","windowWidth":2.6,"windowHeight":1.3,"sillHeight":1.2,"muntins":[1,2],"frameColor":"#f2f2ee","surround":["sill","lintel"],"groupSize":3,"widthIsGroup":true,"bays":1,"heights":[0.85,2.85]}
+   ],
+   "height": 3.0,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "roof": {"shape":"hipped","height":1.3,"yaw":0,"color":"#a6a5a8","skirt":{"depth":4.6,"height":1.3,"sides":["S","E","W"],"raised":true}},
+   "facade": {"windowWidth":1.0,"windowHeight":1.3,"sillHeight":1.2,"bays":null,"glazing":null,"bayWidth":3.6,"surround":["sill","lintel"],"sides":{"S":{"windowStyle":"none"}}},
+   "entrances": [
+    {"at":[731.5,-1206.9],"yaw":-3.142,"main":true,"treatment":"stoop","width":0.95,"height":2.1,"steps":2,"door":"glazed_wood","doorColor":"#3a2c24"}
+   ]
+  }
+ }
+}

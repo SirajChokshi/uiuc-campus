@@ -1,0 +1,149 @@
+{
+ "buildings": {
+  "osm:way/904620165": {
+   "height": 5.6,
+   "levels": 2,
+   "floorHeight": 2.8,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.6,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       914.5,
+       876
+      ]
+     }
+    ],
+    "color": "#55544f",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        910.0,
+        871.0
+       ],
+       [
+        918.0,
+        871.0
+       ],
+       [
+        918.0,
+        879.3
+       ],
+       [
+        910.0,
+        879.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 1.6,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         914.5,
+         876
+        ]
+       }
+      ],
+      "color": "#55544f"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        905.9,
+        869.8
+       ],
+       [
+        910.0,
+        869.8
+       ],
+       [
+        910.0,
+        879.3
+       ],
+       [
+        905.9,
+        879.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.7,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "elements": [],
+      "color": "#55544f"
+     },
+     "facade": {
+      "features": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      914.2,
+      871.0
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [
+      910.0,
+      875.2
+     ],
+     "width": 6,
+     "heights": [
+      3.8,
+      5.5
+     ],
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "bays": 2,
+     "windowWidth": 0.9,
+     "windowHeight": 1.2,
+     "sillHeight": 0.25
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

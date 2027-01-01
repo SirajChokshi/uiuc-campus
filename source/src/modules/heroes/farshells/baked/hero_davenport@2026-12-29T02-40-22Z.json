@@ -1,0 +1,23 @@
+{
+ "hero": "hero_davenport",
+ "revision": "2026-12-29T02:40:22Z",
+ "level": 2,
+ "file": "modules/farshells/hero_davenport@2026-12-29T02-40-22Z.bin",
+ "bytes": 204027,
+ "print": {
+  "tris": 1928,
+  "box": [
+   -33.35,
+   -3.3,
+   -58.85,
+   30.8,
+   17.55,
+   59.6
+  ],
+  "area": 14787.1
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_davenport model (2026-12-29T02:40:22Z) of the game's asset library, whose credits list its parts"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "buildings": {
+  "osm:way/406516966": {
+   "confirmed": ["roof","facade","parts"],
+   "height": 6.0,
+   "levels": 2,
+   "roof": {"shape":"gabled","height":1.9,"material":"roof_shingle","color":"#6a655f","overhang":0.5,"yaw":0,"variant":null},
+   "facade": {"color":"#c4d3dc","shutterColor":"#4a8f6c","sides":null,"bays":null,"bayWidth":2.7,"windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"features":["cornice","shutters","no_porch"]},
+   "parts": [
+    {"polygon":[[[1362,28],[1369.8,28],[1369.8,36.4],[1362,36.4]]],"minHeight":0,"height":6.0,"kind":"main","roof":{"shape":"gabled","height":1.9,"material":"roof_shingle","color":"#6a655f","overhang":0.5,"yaw":0},"levels":2},
+    {"polygon":[[[1369.8,28.2],[1375.1,28.2],[1375.1,36.3],[1369.8,36.3]]],"minHeight":0,"height":3.0,"kind":"wing","roof":{"shape":"hipped","height":1.1,"material":"roof_shingle","color":"#6a655f","overhang":0.4,"yaw":-1.571},"levels":1,"facade":{"surround":["casing"],"features":[]}},
+    {"polygon":[[[1367.2,26.0],[1372.7,26.0],[1372.7,28.2],[1367.2,28.2]]],"minHeight":0,"height":3.0,"kind":"porch","roof":{"shape":"hipped","height":0.8,"material":"roof_shingle","color":"#6a655f","overhang":0.3,"yaw":-1.571},"facade":{"material":"wood","color":"#f2f0ea","windowStyle":"none"}}
+   ],
+   "columns": [
+    {"kind":"porch_posts","at":[1369.95,26.3],"yaw":0,"count":3,"height":2.7,"diameter":0.13,"spacing":2.5,"material":"wood","color":"#f2f0ea","pediment":false}
+   ],
+   "entrances": [
+    {"at":[1368.7,27.5],"yaw":0.008,"main":true,"treatment":"stoop","width":1,"steps":2,"height":2.1,"door":"wood","doorColor":"#3a4444"}
+   ],
+   "panels": [
+    {"side":"N","part":0,"storeys":[1,2],"windowStyle":"none"},
+    {"side":"N","part":0,"at":[1363.5,28],"width":2.2,"storeys":[1,1],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["shutters"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1366.0,28],"width":2.2,"storeys":[1,1],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["casing"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1363.5,28],"width":2.2,"storeys":[2,2],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["shutters"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1365.9,28],"width":2.2,"storeys":[2,2],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["shutters"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1368.3,28],"width":2.2,"storeys":[2,2],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["shutters"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1367.85,28],"width":0.5,"heights":[0.6,2.4],"bays":1,"windowStyle":"punched","windowWidth":0.3,"windowHeight":1.7,"muntins":[1,3],"surround":[],"frameColor":"#f2f0ea"},
+    {"side":"N","part":0,"at":[1368.7,28],"width":1.9,"heights":[2.45,2.8],"bays":1,"windowStyle":"punched","windowWidth":1.7,"windowHeight":0.25,"muntins":[5,1],"surround":[],"frameColor":"#f2f0ea"},
+    {"side":"N","part":1,"windowStyle":"none"},
+    {"side":"N","part":1,"at":[1371.2,28.2],"width":2.0,"storeys":[1,1],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["casing"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"N","part":1,"at":[1373.9,28.2],"width":2.0,"storeys":[1,1],"bays":1,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["casing"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"S","part":0,"storeys":[1,1],"bays":2,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["casing"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"},
+    {"side":"S","part":0,"storeys":[2,2],"bays":3,"windowStyle":"punched","windowWidth":0.95,"windowHeight":1.7,"sillHeight":0.7,"muntins":[2,2],"surround":["casing"],"shutterColor":"#4a8f6c","frameColor":"#f2f0ea"}
+   ],
+   "bands": [
+    {"part":0,"height":5.6,"thickness":0.4,"depth":0.08,"material":"wood","color":"#f2f0ea"}
+   ]
+  }
+ }
+}

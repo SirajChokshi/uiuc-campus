@@ -1,0 +1,1 @@
+{"stops":[{"id":"s1","name":"Stop A","at":[0,-143]},{"id":"s2","name":"Stop B","at":[143,0]},{"id":"s3","name":"Stop C","at":[0,143]}],"routes":[{"id":"f1","shortName":"1","name":"Fixture","color":"#2a8a3a","patterns":[{"id":"p1","headsign":"Loop","points":[[-150,-150],[150,-150],[150,150],[-150,150],[-150,-150]],"stops":["s1","s2","s3"],"headwaySec":300}]}]}

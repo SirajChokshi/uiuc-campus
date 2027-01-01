@@ -1,0 +1,6 @@
+{"buildings": {"osm:way/651220139": {
+  "height": 3.0,
+  "floorHeight": 3.0,
+  "groundFloorHeight": 3.0,
+  "roof": {"shape":"gabled","height":1.4,"yaw":0.0,"material":"roof_shingle","color":"#77787a","overhang":0.4,"parapet":null}
+}}}

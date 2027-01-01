@@ -1,0 +1,125 @@
+{
+  "buildings": {
+    "osm:way/573357337": {
+      "style": "modernist",
+      "absent": [
+        "towers"
+      ],
+      "facade": {
+        "material": "brick_red",
+        "color": "#8f5442",
+        "trimMaterial": "wood",
+        "trimColor": "#e6e2d8",
+        "windowStyle": "punched",
+        "windowWidth": 1.2,
+        "windowHeight": 1.5,
+        "sillHeight": 0.9,
+        "bayWidth": 3.6,
+        "muntins": [
+          1,
+          2
+        ],
+        "surround": [
+          "sill"
+        ],
+        "frameColor": "#efece6"
+      },
+      "entrances": [
+        {
+          "at": [
+            -148.8,
+            -1177.8
+          ],
+          "yaw": -1.566,
+          "main": true,
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.2,
+          "steps": 0,
+          "door": "wood"
+        }
+      ]
+    },
+    "osm:way/1352844758": {
+      "style": "modernist",
+      "absent": [
+        "towers"
+      ],
+      "facade": {
+        "material": "siding",
+        "color": "#d9d5ca",
+        "trimMaterial": "wood",
+        "trimColor": "#f2f0ea",
+        "windowStyle": "punched",
+        "windowWidth": 1.1,
+        "windowHeight": 1.6,
+        "sillHeight": 0.9,
+        "bayWidth": 3.6,
+        "muntins": [
+          1,
+          2
+        ],
+        "surround": [
+          "casing"
+        ],
+        "frameColor": "#efece6",
+        "sides": {
+          "E": {
+            "bays": 2
+          }
+        }
+      },
+      "entrances": [
+        {
+          "at": [
+            -154.2,
+            -1606.4
+          ],
+          "yaw": -1.561,
+          "main": true,
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.2,
+          "steps": 0,
+          "door": "wood"
+        }
+      ]
+    },
+    "osm:relation/18885570#1": {
+      "style": "utilitarian",
+      "height": 3,
+      "levels": 1,
+      "parts": null,
+      "absent": [
+        "towers"
+      ],
+      "facade": {
+        "material": "brick_tan",
+        "color": "#cfc4aa",
+        "trimMaterial": "metal_panel",
+        "trimColor": "#5f5b56",
+        "windowStyle": "none",
+        "features": [
+          "no_sign"
+        ]
+      },
+      "entrances": [
+        {
+          "at": [
+            755.4,
+            573.05
+          ],
+          "yaw": -3.127,
+          "main": true,
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.1,
+          "steps": 0
+        }
+      ],
+      "roof": {
+        "parapet": 0.2
+      }
+    }
+  }
+}

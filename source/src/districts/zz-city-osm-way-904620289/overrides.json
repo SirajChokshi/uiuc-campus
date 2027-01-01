@@ -1,0 +1,169 @@
+{
+ "buildings": {
+  "osm:way/904620289": {
+   "facade": {
+    "windowsAboveCover": true,
+    "features": []
+   },
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.0,
+    "yaw": -1.571,
+    "color": "#7c7e7c",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1272.6,
+        993.6
+       ],
+       [
+        1286.4,
+        993.6
+       ],
+       [
+        1286.4,
+        1001.4
+       ],
+       [
+        1272.6,
+        1001.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#7c7e7c",
+      "overhang": 0.5,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1281.2,
+        997.5
+       ],
+       [
+        1286.4,
+        997.5
+       ],
+       [
+        1286.4,
+        1004.0
+       ],
+       [
+        1281.2,
+        1004.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#7c7e7c",
+      "overhang": 0.5,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1272.6,
+        986.2
+       ],
+       [
+        1280.0,
+        986.2
+       ],
+       [
+        1280.0,
+        993.6
+       ],
+       [
+        1272.6,
+        993.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.0,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#7c7e7c",
+      "overhang": 0.35,
+      "elements": []
+     }
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ],
+   "entrances": [
+    {
+     "at": [
+      1276.9,
+      1001.9
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      1276.0,
+      1001.4
+     ],
+     "kind": "gabled",
+     "width": 1.6,
+     "setback": 1.2
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      1279.4,
+      1001.4
+     ],
+     "kind": "gabled",
+     "width": 1.6,
+     "setback": 1.2
+    }
+   ]
+  }
+ }
+}

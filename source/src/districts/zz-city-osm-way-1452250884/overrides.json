@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/1452250884": {
+   "height": 4.4,
+   "roof": {"shape":"flat","material":"membrane_dark","color":"#3a3b3e"},
+   "facade": {"material":"concrete","color":"#d3c9b6","trimMaterial":"concrete","trimColor":"#d3c9b6"},
+   "columns": [
+    {"kind":"piers","yaw":1.571,"order":"square","diameter":0.7,"spacing":3.45,"material":"concrete","color":"#d3c9b6","at":[524.2,374.65],"count":6}
+   ]
+  }
+ }
+}

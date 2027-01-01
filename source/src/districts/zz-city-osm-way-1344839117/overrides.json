@@ -1,0 +1,59 @@
+{
+  "buildings": {
+    "osm:way/1344839117": {
+      "confirmed": ["roof", "facade", "levels"],
+      "height": 3.7,
+      "levels": 1,
+      "groundFloorHeight": null,
+      "floorHeight": null,
+      "roof": {"shape": "gabled", "height": 2.2, "yaw": 0, "material": "roof_shingle", "color": "#6a5848", "overhang": 0.4, "variant": null},
+      "facade": {
+        "material": "siding",
+        "color": "#b5a694",
+        "trimMaterial": "paint",
+        "trimColor": "#f1efe9",
+        "frameColor": "#f2f0ea",
+        "sides": {
+          "N": null,
+          "E": null,
+          "W": null,
+          "S": {
+            "windowStyle": "paired",
+            "widthIsGroup": true,
+            "windowWidth": 1.8,
+            "windowHeight": 1.45,
+            "sillHeight": 0.85,
+            "bayWidth": 4.0,
+            "muntins": [1, 2]
+          }
+        },
+        "bays": null,
+        "glazing": null,
+        "groupSize": null,
+        "widthIsGroup": null,
+        "accent": null,
+        "surround": ["sill", "casing"],
+        "features": [],
+        "plinth": {"material": "concrete", "color": "#8f8b84", "height": 0.4},
+        "windowStyle": "punched",
+        "windowWidth": 0.95,
+        "windowHeight": 1.45,
+        "sillHeight": 0.85,
+        "bayWidth": 3.2,
+        "muntins": [1, 2]
+      },
+      "entrances": [
+        {
+          "at": [426.4, -1310.4],
+          "yaw": 3.14,
+          "main": true,
+          "treatment": "porch",
+          "width": 1.0,
+          "height": 2.1,
+          "door": "wood",
+          "doorColor": "#6e2420"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "buildings": {
+  "osm:way/904628477": {
+   "height": 5.4,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.6,
+    "yaw": 0,
+    "overhang": 0.5,
+    "elements": [
+     {"kind": "chimney", "at": [830.4, -10.3]}
+    ]
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": true,
+    "windowWidth": 1.5,
+    "windowHeight": 1.3,
+    "bayWidth": 3.8,
+    "sillHeight": 0.9,
+    "muntins": [2, 2],
+    "surround": ["sill"],
+    "bays": null,
+    "glazing": null,
+    "ground": null,
+    "top": null,
+    "sides": null,
+    "features": []
+   },
+   "entrances": [
+    {"at": [825.7, -15.4], "yaw": 1.571, "main": true, "treatment": "stoop", "width": 1.0, "steps": 3, "height": 2.1, "door": "wood"}
+   ],
+   "columns": [],
+   "floorHeight": null
+  }
+ }
+}

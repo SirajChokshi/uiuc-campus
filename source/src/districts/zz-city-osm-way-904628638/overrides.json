@@ -1,0 +1,95 @@
+{
+ "buildings": {
+  "osm:way/904628638": {
+   "height": 6.1,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.9,
+    "color": "#6a6863",
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [1176.4, -25.0],
+       [1188.3, -25.0],
+       [1188.3, -14.0],
+       [1176.4, -14.0]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.1,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#6a6863",
+      "height": 2.9,
+      "overhang": 0.5,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [1181.8, -20.3]
+       }
+      ]
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "N": {
+        "windowsAboveCover": true,
+        "sillHeight": 1.05,
+        "windowHeight": 1.45,
+        "bays": 3
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1176.6, -27.5],
+       [1188.1, -27.5],
+       [1188.1, -25.0],
+       [1176.6, -25.0]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.8,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#a3a29c",
+      "parapet": 0,
+      "elements": [],
+      "eaves": {
+       "depth": 0.25,
+       "thickness": 0.22
+      }
+     },
+     "levels": 1,
+     "facade": {
+      "windowHeight": 1.6,
+      "sillHeight": 1.2
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [1180.6, -13.6],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

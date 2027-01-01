@@ -1,0 +1,8 @@
+.gc-rebind-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; min-height: 44px; padding: 6px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.gc .gc-rebind-bar button.gc-btn { height: 28px; font-size: 14px; flex: none; }
+.gc .gc-rebind-bar button[hidden] { display: none; }
+.gc .gc-control kbd.gc-rebind { cursor: pointer; }
+.gc .gc-control kbd.gc-rebind.own { color: var(--gold); }
+.gc .gc-control kbd.gc-rebind:hover { background: rgba(190, 210, 240, 0.32); }
+.gc .gc-control kbd.gc-rebind.sel { box-shadow: 0 0 0 2px var(--accent); }
+.gc .gc-control kbd.gc-rebind.wait { background: var(--accent); color: #fff; }

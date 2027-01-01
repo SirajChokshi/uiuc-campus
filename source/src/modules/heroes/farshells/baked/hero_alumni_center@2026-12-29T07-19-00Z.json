@@ -1,0 +1,23 @@
+{
+ "hero": "hero_alumni_center",
+ "revision": "2026-12-29T07:19:00Z",
+ "level": 2,
+ "file": "modules/farshells/hero_alumni_center@2026-12-29T07-19-00Z.bin",
+ "bytes": 189001,
+ "print": {
+  "tris": 1984,
+  "box": [
+   -40.2,
+   -3.5,
+   -35.85,
+   29.78,
+   21.7,
+   30.65
+  ],
+  "area": 12071.8
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_alumni_center model (2026-12-29T07:19:00Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

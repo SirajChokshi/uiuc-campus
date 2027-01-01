@@ -1,0 +1,1 @@
+{let e=self;e.onmessage=async({data:{id:t,blob:n,opts:r}})=>{try{let i=await createImageBitmap(n,r);e.postMessage({id:t,img:i},[i])}catch{e.postMessage({id:t})}}}

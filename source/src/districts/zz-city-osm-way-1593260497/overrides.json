@@ -1,0 +1,89 @@
+{
+ "buildings": {
+  "osm:way/1593260497": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height"
+   ],
+   "height": 6,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.2,
+    "material": "standing_seam_metal",
+    "color": "#7892aa",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#e4e1d8",
+    "windowStyle": "none",
+    "trimMaterial": "paint",
+    "trimColor": "#8d9aa6",
+    "features": [
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#a8a59e",
+     "height": 0.3
+    },
+    "sides": {
+     "S": {
+      "material": "corrugated",
+      "color": "#e4e1d8",
+      "windowStyle": "none"
+     },
+     "E": {
+      "material": "corrugated",
+      "color": "#e4e1d8",
+      "windowStyle": "none"
+     },
+     "W": {
+      "material": "corrugated",
+      "color": "#e4e1d8",
+      "windowStyle": "none"
+     }
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "bays": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null
+   },
+   "entrances": [
+    {
+     "at": [
+      334.8,
+      1799
+     ],
+     "yaw": 0.01,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.6,
+     "door": "metal",
+     "doorColor": "#d6d6d2"
+    },
+    {
+     "at": [
+      336.7,
+      1813.1
+     ],
+     "yaw": -1.558,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.6,
+     "door": "metal",
+     "doorColor": "#d6d6d2"
+    }
+   ]
+  }
+ }
+}

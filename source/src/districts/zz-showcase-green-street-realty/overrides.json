@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/616755017": {
+   "confirmed": [
+    "facade.color",
+    "facade.windows",
+    "floorHeight",
+    "front",
+    "entrances"
+   ],
+   "height": 3.6,
+   "floorHeight": 3.6,
+   "groundFloorHeight": 3.6,
+   "absent": [
+    "hvac",
+    "chimney",
+    "signage",
+    "columns",
+    "towers"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3d3e40",
+    "parapet": 0,
+    "elements": [],
+    "height": null,
+    "yaw": null,
+    "overhang": null
+   },
+   "facade": {
+    "material": "brick_gloss",
+    "color": "#9a8c78",
+    "trimMaterial": "paint",
+    "trimColor": "#2f6442",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "frameColor": "#34363a",
+    "sides": null,
+    "weathering": 0.4,
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_cornice",
+     "no_clutter",
+     "no_sign",
+     "no_porch"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1377.607,
+        -360.58
+       ],
+       [
+        -1377.5,
+        -377.9
+       ],
+       [
+        -1336.3,
+        -377.6
+       ],
+       [
+        -1336.3,
+        -370
+       ],
+       [
+        -1343.7,
+        -370
+       ],
+       [
+        -1343.8,
+        -361.1
+       ],
+       [
+        -1357.001,
+        -361.217
+       ],
+       [
+        -1357.008,
+        -360.397
+       ],
+       [
+        -1363.128,
+        -360.452
+       ],
+       [
+        -1363.121,
+        -361.271
+       ],
+       [
+        -1366.04,
+        -361.297
+       ],
+       [
+        -1366.048,
+        -360.477
+       ]
+      ]
+     ],
+     "kind": "main",
+     "height": 3.6,
+     "levels": 1
+    }
+   ],
+   "panels": [],
+   "bands": [],
+   "entrances": [
+    {
+     "at": [
+      -1364.58,
+      -361.28
+     ],
+     "yaw": 3.133,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.2,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -1340.0,
+      -370.0
+     ],
+     "yaw": 3.1416,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#6f6b66"
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "green-street-realty": {
+   "detail": {
+    "wallColor": "#9a8c78",
+    "base": "#2f3133",
+    "frame": "#2f3133",
+    "band": "#9a8c78",
+    "h": 3.2,
+    "openings": "s11.12 g1 d g1 s2.48",
+    "entryW": 2.92,
+    "feats": [
+     "plain"
+    ],
+    "wall": "brick",
+    "type": "channel",
+    "mount": "hidden"
+   }
+  }
+ }
+}

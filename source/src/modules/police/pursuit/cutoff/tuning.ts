@@ -1,0 +1,22 @@
+
+export const UNITS = [0, 0, 1, 2, 2, 3];
+export const EVERY = [0, 0, 16, 9, 7, 6];
+export const OPENING = [0, 0, 6, 2.5, 2, 1.5];
+export const HOLD = [0, 0, 9, 5, 4, 3.5];
+export const NOTICE = 5;
+export const AIM = 7.5;
+export const BREATHER = [0, 0, 14, 10, 8, 6];
+export const WRONG_FOOT = [0, 0, 4, 3.2, 2.6, 2.2];
+export const DODGE_CREDIT = 0.2, BLOCK_CREDIT = 0.2;
+export const DODGE_LOOSEN = 0.4;
+export const DODGE_QUIET = 5;
+export const RUN_IN = 21;
+export const MEET_PACE = 7;
+export const LINGER = 6;
+export const SPAWN_NEAR = 100, SPAWN_FAR = 320;
+export const HORIZON = 420;
+export const BLOCK_OPEN = 140;
+export const BLOCK_PATIENCE = 5;
+export const BLOCK_FAR = 250;
+export const DRIVE_IN_EVERY = 3;
+export const BLOCK_RETRY = [0, 0, 0, 22, 18, 14];

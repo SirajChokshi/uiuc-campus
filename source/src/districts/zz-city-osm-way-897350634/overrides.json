@@ -1,0 +1,62 @@
+{
+ "buildings": {
+  "osm:way/897350634": {
+   "style": "residential_vernacular",
+   "height": 5.0,
+   "floorHeight": null,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 3.2,
+    "material": "roof_shingle",
+    "color": "#8a8b8e",
+    "overhang": 0.45,
+    "yaw": 1.5708
+   },
+   "facade": {
+    "glazing": null,
+    "frameColor": "#eeeeea",
+    "features": [],
+    "windowStyle": "punched",
+    "groupSize": null,
+    "widthIsGroup": null,
+    "windowWidth": 1.0,
+    "windowHeight": 1.4,
+    "bayWidth": 3.4,
+    "sillHeight": 0.8,
+    "muntins": [1, 2],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "trimColor": "#eeeeea",
+    "sides": null,
+    "ground": null,
+    "top": null,
+    "bays": 4
+   },
+   "dormers": [
+    {
+     "side": "N",
+     "kind": "shed",
+     "width": 5.5,
+     "height": 1.5,
+     "windowStyle": "grouped",
+     "windowWidth": 3.6
+    }
+   ],
+   "entrances": [
+    {
+     "at": [1415, 228.5],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

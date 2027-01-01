@@ -1,0 +1,8 @@
+{"buildings": {"osm:way/618861352": {
+  "height": 2.7,
+  "front": 0,
+  "roof": {"shape":"gabled","height":1.4,"yaw":0.0,"material":"roof_shingle","color":"#4b4e4a","overhang":0.3},
+  "entrances": [
+   {"at":[-1626.6,-129.2],"yaw":0,"kind":"garage","treatment":"flush","width":2.8,"height":2.2,"door":"overhead","main":true}
+  ]
+}}}

@@ -1,0 +1,99 @@
+{
+ "buildings": {
+  "osm:way/614573907": {
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "height": 6.4,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#7a6656",
+    "overhang": 0.5,
+    "height": 3.9,
+    "yaw": -0.03
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-1557.9, -679.9],
+       [-1545.2, -680.3],
+       [-1544.9, -670.9],
+       [-1557.6, -670.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.4,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#7a6656",
+      "overhang": 0.5,
+      "height": 3.9,
+      "yaw": -0.03,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [-1550.8, -677]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [-1561.6, -679.8],
+       [-1557.9, -679.9],
+       [-1557.7, -672.5],
+       [-1561.4, -672.4]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#45474a",
+      "parapet": 0.2
+     }
+    }
+   ],
+   "facade": {
+    "material": "siding",
+    "color": "#e6e5e0",
+    "surround": [
+     "casing"
+    ]
+   },
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.2,
+     "sillHeight": 0.5,
+     "muntins": [1, 2]
+    }
+   ],
+   "dormers": [
+    {
+     "side": "E",
+     "part": 0,
+     "kind": "gabled",
+     "width": 3.0,
+     "height": 1.4,
+     "setback": 1.0,
+     "windowStyle": "punched",
+     "windowWidth": 1.2,
+     "windowHeight": 1.0
+    }
+   ]
+  }
+ }
+}

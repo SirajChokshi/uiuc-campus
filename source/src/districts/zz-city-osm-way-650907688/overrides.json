@@ -1,0 +1,39 @@
+{
+  "buildings": {
+    "osm:way/650907688": {
+      "yearBuilt": 2015,
+      "height": 4.7,
+      "levels": 1,
+      "style": "chain_prototype",
+      "roof": {"shape": "flat", "material": "membrane_dark", "color": "#756e74", "parapet": 0.35},
+      "facade": {
+        "accent": null,
+        "windowWidth": null,
+        "windowHeight": null,
+        "bayWidth": null,
+        "sillHeight": null,
+        "glazing": null,
+        "sides": null,
+        "material": "stucco",
+        "color": "#c2bdb4",
+        "trimMaterial": "paint",
+        "trimColor": "#3a3d42",
+        "windowStyle": "none",
+        "frameColor": "#26282b",
+        "glassColor": "#3b444a",
+        "features": ["no_cornice", "no_sign"],
+        "plinth": {"material": "painted_brick", "color": "#a29c94", "height": 0.8}
+      },
+      "parts": [
+        {"polygon": [[[1566.3, -971.2], [1590.2, -971.66], [1590.4, -961.26], [1577.0, -961.0], [1577.02, -959.9], [1573.32, -959.83], [1573.28, -961.73], [1566.48, -961.6]]], "minHeight": 0, "height": 4.7, "kind": "main", "levels": 1, "roof": {"shape": "flat", "material": "membrane_dark", "color": "#756e74", "parapet": 0.35, "elements": [{"kind": "hvac", "at": [1572.4, -966.32]}, {"kind": "hvac", "at": [1584.88, -967.06]}]}, "facade": {}},
+        {"polygon": [[[1566.48, -961.6], [1573.28, -961.73], [1573.32, -959.83], [1571.72, -959.8], [1571.7, -960.9], [1566.5, -960.8]]], "minHeight": 3.15, "height": 4.7, "kind": "other", "levels": 1, "roof": {"shape": "flat", "material": "membrane_dark", "color": "#756e74", "parapet": 0.35, "elements": []}, "facade": {"plinth": {"height": 0}}},
+        {"polygon": [[[1563.91, -970.55], [1566.31, -970.6], [1566.48, -961.6], [1564.09, -961.56]]], "minHeight": 0, "height": 2.65, "kind": "addition", "levels": 1, "roof": {"shape": "skillion", "height": 0.4, "slopeYaw": 1.59, "material": "roof_metal", "color": "#93b5a0", "elements": [], "overhang": 0}, "facade": {"plinth": {"material": "painted_brick", "color": "#a29c94", "height": 1.1}}}
+      ],
+      "entrances": [
+        {"at": [1573.3, -960.63], "yaw": 1.59, "main": true, "treatment": "flush", "door": "glass", "doorColor": "#26282b", "width": 1.0, "height": 2.1, "steps": 2},
+        {"at": [1590.34, -964.16], "yaw": -1.5516, "main": false, "kind": "service", "treatment": "flush", "door": "metal", "doorColor": "#6b6d70", "width": 1.0, "height": 2.1, "steps": 0}
+      ],
+      "confirmed": ["facade.color", "facade.sides", "facade.windows", "roof.color", "roof.material"]
+    }
+  }
+}

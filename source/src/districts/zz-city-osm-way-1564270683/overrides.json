@@ -1,0 +1,29 @@
+{
+ "buildings": {
+  "osm:way/1564270683": {
+   "kind": "shed",
+   "height": 2.5,
+   "roof": {
+    "yaw": -1.571,
+    "height": 0.8,
+    "color": "#55575a"
+   },
+   "entrances": [
+    {
+     "at": [
+      1544.9,
+      821.3
+     ],
+     "yaw": 3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.4,
+     "height": 2.0,
+     "door": "wood",
+     "doorColor": "#b8b0a0",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

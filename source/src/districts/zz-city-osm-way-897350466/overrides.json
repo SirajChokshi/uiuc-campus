@@ -1,0 +1,123 @@
+{
+ "buildings": {
+  "osm:way/897350466": {
+   "confirmed": [
+    "roof",
+    "levels",
+    "parts"
+   ],
+   "height": 4.2,
+   "levels": 1,
+   "floorHeight": 4.2,
+   "columns": null,
+   "style": "craftsman",
+   "roof": {
+    "shape": "gabled",
+    "height": 4.0,
+    "yaw": -1.5708,
+    "color": "#66696c",
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 1.1,
+    "windowHeight": 1.6,
+    "sillHeight": 1.2,
+    "bayWidth": 3.6,
+    "bays": 3,
+    "muntins": [
+     1,
+     2
+    ],
+    "glazing": null,
+    "features": [
+     "porch"
+    ],
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1433.0,
+        532.0
+       ],
+       [
+        1444.6,
+        532.0
+       ],
+       [
+        1444.6,
+        541.8
+       ],
+       [
+        1433.0,
+        541.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "material": "roof_shingle",
+      "color": "#66696c",
+      "overhang": 0.5,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1437.0,
+         540.6
+        ]
+       }
+      ],
+      "yaw": -1.5708
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "N",
+     "kind": "shed",
+     "width": 7.0,
+     "height": 1.9,
+     "setback": 1.0,
+     "windowStyle": "grouped",
+     "windowWidth": 4.2,
+     "windowHeight": 1.2
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 1.4,
+     "sillHeight": 0.2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1438.8,
+      531.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

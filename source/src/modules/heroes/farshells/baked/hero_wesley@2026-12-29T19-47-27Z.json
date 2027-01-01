@@ -1,0 +1,23 @@
+{
+ "hero": "hero_wesley",
+ "revision": "2026-12-29T19:47:27Z",
+ "level": 2,
+ "file": "modules/farshells/hero_wesley@2026-12-29T19-47-27Z.bin",
+ "bytes": 154278,
+ "print": {
+  "tris": 2019,
+  "box": [
+   -34.99,
+   -3.8,
+   -55.39,
+   32.79,
+   60.2,
+   26.91
+  ],
+  "area": 12587.2
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_wesley model (2026-12-29T19:47:27Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

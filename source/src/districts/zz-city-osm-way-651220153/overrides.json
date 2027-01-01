@@ -1,0 +1,15 @@
+{"buildings": {"osm:way/651220153": {
+  "confirmed": ["facade","levels"],
+  "height": 8.6,
+  "floorHeight": 2.86,
+  "groundFloorHeight": null,
+  "roof": {"shape":"gabled","height":1.4,"yaw":0.0,"overhang":0.5,"variant":null},
+  "facade": {"color":"#7aaad4","trimColor":"#f6f7f5","slabBand":{"thickness":0},"features":[],"plinth":{"height":0.15},"windowStyle":"punched","windowWidth":0.85,"windowHeight":1.5,"sillHeight":0.75,"bayWidth":4.6,"muntins":[1,2],"surround":["shutters"],"shutterColor":"#eef0f0","frameColor":"#f4f4f2","glazing":null,"sides":{"E":{"windowStyle":"none"},"S":{"bays":2,"bayWidth":5.2},"N":{"bays":2,"bayWidth":5.2}}},
+  "gables": [
+   {"windowStyle":"none"}
+  ],
+  "entrances": [
+   {"at":[1169.78,-800.6],"yaw":-1.57,"main":true,"treatment":"flush","width":0.95,"height":2.1,"steps":0,"door":"metal","doorColor":"#f2f2ee"},
+   {"at":[1169.75,-805.6],"yaw":-1.57,"treatment":"stoop","width":0.95,"height":2.1,"steps":6,"door":"metal","doorColor":"#f2f2ee"}
+  ]
+}}}

@@ -1,0 +1,117 @@
+{
+ "buildings": {
+  "osm:way/897350687": {
+   "style": "colonial_revival",
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        960.5,
+        826.8
+       ],
+       [
+        971,
+        826.8
+       ],
+       [
+        971,
+        834
+       ],
+       [
+        960.5,
+        834
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#55504b",
+      "overhang": 0.3,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        971,
+        826.8
+       ],
+       [
+        974.95,
+        826.8
+       ],
+       [
+        974.95,
+        834
+       ],
+       [
+        971,
+        834
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.8,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#55504b",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "trimColor": "#f2efe8",
+    "frameColor": "#f2efe8",
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing",
+     "shutters"
+    ],
+    "shutterColor": "#3d4a40",
+    "glazing": null
+   },
+   "entrances": [
+    {
+     "at": [
+      965.4,
+      834.5
+     ],
+     "yaw": 3.128,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

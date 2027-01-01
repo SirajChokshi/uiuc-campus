@@ -1,0 +1,247 @@
+{
+ "buildings": {
+  "osm:way/265508791": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#3a3b3e",
+    "parapet": 0.35,
+    "elements": []
+   },
+   "facade": {
+    "weathering": 0.2,
+    "material": "brick_crisp_neutral",
+    "color": "#c28c64",
+    "trimColor": "#f2e8d4",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "surround": [],
+    "frameColor": "#3a3634",
+    "ground": {
+     "material": "brick_crisp_neutral",
+     "color": "#c28c64"
+    },
+    "features": [
+     "storefront",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "sides": {
+     "S": {
+      "material": "brick_blend",
+      "color": "#9e6a5a",
+      "windowStyle": "none",
+      "surround": [],
+      "ground": {
+       "material": "brick_blend",
+       "color": "#9e6a5a",
+       "windowStyle": "none",
+       "surround": []
+      }
+     }
+    }
+   },
+   "panels": [
+    {
+     "side": "N",
+     "span": [
+      0.03061,
+      0.29081
+     ],
+     "heights": [
+      5.0,
+      9.2
+     ],
+     "bays": 3,
+     "windowStyle": "punched",
+     "windowWidth": 1.12,
+     "windowHeight": 2.8,
+     "sillHeight": 0.53,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "recessDepth": 0.2,
+     "frameColor": "#3a3634",
+     "glassColor": "#46525e"
+    },
+    {
+     "side": "N",
+     "span": [
+      0.35204,
+      0.61224
+     ],
+     "heights": [
+      5.0,
+      9.2
+     ],
+     "bays": 3,
+     "windowStyle": "punched",
+     "windowWidth": 1.12,
+     "windowHeight": 2.8,
+     "sillHeight": 0.53,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "recessDepth": 0.2,
+     "frameColor": "#3a3634",
+     "glassColor": "#46525e"
+    },
+    {
+     "side": "N",
+     "span": [
+      0.67346,
+      0.93366
+     ],
+     "heights": [
+      5.0,
+      9.2
+     ],
+     "bays": 3,
+     "windowStyle": "punched",
+     "windowWidth": 1.12,
+     "windowHeight": 2.8,
+     "sillHeight": 0.53,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "recessDepth": 0.2,
+     "frameColor": "#3a3634",
+     "glassColor": "#46525e"
+    },
+    {
+     "side": "S",
+     "span": [
+      0.86929,
+      0.94797
+     ],
+     "heights": [
+      6.63,
+      7.83
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.95,
+     "windowHeight": 0.6,
+     "sillHeight": 0.3,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "recessDepth": 0.12,
+     "frameColor": "#3a3532",
+     "glassColor": "#3a4650"
+    },
+    {
+     "side": "S",
+     "span": [
+      0.1269,
+      0.20812
+     ],
+     "heights": [
+      5.7,
+      7.8999999999999995
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.6,
+     "sillHeight": 0.3,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [],
+     "recessDepth": 0.12,
+     "frameColor": "#3a3532",
+     "glassColor": "#3a4650"
+    }
+   ],
+   "parapets": [
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.31122,
+      0.65305
+     ],
+     "rise": 0.36,
+     "trimColor": "#b9b2a6"
+    }
+   ],
+   "signs": [
+    {
+     "text": "mia ZA's",
+     "style": "awning",
+     "color": "#ffffff",
+     "background": "#1c1c1e",
+     "yaw": 0,
+     "width": 8,
+     "height": 1.8,
+     "mountHeight": 3,
+     "font": "sans",
+     "at": [
+      -172.8,
+      -301.1
+     ]
+    },
+    {
+     "text": "ZA's / Shawarma Joint",
+     "style": "blade",
+     "color": "#ffffff",
+     "background": "#1f1f20",
+     "yaw": 0,
+     "width": 0.8,
+     "height": 2.8,
+     "mountHeight": 5.5
+    },
+    {
+     "text": "SHAWARMA JOINT",
+     "style": "channel_letters",
+     "color": "#e2e5e8",
+     "background": "#3f4350",
+     "yaw": 0,
+     "width": 4.5,
+     "height": 1,
+     "mountHeight": 4,
+     "lit": true,
+     "font": "serif",
+     "at": [
+      -179.2,
+      -301.2
+     ]
+    },
+    {
+     "text": "Teamoji",
+     "style": "channel_letters",
+     "color": "#ffffff",
+     "background": "#7a4a3a",
+     "yaw": 0,
+     "width": 3.5,
+     "height": 0.52,
+     "mountHeight": 3.1,
+     "lit": true,
+     "font": "script",
+     "at": [
+      -185.7,
+      -301.2
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "buildings": {
+  "osm:way/614573900": {
+   "height": 6.2,
+   "floorHeight": null,
+   "confirmed": ["roof"],
+   "roof": {"shape": "hipped", "height": 2.0, "material": "roof_shingle", "color": "#6a6e70", "overhang": 0.45, "yaw": null}
+  }
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "buildings": {
+  "osm:way/366374369": {
+   "height": 9.1,
+   "groundFloorHeight": 4.2,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#45454a",
+    "parapet": 0.6,
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [
+       1579,
+       -485
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#a85c50",
+    "trimMaterial": "cast_stone",
+    "trimColor": "#c4bcae",
+    "features": [
+     "cornice",
+     "piers",
+     "brackets",
+     "belt",
+     "pilasters",
+     "storefront",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "panels": [
+    {
+     "side": "W",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [
+      1565.531,
+      -488.349
+     ],
+     "width": 1.2,
+     "heights": [
+      5.0,
+      7.5
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 2.2,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#b8b2a6",
+     "recessDepth": 0.2
+    },
+    {
+     "side": "W",
+     "at": [
+      1565.577,
+      -486.05
+     ],
+     "width": 1.2,
+     "heights": [
+      5.0,
+      7.5
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 2.2,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#b8b2a6",
+     "recessDepth": 0.2
+    },
+    {
+     "side": "W",
+     "at": [
+      1565.623,
+      -483.75
+     ],
+     "width": 1.2,
+     "heights": [
+      5.0,
+      7.5
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 2.2,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#b8b2a6",
+     "recessDepth": 0.2
+    },
+    {
+     "side": "W",
+     "at": [
+      1565.669,
+      -481.451
+     ],
+     "width": 1.2,
+     "heights": [
+      5.0,
+      7.5
+     ],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 2.2,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#b8b2a6",
+     "recessDepth": 0.2
+    },
+    {
+     "side": "E",
+     "heights": [
+      4.8,
+      7.0
+     ],
+     "bays": 2,
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.7,
+     "sillHeight": 0.2,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#4a4440"
+    },
+    {
+     "material": "siding",
+     "color": "#a8a299",
+     "side": "W",
+     "at": [
+      1565.6,
+      -484.9
+     ],
+     "width": 9.7,
+     "heights": [
+      0,
+      3.9
+     ],
+     "windowStyle": "none"
+    },
+    {
+     "material": "siding",
+     "color": "#a8a299",
+     "side": "W",
+     "at": [
+      1565.552,
+      -487.301
+     ],
+     "width": 4.2,
+     "heights": [
+      1.0,
+      2.85
+     ],
+     "bays": 3,
+     "windowStyle": "punched",
+     "windowWidth": 1.05,
+     "windowHeight": 1.55,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#5a4038",
+     "recessDepth": 0.12
+    },
+    {
+     "material": "siding",
+     "color": "#a8a299",
+     "side": "W",
+     "at": [
+      1565.624,
+      -483.701
+     ],
+     "width": 2.6,
+     "heights": [
+      0,
+      2.8
+     ],
+     "depth": -1.4,
+     "doors": true,
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1565.1,
+      -483.7
+     ],
+     "yaw": 1.591,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "glazed_wood",
+     "doorColor": "#4a3a30",
+     "steps": 0
+    },
+    {
+     "at": [
+      1565.675,
+      -481.152
+     ],
+     "yaw": 1.591,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.15,
+     "door": "wood",
+     "doorColor": "#b8b2a8",
+     "steps": 0
+    }
+   ],
+   "absent": [
+    "signage",
+    "columns"
+   ],
+   "confirmed": [
+    "facade",
+    "height"
+   ]
+  }
+ }
+}

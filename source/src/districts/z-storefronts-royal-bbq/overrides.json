@@ -1,0 +1,16 @@
+{
+  "buildings": {
+    "osm:way/304023319": {
+      "interim": true,
+      "entrances": [
+        {"at": [-375.55, -318.75], "yaw": -3.129, "main": true, "name": "510 E Green", "treatment": "recessed", "width": 1.0, "height": 2.5, "steps": 0, "door": "glass", "doorColor": "#b4b8bc"},
+        {"at": [-379.3, -318.6], "yaw": -3.129, "name": "Royal BBQ", "kind": "storefront", "treatment": "flush", "width": 1.9, "height": 2.3, "door": "glass"}
+      ],
+      "signs": [
+        {"text": "Royal BBQ", "style": "channel_letters", "color": "#e2562a", "background": "#b09a78", "yaw": -3.142, "width": 4.8, "height": 1.1, "mountHeight": 2.9, "lit": true, "at": [-379.3, -319.1]},
+        {"text": "Royal BBQ", "style": "blade", "color": "#f0c46a", "background": "#3a1512", "yaw": -3.142, "width": 0.6, "height": 1.6, "mountHeight": 3.3, "lit": true, "font": "serif"},
+        {"text": "JSM", "style": "plaque", "color": "#444444", "background": "#f2f2f0", "yaw": -3.142, "width": 0.9, "height": 0.6, "mountHeight": 3, "lit": false, "at": [-375.55, -319.19]}
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/899057262": {
+   "confirmed": ["roof", "height"],
+   "height": 3.0,
+   "roof": {
+    "shape": "pyramidal",
+    "height": 0.7,
+    "yaw": null,
+    "material": "roof_metal",
+    "color": "#c4c6c8",
+    "overhang": 0.25
+   },
+   "facade": {
+    "material": "composite_panel",
+    "color": "#d9d8d2",
+    "trimMaterial": "steel",
+    "trimColor": "#6f7375",
+    "windowStyle": "none",
+    "features": ["no_clutter", "no_sign"]
+   },
+   "entrances": []
+  }
+ }
+}

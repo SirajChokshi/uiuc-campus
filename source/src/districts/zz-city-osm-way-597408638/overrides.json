@@ -1,0 +1,111 @@
+{
+ "buildings": {
+  "osm:way/597408638": {
+   "confirmed": ["roof", "levels", "front", "entrances"],
+   "height": 5.0,
+   "levels": 2,
+   "floorHeight": 2.5,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#9a9da2",
+    "overhang": 0.4,
+    "height": 2.1,
+    "yaw": 0
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [[ [-485.4, -1121.2], [-480.6, -1121.2], [-480.6, -1111.65], [-485.4, -1111.65]]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#9a9da2",
+      "overhang": 0.4,
+      "height": 2.1,
+      "yaw": 0
+     },
+     "facade": {
+      "bays": 2
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [[ [-480.6, -1118.6], [-473.15, -1118.6], [-473.15, -1111.65], [-480.6, -1111.65]]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#9a9da2",
+      "overhang": 0.4,
+      "height": 2.1,
+      "yaw": -1.571
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [[ [-482.7, -1121.2], [-482.7, -1123.0], [-476.5, -1123.1], [-476.5, -1122.3], [-473.2, -1122.3], [-473.15, -1118.6], [-480.6, -1118.6], [-480.6, -1121.2]]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d8d8d4",
+      "parapet": 0.2
+     }
+    }
+   ],
+   "facade": {
+    "bays": null,
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.4,
+    "bayWidth": 3.2,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "features": ["porch"],
+    "sides": {
+     "N": {
+      "windowStyle": "punched",
+      "windowHeight": 1.4,
+      "bayWidth": 3.4,
+      "glazing": null
+     },
+     "E": {
+      "windowStyle": "punched",
+      "windowHeight": 1.4,
+      "bayWidth": 3.4,
+      "glazing": null
+     },
+     "W": {
+      "windowStyle": "punched",
+      "windowHeight": 1.4,
+      "bayWidth": 3.4,
+      "glazing": null
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [-477.0, -1111.2],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "height": 2.1,
+     "door": "wood",
+     "steps": 3
+    }
+   ]
+  }
+ }
+}

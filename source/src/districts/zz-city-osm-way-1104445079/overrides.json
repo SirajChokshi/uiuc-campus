@@ -1,0 +1,219 @@
+{
+ "buildings": {
+  "osm:way/1104445079": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height"
+   ],
+   "height": 3.0,
+   "floorHeight": 3.0,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 1.9,
+    "material": "roof_metal",
+    "color": "#3a3c3f",
+    "overhang": 0.4,
+    "yaw": 0
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#ecebe6",
+    "trimMaterial": "paint",
+    "trimColor": "#ecebe6",
+    "bays": null,
+    "glazing": null,
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowStyle": "paired",
+    "windowWidth": 1.9,
+    "windowHeight": 1.0,
+    "sillHeight": 1.2,
+    "bayWidth": 3.6,
+    "muntins": [
+     2,
+     2
+    ],
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "plinth": {
+     "material": "concrete",
+     "color": "#a8a59e",
+     "height": 0.3
+    },
+    "sides": {
+     "S": {
+      "windowStyle": "none"
+     },
+     "E": {
+      "windowStyle": "paired",
+      "windowWidth": 1.9,
+      "windowHeight": 1.0,
+      "sillHeight": 1.2,
+      "bayWidth": 4.5,
+      "muntins": [
+       2,
+       2
+      ],
+      "surround": [],
+      "frameColor": "#eeeeea",
+      "groupSize": 2,
+      "widthIsGroup": true
+     },
+     "W": {
+      "windowStyle": "paired",
+      "windowWidth": 1.9,
+      "windowHeight": 1.0,
+      "sillHeight": 1.2,
+      "bayWidth": 4.5,
+      "muntins": [
+       2,
+       2
+      ],
+      "surround": [],
+      "frameColor": "#eeeeea",
+      "groupSize": 2,
+      "widthIsGroup": true
+     },
+     "N": {
+      "windowStyle": "paired",
+      "windowWidth": 1.9,
+      "windowHeight": 1.0,
+      "sillHeight": 1.2,
+      "bayWidth": 6,
+      "muntins": [
+       2,
+       2
+      ],
+      "surround": [],
+      "frameColor": "#eeeeea",
+      "groupSize": 2,
+      "widthIsGroup": true,
+      "bays": 3
+     }
+    },
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      558.9,
+      1989.0
+     ],
+     "yaw": 3.142,
+     "treatment": "recessed",
+     "width": 1.6,
+     "height": 2.3,
+     "door": "metal",
+     "doorColor": "#2e2c2a",
+     "main": true
+    },
+    {
+     "at": [
+      567,
+      1975.8
+     ],
+     "yaw": -1.555,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#e8e6e0"
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      552.9,
+      1988.6
+     ],
+     "width": 2.2,
+     "windowStyle": "paired",
+     "windowWidth": 1.7,
+     "windowHeight": 1.0,
+     "sillHeight": 1.2,
+     "bayWidth": 2.2,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#eeeeea",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "bays": 1,
+     "recessDepth": 0.12
+    },
+    {
+     "at": [
+      555.9,
+      1988.6
+     ],
+     "width": 2.2,
+     "windowStyle": "paired",
+     "windowWidth": 1.7,
+     "windowHeight": 1.0,
+     "sillHeight": 1.2,
+     "bayWidth": 2.2,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#eeeeea",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "bays": 1,
+     "recessDepth": 0.12
+    },
+    {
+     "at": [
+      561.9,
+      1988.6
+     ],
+     "width": 2.2,
+     "windowStyle": "paired",
+     "windowWidth": 1.7,
+     "windowHeight": 1.0,
+     "sillHeight": 1.2,
+     "bayWidth": 2.2,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#eeeeea",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "bays": 1,
+     "recessDepth": 0.12
+    },
+    {
+     "at": [
+      564.9,
+      1988.6
+     ],
+     "width": 2.2,
+     "windowStyle": "paired",
+     "windowWidth": 1.7,
+     "windowHeight": 1.0,
+     "sillHeight": 1.2,
+     "bayWidth": 2.2,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#eeeeea",
+     "groupSize": 2,
+     "widthIsGroup": true,
+     "bays": 1,
+     "recessDepth": 0.12
+    }
+   ]
+  }
+ }
+}

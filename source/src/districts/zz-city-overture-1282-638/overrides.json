@@ -1,0 +1,106 @@
+{
+ "buildings": {
+  "overture:-1282_638": {
+   "kind": "utility",
+   "height": 2.6,
+   "levels": 1,
+   "absent": ["signage", "hvac", "chimney"],
+   "entrances": [
+    {
+     "at": [-1278.2, 634.4],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.9,
+     "height": 2.0,
+     "door": "metal",
+     "doorColor": "#9da1a1"
+    }
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#b4b6b2",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#b4b6b2",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#b4b6b2",
+    "windowStyle": "none",
+    "bays": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "glazing": null,
+    "sillHeight": null,
+    "features": ["no_clutter", "no_cornice"]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-1286.2, 633.0],
+       [-1278.2, 633.0],
+       [-1278.2, 642.2],
+       [-1286.2, 642.2]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 0.35,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#a5a39c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "concrete",
+      "color": "#a5a39c",
+      "trimColor": "#a5a39c",
+      "windowStyle": "none",
+      "features": ["no_clutter", "no_cornice"],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1281.8, 633.6],
+       [-1278.2, 633.6],
+       [-1278.2, 635.2],
+       [-1281.8, 635.2]
+      ]
+     ],
+     "minHeight": 0.3,
+     "height": 2.6,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#b4b6b2",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#b4b6b2",
+      "trimColor": "#b4b6b2",
+      "windowStyle": "none",
+      "features": ["no_clutter", "no_cornice"],
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ]
+  }
+ }
+}

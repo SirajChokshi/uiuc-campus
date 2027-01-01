@@ -1,0 +1,36 @@
+{
+ "buildings": {
+  "osm:way/904628482": {
+   "roof": {
+    "shape": "pyramidal",
+    "color": "#5c534d",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1477.3,
+       -25.8
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1473.4,
+      -21.1
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

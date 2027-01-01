@@ -1,0 +1,15 @@
+{
+  "buildings": {
+    "osm:way/1335086830": {
+      "confirmed": ["roof"],
+      "height": 3.5,
+      "floorHeight": null,
+      "roof": {"shape": "gabled", "height": 1.6, "yaw": 0, "material": "roof_shingle", "color": "#8a8d8e", "overhang": 0.4, "elements": [], "variant": null},
+      "parts": [
+        {"polygon": [[[103.8, -1572.6], [111.2, -1572.6], [111.2, -1563.9], [103.8, -1563.9]]], "minHeight": 0, "height": 3.5, "levels": 1, "kind": "main", "roof": {"shape": "gabled", "height": 1.6, "yaw": 0, "material": "roof_shingle", "color": "#8a8d8e", "overhang": 0.4, "elements": []}},
+        {"polygon": [[[98.4, -1572.6], [103.8, -1572.6], [103.8, -1563.9], [98.4, -1563.9]]], "minHeight": 0, "height": 3.0, "levels": 1, "kind": "connector", "roof": {"shape": "skillion", "height": 0.5, "slopeYaw": 1.5708, "material": "roof_shingle", "color": "#8a8d8e", "overhang": 0.3, "elements": [{"kind": "solar", "at": [100.6, -1570.2]}, {"kind": "solar", "at": [100.6, -1566.4]}]}},
+        {"polygon": [[[92.7, -1570.3], [98.4, -1570.3], [98.4, -1562.4], [92.7, -1562.4]]], "minHeight": 0, "height": 2.7, "levels": 1, "kind": "addition", "roof": {"shape": "gabled", "height": 0.8, "yaw": 0, "material": "roof_shingle", "color": "#8a8d8e", "overhang": 0.4, "elements": []}}
+      ]
+    }
+  }
+}

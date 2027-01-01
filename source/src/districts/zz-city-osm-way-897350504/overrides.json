@@ -1,0 +1,188 @@
+{
+ "buildings": {
+  "osm:way/897350504": {
+   "style": "bungalow",
+   "height": 3.4,
+   "levels": 1,
+   "floorHeight": null,
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 3.1,
+    "yaw": -1.571,
+    "color": "#968b7e",
+    "overhang": 0.6
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#c8bfa8",
+    "trimMaterial": "wood",
+    "trimColor": "#f1efe9",
+    "sides": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "glazing": null,
+    "windowStyle": "punched",
+    "windowWidth": 0.85,
+    "windowHeight": 1.45,
+    "bayWidth": 3.6,
+    "sillHeight": 0.95,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#f1efe9",
+    "features": [
+     "no_porch"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1106.0,
+        425.5
+       ],
+       [
+        1117.8,
+        425.5
+       ],
+       [
+        1117.8,
+        432.6
+       ],
+       [
+        1106.0,
+        432.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.1,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#968b7e",
+      "overhang": 0.6,
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       },
+       "W": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1111.4,
+        432.6
+       ],
+       [
+        1115.2,
+        432.6
+       ],
+       [
+        1115.2,
+        435.8
+       ],
+       [
+        1111.4,
+        435.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.35,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.75,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#968b7e",
+      "overhang": 0.6,
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       },
+       "W": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1110.1,
+        421.7
+       ],
+       [
+        1117.0,
+        421.7
+       ],
+       [
+        1117.0,
+        425.5
+       ],
+       [
+        1110.1,
+        425.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#968b7e",
+      "overhang": 0.6,
+      "elements": []
+     }
+    }
+   ],
+   "gables": [],
+   "entrances": [
+    {
+     "at": [
+      1106.0,
+      429.05
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#6b4a36"
+    }
+   ]
+  }
+ }
+}

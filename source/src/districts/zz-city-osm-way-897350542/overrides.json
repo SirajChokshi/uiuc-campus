@@ -1,0 +1,128 @@
+{
+ "buildings": {
+  "osm:way/897350542": {
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "floorHeight": 3.3,
+   "roof": {
+    "color": "#4c4f4e",
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1474.8,
+       288.2
+      ]
+     }
+    ],
+    "height": 2.8,
+    "overhang": 0.6
+   },
+   "columns": null,
+   "facade": {
+    "sillHeight": 1.2,
+    "sides": {
+     "E": {
+      "windowStyle": "paired",
+      "groupSize": 2,
+      "widthIsGroup": false,
+      "windowWidth": 0.85,
+      "windowHeight": 1.5,
+      "bayWidth": 4.6,
+      "sillHeight": 1.1,
+      "bays": 3,
+      "muntins": [
+       3,
+       2
+      ],
+      "surround": [
+       "casing"
+      ]
+     },
+     "W": {
+      "windowStyle": "paired",
+      "groupSize": 2,
+      "widthIsGroup": false,
+      "windowWidth": 0.85,
+      "windowHeight": 1.5,
+      "bayWidth": 4.6,
+      "sillHeight": 1.1,
+      "bays": 3,
+      "muntins": [
+       3,
+       2
+      ],
+      "surround": [
+       "casing"
+      ]
+     }
+    },
+    "windowHeight": 1.5,
+    "windowWidth": 0.85,
+    "bayWidth": 4.8,
+    "muntins": [
+     3,
+     2
+    ],
+    "features": [
+     "no_porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1474.6,
+      299
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 1,
+     "height": 2.05,
+     "door": "glazed_wood",
+     "doorColor": "#7a3330"
+    }
+   ],
+   "height": 6.6,
+   "dormers": [],
+   "parapets": [
+    {
+     "side": "E",
+     "at": [
+      1479.4,
+      291.0
+     ],
+     "kind": "gable",
+     "width": 6.0,
+     "rise": 2.6
+    },
+    {
+     "side": "W",
+     "at": [
+      1469.4,
+      291.0
+     ],
+     "kind": "gable",
+     "width": 6.0,
+     "rise": 2.6
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.2,
+     "windowHeight": 0.9,
+     "sillHeight": 0.3,
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#7a3330"
+    }
+   ]
+  }
+ }
+}

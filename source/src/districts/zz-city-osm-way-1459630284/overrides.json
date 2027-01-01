@@ -1,0 +1,328 @@
+{
+ "buildings": {
+  "osm:way/1459630284": {
+   "kind": "other",
+   "style": "postmodern",
+   "height": 5.4,
+   "floorHeight": null,
+   "absent": [
+    "towers",
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "built_up_gravel",
+    "color": "#8f8b84",
+    "parapet": 0.2,
+    "elements": []
+   },
+   "facade": {
+    "material": "precast_concrete",
+    "color": "#cfc6b2",
+    "trimMaterial": "precast_concrete",
+    "trimColor": "#c4bba7",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign",
+     "no_porch"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1510.5,
+        807.6
+       ],
+       [
+        -1505.7,
+        795.9
+       ],
+       [
+        -1503.2,
+        784.7
+       ],
+       [
+        -1488.6,
+        787.6
+       ],
+       [
+        -1491,
+        799.6
+       ],
+       [
+        -1494.2,
+        809.9
+       ],
+       [
+        -1497,
+        814.7
+       ]
+      ]
+     ],
+     "minHeight": 4.5,
+     "height": 5.4,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "built_up_gravel",
+      "color": "#8f8b84",
+      "parapet": 0.2,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1501.63,
+        786.03
+       ],
+       [
+        -1490.64,
+        788.21
+       ],
+       [
+        -1492.83,
+        799.2
+       ],
+       [
+        -1503.81,
+        797.02
+       ]
+      ]
+     ],
+     "minHeight": 5.4,
+     "height": 5.9,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#bdb8ae",
+      "parapet": 0,
+      "overhang": 0,
+      "deck": {
+       "material": "concrete",
+       "color": "#bdb8ae"
+      },
+      "skirt": {
+       "depth": 1.6,
+       "height": 0.9,
+       "material": "standing_seam_metal",
+       "color": "#8d949a"
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1500.21,
+        788.15
+       ],
+       [
+        -1492.76,
+        789.63
+       ],
+       [
+        -1494.24,
+        797.08
+       ],
+       [
+        -1501.7,
+        795.6
+       ]
+      ]
+     ],
+     "minHeight": 6.7,
+     "height": 7.2,
+     "kind": "other",
+     "levels": 1,
+     "facade": {
+      "material": "metal_panel",
+      "color": "#b9c0c4",
+      "windowStyle": "none"
+     },
+     "roof": {
+      "shape": "pyramidal",
+      "height": 2.6,
+      "material": "standing_seam_metal",
+      "color": "#66727e",
+      "overhang": 0.2
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1497.11,
+        789.97
+       ],
+       [
+        -1496.14,
+        790.21
+       ],
+       [
+        -1496.33,
+        790.99
+       ],
+       [
+        -1497.31,
+        790.75
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 1.9,
+     "kind": "other",
+     "levels": 1,
+     "facade": {
+      "material": "metal_panel",
+      "color": "#3d4a57",
+      "windowStyle": "none"
+     },
+     "roof": {
+      "shape": "flat",
+      "parapet": 0,
+      "material": "roof_metal",
+      "color": "#3d4a57"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1499.8,
+        799.42
+       ],
+       [
+        -1498.86,
+        799.76
+       ],
+       [
+        -1499.12,
+        800.51
+       ],
+       [
+        -1500.07,
+        800.18
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 1.9,
+     "kind": "other",
+     "levels": 1,
+     "facade": {
+      "material": "metal_panel",
+      "color": "#3d4a57",
+      "windowStyle": "none"
+     },
+     "roof": {
+      "shape": "flat",
+      "parapet": 0,
+      "material": "roof_metal",
+      "color": "#3d4a57"
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "at": [
+      -1501.17,
+      788.87
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1492.04,
+      791.12
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1503.03,
+      796.44
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1493.91,
+      798.69
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1506.13,
+      804.72
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    },
+    {
+     "kind": "pilotis",
+     "at": [
+      -1497.27,
+      807.85
+     ],
+     "part": 0,
+     "count": 1,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "precast_concrete",
+     "color": "#cfc6b2"
+    }
+   ],
+   "bands": [
+    {
+     "part": 0,
+     "height": 5.15,
+     "thickness": 0.25,
+     "depth": 0.15,
+     "material": "precast_concrete",
+     "color": "#c4bba7"
+    }
+   ]
+  }
+ }
+}

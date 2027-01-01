@@ -1,0 +1,142 @@
+{
+ "buildings": {
+  "osm:way/597408648": {
+   "entrances": [
+    {
+     "at": [
+      -295.92,
+      -1222.2
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a",
+     "main": true
+    },
+    {
+     "at": [
+      -296.03,
+      -1228.1
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a"
+    },
+    {
+     "at": [
+      -296.06,
+      -1229.5
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a"
+    },
+    {
+     "at": [
+      -296.17,
+      -1235.5
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a"
+    },
+    {
+     "at": [
+      -296.2,
+      -1236.9
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a"
+    },
+    {
+     "at": [
+      -296.28,
+      -1241.5
+     ],
+     "yaw": -1.552,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#26324a"
+    }
+   ],
+   "facade": {
+    "color": "#cbbf9f",
+    "surround": [
+     "shutters"
+    ],
+    "ground": {
+     "surround": [
+      "shutters"
+     ],
+     "shutterColor": "#3a3633",
+     "windowWidth": 1.7,
+     "muntins": [
+      3,
+      2
+     ],
+     "material": "brick_red",
+     "color": "#c4704f"
+    },
+    "sides": {
+     "S": {
+      "material": "siding",
+      "color": "#cbbf9f",
+      "ground": {
+       "material": "siding",
+       "color": "#cbbf9f",
+       "windowStyle": "none",
+       "floors": 1
+      }
+     },
+     "N": {
+      "color": "#cbbf9f"
+     },
+     "W": {
+      "color": "#cbbf9f"
+     },
+     "E": {
+      "windowStyle": "none",
+      "ground": {
+       "material": "brick_red",
+       "color": "#c4704f",
+       "windowStyle": "none",
+       "floors": 1
+      }
+     }
+    },
+    "features": [
+     "shutters",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "brick_red",
+     "color": "#c4704f",
+     "height": 0
+    }
+   }
+  }
+ }
+}

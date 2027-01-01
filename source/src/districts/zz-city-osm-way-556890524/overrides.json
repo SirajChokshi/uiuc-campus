@@ -1,0 +1,90 @@
+{
+ "buildings": {
+  "osm:way/556890524": {
+   "confirmed": [
+    "facade",
+    "levels"
+   ],
+   "height": 8.7,
+   "levels": 3,
+   "groundFloorHeight": 2.9,
+   "floorHeight": 2.9,
+   "roof": {
+    "color": "#7e7064"
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#dccdae",
+    "trimColor": "#d9d3c6",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "features": [],
+    "sides": null,
+    "ground": {
+     "material": "split_face_block",
+     "color": "#c2b6a0",
+     "windowStyle": "punched",
+     "windowWidth": 3.5,
+     "windowHeight": 1.3,
+     "bayWidth": 6.8,
+     "sillHeight": 1.1,
+     "glazing": null,
+     "bays": null,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "floors": 1
+    }
+   },
+   "panels": [],
+   "openings": [
+    {
+     "kind": "tuck_under",
+     "side": "E",
+     "at": [
+      541.77,
+      -697.6
+     ],
+     "width": 6.6,
+     "height": 2.55,
+     "depth": 7,
+     "posts": 0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      541.63,
+      -708.7
+     ],
+     "yaw": -1.558,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 1.95,
+     "door": "glass",
+     "ramp": false,
+     "steps": 2
+    },
+    {
+     "at": [
+      542.3,
+      -698
+     ],
+     "yaw": -1.558,
+     "kind": "garage",
+     "width": 6,
+     "height": 2.4
+    }
+   ]
+  }
+ }
+}

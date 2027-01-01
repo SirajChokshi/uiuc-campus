@@ -1,0 +1,263 @@
+{
+ "buildings": {
+  "osm:way/897350599": {
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.5,
+    "yaw": 1.571,
+    "color": "#6e7072",
+    "variant": null,
+    "overhang": 0.3,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1403.3,
+       828.8
+      ]
+     }
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1402.2,
+        822.0
+       ],
+       [
+        1411.6,
+        822.0
+       ],
+       [
+        1411.6,
+        833.4
+       ],
+       [
+        1402.2,
+        833.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6e7072",
+      "overhang": 0.3,
+      "height": 4.5,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1403.3,
+         828.8
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "paired",
+        "groupSize": 2,
+        "widthIsGroup": true,
+        "windowWidth": 1.5,
+        "windowHeight": 1.5,
+        "sillHeight": 1.0,
+        "bayWidth": 3.2
+       }
+      }
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1403.7,
+        822.5
+       ],
+       [
+        1410.5,
+        822.5
+       ],
+       [
+        1410.5,
+        832.9
+       ],
+       [
+        1403.7,
+        832.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6e7072",
+      "overhang": 0.2,
+      "height": 2.1,
+      "yaw": 1.571,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none"
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1402.2,
+        818.4
+       ],
+       [
+        1409.0,
+        818.4
+       ],
+       [
+        1409.0,
+        822.0
+       ],
+       [
+        1402.2,
+        822.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.8,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5a5a5a",
+      "elements": [],
+      "parapet": 0.1
+     }
+    }
+   ],
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "windowsAboveCover": true,
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 1.0,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ]
+   },
+   "absent": [
+    "hvac"
+   ],
+   "confirmed": [
+    "parts",
+    "roof"
+   ],
+   "dormers": [],
+   "panels": [
+    {
+     "part": 1,
+     "side": "S",
+     "at": [
+      1407.1,
+      832.9
+     ],
+     "width": 6.4,
+     "heights": [
+      4.6,
+      6.45
+     ],
+     "windowStyle": "paired",
+     "groupSize": 2,
+     "bays": 2,
+     "sillHeight": 0.25,
+     "windowWidth": 1.5,
+     "widthIsGroup": true,
+     "windowHeight": 1.25,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [
+      "casing"
+     ]
+    },
+    {
+     "part": 1,
+     "side": "N",
+     "at": [
+      1407.1,
+      822.5
+     ],
+     "width": 6.4,
+     "heights": [
+      4.6,
+      6.45
+     ],
+     "windowStyle": "paired",
+     "groupSize": 2,
+     "bays": 2,
+     "sillHeight": 0.25,
+     "windowWidth": 1.5,
+     "widthIsGroup": true,
+     "windowHeight": 1.25,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [
+      "casing"
+     ]
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.2,
+     "sillHeight": 0.8
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1406.9,
+      833.8
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "wood",
+     "steps": 3
+    }
+   ]
+  }
+ }
+}

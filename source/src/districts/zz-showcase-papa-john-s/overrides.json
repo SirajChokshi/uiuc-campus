@@ -1,0 +1,25 @@
+{
+  "buildings": {
+    "osm:way/545927602": {
+      "confirmed": ["facade", "roof", "height"],
+      "height": 4.3,
+      "absent": ["hvac", "signage"],
+      "roof": { "shape": "flat", "material": "membrane_dark", "color": "#34363a", "parapet": 0.68 },
+      "facade": {
+        "material": "paint",
+        "color": "#d8cebb",
+        "trimMaterial": "steel",
+        "trimColor": "#4c6a58",
+        "weathering": 0.2,
+        "accent": null,
+        "features": ["no_sign", "no_cornice"],
+        "plinth": { "material": "concrete_block", "color": "#7f8184", "height": 0.6 },
+        "sides": {
+          "N": { "material": "paint", "color": "#d8cebb", "accent": null, "windowStyle": "none" },
+          "E": { "material": "paint", "color": "#d8cebb", "accent": null, "windowStyle": "none" },
+          "W": { "material": "paint", "color": "#d8cebb", "accent": null, "windowStyle": "none" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+ "buildings": {
+  "osm:way/137759344": {
+   "panels": [
+    {
+     "side": "S",
+     "at": [
+      164.1,
+      -176.5
+     ],
+     "part": 0,
+     "width": 13.8,
+     "heights": [
+      0,
+      3.9
+     ],
+     "depth": 0.35,
+     "material": "spandrel_ribbed",
+     "color": "#74787c",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "part": 0,
+     "span": [
+      0,
+      1
+     ],
+     "heights": [
+      0,
+      3.9
+     ],
+     "depth": 0.35,
+     "material": "spandrel_ribbed",
+     "color": "#74787c",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "part": 0,
+     "span": [
+      0,
+      1
+     ],
+     "storeys": [
+      2,
+      6
+     ],
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [
+      157.2,
+      -188.2
+     ],
+     "part": 0,
+     "width": 2.2,
+     "storeys": [
+      2,
+      6
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.2,
+     "windowHeight": 1.5,
+     "bays": 1
+    },
+    {
+     "side": "W",
+     "at": [
+      157.2,
+      -181.2
+     ],
+     "part": 0,
+     "width": 2.2,
+     "storeys": [
+      2,
+      6
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.2,
+     "windowHeight": 1.5,
+     "bays": 1
+    },
+    {
+     "side": "S",
+     "at": [
+      172.2,
+      -176.5
+     ],
+     "part": 0,
+     "width": 4.4,
+     "heights": [
+      7.3,
+      13.4
+     ],
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "at": [
+      232,
+      -198.8
+     ],
+     "part": 3,
+     "width": 6.4,
+     "storeys": [
+      1,
+      1
+     ],
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [
+      202.3,
+      -213.4
+     ],
+     "part": 3,
+     "width": 5,
+     "storeys": [
+      1,
+      1
+     ],
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

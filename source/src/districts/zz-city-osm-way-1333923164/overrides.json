@@ -1,0 +1,156 @@
+{
+"buildings": {
+"osm:way/1333923164": {
+"height": 17.7,
+"levels": 5,
+"floorHeight": 3.1,
+"groundFloorHeight": 3.8,
+"parts": [
+{
+"polygon": [
+[
+[
+-771.1,
+-922.4
+],
+[
+-758.2,
+-922.4
+],
+[
+-758.2,
+-911.0
+],
+[
+-757.4,
+-911.0
+],
+[
+-757.4,
+-901.0
+],
+[
+-758.2,
+-901.0
+],
+[
+-758.2,
+-889.6
+],
+[
+-771.1,
+-889.6
+],
+[
+-771.1,
+-901.0
+],
+[
+-771.9,
+-901.0
+],
+[
+-771.9,
+-911.0
+],
+[
+-771.1,
+-911.0
+]
+]
+],
+"minHeight": 0,
+"height": 17.7,
+"kind": "main",
+"roof": {
+"shape": "flat",
+"material": "membrane_white",
+"color": "#dcdedc",
+"parapet": 0.2,
+"elements": [
+{
+"kind": "hvac",
+"at": [
+-764.65,
+-914.5
+]
+},
+{
+"kind": "hvac",
+"at": [
+-764.65,
+-897.5
+]
+}
+]
+},
+"levels": 5
+}
+],
+"roof": {
+"parapet": 0.2,
+"elements": []
+},
+"facade": {
+"material": "siding",
+"color": "#a6a6a4",
+"accent": null,
+"sides": {
+"N": null,
+"E": null,
+"W": null,
+"S": null
+},
+"bays": null,
+"bayWidth": 3.4,
+"windowStyle": "punched",
+"windowWidth": 1.0,
+"widthIsGroup": true,
+"windowHeight": 2.3,
+"sillHeight": 0.8,
+"groupSize": 1,
+"muntins": [
+1,
+1
+],
+"surround": [],
+"frameColor": "#1e2022",
+"recessDepth": 0.1,
+"glazing": null,
+"trimMaterial": "metal_panel",
+"trimColor": "#2c2f32",
+"features": [
+"no_cornice",
+"no_clutter"
+],
+"ground": {
+"material": "siding",
+"color": "#4b4d50",
+"bayWidth": 3.4,
+"bays": null,
+"windowStyle": "punched",
+"windowWidth": 1.0,
+"widthIsGroup": true,
+"windowHeight": 2.2,
+"sillHeight": 0.8,
+"groupSize": 1,
+"muntins": [
+1,
+1
+],
+"surround": [],
+"frameColor": "#1e2022",
+"recessDepth": 0.1,
+"glazing": null
+},
+"plinth": {
+"height": 0.3,
+"material": "concrete",
+"color": "#8f8d88"
+}
+},
+"panels": [],
+"balconies": []
+}
+}
+}

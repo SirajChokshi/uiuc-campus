@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/234138334": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "entrances"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3d3f43",
+    "parapet": 0,
+    "elements": [],
+    "eaves": null
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#d2c6ae",
+    "trimMaterial": "paint",
+    "trimColor": "#4a352c",
+    "frameColor": "#e4e0d6",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "muntins": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "surround": null,
+    "sides": null,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "brick_red",
+     "color": "#7c4a3a",
+     "height": 0.38
+    }
+   },
+   "panels": [
+    {
+     "side": "W",
+     "material": "siding",
+     "color": "#b3a894",
+     "windowStyle": "none",
+     "at": [-1046.5, 2397.25],
+     "width": 2.6,
+     "heights": [0, 8.0],
+     "depth": -3.8,
+     "doors": true
+    },
+    {
+     "side": "W",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1046.47, 2393.8],
+     "width": 4.3,
+     "depth": 0.15
+    },
+    {
+     "side": "W",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1046.53, 2400.7],
+     "width": 4.3,
+     "depth": 0.15
+    },
+    {
+     "side": "N",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1035.57, 2386.27],
+     "width": 3.95,
+     "depth": 0.5
+    },
+    {
+     "side": "N",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1042.13, 2386.23],
+     "width": 3.95,
+     "depth": 0.5
+    },
+    {
+     "side": "E",
+     "material": "siding",
+     "color": "#b3a894",
+     "windowStyle": "none",
+     "at": [-1031.4, 2397.4],
+     "width": 2.6,
+     "heights": [0, 8.0],
+     "depth": -3.8,
+     "doors": true
+    },
+    {
+     "side": "E",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1031.43, 2400.85],
+     "width": 4.3,
+     "depth": 0.15
+    },
+    {
+     "side": "E",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1031.37, 2393.95],
+     "width": 4.3,
+     "depth": 0.15
+    },
+    {
+     "side": "S",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1042.33, 2408.36],
+     "width": 3.95,
+     "depth": 0.5
+    },
+    {
+     "side": "S",
+     "material": "siding",
+     "color": "#d2c6ae",
+     "windowStyle": "none",
+     "at": [-1035.77, 2408.44],
+     "width": 3.95,
+     "depth": 0.5
+    }
+   ],
+   "balconies": [],
+   "entrances": [
+    {
+     "at": [-1046.51, 2397.87],
+     "yaw": 1.562,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.05,
+     "steps": 2,
+     "door": "glazed_wood",
+     "doorColor": "#5b4638",
+     "main": true
+    },
+    {
+     "at": [-1031.39, 2396.78],
+     "yaw": -1.58,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.05,
+     "steps": 2,
+     "door": "glazed_wood",
+     "doorColor": "#5b4638"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

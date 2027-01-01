@@ -1,0 +1,26 @@
+{
+ "interior": "int_everitt",
+ "hero": "hero_everitt",
+ "origin": [-90.45,2.7,-380.8],
+ "level": 0,
+ "windows": [
+  {"at":[-122.44,3.25,-362.8],"yaw":1.5708,"width":1.9,"height":5.76,"depth":0.63,"throughDay":[3.6,4.0]},
+  {"at":[-57.26,3.25,-362.8],"yaw":-1.5708,"width":1.9,"height":5.76,"depth":0.63,"throughDay":[3.6,4.0]}
+ ],
+ "clear": [
+  {"min":[-122.3,-0.2,-365.2],"max":[-108.5,5.0,-360.5]},
+  {"min":[-71.2,-0.2,-365.2],"max":[-57.4,5.0,-360.5]}
+ ],
+ "look": {"day":2.6,"night":2.6,"tint":[1.18,0.98,0.76],"contrast":0.85,"dayTint":[1.12,1,0.86]},
+ "large": {"levels":[],"far":30,"glow":0.7},
+ "variants": [
+  {
+   "interiorRevisions": ["57f9fdd27b"],
+   "windows": [
+    {"at":[-122.44,3.25,-362.8],"yaw":1.5708,"width":1.9,"height":5.76,"depth":0.63,"throughDay":[2.4,3.0]},
+    {"at":[-57.26,3.25,-362.8],"yaw":-1.5708,"width":1.9,"height":5.76,"depth":0.63,"throughDay":[2.4,3.0]}
+   ],
+   "look": {"day":1.6,"night":1.15,"tint":[1.18,0.98,0.76],"dayTint":[1.08,1,0.9]}
+  }
+ ]
+}

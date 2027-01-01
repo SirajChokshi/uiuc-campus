@@ -1,0 +1,30 @@
+{
+ "buildings": {
+  "osm:way/898593800": {
+   "height": 4.0,
+   "roof": {
+    "shape": "gabled",
+    "yaw": -0.02,
+    "height": 3.0,
+    "color": "#3f5a4c",
+    "material": "roof_metal"
+   },
+   "parapets": [
+    {
+     "side": "W",
+     "at": [
+      -1547.6,
+      471
+     ],
+     "kind": "gable",
+     "width": 5,
+     "rise": 2.4,
+     "window": true
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

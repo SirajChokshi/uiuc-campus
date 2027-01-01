@@ -1,0 +1,38 @@
+{
+ "buildings": {
+  "overture:-1400_1969": {
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "height": 4.4,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 0.7,
+    "yaw": -1.5708,
+    "material": "standing_seam_metal",
+    "color": "#d6d8d6",
+    "overhang": 0.3,
+    "parapet": null,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#c8bba2",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#8a8478",
+    "windowStyle": "none",
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.4
+    }
+   },
+   "absent": [
+    "hvac",
+    "signage"
+   ]
+  }
+ }
+}

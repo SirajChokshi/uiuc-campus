@@ -1,0 +1,26 @@
+{
+  "buildings": {
+    "osm:way/557571035": {
+      "confirmed": ["facade"],
+      "style": "utilitarian",
+      "floorHeight": 3.2,
+      "roof": {"parapet": 0.1, "color": "#a39d92"},
+      "facade": {"material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none", "trimMaterial": "steel", "trimColor": "#6e5a52", "windowWidth": null, "windowHeight": null, "bayWidth": null, "sillHeight": null, "bays": null, "glazing": null, "muntins": null, "frameColor": null, "glassColor": null, "plinth": {"height": 0}, "features": ["no_clutter", "no_sign", "no_cornice"]},
+      "parts": [
+        {"polygon": [[[372, -765.5], [385, -765.5], [385, -753.8], [372, -753.8]]], "minHeight": 0, "height": 6.4, "roof": {"shape": "flat", "material": "roof_membrane", "color": "#a39d92", "parapet": 0.1, "elements": []}, "kind": "main", "levels": 2},
+        {"polygon": [[[372, -753.8], [385, -753.8], [385, -737.6], [372, -737.6]]], "minHeight": 0, "height": 3.5, "roof": {"shape": "flat", "material": "membrane_dark", "color": "#5e5c55", "parapet": 0.1, "elements": []}, "kind": "wing", "levels": 1}
+      ],
+      "entrances": [
+        {"at": [378.5, -766], "yaw": 0, "main": true, "treatment": "flush", "width": 1.1, "height": 2.15, "door": "metal", "doorColor": "#5f5c57", "steps": 0}
+      ],
+      "panels": [
+        {"part": 0, "side": "W", "at": [372, -762.9], "width": 1.8, "heights": [1.9, 2.9], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"},
+        {"part": 0, "side": "W", "at": [372, -761.6], "width": 1.0, "heights": [3.8, 5.2], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"},
+        {"part": 0, "side": "W", "at": [372, -755.9], "width": 1.0, "heights": [3.8, 4.8], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"},
+        {"part": 0, "side": "N", "at": [381.8, -765.5], "width": 2.4, "heights": [1.8, 2.8], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"},
+        {"part": 0, "side": "N", "at": [380.8, -765.5], "width": 1.0, "heights": [4.0, 5.4], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"},
+        {"part": 0, "side": "N", "at": [374.8, -765.5], "width": 1.0, "heights": [4.0, 5.2], "depth": -0.16, "material": "concrete_block", "color": "#e6e3dc", "windowStyle": "none"}
+      ]
+    }
+  }
+}

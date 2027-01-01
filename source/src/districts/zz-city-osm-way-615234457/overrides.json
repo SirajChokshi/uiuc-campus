@@ -1,0 +1,11 @@
+{
+  "buildings": {
+    "osm:way/615234457": {
+      "confirmed": ["roof", "height"],
+      "height": 4.2,
+      "floorHeight": 4.2,
+      "roof": {"shape": "gabled", "variant": "gambrel", "height": 2.05, "yaw": 0, "material": "roof_metal", "color": "#b8bcbe", "overhang": 0.25},
+      "facade": {"muntins": [2, 1], "sillHeight": 2.2}
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "osm:way/1326372727": {
+   "entrances": [
+    {
+     "at": [
+      273.3,
+      -1599.2
+     ],
+     "yaw": 1.583,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "inferred": true,
+     "height": 2.2,
+     "door": "glass"
+    },
+    {
+     "at": [
+      287.9,
+      -1599.0
+     ],
+     "yaw": -1.558,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.15,
+     "door": "glass",
+     "doorColor": "#2f3236",
+     "steps": 0
+    }
+   ],
+   "canopies": [
+    {
+     "at": [
+      287.4,
+      -1599.0
+     ],
+     "side": "E",
+     "kind": "canopy",
+     "width": 3.0,
+     "depth": 1.8,
+     "height": 2.5,
+     "fascia": 0.25,
+     "material": "metal_panel",
+     "color": "#8a898e",
+     "undersideColor": "#d9d6cf",
+     "posts": 2,
+     "postColor": "#d8d5ce"
+    }
+   ]
+  }
+ }
+}

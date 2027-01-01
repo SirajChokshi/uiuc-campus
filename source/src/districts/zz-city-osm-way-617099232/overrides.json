@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/617099232": {
+   "roof": {"elements": [{"kind": "hvac", "at": [-1644.5, 1918.5]}, {"kind": "hvac", "at": [-1639.8, 1918.8]}, {"kind": "hvac", "at": [-1636.8, 1922.5]}, {"kind": "hvac", "at": [-1642.5, 1926.5]}, {"kind": "hvac", "at": [-1637.3, 1932.2]}]},
+   "facade": {"accent": null, "sides": {"N": {"material": "stucco", "color": "#c8ae84", "accent": null, "surround": [], "plinth": {"height": 0}, "windowStyle": "none"}, "S": {"accent": null, "surround": ["sill"]}, "W": {"accent": null, "surround": ["sill"]}}, "features": ["no_clutter", "no_cornice"], "trimColor": "#5e4e40"},
+   "bands": [{"at": [-1642.31, 1914.34], "height": 3.25, "thickness": 0.22, "depth": 0.03, "material": "stucco", "color": "#8a755c"}],
+   "yearBuilt": 2014,
+   "panels": [
+    {"side": "N", "at": [-1637.75, 1914.9], "width": 4.2, "heights": [0.1, 2.95], "material": "stucco", "color": "#c8ae84", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.75, "sillHeight": 0.05, "muntins": [1, 1], "surround": ["transom"], "frameColor": "#222222", "glassColor": "#3b4650"},
+    {"side": "N", "at": [-1642.71, 1914.29], "width": 4.2, "heights": [0.1, 2.95], "material": "stucco", "color": "#c8ae84", "windowStyle": "curtain", "bayWidth": 1.4, "windowHeight": 2.75, "sillHeight": 0.05, "muntins": [1, 1], "surround": ["transom"], "frameColor": "#222222", "glassColor": "#3b4650"},
+    {"at": [-1630.95, 1920.4], "material": "stucco", "color": "#c8ae84"},
+    {"at": [-1629.7, 1938.0], "material": "brick_red", "color": "#8a5646", "windowStyle": "punched", "bays": 1, "windowWidth": 3.0, "windowHeight": 2.6, "sillHeight": 0.3, "muntins": [3, 1], "surround": ["sill"], "frameColor": "#222222", "glassColor": "#3b4650"},
+    {"at": [-1642.31, 1914.34], "heights": [5.9, 6.1], "depth": 0.04, "material": "stucco", "color": "#b39a74", "windowStyle": "none"}
+   ],
+   "canopies": [{"side": "N", "at": [-1637.75, 1914.9], "width": 4.6, "height": 2.9, "kind": "awning", "depth": 1.0, "fascia": 0.28, "color": "#3a3633"}, {"side": "N", "at": [-1642.71, 1914.29], "width": 4.6, "height": 2.9, "kind": "awning", "depth": 1.0, "fascia": 0.28, "color": "#3a3633"}]
+  }
+ }
+}

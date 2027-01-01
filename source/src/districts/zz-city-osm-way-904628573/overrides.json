@@ -1,0 +1,56 @@
+{
+ "buildings": {
+  "osm:way/904628573": {
+   "height": 4.0,
+   "roof": {
+    "height": 2.8
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.2,
+     "sillHeight": 0.25,
+     "bays": 1
+    }
+   ],
+   "dormers": [
+    {
+     "side": "E",
+     "kind": "shed",
+     "width": 4.0,
+     "height": 1.1,
+     "setback": 1.4,
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 0.75
+    },
+    {
+     "side": "W",
+     "kind": "shed",
+     "width": 4.0,
+     "height": 1.1,
+     "setback": 1.4,
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 0.75
+    }
+   ],
+   "levels": 1,
+   "facade": {
+    "sillHeight": 1.15,
+    "windowHeight": 1.6
+   },
+   "basements": [
+    {
+     "windowStyle": "sparse",
+     "windowWidth": 0.8,
+     "windowHeight": 0.4,
+     "height": 0.75,
+     "sillHeight": 0.2
+    }
+   ],
+   "floorHeight": null
+  }
+ }
+}

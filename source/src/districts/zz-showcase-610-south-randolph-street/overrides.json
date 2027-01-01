@@ -1,0 +1,61 @@
+{
+ "buildings": {
+  "osm:way/618536018": {
+   "confirmed": [
+    "roof"
+   ],
+   "style": "residential_vernacular",
+   "height": 3.9,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "yaw": 1.571,
+    "height": 2.7,
+    "overhang": 0.4,
+    "material": "roof_shingle",
+    "color": "#77777a",
+    "elements": []
+   },
+   "facade": {
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "glassColor": null,
+    "surround": null,
+    "material": "siding",
+    "color": "#a89c8c",
+    "trimMaterial": "paint",
+    "trimColor": "#3b3a38",
+    "windowStyle": "none",
+    "frameColor": "#e8e6e0",
+    "features": [
+     "no_sign",
+     "no_porch"
+    ],
+    "weathering": 0.4
+   },
+   "entrances": [
+    {
+     "at": [
+      -1513.9,
+      -191.8
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#4a3a30",
+     "steps": 4
+    }
+   ],
+   "panels": []
+  }
+ }
+}

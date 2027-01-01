@@ -1,0 +1,158 @@
+{
+ "buildings": {
+  "overture:-1111_2093": {
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1098.6,
+        2067.3
+       ],
+       [
+        -1098.4,
+        2091.6
+       ],
+       [
+        -1122,
+        2091.7
+       ],
+       [
+        -1122.1,
+        2067.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e0e5ea",
+      "parapet": 0.6
+     },
+     "kind": "main"
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1118.8,
+        2091.7
+       ],
+       [
+        -1103,
+        2091.7
+       ],
+       [
+        -1102.9,
+        2096.6
+       ],
+       [
+        -1118.7,
+        2096.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e0e5ea",
+      "parapet": 0.3
+     },
+     "kind": "connector"
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1102.8,
+        2120.4
+       ],
+       [
+        -1122,
+        2120.6
+       ],
+       [
+        -1122.2,
+        2096.6
+       ],
+       [
+        -1102.9,
+        2096.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e0e5ea"
+     },
+     "kind": "wing"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [
+      -1122.02,
+      2085.3
+     ],
+     "width": 5.2,
+     "heights": [
+      0,
+      5.2
+     ],
+     "depth": 0.4,
+     "material": "precast_concrete",
+     "color": "#a39a8a",
+     "windowStyle": "none",
+     "glazing": 0
+    }
+   ],
+   "signs": [
+    {
+     "text": "Littelfuse",
+     "style": "channel_letters",
+     "color": "#08703a",
+     "background": "#a39a8a",
+     "yaw": 1.571,
+     "width": 3.8,
+     "height": 1.0,
+     "mountHeight": 3.1,
+     "part": 0,
+     "side": "W",
+     "at": [
+      -1122.02,
+      2085.3
+     ],
+     "keep": true,
+     "font": "sans",
+     "lit": false
+    }
+   ],
+   "canopies": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [
+      -1122.0,
+      2089.95
+     ],
+     "width": 3.4,
+     "height": 3.15,
+     "depth": 1.4,
+     "color": "#1f7a50",
+     "fascia": 0.4,
+     "posts": 0,
+     "material": "metal_panel"
+    }
+   ]
+  }
+ }
+}

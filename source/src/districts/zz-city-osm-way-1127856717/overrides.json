@@ -1,0 +1,148 @@
+{
+ "buildings": {
+  "osm:way/1127856717": {
+   "confirmed": ["facade", "front"],
+   "facade": {
+    "material": "paint",
+    "color": "#4a4e53",
+    "trimColor": "#5c6166"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-341.4, 1168.2],
+       [-341.2, 1119.2],
+       [-292.4, 1119.4],
+       [-292.6, 1168.4]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 8.5,
+     "roof": {
+      "shape": "round",
+      "height": 5.5,
+      "yaw": 0,
+      "material": "standing_seam_metal",
+      "color": "#d6dadb"
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [-299.6, 1114],
+       [-299.6, 1119.37],
+       [-317.6, 1119.3],
+       [-317.6, 1114]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c9cccc",
+      "parapet": 0.4
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7a4a3c",
+      "windowStyle": "none",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#d8d8d4"
+     },
+     "kind": "pavilion",
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-308.6, 1113.5],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [-341.3, 1140],
+     "yaw": 1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4,
+     "height": 3.2,
+     "door": "overhead",
+     "doorColor": "#3a3f44"
+    },
+    {
+     "at": [-341.3, 1157],
+     "yaw": 1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4,
+     "height": 3.2,
+     "door": "overhead",
+     "doorColor": "#3a3f44"
+    },
+    {
+     "at": [-299.6, 1116.7],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.4,
+     "door": "glass",
+     "steps": 0
+    },
+    {
+     "at": [-341.2, 1123.3],
+     "yaw": 1.571,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#4a4e53"
+    }
+   ],
+   "signs": [
+    {
+     "text": "SUSAN AND CLINT ATKINS / BASEBALL TRAINING CENTER",
+     "style": "channel_letters",
+     "color": "#c4c8cc",
+     "background": "#4a4e53",
+     "part": 0,
+     "at": [-329.3, 1119.3],
+     "width": 12.5,
+     "height": 1.7,
+     "mountHeight": 4.6,
+     "font": "sans",
+     "keep": true,
+     "lit": false
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "curtain",
+     "sillHeight": -1.0,
+     "muntins": [1, 4],
+     "glassColor": "#3c5560",
+     "frameColor": "#8f959a"
+    }
+   ],
+   "bands": [
+    {
+     "side": "all",
+     "part": 1,
+     "height": 3.5,
+     "thickness": 0.22,
+     "depth": 0.04,
+     "material": "cast_stone",
+     "color": "#d6d2c8"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "buildings": {
+  "osm:way/856938896": {
+   "style": "ranch",
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "color": "#5c5b58",
+    "overhang": 0.45
+   },
+   "facade": {
+    "color": "#cfc6b4",
+    "trimMaterial": "paint",
+    "trimColor": "#f1efe9",
+    "surround": [
+     "casing",
+     "shutters"
+    ],
+    "shutterColor": "#4a4038",
+    "muntins": [1, 2],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9b978f",
+     "height": 0.45
+    }
+   }
+  }
+ }
+}

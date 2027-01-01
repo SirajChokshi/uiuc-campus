@@ -1,0 +1,66 @@
+{
+ "buildings": {
+  "osm:way/332091963": {
+   "confirmed": [
+    "roof",
+    "facade",
+    "height"
+   ],
+   "height": 4.0,
+   "roof": {
+    "shape": "flat",
+    "height": 0,
+    "material": "membrane_white",
+    "color": "#d9d8d3",
+    "overhang": 0,
+    "parapet": 0,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [
+       -1556,
+       1253
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -1551,
+       1253
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -1555.5,
+       1259
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -1550,
+       1261
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#a2704f",
+    "trimMaterial": "paint",
+    "trimColor": "#3e3430",
+    "features": [
+     "no_cornice"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "E": null
+    }
+   },
+   "yearBuilt": 1979
+  }
+ }
+}

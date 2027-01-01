@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "osm:way/651220216": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "yearBuilt": 2005,
+   "style": "postmodern",
+   "height": 3.2,
+   "floorHeight": 3.2,
+   "groundFloorHeight": 3.2,
+   "roof": {
+    "shape": "hipped",
+    "height": 3.4,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#5c5f66",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "windowWidth": 1.1,
+    "windowHeight": 1.7,
+    "bayWidth": 3.5,
+    "sillHeight": 0.7,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": [
+     1,
+     1
+    ],
+    "ground": null,
+    "top": null,
+    "sides": {
+     "N": {
+      "material": "brick_red",
+      "color": "#a9604a",
+      "windowStyle": "none"
+     },
+     "W": {
+      "material": "brick_red",
+      "color": "#a9604a",
+      "windowStyle": "none"
+     },
+     "E": {
+      "material": "painted_brick",
+      "color": "#b4aea4",
+      "windowStyle": "none"
+     }
+    },
+    "material": "brick_red",
+    "color": "#a9604a",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e5e0",
+    "windowStyle": "punched",
+    "surround": [],
+    "frameColor": "#4a2a2c",
+    "glassColor": "#56606a",
+    "features": [
+     "no_cornice",
+     "no_porch",
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "slabBand": {
+     "thickness": 0
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      854.85,
+      -964.75
+     ],
+     "width": 10.2,
+     "heights": [
+      0,
+      2.9
+     ],
+     "depth": -1.6,
+     "doors": true,
+     "material": "brick_red",
+     "color": "#a9604a",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      878.2,
+      -973.6
+     ],
+     "width": 4.0,
+     "heights": [
+      0,
+      2.5
+     ],
+     "depth": -0.3,
+     "material": "brick_red",
+     "color": "#a9604a",
+     "windowStyle": "none"
+    }
+   ],
+   "bands": [
+    {
+     "at": [
+      882,
+      -977.15
+     ],
+     "height": 2.75,
+     "thickness": 0.12,
+     "depth": 0.35,
+     "material": "paint",
+     "color": "#e6e5e0"
+    },
+    {
+     "at": [
+      866,
+      -970.15
+     ],
+     "height": 2.84,
+     "thickness": 0.12,
+     "depth": 0.35,
+     "material": "paint",
+     "color": "#e6e5e0"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      854.4,
+      -965.8
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#4a2a2c"
+    }
+   ],
+   "absent": [
+    "signage",
+    "chimney",
+    "hvac",
+    "columns"
+   ]
+  }
+ }
+}

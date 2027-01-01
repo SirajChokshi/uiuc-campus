@@ -1,0 +1,8 @@
+{"buildings": {"overture:-1300_388": {
+ "facade": {"material":"corrugated","color":"#b0574a","trimMaterial":"metal_panel","trimColor":"#8c3f3a","windowStyle":"none","features":["no_sign"],"sides":null},
+ "absent": ["signage"],
+ "parts": [
+  {"polygon":[[[-1305.7,378.2],[-1294.5,378.4],[-1294.9,397.5],[-1306.1,397.3]]],"minHeight":0,"height":7.9,"kind":"main","levels":1,"facade":{"material":"corrugated","color":"#b0574a","trimMaterial":"metal_panel","trimColor":"#8c3f3a","windowStyle":"none","features":["no_sign"]},"roof":{"shape":"gabled","height":0.9,"yaw":0,"material":"roof_metal","color":"#c4c4c6","overhang":0.3}},
+  {"polygon":[[[-1305.85,385],[-1305.98,391.2],[-1308.7,391.15],[-1308.57,384.95]]],"minHeight":0,"height":2.5,"kind":"addition","levels":1,"facade":{"material":"corrugated","color":"#d9d2bc","windowStyle":"none","trimColor":"#bdb6a2","features":["no_sign","no_clutter"],"plinth":{"height":0}},"roof":{"shape":"skillion","height":0.4,"slopeYaw":1.55,"material":"roof_metal","color":"#a9a8a6","elements":[]}}
+ ]
+}}}

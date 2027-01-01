@@ -1,0 +1,60 @@
+{
+ "buildings": {
+  "osm:way/1571414762": {
+   "confirmed": ["roof"],
+   "style": "utilitarian",
+   "front": 3.034,
+   "floorHeight": 3.2,
+   "groundFloorHeight": 3.2,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#dcdcd8",
+    "overhang": 0,
+    "parapet": 0,
+    "eaves": {
+     "depth": 0.12,
+     "thickness": 0.15,
+     "color": "#c9c7c0"
+    }
+   },
+   "facade": {
+    "material": "precast_concrete",
+    "color": "#bdb6a8",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#a9a69e",
+    "windowStyle": "none",
+    "features": ["no_clutter"],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.3
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1402.6, 563.29],
+     "yaw": 3.034,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#8b8d8c",
+     "kind": "service"
+    }
+   ],
+   "panels": [
+    {
+     "at": [-1394.8, 562.2],
+     "width": 1.2,
+     "heights": [1.2, 2.4],
+     "material": "louver",
+     "color": "#8d8f8e",
+     "windowStyle": "none",
+     "side": "E"
+    }
+   ]
+  }
+ }
+}

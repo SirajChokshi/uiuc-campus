@@ -1,0 +1,98 @@
+{
+  "buildings": {
+    "overture:-244_-1056": {
+      "height": 3.3,
+      "floorHeight": 3.2,
+      "front": 1.124,
+      "roof": {
+        "shape": "skillion",
+        "height": 2.9,
+        "slopeYaw": 2.695,
+        "material": "standing_seam_metal",
+        "color": "#c4c8cc",
+        "overhang": 0.35,
+        "parapet": null,
+        "elements": []
+      },
+      "facade": {
+        "material": "siding",
+        "color": "#7d8488",
+        "accent": null,
+        "trimMaterial": "paint",
+        "trimColor": "#b9bcc0",
+        "windowStyle": "none",
+        "windowWidth": 1.8,
+        "windowHeight": 2.0,
+        "bayWidth": 3.2,
+        "sillHeight": 0.5,
+        "glazing": null,
+        "bays": null,
+        "muntins": [1, 1],
+        "surround": [],
+        "frameColor": "#e4e4e0",
+        "sides": null,
+        "features": ["no_cornice", "no_sign", "no_clutter"],
+        "plinth": {"material": "brick_red", "color": "#9a5444", "height": 2.85}
+      },
+      "entrances": [
+        {
+          "at": [-248.58, -1056.88],
+          "yaw": 1.124,
+          "main": true,
+          "treatment": "flush",
+          "width": 1.1,
+          "height": 2.2,
+          "door": "metal",
+          "doorColor": "#6a6c6e",
+          "steps": 0
+        }
+      ],
+      "confirmed": ["roof", "height", "facade"],
+      "panels": [
+        {
+          "at": [-248.58, -1056.88],
+          "width": 1.8,
+          "heights": [0, 2.85],
+          "depth": -1.5,
+          "doors": true,
+          "material": "brick_red",
+          "color": "#9a5444",
+          "windowStyle": "none"
+        },
+        {
+          "at": [-246.29, -1061.66],
+          "width": 1.3,
+          "heights": [3.4, 4.699999999999999],
+          "aboveEaves": true,
+          "material": "siding",
+          "color": "#7d8488",
+          "windowStyle": "punched",
+          "bays": 1,
+          "windowWidth": 1.0,
+          "windowHeight": 1.1,
+          "sillHeight": 0.1,
+          "muntins": [1, 1],
+          "surround": ["casing"],
+          "frameColor": "#e4e4e0"
+        },
+        {
+          "at": [-247.78, -1058.55],
+          "width": 1.3,
+          "heights": [3.25, 4.3999999999999995],
+          "aboveEaves": true,
+          "material": "siding",
+          "color": "#7d8488",
+          "windowStyle": "punched",
+          "bays": 1,
+          "windowWidth": 1.0,
+          "windowHeight": 0.95,
+          "sillHeight": 0.1,
+          "muntins": [1, 1],
+          "surround": ["casing"],
+          "frameColor": "#e4e4e0"
+        }
+      ],
+      "bands": [{"height": 2.85, "thickness": 0.2, "depth": 0.04, "material": "cast_stone", "color": "#cfcac0"}]
+    }
+  }
+}

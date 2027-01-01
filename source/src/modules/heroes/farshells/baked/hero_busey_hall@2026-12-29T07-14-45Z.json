@@ -1,0 +1,23 @@
+{
+ "hero": "hero_busey_hall",
+ "revision": "2026-12-29T07:14:45Z",
+ "level": 2,
+ "file": "modules/farshells/hero_busey_hall@2026-12-29T07-14-45Z.bin",
+ "bytes": 217408,
+ "print": {
+  "tris": 3019,
+  "box": [
+   -27.15,
+   -3.5,
+   -21.46,
+   32.1,
+   17.9,
+   16.75
+  ],
+  "area": 7354.7
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_busey_hall model (2026-12-29T07:14:45Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

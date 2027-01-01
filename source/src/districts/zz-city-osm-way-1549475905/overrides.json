@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/1549475905": {
+   "height": 4.6,
+   "levels": 1,
+   "floorHeight": 3.0,
+   "roof": {"height": 3.2, "color": "#8a7462"},
+   "facade": {"windowHeight": 1.6, "muntins": [1, 2]},
+   "gables": [
+    {"windowStyle": "paired", "windowWidth": 1.8, "windowHeight": 1.4, "sillHeight": 0.1},
+    {"side": "W", "along": 0.62, "width": 5.0, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.2},
+    {"side": "E", "along": 0.5, "width": 4.0, "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.1}
+   ]
+  }
+ }
+}

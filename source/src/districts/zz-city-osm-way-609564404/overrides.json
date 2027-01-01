@@ -1,0 +1,12 @@
+{
+  "buildings": {
+    "osm:way/609564404": {
+      "confirmed": ["roof", "entrances"],
+      "roof": {"color": "#7a7c79"},
+      "facade": {"accent": null, "trimColor": "#eeede6", "frameColor": "#eeede6", "shutterColor": "#2f3a33", "muntins": [2, 1], "sides": {"N": {"material": "siding", "color": "#879caf", "windowStyle": "sparse", "windowWidth": 1.1, "windowHeight": 1, "bayWidth": 4.5, "sillHeight": 1.1, "glazing": 0.08, "frameColor": "#eeede6"}, "E": {"material": "siding", "color": "#879caf", "windowStyle": "sparse", "windowWidth": 1.1, "windowHeight": 1, "bayWidth": 4.5, "sillHeight": 1.1, "glazing": 0.08, "frameColor": "#eeede6"}, "W": {"material": "siding", "color": "#879caf", "windowStyle": "sparse", "windowWidth": 1.1, "windowHeight": 1, "bayWidth": 4.5, "sillHeight": 1.1, "glazing": 0.08, "frameColor": "#eeede6"}}},
+      "entrances": [
+        {"at": [81.0, -1434.7], "yaw": -3.131, "main": true, "treatment": "stoop", "width": 1, "steps": 2, "height": 2.2, "door": "wood"}
+      ]
+    }
+  }
+}

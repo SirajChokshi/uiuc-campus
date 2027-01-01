@@ -1,0 +1,97 @@
+{
+ "buildings": {
+  "osm:way/1275406723": {
+   "confirmed": ["facade"],
+   "height": 11.0,
+   "levels": 4,
+   "floorHeight": 2.75,
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": true,
+    "windowWidth": 1.2,
+    "windowHeight": 1.3,
+    "bayWidth": 3.5,
+    "sillHeight": 0.9,
+    "muntins": [2, 1],
+    "surround": [],
+    "bays": null,
+    "glazing": null,
+    "ground": null,
+    "top": null,
+    "sides": {
+     "N": null,
+     "E": null,
+     "W": {"windowStyle": "none", "color": "#c4a97c", "ground": null},
+     "S": {"windowWidth": 1.3, "windowHeight": 1.3, "bayWidth": 4.2, "sillHeight": 0.9}
+    },
+    "material": "siding",
+    "color": "#c4a97c",
+    "trimColor": "#a35f55",
+    "trimMaterial": "paint",
+    "features": ["no_cornice"]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [[697.4, 296.6], [722.8, 296.6], [722.8, 306.2], [697.4, 306.2]]
+     ],
+     "minHeight": 0,
+     "height": 11.0,
+     "roof": {"shape": "hipped", "material": "roof_shingle", "color": "#707171", "elements": [], "height": 1.6, "yaw": -1.571, "overhang": 0.25},
+     "levels": 4
+    },
+    {
+     "kind": "stair_tower",
+     "polygon": [
+      [[694.9, 302.8], [697.4, 302.8], [697.4, 308.0], [694.9, 308.0]]
+     ],
+     "minHeight": 0,
+     "height": 11.0,
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#707171", "elements": [], "parapet": 0},
+     "levels": 4,
+     "facade": {
+      "windowStyle": "none",
+      "trimColor": "#e6dfd0",
+      "plinth": {"height": 0}
+     }
+    },
+    {
+     "kind": "stair_tower",
+     "polygon": [
+      [[722.8, 302.9], [725.1, 302.9], [725.1, 308.0], [722.8, 308.0]]
+     ],
+     "minHeight": 0,
+     "height": 11.0,
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#707171", "elements": [], "parapet": 0},
+     "levels": 4,
+     "facade": {
+      "windowStyle": "none",
+      "trimColor": "#e6dfd0",
+      "plinth": {"height": 0}
+     }
+    }
+   ],
+   "panels": [],
+   "openings": [
+    {"part": 0, "side": "S", "kind": "tuck_under", "depth": 5, "height": 2.6, "posts": 0, "postColor": "#a7a49c"}
+   ],
+   "balconies": [
+    {"part": 0, "side": "S", "kind": "gallery", "storeys": [2, 4], "depth": 1.7, "rail": "none", "material": "paint", "color": "#e6dfd0"},
+    {"side": "S", "along": 0.5, "part": 1, "kind": "loggia", "width": 2.1, "storeys": [2, 4], "depth": 2.4, "rail": "none", "material": "siding", "color": "#c4a97c"},
+    {"side": "S", "along": 0.5, "part": 2, "kind": "loggia", "width": 1.9, "storeys": [2, 4], "depth": 2.4, "rail": "none", "material": "siding", "color": "#c4a97c"}
+   ],
+   "bands": [
+    {"part": 1, "height": 10.7, "thickness": 0.3, "depth": 0.06, "material": "paint", "color": "#a35f55"},
+    {"part": 2, "height": 10.7, "thickness": 0.3, "depth": 0.06, "material": "paint", "color": "#a35f55"}
+   ],
+   "entrances": [
+    {"at": [697.4, 307.1], "yaw": -1.571, "main": true, "treatment": "flush", "width": 1.1, "steps": 0, "height": 2.1, "door": "metal", "doorColor": "#e4e0d6"}
+   ],
+   "signs": [
+    {"part": 1, "side": "W", "text": "810 W Iowa / 2 Rooms & 1 Bath", "style": "wall_sign", "color": "#ffffff", "background": "#2f8a86", "width": 1.8, "height": 1.0, "mountHeight": 3.6, "lit": false}
+   ]
+  }
+ }
+}

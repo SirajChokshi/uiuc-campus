@@ -1,0 +1,233 @@
+{
+ "buildings": {
+  "osm:way/137480103": {
+   "height": 2.7,
+   "confirmed": [
+    "facade",
+    "roof",
+    "entrances"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.25,
+    "yaw": -1.571,
+    "material": "glass"
+   },
+   "facade": {
+    "material": "glass",
+    "windowStyle": "curtain",
+    "features": [
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        352.1,
+        511.8
+       ],
+       [
+        379.0,
+        511.8
+       ],
+       [
+        379.0,
+        521.8
+       ],
+       [
+        352.1,
+        521.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.7,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.25,
+      "yaw": -1.571,
+      "material": "glass",
+      "color": "#b4bcc4",
+      "elements": []
+     },
+     "facade": {
+      "material": "glass",
+      "color": "#9aa6aa",
+      "glassColor": "#9aa6aa",
+      "windowStyle": "curtain",
+      "windowWidth": 1.0,
+      "bayWidth": 1.0,
+      "sillHeight": 0.9,
+      "windowHeight": 1.68,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#d5d9d8",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#d5d9d8",
+      "features": [
+       "no_sign"
+      ],
+      "plinth": {
+       "material": "brick_red",
+       "color": "#94503c",
+       "height": 0.9
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        379.0,
+        511.8
+       ],
+       [
+        388.1,
+        511.8
+       ],
+       [
+        388.1,
+        521.8
+       ],
+       [
+        379.0,
+        521.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.7,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.25,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#8c5448",
+      "elements": [],
+      "overhang": 0.25
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#94503c",
+      "windowStyle": "none",
+      "trimMaterial": "paint",
+      "trimColor": "#8a6f66",
+      "plinth": {
+       "height": 0
+      },
+      "features": [
+       "no_sign",
+       "no_clutter"
+      ]
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      382.3,
+      511.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "name": "Headhouse entrance",
+     "treatment": "recessed",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#b09488"
+    },
+    {
+     "at": [
+      351.6,
+      516.3
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.4,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#cfd3d2"
+    },
+    {
+     "at": [
+      351.6,
+      519.9
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.4,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#cfd3d2"
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "curtain",
+     "muntins": [
+      3,
+      5
+     ],
+     "frameColor": "#d5d9d8",
+     "glassColor": "#9aa6aa",
+     "at": [
+      352.1,
+      516.8
+     ]
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      385.2,
+      521.8
+     ],
+     "side": "S",
+     "part": 1,
+     "width": 2.8,
+     "heights": [
+      0.9,
+      2.3
+     ],
+     "material": "louver",
+     "color": "#d8d6cc",
+     "windowStyle": "none",
+     "depth": 0.08
+    }
+   ],
+   "signs": [
+    {
+     "text": "Soybean Cyst / Nematode Research",
+     "style": "window",
+     "color": "#333333",
+     "background": "#f2f2ee",
+     "width": 1.3,
+     "height": 0.75,
+     "lit": false,
+     "font": "sans",
+     "keep": true,
+     "at": [
+      388.1,
+      515.0
+     ],
+     "side": "E",
+     "part": 1,
+     "mountHeight": 1.3
+    }
+   ]
+  }
+ }
+}

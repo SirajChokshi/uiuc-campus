@@ -1,0 +1,42 @@
+{
+  "buildings": {
+    "osm:way/597408635": {
+      "kind": "utility",
+      "style": "utilitarian",
+      "front": 3.1416,
+      "height": 2.7,
+      "roof": {"color": "#7d6c5e", "overhang": 0.3, "elements": []},
+      "facade": {
+        "material": "siding",
+        "color": "#8a6a58",
+        "trimColor": "#e8e4da",
+        "windowStyle": "none",
+        "sides": null,
+        "features": ["no_porch"],
+        "bays": null,
+        "groupSize": null,
+        "widthIsGroup": null,
+        "glazing": null,
+        "windowWidth": null,
+        "windowHeight": null,
+        "bayWidth": null,
+        "muntins": null,
+        "sillHeight": null
+      },
+      "entrances": [
+        {
+          "at": [-455.8, -1136.5],
+          "yaw": 3.1416,
+          "kind": "garage",
+          "main": true,
+          "treatment": "flush",
+          "width": 4.8,
+          "height": 2.15,
+          "steps": 0,
+          "door": "overhead",
+          "doorColor": "#e6e3dc"
+        }
+      ]
+    }
+  }
+}

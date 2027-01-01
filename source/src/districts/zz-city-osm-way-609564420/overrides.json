@@ -1,0 +1,3 @@
+{"buildings": {"osm:way/609564420": {
+  "roof": {"shape":"hipped","height":2.6,"yaw":-1.571,"material":"roof_shingle","color":"#737676","overhang":0.4,"elements":[{"kind":"solar","count":1,"at":[-120.6,-1543.6]},{"kind":"solar","count":1,"at":[-117.3,-1543.6]},{"kind":"solar","count":1,"at":[-114.5,-1540.6]}]}
+}}}

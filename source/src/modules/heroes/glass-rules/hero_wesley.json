@@ -1,0 +1,5 @@
+{
+ "revisions": ["2026-12-29T07:04:23Z"],
+ "materials": {"1/emissive_mid": "far"},
+ "far": {"1/emissive_mid": {"glass": [[0.5, 0, 1, 1]], "cols": 1, "lit": 0.45}}
+}

@@ -1,0 +1,115 @@
+{
+ "buildings": {
+  "osm:way/556860504": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "entrances",
+    "front",
+    "height",
+    "levels"
+   ],
+   "height": 9.0,
+   "levels": 3,
+   "floorHeight": 2.85,
+   "absent": [
+    "hvac",
+    "signage"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 1.8,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#7c7c7e",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding_fine_vinyl",
+    "color": "#6a7e8e",
+    "trimMaterial": "paint",
+    "trimColor": "#e4e2dc",
+    "windowStyle": "none",
+    "surround": [],
+    "frameColor": "#e4e2dc",
+    "weathering": 1.0,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "accent": null,
+    "plinth": {
+     "height": 0
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null
+   },
+   "openings": [
+    {
+     "at": [
+      444.4,
+      -610.0
+     ],
+     "kind": "tuck_under",
+     "width": 7.8,
+     "depth": 5.2,
+     "height": 2.7,
+     "posts": 0,
+     "postColor": "#a88c62"
+    },
+    {
+     "at": [
+      469.9,
+      -610.5
+     ],
+     "kind": "tuck_under",
+     "width": 7.5,
+     "depth": 5.2,
+     "height": 2.7,
+     "posts": 0,
+     "postColor": "#a88c62"
+    },
+    {
+     "at": [
+      457.3,
+      -616.85
+     ],
+     "kind": "tuck_under",
+     "width": 11.6,
+     "depth": 5.2,
+     "height": 2.7,
+     "posts": 0,
+     "postColor": "#a88c62"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      449.7,
+      -601.37
+     ],
+     "yaw": -3.138,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#3a3d40",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

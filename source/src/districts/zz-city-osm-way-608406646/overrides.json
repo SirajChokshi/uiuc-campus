@@ -1,0 +1,84 @@
+{
+ "buildings": {
+  "osm:way/608406646": {
+   "kind": "shed",
+   "front": 0,
+   "height": 2.5,
+   "floorHeight": 2.5,
+   "groundFloorHeight": 2.5,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.0,
+    "yaw": 0,
+    "color": "#5e5d58",
+    "material": "roof_shingle",
+    "overhang": 0.3
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#c9c2b0",
+    "trimMaterial": "wood",
+    "trimColor": "#eeebe4",
+    "windowStyle": "none",
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8b83",
+     "height": 0.2
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1618.0,
+      320.8
+     ],
+     "yaw": 0,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.4,
+     "height": 2.2,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#e4e1d8"
+    }
+   ],
+   "parts": [
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        -1612.0,
+        321.8
+       ],
+       [
+        -1609.4,
+        321.8
+       ],
+       [
+        -1609.4,
+        329.5
+       ],
+       [
+        -1612.0,
+        329.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.2,
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "slopeYaw": -1.5708,
+      "height": 0.35,
+      "color": "#7a4a4a",
+      "material": "roof_metal",
+      "overhang": 0.15,
+      "elements": []
+     }
+    }
+   ]
+  }
+ }
+}

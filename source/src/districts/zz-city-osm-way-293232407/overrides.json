@@ -1,0 +1,126 @@
+{
+ "buildings": {
+  "osm:way/293232407": {
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1206.7,
+        256.8
+       ],
+       [
+        -1179.7,
+        256.7
+       ],
+       [
+        -1179.6,
+        269
+       ],
+       [
+        -1206.7,
+        269.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.0,
+     "kind": "main",
+     "levels": 1,
+     "facade": {
+      "material": "paint",
+      "color": "#c9cfd1",
+      "trimMaterial": "paint",
+      "trimColor": "#c3c9cb",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "plinth": {
+       "material": "concrete",
+       "color": "#a7a59f",
+       "height": 0.7
+      }
+     },
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "parapet": 0.15,
+      "color": "#a9b0b3",
+      "elements": []
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "span": [
+      0.02,
+      0.98
+     ],
+     "heights": [
+      0.7,
+      4.6
+     ],
+     "material": "paint",
+     "color": "#1d1e1c",
+     "windowStyle": "none",
+     "depth": -0.7
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "span": [
+      0.02,
+      0.98
+     ],
+     "heights": [
+      0.7,
+      4.6
+     ],
+     "material": "paint",
+     "color": "#1d1e1c",
+     "windowStyle": "none",
+     "depth": -0.7
+    }
+   ],
+   "bands": [
+    {
+     "part": 0,
+     "side": "all",
+     "height": 9.75,
+     "thickness": 0.3,
+     "depth": 0.08,
+     "material": "paint",
+     "color": "#b8bec0"
+    }
+   ],
+   "parapets": [
+    {
+     "part": 0,
+     "side": "all",
+     "kind": "railing",
+     "color": "#d9bf55"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1206.7,
+      264.6
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "kind": "service",
+     "treatment": "flush",
+     "door": "metal",
+     "doorColor": "#b9bfc1",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

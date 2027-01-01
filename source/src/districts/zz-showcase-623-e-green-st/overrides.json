@@ -1,0 +1,134 @@
+{
+ "buildings": {
+  "osm:way/265508793": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "yearBuilt": 2005,
+   "absent": [
+    "hvac"
+   ],
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#3c3e41"
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#9a6250",
+    "trimMaterial": "cast_stone",
+    "trimColor": "#d3ccbf",
+    "accent": null,
+    "weathering": 0.4,
+    "windowStyle": "none",
+    "frameColor": "#e6e3dc",
+    "features": [
+     "storefront",
+     "no_cornice",
+     "no_clutter",
+     "no_sign"
+    ],
+    "ground": {
+     "material": "brick_blend",
+     "color": "#9a6250",
+     "accent": null
+    },
+    "sides": {
+     "S": {
+      "material": "brick_blend",
+      "color": "#9a6250",
+      "windowStyle": "none",
+      "ground": {
+       "material": "brick_blend",
+       "color": "#9a6250",
+       "windowStyle": "none"
+      }
+     },
+     "E": {
+      "windowStyle": "none"
+     },
+     "W": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "balconies": [],
+   "panels": [
+    {
+     "side": "N",
+     "span": [
+      0.04545,
+      0.95455
+     ],
+     "heights": [
+      4.3,
+      9.78
+     ],
+     "depth": -1.6,
+     "material": "stucco",
+     "color": "#e2d3b6",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0.26108,
+     "width": 4.6,
+     "heights": [
+      4.3,
+      9.78
+     ],
+     "depth": -1.2,
+     "material": "stucco",
+     "color": "#e2d3b6",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0.73848,
+     "width": 4.6,
+     "heights": [
+      4.3,
+      9.78
+     ],
+     "depth": -1.2,
+     "material": "stucco",
+     "color": "#e2d3b6",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "susuru-ramen": {
+   "detail": {
+    "blade": "none",
+    "feats": [
+     "plain",
+     "posters",
+     "full_height"
+    ],
+    "mount": "door",
+    "fascia": false,
+    "h": 3.4,
+    "signH": 0.2,
+    "signW": 0.7,
+    "signY": 1.75,
+    "fg": "#f4f1ea",
+    "wallColor": "#8f5c48",
+    "frame": "#3a3330",
+    "base": "#3a3330",
+    "openings": "s0.25 g1.4 g1.5 s0.22 g1.09 s0.22 d2.34"
+   }
+  },
+  "mid-summer-lounge": {
+   "detail": {
+    "wallColor": "#8f5c48",
+    "base": "#2a2928",
+    "feats": [
+     "posters",
+     "full_height"
+    ]
+   }
+  }
+ }
+}

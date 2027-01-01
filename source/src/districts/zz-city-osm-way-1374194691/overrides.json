@@ -1,0 +1,26 @@
+{
+ "buildings": {
+  "osm:way/1374194691": {
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": 4.0,
+   "roof": {"shape":"flat","material":"membrane_dark","color":"#3a3b3e","parapet":0.3,"elements":[]},
+   "facade": {"material":"brick_red","color":"#8f5040","trimMaterial":"limestone","trimColor":"#c4bba8","windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"frameColor":null,"features":["no_sign","no_cornice"],"plinth":{"material":"concrete","color":"#a8a296","height":0.35}},
+   "panels": [
+    {"at":[562.4,396.56],"width":16.2,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":9,"windowWidth":1.5,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"},
+    {"at":[547.9,393.27],"width":4.0,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":2,"windowWidth":1.7,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"},
+    {"at":[552.6,393.22],"width":1.4,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":1,"windowWidth":1.1,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"},
+    {"at":[561.3,351.6],"width":14.4,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":8,"windowWidth":1.5,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"},
+    {"at":[549.6,355.2],"width":6.8,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":4,"windowWidth":1.4,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"},
+    {"at":[576.65,343.85],"width":3.5,"heights":[0.65,3.2],"material":"brick_red","color":"#8f5040","windowStyle":"punched","bays":2,"windowWidth":1.45,"windowHeight":1.85,"sillHeight":0.35,"muntins":[1,1],"surround":["transom"],"recessDepth":0.25,"frameColor":"#a9aca8"}
+   ],
+   "entrances": [
+    {"at":[591.6,381.7],"yaw":-1.556,"main":true,"name":"Entrance from Lincoln Avenue Residence Halls","treatment":"flush","width":1.8,"height":2.4,"door":"glass","doorColor":"#a9aca8","steps":0},
+    {"at":[550.9,393.75],"yaw":3.1416,"name":"South court door","treatment":"flush","width":1.1,"height":2.4,"door":"glass","doorColor":"#a9aca8","steps":0},
+    {"at":[576.7,417.1],"yaw":-1.562,"name":"Dock door","kind":"service","treatment":"flush","width":1.8,"height":2.4,"door":"metal","doorColor":"#6b6e70","steps":0}
+   ],
+   "absent": ["hvac"],
+   "confirmed": ["height","facade"]
+  }
+ }
+}

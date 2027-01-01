@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "overture:1612_96": {
+   "height": 2.8,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.0,
+    "yaw": -1.552,
+    "overhang": 0.3,
+    "color": "#6a5c52"
+   }
+  }
+ }
+}

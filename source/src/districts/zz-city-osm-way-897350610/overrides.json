@@ -1,0 +1,77 @@
+{
+ "buildings": {
+  "osm:way/897350610": {
+   "height": 3.4,
+   "levels": 1,
+   "style": "ranch",
+   "roof": {
+    "shape": "hipped",
+    "height": 1.9,
+    "material": "roof_shingle",
+    "color": "#4f5151",
+    "overhang": 0.6,
+    "variant": null,
+    "yaw": 0
+   },
+   "facade": {
+    "windowStyle": "paired",
+    "windowWidth": 0.9,
+    "windowHeight": 1.3,
+    "bayWidth": 5.0,
+    "sillHeight": 1.0,
+    "muntins": [
+     1,
+     1
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#e8e6df",
+    "frameColor": "#f3f1ec",
+    "features": [
+     "porch"
+    ],
+    "plinth": {
+     "material": "brick_tan",
+     "color": "#a08a6c",
+     "height": 0.6
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1018.3,
+      536.9
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#7a4a32"
+    }
+   ],
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "count": 3,
+     "spacing": 2.4,
+     "depth": 2.0,
+     "diameter": 0.22,
+     "order": "square",
+     "color": "#e8e6df"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

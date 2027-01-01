@@ -1,0 +1,10 @@
+.gc-tocar { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; --c: #c77dff; }
+.gc-tocar i { position: absolute; left: -1.2em; top: -1.2em; width: 2.4em; height: 2.4em; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #160d24; box-shadow: 0 0 0 2px rgba(10, 12, 16, 0.9); }
+.gc-tocar .gc-icon { width: 1.5em; height: 1.5em; stroke-width: 2.4; }
+.gc-tocar b { display: none; position: absolute; left: -2.1em; top: -2.1em; width: 4.2em; height: 4.2em; }
+.gc-tocar.edge b { display: block; }
+.gc-tocar b::before { content: ''; position: absolute; left: 50%; top: -0.3em; margin-left: -0.7em; border: 0.7em solid transparent; border-top: 0; border-bottom: 0.9em solid var(--c); filter: drop-shadow(0 0 1.5px #000); }
+.gc-tocar span { position: absolute; top: 1.6em; translate: -50% 0; font: 700 1.1em/1 var(--display); letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 0 3px #000, 0 1px 4px #000; }
+.gc-tocar.edge span { top: 2.3em; }
+
+.gc-pins.gc-leading > .gc-wpin:first-child { display: none; }

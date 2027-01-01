@@ -1,0 +1,125 @@
+{
+ "buildings": {
+  "osm:way/1359071504": {
+   "confirmed": [
+    "entrances"
+   ],
+   "roof": {
+    "color": "#6f6b66",
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#8a6450",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e2d8",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.4,
+    "bayWidth": 3.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "sill"
+    ],
+    "frameColor": "#efece6",
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "absent": [
+    "chimney",
+    "signage"
+   ],
+   "entrances": [
+    {
+     "at": [
+      -396.6,
+      -1507.3999999999999
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    },
+    {
+     "at": [
+      -396.6,
+      -1477.95
+     ],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    },
+    {
+     "at": [
+      -406.6,
+      -1499.89
+     ],
+     "yaw": 1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    },
+    {
+     "at": [
+      -386.6,
+      -1499.89
+     ],
+     "yaw": -1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    },
+    {
+     "at": [
+      -406.6,
+      -1485.46
+     ],
+     "yaw": 1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    },
+    {
+     "at": [
+      -386.6,
+      -1485.46
+     ],
+     "yaw": -1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#3a3d40"
+    }
+   ]
+  }
+ }
+}

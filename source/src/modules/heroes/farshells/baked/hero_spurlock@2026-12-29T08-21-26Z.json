@@ -1,0 +1,23 @@
+{
+ "hero": "hero_spurlock",
+ "revision": "2026-12-29T08:21:26Z",
+ "level": 2,
+ "file": "modules/farshells/hero_spurlock@2026-12-29T08-21-26Z.bin",
+ "bytes": 75240,
+ "print": {
+  "tris": 815,
+  "box": [
+   -27.9,
+   -4.5,
+   -30.23,
+   24.83,
+   17.52,
+   33.86
+  ],
+  "area": 7878.7
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_spurlock model (2026-12-29T08:21:26Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

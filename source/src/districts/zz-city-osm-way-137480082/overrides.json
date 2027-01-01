@@ -1,0 +1,86 @@
+{
+ "buildings": {
+  "osm:way/137480082": {
+   "height": 6.8,
+   "roof": {
+    "height": 4.9,
+    "color": "#66766f",
+    "overhang": 1.15,
+    "elements": []
+   },
+   "facade": {
+    "color": "#94503c",
+    "trimColor": "#b3ac9c",
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign"
+    ],
+    "plinth": {
+     "material": "rough_stone",
+     "color": "#a8a294",
+     "height": 1.15
+    }
+   },
+   "gables": [],
+   "parapets": [],
+   "entrances": [
+    {
+     "at": [
+      218.5,
+      604.1
+     ],
+     "yaw": -1.558,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glazed_wood",
+     "doorColor": "#e9e7e0"
+    },
+    {
+     "at": [
+      186.6,
+      604.4
+     ],
+     "yaw": 1.584,
+     "name": "West door",
+     "treatment": "stoop",
+     "width": 1.6,
+     "steps": 6,
+     "height": 2.3,
+     "door": "glazed_wood",
+     "doorColor": "#e9e7e0"
+    },
+    {
+     "at": [
+      207.8,
+      595.2
+     ],
+     "yaw": 0.013,
+     "treatment": "stoop",
+     "width": 2.6,
+     "steps": 3,
+     "height": 2.6,
+     "door": "glazed_wood",
+     "doorColor": "#e9e7e0"
+    },
+    {
+     "at": [
+      197.8,
+      595.3
+     ],
+     "yaw": 0.013,
+     "kind": "garage",
+     "treatment": "archway",
+     "width": 3.4,
+     "height": 3.0,
+     "door": "overhead",
+     "doorColor": "#eeeee8"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

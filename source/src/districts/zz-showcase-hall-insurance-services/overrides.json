@@ -1,0 +1,164 @@
+{
+ "buildings": {
+  "osm:way/546424243": {
+   "roof": {
+    "color": "#3b3a3c"
+   },
+   "signs": [],
+   "facade": {
+    "material": "paint",
+    "color": "#e6dcc0",
+    "trimColor": "#ebe2ca",
+    "weathering": 0.2,
+    "windowStyle": "none",
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "ground": {
+     "material": "paint",
+     "color": "#e6dcc0",
+     "windowStyle": "none"
+    },
+    "sides": {
+     "E": {
+      "material": "paint",
+      "color": "#e6dcc0",
+      "windowStyle": "none",
+      "ground": {
+       "material": "paint",
+       "color": "#e6dcc0",
+       "windowStyle": "none"
+      }
+     },
+     "N": {
+      "material": "paint",
+      "color": "#e6dcc0",
+      "windowStyle": "none",
+      "ground": {
+       "material": "paint",
+       "color": "#e6dcc0",
+       "windowStyle": "none"
+      }
+     },
+     "S": {
+      "material": "paint",
+      "color": "#e6dcc0",
+      "windowStyle": "none",
+      "ground": {
+       "material": "paint",
+       "color": "#e6dcc0",
+       "windowStyle": "none"
+      }
+     },
+     "W": {
+      "material": "paint",
+      "color": "#e6dcc0",
+      "windowStyle": "none",
+      "ground": {
+       "material": "paint",
+       "color": "#e6dcc0",
+       "windowStyle": "none"
+      }
+     }
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -1413.8,
+        -62.4
+       ],
+       [
+        -1396.8,
+        -62.4
+       ],
+       [
+        -1396.8,
+        -56.1
+       ],
+       [
+        -1413.8,
+        -56.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3b3a3c",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": []
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        -1404.3,
+        -56.1
+       ],
+       [
+        -1396.8,
+        -56.1
+       ],
+       [
+        -1396.8,
+        -52.3
+       ],
+       [
+        -1404.3,
+        -52.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c9c8c2",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1396.3,
+      -58.3
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.3
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "hall-insurance-services": {
+   "detail": {
+    "form": "none"
+   }
+  }
+ }
+}

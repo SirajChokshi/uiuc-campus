@@ -1,0 +1,17 @@
+{"buildings": {"osm:way/506141511": {
+ "height": 5.3,
+ "roof": {"parapet":0.8,"elements":[{"kind":"hvac","at":[-1629.0,1761.0]},{"kind":"hvac","at":[-1628.8,1754.3]},{"kind":"hvac","at":[-1623.5,1752.6]},{"kind":"hvac","at":[-1617.8,1752.6]},{"kind":"hvac","at":[-1618.3,1762.3]}]},
+ "facade": {"accent":null,"color":"#6f6862","trimColor":"#d8cfbd","sides":{"N":{"accent":null,"windowStyle":"none","features":["no_clutter"],"color":"#6f6862"},"S":{"accent":null,"windowStyle":"none","features":["no_clutter"],"color":"#6f6862"},"W":{"accent":null,"windowStyle":"none","features":["no_clutter"],"color":"#6f6862"}}},
+ "panels": [
+  {"side":"E","at":[-1613.02,1762.05],"width":3.7,"heights":[0,6.1],"material":"brick_brown","color":"#b8805c"},
+  {"side":"E","at":[-1611.95,1753.16],"width":3.7,"heights":[0,6.1],"material":"brick_brown","color":"#b8805c"},
+  {"side":"S","at":[-1617.37,1768.07],"width":3.4,"heights":[0,3.4],"material":"stucco","color":"#6f6862","windowWidth":3.0,"windowHeight":2.5,"sillHeight":0.4,"windowStyle":"punched","bays":1,"muntins":[3,2],"surround":[],"frameColor":"#d4d6d6","glassColor":"#4a5862"},
+  {"side":"S","at":[-1625.71,1767.06],"width":2.4,"heights":[0,3.4],"material":"stucco","color":"#6f6862","windowWidth":1.8,"windowHeight":1.5,"sillHeight":1.0,"windowStyle":"punched","bays":1,"muntins":[2,1],"surround":[],"frameColor":"#d4d6d6","glassColor":"#4a5862"},
+  {"side":"N","at":[-1615.17,1749.87],"width":3.4,"heights":[0,3.4],"material":"stucco","color":"#6f6862","windowWidth":3.0,"windowHeight":2.5,"sillHeight":0.4,"windowStyle":"punched","bays":1,"muntins":[3,2],"surround":[],"frameColor":"#d4d6d6","glassColor":"#4a5862"}
+ ],
+ "canopies": [
+  {"side":"S","at":[-1617.37,1768.07],"width":3.4,"kind":"awning","height":3.0,"depth":1.1,"fascia":0.35,"color":"#1f1f21"},
+  {"side":"S","at":[-1625.71,1767.06],"width":2.6,"kind":"canopy","height":2.9,"depth":1.2,"fascia":0.25,"posts":0,"color":"#1f1f21"},
+  {"side":"N","at":[-1615.17,1749.87],"width":3.4,"kind":"awning","height":3.0,"depth":1.1,"fascia":0.35,"color":"#c8202a"}
+ ]
+}}}

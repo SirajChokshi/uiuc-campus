@@ -1,0 +1,371 @@
+{
+ "buildings": {
+  "osm:way/556585157": {
+   "confirmed": [
+    "facade",
+    "facade.color",
+    "facade.sides",
+    "facade.windows"
+   ],
+   "facade": {
+    "material": "stucco",
+    "color": "#e2d6c4",
+    "trimMaterial": "stucco",
+    "trimColor": "#f4f1ea",
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.6,
+    "sillHeight": 0.3,
+    "bayWidth": 3.65,
+    "bays": 4,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [],
+    "frameColor": "#2c2926",
+    "glassColor": "#3d4a52",
+    "recessDepth": 0.18,
+    "glazing": null,
+    "ground": null,
+    "sides": null,
+    "awningColor": "#1f3f8c",
+    "weathering": 0.2
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -494.1,
+        -327.9
+       ],
+       [
+        -491,
+        -328
+       ],
+       [
+        -491,
+        -325.4
+       ],
+       [
+        -478.6,
+        -325.5
+       ],
+       [
+        -478.5,
+        -318.4
+       ],
+       [
+        -494,
+        -318.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6,
+     "roof": {
+      "shape": "flat",
+      "material": "built_up_gravel",
+      "color": "#9a8c78",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "material": "stucco",
+      "color": "#e2d6c4",
+      "trimMaterial": "stucco",
+      "trimColor": "#f4f1ea",
+      "plinth": {
+       "height": 0
+      },
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_clutter"
+      ],
+      "windowStyle": "punched",
+      "windowWidth": 1.2,
+      "windowHeight": 1.6,
+      "sillHeight": 0.3,
+      "bayWidth": 3.65,
+      "bays": 4,
+      "muntins": [
+       1,
+       2
+      ],
+      "surround": [],
+      "frameColor": "#2c2926",
+      "glassColor": "#3d4a52",
+      "recessDepth": 0.18,
+      "ground": {
+       "material": "stucco",
+       "color": "#e2d6c4",
+       "windowStyle": "punched",
+       "windowWidth": 3.8,
+       "windowHeight": 1.8,
+       "sillHeight": 0.6,
+       "bayWidth": 8.7,
+       "bays": 2,
+       "muntins": [
+        3,
+        1
+       ],
+       "surround": [
+        "transom"
+       ],
+       "frameColor": "#24211f",
+       "glassColor": "#3d4a52",
+       "recessDepth": 0.2,
+       "floors": 1
+      },
+      "sides": {
+       "E": {
+        "material": "stucco",
+        "color": "#e2d6c4",
+        "trimMaterial": "stucco",
+        "trimColor": "#f4f1ea",
+        "plinth": {
+         "height": 0
+        },
+        "features": [
+         "no_cornice",
+         "no_sign",
+         "no_clutter"
+        ],
+        "windowStyle": "none",
+        "ground": {
+         "material": "stucco",
+         "color": "#e2d6c4",
+         "windowStyle": "none",
+         "floors": 1
+        }
+       },
+       "N": {
+        "material": "stucco",
+        "color": "#e2d6c4",
+        "trimMaterial": "stucco",
+        "trimColor": "#f4f1ea",
+        "plinth": {
+         "height": 0
+        },
+        "features": [
+         "no_cornice",
+         "no_sign",
+         "no_clutter"
+        ],
+        "windowStyle": "none",
+        "ground": {
+         "material": "stucco",
+         "color": "#e2d6c4",
+         "windowStyle": "none",
+         "floors": 1
+        }
+       },
+       "W": {
+        "material": "stucco",
+        "color": "#e2d6c4",
+        "trimMaterial": "stucco",
+        "trimColor": "#f4f1ea",
+        "plinth": {
+         "height": 0
+        },
+        "features": [
+         "no_cornice",
+         "no_sign",
+         "no_clutter"
+        ],
+        "windowStyle": "none",
+        "ground": {
+         "material": "stucco",
+         "color": "#e2d6c4",
+         "windowStyle": "none",
+         "floors": 1
+        }
+       }
+      }
+     },
+     "kind": "main",
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        -491,
+        -335.1
+       ],
+       [
+        -480.6,
+        -335.1
+       ],
+       [
+        -480.6,
+        -325.4
+       ],
+       [
+        -491,
+        -325.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.2,
+     "roof": {
+      "shape": "hipped",
+      "height": 4.1,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#625e5b",
+      "overhang": 0.5,
+      "skirt": {
+       "depth": 3.9,
+       "height": 4.1,
+       "material": "roof_shingle",
+       "color": "#625e5b"
+      },
+      "deck": {
+       "material": "membrane_dark",
+       "color": "#5c5a58"
+      },
+      "elements": []
+     },
+     "facade": {
+      "material": "siding_fiber_cement_lap",
+      "color": "#e6e2d8",
+      "trimMaterial": "paint",
+      "trimColor": "#ece7dc",
+      "windowStyle": "punched",
+      "windowWidth": 0.95,
+      "windowHeight": 1.65,
+      "sillHeight": 0.95,
+      "bayWidth": 3.3,
+      "muntins": [
+       1,
+       2
+      ],
+      "surround": [],
+      "frameColor": "#ece9e0",
+      "glassColor": "#3d4a52",
+      "recessDepth": 0.14,
+      "plinth": {
+       "material": "concrete_block_painted",
+       "color": "#8f8a82",
+       "height": 0.5
+      },
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_clutter"
+      ],
+      "sides": {
+       "S": {
+        "material": "siding_fiber_cement_lap",
+        "color": "#e6e2d8",
+        "windowStyle": "none",
+        "plinth": {
+         "height": 0
+        }
+       }
+      }
+     },
+     "kind": "wing",
+     "levels": 2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -486.25,
+      -317.8
+     ],
+     "yaw": -3.129,
+     "main": true,
+     "name": "Bankier Apartments",
+     "treatment": "flush",
+     "door": "glass",
+     "doorColor": "#24211f",
+     "width": 2.4,
+     "height": 2.15,
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      -486.25,
+      -318.3
+     ],
+     "part": 0,
+     "width": 2.7,
+     "heights": [
+      0,
+      2.4
+     ],
+     "depth": -0.95,
+     "doors": true,
+     "material": "stucco",
+     "color": "#e2d6c4",
+     "windowStyle": "none"
+    }
+   ],
+   "dormers": [
+    {
+     "part": 1,
+     "kind": "hipped",
+     "width": 2.6,
+     "height": 1.35,
+     "setback": 0.5,
+     "material": "siding_fiber_cement_lap",
+     "color": "#e6e2d8",
+     "windowStyle": "punched",
+     "windowWidth": 1.1,
+     "windowHeight": 0.8,
+     "sillHeight": 0.35,
+     "bays": 1,
+     "muntins": [
+      2,
+      1
+     ],
+     "frameColor": "#ece9e0",
+     "side": "S"
+    },
+    {
+     "part": 1,
+     "kind": "hipped",
+     "width": 2.4,
+     "height": 1.35,
+     "setback": 0.5,
+     "material": "siding_fiber_cement_lap",
+     "color": "#e6e2d8",
+     "windowStyle": "punched",
+     "windowWidth": 1.1,
+     "windowHeight": 0.8,
+     "sillHeight": 0.35,
+     "bays": 1,
+     "muntins": [
+      2,
+      1
+     ],
+     "frameColor": "#ece9e0",
+     "side": "W"
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "bankier-apartments": {
+   "detail": {
+    "form": "none"
+   }
+  }
+ }
+}

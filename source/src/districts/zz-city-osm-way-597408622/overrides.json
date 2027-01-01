@@ -1,0 +1,86 @@
+{
+ "buildings": {
+  "osm:way/597408622": {
+   "confirmed": ["roof", "levels", "front", "entrances"],
+   "kind": "utility",
+   "style": "utilitarian",
+   "height": 3.4,
+   "floorHeight": 3.4,
+   "roof": {
+    "shape": "flat",
+    "height": null,
+    "yaw": null,
+    "material": "membrane_white",
+    "color": "#d6d6d2",
+    "parapet": 0.15,
+    "overhang": 0
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#a9a596",
+    "trimMaterial": "paint",
+    "trimColor": "#5d5a54",
+    "plinth": {
+     "material": "concrete",
+     "color": "#8d8a84",
+     "height": 0.3
+    },
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "sides": {
+     "N": null,
+     "E": {
+      "material": "siding",
+      "color": "#a9a596",
+      "glazing": null,
+      "bayWidth": null,
+      "windowStyle": "punched",
+      "bays": 2,
+      "windowWidth": 1.0,
+      "windowHeight": 0.9,
+      "sillHeight": 1.5,
+      "muntins": [2, 1],
+      "frameColor": "#e6e4de",
+      "surround": []
+     },
+     "W": {
+      "material": "siding",
+      "color": "#a9a596",
+      "glazing": null,
+      "bayWidth": null,
+      "windowStyle": "punched",
+      "bays": 2,
+      "windowWidth": 1.0,
+      "windowHeight": 0.9,
+      "sillHeight": 1.5,
+      "muntins": [2, 1],
+      "frameColor": "#e6e4de",
+      "surround": []
+     }
+    },
+    "features": ["no_porch", "no_cornice"]
+   },
+   "absent": ["chimney", "hvac"],
+   "entrances": [
+    {
+     "at": [-594.95, -1129.1],
+     "yaw": 3.1416,
+     "main": true,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.2,
+     "height": 2.1,
+     "door": "overhead",
+     "doorColor": "#8a7f70",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

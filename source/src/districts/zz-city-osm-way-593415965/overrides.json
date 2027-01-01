@@ -1,0 +1,31 @@
+{
+ "buildings": {
+  "osm:way/593415965": {
+   "roof": {
+    "color": "#77787a"
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#8f9488",
+    "trimColor": "#eeeeea"
+   },
+   "front": 3.1416,
+   "entrances": [
+    {
+     "at": [
+      -1574.6,
+      128.5
+     ],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.2,
+     "door": "overhead",
+     "doorColor": "#f4f2ec",
+     "main": true
+    }
+   ]
+  }
+ }
+}

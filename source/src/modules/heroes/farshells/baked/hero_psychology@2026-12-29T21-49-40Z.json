@@ -1,0 +1,23 @@
+{
+ "hero": "hero_psychology",
+ "revision": "2026-12-29T21:49:40Z",
+ "level": 2,
+ "file": "modules/farshells/hero_psychology@2026-12-29T21-49-40Z.bin",
+ "bytes": 225914,
+ "print": {
+  "tris": 2150,
+  "box": [
+   -23.87,
+   -4.5,
+   -45.6,
+   20.54,
+   46.95,
+   24.19
+  ],
+  "area": 14993.7
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_psychology model (2026-12-29T21:49:40Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

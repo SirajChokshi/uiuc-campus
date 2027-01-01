@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/904628554": {
+   "confirmed": ["roof","parts"],
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "columns": [],
+   "facade": {"features":["no_porch"]},
+   "roof": {"shape":"gabled","height":2.2,"material":"roof_shingle","color":"#6c6e6e","overhang":0.4,"yaw":-1.571},
+   "parts": [
+    {"polygon":[[[1330.6,11.0],[1341.6,11.0],[1341.6,22.8],[1330.6,22.8]]],"minHeight":0,"height":6.0,"kind":"main","roof":{"shape":"gabled","height":2.2,"material":"roof_shingle","color":"#6c6e6e","overhang":0.4,"yaw":-1.571,"elements":[{"kind":"chimney","at":[1337.5,17.5]}]},"levels":2}
+   ],
+   "entrances": [
+    {"at":[1334.2,10.5],"yaw":0,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

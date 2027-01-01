@@ -1,0 +1,173 @@
+export interface ItemDef {
+  size: [number, number, number];
+  y?: number;
+  hang?: boolean;
+  ghost?: boolean;
+  seat?: boolean;
+  flush?: boolean;
+  run?: boolean;
+  parts?: [number, number, number, number, number][];
+  find?: string[];
+}
+
+const F = (w: number, h: number, d: number, o: Partial<ItemDef> = {}): ItemDef => ({ size: [w, h, d], ...o });
+
+export const CATALOG: Record<string, ItemDef> = {
+  chair: F(0.46, 0.85, 0.5, { seat: true, ghost: true, find: ['chair'] }),
+  office_chair: F(0.62, 1.0, 0.62, { seat: true, ghost: true, find: ['chair task', 'chair swivel', 'chair office'] }),
+  stool: F(0.4, 0.75, 0.4, { seat: true, ghost: true, find: ['stool'] }),
+  armchair: F(0.85, 0.85, 0.85, { seat: true, find: ['armchair', 'chair lounge', 'lounge chair'] }),
+  sofa: F(2.1, 0.85, 0.9, { seat: true, find: ['sofa', 'couch'] }),
+  bench: F(1.8, 0.46, 0.45, { seat: true, find: ['bench'] }),
+  booth: F(1.3, 1.15, 2.0, { find: ['booth'] }),
+  seat_row: F(2.3, 0.95, 0.8, { find: ['lecture seats', 'auditorium seats', 'lecture row seating'] }),
+  pew: F(3.6, 0.95, 0.6, { find: ['pew'] }),
+  bleachers: F(8, 2.4, 3.6, { find: ['bleachers', 'bleacher'] }),
+  student_desk: F(0.75, 0.75, 0.5, { find: ['student desk'] }),
+  desk: F(1.5, 0.75, 0.75, { find: ['office desk', 'desk'] }),
+  cubicle: F(2.0, 1.4, 2.0, { find: ['cubicle workstation', 'cubicle'] }),
+  computer: F(0.65, 0.45, 0.45, { y: 0.75, ghost: true, find: ['monitor keyboard', 'computer'] }),
+  table: F(1.8, 0.75, 0.9, { find: ['dining table', 'study table', 'communal table'] }),
+  cafe_table: F(0.8, 0.75, 0.8, { find: ['cafe table', 'bistro table', 'two top table', 'small table'] }),
+  high_table: F(0.7, 1.05, 0.7, { find: ['high table', 'bar table', 'hightop'] }),
+  round_table: F(1.6, 0.75, 1.6, { find: ['banquet table'] }),
+  conference_table: F(3.05, 0.75, 1.22, { find: ['conference table'] }),
+  reading_table: F(3.0, 0.75, 1.2, { find: ['reading table', 'library table'] }),
+  coffee_table: F(1.1, 0.42, 0.6, { find: ['coffee table'] }),
+  lectern: F(0.65, 1.15, 0.5, { find: ['lectern', 'podium'] }),
+  instructor: F(1.55, 1.1, 0.8, { find: ['instructor podium', 'instructor'] }),
+  reception: F(2.3, 1.1, 0.85, { find: ['reception desk', 'reception'] }),
+  counter: F(2.6, 1.0, 0.75, { find: ['service counter', 'checkout counter', 'retail counter'] }),
+  serving_counter: F(3.2, 1.35, 0.9, { find: ['serving counter', 'buffet', 'servery'] }),
+  bar_counter: F(4.0, 1.1, 0.7, { find: ['bar counter', 'counter bar'] }),
+  back_bar: F(3.6, 2.2, 0.5, { find: ['back bar'] }),
+  bookshelf: F(0.95, 1.9, 0.35, { find: ['bookshelf', 'bookcase'] }),
+  stacks: F(2.7, 2.0, 0.65, { find: ['library stack', 'stacks'] }),
+  gondola: F(3.0, 1.6, 0.9, { find: ['gondola'] }),
+  wall_shelf: F(2.0, 1.9, 0.5, { find: ['wall shelving', 'retail wall shelf'] }),
+  cooler: F(2.4, 2.1, 0.8, { find: ['cooler', 'display fridge', 'beverage cooler'] }),
+  display_table: F(1.5, 0.8, 1.0, { find: ['display table'] }),
+  clothes_rack: F(1.5, 1.5, 0.55, { find: ['clothing rack', 'clothes rack'] }),
+  cabinet: F(0.9, 1.3, 0.5, { find: ['filing cabinet', 'file cabinet'] }),
+  lockers: F(2.4, 1.9, 0.5, { find: ['lockers', 'locker'] }),
+  mailboxes: F(2.0, 1.3, 0.3, { y: 0.5, ghost: true, find: ['mailboxes', 'mailbox'] }),
+  shelf: F(1.8, 2.0, 0.6, { find: ['storage shelving', 'utility shelf', 'storage rack', 'shelving metal', 'warehouse shelving'] }),
+  rack: F(5, 4, 1.2, { find: ['pallet rack'] }),
+  crates: F(1.2, 1.1, 1.0, { find: ['pallet', 'crate'] }),
+  machine: F(2.2, 2.0, 1.4, { find: ['hvac', 'boiler'] }),
+  server_rack: F(0.65, 2.0, 1.1, { find: ['server rack'] }),
+  workbench: F(2.0, 0.95, 0.8, { find: ['workbench'] }),
+  lab_bench: F(3.2, 0.92, 1.4, { find: ['lab bench', 'laboratory bench'] }),
+  fume_hood: F(1.5, 2.3, 0.9, { find: ['fume hood'] }),
+  printer: F(0.65, 1.1, 0.7, { find: ['printer', 'copier'] }),
+  vending: F(1.0, 1.9, 0.85, { find: ['vending'] }),
+  atm: F(0.8, 1.6, 0.7, { find: ['atm'] }),
+  trash: F(0.4, 0.75, 0.4, { ghost: true, find: ['trash can', 'trash', 'waste bin'] }),
+  fountain: F(0.45, 0.45, 0.45, { y: 0.6, ghost: true, find: ['water fountain', 'drinking'] }),
+  plant: F(0.6, 1.5, 0.6, { find: ['potted plant', 'indoor plant', 'houseplant'] }),
+  lamp: F(0.4, 1.6, 0.4, { ghost: true, find: ['floor lamp'] }),
+  rug: F(2.6, 0.015, 1.8, { ghost: true, find: ['rug'] }),
+  mat: F(2.0, 0.015, 1.2, { ghost: true, find: ['floor mat', 'doormat', 'entrance mat', 'entry mat'] }),
+  bed: F(1.55, 1.0, 2.1, { find: ['queen bed', 'double bed', 'full bed'] }),
+  twin_bed: F(1.0, 0.9, 2.05, { find: ['twin bed', 'single bed', 'dorm bed'] }),
+  nightstand: F(0.5, 0.6, 0.42, { find: ['nightstand'] }),
+  dresser: F(1.2, 0.85, 0.5, { find: ['dresser'] }),
+  wardrobe: F(1.0, 1.95, 0.6, { find: ['wardrobe', 'armoire'] }),
+  tv: F(1.5, 1.35, 0.42, { find: ['tv cabinet set', 'entertainment center', 'tv on stand'] }),
+  kitchen_counter: F(2.4, 0.92, 0.65, { find: ['kitchenette', 'kitchen counter', 'kitchen run'] }),
+  fridge: F(0.8, 1.85, 0.75, { find: ['refrigerator', 'fridge'] }),
+  stove: F(0.78, 1.0, 0.68, { find: ['stove', 'oven'] }),
+  washer: F(0.68, 0.95, 0.7, { find: ['washer', 'washing machine'] }),
+  prep_table: F(2.0, 0.92, 0.8, { find: ['prep table'] }),
+  toilet: F(0.45, 0.8, 0.7, { find: ['toilet'] }),
+  stall: F(1.0, 1.8, 1.5, { find: ['toilet stall', 'stall partition'] }),
+  sink: F(0.6, 0.95, 0.5, { find: ['washbasin', 'bathroom sink', 'sink'] }),
+  vanity: F(2.4, 0.9, 0.6, { find: ['double vanity', 'vanity counter', 'sink counter', 'washroom vanity', 'vanity'] }),
+  shower: F(1.0, 2.1, 1.0, { find: ['shower'] }),
+  bathtub: F(1.7, 0.55, 0.8, { find: ['bathtub'] }),
+  exam_table: F(0.75, 0.9, 1.9, { find: ['exam table'] }),
+  hospital_bed: F(1.0, 1.0, 2.1, { find: ['hospital bed'] }),
+  salon_chair: F(0.65, 1.1, 0.75, { seat: true, find: ['salon chair', 'barber'] }),
+  treadmill: F(0.85, 1.4, 1.9, { find: ['treadmill'] }),
+  exercise_bike: F(0.6, 1.3, 1.2, { find: ['exercise bike', 'stationary bike'] }),
+  weights: F(2.2, 0.9, 0.7, { find: ['dumbbell rack', 'dumbbell'] }),
+  squat_rack: F(1.4, 2.3, 1.4, { find: ['squat rack', 'power rack'] }),
+  weight_bench: F(0.6, 0.5, 1.4, { find: ['weight bench', 'bench press'] }),
+  hoop: F(1.8, 3.9, 1.8, { find: ['basketball hoop', 'hoop'] }),
+  court: F(28, 0.01, 15, { ghost: true }),
+  pool_basin: F(25, 0.06, 15), hot_tub: F(2.6, 0.7, 2.6), starting_block: F(0.6, 0.75, 0.75), lifeguard_chair: F(1.0, 2.6, 1.1), lounger: F(0.7, 0.8, 1.9, { seat: true }),
+  climbing_wall: F(3.6, 4.5, 1.1), crash_pad: F(3.6, 0.12, 2.4, { ghost: true }), ice_surface: F(40, 0.01, 22, { ghost: true }), dasher_boards: F(6, 1.1, 0.12), hockey_goal: F(2.0, 1.25, 1.05),
+  track_surface: F(60, 0.01, 30, { ghost: true }), wrestling_mat: F(10, 0.04, 10, { ghost: true }), yoga_mat: F(0.62, 0.012, 1.8, { ghost: true }), ballet_barre: F(3, 1.1, 0.25, { ghost: true }),
+  net_court: F(23.77, 0.01, 10.97, { ghost: true }), sport_net: F(12.8, 1.07, 0.15), wall_court: F(6.1, 0.01, 12.2, { ghost: true }), wall_court_front: F(6.1, 6, 0.03, { ghost: true }),
+  pitch: F(109.7, 0.01, 48.8, { ghost: true }), goalposts: F(5.64, 10, 2), play_goal: F(3.66, 1.83, 1.2),
+  infield: F(30, 0.01, 30, { ghost: true }), cage_tunnel: F(4, 3.6, 18, { ghost: true }), backstop: F(8, 3.5, 0.15),
+  putting_green: F(8, 0.01, 6, { ghost: true }), golf_flag: F(0.4, 1.8, 0.05, { ghost: true }), range_bay: F(3.4, 3, 4.5, { ghost: true }),
+  ring_floor: F(30, 0.01, 15, { ghost: true }), ring_fence: F(4, 1.3, 0.1), parallel_bars: F(0.8, 1, 3), beam: F(0.5, 1.25, 5), vault: F(0.5, 1.35, 1.2),
+  bowling_pair: F(3.4, 2.4, 20), engine_truck: F(2.5, 3.1, 9.5), hay_stack: F(1.8, 0.8, 1), backdrop: F(5, 3.2, 1.2, { ghost: true }), prayer_rows: F(8, 0.012, 8, { ghost: true }), minbar_steps: F(0.9, 2.2, 2), torah_cabinet: F(1.8, 2.4, 0.7),
+  bay: F(2.7, 0.01, 5.4, { ghost: true }),
+  parked_car: F(1.85, 1.45, 4.5),
+  column: F(0.6, 3, 0.6),
+  pillar: F(0.7, 4, 0.7), aquarium: F(1.8, 1.7, 0.6), signboard: F(0.7, 1.6, 0.6, { ghost: true }), curtain: F(4, 5, 0.3, { ghost: true }),
+  partition: F(2.4, 1.5, 0.08), alumni_photo: F(0.6, 0.8, 0.05, { y: 1.35, ghost: true }), serve_station: F(1.1, 1.6, 0.8),
+  pool_table: F(2.6, 0.85, 1.5, { find: ['pool table', 'billiard'] }),
+  arcade: F(0.75, 1.85, 0.85, { find: ['arcade'] }),
+  ping_pong: F(2.7, 0.9, 1.5, { find: ['ping pong', 'table tennis'] }),
+  piano: F(1.5, 1.25, 0.65, { find: ['piano'] }),
+  altar: F(2.2, 1.0, 1.0, { find: ['altar'] }),
+  stage: F(8, 0.4, 3.5, { find: ['stage platform', 'stage riser', 'stage'] }),
+  display_case: F(1.6, 1.3, 0.8, { find: ['vitrine', 'museum display', 'exhibit case'] }),
+  statue: F(0.8, 1.8, 0.8, { find: ['statue', 'sculpture'] }),
+  easel: F(0.7, 1.7, 0.6, { ghost: true, find: ['easel'] }),
+  fireplace: F(1.6, 1.2, 0.45, { find: ['fireplace'] }),
+  whiteboard: F(3.0, 1.2, 0.06, { y: 0.9, ghost: true, find: ['whiteboard'] }),
+  chalkboard: F(3.6, 1.25, 0.07, { y: 0.9, ghost: true, find: ['chalkboard', 'blackboard'] }),
+  screen: F(3.0, 2.0, 0.08, { y: 1.0, ghost: true, find: ['projection screen'] }),
+  wall_tv: F(1.4, 0.8, 0.06, { y: 1.4, ghost: true, find: ['wall tv', 'wall display'] }),
+  art: F(1.1, 0.8, 0.05, { y: 1.2, ghost: true, find: ['artwork', 'painting', 'wall art'] }),
+  poster: F(0.6, 0.85, 0.02, { y: 1.3, ghost: true, find: ['poster'] }),
+  board: F(1.5, 1.0, 0.05, { y: 1.1, ghost: true, find: ['bulletin board'] }),
+  menu: F(2.4, 0.8, 0.06, { y: 1.9, ghost: true, find: ['menu board'] }),
+  mirror: F(0.8, 1.0, 0.04, { y: 1.1, ghost: true, find: ['mirror'] }),
+  clock: F(0.35, 0.35, 0.05, { y: 2.3, ghost: true, find: ['clock'] }),
+  neon: F(1.4, 0.5, 0.06, { y: 2.0, ghost: true, find: ['neon sign', 'neon'] }),
+  projector: F(0.45, 0.5, 0.42, { hang: true, ghost: true, find: ['projector'] }),
+  chandelier: F(1.2, 1.0, 1.2, { hang: true, ghost: true, find: ['chandelier'] }),
+};
+
+const ALIAS: Record<string, string> = {
+  cafe_chair: 'chair', chair_student: 'chair', lounge_chair: 'armchair', rocking_chair: 'armchair', bean_bag: 'armchair', couch: 'sofa', loveseat: 'sofa',
+  bar_stool: 'stool', lab_stool: 'stool', booth_seating: 'booth', fixed_lecture_seat: 'seat_row', theater_seat: 'seat_row', stadium_seat: 'seat_row',
+  standing_desk: 'desk', instructor_desk: 'instructor', computer_workstation: 'desk', study_carrel: 'desk', drafting_table: 'desk', press_counter: 'desk',
+  monitor: 'computer', monitor_keyboard: 'computer', laptop: 'computer',
+  dining_table: 'table', study_table: 'table', communal_table: 'table', folding_table: 'table', picnic_table: 'table', banquet_table: 'round_table', high_top_table: 'high_table',
+  podium: 'lectern', info_desk: 'reception', reception_desk: 'reception', front_desk: 'reception',
+  checkout_counter: 'counter', service_counter: 'counter', ticket_counter: 'counter', teller_counter: 'counter', coffee_bar: 'counter', bar: 'bar_counter', register: 'counter',
+  salad_bar: 'serving_counter', food_stall: 'serving_counter', buffet: 'serving_counter',
+  library_stack: 'stacks', bookcase: 'bookshelf', book_display: 'display_table', gondola_shelf: 'gondola', storage_shelf: 'shelf', pallet_rack: 'rack', pallet: 'crates', hay_bale: 'crates',
+  cooler_case: 'cooler', freezer: 'cooler', beverage_station: 'cooler', produce_bin: 'display_table', jewelry_case: 'display_case', clothing_rack: 'clothes_rack',
+  filing_cabinet: 'cabinet', storage_cabinet: 'cabinet', tool_cabinet: 'cabinet', cubbies: 'cabinet', flat_file: 'cabinet', safe: 'cabinet', locker: 'lockers', package_locker: 'lockers',
+  hvac_unit: 'machine', test_rig: 'machine', kiln: 'machine', imaging_scanner: 'machine', telescope: 'statue',
+  greenhouse_bench: 'workbench', grow_bench: 'workbench', cleanroom_bench: 'lab_bench', kiosk: 'atm', self_checkout: 'counter', vending_machine: 'vending',
+  trash_bin: 'trash', bin: 'trash', water_fountain: 'fountain', planter: 'plant', floor_lamp: 'lamp', floor_mat: 'mat', prayer_rug: 'rug', carpet: 'rug',
+  bunk_bed: 'twin_bed', side_table: 'nightstand', chest_of_drawers: 'dresser', closet: 'wardrobe', television: 'tv',
+  kitchenette: 'kitchen_counter', counter_kitchen: 'kitchen_counter', refrigerator: 'fridge', range: 'stove', oven: 'stove', grill: 'stove', dryer: 'washer', washing_machine: 'washer',
+  tub: 'bathtub', dental_chair: 'exam_table', massage_table: 'exam_table', rowing_machine: 'exercise_bike', weight_machine: 'squat_rack', dumbbell_rack: 'weights',
+  basketball_hoop: 'hoop', goal: 'hoop', court_surface: 'court', parking_stall: 'bay', car: 'parked_car', arcade_cabinet: 'arcade', jukebox: 'arcade', foosball: 'pool_table',
+  ping_pong_table: 'ping_pong', grand_piano: 'piano', organ: 'piano', baptismal_font: 'altar', stage_platform: 'stage', exhibit_panel: 'art',
+  projection_screen: 'screen', blackboard: 'chalkboard', display_screen: 'wall_tv', wall_display: 'wall_tv', scoreboard: 'wall_tv', artwork: 'art', painting: 'art', portrait: 'art', mural: 'art',
+  bulletin_board: 'board', directory_board: 'board', wayfinding_sign: 'board', menu_board: 'menu', wall_mirror: 'mirror',
+};
+const FUZZY: [RegExp, string][] = [[/(^|_)lights?(_|$)/, ''], [/chair/, 'chair'], [/sofa|couch/, 'sofa'], [/desk/, 'desk'], [/table/, 'table'], [/bed/, 'bed'], [/shel|book/, 'bookshelf'], [/counter/, 'counter'], [/cabinet/, 'cabinet'], [/lamp|light/, 'lamp'], [/plant|tree/, 'plant'], [/poster/, 'poster'], [/(^|_)art(_|$)|frame|picture/, 'art'], [/bench/, 'bench'], [/seat/, 'bench'], [/stool/, 'stool'], [/screen|tv/, 'wall_tv'], [/rack/, 'shelf'], [/box|crate/, 'crates'], [/machine/, 'machine']];
+
+export const vocab = (kind: string) => String(kind).toLowerCase().trim().replace(/[\s-]+/g, '_');
+export function knownKind(kind: string): string | null {
+  const k = vocab(kind).replace(/^(furn|furniture|prop)_/, '');
+  if (Object.hasOwn(CATALOG, k)) return k;
+  return Object.hasOwn(ALIAS, k) ? ALIAS[k] : null;
+}
+export const aliasesOf = (kind: string) => Object.keys(ALIAS).filter((a) => ALIAS[a] === kind);
+
+export function itemKind(kind: string): string | null {
+  const k = vocab(kind);
+  return knownKind(k) ?? (FUZZY.find(([r]) => r.test(k))?.[1] || null);
+}

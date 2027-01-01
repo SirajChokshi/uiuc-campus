@@ -1,0 +1,110 @@
+{
+ "buildings": {
+  "osm:way/207257561": {
+   "confirmed": [
+    "facade"
+   ],
+   "signs": [],
+   "roof": {
+    "parapet": 0.3
+   },
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "accent": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "surround": null,
+    "bays": null,
+    "material": "stucco",
+    "color": "#c4a47c",
+    "features": [
+     "no_cornice"
+    ],
+    "trimMaterial": "paint",
+    "trimColor": "#3e3d40",
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "accent": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "muntins": null,
+      "surround": null,
+      "bays": null,
+      "material": "stucco",
+      "color": "#c4a47c",
+      "features": [
+       "no_cornice"
+      ]
+     },
+     "W": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "accent": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "muntins": null,
+      "surround": null,
+      "bays": null,
+      "material": "stucco",
+      "color": "#c4a47c",
+      "features": [
+       "no_cornice"
+      ]
+     },
+     "S": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "accent": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "muntins": null,
+      "surround": null,
+      "bays": null,
+      "color": "#c4a47c",
+      "features": [
+       "no_cornice"
+      ]
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1358.8,
+      -1021.6
+     ],
+     "yaw": -1.554,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.6,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b8bcbe"
+    }
+   ]
+  }
+ }
+}

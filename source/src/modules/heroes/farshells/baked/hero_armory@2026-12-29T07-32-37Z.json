@@ -1,0 +1,23 @@
+{
+ "hero": "hero_armory",
+ "revision": "2026-12-29T07:32:37Z",
+ "level": 2,
+ "file": "modules/farshells/hero_armory@2026-12-29T07-32-37Z.bin",
+ "bytes": 190123,
+ "print": {
+  "tris": 3688,
+  "box": [
+   -72.97,
+   -3,
+   -44.34,
+   72.97,
+   30.55,
+   44.34
+  ],
+  "area": 29663.5
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_armory model (2026-12-29T07:32:37Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

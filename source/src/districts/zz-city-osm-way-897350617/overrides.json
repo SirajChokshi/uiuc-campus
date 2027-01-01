@@ -1,0 +1,103 @@
+{
+ "buildings": {
+  "osm:way/897350617": {
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "yaw": 0,
+    "color": "#5e5e62",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1212.4,
+        193.2
+       ],
+       [
+        1221.6,
+        193.2
+       ],
+       [
+        1221.6,
+        202.0
+       ],
+       [
+        1212.4,
+        202.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5e5e62",
+      "overhang": 0.5,
+      "height": 3.0,
+      "yaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1217.6,
+         198.5
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "bays": 3,
+      "windowStyle": "punched",
+      "windowWidth": 1.0,
+      "windowHeight": 1.5,
+      "sillHeight": 0.95,
+      "groupSize": null,
+      "bayWidth": null,
+      "glazing": null
+     }
+    }
+   ],
+   "columns": null,
+   "entrances": [
+    {
+     "at": [
+      1217.0,
+      202.5
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "windowsAboveCover": true
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.1,
+     "sillHeight": 0.35,
+     "part": 0
+    }
+   ]
+  }
+ }
+}

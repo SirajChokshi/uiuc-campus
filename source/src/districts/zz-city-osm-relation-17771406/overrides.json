@@ -1,0 +1,56 @@
+{
+ "buildings": {
+  "osm:relation/17771406": {
+   "confirmed": ["facade"],
+   "panels": [
+    {"part":0,"side":"S","at":[302.0,-1419.14],"width":5.0,"material":"brick_red","color":"#a45a44","windowStyle":"curtain","bayWidth":1.1,"windowHeight":3.0,"sillHeight":0.1,"frameColor":"#c8ccce","surround":[],"spandrelColor":"#8f9496","heights":[0,3.4],"depth":-2.6,"doors":true},
+    {"side":"S","at":[313.25,-1416.1],"width":16.5,"part":0,"material":"brick_red","color":"#a45a44","windowStyle":"none"},
+    {"side":"S","at":[310.4,-1416.1],"width":4.2,"part":0,"material":"paint","color":"#6a2a2c","windowStyle":"none","heights":[0.2,3.65]},
+    {"side":"S","at":[310.4,-1416.1],"width":4.2,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"punched","windowWidth":4.0,"windowHeight":1.7,"sillHeight":0.05,"muntins":[3,1],"frameColor":"#c8ccce","surround":[],"spandrelColor":"#c8ccce","heights":[1.0,2.8],"bays":1},
+    {"side":"S","at":[309.73,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[0.2,1.0]},
+    {"side":"S","at":[309.73,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[2.8,3.65]},
+    {"side":"S","at":[311.07,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[0.2,1.0]},
+    {"side":"S","at":[311.07,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[2.8,3.65]},
+    {"side":"S","at":[317.7,-1416.1],"width":3.4,"part":0,"material":"paint","color":"#6a2a2c","windowStyle":"none","heights":[0.2,3.65]},
+    {"side":"S","at":[317.7,-1416.1],"width":3.4,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"punched","windowWidth":3.2,"windowHeight":1.7,"sillHeight":0.05,"muntins":[3,1],"frameColor":"#c8ccce","surround":[],"spandrelColor":"#c8ccce","heights":[1.0,2.8],"bays":1},
+    {"side":"S","at":[317.17,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[0.2,1.0]},
+    {"side":"S","at":[317.17,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[2.8,3.65]},
+    {"side":"S","at":[318.23,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[0.2,1.0]},
+    {"side":"S","at":[318.23,-1416.1],"width":0.14,"part":0,"material":"metal_panel","color":"#c8ccce","windowStyle":"none","heights":[2.8,3.65]},
+    {"part":0,"side":"E","at":[365,-1480],"material":"brick_red","color":"#a45a44","windowStyle":"none"},
+    {"part":0,"side":"S","at":[359,-1466.1],"material":"brick_red","color":"#a45a44","windowStyle":"none"}
+   ],
+   "height": 3.9,
+   "floorHeight": 3.9,
+   "roof": {"parapet":0.15,"color":"#d6d7d3"},
+   "facade": {"material":"brick_red","color":"#a45a44","windowStyle":"punched","windowWidth":3.0,"windowHeight":1.85,"sillHeight":1.2,"muntins":[3,1],"frameColor":"#c8ccce","surround":["spandrel","casing"],"spandrelColor":"#6a2a2c","bayWidth":7.0,"accent":null,"glazing":null,"groupSize":null,"widthIsGroup":null,"sides":null,"features":[],"trimMaterial":"metal_panel","trimColor":"#c8ccce","recessDepth":0.2,"plinth":{"height":0}},
+   "parts": [
+    {"kind":"main","polygon":[[[291.2,-1499.2],[292.4,-1499.4],[294,-1510.4],[296.6,-1517.6],[300.2,-1515.7],[298.7,-1510.4],[303.2,-1508.8],[302.5,-1507.5],[310.5,-1505.2],[311.7,-1509.2],[328.6,-1509.7],[328.6,-1512.2],[355.85,-1512.0],[355.7,-1507.2],[360.8,-1506.7],[360.4,-1495.7],[365.2,-1495.1],[364.8,-1466.1],[352.7,-1466.1],[352.6,-1462.8],[359.2,-1462.3],[359.3,-1452.3],[354.7,-1452.2],[354.8,-1447.9],[395.9,-1447.4],[395.9,-1420.4],[354.9,-1420.6],[355.3,-1414.8],[329.9,-1414.4],[329.8,-1419.2],[321.5,-1419.2],[321.5,-1416.1],[305,-1416.1],[304.6,-1419.3],[291.4,-1418.4]],[[314.8,-1497.2],[314.8,-1450],[334.5,-1450],[334.5,-1444.2],[343.1,-1444.2],[343.1,-1452.3],[331,-1452.2],[331,-1461.9],[332.4,-1461.9],[332.4,-1466.4],[331.2,-1466.4],[331.1,-1497.2]]],"minHeight":0,"height":3.9,"levels":1,"roof":{"shape":"flat","material":"membrane_white","color":"#d6d7d3","parapet":0.15,"elements":[{"kind":"hvac","count":12}]}},
+    {"kind":"wing","polygon":[[[331.1,-1506],[360.8,-1506],[360.4,-1495.7],[365.2,-1495.1],[364.8,-1466.1],[352.7,-1466.1],[352.6,-1462.8],[348,-1462.8],[348,-1460],[331,-1460],[331,-1461.9],[332.4,-1461.9],[332.4,-1466.4],[331.2,-1466.4]]],"minHeight":3.9,"height":5.7,"levels":1,"roof":{"shape":"flat","material":"membrane_white","color":"#d6d7d3","parapet":0.15,"elements":[]},"facade":{"material":"brick_red","color":"#a45a44","windowStyle":"none"}},
+    {"kind":"wing","polygon":[[[335.5,-1493.5],[365.18,-1493.5],[364.8,-1466.1],[335.5,-1466.1]]],"minHeight":5.7,"height":8.6,"levels":1,"roof":{"shape":"flat","material":"membrane_white","color":"#d6d7d3","parapet":0.15,"elements":[{"kind":"hvac","count":2}]},"facade":{"material":"brick_red","color":"#a45a44","windowStyle":"none"}},
+    {"kind":"wing","polygon":[[[307,-1450],[332.5,-1450],[332.5,-1435],[307,-1435]]],"minHeight":3.9,"height":6.8,"levels":1,"roof":{"shape":"flat","material":"membrane_white","color":"#d6d7d3","parapet":0.15,"elements":[]},"facade":{"material":"brick_red","color":"#a45a44","windowStyle":"none"}},
+    {"kind":"penthouse","polygon":[[[300.5,-1460],[305,-1460],[305,-1451.5],[300.5,-1451.5]]],"minHeight":3.9,"height":5.6,"roof":{"shape":"flat","material":"roof_metal","color":"#8c9094","parapet":0,"elements":[]}},
+    {"kind":"penthouse","polygon":[[[333,-1436.5],[340,-1436.5],[340,-1433],[333,-1433]]],"minHeight":3.9,"height":5.4,"roof":{"shape":"flat","material":"roof_metal","color":"#8c9094","parapet":0,"elements":[]}},
+    {"kind":"penthouse","polygon":[[[350,-1437],[357,-1437],[357,-1433.5],[350,-1433.5]]],"minHeight":3.9,"height":5.4,"roof":{"shape":"flat","material":"roof_metal","color":"#8c9094","parapet":0,"elements":[]}},
+    {"kind":"penthouse","polygon":[[[341,-1504],[352,-1504],[352,-1495],[341,-1495]]],"minHeight":5.7,"height":7.2,"roof":{"shape":"flat","material":"roof_metal","color":"#8c9094","parapet":0,"elements":[]}},
+    {"kind":"other","polygon":[[[341.55,-1412.2],[343.65,-1412.2],[343.65,-1411.4],[341.55,-1411.4]]],"minHeight":0,"height":0.65,"levels":1,"roof":{"shape":"flat","material":"concrete","color":"#8d8a84","parapet":0,"elements":[]},"facade":{"material":"brick_red","color":"#a45a44","windowStyle":"none"}},
+    {"kind":"other","polygon":[[[341.9,-1411.97],[343.3,-1411.97],[343.3,-1411.62],[341.9,-1411.62]]],"minHeight":0.65,"height":0.95,"levels":1,"roof":{"shape":"flat","material":"concrete","color":"#3a3836","parapet":0,"elements":[]},"facade":{"material":"paint","color":"#3a3836","windowStyle":"none"}},
+    {"kind":"other","polygon":[[[341.5,-1412.0],[343.7,-1412.0],[343.7,-1411.6],[341.5,-1411.6]]],"minHeight":0.95,"height":2.75,"levels":1,"roof":{"shape":"flat","material":"concrete","color":"#8c8478","parapet":0,"elements":[]},"facade":{"material":"metal_panel","color":"#8c8478","windowStyle":"none"}}
+   ],
+   "signs": [
+    {"text":"MARTIN LUTHER / KING Jr.","style":"wall_sign","color":"#8e2a2c","background":"#f1e2b8","part":10,"side":"S","at":[342.6,-1411.6],"width":2.0,"height":0.6,"mountHeight":2.1,"font":"serif","lit":true,"keep":true},
+    {"text":"Elementary School","style":"wall_sign","color":"#f6ecd2","background":"#9a2a2c","part":10,"side":"S","at":[342.6,-1411.6],"width":2.0,"height":0.26,"mountHeight":1.84,"font":"sans","lit":true,"keep":true},
+    {"text":"WELCOME BACK","style":"wall_sign","color":"#1c1c1c","background":"#f2f1ea","part":10,"side":"S","at":[342.6,-1411.6],"width":2.0,"height":0.78,"mountHeight":1.02,"font":"condensed","lit":true,"keep":true}
+   ],
+   "entrances": [
+    {"at":[302.4,-1419.17],"yaw":-3.08,"main":true,"treatment":"flush","width":2.6,"height":2.4,"door":"glass","doorColor":"#c8ccce"}
+   ],
+   "bands": [
+    {"part":0,"side":"all","height":3.65,"thickness":0.4,"depth":0.06,"material":"metal_panel","color":"#c8ccce"},
+    {"part":1,"side":"all","height":5.45,"thickness":0.4,"depth":0.06,"material":"metal_panel","color":"#c8ccce"},
+    {"part":2,"side":"all","height":8.35,"thickness":0.4,"depth":0.06,"material":"metal_panel","color":"#c8ccce"},
+    {"part":3,"side":"all","height":6.55,"thickness":0.4,"depth":0.06,"material":"metal_panel","color":"#c8ccce"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{"buildings": {"osm:way/618856577": {
+  "height": 5.2,
+  "roof": {"shape":"hipped","height":2.2,"yaw":1.5708,"material":"roof_shingle","color":"#838582","elements":[{"kind":"chimney","at":[-1642,-88.5]}]},
+  "entrances": [
+   {"at":[-1652.8,-87.5],"yaw":1.55,"main":true,"treatment":"porch","width":1,"steps":3,"height":2.1,"door":"wood"}
+  ]
+}}}

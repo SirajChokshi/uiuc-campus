@@ -1,0 +1,112 @@
+{
+ "buildings": {
+  "osm:way/897350524": {
+   "height": 5.2,
+   "levels": 2,
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "variant": null,
+    "height": 3.0,
+    "color": "#8a7866"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        959.9,
+        592.1
+       ],
+       [
+        971.9,
+        592.1
+       ],
+       [
+        971.9,
+        604.1
+       ],
+       [
+        959.9,
+        604.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#8a7866",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       },
+       {
+        "kind": "solar",
+        "at": [
+         966,
+         601
+        ],
+        "count": 8
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        957.5,
+        588.2
+       ],
+       [
+        962.0,
+        588.2
+       ],
+       [
+        962.0,
+        592.1
+       ],
+       [
+        959.9,
+        592.1
+       ],
+       [
+        959.9,
+        594.6
+       ],
+       [
+        957.5,
+        594.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#8a7866",
+      "overhang": 0.35,
+      "elements": []
+     },
+     "facade": {
+      "features": []
+     }
+    }
+   ]
+  }
+ }
+}

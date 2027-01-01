@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/856838418": {
+  "kind": "utility",
+  "height": 2.6,
+  "confirmed": ["facade", "parts", "height"],
+  "roof": {"shape": "flat", "material": "concrete", "color": "#a9a59d", "parapet": 0},
+  "facade": {"material": "concrete", "color": "#a9a59d", "trimMaterial": "concrete", "trimColor": "#a9a59d", "windowStyle": "none", "features": ["no_clutter", "no_sign", "no_cornice"], "plinth": {"height": 0}},
+  "parts": [
+   {"polygon": [[[153.293, 1116.557], [153.205, 1134.295], [155.005, 1140.63], [160.545, 1146.165], [166.89, 1147.658], [185.334, 1147.895], [185.473, 1155.258], [164.866, 1155.156], [155.853, 1152.881], [147.737, 1144.862], [145.937, 1136.043], [145.845, 1116.502]]], "minHeight": 0, "height": 0.4, "levels": 1, "kind": "other"}
+  ],
+  "entrances": [],
+  "signs": []
+}}}

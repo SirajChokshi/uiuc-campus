@@ -1,0 +1,142 @@
+{
+ "buildings": {
+  "osm:way/897350479": {
+   "height": 6.0,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": 1.571,
+    "color": "#6a6a70",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1425.0,
+        711.0
+       ],
+       [
+        1434.0,
+        711.0
+       ],
+       [
+        1434.0,
+        721.5
+       ],
+       [
+        1425.0,
+        721.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6a70",
+      "overhang": 0.4,
+      "height": 2.3,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1432.8,
+         718
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "bays": 3,
+      "windowStyle": "punched",
+      "windowWidth": 0.95,
+      "windowHeight": 1.4,
+      "sillHeight": 1.0
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1425.0,
+        706.5
+       ],
+       [
+        1434.0,
+        706.5
+       ],
+       [
+        1434.0,
+        711.5
+       ],
+       [
+        1425.0,
+        711.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.7,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6a70",
+      "overhang": 0.4,
+      "height": 2.0,
+      "yaw": 0,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1429.5,
+      722.0
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "windowsAboveCover": true
+   },
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      1429.5,
+      721.5
+     ],
+     "kind": "gabled",
+     "width": 3.0,
+     "height": 1.3,
+     "setback": 0.6,
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 0.9
+    }
+   ]
+  }
+ }
+}

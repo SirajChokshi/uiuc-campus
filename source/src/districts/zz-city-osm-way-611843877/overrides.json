@@ -1,0 +1,11 @@
+{"buildings": {"osm:way/611843877": {
+ "facade": {"accent":null,"features":[],"surround":["lintel"],"plinth":{"material":"cast_stone","color":"#8f8a84","height":0.7}},
+ "panels": [
+  {"side":"E","at":[-1611.28,1723.7],"width":7.4,"heights":[0.7,3.9],"windowWidth":7.2,"windowHeight":3.1,"sillHeight":0.05,"muntins":[6,2],"material":"brick_red","color":"#96604c","windowStyle":"punched","bays":1,"surround":[],"frameColor":"#1c1c1c","glassColor":"#3b4650"},
+  {"side":"E","at":[-1611.28,1723.7],"width":7.6,"heights":[3.9,4.35],"material":"metal_panel","color":"#2a2624","windowStyle":"none"}
+ ],
+ "bands": [
+  {"height":6.05,"thickness":0.6,"depth":0.05,"material":"stucco","color":"#d8d4cc"},
+  {"height":6.65,"thickness":0.15,"depth":0.12,"material":"stucco","color":"#d8d4cc"}
+ ]
+}}}

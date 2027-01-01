@@ -1,0 +1,99 @@
+{
+ "buildings": {
+  "osm:way/822183130": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "entrances"
+   ],
+   "roof": {
+    "parapet": 0.3,
+    "color": "#dcdfe2"
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#9a5240",
+    "trimColor": "#8d9296",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "muntins": null,
+    "glazing": null,
+    "bays": null,
+    "sillHeight": null,
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[-915.1, 1784.2], [-905.4, 1784.1], [-905.9, 1753.7], [-878.8, 1753.3], [-878.3, 1793.7], [-887.4, 1793.9], [-886.9, 1823.8], [-914.6, 1824.2]]
+     ],
+     "minHeight": 0,
+     "height": 8.9,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dcdfe2",
+      "parapet": 0.3,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#9a5240"
+     },
+     "kind": "main",
+     "levels": 2
+    }
+   ],
+   "panels": [],
+   "bands": [],
+   "entrances": [
+    {
+     "at": [-902.7, 1824.5],
+     "yaw": -3.127,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#c3c7ca",
+     "steps": 0,
+     "main": true
+    },
+    {
+     "at": [-881.6, 1794.3],
+     "yaw": -3.12,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#c3c7ca",
+     "steps": 0
+    },
+    {
+     "at": [-909.6, 1783.6],
+     "yaw": 0.01,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#c3c7ca",
+     "steps": 0
+    },
+    {
+     "at": [-890.6, 1753.0],
+     "yaw": 0.015,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#c3c7ca",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

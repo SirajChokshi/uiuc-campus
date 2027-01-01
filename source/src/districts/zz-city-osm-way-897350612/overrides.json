@@ -1,0 +1,41 @@
+{
+ "buildings": {
+  "osm:way/897350612": {
+   "style": "ranch",
+   "height": 3.7,
+   "roof": {
+    "height": 2.5,
+    "color": "#7a5448",
+    "overhang": 0.6,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1524.5,
+       775.2
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1511.8,
+      773.5
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "levels": 1,
+   "floorHeight": null
+  }
+ }
+}

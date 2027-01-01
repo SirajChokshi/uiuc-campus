@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/1564285334": {
+   "roof": {
+    "color": "#7c7e80"
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#97503f"
+   },
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

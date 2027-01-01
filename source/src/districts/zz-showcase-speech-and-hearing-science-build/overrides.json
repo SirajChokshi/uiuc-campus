@@ -1,0 +1,98 @@
+{
+ "buildings": {
+  "osm:way/229945850": {
+   "columns": [
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -301.74,
+      -36.25
+     ],
+     "yaw": 0.015,
+     "count": 6,
+     "spacing": 6.62,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -284.9,
+      -16.49
+     ],
+     "yaw": -1.556,
+     "count": 5,
+     "spacing": 6.67,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -314.32,
+      3.94
+     ],
+     "yaw": -3.127,
+     "count": 2,
+     "spacing": 6.58,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -307.0,
+      3.84
+     ],
+     "yaw": -3.127,
+     "count": 1,
+     "spacing": 6.58,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -291.29,
+      3.61
+     ],
+     "yaw": -3.127,
+     "count": 3,
+     "spacing": 6.58,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      -318.0,
+      -16.4
+     ],
+     "yaw": 1.585,
+     "count": 6,
+     "spacing": 6.2,
+     "diameter": 0.9,
+     "height": 3.9,
+     "material": "brick_red",
+     "color": "#9a5640"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "buildings": {
+  "overture:-1602_162": {
+   "height": 3.0,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.1,
+    "material": "roof_shingle",
+    "color": "#55575a",
+    "overhang": 0.45,
+    "yaw": -1.53
+   },
+   "facade": {
+    "color": "#a3a69c",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f2ee",
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ],
+    "features": [
+     "no_porch"
+    ],
+    "windowWidth": 1.1,
+    "windowHeight": 1.25,
+    "bayWidth": 4,
+    "bays": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.15
+    }
+   },
+   "panels": [
+    {
+     "side": "S",
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1601.6,
+      167.8
+     ],
+     "yaw": -3.099,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "steps": 0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#c2562a"
+    }
+   ]
+  }
+ }
+}

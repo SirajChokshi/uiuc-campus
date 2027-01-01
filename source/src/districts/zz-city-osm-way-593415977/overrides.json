@@ -1,0 +1,17 @@
+{
+ "buildings": {
+  "osm:way/593415977": {
+   "height": 4.2,
+   "levels": 1,
+   "style": "bungalow",
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "material": "roof_shingle",
+    "color": "#5a666d",
+    "overhang": 0.4,
+    "yaw": -1.571
+   }
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "buildings": {
+  "osm:way/546353375": {
+   "confirmed": ["height", "facade", "entrances"],
+   "kind": "commercial",
+   "style": "commercial_vernacular",
+   "height": 4.4,
+   "floorHeight": 4.4,
+   "roof": {
+    "parapet": 0.4,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [-555.8, -951]
+     }
+    ],
+    "color": "#b4b0a8"
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#9a5a4a",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#4a3c36",
+    "windowStyle": "none",
+    "features": ["no_cornice", "no_sign", "no_clutter"],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "bands": [],
+   "entrances": [
+    {
+     "at": [-552.155, -950.2],
+     "yaw": -1.561,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.5,
+     "height": 2.4,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#1c1c1e"
+    }
+   ]
+  }
+ }
+}

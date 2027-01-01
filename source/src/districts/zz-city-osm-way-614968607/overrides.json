@@ -1,0 +1,68 @@
+{
+ "buildings": {
+  "osm:way/614968607": {
+   "kind": "commercial",
+   "confirmed": ["levels"],
+   "height": 6.0,
+   "floorHeight": null,
+   "levels": 1,
+   "roof": { "material": "membrane_dark", "color": "#3c3e41", "parapet": 0.3 },
+   "facade": {
+    "material": "stucco",
+    "color": "#b7a58c",
+    "trimColor": "#44474a",
+    "features": ["no_cornice"],
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "frameColor": "#2f3234",
+    "sides": {
+     "S": { "material": "stucco", "color": "#b7a58c", "windowStyle": "punched", "windowWidth": 1.4, "windowHeight": 1.0, "bayWidth": 6, "sillHeight": 2.4, "glazing": 0.06, "bays": 2, "muntins": [2, 1], "surround": ["sill"], "frameColor": "#2f3234" }
+    },
+    "plinth": { "material": "stucco", "color": "#7c6f60", "height": 0.55 }
+   },
+   "parts": [
+    { "kind": "main", "polygon": [ [ [-1049.5, -818.5], [-1047.93, -823.27], [-1034.2, -818.8], [-1035.9, -813.9] ] ], "minHeight": 0, "height": 6.0, "levels": 1 },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [-1058.9, -818],
+       [-1056.3, -826],
+       [-1047.93, -823.27],
+       [-1050.6, -815.2]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.1,
+     "levels": 1,
+     "roof": { "shape": "flat", "material": "membrane_dark", "color": "#3c3e41", "parapet": 0.2 },
+     "facade": {
+      "windowStyle": "none",
+      "sides": {
+       "S": { "windowStyle": "none" }
+      }
+     }
+    }
+   ],
+   "panels": [
+    { "side": "E", "along": 0.308, "width": 2.8, "heights": [0.35, 3.05], "windowStyle": "punched", "windowWidth": 2.2, "windowHeight": 2.2, "bays": 1, "frameColor": "#2f3234", "muntins": [2, 1], "surround": ["sill"], "part": 0 },
+    { "side": "E", "part": 0, "span": [0.12, 0.88], "heights": [4.0, 4.8], "material": "metal_panel", "color": "#6b6258", "depth": 0.08, "windowStyle": "none" }
+   ],
+   "entrances": [
+    { "at": [-1034.62, -817.58], "yaw": -1.9, "treatment": "flush", "width": 1.4, "height": 2.3, "steps": 0, "door": "glass", "main": true },
+    { "at": [-1050.06, -816.81], "yaw": -1.89, "treatment": "flush", "width": 1.0, "height": 2.2, "steps": 0, "door": "metal", "kind": "service", "doorColor": "#44474a" }
+   ],
+   "style": "strip_commercial",
+   "canopies": [
+    { "side": "E", "part": 0, "kind": "canopy", "height": 3.15, "depth": 1.2, "fascia": 0.35, "material": "metal_panel", "color": "#44474a", "undersideColor": "#c8c3b8" }
+   ],
+   "bands": [
+    { "part": 0, "height": 5.4, "thickness": 0.25, "depth": 0.04, "material": "stucco", "color": "#7c6f60" }
+   ]
+  }
+ }
+}

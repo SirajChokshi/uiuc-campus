@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/904628657": {
+   "height": 5.2,
+   "floorHeight": 2.6,
+   "roof": {
+    "shape": "hipped",
+    "yaw": 0,
+    "height": 3.2,
+    "color": "#80848a"
+   },
+   "facade": {
+    "windowHeight": 1.5,
+    "sillHeight": 0.75,
+    "glazing": null
+   }
+  }
+ }
+}

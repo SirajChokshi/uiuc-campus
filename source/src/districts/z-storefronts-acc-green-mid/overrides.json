@@ -1,0 +1,54 @@
+{
+  "businesses": {
+    "rons-campus-locksmith": {
+      "detail": {
+        "sideDetail": [
+          {
+            "openings": "s0.4 w3.1 s0.8 w3.1 s0.34",
+            "signW": 3.2,
+            "signH": 1.2
+          }
+        ]
+      }
+    },
+    "g-and-r-hair": {
+      "detail": {
+        "type": "lightbox",
+        "subcat": "hair salon",
+        "signW": 2.2,
+        "signH": 1.1,
+        "accent": "#eee63c"
+      }
+    },
+    "rkooa-hair-design": {
+      "detail": {
+        "type": "lightbox",
+        "signW": 2.8,
+        "signH": 1.2,
+        "accent": "#f2f2f0"
+      }
+    },
+    "northern-cuisine": {
+      "detail": {
+        "h": 4.4,
+        "signH": 1.24,
+        "sideDetail": [
+          {
+            "mount": "hidden",
+            "awningSpan": "bays",
+            "awningDepth": 1.1,
+            "exact": true,
+            "fascia": true,
+            "openings": "g4.7 s0.45",
+            "blade": "round",
+            "bladeText": "北味轩",
+            "bladeBg": "#ece8de",
+            "bladeFg": "#1b1a19",
+            "bladeAt": "left",
+            "signH": 1.24
+          }
+        ]
+      }
+    }
+  }
+}

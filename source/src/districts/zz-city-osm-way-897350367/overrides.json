@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/897350367": {
+   "style": "residential_vernacular",
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 2.8,
+    "yaw": 0,
+    "overhang": 0.45
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#a89a86",
+    "trimMaterial": "wood",
+    "trimColor": "#efede6",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#efede6",
+    "features": [
+     "chimney",
+     "porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1106.2,
+      409.7
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

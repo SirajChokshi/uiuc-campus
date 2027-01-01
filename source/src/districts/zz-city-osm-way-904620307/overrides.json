@@ -1,0 +1,63 @@
+{
+ "buildings": {
+  "osm:way/904620307": {
+   "height": 6.2,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.8,
+    "material": "roof_shingle",
+    "color": "#5e5048",
+    "overhang": 0.25,
+    "variant": "cross_gabled",
+    "yaw": 0,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1004,
+       914.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowStyle": "grouped",
+    "windowWidth": 0.6,
+    "windowHeight": 1.45,
+    "bayWidth": 3.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     2,
+     4
+    ],
+    "surround": [
+     "sill",
+     "lintel"
+    ],
+    "glazing": null,
+    "groupSize": 3,
+    "widthIsGroup": false,
+    "trimColor": "#cfc4ae",
+    "frameColor": "#e9e5da",
+    "features": []
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.3,
+     "windowHeight": 1.2,
+     "sillHeight": 0.4,
+     "muntins": [
+      2,
+      3
+     ]
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

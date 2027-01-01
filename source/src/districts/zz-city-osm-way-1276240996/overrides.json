@@ -1,0 +1,138 @@
+{
+ "buildings": {
+  "osm:way/1276240996": {
+   "roof": {
+    "shape": "mansard",
+    "height": 2.6,
+    "yaw": -3.142,
+    "material": "roof_shingle",
+    "color": "#7a5a50",
+    "overhang": 0.45,
+    "skirt": {
+     "depth": 1.0,
+     "height": 2.6
+    },
+    "deck": {
+     "material": "membrane_white",
+     "color": "#d9d8d3"
+    },
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#d49c74",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.45,
+    "bayWidth": 3.3,
+    "sillHeight": 0.75,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#f0eee8",
+    "surround": [],
+    "spandrelColor": null,
+    "bays": 7,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5a4038",
+    "features": [
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "ground": null,
+    "sides": {
+     "N": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 6,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     },
+     "S": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 6,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     },
+     "E": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 3.8,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     }
+    }
+   },
+   "dormers": [],
+   "panels": [
+    {
+     "side": "W",
+     "at": [
+      1514.4,
+      184.55
+     ],
+     "width": 2.6,
+     "windowStyle": "none"
+    }
+   ],
+   "confirmed": [
+    "facade.color",
+    "facade.windows",
+    "roof.color"
+   ],
+   "entrances": [
+    {
+     "at": [
+      1513.9,
+      184
+     ],
+     "yaw": 1.579,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "height": 2.1,
+     "door": "glass",
+     "doorColor": "#a88a50"
+    }
+   ]
+  }
+ }
+}

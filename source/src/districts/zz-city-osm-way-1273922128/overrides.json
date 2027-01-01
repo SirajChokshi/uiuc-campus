@@ -1,0 +1,133 @@
+{
+ "buildings": {
+  "osm:way/1273922128": {
+   "confirmed": [
+    "roof",
+    "parts",
+    "levels"
+   ],
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": 2.9,
+   "columns": null,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.4,
+    "yaw": -1.5708,
+    "color": "#6a6e70"
+   },
+   "facade": {
+    "windowsAboveCover": true,
+    "features": [
+     "no_porch"
+    ],
+    "bays": 3,
+    "bayWidth": 2.8,
+    "windowWidth": 0.9,
+    "windowHeight": 1.4
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1455.6,
+        328.7
+       ],
+       [
+        1464.3,
+        328.7
+       ],
+       [
+        1464.3,
+        337.0
+       ],
+       [
+        1455.6,
+        337.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 1.4,
+      "material": "roof_shingle",
+      "color": "#6a6e70",
+      "overhang": 0.45,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1462.0,
+         332.2
+        ]
+       }
+      ],
+      "yaw": -1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1464.3,
+        327.2
+       ],
+       [
+        1466.4,
+        327.2
+       ],
+       [
+        1466.4,
+        336.6
+       ],
+       [
+        1464.3,
+        336.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "height": 0.3,
+      "material": "roof_shingle",
+      "color": "#8a8a86",
+      "overhang": 0.2,
+      "elements": [],
+      "slopeYaw": -1.5708
+     },
+     "facade": {
+      "bays": 3,
+      "bayWidth": 3.0,
+      "surround": [
+       "casing"
+      ]
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1459.95,
+      328.2
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

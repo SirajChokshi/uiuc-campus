@@ -1,0 +1,8 @@
+{
+  "buildings": {
+    "osm:way/265508785": {
+      "confirmed": ["facade"],
+      "facade": { "material": "brick_blend", "color": "#b07a56", "weathering": 0.5 }
+    }
+  }
+}

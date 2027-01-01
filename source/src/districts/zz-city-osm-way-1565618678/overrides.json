@@ -1,0 +1,10 @@
+{
+  "buildings": {
+    "osm:way/1565618678": {
+      "confirmed": ["height", "roof", "facade"],
+      "height": 3.5,
+      "roof": {"shape": "pyramidal", "height": 2.4, "material": "roof_shingle", "color": "#a39da0", "overhang": 0.6},
+      "facade": {"material": "brick_brown", "color": "#a06a50", "trimMaterial": "wood", "trimColor": "#e6e2d6"}
+    }
+  }
+}

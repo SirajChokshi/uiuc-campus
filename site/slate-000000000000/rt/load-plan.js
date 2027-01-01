@@ -1,0 +1,11455 @@
+/* boot bundle */
+// ship-read.js
+
+var __bcr=[],__bcu=(function bootCode(idle, most, started) {
+  const S = (globalThis.__bootCode ??= { units: 0, kib: 0, loads: 0, early: 0, reloads: 0, drops: 0, live: 0, pinned: 0, freedKiB: 0, ms: 0, again: {}, sweeps: [] });
+  const live = new Set();
+  let timer = 0;
+  const sweep = (all) => {
+    const t = performance.now();
+    for (const u of live) {
+      if (u.h) { u.h = 0; u.t = t; if (all !== true) continue; }
+      if (all === true || t - u.t >= idle) {
+        for (let i = 0; i < u.c.length; i++) u.c[i] = u.s[i];
+        live.delete(u); S.drops++; S.live--; S.freedKiB += u.k;
+      }
+    }
+    if (!live.size && timer) { clearInterval(timer); timer = 0; }
+  };
+  S.sweeps.push(sweep);
+  return (key, kib, deps, box, params, src, n, waits, late) => {
+    const u = { c: [], s: [], h: 0, t: 0, k: kib, n: 0 };
+    const names = late ? late.split(',') : [];
+    let slow = null;
+    const make = (p, body, args) => new Function(p, `"use strict";${body}\n//# sourceURL=bootcode/${key}.js`)(box, ...args);
+    const load = () => {
+      const t = performance.now();
+      if (waits && !waits.every((g) => started[g])) {
+        // Called while a module it reads is still starting: this copy serves the calls until then.
+        if (!slow) { slow = make(params, src.replace(/__bcl\./g, '__bck.'), deps()); S.early++; S.ms += performance.now() - t; }
+        return slow;
+      }
+      slow = null;
+      const made = make(late ? `${params},${late}` : params, late ? src.replace(/__bcl\./g, '') : src, [...deps(), ...names.map((k) => box[k])]);
+      for (let i = 0; i < n; i++) u.c[i] = made[i];
+      S.loads++; S.ms += performance.now() - t;
+      if (u.n++) { S.reloads++; S.freedKiB -= kib; S.again[key] = u.n - 1; }
+      // Code that keeps coming back stays.
+      if (u.n > most) { S.pinned++; return u.c; }
+      u.t = t; live.add(u); S.live++;
+      if (!timer) { timer = setInterval(sweep, 2000); timer.unref?.(); }
+      return u.c;
+    };
+    for (let i = 0; i < n; i++) u.c[i] = u.s[i] = function () { return load()[i].apply(this, arguments); };
+    S.units++; S.kib += kib;
+    return u;
+  };
+})(10000,3,__bcr);
+var __bc0=__bcu("load-plan/boot-keep",17,()=>[],{get COARSE$1(){return COARSE$1},get BUILDINGS(){return BUILDINGS},get farOf$2(){return farOf$2},get I$2(){return I$2},get gap$3(){return gap$3}},"__bck",`function rankOf$1(c){
+	const L = c.sc?.L?.name ?? "", tier = c.sc?.e?.tier ?? "", hangs = /furn|sign|prop|detail|dayfront/.test(L);
+	if (/road|ground/.test(L)) return 0;
+	if (__bcl.COARSE$1.test(tier)) return hangs ? 1.5 : 1;
+	if (__bcl.BUILDINGS.test(L) && !hangs) return 2;
+	if (/tree/.test(L)) return 2.5;
+	return hangs ? 3 : 4;
+}
+const orderOf=(c,d,ahead)=>{return (ahead ? 600 + Math.min(d, 400) : rankOf$1(c) * 100 + Math.min(1, d / 250) * 99
+)};
+function showing(S,each,into = /* @__PURE__ */ new Map()){
+	const s = [0, 0];
+	each((m, x, z, near, far) => {
+		const L = m.levels;
+		let ks = into.get(m);
+		if (!ks) into.set(m, ks = /* @__PURE__ */ new Set());
+		if (L.length < 2) {
+			if (L.length) ks.add(0);
+			return;
+		}
+		S(x, z, s);
+		let best = 0, off = 1e400;
+		for (let k = 0; k < L.length; k++) {
+			const a = Math.max(near || 0, L[k].near || 0), b = Math.min((0,__bcl.farOf$2)(far), (0,__bcl.farOf$2)(L[k].far));
+			if (!(b > a)) continue;
+			const o = s[1] < a ? a - s[1] : s[0] >= b ? s[0] - b + .001 : 0;
+			if (!o) ks.add(k);
+			if (o < off) {
+				off = o;
+				best = k;
+			}
+		}
+		ks.add(best);
+	});
+	return into;
+}
+function surveyed(scene,c,f){
+	const a = c.s?.i;
+	if (a) {
+		for (let i = 0; i < a.length; i += __bcl.I$2) if (a[i] < c.nModel) {
+			const m = scene.models[c.modelBase + a[i]];
+			if (m) f(m, a[i + 1], a[i + 3], a[i + 5], a[i + 6]);
+		}
+	}
+}
+function around(cells,x,z,levels,due){
+	const set = /* @__PURE__ */ new Set(), d = (c) => (0,__bcl.gap$3)(c.x, c.z0 ?? c.z, c.half, x, z);
+	for (const c of cells) {
+		if (d(c) > 250) continue;
+		set.add(c);
+		const same = levels(c);
+		if (same) {
+			for (const o of same) if (d(o) <= 290) set.add(o);
+		}
+	}
+	const out = [];
+	for (const c of set) {
+		const whole = !!levels(c), now = due(c, d(c));
+		if (now || whole) out.push({
+			c,
+			whole,
+			order: orderOf(c, d(c), !now)
+		});
+	}
+	return out.sort((a, b) => a.order - b.order);
+}
+return [rankOf$1,orderOf,showing,surveyed,around];`,5,[0],"COARSE$1,BUILDINGS,farOf$2,I$2,gap$3");
+var __bc1=__bcu("load-plan/format",7,()=>[],{get FAMILY(){return FAMILY},get NO_TEX(){return NO_TEX}},"__bck",`function packMaterial(m,out,row,tex){
+	const f = new Float32Array(out.buffer, out.byteOffset + row * 64, 16), u = new Uint32Array(out.buffer, out.byteOffset + row * 64, 16);
+	const c = m.color ?? [
+		1,
+		1,
+		1,
+		1
+	], e = m.emissive ?? [
+		0,
+		0,
+		0
+	], t = m.tex ?? {}, sc = m.uv ?? [1, 1];
+	f[0] = c[0];
+	f[1] = c[1];
+	f[2] = c[2];
+	f[3] = c[3] ?? 1;
+	f[4] = m.rough ?? .8;
+	f[5] = m.metal ?? 0;
+	f[6] = m.cutoff ?? .5;
+	u[7] = (typeof m.family === "number" ? m.family : __bcl.FAMILY[m.family ?? "standard"] ?? 0) | (m.flags ?? 0) << 8;
+	[
+		"color",
+		"normal",
+		"orm",
+		"emissive"
+	].forEach((k, i) => {
+		u[8 + i] = t[k] === void 0 || t[k] < 0 ? __bcl.NO_TEX : tex(t[k]);
+	});
+	f[12] = sc[0];
+	f[13] = sc[1];
+	const q = (x) => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, x) / 16) * 255)));
+	u[14] = (q(e[0]) | q(e[1]) << 8 | q(e[2]) << 16) >>> 0;
+	u[15] = m.param ?? 0;
+}
+return [packMaterial];`,1,[0],"FAMILY,NO_TEX");
+var __bc2=__bcu("load-plan/load-plan",60,()=>[locate,keyOf,note,spotsOf,atlases,packMaterial,materials],{get fileIds(){return fileIds},get files(){return files},get cfg(){return cfg},set cfg(v){cfg=v},get matTex(){return matTex},set matTex(v){matTex=v},get models(){return models},get SLOTS(){return SLOTS},get USE(){return USE},get KIND(){return KIND},get texs(){return texs},get classOf(){return classOf},get IDLE(){return IDLE},get NO_TEX(){return NO_TEX},get READS_MASK(){return READS_MASK},get coded(){return coded},get tables(){return tables},get codecOf(){return codecOf},get emit(){return emit},set emit(v){emit=v},get cells(){return cells},get kept(){return kept},get CLASSES(){return CLASSES},get plainRoom(){return plainRoom}},"__bck,locate,keyOf,note,spotsOf,atlases,packMaterial,materials",`function file(url){
+	let i = __bcl.fileIds.get(url);
+	if (i === void 0) {
+		__bcl.fileIds.set(url, i = __bcl.files.length);
+		__bcl.files.push(url);
+	}
+	return i;
+}
+const wantOf=(f)=>{
+	f = String(f ?? "").toLowerCase();
+	return !f ? "" : f.startsWith("bc") ? "bc7" : /^(rgba|plain|none|raw)/.test(f) ? "rgba" : "";
+};
+function where(src,off,len,dir){
+	const M = __bck.cfg?.moved, at = M && src?.[0] === "/" ? M.at[\`\${src}:\${off ?? 0}:\${len ?? -1}\`] : void 0;
+	const r = at === void 0 ? [new URL(src, dir).href, off] : [M.url, at];
+	const q = globalThis.__shipped?.place(r[0], r[1] ?? 0, len);
+	return q ? [file(q[0]), q[1]] : [file(r[0]), r[1]];
+}
+function build(layers){
+	let nm = 0;
+	for (const L of layers) nm += L.materials?.length ?? 0;
+	const table = new Uint8Array(Math.max(1, nm) * 64), byKey = /* @__PURE__ */ new Map(), bases = [];
+	__bck.matTex = new Int32Array(Math.max(1, nm) * 4).fill(-1);
+	let matBase = 0;
+	for (const L of layers) {
+		const pack = file(new URL(L.pack ?? "pack.bin", L.dir).href), modelBase = __bcl.models.length, layer = bases.length;
+		bases.push([matBase, modelBase]);
+		const guess = [];
+		const told = !!__bck.cfg.roam && !__bck.cfg.roam.measure && (L.textures ?? []).some((t) => t.where?.length);
+		for (const m of L.materials ?? []) __bcl.SLOTS.forEach((k, s) => {
+			const l = m.tex?.[k];
+			if (l >= 0) guess[l] ??= __bcl.USE[s];
+		});
+		const map = (L.textures ?? []).map((t, i) => {
+			const q = __bck.cfg.lib && t.lib ? locate(__bck.cfg.lib, t) : null;
+			const [f, off] = q ? [file(q[0]), q[1]] : where(t.src ?? L.pack ?? "pack.bin", t.off, t.len, L.dir), len = q ? q[2] : t.len ?? -1, kind = __bcl.KIND[t.kind] ?? guess[i] ?? "color";
+			const key = keyOf(t, \`\${f}:\${off ?? 0}:\${len}:\${kind}\`, kind);
+			let g = byKey.get(key);
+			if (!g) {
+				const edge = Math.max(t.w ?? 0, t.h ?? 0);
+				g = {
+					id: __bcl.texs.length,
+					type: "tex",
+					f,
+					off: off ?? 0,
+					len,
+					kind,
+					cls: edge ? (0,__bcl.classOf)(edge) : -1,
+					cut: 0,
+					mask: 0,
+					want: wantOf(t.format ?? t.codec),
+					users: [],
+					refs: 0,
+					state: __bcl.IDLE,
+					wait: [],
+					prio: 0
+				};
+				__bcl.texs.push(g);
+				byKey.set(key, g);
+			} else if (g.cls >= 0) g.cls = Math.max(g.cls, (0,__bcl.classOf)(Math.max(t.w ?? 0, t.h ?? 0)));
+			if (__bck.cfg.mips) note(g, t);
+			if (told) {
+				const s = spotsOf(t.where);
+				if (s) (g.spots ??= []).push(s);
+				else g.whole = true;
+			}
+			return g.id;
+		});
+		if (__bck.cfg.preset) atlases(L, (i) => {
+			if (map[i] !== void 0) __bcl.texs[map[i]].atlas = true;
+		});
+		(L.materials ?? []).forEach((m, i) => {
+			const row = matBase + i;
+			packMaterial(m, table, row, () => __bcl.NO_TEX);
+			__bcl.SLOTS.forEach((k, s) => {
+				const l = m.tex?.[k];
+				if (l === void 0 || l === null || l < 0 || map[l] === void 0) return;
+				const g = __bcl.texs[map[l]];
+				__bck.matTex[row * 4 + s] = g.id;
+				g.users.push(row * 4 + s);
+				g.mask |= typeof m.family === "number" && m.family >= 16 || __bck.cfg.engine && m.flags & 256 ? 15 : __bcl.READS_MASK[s];
+				if (m.family === "ground" && !g.want) g.want = "bc7";
+				const cut = m.cutoff ?? .5;
+				if (s === 0 && m.family === "foliage" && cut >= .1 && cut <= .9) g.cut = cut;
+			});
+		});
+		const R = __bck.cfg.roam;
+		const dec = __bck.cfg.codecs && L.codec ? __bcl.coded.push({
+			name: String(L.codec),
+			urls: __bck.cfg.codecs[L.codec] ?? [],
+			layer: L.name,
+			shared: L.shared ? new URL(L.shared, L.dir).href : void 0
+		}) - 1 : -1;
+		if (R) __bcl.tables.push(told ? null : materials(L.materials ?? [], map));
+		const src = (p) => {
+			const [f, off] = p.src || globalThis.__shipped ? where(p.src || (L.pack ?? "pack.bin"), p.off, p.len, L.dir) : [pack, p.off], s = {
+				f,
+				off: off ?? 0,
+				len: p.len ?? 0,
+				raw: p.raw ?? p.len ?? 0
+			};
+			if (dec >= 0 && (0,__bcl.codecOf)(L, p)) {
+				s.codec = dec;
+				s.meta = p;
+			}
+			if (R) {
+				s.layer = layer;
+				s.grid = 0;
+				s.told = told;
+			}
+			return s;
+		};
+		for (const m of L.models ?? []) __bcl.models.push({
+			id: __bcl.models.length,
+			matBase,
+			levels: (m.levels ?? []).filter((l) => l.len > 0).map((l) => ({
+				...src(l),
+				near: l.near ?? 0,
+				far: l.far ?? 1e9
+			})),
+			refs: 0,
+			state: __bcl.IDLE,
+			wait: [],
+			tex: [],
+			prio: 0
+		});
+		if (L.cells?.length > 1 && L.cells.every((c) => c.cz === void 0 && (c.z === 0 || c.z === 1))) (0,__bck.emit)({
+			op: "error",
+			msg: \`load: layer \${L.name} lost its cell z coordinates; bake with the fixed lib.mjs\`
+		});
+		for (const c of L.cells ?? []) if (c.len > 0) __bcl.cells.push({
+			id: __bcl.cells.length,
+			...src(c),
+			x: c.x,
+			z0: c.cz ?? c.z,
+			half: (c.size ?? 128) / 2,
+			reach: c.reach ?? 400,
+			matBase,
+			modelBase,
+			nMat: L.materials?.length ?? 0,
+			nModel: L.models?.length ?? 0,
+			list: (c.tex ?? []).map((l) => map[l]).filter((g) => g !== void 0),
+			state: __bcl.IDLE,
+			prio: 0,
+			gen: 0,
+			...(c.objects || c.iobjects) && { tagged: {
+				objects: c.objects,
+				iobjects: c.iobjects
+			} }
+		});
+		for (let i = modelBase; i < __bcl.models.length; i++) __bcl.models[i].nMat = L.materials?.length ?? 0;
+		matBase += L.materials?.length ?? 0;
+	}
+	for (const c of __bcl.cells) c.weight = c.len + c.list.reduce((s, t) => s + Math.max(0, __bcl.texs[t].len), 0);
+	const per = [
+		0,
+		0,
+		0,
+		0
+	];
+	for (const t of __bcl.texs) if (t.cls < 0) per.forEach((_, i) => per[i]++);
+	else per[(0,__bcl.kept)(t)]++;
+	let left = __bck.cfg.arrays;
+	if (__bck.cfg.roam) per.forEach((n, i) => {
+		per[i] = Math.max(1, Math.min(n, Math.floor(__bck.cfg.roam.tex / 2 / (__bcl.CLASSES[i] ** 2 * 4 / 3))));
+	});
+	per.forEach((n, i) => {
+		left -= Math.ceil(n / Math.max(1, Math.min(2048, Math.floor(__bck.cfg.arrayBytes / (__bcl.CLASSES[i] ** 2 * 4 / 3)))));
+	});
+	for (const i of [
+		0,
+		1,
+		2,
+		3
+	].sort((a, b) => per[b] - per[a])) if (per[i] && left > 0) {
+		__bcl.plainRoom[i] = true;
+		left--;
+	}
+	return {
+		table: table.subarray(0, nm * 64).slice(),
+		bases
+	};
+}
+return [file,wantOf,where,build];`,4,[0],"fileIds,files,models,SLOTS,USE,KIND,texs,classOf,IDLE,NO_TEX,READS_MASK,coded,tables,codecOf,cells,kept,CLASSES,plainRoom");
+var __bc3=__bcu("load-plan/mips-plan",4,()=>[],{get alias(){return alias},get SLOTS$1(){return SLOTS$1}},"__bck",`function keyOf(t,key,kind){
+	let k = __bcl.alias.get(key);
+	if (k === void 0) __bcl.alias.set(key, k = t.mips?.same ? \`=\${t.mips.same}:\${kind}\` : key);
+	return k;
+}
+function materials(list,map){
+	const T = new Float32Array(list.length * 6);
+	list.forEach((m, i) => {
+		const o = i * 6;
+		T[o] = m.uv?.[0] ?? 1;
+		T[o + 1] = m.uv?.[1] ?? 1;
+		__bcl.SLOTS$1.forEach((k, s) => {
+			const l = m.tex?.[k];
+			T[o + 2 + s] = l >= 0 && map[l] !== void 0 ? map[l] : -1;
+		});
+	});
+	return T;
+}
+function spotsOf(w){
+	if (!Array.isArray(w) || !w.length) return null;
+	const nested = Array.isArray(w[0]);
+	if (!nested && w.length % 6) return null;
+	const n = nested ? w.length : w.length / 6, out = new Float32Array(n * 7);
+	let o = 0;
+	for (let i = 0; i < n; i++) {
+		const s = nested ? w[i] : w.slice(i * 6, i * 6 + 6);
+		if (!Array.isArray(s) || s.length < 6 || !(s[4] > 0) || !s.slice(0, 6).every(Number.isFinite)) continue;
+		for (let k = 0; k < 6; k++) out[o + k] = s[k];
+		out[o + 6] = s[6] > 0 ? s[6] : 0;
+		o += 7;
+	}
+	return o ? out.subarray(0, o) : null;
+}
+return [keyOf,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
+var __bc4=__bcu("load-plan/roam-plan",5,()=>[],{get CLASSES(){return CLASSES}},"__bck",`const chain$1=(c,plain)=>{
+	let n = 0;
+	for (let e = __bcl.CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
+	return n;
+};
+function guessGeo(p,packed){
+	const nv = p.verts ?? (p.insts && !p.tris ? 0 : (p.raw ?? (p.len ?? 0) * 3) / 40), nt = p.tris ?? nv * .7;
+	return [
+		nv * (packed ? 17 : 32) / 32,
+		nt * 3 * (packed ? 1.05 : 2) / 4,
+		(p.clusters ?? nv / 120) * 1.15,
+		p.insts ?? 0
+	];
+}
+const libOf=(t)=>{return (Array.isArray(t?.lib) && typeof t.lib[0] === "string" && t.lib[0] ? t.lib : null
+)};
+function locate(table,t){
+	const l = libOf(t);
+	if (l && globalThis.__shipped) return globalThis.__shipped.lib(l[0], l[1] ?? 0, t.len);
+	const p = l && table?.[l[0]];
+	if (!p) return null;
+	const inner = l[1] ?? 0, len = t.len > 0 ? t.len : p[2] - inner;
+	return inner >= 0 && len > 0 && inner + len <= p[2] ? [
+		p[0],
+		p[1] + inner,
+		len
+	] : null;
+}
+const codecOf=(L,p)=>{return (L.codec && p.codec !== null ? String(L.codec) : ""
+)};
+return [chain$1,guessGeo,libOf,locate,codecOf];`,5,[0],"CLASSES");
+var __bc5=__bcu("load-plan/scale-survey",84,()=>[sight$1,wallShift],{get I$1(){return I$1},get STEPS$1(){return STEPS$1},get read$1(){return read$1},get farOf$1(){return farOf$1},get KEEP$1(){return KEEP$1},get SCRAP_FROM(){return SCRAP_FROM},get SCRAP(){return SCRAP},get SEEN(){return SEEN},get INF$1(){return INF$1},get HOP(){return HOP}},"__bck,sight$1,wallShift",`function unpackInsts(q){
+	const n = q[0].length, a = new Float64Array(n * __bcl.I$1);
+	for (let k = 0; k < __bcl.I$1; k++) {
+		const col = q[k], s = __bcl.STEPS$1[k];
+		let v = 0;
+		for (let j = 0; j < n; j++) {
+			v += col[j];
+			a[j * __bcl.I$1 + k] = v / s;
+		}
+	}
+	return a;
+}
+function open$1(index){
+	if (!index.parts) return index;
+	index.cells = { ...index.cells };
+	index.exact = { ...index.exact };
+	for (const b of index.parts) {
+		const R = (0,__bcl.read$1)(b);
+		for (const k in R.cells) {
+			const c = R.cells[k];
+			if (c.q) {
+				c.i = unpackInsts(c.q);
+				delete c.q;
+			}
+			index.cells[k] = c;
+		}
+		Object.assign(index.exact, R.exact);
+	}
+	index.parts = null;
+	return index;
+}
+function depsOf(D){
+	const out = /* @__PURE__ */ new Map(), r = D.r, last = D.f.map(() => 0);
+	for (let o = 0; o < r.length;) {
+		const f = r[o], off = last[f] += r[o + 1], len = r[o + 2], nm = r[o + 3];
+		o += 4;
+		const m = nm ? r.slice(o, o + nm) : null;
+		o += nm;
+		const nd = r[o++], d = nd ? r.slice(o, o + nd) : null;
+		o += nd;
+		out.set(\`\${D.f[f]}:\${off}:\${len}\`, {
+			m,
+			d
+		});
+	}
+	return out;
+}
+function withDeps(scene,index){
+	if (!index.deps) return scene;
+	const deps = depsOf((0,__bcl.read$1)(index.deps));
+	index.deps = null;
+	return {
+		...scene,
+		cells: scene.cells.map((c) => {
+			const e = c.s ? null : deps.get(c.key);
+			if (!e) return c;
+			const s = { g: [] };
+			if (e.m) s.m = e.m;
+			if (e.d) {
+				s.i = new Float64Array(e.d.length * __bcl.I$1);
+				e.d.forEach((m, k) => {
+					s.i[k * __bcl.I$1] = m;
+				});
+			}
+			return {
+				...c,
+				s
+			};
+		})
+	};
+}
+function boxOf(c){
+	if (c.ibox) return c.ibox;
+	const a = c.s.i, b = [
+		1e400,
+		1e400,
+		-1e400,
+		-1e400
+	];
+	for (let i = 0; i < a.length; i += __bcl.I$1) {
+		const x = a[i + 1], z = a[i + 3];
+		if (x < b[0]) b[0] = x;
+		if (x > b[2]) b[2] = x;
+		if (z < b[1]) b[1] = z;
+		if (z > b[3]) b[3] = z;
+	}
+	return c.ibox = b;
+}
+const hashOf=(base,x,y,z)=>{return (Math.imul(Math.round(x * 10) | 0, 73856093) ^ Math.imul(Math.round(y * 10) | 0, 19349663) ^ Math.imul(Math.round(z * 10) | 0, 83492791) ^ Math.imul(base, 0x9e3779b1) | 0
+)};
+function spotsFor(cells,open){
+	const want = /* @__PURE__ */ new Set(), area = /* @__PURE__ */ new Map();
+	for (const c of open) {
+		const a = c.s?.i;
+		if (!a?.length) continue;
+		const b = boxOf(c), u = area.get(c.modelBase);
+		if (u) {
+			u[0] = Math.min(u[0], b[0]);
+			u[1] = Math.min(u[1], b[1]);
+			u[2] = Math.max(u[2], b[2]);
+			u[3] = Math.max(u[3], b[3]);
+		} else area.set(c.modelBase, b.slice());
+		for (let i = 0; i < a.length; i += __bcl.I$1) want.add(hashOf(c.modelBase, a[i + 1], a[i + 2], a[i + 3]));
+	}
+	const out = [];
+	if (!want.size) return out;
+	const at = /* @__PURE__ */ new Map();
+	for (const c of cells) {
+		const a = c.s?.i;
+		if (!a?.length) continue;
+		const u = area.get(c.modelBase), live = open.has(c);
+		if (!u) continue;
+		if (!live) {
+			const b = boxOf(c);
+			if (b[0] > u[2] || b[2] < u[0] || b[1] > u[3] || b[3] < u[1]) continue;
+		}
+		for (let i = 0; i < a.length; i += __bcl.I$1) {
+			const x = a[i + 1], y = a[i + 2], z = a[i + 3];
+			if (!live && (x < u[0] || x > u[2] || z < u[1] || z > u[3])) continue;
+			const h = hashOf(c.modelBase, x, y, z);
+			if (!live && !want.has(h)) continue;
+			let l = at.get(h), head = l;
+			while (l) {
+				const q = l[0].s.i, j = l[1];
+				if (l[0].modelBase === c.modelBase && q[j + 1] === x && q[j + 2] === y && q[j + 3] === z) break;
+				l = l.other;
+			}
+			if (!l) {
+				l = [c, i];
+				l.live = live;
+				if (head) l.other = head;
+				at.set(h, l);
+				out.push(l);
+			} else {
+				l.push(c, i);
+				if (live) l.live = true;
+			}
+		}
+	}
+	return out.filter((l) => l.live);
+}
+const gap$1=(e,x0,y0,z0,x1,y1,z1)=>{return (Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1))
+)};
+const same=(a,b)=>{return (Math.abs(a - b) < .05
+)};
+function pick$1(scene,view){
+	const V = sight$1(view), budget = view.budget ?? 15e6, margin = view.margin ?? 16;
+	const live = [], byId = /* @__PURE__ */ new Map();
+	const near = (c) => V.eyes.some((e) => Math.hypot(Math.max(Math.abs(e.x - c.x) - c.half, 0), Math.max(Math.abs(e.z - c.z) - c.half, 0)) < c.reach + margin);
+	for (const c of scene.cells) {
+		for (let o = 0; c.s && o < c.s.g.length; o += 16) if (c.s.g[o + 14] >= 0) byId.set(c.s.g[o + 14], {
+			c,
+			o
+		});
+		if (near(c)) live.push(c);
+	}
+	const want = /* @__PURE__ */ new Set(), opts = /* @__PURE__ */ new Map();
+	const need = (c) => want.add(c);
+	for (const c of live) {
+		if (!c.s) {
+			need(c);
+			continue;
+		}
+		const g = c.s.g;
+		let scrap = 0;
+		if (c.s.i) {
+			if (c.len < 2e5 || !g.length) need(c);
+		}
+		for (let o = 0; o < g.length; o += 16) {
+			let how = 0, d = 1e400;
+			const far = (0,__bcl.farOf$1)(g[o + 5]);
+			for (const e of V.eyes) {
+				const [lo, hi] = V.span(e, g[o], g[o + 1], g[o + 2], g[o + 3]);
+				if (!V.inBand(lo, hi, g[o + 4], far, g[o + 12])) continue;
+				const h = V.sees(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11], g[o + 12]);
+				if (h) {
+					how = Math.max(how, h);
+					d = Math.min(d, gap$1(e, g[o + 6], g[o + 7], g[o + 8], g[o + 9], g[o + 10], g[o + 11]));
+				}
+			}
+			if (!how) continue;
+			const edge = d;
+			if (g[o + 15] >= 0 && byId.has(g[o + 15]) && edge > __bcl.KEEP$1) {
+				let q = opts.get(c);
+				if (!q) opts.set(c, q = {
+					c,
+					cost: c.len,
+					d: 1e400,
+					groups: []
+				});
+				q.d = Math.min(q.d, how === 2 ? edge : edge + 400);
+				q.groups.push(o);
+			} else if (view.walls && edge < 600 && wallShift(c.L?.name, c.e?.tier) < -.25) need(c);
+			else if (edge > __bcl.SCRAP_FROM) scrap += g[o + 13];
+			else need(c);
+		}
+		if (scrap > 0 && (scrap > __bcl.SCRAP || scrap > c.len * .05)) need(c);
+	}
+	const chains = [];
+	const open = new Set(live);
+	for (const list of spotsFor(scene.cells, open)) {
+		const steps = [];
+		for (let j = 0; j < list.length; j += 2) {
+			const c = list[j], i = list[j + 1], a = c.s.i;
+			const m = scene.models[c.modelBase + a[i]];
+			if (!m || a[i] >= c.nModel) continue;
+			m.levels.forEach((l, k) => {
+				const n0 = Math.max(a[i + 5], l.near), f0 = Math.min((0,__bcl.farOf$1)(a[i + 6]), (0,__bcl.farOf$1)(l.far));
+				if (f0 > n0) steps.push({
+					c,
+					m,
+					k,
+					l,
+					near: n0,
+					far: f0,
+					i,
+					seen: (l.s?.[6] ?? 3) & __bcl.SEEN
+				});
+			});
+		}
+		if (steps.length > 1) {
+			steps.sort((p, q) => p.near - q.near);
+			for (const st of steps) {
+				if (st.far >= __bcl.INF$1) continue;
+				let next = null, n = 0, twins = 0;
+				for (const q of steps) {
+					if (q.seen !== st.seen) continue;
+					if (q !== st && same(q.near, st.far)) {
+						next = q;
+						n++;
+					}
+					if (same(q.far, st.far)) twins++;
+				}
+				if (n === 1 && twins === 1 && next.l.len < st.l.len * .7 && st.l.s && next.l.s) st.next = next;
+			}
+		}
+		chains.push({ steps });
+	}
+	const lv = /* @__PURE__ */ new Map();
+	for (const ch of chains) for (const st of ch.steps) {
+		if (!open.has(st.c)) continue;
+		const a = st.c.s.i, i = st.i, b = st.l.s ?? [
+			-5,
+			0,
+			-5,
+			5,
+			10,
+			5,
+			3
+		], s = a[i + 4];
+		const r = Math.max(Math.abs(b[0]), Math.abs(b[2]), Math.abs(b[3]), Math.abs(b[5])) * s;
+		let how = 0, d = 1e400;
+		for (const e of V.eyes) {
+			const q = Math.hypot(a[i + 1] - e.x, a[i + 3] - e.z) * (view.lod || 1);
+			if (!V.inBand(q, q, st.near, st.far, b[6])) continue;
+			const box = [
+				a[i + 1] - r,
+				a[i + 2] + b[1] * s,
+				a[i + 3] - r,
+				a[i + 1] + r,
+				a[i + 2] + b[4] * s,
+				a[i + 3] + r
+			];
+			const h = V.sees(e, ...box, b[6]);
+			if (h) {
+				how = Math.max(how, h);
+				d = Math.min(d, Math.max(q * .5, gap$1(e, ...box)));
+			}
+		}
+		if (!how) continue;
+		let u = lv.get(st.l);
+		if (!u) lv.set(st.l, u = {
+			st,
+			cost: st.l.len,
+			d: 1e400,
+			must: false,
+			uses: []
+		});
+		u.uses.push({
+			ch,
+			st
+		});
+		u.d = Math.min(u.d, how === 2 ? d : d + 400);
+		if (!st.next || d < __bcl.KEEP$1 || (st.l.raw ?? st.l.len * 2) < 5e4) u.must = true;
+	}
+	let bytes = 0;
+	const taken = /* @__PURE__ */ new Set();
+	const take = (u) => {
+		if (!taken.has(u)) {
+			taken.add(u);
+			bytes += u.cost;
+		}
+	};
+	for (const c of want) bytes += c.len;
+	for (const u of lv.values()) if (u.must) take(u);
+	const all = [...[...opts.values()].filter((q) => !want.has(q.c)), ...[...lv.values()].filter((u) => !u.must)];
+	const had = view.had, cap = bytes + (view.total ? Math.max(Math.min(budget, 4e6), Math.min(budget, view.total - bytes)) : budget);
+	for (const q of all) if (had && (q.c ? had.cells.has(q.c.key) : had.levels.has(q.st.l.key))) take(q);
+	const rank = (q) => (q.d + 10) * Math.sqrt(q.cost / 1e5 + 1) * (view.walls && q.c ? 1 + wallShift(q.c.L?.name, q.c.e?.tier) : 1);
+	all.sort((p, q) => rank(p) - rank(q));
+	for (const q of all) if (!taken.has(q) && bytes + q.cost <= cap) take(q);
+	const cells = /* @__PURE__ */ new Map(), levels = /* @__PURE__ */ new Map(), stands = [];
+	const cellOf = (c) => cells.get(c) ?? cells.set(c, { models: /* @__PURE__ */ new Set() }).get(c);
+	const useLevel = (c, m, k) => {
+		cellOf(c).models.add(m);
+		(levels.get(m) ?? levels.set(m, /* @__PURE__ */ new Set()).get(m)).add(k);
+	};
+	for (const c of want) cellOf(c);
+	for (const q of opts.values()) {
+		if (want.has(q.c) || taken.has(q)) {
+			cellOf(q.c);
+			continue;
+		}
+		for (const o of q.groups) {
+			const g = q.c.s.g;
+			let id = g[o + 15], n = byId.get(id);
+			for (let hop = 0; hop < 1 && q.d > __bcl.HOP; hop++) {
+				const h = opts.get(n.c), more = n.c.s.g[n.o + 15];
+				if (!h || taken.has(h) || want.has(n.c) || !byId.has(more)) break;
+				id = more;
+				n = byId.get(more);
+			}
+			cellOf(n.c);
+			stands.push({
+				kind: "group",
+				fine: q.c,
+				coarse: n.c,
+				id,
+				seen: !!(g[o + 12] & __bcl.SEEN),
+				near: g[o + 4]
+			});
+		}
+	}
+	const extra = /* @__PURE__ */ new Set();
+	for (const u of lv.values()) {
+		if (taken.has(u)) {
+			for (const { ch, st } of u.uses) useLevel(st.c, st.m, st.k);
+			continue;
+		}
+		for (const { ch, st } of u.uses) {
+			let n = st.next;
+			const held = (l) => taken.has(lv.get(l));
+			if (!held(n.l) && n.next && u.d > __bcl.HOP && n.l.len > 1e5 && !extra.has(n.l)) n = n.next;
+			if (!held(n.l) && !extra.has(n.l)) {
+				extra.add(n.l);
+				bytes += n.l.len;
+			}
+			useLevel(st.c, n.m, n.k);
+			stands.push({
+				kind: "inst",
+				c: st.c,
+				i: st.i / 7,
+				fine: st,
+				coarse: n
+			});
+		}
+	}
+	return {
+		cells,
+		levels,
+		stands: stands.filter((t) => t.kind !== "group" || !cells.has(t.fine)),
+		bytes
+	};
+}
+function texKeys(K,L,e){
+	const keys = [];
+	if (Array.isArray(e.lib) && (e.src === void 0 || e.src[0] === "/")) keys.push(\`lib:\${e.lib[0]}:\${e.lib[1] ?? 0}:\${e.len ?? -1}\`);
+	if (e.src !== void 0 || !keys.length) keys.push(K.of(L, e).key);
+	return keys;
+}
+function coarseOf(index,K,L,e){
+	for (const k of texKeys(K, L, e)) if (index.tex[k]) return index.tex[k];
+	return null;
+}
+function sceneOf(layers,index,K){
+	open$1(index);
+	const cells = [], models = [];
+	for (const L of layers) {
+		const modelBase = models.length, nModel = L.models?.length ?? 0;
+		for (const m of L.models ?? []) models.push({
+			L,
+			levels: (m.levels ?? []).filter((l) => l.len > 0).map((l) => {
+				const k = K.of(L, l);
+				return {
+					...k,
+					len: l.len,
+					raw: l.raw,
+					near: l.near ?? 0,
+					far: l.far ?? 1e9,
+					s: index.levels[k.key]
+				};
+			})
+		});
+		for (const c of L.cells ?? []) if (c.len > 0) {
+			const k = K.of(L, c);
+			cells.push({
+				...k,
+				L,
+				e: c,
+				len: c.len,
+				x: c.x,
+				z: c.cz ?? c.z,
+				half: (c.size ?? 128) / 2,
+				reach: c.reach ?? 400,
+				modelBase,
+				nModel,
+				s: index.cells[k.key]
+			});
+		}
+	}
+	return {
+		cells,
+		models
+	};
+}
+return [unpackInsts,open$1,depsOf,withDeps,boxOf,hashOf,spotsFor,gap$1,same,pick$1,texKeys,coarseOf,sceneOf];`,13,[0],"I$1,STEPS$1,read$1,farOf$1,KEEP$1,SCRAP_FROM,SCRAP,SEEN,INF$1,HOP");
+var __bc6=__bcu("load-plan/steady-cover-index",55,()=>[grid],{get WORDS(){return WORDS},get SHADE$2(){return SHADE$2},get PART(){return PART}},"__bck,grid",`const wordRank=(w)=>{
+	if (w in __bcl.WORDS) return __bcl.WORDS[w];
+	const m = /^(?:lod|l)(\\d+)$/.exec(w);
+	return m ? +m[1] : -1;
+};
+function readTier(t){
+	const r = wordRank(t);
+	if (r >= 0) return {
+		stem: "",
+		rank: r
+	};
+	const w = t.split(/[-_.]/);
+	for (let i = 0; i < w.length; i++) {
+		const k = wordRank(w[i]);
+		if (k >= 0) return {
+			stem: [...w.slice(0, i), ...w.slice(i + 1)].join("-"),
+			rank: k
+		};
+	}
+	return null;
+}
+function tiersOf(L){
+	const names = /* @__PURE__ */ new Set(), out = /* @__PURE__ */ new Map();
+	for (const c of L.cells ?? []) if (c.len > 0) names.add(String(c.tier ?? ""));
+	const told = L.cover;
+	if (told?.chain) {
+		const joined = [];
+		for (const chain of told.chain) {
+			const j = joined.find((l) => l.some((t) => chain.includes(t)));
+			if (!j) {
+				joined.push(chain.slice());
+				continue;
+			}
+			let at = 0;
+			for (const t of chain) {
+				const k = j.indexOf(t);
+				if (k >= 0) at = k + 1;
+				else j.splice(at++, 0, t);
+			}
+		}
+		for (const chain of joined) chain.forEach((t, i) => out.set(t, {
+			chain: String(chain[0]),
+			rank: i,
+			part: false,
+			shade: false
+		}));
+		for (const [t, o] of Object.entries(told.part ?? {})) {
+			const was = out.get(t);
+			out.set(t, {
+				chain: was?.chain ?? null,
+				rank: was?.rank ?? 0,
+				part: true,
+				shade: __bcl.SHADE$2.test(t),
+				owner: o
+			});
+		}
+	}
+	const stems = /* @__PURE__ */ new Map();
+	for (const t of names) {
+		if (out.has(t)) continue;
+		const r = readTier(t);
+		if (r) stems.set(r.stem, [...stems.get(r.stem) ?? [], [t, r.rank]]);
+	}
+	for (const t of names) if (!out.has(t) && !readTier(t) && stems.has(t)) stems.get(t).unshift([t, -1]);
+	for (const [stem, list] of stems) {
+		list.sort((a, b) => a[1] - b[1]);
+		list.forEach(([t], i) => out.set(t, {
+			chain: stem,
+			rank: i,
+			part: false,
+			shade: false,
+			chains: [stem]
+		}));
+	}
+	for (const t of names) {
+		if (out.has(t)) continue;
+		const part = __bcl.PART.test(t);
+		out.set(t, {
+			chain: null,
+			rank: 0,
+			part,
+			shade: __bcl.SHADE$2.test(t),
+			chains: []
+		});
+	}
+	return out;
+}
+const median=(a)=>{
+	if (!a.length) return 0;
+	const s = a.slice().sort((x, y) => x - y);
+	return s[s.length >> 1];
+};
+const gkey=(i,j)=>{return ((i + 4096) * 8192 + j + 4096
+)};
+const isGround=(L)=>{return (!!L.ground || L.cover?.kind === "ground" || (L.materials ?? []).filter((m) => m?.family === "ground").length * 5 > (L.materials?.length ?? 0) && !L.bldg
+)};
+function markSides(I){
+	for (const ch of I.chains.values()) ch.forEach((list, r) => {
+		const reach = median(list.map((c) => c.reach)), size = median(list.map((c) => c.h));
+		const at = /* @__PURE__ */ new Map();
+		for (const c of list) {
+			if (c.h > size * 2 && r === ch.length - 1) {
+				c.side = true;
+				continue;
+			}
+			const k = \`\${c.x},\${c.z},\${c.h}\`, o = at.get(k);
+			if (!o) {
+				at.set(k, c);
+				continue;
+			}
+			const a = Math.abs(c.reach - reach), b = Math.abs(o.reach - reach);
+			if (a < b || a === b && (c.e.tris ?? 0) > (o.e.tris ?? 0)) {
+				o.side = true;
+				at.set(k, c);
+			} else c.side = true;
+		}
+	});
+}
+function link(I){
+	const ids = /* @__PURE__ */ new Map();
+	for (const c of I.cells) if (c.e.id !== void 0) ids.set(c.e.id, c);
+	const joins = /* @__PURE__ */ new Set();
+	const join = (f, c) => {
+		const k = f.id * 1e6 + c.id;
+		if (f === c || joins.has(k)) return;
+		joins.add(k);
+		f.coarse.push(c.id);
+		c.fine.push(f.id);
+	};
+	for (const c of I.cells) for (const k of c.e.covers ?? []) {
+		const f = ids.get(k);
+		if (f) join(f, c);
+	}
+	for (const ch of I.chains.values()) {
+		if (ch.length < 2) continue;
+		const grids = ch.map((l) => grid(l.filter((c) => !c.side)));
+		const keyed = ch.map((l) => {
+			const m = /* @__PURE__ */ new Map();
+			for (const c of l) {
+				const ks = I.named ? [c.name] : [...c.e.objects ?? [], ...c.e.iobjects ?? []].map((o) => o[0]);
+				for (const k of ks) {
+					const q = m.get(k);
+					if (!q) m.set(k, [c]);
+					else if (q.at(-1) !== c) q.push(c);
+				}
+			}
+			return m;
+		});
+		for (let r = 0; r < ch.length - 1; r++) for (const c of ch[r]) {
+			if (c.side) continue;
+			const ks = I.named ? [c.name] : [...c.e.objects ?? [], ...c.e.iobjects ?? []].map((o) => o[0]);
+			let found = false;
+			const left = new Set(ks);
+			for (let s = r + 1; s < ch.length && (left.size || !found); s++) {
+				let here = false;
+				for (const k of left) {
+					const l = keyed[s].get(k);
+					if (!l) continue;
+					for (const o of l) {
+						if (o.e.covers) continue;
+						join(c, o);
+						here = true;
+					}
+					left.delete(k);
+				}
+				if (here) found = true;
+				if (I.keyed) continue;
+				if (found) break;
+				for (const o of grids[s].at(c.x, c.z)) {
+					if (o.e.covers) continue;
+					join(c, o);
+					found = true;
+				}
+				if (!found) for (const o of grids[s].over(c)) {
+					if (o.e.covers) continue;
+					join(c, o);
+					found = true;
+				}
+			}
+		}
+	}
+}
+return [wordRank,readTier,tiersOf,median,gkey,isGround,markSides,link];`,8,[0],"WORDS,SHADE$2,PART");
+var __bc7=__bcu("load-plan/steady-latefade-walls-first",6,()=>[],{get WALL(){return WALL}},"__bck",`function wallShift(layer,tier){
+	if (/^(u-)?facade$|^u-shops-hero$/.test(layer ?? "")) return __bcl.WALL[tier] ?? (tier === "roof" ? .3 : 0);
+	return /^u-(r-dayfront|shops-signs)$/.test(layer ?? "") ? .3 : 0;
+}
+function markWalls(layers,cells){
+	let i = 0;
+	const of = /* @__PURE__ */ new Map();
+	for (const L of layers ?? []) for (const c of L.cells ?? []) {
+		if (!(c.len > 0)) continue;
+		const s = wallShift(L.name, c.tier), C = cells[i++];
+		if (!s || !C) continue;
+		C.wallShift = s;
+		if (s > 0) continue;
+		const hero = L.name === "u-shops-hero" ? /^(.+)\\.(\\d+)$/.exec(c.id ?? "") : null;
+		if (L.name === "u-shops-hero" && !hero) continue;
+		const keys = hero ? [hero[1]] : [...new Set((c.objects ?? []).map((o) => o[0]))], tier = hero ? hero[2] : c.tier;
+		C.wallOf = [];
+		for (const k of keys) {
+			let b = of.get(k);
+			if (!b) of.set(k, b = /* @__PURE__ */ new Map());
+			let l = b.get(tier);
+			if (!l) b.set(tier, l = []);
+			l.push(C);
+			C.wallOf.push({
+				k,
+				b,
+				l
+			});
+		}
+	}
+}
+return [wallShift,markWalls];`,2,[0],"WALL");
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+const rotl = (x, r) => x << r | x >>> 32 - r;
+const mix = (h) => {
+	h = Math.imul(h ^ h >>> 16 | 0, 0x85ebca6b);
+	h = Math.imul(h ^ h >>> 13 | 0, 0xc2b2ae35);
+	return h ^ h >>> 16 | 0;
+};
+/** src/core/pack-slots.ts `checksum`. */
+function checksum(u) {
+	const len = u.byteLength, n = len >>> 2, w = u.byteOffset & 3 ? new Int32Array(u.slice(0, n * 4).buffer) : new Int32Array(u.buffer, u.byteOffset, n);
+	let a = 625341585 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
+	for (; i + 3 < n; i += 4) {
+		a = Math.imul(rotl(a + Math.imul(w[i], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		c = Math.imul(rotl(c + Math.imul(w[i + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		d = Math.imul(rotl(d + Math.imul(w[i + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		e = Math.imul(rotl(e + Math.imul(w[i + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+	}
+	for (; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
+	for (let k = n * 4; k < len; k++) c = Math.imul(rotl(c + Math.imul(u[k], 374761393) | 0, 11), 0x9e3779b1);
+	const x = mix(rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18) | 0), y = mix(Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x | 0);
+	let s = "";
+	for (let k = 0; k < 30; k += 6) s += ABC[x >>> k & 63] + ABC[y >>> k & 63];
+	return s;
+}
+/** Where each top folder of a drop appears under the build. Decoders are modules and ship with the build. */
+const MOUNTS = {
+	data: "slate-000000000000/data/",
+	cutover: "cutover/"
+};
+/** Folders under those that belong to the client build. */
+const CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
+const GAP$1 = 131072, MOST$2 = 16 << 20, KEEP$2 = 48 << 20, WAIT = 8, STREAMS = 8;
+const TYPES = {
+	json: "application/json",
+	webp: "image/webp",
+	jpg: "image/jpeg",
+	png: "image/png",
+	js: "text/javascript",
+	mjs: "text/javascript",
+	txt: "text/plain"
+};
+/** A fault no retry mends. */
+const fault = (why) => Object.assign(/* @__PURE__ */ new Error(`shipped scenery: ${why}`), {
+	final: true,
+	shipped: true
+});
+const inflate = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+const plain = async (u, codec, size) => {
+	if (!codec) return u;
+	if (codec !== "d" && codec !== "z") throw fault(`unknown codec ${codec}`);
+	let b;
+	try {
+		b = await inflate(u);
+	} catch {
+		throw fault("a cell does not unpack");
+	}
+	if (size !== void 0 && b.length !== size) throw fault("short cell");
+	return b;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const tally = () => ({
+	requests: 0,
+	bytes: 0,
+	peak: 0
+});
+async function range(get, url, lo, len, fresh, stats) {
+	for (let i = 0;; i++) {
+		let wait = 200 * (i + 1);
+		try {
+			stats.requests++;
+			const r = await get(url, {
+				headers: { range: `bytes=${lo}-${lo + len - 1}` },
+				...fresh && { cache: "reload" }
+			});
+			if (r.status === 429) wait = Math.min(1e4, Math.max(1e3, (+r.headers.get("retry-after") || 0) * 1e3));
+			if (!r.ok) throw Object.assign(/* @__PURE__ */ new Error(`${url}: ${r.status}`), { final: r.status < 500 && r.status !== 429 });
+			const b = new Uint8Array(await r.arrayBuffer());
+			stats.bytes += b.length;
+			const out = r.status === 200 ? b.subarray(lo, lo + len) : b;
+			if (out.length !== len) throw new Error(`${url}: short read`);
+			return out;
+		} catch (e) {
+			if (e.final || i >= 4) throw e;
+			await sleep(wait);
+		}
+	}
+}
+/** One checked download of [lo, hi) of a pack. `list`: [at, stored, sum, what]. */
+async function checked(get, url, lo, hi, list, stats) {
+	const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
+	let b = await range(get, url, lo, hi - lo, false, stats);
+	if (!bad(b)) return b;
+	b = await range(get, url, lo, hi - lo, true, stats);
+	const x = bad(b);
+	if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
+	return b;
+}
+/** Lets at most STREAMS downloads of this thread run at once. */
+function gate$1(stats) {
+	const later = [];
+	let busy = 0;
+	return async (job) => {
+		if (busy >= STREAMS) await new Promise((ok) => later.push(ok));
+		else busy++;
+		stats.peak = Math.max(stats.peak ?? 0, busy);
+		try {
+			return await job();
+		} finally {
+			const next = later.shift();
+			if (next) next();
+			else busy--;
+		}
+	};
+}
+/**
+* Reads stored cells. Cells asked for in the same moment, by any caller, travel together when they lie close;
+* a cell already on its way is not asked for twice. Each cell is checked.
+*/
+function store(urls, get, stats, wait = 0, slot = gate$1(stats)) {
+	const flying = /* @__PURE__ */ new Map();
+	let queue = [], timer = null;
+	const send = async (r) => {
+		try {
+			const b = await slot(() => checked(get, urls[r.u], r.lo, r.hi, r.m.map(({ c }) => [
+				c[1],
+				c[2],
+				c[5]
+			]), stats));
+			const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
+			r.m.forEach((q, i) => {
+				flying.delete(q.k);
+				q.ok(out[i]);
+			});
+		} catch (e) {
+			for (const q of r.m) {
+				flying.delete(q.k);
+				q.no(e);
+			}
+		}
+	};
+	const flush = () => {
+		timer = null;
+		const list = queue.sort((p, q) => p.c[0] - q.c[0] || p.c[1] - q.c[1]);
+		queue = [];
+		const runs = [];
+		let g = null;
+		for (const q of list) {
+			const [u, at, n] = q.c;
+			if (g && g.u === u && at - g.hi <= GAP$1 && at + n - g.lo <= MOST$2) {
+				g.hi = Math.max(g.hi, at + n);
+				g.m.push(q);
+			} else runs.push(g = {
+				u,
+				lo: at,
+				hi: at + n,
+				m: [q]
+			});
+		}
+		runs.forEach(send);
+	};
+	return (list) => {
+		const all = list.map((c) => {
+			const k = `${c[0]}:${c[1]}:${c[2]}`;
+			let p = flying.get(k);
+			if (!p) {
+				p = new Promise((ok, no) => queue.push({
+					k,
+					c,
+					ok,
+					no
+				}));
+				flying.set(k, p);
+			}
+			return p;
+		});
+		if (queue.length && !timer) {
+			if (wait) timer = setTimeout(flush, wait);
+			else flush();
+		}
+		return Promise.all(all);
+	};
+}
+const hrefOf = (input, root) => {
+	try {
+		const u = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, root);
+		return u.origin + u.pathname;
+	} catch {
+		return "";
+	}
+};
+const mounted = (root) => {
+	const mounts = Object.values(MOUNTS).map((m) => root + m), own = CLIENT.map((m) => root + m);
+	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
+};
+const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
+/** A reader over a table `openShipped` made. */
+function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
+	const { root, urls, addrs, files, libs, outside } = table, slot = gate$1(stats), read = store(urls, get, stats, WAIT, slot);
+	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
+	const address = addrs.map((_, i) => direct + i);
+	let back = null, held = 0;
+	const kept = /* @__PURE__ */ new Map();
+	const id = (s) => `${s[1]}:${s[2]}`;
+	const find = (spans, lo) => {
+		let a = 0, b = spans.length;
+		while (a < b) {
+			const m = a + b >> 1;
+			if (spans[m][0] + spans[m][4] <= lo) a = m + 1;
+			else b = m;
+		}
+		return a;
+	};
+	async function bytes(f, lo, hi) {
+		const spans = files[f][1], want = [];
+		for (let i = find(spans, lo); i < spans.length && spans[i][0] < hi; i++) want.push(spans[i]);
+		const got = /* @__PURE__ */ new Map(), need = [];
+		for (const s of want) {
+			const k = id(s);
+			if (kept.has(k)) got.set(k, kept.get(k));
+			else need.push(s);
+		}
+		(await read(need.map((s) => s.slice(1, 7)))).forEach((c, i) => got.set(id(need[i]), c));
+		const out = new Uint8Array(hi - lo);
+		for (const s of want) {
+			const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
+			out.set(c.subarray(from - s[0], to - s[0]), from - lo);
+			if (to - from < s[4] && !kept.has(id(s))) {
+				kept.set(id(s), c.slice());
+				held += c.length;
+				for (const [k, v] of kept) {
+					if (held <= KEEP$2) break;
+					kept.delete(k);
+					held -= v.length;
+				}
+			}
+		}
+		return out.buffer;
+	}
+	const name = (input) => {
+		const href = hrefOf(input, root);
+		if (href.startsWith(root)) {
+			const f = decodeURIComponent(href.slice(root.length));
+			if (mine(href) || far.has(f)) return f;
+		}
+		return null;
+	};
+	/**
+	* For readers that merge ranges themselves: [address, offset] where one whole stored range lies, or null.
+	* Reads at that address are checked like any other.
+	*/
+	function place(url, off, len) {
+		const f = name(url), e = f !== null && Object.hasOwn(files, f) ? files[f] : null, s = e && len > 0 ? e[1][find(e[1], off)] : null;
+		if (!s || s[5] || off < s[0] || off + len > s[0] + s[4]) return null;
+		return [address[s[7]], s[2] + off - s[0]];
+	}
+	/** [address, offset, length] of a library range the bake recorded. */
+	function lib(key, inner = 0, len) {
+		const e = Object.hasOwn(libs, key) ? libs[key] : null, n = len > 0 ? len : e ? e[0] - inner : 0;
+		const r = e?.[1].find((x) => x[0] === inner && x[1] === n);
+		if (!r) throw fault(`library range ${key}@${inner}+${len ?? "rest"} is not one this bake recorded`);
+		return [
+			address[r[2]],
+			r[3],
+			n
+		];
+	}
+	const number = (url) => typeof url === "string" && url.startsWith(direct) ? +url.slice(direct.length) : -1;
+	function index() {
+		if (back) return back;
+		const by = addrs.map(() => /* @__PURE__ */ new Map());
+		for (const [f, [, spans]] of Object.entries(files)) for (const s of spans) if (!s[5] && !by[s[7]].has(`${s[2]}:${s[3]}`)) by[s[7]].set(`${s[2]}:${s[3]}`, [
+			s[2],
+			s[3],
+			s[6],
+			"",
+			f,
+			s[0]
+		]);
+		for (const key in libs) for (const [, len, a, at, sum] of libs[key][1]) if (!by[a].has(`${at}:${len}`)) by[a].set(`${at}:${len}`, [
+			at,
+			len,
+			sum,
+			key,
+			null,
+			0
+		]);
+		return back = by.map((m) => {
+			const l = [...m.values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+			let reach = 0;
+			l.reach = l.map((x) => reach = Math.max(reach, x[0] + x[1]));
+			return l;
+		});
+	}
+	const under = (l, at) => {
+		let a = 0, b = l.length;
+		while (a < b) {
+			const m = a + b >> 1;
+			if (l.reach[m] <= at) a = m + 1;
+			else b = m;
+		}
+		return a;
+	};
+	/** The reverse of `place`: [path under the build, offset]. */
+	function origin(url, at) {
+		const a = number(url);
+		if (a < 0) return null;
+		const l = index()[a] ?? [];
+		for (let i = under(l, at); i < l.length && l[i][0] <= at; i++) if (l[i][4] !== null && at < l[i][0] + l[i][1]) return [l[i][4], l[i][5] + at - l[i][0]];
+		return null;
+	}
+	/** One span a caller planned is one download, widened to whole cells so that each can be checked. Only spans past MOST are split. */
+	async function placed(a, lo, hi) {
+		const l = index()[a];
+		if (!l) throw fault(`no address ${a}`);
+		const list = [];
+		let from = lo, to = hi;
+		for (let i = under(l, lo); i < l.length && l[i][0] < hi; i++) {
+			const x = l[i];
+			if (x[0] + x[1] <= lo) continue;
+			if (x[3] && (x[0] < lo || x[0] + x[1] > hi)) continue;
+			list.push(x);
+			from = Math.min(from, x[0]);
+			to = Math.max(to, x[0] + x[1]);
+		}
+		const url = urls[addrs[a][0]];
+		if (to - from <= MOST$2 || list.length < 2) {
+			const b = await slot(() => checked(get, url, from, to, list, stats));
+			return b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+		}
+		const runs = [];
+		let g = null;
+		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$2)) {
+			g.hi = Math.max(g.hi, x[0] + x[1]);
+			g.list.push(x);
+		} else runs.push(g = {
+			lo: x[0],
+			hi: x[0] + x[1],
+			list: [x]
+		});
+		const out = new Uint8Array(hi - lo);
+		await Promise.all(runs.map(async (r) => {
+			const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
+			out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
+		}));
+		return out.buffer;
+	}
+	async function answer(input, init) {
+		const a = number(input);
+		if (a >= 0) {
+			const m = rangeOf(input, init);
+			if (!m || !m[2]) return new Response(null, { status: 400 });
+			const lo = +m[1], hi = +m[2] + 1;
+			return new Response(await placed(a, lo, hi), {
+				status: 206,
+				headers: { "content-length": String(hi - lo) }
+			});
+		}
+		const f = name(input);
+		if (f === null || far.has(f) && !rangeOf(input, init)) return get(input, init);
+		if (!Object.hasOwn(files, f)) return new Response(null, { status: 404 });
+		const size = files[f][0];
+		const type = {
+			"content-type": TYPES[f.slice(f.lastIndexOf(".") + 1)] ?? "application/octet-stream",
+			"accept-ranges": "bytes"
+		};
+		const m = rangeOf(input, init);
+		if (!m) return new Response(await bytes(f, 0, size), {
+			status: 200,
+			headers: {
+				...type,
+				"content-length": String(size)
+			}
+		});
+		const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
+		if (lo >= hi) return new Response(null, { status: 416 });
+		return new Response(await bytes(f, lo, hi), {
+			status: 206,
+			headers: {
+				...type,
+				"content-length": String(hi - lo),
+				"content-range": `bytes ${lo}-${hi - 1}/${size}`
+			}
+		});
+	}
+	const told = (e) => {
+		if (e?.shipped) onFault(e.message);
+		throw e;
+	};
+	const fetch = (input, init) => answer(input, init).catch(told);
+	/** Answers every fetch of this thread for shipped files. */
+	function install(G = globalThis) {
+		G.fetch = fetch;
+		G.__shipped = api;
+		return api;
+	}
+	const api = {
+		table,
+		fetch,
+		bytes,
+		install,
+		stats,
+		place,
+		origin,
+		lib: (k, i, n) => {
+			try {
+				return lib(k, i, n);
+			} catch (e) {
+				return told(e);
+			}
+		},
+		has: (f) => Object.hasOwn(files, f),
+		apart: (url) => addrs[number(url)]?.[1] === 1
+	};
+	return api;
+}
+/** Records the first fault of a page and announces it. */
+function report(message, G = globalThis) {
+	if (G.__shipFault) return;
+	G.__shipFault = message;
+	console.error(`[ship] ${message}`);
+	if (typeof G.dispatchEvent === "function" && typeof CustomEvent === "function") G.dispatchEvent(new CustomEvent("shipfault", { detail: message }));
+}
+/** Workers that carry the listener in an unbundled engine. */
+const WORKERS = ["load-plan.js", "boot-ahead.js"];
+/** Hands the table to each worker started from here whose script `takes` accepts. */
+function handOver(takes, G = globalThis, S = G.__shipped) {
+	if (typeof G.Worker !== "function") return;
+	if (G.__shippedWorkers) {
+		G.__shippedWorkers.push(takes);
+		return;
+	}
+	const all = G.__shippedWorkers = [takes];
+	const here = G.location?.href ?? S.table.root;
+	G.Worker = new Proxy(G.Worker, { construct(C, args, to) {
+		const w = Reflect.construct(C, args, to);
+		const href = hrefOf(String(args[0]), here);
+		if (all.some((t) => t(href))) {
+			w.addEventListener?.("message", (e) => {
+				if (e.data?.shipFault) {
+					e.stopImmediatePropagation();
+					report(e.data.shipFault, G);
+				}
+			});
+			w.postMessage({ shipped: S.table });
+		}
+		return w;
+	} });
+}
+/**
+* In a worker: takes the table the page sent ahead of every other message. Import this first. Other wrappers of
+* fetch set up before the table arrives keep working, because the table is looked up on each call.
+*/
+function listen(takes = () => false, G = globalThis) {
+	if (typeof G.addEventListener !== "function" || typeof document !== "undefined" || G.__shippedListen) return;
+	G.__shippedListen = true;
+	const inner = G.fetch.bind(G);
+	let S = null;
+	G.fetch = (input, init) => S ? S.fetch(input, init) : inner(input, init);
+	G.addEventListener("message", (e) => {
+		if (!e.data?.shipped) return;
+		e.stopImmediatePropagation();
+		S = serve(e.data.shipped, inner, tally(), (m) => G.postMessage({ shipFault: m }));
+		G.__shipped = S;
+		handOver(takes, G, S);
+	});
+}
+// ship-list.js
+/** Worker modules, relative to rt/. Filled in by tools/cutover/boot/bundle.mjs. */
+const LIST = [
+	"boot-ahead.js",
+	"load-work.js",
+	"load-plan.js",
+	"ultra/plug-work.js"
+];
+const names = new Set((Array.isArray(LIST) ? LIST : WORKERS).map((f) => new URL(f, new URL("./ship-list.js", import.meta.url).href).href));
+const takes = (href) => names.has(href);
+// ship-work.js
+listen(takes);
+// steady-cover-split-plan.js
+let plan$1 = null, of = null, sent = null;
+const memo = /* @__PURE__ */ new Map();
+const coverStats$1 = {
+	cells: 0,
+	ms: 0,
+	maxMs: 0,
+	failed: 0
+};
+function coverPlan(fn) {
+	plan$1 = fn;
+}
+function coverBegin$1(layers, cells, cfg) {
+	memo.clear();
+	sent = cfg?.coverSplit ?? null;
+	try {
+		of = plan$1 ? plan$1(layers, cells, cfg) : null;
+	} catch (e) {
+		of = null;
+		coverStats$1.failed++;
+		coverStats$1.error = String(e?.message ?? e);
+	}
+}
+/** What the decode worker needs for cell `c`, or null. */
+function coverJob(c) {
+	if (!c || c.id === void 0 || c.modelBase === void 0 || !of && !sent) return null;
+	if (memo.has(c.id)) return memo.get(c.id);
+	let job = null;
+	try {
+		const r = of ? of(c.id) : sent[c.id];
+		const o = Array.isArray(r) ? { rects: r } : r;
+		if (o && (o.rects?.length || o.owners)) job = {
+			...o,
+			rects: o.rects ?? [],
+			...c.tagged && { tagged: c.tagged }
+		};
+	} catch (e) {
+		coverStats$1.failed++;
+		coverStats$1.error = String(e?.message ?? e);
+	}
+	memo.set(c.id, job);
+	return job;
+}
+/** The tags cell `c` is drawn with. */
+const coverTags = (c) => c.coverTagged ?? c.tagged;
+function coverDone(c, r) {
+	c.coverTagged = r.cover?.tagged ?? null;
+	c.coverSeen = r.parts;
+	if (r.cover) {
+		coverStats$1.cells++;
+		coverStats$1.ms += r.cover.ms;
+		coverStats$1.maxMs = Math.max(coverStats$1.maxMs, r.cover.ms);
+	} else if (r.coverError) {
+		coverStats$1.failed++;
+		coverStats$1.error = r.coverError;
+	}
+}
+/** The `cover` of the clusters of `p` that `keep(f, u, o)` accepts, for a stand-in cut out of it. */
+function coverCut(p, keep) {
+	const C = p.cover;
+	if (!C) return null;
+	const n = p.cluster.count, u = new Uint32Array(p.buf, p.cluster.off, n * 12), f = new Float32Array(p.buf, p.cluster.off, n * 12);
+	const of = [], from = [];
+	for (let k = 0; k < n; k++) {
+		if (u[k * 12 + 5] < 3 || !keep(f, u, k * 12)) continue;
+		of.push(C.of[k]);
+		from.push(C.from[k]);
+	}
+	return {
+		of: Int32Array.from(of),
+		from: Int32Array.from(from),
+		ofI: /* @__PURE__ */ new Int32Array(0),
+		ids: C.ids ?? null
+	};
+}
+// steady-cover-index.js
+const WORDS = {
+	full: 0,
+	close: 1,
+	near: 2,
+	mid: 3,
+	middle: 3,
+	far: 4,
+	distant: 5,
+	impostor: 6,
+	imp: 6,
+	coarse: 7,
+	root: 8
+};
+const PART = /^(shadows?|shade|cast|contact|glow|glowing|decals?|roof|detail|trim|mulch|overlay)$/;
+const SHADE$2 = /^(shadows?|shade|cast|contact)$/;
+const NONE = Object.freeze([]);
+const wordRank = (a0)=>{return (__bc6.h=1,__bc6.c[0])(a0)};
+/** { stem, rank } of a tier name, or null when the name says nothing about a level. */
+function readTier(a0){return (__bc6.h=1,__bc6.c[1])(a0)}
+/** Tiers of one layer: tier -> { chain, rank, part, shade }. */
+function tiersOf(a0){return (__bc6.h=1,__bc6.c[2])(a0)}
+const median = (a0)=>{return (__bc6.h=1,__bc6.c[3])(a0)};
+const GRID$1 = 128;
+const gkey = (a0,a1)=>{return (__bc6.h=1,__bc6.c[4])(a0,a1)};
+function grid(list) {
+	const g = /* @__PURE__ */ new Map(), wide = [];
+	for (const c of list) {
+		if (c.h > 512) {
+			wide.push(c);
+			continue;
+		}
+		for (let i = Math.floor((c.x - c.h) / GRID$1); i <= Math.floor((c.x + c.h) / GRID$1); i++) for (let j = Math.floor((c.z - c.h) / GRID$1); j <= Math.floor((c.z + c.h) / GRID$1); j++) {
+			const k = gkey(i, j), l = g.get(k);
+			if (l) l.push(c);
+			else g.set(k, [c]);
+		}
+	}
+	const at = (x, z) => {
+		const out = [];
+		for (const c of g.get(gkey(Math.floor(x / GRID$1), Math.floor(z / GRID$1))) ?? []) if (Math.abs(c.x - x) <= c.h && Math.abs(c.z - z) <= c.h) out.push(c);
+		for (const c of wide) if (Math.abs(c.x - x) <= c.h && Math.abs(c.z - z) <= c.h) out.push(c);
+		return out;
+	};
+	const over = (c) => {
+		const out = /* @__PURE__ */ new Set();
+		const hit = (o) => Math.abs(o.x - c.x) < o.h + c.h - .5 && Math.abs(o.z - c.z) < o.h + c.h - .5;
+		if (c.h > 512) {
+			for (const o of list) if (hit(o)) out.add(o);
+		} else {
+			for (let i = Math.floor((c.x - c.h) / GRID$1); i <= Math.floor((c.x + c.h) / GRID$1); i++) for (let j = Math.floor((c.z - c.h) / GRID$1); j <= Math.floor((c.z + c.h) / GRID$1); j++) for (const o of g.get(gkey(i, j)) ?? []) if (hit(o)) out.add(o);
+			for (const o of wide) if (hit(o)) out.add(o);
+		}
+		return [...out];
+	};
+	return {
+		at,
+		over
+	};
+}
+const isGround = (a0)=>{return (__bc6.h=1,__bc6.c[5])(a0)};
+/** The kind of scenery a layer holds, for those who ask by kind. */
+function kindOf$1(L) {
+	if (L.cover?.kind) return L.cover.kind;
+	if (isGround(L)) return "ground";
+	if (L.trees || L.plants) return "trees";
+	if (L.bldg) return "buildings";
+	const n = String(L.name ?? "");
+	if (/tree|veg|plant/.test(n)) return "trees";
+	if (/sign/.test(n)) return "signs";
+	if (/furn|prop/.test(n)) return "props";
+	return "";
+}
+function coverIndex(layers) {
+	const cells = [], L2 = [], owners = /* @__PURE__ */ new Map(), bare = [];
+	let base = 0, model = 0;
+	for (const L of layers ?? []) {
+		const tiers = tiersOf(L), list = [];
+		const info = {
+			name: L.name,
+			L,
+			tiers,
+			cells: list,
+			base,
+			model,
+			ground: isGround(L),
+			kind: kindOf$1(L),
+			keyed: false,
+			named: false,
+			chains: /* @__PURE__ */ new Map()
+		};
+		for (const e of L.cells ?? []) {
+			if (!(e.len > 0)) continue;
+			const t = tiers.get(String(e.tier ?? ""));
+			const named = /^(.+)\.(\d+)$/.exec(e.id ?? "");
+			const c = {
+				id: cells.length,
+				e,
+				layer: info,
+				tier: String(e.tier ?? ""),
+				x: e.x,
+				z: e.cz ?? e.z,
+				h: (e.size ?? 128) / 2,
+				reach: e.reach ?? 400,
+				chain: e.chain !== void 0 ? `=${e.chain}` : t.chain,
+				rank: e.chain !== void 0 && Number.isFinite(e.level) ? e.level : t.rank,
+				part: t.part,
+				shade: t.shade,
+				role: "alone",
+				coarse: [],
+				fine: [],
+				owners: [],
+				keys: null,
+				name: named ? named[1] : null,
+				level: named ? +named[2] : -1,
+				side: false
+			};
+			cells.push(c);
+			list.push(c);
+		}
+		info.empty = !list.length;
+		base += L.materials?.length ?? 0;
+		model += L.models?.length ?? 0;
+		L2.push(info);
+	}
+	for (const I of L2) {
+		let statics = 0, keyed = 0, named = 0, levels = 0, insts = 0, clus = 0;
+		for (const c of I.cells) {
+			if (c.chain === null || c.part) continue;
+			levels++;
+			insts += c.e.insts ?? 0;
+			clus += c.e.clusters ?? 0;
+			if (c.e.clusters > 0) {
+				statics++;
+				if (c.e.objects?.length) keyed++;
+			}
+			if (c.name !== null) named++;
+		}
+		I.keyed = statics > 0 && keyed * 2 > statics && clus > insts && (!I.L.cover?.owner || !!I.L.bldg);
+		I.named = levels > 0 && named * 2 > levels;
+		if (I.named) {
+			I.kind ||= "buildings";
+			for (const c of I.cells) {
+				const m = /^(.+)\.([^.]+)$/.exec(c.e.id ?? "");
+				c.name = m ? m[1] : c.e.objects?.[0]?.[0] ?? String(c.e.id);
+				if (c.level >= 0) c.rank = c.level;
+			}
+		}
+		for (const c of I.cells) {
+			if (c.chain === null) continue;
+			let ch = I.chains.get(c.chain);
+			if (!ch) I.chains.set(c.chain, ch = /* @__PURE__ */ new Map());
+			const l = ch.get(c.rank);
+			if (l) l.push(c);
+			else ch.set(c.rank, [c]);
+		}
+		for (const [name, ch] of I.chains) {
+			const ranks = [...ch.keys()].sort((a, b) => a - b);
+			ranks.forEach((r, i) => {
+				for (const c of ch.get(r)) {
+					c.rank = i;
+					if (ranks.length > 1 && !c.part) c.role = "level";
+				}
+			});
+			I.chains.set(name, ranks.map((r) => ch.get(r)));
+		}
+		if (I.ground) markSides(I);
+		link(I);
+		for (const c of I.cells) {
+			if (c.part) c.role = "part";
+			if (c.role === "level" && !c.coarse.length && !c.fine.length && !c.e.covers) c.role = "alone";
+		}
+	}
+	const weight = /* @__PURE__ */ new Map();
+	for (const I of L2) {
+		if (!I.keyed) continue;
+		for (const c of I.cells) {
+			if (c.part || c.chain === null) continue;
+			for (const [k, , n] of c.e.objects ?? []) {
+				const w = weight.get(k) ?? weight.set(k, /* @__PURE__ */ new Map()).get(k);
+				w.set(I, (w.get(I) ?? 0) + n);
+			}
+		}
+	}
+	const named = /* @__PURE__ */ new Map();
+	for (const I of L2) {
+		if (!I.keyed) continue;
+		if (I.named) {
+			for (const c of I.cells) {
+				if (c.part || c.chain === null) continue;
+				const key = `L:${c.name}`;
+				let o = owners.get(key);
+				if (!o) owners.set(key, o = {
+					key,
+					layer: I,
+					cells: [],
+					alias: /* @__PURE__ */ new Set()
+				});
+				o.cells.push(c.id);
+				for (const [k] of c.e.objects ?? []) {
+					o.alias.add(k);
+					if (!named.has(k)) named.set(k, key);
+				}
+			}
+			continue;
+		}
+		for (const c of I.cells) {
+			if (c.part || c.chain === null) continue;
+			for (const [k] of c.e.objects ?? []) {
+				const w = weight.get(k);
+				let best = null, top = -1;
+				for (const [J, n] of w) {
+					const v = n + (J.L.bldg ? 1e9 : 0);
+					if (v > top) {
+						top = v;
+						best = J;
+					}
+				}
+				if (best !== I) continue;
+				let o = owners.get(k);
+				if (!o) owners.set(k, o = {
+					key: k,
+					layer: I,
+					cells: [],
+					alias: /* @__PURE__ */ new Set()
+				});
+				if (o.cells.at(-1) !== c.id) o.cells.push(c.id);
+			}
+		}
+	}
+	const alias = /* @__PURE__ */ new Map();
+	for (const [k, key] of named) {
+		if (!owners.has(k)) alias.set(k, key);
+		const s = k.startsWith("o:") ? k.slice(2) : k;
+		if (!owners.has(s) && !alias.has(s)) alias.set(s, key);
+	}
+	const replaced = /* @__PURE__ */ new Set(), spots = [];
+	for (const I of L2) for (const k of I.L.bldg?.replaced ?? []) replaced.add(`b:${k}`);
+	for (const o of owners.values()) if (o.layer.named) spots.push([
+		o.key,
+		cells[o.cells[0]].x,
+		cells[o.cells[0]].z
+	]);
+	/** The owner of a part keyed `k`, or null. */
+	const ownerOf = (k, x, z) => {
+		if (owners.has(k)) return k;
+		const a = alias.get(k) ?? alias.get(k.startsWith("o:") ? k.slice(2) : k);
+		if (a) return a;
+		if (!replaced.has(k) || x === void 0) return null;
+		let best = null, d = 150;
+		for (const [key, u, v] of spots) {
+			const e = Math.hypot(u - x, v - z);
+			if (e < d) {
+				d = e;
+				best = key;
+			}
+		}
+		return best;
+	};
+	const ground = L2.find((I) => I.ground && !I.empty) ?? null;
+	for (const I of L2) {
+		I.grid = grid(I.cells.filter((c) => !c.part && !c.side));
+		I.owns = I.keyed;
+		if (I.owns) I.kind ||= "buildings";
+	}
+	for (const I of L2) {
+		const told = [I.L.cover?.owner ?? []].flat().map((n) => L2.find((J) => J.name === n && !J.empty)).filter(Boolean);
+		I.follows = told.includes(ground) || !told.length && I.L.detail && ground !== I ? ground : null;
+		for (const c of I.cells) {
+			const set = /* @__PURE__ */ new Set();
+			for (const list of [c.e.objects, c.e.iobjects]) for (const [k] of list ?? []) {
+				const o = ownerOf(k, c.x, c.z);
+				if (!o) continue;
+				const w = owners.get(o);
+				if (w.layer === I && !c.part && c.chain !== null) continue;
+				for (const id of w.cells) set.add(id);
+			}
+			if (I.named && c.part) for (const id of owners.get(`L:${c.name}`)?.cells ?? []) set.add(id);
+			const tier = I.tiers.get(c.tier)?.owner;
+			if (!set.size && (c.part || I.follows)) {
+				const J = tier !== void 0 && I.tiers.has(tier) ? I : I.follows ?? (I.chains.size ? I : ground);
+				const ch = J === I && tier !== void 0 ? I.tiers.get(tier)?.chain : void 0;
+				if (J) {
+					for (const o of J.grid.at(c.x, c.z)) if (o.id !== c.id && (ch !== void 0 ? o.chain === ch : o.chain !== null || !J.chains.size)) set.add(o.id);
+				}
+			}
+			if (set.size) c.owners = [...set];
+			if (!I.owns && set.size && c.role === "alone") c.role = "part";
+			if (c.part) c.role = "part";
+		}
+		const count = /* @__PURE__ */ new Map();
+		for (const c of I.cells) {
+			if (c.role === "level" || c.shade || c.part && I.owns) continue;
+			if (c.fine.length) continue;
+			count.set(c.tier, (count.get(c.tier) ?? 0) + 1);
+		}
+		for (const [tier, n] of count) bare.push({
+			layer: I.name,
+			tier,
+			cells: n
+		});
+	}
+	const roots = /* @__PURE__ */ new Map();
+	const root = (id) => {
+		if (roots.has(id)) return roots.get(id);
+		const out = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set([id]), todo = [id];
+		while (todo.length) {
+			const c = cells[todo.pop()];
+			if (!c.coarse.length || c.e.root) out.add(c.id);
+			if (c.e.root) continue;
+			for (const k of c.coarse) if (!seen.has(k)) {
+				seen.add(k);
+				todo.push(k);
+			}
+		}
+		const r = [...out];
+		roots.set(id, r);
+		return r;
+	};
+	/** The finest cells under `id`, as rects to cut it along. */
+	const leaves = (id) => {
+		const c = cells[id], out = [], seen = /* @__PURE__ */ new Set();
+		const todo = [...c.fine];
+		while (todo.length) {
+			const k = todo.pop();
+			if (seen.has(k)) continue;
+			seen.add(k);
+			const f = cells[k];
+			if (f.fine.length && f.h > 0 && f.fine.some((j) => cells[j].h < f.h)) todo.push(...f.fine);
+			else out.push(k);
+		}
+		return out.filter((k) => cells[k].h < c.h);
+	};
+	return {
+		cells,
+		layers: L2,
+		bare,
+		ownerOf,
+		ground,
+		byName: new Map(L2.map((I) => [I.name, I])),
+		role: (id) => cells[id]?.role ?? "alone",
+		rank: (id) => cells[id]?.rank ?? 0,
+		coarse: (id) => cells[id]?.coarse ?? NONE,
+		fine: (id) => cells[id]?.fine ?? NONE,
+		root,
+		owners: (id) => cells[id]?.owners ?? NONE,
+		ownerKeys: owners,
+		leaves,
+		/** How to cut a coarse cell so that each finer cell under it can be covered alone. */
+		split(id) {
+			const c = cells[id];
+			if (!c || !c.layer.ground || c.side || c.part || !c.fine.length) return null;
+			const ids = [], rects = [], seen = /* @__PURE__ */ new Set();
+			for (const k of leaves(id)) {
+				const f = cells[k], q = `${f.x},${f.z},${f.h}`;
+				if (seen.has(q)) continue;
+				seen.add(q);
+				ids.push(k);
+				rects.push([
+					f.x - f.h,
+					f.z - f.h,
+					f.x + f.h,
+					f.z + f.h
+				]);
+			}
+			if (ids.length < 2) return null;
+			return {
+				rects,
+				ids,
+				anchor: [c.x, c.z],
+				spill: 16
+			};
+		}
+	};
+}
+/** Cells of a ground tier that hold no ground, such as wires alone, and the horizon. */
+function markSides(a0){return (__bc6.h=1,__bc6.c[6])(a0)}
+function link(a0){return (__bc6.h=1,__bc6.c[7])(a0)}
+/** Whether `id` is the last ready level of a place in reach. `is` tells whether a cell is ready. */
+function lastReady(I, id, is, inReach) {
+	const c = I.cells[id];
+	if (!c || c.role !== "level" || !is(id)) return false;
+	const ok = (k) => k !== id && is(k);
+	if (c.layer.keyed) {
+		const keys = c.layer.named ? [`L:${c.name}`] : (c.e.objects ?? []).map((o) => o[0]);
+		for (const key of keys) {
+			const o = I.ownerKeys.get(key);
+			if (!o) continue;
+			const ranks = /* @__PURE__ */ new Map();
+			for (const k of o.cells) {
+				const r = I.cells[k].rank;
+				if (r === c.rank) continue;
+				ranks.set(r, (ranks.get(r) ?? true) && ok(k));
+			}
+			if ([...ranks.values()].some(Boolean)) continue;
+			if (o.cells.some(inReach)) return true;
+		}
+		return false;
+	}
+	const up = (k) => {
+		const todo = [...I.coarse(k)], seen = new Set(todo);
+		while (todo.length) {
+			const j = todo.pop();
+			if (ok(j)) return true;
+			for (const n of I.coarse(j)) if (!seen.has(n)) {
+				seen.add(n);
+				todo.push(n);
+			}
+		}
+		return false;
+	};
+	if (up(id)) return false;
+	const down = (k) => {
+		const f = I.fine(k);
+		if (!f.length) return false;
+		for (const j of f) if (!ok(j) && inReach(j) && !down(j)) return false;
+		return true;
+	};
+	let needed = inReach(id);
+	if (!needed) {
+		const todo = [...I.coarse(id)], seen = new Set(todo);
+		while (todo.length && !needed) {
+			const j = todo.pop();
+			if (inReach(j)) needed = true;
+			for (const n of I.coarse(j)) if (!seen.has(n)) {
+				seen.add(n);
+				todo.push(n);
+			}
+		}
+	}
+	if (!needed) return false;
+	if (I.fine(id).length && down(id)) return false;
+	return true;
+}
+// steady-cover-plan.js
+const LIVE$12 = 2;
+let I$3 = null, ready = null, gen = null;
+const st = { kept: 0 };
+function coverBegin(layers, on) {
+	I$3 = on ? coverIndex(layers) : null;
+	ready = I$3 && new Uint8Array(I$3.cells.length);
+	gen = I$3 && new Uint32Array(I$3.cells.length);
+	st.kept = 0;
+	coverPlan(I$3 ? () => (id) => I$3.split(id) : null);
+}
+const coverOf = () => I$3;
+const coverStats = () => ({ kept: st.kept });
+/** The number of the load of cell `id` the planner sends now. */
+const coverGen = (id) => gen[id];
+/**
+* m: { ready: [id, gen, ...], gone: [id, gen, ...] } from the main thread.
+* Only the main thread knows what is on the GPU. An answer about an earlier load of the cell is ignored.
+*/
+function coverTold(m) {
+	if (!ready) return;
+	const r = m.ready ?? [], g = m.gone ?? [];
+	for (let i = 0; i < r.length; i += 2) if (gen[r[i]] === r[i + 1]) ready[r[i]] = 1;
+	for (let i = 0; i < g.length; i += 2) if (gen[g[i]] === g[i + 1]) ready[g[i]] = 0;
+}
+function coverGone(id) {
+	if (ready) {
+		ready[id] = 0;
+		gen[id]++;
+	}
+}
+/** Whether cell `id` is ready to draw. */
+const coverReady = (id) => !!ready?.[id];
+/**
+* Whether evicting `id` would leave a place in reach with no ready level.
+* live(id): whether the planner holds it. inReach(id): whether it would be drawn.
+*/
+function coverLast(id, live, inReach) {
+	return !!I$3 && lastReady(I$3, id, (k) => live(k) && ready[k] === 1, inReach);
+}
+/** Wraps the eviction of the governor. `eye` gives [x, z], `reach` the reach of a cell. */
+function coverGuard(cells, stop, eye, reach) {
+	if (!I$3) return stop;
+	const live = (k) => cells[k]?.state === LIVE$12;
+	const inReach = (k) => {
+		const c = cells[k], e = eye();
+		const dx = Math.max(Math.abs(e[0] - c.x) - c.half, 0), dz = Math.max(Math.abs(e[1] - c.z0) - c.half, 0);
+		return Math.hypot(dx, dz) < reach(c);
+	};
+	const guard = (c) => {
+		if (c.state === LIVE$12 && coverLast(c.id, live, inReach)) {
+			st.kept++;
+			return false;
+		}
+		stop(c);
+		return true;
+	};
+	return guard;
+}
+// format.js
+const MAGIC = 827608147;
+const SEC = {
+	vert: 1,
+	index: 2,
+	cluster: 3,
+	inst: 4
+};
+const STRIDE = {
+	vert: 32,
+	index: 4,
+	cluster: 48,
+	inst: 64,
+	mat: 64,
+	actor: 64
+};
+const FAMILY = {
+	standard: 0,
+	facade: 1,
+	ground: 2,
+	foliage: 3,
+	glass: 4,
+	decal: 5
+};
+/** Families 16-255 belong to ultra plugins; a material may name its family by number. */
+/** Texture array classes: square edge in texels. */
+const CLASSES = [
+	256,
+	512,
+	1024,
+	2048
+];
+const NO_TEX = 0xffffffff;
+const classOf = (edge) => {
+	const i = CLASSES.findIndex((c) => c >= edge);
+	return i < 0 ? CLASSES.length - 1 : i;
+};
+/** sections: { vert, index, cluster, inst } as typed arrays or ArrayBuffers. */
+function writePiece(sections) {
+	const list = Object.entries(SEC).map(([k, id]) => {
+		const s = sections[k] ?? /* @__PURE__ */ new Uint8Array(0);
+		return [id, s instanceof ArrayBuffer ? new Uint8Array(s) : new Uint8Array(s.buffer, s.byteOffset, s.byteLength)];
+	});
+	let at = 16 + 16 * list.length;
+	const offs = list.map(([, b]) => {
+		const o = at;
+		at += b.byteLength + 15 & -16;
+		return o;
+	});
+	const out = new ArrayBuffer(at), h = new Uint32Array(out, 0, 4 + 4 * list.length), u8 = new Uint8Array(out);
+	h[0] = MAGIC;
+	h[1] = list.length;
+	h[2] = at;
+	list.forEach(([id, b], i) => {
+		h[4 + i * 4] = id;
+		h[5 + i * 4] = offs[i];
+		h[6 + i * 4] = b.byteLength;
+		u8.set(b, offs[i]);
+	});
+	return out;
+}
+/** Returns { buf, vert, index, cluster, inst }, each section { off, bytes, count }. */
+function readPiece(buf) {
+	const h = new Uint32Array(buf, 0, 4);
+	if (h[0] !== 827608147) throw new Error("not a slate piece");
+	const t = new Uint32Array(buf, 16, h[1] * 4), p = { buf };
+	for (const [k, id] of Object.entries(SEC)) {
+		p[k] = {
+			off: 0,
+			bytes: 0,
+			count: 0
+		};
+		for (let i = 0; i < h[1]; i++) if (t[i * 4] === id) p[k] = {
+			off: t[i * 4 + 1],
+			bytes: t[i * 4 + 2],
+			count: t[i * 4 + 2] / STRIDE[k]
+		};
+	}
+	return p;
+}
+/** Packs one material description into the 64-byte GPU row. tex(i) maps a layer-local texture index to a texRef. */
+function packMaterial(a0,a1,a2,a3){return (__bc1.h=1,__bc1.c[0])(a0,a1,a2,a3)}
+// boot-keep.js
+const IDLE$11 = 0, LOADING$10 = 1, LIVE$11 = 2, FAILED$3 = 3;
+/** Seconds and metres looked ahead for reads that may join a batch. */
+const LOOK$2 = 10, FURTHEST$3 = 240, AROUND$2 = 24;
+/** Ranges up to this size stay in memory after their span goes; larger ones only until read. */
+const TINY = 49152, SPARE = 1048576;
+/**
+* Returns soon(), the reads about to follow, and near(f, lo, hi, pressure, has): the span extended over neighbouring ranges of cells about to come into
+* reach, as far as enough of the added bytes are such ranges.
+*/
+function lookahead(H, scene, I) {
+	/** Live textures still showing their coarse copy: raising one reads its original. */
+	const low = /* @__PURE__ */ new Set();
+	const by = /* @__PURE__ */ new Map(), seen = /* @__PURE__ */ new Map(), deps = /* @__PURE__ */ new Map();
+	let into = null;
+	const note = (src, r) => {
+		if (src?.len > 0) {
+			into.push([src, r]);
+			const e = seen.get(`${src.f}:${src.off}`);
+			if (e) e.r = r;
+		}
+	};
+	const add = (src, c) => {
+		if (!(src?.len > 0)) return;
+		const k = `${src.f}:${src.off}`;
+		let e = seen.get(k);
+		if (!e) {
+			seen.set(k, e = {
+				off: src.off,
+				len: src.len,
+				cs: []
+			});
+			(by.get(src.f) ?? by.set(src.f, []).get(src.f)).push(e);
+		}
+		if (e.cs.length < 6) e.cs.push(c);
+	};
+	const tex = (g, c) => {
+		const t = H.texs[g];
+		if (t) {
+			add(t.bsame ?? t, c);
+			note(t.bsame ?? t, t);
+		}
+	};
+	for (const sc of scene.cells) {
+		const c = sc.real;
+		deps.set(c, into = []);
+		add(c, c);
+		for (const g of c.list) tex(g, c);
+		if (sc.s?.m) for (const g of H.texOf(c, sc.s.m, /* @__PURE__ */ new Set())) tex(g, c);
+		const a = sc.s?.i ?? [], ms = /* @__PURE__ */ new Set();
+		for (let i = 0; i < a.length; i += I) if (a[i] < c.nModel) ms.add(c.modelBase + a[i]);
+		for (const id of ms) for (const [k, l] of H.models[id].levels.entries()) {
+			add(l, c);
+			note(l, H.models[id]);
+			const m = H.models[id].sc?.levels[k]?.s?.[8];
+			if (m) for (const g of H.texOf(H.models[id], m, /* @__PURE__ */ new Set())) tex(g, c);
+		}
+	}
+	for (const c of deps.keys()) {
+		const e = seen.get(`${c.f}:${c.off}`);
+		if (e) e.cell = true;
+	}
+	seen.clear();
+	for (const l of by.values()) l.sort((a, b) => a.off - b.off);
+	const unread = (t) => !t.early && !H.cached(t);
+	/** What cells on their way and queued raises will read next. */
+	const soon = () => {
+		const out = [];
+		for (const c of H.active) if (c.state === LOADING$10 && deps.has(c)) for (const [src, r] of deps.get(c)) {
+			if (r.state === LIVE$11 || r.state === FAILED$3) continue;
+			if (r.type === "tex" ? r.state === IDLE$11 && unread(r) : r.state === IDLE$11) out.push({
+				src,
+				owner: c
+			});
+		}
+		for (const t of H.texs) if (t.mp?.busy && t.state === LIVE$11 && unread(t)) out.push({
+			src: t.bsame ?? t,
+			owner: t
+		});
+		return out;
+	};
+	const near = (f, lo, hi, pressure, has) => {
+		const l = by.get(f);
+		if (!l) return [lo, hi];
+		const [x, z] = H.eye(), reach = 131072 * (1 + pressure), dense = .6 - .2 * pressure, soon = 116;
+		const wanted = (e) => !has(e.off, e.len) && e.cs.some((c) => c.state === IDLE$11 && Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0)) < c.reach + soon);
+		let i = 0, j = l.length;
+		while (i < j) {
+			const m = i + j >> 1;
+			if (l[m].off < lo) i = m + 1;
+			else j = m;
+		}
+		let a = lo, b = hi, use = 0;
+		for (let k = i; k < l.length && l[k].off + l[k].len - hi <= reach; k++) {
+			const end = l[k].off + l[k].len;
+			if (l[k].off >= hi && wanted(l[k])) {
+				use += l[k].len;
+				if (use >= dense * (end - hi)) b = Math.max(b, end);
+			}
+		}
+		use = 0;
+		for (let k = i - 1; k >= 0 && lo - l[k].off <= reach; k--) if (wanted(l[k])) {
+			use += l[k].len;
+			if (use >= dense * (lo - l[k].off)) a = l[k].off;
+		}
+		return [a, b];
+	};
+	let [px, pz] = H.eye(), pt = performance.now(), vx = 0, vz = 0;
+	const track = (jump) => {
+		const [x, z] = H.eye(), t = performance.now(), dt = (t - pt) / 1e3, d = Math.hypot(x - px, z - pz);
+		if (jump || d > 150) {
+			vx = vz = 0;
+			px = x;
+			pz = z;
+			pt = t;
+			return;
+		}
+		if (dt < .2) return;
+		const k = 1 - Math.exp(-dt / .6);
+		vx += ((x - px) / dt - vx) * k;
+		vz += ((z - pz) / dt - vz) * k;
+		px = x;
+		pz = z;
+		pt = t;
+	};
+	const gapTo = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
+	let [x0, z0, x1, z1] = [
+		-1e9,
+		-1e9,
+		1e9,
+		1e9
+	], focal = 0;
+	/** The playable ground and the focal length, for `likely`. */
+	const within = (box, f) => {
+		if (box) [x0, z0, x1, z1] = box;
+		focal = f ?? 0;
+	};
+	const ranges = (c, out) => {
+		const d = deps.get(c);
+		if (!d) return;
+		out.push(c);
+		for (const [src, r] of d) if (r.state === IDLE$11 && (r.type !== "tex" || unread(r))) out.push(src);
+	};
+	/** Whether t's spots ask for more than the smallest class somewhere along (ax, az). Spots are 7 numbers each. */
+	const rises = (t, x, z, ax, az) => {
+		const S = t.spots, n2 = ax * ax + az * az;
+		if (!S || !focal) return false;
+		for (let i = 0; i + 6 < S.length; i += 7) {
+			const dx = S[i] - x, dz = S[i + 2] - z, u = n2 ? Math.min(1, Math.max(0, (dx * ax + dz * az) / n2)) : 0;
+			const d = Math.max(1, Math.hypot(dx - ax * u, dz - az * u) - S[i + 3]);
+			if (d <= S[i + 5] && S[i + 4] / Math.max(S[i + 6], d) * focal > 256) return true;
+		}
+		return false;
+	};
+	/** What cells coming into reach along the way ahead will read. */
+	const likely = () => {
+		const out = [];
+		if (!H.room()) return out;
+		const [x, z] = H.eye(), v = Math.hypot(vx, vz), far = v > 1 ? Math.min(FURTHEST$3, v * LOOK$2) : 0;
+		const ux = far ? vx / v : 0, uz = far ? vz / v : 0, steps = Math.ceil(far / 24);
+		for (const c of deps.keys()) {
+			if (c.state !== IDLE$11) continue;
+			const edge = c.reach + 16, d = gapTo(c, x, z);
+			if (d >= edge + far + AROUND$2) continue;
+			let hit = d < edge + AROUND$2;
+			for (let s = 1; !hit && s <= steps; s++) {
+				const a = far * s / steps;
+				hit = gapTo(c, Math.min(x1, Math.max(x0, x + ux * a)), Math.min(z1, Math.max(z0, z + uz * a))) < edge;
+			}
+			if (hit) ranges(c, out);
+		}
+		for (const t of low) {
+			if (t.state !== LIVE$11 || t.had > 0) {
+				low.delete(t);
+				continue;
+			}
+			if (unread(t) && rises(t, x, z, ux * far, uz * far)) out.push(t);
+		}
+		return out;
+	};
+	/** What is in reach from where the eye stands. */
+	const around = ([x, z] = H.eye(), only = null) => {
+		const out = [];
+		for (const [c, d] of deps) {
+			const far = gapTo(c, x, z);
+			if (far >= c.reach + 16 || c.state !== IDLE$11 && c.state !== LOADING$10 || only && !only(c)) continue;
+			const rank = Math.max(0, far - c.reach * .5);
+			if (c.state === IDLE$11) out.push({
+				src: c,
+				rank,
+				of: c
+			});
+			for (const [src, r] of d) if ((r.state === IDLE$11 || r.state === LOADING$10 && r.type === "tex") && (r.type !== "tex" || unread(r))) out.push({
+				src,
+				rank,
+				of: c
+			});
+		}
+		return out;
+	};
+	const moved = () => {
+		const [x, z] = H.eye();
+		return Math.hypot(x - px, z - pz);
+	};
+	/** Ranges of [lo, hi) worth keeping when their span goes: [off, len, whether they stay after being read]. */
+	const keep = (f, lo, hi, read) => {
+		const l = by.get(f), out = [];
+		if (!l) return out;
+		let i = 0, j = l.length;
+		while (i < j) {
+			const m = i + j >> 1;
+			if (l[m].off < lo) i = m + 1;
+			else j = m;
+		}
+		for (; i < l.length && l[i].off < hi; i++) {
+			const e = l[i];
+			if (e.off + e.len > hi || e.len > SPARE) continue;
+			const r = e.r, was = !!read?.has(e.off);
+			if (r?.type === "tex") {
+				if (H.cached(r)) continue;
+				if (!was && (r.state !== LIVE$11 || r.had < r.cls)) out.push([
+					e.off,
+					e.len,
+					e.len <= TINY
+				]);
+				else if (e.len <= TINY && r.state !== LIVE$11) out.push([
+					e.off,
+					e.len,
+					true
+				]);
+			} else if (e.len <= TINY && !(e.cell && was)) out.push([
+				e.off,
+				e.len,
+				!e.cell
+			]);
+			else if (!was && (r ? r.state !== LIVE$11 : e.cs.some((c) => c.state !== LIVE$11))) out.push([
+				e.off,
+				e.len,
+				false
+			]);
+		}
+		return out;
+	};
+	/** The models and textures cell `c` draws with. */
+	const uses = (c) => {
+		const d = deps.get(c);
+		if (!d) return null;
+		return c.hopUses ??= [...new Set(d.map((e) => e[1]))];
+	};
+	return {
+		near,
+		soon,
+		within,
+		likely,
+		around,
+		track,
+		moved,
+		low,
+		keep,
+		uses
+	};
+}
+/** Longest wait in ms once the opening set is in, however often the player is moved meanwhile. */
+const PATIENCE$2 = 15e3;
+/** Metres the player may move before the neighbourhood is chosen again. */
+const AGAIN = 20;
+/** Metres beyond WIDE that the other half of a split level may lie, and that fine levels are kept. */
+const SLACK$3 = 40;
+/** Milliseconds between looks for cells not started, and looks without progress before those are left to play. */
+const LOOK$1 = 250, TRIES = 6;
+const IDLE$10 = 0, LOADING$9 = 1, LIVE$10 = 2;
+const BUILDINGS = /facade|hero|landmark/;
+const LEVELS$1 = /* @__PURE__ */ new Set([
+	"full",
+	"close",
+	"near",
+	"mid",
+	"far"
+]);
+const COARSE$1 = /far|mid|distant|impostor/;
+/** Order in which the neighbourhood loads: roads, coarse levels, walls, trees, props and signs. Walls come before what hangs on them. */
+function rankOf$1(a0){return (__bc0.h=1,__bc0.c[0])(a0)}
+const gap$4 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** Cell -> the cells of the same level of its buildings, itself included. */
+function levelsOf(cells) {
+	const groups = /* @__PURE__ */ new Map(), of = /* @__PURE__ */ new Map();
+	for (const c of cells) {
+		const L = c.sc?.L?.name, e = c.sc?.e;
+		if (!L || !e || !BUILDINGS.test(L) || !LEVELS$1.has(e.tier)) continue;
+		const keys = [];
+		for (const [k] of [...e.objects ?? [], ...e.iobjects ?? []]) {
+			const key = `${L}|${String(k).replace(/^o:/, "")}|${e.id ?? e.tier}`;
+			keys.push(key);
+			const g = groups.get(key);
+			if (g) g.push(c);
+			else groups.set(key, [c]);
+		}
+		of.set(c, keys);
+	}
+	return (c) => {
+		const keys = of.get(c);
+		if (!keys) return null;
+		const out = /* @__PURE__ */ new Set([c]);
+		for (const k of keys) for (const o of groups.get(k)) out.add(o);
+		return out;
+	};
+}
+/**
+* Planner side. H: { cells, models, plan, changed, due?(c), eye?() }.
+* K: { trimmed, partial, top(c, ids), whole(m), reads? } of the opening load. `reads` (mqtier.js) fetches ahead and
+* names the model levels that can show.
+*/
+function nearPlan(H, K) {
+	let at = null, cells = /* @__PURE__ */ new Set(), models = /* @__PURE__ */ new Set(), capped = false, timer = 0, look = 0;
+	let shown = /* @__PURE__ */ new Map();
+	const flyingOf = /* @__PURE__ */ new Set();
+	let until = 0, tries = 0, refused = false, levels = null, ahead = /* @__PURE__ */ new Set(), topped = /* @__PURE__ */ new Map();
+	const st = {
+		cells: 0,
+		capped: 0,
+		seq: 0,
+		ahead: 0,
+		refused: 0
+	};
+	/** Models of cell `c` that stand within reach of the neighbourhood or show from it. */
+	function modelsOf(c) {
+		const u = c.binst;
+		if (!u || !c.allModels || ahead.has(c) || levels?.(c) || /sign/.test(c.sc?.L?.name ?? "") && gap$4(c, at[0], at[1]) <= 150) return c.allModels ?? [];
+		const f = new Float32Array(u.buffer, u.byteOffset, u.length), out = /* @__PURE__ */ new Set();
+		for (let i = 0; i < u.length; i += 16) {
+			if (u[i + 12] >= c.nModel) continue;
+			const far = f[i + 15] > 0 && f[i + 15] < 1e8 ? f[i + 15] : 1e9;
+			const d = Math.hypot(f[i + 3] - at[0], f[i + 11] - at[1]);
+			const k = K.lod > 0 ? K.lod : 1;
+			if (f[i + 14] / Math.max(1, k) <= 270 && (d <= 170 || d < far / Math.min(1, k) + SLACK$3)) out.add(c.modelBase + u[i + 12]);
+		}
+		return [...out];
+	}
+	/** The levels of each model of `c` wanted now, or null for all. */
+	const wanted = (c) => K.reads && !ahead.has(c) && !levels?.(c) ? K.reads.levels(c) : null;
+	/** Counts a load for `o` until it ends. Loads of what was let go meanwhile end unheard. */
+	const fly = (o) => {
+		const w = {
+			o,
+			gen: o.gen,
+			bgen: o.bgen
+		};
+		flyingOf.add(w);
+		return () => flyingOf.delete(w);
+	};
+	const alive = ({ o, gen, bgen }) => o.levels ? o.refs !== 0 && o.state !== IDLE$10 && o.bgen === bgen : o.state === LIVE$10 && o.gen === gen;
+	const whole = (id, some) => {
+		const m = H.models[id];
+		if (!m) return;
+		models.add(id);
+		const ks = some?.get(m), had = shown.get(id);
+		if (!ks || had === null) shown.set(id, null);
+		else shown.set(id, /* @__PURE__ */ new Set([...had ?? [], ...ks]));
+		if (!K.partial.has(m)) return;
+		const want = shown.get(id);
+		if (want && [...want].every((k) => m.bgot?.has(k))) return;
+		const end = fly(m);
+		K.whole(m, () => {
+			end();
+			H.changed();
+		}, want);
+	};
+	const top = (c) => {
+		const ids = modelsOf(c), some = wanted(c);
+		for (const id of ids) whole(id, some);
+		topped.set(c, c.gen ?? 0);
+		const end = fly(c);
+		K.top(c, ids, () => {
+			if (at && c.state === LIVE$10) for (const id of ids) whole(id, some);
+			end();
+			H.changed();
+		});
+	};
+	const due = (c) => ahead.has(c) || !H.due || H.due(c);
+	const fresh = (c) => topped.get(c) !== (c.gen ?? 0);
+	const count = () => {
+		for (const w of flyingOf) if (!alive(w)) flyingOf.delete(w);
+		let n = flyingOf.size, idle = 0;
+		for (const c of cells) if (c.state === LOADING$9) n++;
+		else if (c.state === IDLE$10) {
+			if (due(c)) idle++;
+		} else if (c.state === LIVE$10 && fresh(c)) n++;
+		return {
+			n,
+			idle
+		};
+	};
+	const owed = () => {
+		const { n, idle } = count();
+		return n + (refused ? 0 : idle);
+	};
+	/** Cells the planner put off are asked for again. */
+	function again() {
+		look = 0;
+		if (!at || capped) return;
+		const { n, idle } = count();
+		for (const c of cells) if (c.state === LIVE$10 && fresh(c)) top(c);
+		if (idle) {
+			H.plan();
+			const now = count();
+			if (now.n || !now.idle) {
+				tries = 0;
+				refused = false;
+			} else if (++tries >= TRIES && !refused) {
+				refused = true;
+				st.refused = now.idle;
+				H.changed();
+			}
+		} else {
+			tries = 0;
+			refused = false;
+		}
+		if (n || idle) {
+			look = setTimeout(again, LOOK$1);
+			look.unref?.();
+		}
+	}
+	const watch = () => {
+		if (!look && at && !capped) {
+			look = setTimeout(again, LOOK$1);
+			look.unref?.();
+		}
+	};
+	const cap = () => {
+		if (capped || !at) return;
+		const was = owed();
+		capped = true;
+		clearTimeout(timer);
+		clearTimeout(look);
+		look = 0;
+		if (was) st.capped++;
+		H.changed();
+	};
+	return {
+		st,
+		get on() {
+			return !!at;
+		},
+		/** While the opening set loads: fetches the neighbourhood's bytes behind its own. */
+		early(x, z) {
+			if (!at && K.reads) K.reads.foresee(x, z, levels ??= levelsOf(H.cells), 1e3);
+		},
+		begin(x, z, id, patience = PATIENCE$2) {
+			st.seq = id;
+			const now = performance.now();
+			if (!until) {
+				until = now + patience;
+				timer = setTimeout(cap, Math.max(0, patience - 200));
+				timer.unref?.();
+			}
+			if (!at || Math.hypot(x - at[0], z - at[1]) > AGAIN) {
+				at = [x, z];
+				levels ??= levelsOf(H.cells);
+				cells = /* @__PURE__ */ new Set();
+				ahead = /* @__PURE__ */ new Set();
+				topped = /* @__PURE__ */ new Map();
+				for (const c of H.cells) {
+					if (gap$4(c, x, z) > 250) continue;
+					cells.add(c);
+					const same = levels(c);
+					if (same) {
+						for (const o of same) if (gap$4(o, x, z) <= 290) cells.add(o);
+					}
+				}
+				for (const c of cells) if (levels(c) && H.due && !H.due(c)) ahead.add(c);
+				st.cells = cells.size;
+				st.ahead = ahead.size;
+				st.refused = 0;
+				tries = 0;
+				refused = false;
+				K.reads?.foresee(x, z, levels);
+				for (const c of cells) if (c.state === LIVE$10) top(c);
+			}
+			H.plan();
+			watch();
+			H.changed();
+		},
+		/** The shared allowance of the scenery changed. */
+		allow(ms) {
+			if (!at || !until || capped) return;
+			until = performance.now() + ms;
+			clearTimeout(timer);
+			timer = setTimeout(cap, Math.max(0, ms - 200));
+			timer.unref?.();
+		},
+		has: (c) => cells.has(c),
+		rank: (c) => cells.has(c) && !ahead.has(c) ? rankOf$1(c) : -1,
+		/** layer -> [resident, due] */
+		layers() {
+			const out = {};
+			for (const c of cells) {
+				if (!due(c) && c.state === IDLE$10) continue;
+				const r = out[c.sc?.L?.name ?? ""] ??= [0, 0];
+				r[1]++;
+				if (c.state === LIVE$10 && !fresh(c)) r[0]++;
+			}
+			return out;
+		},
+		model: (id) => models.has(id),
+		/** Levels of model `id` wanted now, or null for all. */
+		some: (id) => shown.get(id) ?? null,
+		/** Whether `c` is a fine level of a building wanted before it comes into its own reach. */
+		ahead: (c) => ahead.has(c),
+		/** Models a cell starting now loads. */
+		choose(c) {
+			if (!cells.has(c)) return null;
+			const ids = modelsOf(c), some = wanted(c);
+			for (const id of ids) whole(id, some);
+			return ids;
+		},
+		landed(c) {
+			if (cells.has(c)) top(c);
+		},
+		stopped(c) {
+			topped.delete(c);
+			watch();
+		},
+		owed: () => {
+			if (capped) return 0;
+			const n = owed();
+			if (n) watch();
+			return n;
+		},
+		/** Whether `c` is still loading after the wait ran out. */
+		capped: (c) => capped && c.state === LOADING$9 && cells.has(c),
+		get left() {
+			const { n, idle } = count();
+			return n + idle;
+		},
+		end() {
+			clearTimeout(timer);
+			clearTimeout(look);
+			look = 0;
+			if (at) {
+				const { n, idle } = count();
+				st.left = n + idle;
+				st.layers = this.layers();
+			}
+			at = null;
+			cells = /* @__PURE__ */ new Set();
+			models = /* @__PURE__ */ new Set();
+			topped = /* @__PURE__ */ new Map();
+			shown = /* @__PURE__ */ new Map();
+			levels = null;
+		},
+		/** After the hold, lets go of fine levels the player has left behind. */
+		follow(x, z) {
+			for (const c of ahead) if (gap$4(c, x, z) > 290) ahead.delete(c);
+		}
+	};
+}
+/** Opening cameras further off than this are not followed. */
+const FURTHEST$2 = 160;
+/** Share by which cross-fades widen a band, with some room. */
+const FADE$1 = .1;
+/** Floats per instance of the survey (boot-pick.js). */
+const I$2 = 7;
+/** Spans the neighbourhood's reads travel in. */
+const SPANS$1 = {
+	gap: 196608,
+	most: 25e5,
+	span: 3 << 20
+};
+const INF$2 = 1e9;
+const farOf$2 = (v) => v > 0 && v < 1e8 ? v : INF$2;
+const gap$3 = (cx, cz, half, x, z) => Math.hypot(Math.max(Math.abs(cx - x) - half, 0), Math.max(Math.abs(cz - z) - half, 0));
+/** Order of a cell: its layer's rank in mqnear.js, then distance. Levels loaded ahead come last. */
+const orderOf = (a0,a1,a2)=>{return (__bc0.h=1,__bc0.c[1])(a0,a1,a2)};
+/** Where the camera may be: around (x, z) and on the way there from each of `eyes`. */
+function sight$2(x, z, eyes = [], lod = 1, fade = 0) {
+	const ways = [];
+	for (const e of eyes) {
+		const dx = e[0] - x, dz = e[2] - z, d = Math.hypot(dx, dz);
+		if (d > 1 && d <= FURTHEST$2) ways.push([
+			dx,
+			dz,
+			d * d
+		]);
+	}
+	const k = lod > 0 ? lod : 1, w = Math.max(FADE$1, fade || 0);
+	return (px, pz, out) => {
+		const ox = px - x, oz = pz - z, d = Math.hypot(ox, oz);
+		let lo = d, hi = d;
+		for (const [dx, dz, n] of ways) {
+			const t = Math.min(1, Math.max(0, (ox * dx + oz * dz) / n));
+			lo = Math.min(lo, Math.hypot(ox - dx * t, oz - dz * t));
+			hi = Math.max(hi, Math.hypot(ox - dx, oz - dz));
+		}
+		out[0] = Math.max(0, lo - 50) * k / (1 + w);
+		out[1] = (hi + 50) * k / (1 - w);
+		return d;
+	};
+}
+/**
+* Levels of each model that can show. `each(f)` calls f(model, x, z, near, far) for every instance. Every model
+* met keeps the level nearest to showing. Returns Map(model -> Set of level indices).
+*/
+function showing(a0,a1,b0=void 0){return (__bc0.h=1,__bc0.c[2])(a0,a1,b0)}
+/** Calls f for each surveyed instance of scene cell `c`. */
+function surveyed(a0,a1,a2){return (__bc0.h=1,__bc0.c[3])(a0,a1,a2)}
+/** The cells mqnear.js completes around (x, z), in order: [{ c, order, whole }]. `whole` marks building levels. */
+function around(a0,a1,a2,a3,a4){return (__bc0.h=1,__bc0.c[4])(a0,a1,a2,a3,a4)}
+/**
+* Planner side of the above, for nearPlan. H: { cells, models, texs, texOf, due }.
+* K: { scene(), eyes(), view, partial, reads(list, o) }.
+*/
+function nearReads(H, K) {
+	let S = null;
+	const look = (x, z) => S = sight$2(x, z, K.eyes(), K.view.lod, K.view.fade);
+	/** Levels of cell `c`'s models that can show, or null where unknown. */
+	const levels = (c) => {
+		const u = c.binst;
+		if (u) {
+			const f = new Float32Array(u.buffer, u.byteOffset, u.length);
+			return showing(S, (g) => {
+				for (let i = 0; i < u.length; i += 16) if (u[i + 12] < c.nModel) g(H.models[c.modelBase + u[i + 12]], f[i + 3], f[i + 11], f[i + 14], f[i + 15]);
+			});
+		}
+		return c.sc?.s && !c.allModels ? showing(S, (g) => surveyed(K.scene(), c.sc, (m, ...a) => m.real && g(m.real, ...a))) : null;
+	};
+	return {
+		look,
+		levels,
+		/** Fetches what the neighbourhood around (x, z) will read, behind reads ranked below `after`. */
+		foresee(x, z, groups, after = 0) {
+			look(x, z);
+			const list = [], seen = /* @__PURE__ */ new Set();
+			const add = (src, rank) => {
+				if (!seen.has(src)) {
+					seen.add(src);
+					list.push({
+						src,
+						rank: rank + after
+					});
+				}
+			};
+			const tex = (g, r) => {
+				const t = H.texs[g];
+				if (t && t.state === 0) add(t.blow ?? t.bsame ?? t, r);
+			};
+			const mats = (o, m, r) => {
+				if (m) for (const g of H.texOf(o, m, /* @__PURE__ */ new Set())) tex(g, r);
+			};
+			const [ex, ez] = H.eye(), moved = Math.hypot(ex - x, ez - z) > 1;
+			for (const { c, whole, order } of around(H.cells, x, z, groups, (c, d) => moved ? d < c.reach + (K.view.margin ?? 16) : H.due(c))) {
+				if (c.state > 2) continue;
+				if (c.state === 0) {
+					add(c, order);
+					mats(c, c.sc?.s?.m, order);
+				}
+				for (const g of c.list) tex(g, order);
+				for (const [m, ks] of levels(c) ?? []) {
+					if (m.state !== 0 && !K.partial.has(m)) continue;
+					m.levels.forEach((l, k) => {
+						if ((whole || ks.has(k)) && !m.bgot?.has(k)) {
+							add(l, order);
+							mats(m, m.sc?.levels[k]?.s?.[8], order);
+						}
+					});
+				}
+			}
+			if (list.length) K.reads(list, SPANS$1);
+		}
+	};
+}
+// roam-landmarks.js
+const IDLE$9 = 0, LOADING$8 = 1, LIVE$9 = 2, FAILED$2 = 3;
+/** Bands of priority: behind the landing order of mqlod-land.js and ahead of every read of the governor (-20.02). */
+const ROAD = -20.9, COARSE = -20.8, MID = -20.3, OVERDUE = -20.95, LANDED = -21;
+const LANDMARK = /hero|landmark/, LEVELS = [
+	"near",
+	"mid",
+	"far"
+];
+/** Metres of nearby road. */
+const STREET$1 = 100;
+/** Seconds of waiting that outweigh the whole spread of distances. */
+const AGE = 3;
+/** Seconds a landmark waits before it goes ahead of nearby road as well. */
+const LONG = 8, 
+/** Mid levels hurried at once, their bytes, seconds looked ahead, metres at most, and seconds between grants. */
+MID_BYTES = 25e5;
+const LOOK = 12, FURTHEST$1 = 350, GAP = .4;
+/** Bytes a second of the link that mid levels may take, and the share of its reach a mid level may lie aside. */
+const MID_RATE = 3e5, ASIDE = .6;
+/** Bytes between two landmark reads that travel together, bytes of one such read, and bytes not worth cutting off. */
+const BRIDGE = 65536, SHORT = 786432, CRUMB = 32768;
+const gap$2 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
+const on = (c) => c.state === LOADING$8 || c.state === LIVE$9;
+const hurried = (w) => !w.dead && w.owner?.prio > LANDED && w.owner.prio < -20.05 && (w.owner.prio > -20.84 || w.owner.prio < -20.93);
+/**
+* The part of span `s` that hurried landmarks need, around the most urgent of them, and what is left on either
+* side. Null when the span is small enough or carries a landing or nearby road.
+* `planned`: [{ off, len }] the span was planned for.
+*/
+function landmarkCut(s, planned = []) {
+	let best = null;
+	for (const w of s.wait) {
+		if (w.dead) continue;
+		if (w.owner?.prio < -20.05 && !hurried(w)) return null;
+		if (hurried(w) && (!best || w.owner.prio < best.owner.prio)) best = w;
+	}
+	if (!best) return null;
+	const ours = s.wait.filter(hurried).sort((a, b) => a.off - b.off);
+	let lo = best.off, hi = best.off + best.len;
+	for (let grew = true; grew;) {
+		grew = false;
+		for (const w of ours) {
+			const a = Math.min(lo, w.off), b = Math.max(hi, w.off + w.len);
+			const bridge = w.owner.prio === best.owner.prio ? 2 * BRIDGE : BRIDGE;
+			if (a === lo && b === hi || w.off - hi > bridge || lo - w.off - w.len > bridge || b - a > SHORT) continue;
+			lo = a;
+			hi = b;
+			grew = true;
+		}
+	}
+	const all = planned.concat(s.wait.filter((w) => !w.dead));
+	for (let grew = true; grew;) {
+		grew = false;
+		for (const w of all) {
+			if (w.off >= hi || w.off + w.len <= lo) continue;
+			const a = Math.min(lo, w.off), b = Math.max(hi, w.off + w.len);
+			if (a !== lo || b !== hi) {
+				lo = a;
+				hi = b;
+				grew = true;
+			}
+		}
+	}
+	if (s.hi - s.lo - (hi - lo) <= CRUMB) return null;
+	const part = (a, b) => {
+		const list = all.filter((w) => w.off >= a && w.off + w.len <= b);
+		if (!list.length) return null;
+		return {
+			lo: Math.min(...list.map((w) => w.off)),
+			hi: Math.max(...list.map((w) => w.off + w.len)),
+			wait: s.wait.filter((w) => !w.dead && w.off >= a && w.off + w.len <= b)
+		};
+	};
+	return {
+		cut: part(lo, hi),
+		rest: [part(s.lo, lo), part(hi, s.hi)].filter(Boolean)
+	};
+}
+/** The levels of every landmark, coarsest first, and which cells are road. */
+function landmarkLevels(layers, cells, I = coverOf()) {
+	const by = /* @__PURE__ */ new Map(), road = new Uint8Array(cells.length);
+	const add = (key, c, rank) => {
+		let b = by.get(key);
+		if (!b) by.set(key, b = /* @__PURE__ */ new Map());
+		if (!b.has(rank)) b.set(rank, []);
+		b.get(rank).push(c);
+	};
+	let i = 0;
+	for (const L of layers) {
+		const hero = LANDMARK.test(L.name ?? ""), ground = !!L.ground || /road|ground/.test(L.name ?? "");
+		for (const e of L.cells ?? []) {
+			if (!(e.len > 0)) continue;
+			const c = cells[i++], k = I?.cells[c.id];
+			if (I ? k.layer.ground && !k.side && !k.part : ground) road[c.id] = 1;
+			if (!hero) continue;
+			if (I) {
+				if (k.part || k.side) continue;
+				const roots = I.root(c.id);
+				add(Math.min(...roots), c, roots.includes(c.id) ? 1e3 : k.rank);
+			} else {
+				const m = /^(.+)\.(\d+)$/.exec(e.id ?? ""), rank = LEVELS.indexOf(e.tier === "full" ? "near" : e.tier);
+				if (m && rank >= 0) add(`${L.name}|${m[1]}`, c, +m[2]);
+			}
+		}
+	}
+	return {
+		list: [...by.values()].map((b) => ({
+			levels: [...b.keys()].sort((p, q) => q - p).map((k) => b.get(k)),
+			since: -1,
+			midSince: -1
+		})),
+		road
+	};
+}
+const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg, opening) => {
+	const layers = cfg.homehop?.layers;
+	if (H.mqkeep || !layers) return govern(H, B, cfg, opening);
+	const { cells, texs } = H, I = coverOf(), { list, road } = landmarkLevels(layers, cells, I);
+	const of = /* @__PURE__ */ new Map();
+	for (const b of list) for (const l of b.levels) for (const c of l) of.set(c, b);
+	const roads = cells.filter((c) => road[c.id]);
+	const st = {
+		owed: 0,
+		kept: 0,
+		fell: 0,
+		mids: 0,
+		forced: 0,
+		ms: 0,
+		most: 0
+	};
+	const prio = /* @__PURE__ */ new Map(), granted = /* @__PURE__ */ new Set(), extra = /* @__PURE__ */ new Set(), brought = /* @__PURE__ */ new Set();
+	let x = 0, z = 0, played = false, live = false, placed = false, grantedAt = -1e9, timer = 0, credit = MID_BYTES, paid = 0, planned = 0, due = false;
+	const [x0, z0, x1, z1] = B.box ?? [
+		-1e9,
+		-1e9,
+		1e9,
+		1e9
+	];
+	const ready = (c) => c.state === LIVE$9 && (!I || coverReady(c.id));
+	const failed = (c) => c.state === FAILED$2 || c.state === LIVE$9 && !ready(c) && c.list.some((t) => texs[t].state === FAILED$2);
+	const whole = (l) => l.every(ready);
+	const bare = (b) => !b.levels.some(whole);
+	const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? null;
+	const inReach = (b, ex, ez) => b.levels[0].some((c) => gap$2(c, ex, ez) < c.reach);
+	/** Whether the coarsest level left can be drawn from here. */
+	const shows = (b, l, ex, ez) => l === b.levels[0] || I ? inReach(b, ex, ez) : l.some((c) => gap$2(c, ex, ez) < c.reach);
+	const only = (c, ex, ez) => {
+		const b = of.get(c);
+		if (!live || !b || !on(c) || failed(c)) return false;
+		const l = rootOf(b);
+		return !!l?.includes(c) && shows(b, l, ex, ez) && !b.levels.some((o) => o !== l && whole(o));
+	};
+	const keeps = (c) => {
+		if (!only(c, x, z)) return false;
+		st.kept++;
+		return true;
+	};
+	const lift = (c) => {
+		const p = prio.get(c);
+		if (p === void 0) return;
+		const q = Math.min(p, opening()?.prio?.(c) ?? p);
+		if (q < c.prio) c.prio = q;
+	};
+	const views = /* @__PURE__ */ new WeakMap(), NONE = {};
+	function view() {
+		const O = opening() ?? NONE;
+		if (!live) return opening();
+		let v = views.get(O);
+		if (!v) {
+			v = Object.create(O);
+			v.prio = (c) => O.prio?.(c) ?? prio.get(c) ?? null;
+			v.wants = (c) => extra.has(c) || !!O.wants?.(c);
+			v.keeps = (c) => only(c, x, z) || extra.has(c) || !!O.keeps?.(c);
+			views.set(O, v);
+		}
+		return v;
+	}
+	/** Plans again where the eye stands still. A driving car has the governor plan often enough. */
+	const again = (now) => {
+		due ||= !!now;
+		if (timer || !cfg.homehop.plan) return;
+		timer = setTimeout(() => {
+			timer = 0;
+			if (due || clock() - planned > .35) cfg.homehop.plan();
+		}, 400);
+		timer.unref?.();
+	};
+	const G = govern({
+		...H,
+		start(c) {
+			lift(c);
+			H.start(c);
+			if (prio.has(c)) {
+				lift(c);
+				H.hurry(c);
+			}
+		},
+		hurry(c) {
+			lift(c);
+			H.hurry(c);
+		},
+		stop(c) {
+			return keeps(c) || live && extra.has(c) ? false : H.stop(c);
+		}
+	}, B, cfg, view);
+	G.stats.landmarks = st;
+	G.landmarkKeeps = (c, ex, ez) => {
+		if (!only(c, ex, ez)) return false;
+		st.kept++;
+		return true;
+	};
+	const { plan, keep, ready: landed, gone } = G;
+	G.keep = (c) => keep(c) || keeps(c);
+	G.ready = (c) => {
+		landed(c);
+		if (prio.has(c) && of.has(c)) again(true);
+	};
+	G.gone = (c) => {
+		gone(c);
+		if (of.has(c)) again(true);
+	};
+	function choose(vx, vz, o) {
+		const now = clock(), owed = [], mids = [], O = opening();
+		planned = now;
+		due = false;
+		prio.clear();
+		extra.clear();
+		credit = Math.min(MID_BYTES, credit + Math.max(0, now - paid) * MID_RATE);
+		paid = now;
+		const speed = Math.min(Math.hypot(vx, vz), B.speed ?? 35), moving = !o.hold && speed > 3 && o.lead > 0;
+		const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0, far = Math.min(Math.max(speed, 15) * LOOK, FURTHEST$1);
+		for (const b of list) {
+			const l = rootOf(b);
+			if (!l || !shows(b, l, x, z)) {
+				b.since = b.midSince = -1;
+				granted.delete(b);
+				brought.delete(b);
+				continue;
+			}
+			if (bare(b)) {
+				if (b.since < 0) b.since = now;
+				const age = now - b.since, d = gap$2(l[0], x, z) / Math.max(1, b.levels[0][0].reach);
+				owed.push({
+					b,
+					l,
+					age,
+					score: d - age / AGE
+				});
+				continue;
+			}
+			b.since = -1;
+			const k = b.levels.indexOf(l), mid = b.levels[k + 1];
+			if (!mid || k + 1 === b.levels.length - 1 || mid.some(failed)) {
+				b.midSince = -1;
+				granted.delete(b);
+				brought.delete(b);
+				continue;
+			}
+			const c = mid[0], along = (c.x - x) * ux + (c.z0 - z) * uz, side = Math.abs((c.x - x) * uz - (c.z0 - z) * ux);
+			const reach = c.reach + cfg.margin, a = Math.min(along, far);
+			const ahead = moving && along >= -c.half && gap$2(c, Math.min(x1, Math.max(x0, x + ux * a)), Math.min(z1, Math.max(z0, z + uz * a))) < reach;
+			if (b.levels.slice(k + 1).some(whole)) {
+				if (granted.has(b)) brought.add(b);
+				if (brought.has(b) && (ahead || !moving) && gap$2(c, x, z) >= reach) for (const o of mid) extra.add(o);
+				else brought.delete(b);
+				b.midSince = -1;
+				granted.delete(b);
+				continue;
+			}
+			if (!moving && granted.has(b)) {
+				mids.push({
+					b,
+					mid,
+					score: -1e3
+				});
+				continue;
+			}
+			if (!ahead || side > reach * ASIDE) {
+				b.midSince = -1;
+				granted.delete(b);
+				continue;
+			}
+			if (b.midSince < 0) b.midSince = now;
+			const age = now - b.midSince, pace = Math.max(speed, 15), enter = Math.max(0, along - Math.sqrt(Math.max(0, reach * reach - side * side))) / pace;
+			mids.push({
+				b,
+				mid,
+				score: along / pace + side / 15 + enter - 2 * age
+			});
+		}
+		owed.sort((p, q) => p.score - q.score);
+		owed.forEach(({ b, l, age }, i) => {
+			const p = !i && age > LONG ? OVERDUE : COARSE + .4 * i / owed.length;
+			for (const c of l) if (c.state !== LIVE$9) {
+				prio.set(c, p);
+				extra.add(c);
+			}
+		});
+		st.owed = owed.length;
+		st.fell = owed.filter(({ b, l }) => l !== b.levels[0]).length;
+		if (owed.length || mids.length) for (const c of roads) {
+			if (c.state === LIVE$9 || c.state === FAILED$2) continue;
+			const d = Math.min(gap$2(c, x, z), gap$2(c, x + ux * speed * 2, z + uz * speed * 2));
+			if (d < STREET$1) prio.set(c, ROAD + .05 * d / STREET$1);
+		}
+		mids.sort((p, q) => granted.has(q.b) - granted.has(p.b) || p.score - q.score);
+		let n = 0, bytes = 0;
+		for (const { b, mid } of mids) {
+			if (n >= 2) break;
+			const w = mid.reduce((s, c) => s + (c.weight ?? c.len ?? 0), 0);
+			if (!granted.has(b)) {
+				if (mid.some((c) => O?.holds?.(c)) || n && bytes + w > 25e5 || credit < Math.min(w, 25e5) || now - grantedAt < GAP) continue;
+				granted.add(b);
+				grantedAt = now;
+				credit -= w;
+				st.mids++;
+			}
+			for (const c of mid) if (c.state !== LIVE$9) {
+				prio.set(c, MID + .1 * n);
+				extra.add(c);
+			}
+			n++;
+			bytes += w;
+		}
+		if (owed.length || mids.length) again();
+	}
+	G.plan = (px, py, pz, vx, vz, t, o) => {
+		const O = opening();
+		if (!O?.holding && (O?.active || !H.booting())) played = true;
+		live = played && !O?.holding;
+		if (!(o.hold && !o.jump && placed)) {
+			x = px;
+			z = pz;
+		}
+		placed = true;
+		if (!live) return plan(px, py, pz, vx, vz, t, o);
+		if (o.jump) {
+			granted.clear();
+			brought.clear();
+			for (const b of list) b.midSince = -1;
+		}
+		const t0 = performance.now();
+		choose(vx, vz, o);
+		let spent = performance.now() - t0;
+		const r = plan(px, py, pz, vx, vz, t, o);
+		const t1 = performance.now();
+		for (const [c, p] of prio) {
+			if (c.state === IDLE$9 && extra.has(c) && !O?.holds?.(c)) {
+				c.d = gap$2(c, x, z);
+				c.prio = O?.prio?.(c) ?? p;
+				c.est = c.g.slice();
+				H.start(c);
+				st.forced++;
+			}
+			if (c.state === LOADING$8) {
+				lift(c);
+				H.hurry(c);
+			}
+		}
+		spent += performance.now() - t1;
+		st.ms = +(st.ms + spent).toFixed(2);
+		st.most = Math.max(st.most, +spent.toFixed(2));
+		return r;
+	};
+	return G;
+};
+// boot-read.js
+const K = 1024, 
+/** Requests in the last minute between which this reader trades bytes and waiting for fewer requests. */
+CALM$2 = 100;
+const CACHE = 64 << 20, STORE = 24 << 20, AHEAD$2 = 96 << 20, EARLY = 128 << 20;
+/** Over a laid-out scenery part of the cache holds single ranges saved from dropped spans, so that small ones
+* and those fetched ahead outlive the bytes around them. */
+const SAVED = 32 << 20, SPANS = 40 << 20;
+const FILL$1 = {
+	gap: 1024 * K,
+	most: 28e6,
+	span: 3 << 20
+};
+const FILL_LAID = {
+	gap: 1536 * K,
+	most: 24e6,
+	span: 3 << 20
+};
+/** After a jump to another place. */
+const JUMP = {
+	gap: 1536 * K,
+	most: 14e6,
+	span: 12 << 20
+};
+const PHASES = {
+	hold: {
+		wait: 40,
+		gap: 128 * K,
+		wide: 256 * K,
+		span: 4 << 20,
+		reads: 6
+	},
+	fill: {
+		wait: 150,
+		gap: 256 * K,
+		wide: 512 * K,
+		span: 3 << 20,
+		reads: 5
+	},
+	play: {
+		wait: 30,
+		slow: 1e3,
+		gap: 96 * K,
+		wide: 256 * K,
+		span: 3 << 20,
+		reads: 6
+	}
+};
+/** In play over a laid-out scenery. Reads with seconds to spare gather longer, since each batch looks ahead. */
+const ROAM = {
+	wait: 60,
+	slow: 2500,
+	gap: 384 * K,
+	wide: 768 * K,
+	most: 1e6,
+	reach: 1 << 20,
+	span: 6 << 20,
+	reads: 6
+};
+const order = (p, q) => p.f < q.f ? -1 : p.f > q.f ? 1 : p.off - q.off;
+/**
+* Groups ranges into spans. `list`: [{ f, off, len, rank }]. The narrowest gaps are bridged first, each up to
+* `gap` and all together up to `most` bytes.
+* `later`: ranges that will be read after these. Their bytes inside a gap cost only `1 - credit` of their size,
+* and at most `early` of them are taken ahead of time.
+* Entries marked `maybe` join a span beside real reads but never make one of their own.
+*/
+function spansOf(list, { gap, most = 1e400, least = 16 * K, span = 6 << 20, later = null, credit = .8, early = 1e400, reach = gap }) {
+	const a = list.slice().sort(order);
+	if (later || a.some((e) => e.maybe)) return spansAhead(a, {
+		gap,
+		most,
+		least,
+		span,
+		later: later ?? [],
+		credit,
+		early,
+		reach
+	});
+	let cut = gap;
+	if (most < 1e400) {
+		const gaps = [];
+		let hi = 0;
+		for (let i = 0; i < a.length; i++) if (i && a[i].f === a[i - 1].f) {
+			const g = a[i].off - hi;
+			if (g > least && g <= gap) gaps.push(g);
+			hi = Math.max(hi, a[i].off + a[i].len);
+		} else hi = a[i].off + a[i].len;
+		gaps.sort((p, q) => p - q);
+		cut = least;
+		let spent = 0;
+		for (const g of gaps) {
+			if ((spent += g) > most) break;
+			cut = g;
+		}
+	}
+	const out = [];
+	let s = null;
+	for (const e of a) {
+		if (!s || s.f !== e.f || e.off - s.hi > cut || e.off + e.len - s.lo > span && e.off >= s.hi) out.push(s = {
+			f: e.f,
+			lo: e.off,
+			hi: e.off + e.len,
+			rank: e.rank ?? 0,
+			list: []
+		});
+		s.hi = Math.max(s.hi, e.off + e.len);
+		s.rank = Math.min(s.rank, e.rank ?? 0);
+		s.list.push(e);
+	}
+	return out;
+}
+function spansAhead(a, { gap, most, least, span, later, credit, early, reach }) {
+	const L = later.slice().sort(order);
+	let li = 0;
+	/** Bytes of later ranges inside [lo, hi). Called in ascending order. */
+	const inside = (f, lo, hi) => {
+		while (li < L.length && (L[li].f < f || L[li].f === f && L[li].off < lo)) li++;
+		let n = 0, end = lo;
+		for (; li < L.length && L[li].f === f && L[li].off < hi; li++) {
+			const e = L[li], to = Math.min(hi, e.off + e.len);
+			if (to > end) {
+				n += to - Math.max(end, e.off);
+				end = to;
+			}
+		}
+		return n;
+	};
+	const segs = [];
+	let s = null;
+	for (const e of a) {
+		if (s && s.f === e.f && e.off <= s.hi) {
+			s.hi = Math.max(s.hi, e.off + e.len);
+			s.list.push(e);
+			if (!e.maybe) s.real = true;
+			continue;
+		}
+		const n = {
+			f: e.f,
+			lo: e.off,
+			hi: e.off + e.len,
+			list: [e],
+			real: !e.maybe,
+			cost: 1e400,
+			free: 0,
+			join: false
+		};
+		if (s && s.f === e.f) {
+			const g = e.off - s.hi;
+			n.free = L.length && g <= reach ? inside(e.f, s.hi, e.off) : 0;
+			n.cost = g - n.free * credit;
+		}
+		segs.push(s = n);
+	}
+	let spent = 0, ahead = 0;
+	for (const n of segs.filter((q) => q.cost <= gap).sort((p, q) => p.cost - q.cost)) {
+		if (n.cost > least && spent + n.cost > most) continue;
+		if (n.free && ahead + n.free > early && n.cost + n.free * credit > least) continue;
+		spent += n.cost;
+		ahead += n.free;
+		n.join = true;
+	}
+	const out = [];
+	for (let i = 0; i < segs.length;) {
+		let j = i + 1;
+		while (j < segs.length && segs[j].join) j++;
+		let first = i, last = j - 1;
+		while (first <= last && !segs[first].real) first++;
+		while (last >= first && !segs[last].real) last--;
+		if (first <= last) {
+			const lo = segs[first].lo, hi = segs[last].hi;
+			while (first > i && lo - segs[first - 1].lo <= reach) first--;
+			while (last < j - 1 && segs[last + 1].hi - hi <= reach) last++;
+			let g = null;
+			for (let k = first; k <= last; k++) {
+				const q = segs[k];
+				if (!g || q.hi - g.lo > span) out.push(g = {
+					f: q.f,
+					lo: q.lo,
+					hi: q.hi,
+					rank: 1e400,
+					list: [],
+					real: false
+				});
+				g.hi = q.hi;
+				if (q.real) g.real = true;
+				for (const e of q.list) {
+					g.list.push(e);
+					if (!e.maybe) g.rank = Math.min(g.rank, e.rank ?? 0);
+				}
+			}
+		}
+		i = j;
+	}
+	return out.filter((g) => g.real);
+}
+async function fetchSpan(url, lo, hi, count) {
+	for (let i = 0;; i++) {
+		let pause = 200 * (i + 1);
+		try {
+			count?.();
+			const r = await fetch(url, { headers: { range: `bytes=${lo}-${hi - 1}` } });
+			if (r.status === 429) pause = Math.min(1e4, Math.max(1e3, (+r.headers.get("retry-after") || 0) * 1e3) * (i + 1));
+			if (!r.ok) {
+				const e = /* @__PURE__ */ new Error(`${url}: ${r.status}`);
+				e.final = r.status < 500 && r.status !== 429;
+				e.busy = r.status === 429;
+				throw e;
+			}
+			const b = await r.arrayBuffer();
+			if (r.status === 200) return b.slice(lo, hi);
+			if (b.byteLength !== hi - lo) throw new Error(`${url}: short read`);
+			return b;
+		} catch (e) {
+			if (e.final || i >= (e.busy ? 4 : 2)) throw e;
+			await new Promise((ok) => setTimeout(ok, pause));
+		}
+	}
+}
+/** H: { files, S }. */
+function reader(H, base) {
+	const origin = new URL(base).origin + "/";
+	const own = (src) => src.len > 0 && !!H.files[src.f]?.startsWith(origin);
+	const spans = /* @__PURE__ */ new Map();
+	const pools = [{
+		set: /* @__PURE__ */ new Set(),
+		n: 0,
+		most: CACHE
+	}, {
+		set: /* @__PURE__ */ new Set(),
+		n: 0,
+		most: STORE
+	}];
+	let store = -1, unread = 0, reading = 0, phase = "hold", P = PHASES.hold;
+	let queue = [], loose = [], timer = 0, due = 1e400, deferred = null, near = null, busy = () => false;
+	const sent = [];
+	let tight = false, beside = 0;
+	let more = null, linkFrom = 0, linkBytes = 0, roam = false, likely = null, landing = 0;
+	const guessed = /* @__PURE__ */ new Set();
+	const kept = /* @__PURE__ */ new Map(), saved = /* @__PURE__ */ new Set(), small = /* @__PURE__ */ new Set();
+	let savedBytes = 0, worth = null;
+	const key = (f, off) => f * 4294967296 + off;
+	const piece = (f, off, len) => {
+		const p = kept.get(key(f, off));
+		return p && p.b.byteLength === len ? p : null;
+	};
+	const has = (f, off, len) => !!piece(f, off, len) || !!find(f, off, len);
+	const tier = (p) => p.stay ? small : saved;
+	function unsave(p) {
+		kept.delete(p.k);
+		tier(p).delete(p);
+		savedBytes -= p.b.byteLength;
+	}
+	function save(s) {
+		for (const [off, len, stay] of worth(s.f, s.lo, s.hi, s.read)) {
+			const k = key(s.f, off);
+			if (kept.has(k)) continue;
+			const p = {
+				k,
+				b: s.buf.slice(off - s.lo, off - s.lo + len),
+				stay
+			};
+			kept.set(k, p);
+			tier(p).add(p);
+			savedBytes += len;
+			if (!s.read?.has(off)) s.used += Math.min(len, s.buf.byteLength - s.used);
+		}
+		for (const set of [saved, small]) for (const p of set) {
+			if (savedBytes <= SAVED) break;
+			unsave(p);
+		}
+	}
+	const of = (f) => spans.get(f) ?? spans.set(f, []).get(f);
+	const find = (f, off, len) => {
+		for (const s of spans.get(f) ?? []) if (off >= s.lo && off + len <= s.hi && !(tight && s.slow && !s.buf)) return s;
+		return null;
+	};
+	const make = (f, lo, hi, rank) => {
+		const s = {
+			f,
+			lo,
+			hi,
+			rank,
+			buf: null,
+			wait: [],
+			begun: false,
+			used: 0,
+			owed: 0
+		};
+		of(f).push(s);
+		return s;
+	};
+	const pool = (s) => pools[(typeof store === "function" ? store(s.f) : s.f === store) ? 1 : 0];
+	function drop(s) {
+		const l = of(s.f), i = l.indexOf(s);
+		if (i >= 0) l.splice(i, 1);
+		s.gone = true;
+		const p = pool(s);
+		if (p.set.delete(s)) {
+			if (worth && p.most) save(s);
+			p.n -= s.buf.byteLength;
+			unread -= s.owed;
+			H.S.waste += Math.max(0, s.buf.byteLength - s.used);
+			s.buf = null;
+		}
+	}
+	function give(s, w) {
+		if (w.dead) return;
+		if (worth) (s.read ??= /* @__PURE__ */ new Set()).add(w.off);
+		s.used += Math.min(w.len, s.buf.byteLength - s.used);
+		const o = Math.min(w.len, s.owed);
+		s.owed -= o;
+		unread -= o;
+		w.done(s.buf.slice(w.off - s.lo, w.off - s.lo + w.len));
+	}
+	function land(s, b) {
+		const p = pool(s);
+		if (phase === "play" && !s.jump) s.owed = 0;
+		s.buf = b;
+		p.set.add(s);
+		p.n += b.byteLength;
+		unread += s.owed;
+		const w = s.wait;
+		s.wait = [];
+		for (const x of w) give(s, x);
+		trim();
+	}
+	function trim() {
+		for (const p of pools) {
+			const most = phase === "play" && !(roam && performance.now() < landing) ? worth && p.most ? SPANS : p.most : Math.max(p.most, EARLY);
+			if (p.n <= most) continue;
+			for (const o of p.set) {
+				if (p.n <= most) break;
+				if (o.owed <= 0 && o.used >= o.buf.byteLength * .8) drop(o);
+			}
+			for (const o of p.set) {
+				if (p.n <= most) break;
+				if (o.owed <= 0 || phase === "play" && !o.jump) drop(o);
+			}
+		}
+	}
+	function pressure() {
+		const now = performance.now();
+		while (sent.length && now - sent[0] > 6e4) sent.shift();
+		return Math.min(1, Math.max(0, (sent.length - CALM$2) / 200));
+	}
+	const mix = (a, b) => a + (b - a) * pressure();
+	let routing = false;
+	/** Sends the landmark reads of `s` alone and queues the rest of it again. */
+	function cutOut(s) {
+		if (phase === "hold" || tight || s.jump || !H.landmarkCut?.()) return s;
+		const r = landmarkCut(s, s.planned);
+		if (!r) return s;
+		const owed = s.owed, whole = s.hi - s.lo;
+		for (const q of r.rest) {
+			const o = make(s.f, q.lo, q.hi, s.rank);
+			o.loose = s.loose;
+			o.wait = q.wait;
+			o.owed = owed * (q.hi - q.lo) / whole;
+			o.planned = s.planned?.filter((w) => w.off >= q.lo && w.off + w.len <= q.hi);
+			if (o.loose && !o.wait.length) drop(o);
+			else queue.push(o);
+		}
+		s.lo = r.cut.lo;
+		s.hi = r.cut.hi;
+		s.wait = r.cut.wait;
+		s.owed = owed * (s.hi - s.lo) / whole;
+		return s;
+	}
+	function start(s) {
+		s.begun = true;
+		if (!reading++) {
+			linkFrom = performance.now();
+			linkBytes = 0;
+		}
+		fetchSpan(H.files[s.f], s.lo, s.hi, () => {
+			H.S.requests++;
+			sent.push(performance.now());
+		}).then((b) => {
+			H.S.fetched += b.byteLength;
+			linkBytes += b.byteLength;
+			const took = (performance.now() - linkFrom) / 1e3;
+			if (linkBytes > 1e6 && took > .05) {
+				H.S.rate += (Math.min(phase === "play" ? 12e6 : 2e8, Math.max(1e6, linkBytes / took)) - H.S.rate) * .3;
+				linkFrom = performance.now();
+				linkBytes = 0;
+			}
+			land(s, b);
+		}, (e) => {
+			const w = s.wait;
+			s.wait = [];
+			drop(s);
+			for (const x of w) if (!x.dead) x.done(null, e.message);
+		}).finally(() => {
+			reading--;
+			pump();
+		});
+	}
+	function pump() {
+		while (reading < P.reads + beside && queue.length) {
+			let best = -1, top = 1e400;
+			for (let i = 0; i < queue.length; i++) {
+				const s = queue[i];
+				s.wait = s.wait.filter((w) => !w.dead);
+				if (s.jump && performance.now() > landing && !s.wait.some((w) => !w.owner?.ride)) {
+					drop(s);
+					queue.splice(i--, 1);
+					for (const w of s.wait) w.done(null);
+					continue;
+				}
+				if (tight && !s.jump && !s.wait.some((w) => !w.owner?.ride && (w.owner?.prio ?? 0) < -21)) continue;
+				if (!s.wait.length && (unread > AHEAD$2 && !(s.jump && unread < EARLY) || s.loose)) {
+					if (s.loose) {
+						drop(s);
+						queue.splice(i--, 1);
+					}
+					continue;
+				}
+				let r = s.rank;
+				for (const w of s.wait) r = Math.min(r, -1e6 + (w.owner?.prio ?? 0));
+				if (r < top) {
+					top = r;
+					best = i;
+				}
+			}
+			if (best < 0) return;
+			if (phase === "play" && top > -1e6 + 2.5 && !queue[best].jump && busy()) {
+				setTimeout(pump, 100);
+				return;
+			}
+			start(queue.splice(best, 1)[0]);
+		}
+	}
+	function later(ms) {
+		const at = performance.now() + ms;
+		if (at < due) {
+			clearTimeout(timer);
+			due = at;
+			timer = setTimeout(send, ms);
+		}
+	}
+	/** Seconds of slack. The governor sends every raise as urgent; one that is not late yet can wait a moment. */
+	const slack = (w) => roam && phase === "play" && w.owner?.type === "tex" && w.owner.state === 2 && w.owner.mp && !w.owner.mp.late ? 3.3 : w.owner?.prio ?? 0;
+	function gather(w) {
+		loose.push(w);
+		const p = slack(w);
+		later(P.slow && p > 2.5 ? roam ? Math.min(P.slow, Math.max(400, (p - 2.5) * 1e3)) : P.slow : P.wait);
+	}
+	const startWhole = start;
+	start = (s) => startWhole(cutOut(s));
+	function send() {
+		timer = 0;
+		due = 1e400;
+		const list = [];
+		for (const w of loose) {
+			if (w.dead) continue;
+			const s = find(w.f, w.off, w.len);
+			if (s) join(s, w);
+			else if (piece(w.f, w.off, w.len)) route(w);
+			else list.push(w);
+		}
+		loose = [];
+		const have = new Set(list.map((w) => `${w.f}:${w.off}`));
+		if (more && list.length && phase !== "hold" && !tight) for (const { src, owner } of more()) {
+			const k = `${src.f}:${src.off}`;
+			if (have.has(k) || guessed.has(k) || !own(src) || has(src.f, src.off, src.len)) continue;
+			have.add(k);
+			if (!roam) guessed.add(k);
+			list.push({
+				f: src.f,
+				off: src.off,
+				len: src.len,
+				owner,
+				done() {},
+				dead: false,
+				guess: true,
+				maybe: roam && phase === "play"
+			});
+		}
+		if (likely && list.length && phase === "play" && !tight) for (const src of likely()) {
+			const k = `${src.f}:${src.off}`;
+			if (have.has(k) || !own(src) || has(src.f, src.off, src.len)) continue;
+			have.add(k);
+			list.push({
+				f: src.f,
+				off: src.off,
+				len: src.len,
+				done() {},
+				dead: false,
+				guess: true,
+				maybe: true
+			});
+		}
+		const gap = tight ? 256 * K : mix(P.gap, P.wide);
+		for (const g of spansOf(list, {
+			gap,
+			span: tight ? 2 << 20 : P.span,
+			...P.most && !tight && {
+				most: (P.most + list.reduce((n, w) => n + (w.maybe ? 0 : w.len), 0) * .1) * (1 + pressure()),
+				reach: P.reach
+			}
+		})) {
+			let lo = g.lo, hi = g.hi;
+			if (near && phase === "play" && !tight) [lo, hi] = near(g.f, lo, hi, pressure(), (off, len) => !!find(g.f, off, len));
+			const s = make(g.f, lo, hi, 0);
+			s.loose = true;
+			s.wait = g.list.filter((w) => !w.guess);
+			if (!s.wait.length) s.loose = false;
+			queue.push(s);
+		}
+		pump();
+	}
+	function join(s, w) {
+		if (s.buf) {
+			const p = pool(s);
+			p.set.delete(s);
+			p.set.add(s);
+			queueMicrotask(() => {
+				if (s.buf) give(s, w);
+				else if (!w.dead) gather(w);
+			});
+		} else {
+			s.wait.push(w);
+			if (!s.begun && !routing) pump();
+		}
+	}
+	return {
+		phase(p) {
+			phase = p;
+			P = p === "play" && roam ? ROAM : PHASES[p];
+			if (p === "off") {
+				P = PHASES.play;
+				phase = "play";
+				for (const q of pools) q.most = 0;
+				p = "play";
+			}
+			if (p === "play") {
+				queue = queue.filter((s) => s.wait.length || (drop(s), false));
+				for (const q of pools) for (const s of q.set) s.owed = 0;
+				unread = 0;
+				trim();
+			}
+			pump();
+		},
+		/** While on, reads bridge short gaps only and those nobody waits for hold back. */
+		tight(on) {
+			if (tight && !on) {
+				tight = false;
+				pump();
+			}
+			tight = on;
+			if (!on) beside = 0;
+		},
+		/** Lets go of long spans not begun, so that a landing reads only what it needs. */
+		narrow() {
+			const moved = [];
+			for (const s of queue) if (s.fresh && performance.now() - s.fresh > 5e3) s.fresh = 0;
+			beside = Math.min(reading, 3);
+			queue = queue.filter((s) => {
+				if (s.begun || s.loose || s.jump && (s.fresh || s.wait.some((w) => !w.dead && (w.owner?.prio ?? 0) < -21))) return true;
+				drop(s);
+				for (const w of s.wait) if (!w.dead) moved.push(w);
+				return false;
+			});
+			for (const l of spans.values()) for (const s of l.slice()) {
+				if (!s.begun || s.buf || s.jump || s.hi - s.lo < 1e6) continue;
+				s.slow = true;
+				s.wait = s.wait.filter((w) => w.dead || (w.owner?.prio ?? 0) >= -21 || (moved.push(w), false));
+			}
+			for (const w of moved) gather(w);
+			pump();
+		},
+		/** Sends waiting reads now if one of them has become urgent. */
+		hurry() {
+			if (timer && due - performance.now() > P.wait && loose.some((w) => !w.dead && slack(w) <= 2.5)) later(0);
+		},
+		/** f() lists ranges likely to be read in the next seconds. Turns on the wider gathering of a laid-out scenery.
+		*  keep(f, lo, hi, read) lists [off, len, stay], the ranges of a dropped span worth holding on to. */
+		foresee(f, keep) {
+			likely = f;
+			roam = true;
+			worth = keep ?? null;
+		},
+		/** f() lists [{ src, owner }] that will be read shortly. */
+		expectSoon(f) {
+			more = f;
+		},
+		/** near(f, lo, hi, pressure, has) widens a span read in play. */
+		widen(f) {
+			near = f;
+		},
+		/** While f() holds, reads that can wait do. */
+		hold(f) {
+			busy = f;
+		},
+		/** The file of small copies, kept apart. */
+		store(f) {
+			store = f;
+		},
+		count(n) {
+			for (let i = 0; i < n; i++) sent.push(performance.now());
+		},
+		/** A span another worker is fetching. */
+		expect(f, lo, hi) {
+			const s = make(f, lo, hi, 0);
+			s.begun = true;
+			return s;
+		},
+		arrive(s, b) {
+			if (!s.gone) land(s, b);
+		},
+		forget(s) {
+			if (s.gone || s.buf) return;
+			const w = s.wait;
+			s.wait = [];
+			drop(s);
+			for (const x of w) if (!x.dead) gather(x);
+		},
+		defer() {
+			deferred = [];
+		},
+		resume() {
+			const was = deferred;
+			deferred = null;
+			if (was) {
+				for (const w of was) if (!w.dead) route(w);
+			}
+		},
+		waits: (src) => !!deferred?.some((w) => w.f === src.f && w.off === src.off && w.len === src.len),
+		/** list: [{ src, rank }]. Fetches them in the background, lowest rank first. */
+		plan(list, o, jump = false) {
+			const was = (deferred ?? []).concat(jump ? loose.filter((w) => !w.dead) : []);
+			if (jump) {
+				loose = [];
+				landing = performance.now() + 15e3;
+				setTimeout(() => {
+					if (performance.now() < landing - 50) return;
+					for (const s of pools[0].set) s.owed = 0;
+					unread = 0;
+					trim();
+					pump();
+				}, 15100);
+			}
+			deferred = null;
+			const seen = /* @__PURE__ */ new Map();
+			const add = (src, rank) => {
+				if (!own(src) || has(src.f, src.off, src.len)) return;
+				const k = `${src.f}:${src.off}:${src.len}`, had = seen.get(k);
+				if (had) had.rank = Math.min(had.rank, rank);
+				else seen.set(k, {
+					f: src.f,
+					off: src.off,
+					len: src.len,
+					rank
+				});
+			};
+			for (const e of list) add(e.src, e.rank);
+			for (const w of was) add(w, -1e5);
+			for (const g of spansOf([...seen.values()], o)) {
+				const s = make(g.f, g.lo, g.hi, g.rank);
+				s.jump = jump;
+				s.fresh = jump && tight ? performance.now() : 0;
+				s.owed = g.list.reduce((n, e) => n + e.len, 0);
+				s.planned = g.list;
+				queue.push(s);
+			}
+			routing = !!H.landmarkCut?.() && phase !== "hold";
+			for (const w of was) route(w);
+			if (routing && loose.length) loose = loose.filter((w) => {
+				const s = !w.dead && find(w.f, w.off, w.len);
+				if (s) join(s, w);
+				return !s;
+			});
+			routing = false;
+			pump();
+		},
+		/** A handle, or null when the read stays with the loader. */
+		take(src, owner, done) {
+			if (!own(src)) return null;
+			const w = {
+				f: src.f,
+				off: src.off,
+				len: src.len,
+				owner,
+				done,
+				dead: false
+			};
+			H.S.ranges++;
+			if (guessed.size) guessed.delete(`${src.f}:${src.off}`);
+			if (deferred && !has(src.f, src.off, src.len)) deferred.push(w);
+			else route(w);
+			return w;
+		}
+	};
+	function route(w) {
+		const p = kept.size ? piece(w.f, w.off, w.len) : null;
+		if (p) {
+			if (p.stay) {
+				small.delete(p);
+				small.add(p);
+			} else unsave(p);
+			const b = p.stay ? p.b.slice(0) : p.b;
+			queueMicrotask(() => {
+				if (!w.dead) w.done(b);
+			});
+			return;
+		}
+		const s = find(w.f, w.off, w.len);
+		if (s) {
+			join(s, w);
+			s.onWant?.();
+			return;
+		}
+		gather(w);
+	}
+}
+// steady-latefade-walls-first.js
+const WALL = {
+	far: -.3,
+	mid: -.3,
+	near: -.2,
+	full: -.1
+};
+/** Shift of a cell's rank, lower first. */
+function wallShift(a0,a1){return (__bc7.h=1,__bc7.c[0])(a0,a1)}
+/** Marks each cell of `cells`, numbered as the coordinator numbers them. */
+function markWalls(a0,a1){return (__bc7.h=1,__bc7.c[1])(a0,a1)}
+/** Whether every building whose walls cell `c` holds has a whole wall level in state `live`. */
+function wallsWhole(c, live, keys) {
+	for (const w of c.wallOf ?? []) {
+		if (keys && !w.b.has("0") && !keys.has(w.k)) continue;
+		let any = false;
+		for (const l of w.b.values()) if (l.every((o) => o.state === live)) {
+			any = true;
+			break;
+		}
+		if (!any) return false;
+	}
+	return true;
+}
+// boot-layout.js
+/**
+* T: { file, at: { file: [off, len, to, ...] }, lib: { key: to }, bootParts?: [[file, start], ...] }.
+* With parts, `to` counts through all of them as if they were one file.
+*/
+function layoutOf(T, base) {
+	if (!T) return null;
+	const root = decodeURI(new URL(base).pathname), url = new URL(T.file, base).href, maps = /* @__PURE__ */ new Map();
+	const parts = (T.bootParts ?? [[T.file, 0]]).map(([f, start]) => [new URL(f, base).href, start]);
+	const rel = (u) => {
+		const p = decodeURI(new URL(u).pathname);
+		return p.startsWith(root) ? p.slice(root.length) : p;
+	};
+	const map = (name) => {
+		let m = maps.get(name);
+		if (m === void 0) {
+			const a = T.at[name];
+			m = a ? /* @__PURE__ */ new Map() : null;
+			if (a) for (let i = 0; i < a.length; i += 3) m.set(`${a[i]}:${a[i + 1]}`, a[i + 2]);
+			maps.set(name, m);
+		}
+		return m;
+	};
+	const names = /* @__PURE__ */ new Map();
+	return {
+		url,
+		/** The file and offset behind `to`. */
+		place(to) {
+			let i = parts.length - 1;
+			while (i > 0 && parts[i][1] > to) i--;
+			return {
+				url: parts[i][0],
+				off: to - parts[i][1]
+			};
+		},
+		/** New offset of a range, or undefined. */
+		find(u, off, len) {
+			let m = names.get(u);
+			if (m === void 0) names.set(u, m = map(rel(u)));
+			return m?.get(`${off}:${len}`);
+		},
+		/** The same for a texture entry, which may be named by its library key. */
+		tex(e) {
+			return Array.isArray(e?.lib) && (e.src === void 0 || e.src[0] === "/") ? T.lib[`lib:${e.lib[0]}:${e.lib[1] ?? 0}:${e.len ?? -1}`] : void 0;
+		}
+	};
+}
+/** Points the coordinator's records at the new places. `was` keeps the old one. */
+function relocate(T, base, H, layers) {
+	const Y = layoutOf(T, base);
+	const move = (r, to = Y.find(H.files[r.f], r.off, r.len)) => {
+		if (to === void 0 || r.was) return;
+		const q = Y.place(to);
+		r.was = {
+			f: r.f,
+			off: r.off,
+			len: r.len
+		};
+		r.f = H.file(q.url);
+		r.off = q.off;
+	};
+	for (const c of H.cells) move(c);
+	for (const m of H.models) for (const l of m.levels) move(l);
+	const M = H.matTex();
+	let row = 0, ci = 0;
+	const tex = (g, e) => {
+		const t = H.texs[g];
+		if (t && !t.was && e) {
+			const to = Y.tex(e);
+			if (to !== void 0) move(t, to);
+		}
+	};
+	for (const L of layers) {
+		(L.materials ?? []).forEach((m, i) => [
+			"color",
+			"normal",
+			"orm",
+			"emissive"
+		].forEach((k, s) => {
+			const l = m.tex?.[k];
+			if (l >= 0) tex(M[(row + i) * 4 + s], L.textures?.[l]);
+		}));
+		row += L.materials?.length ?? 0;
+		for (const c of L.cells ?? []) if (c.len > 0) {
+			const C = H.cells[ci++], list = (c.tex ?? []).filter((l) => L.textures?.[l] !== void 0);
+			if (C && list.length === C.list.length) list.forEach((l, i) => tex(C.list[i], L.textures[l]));
+		}
+	}
+	for (const t of H.texs) if (!t.was) move(t);
+}
+// steady-gi-borrow.js
+const LOADING$7 = 1, LIVE$8 = 2;
+/** `acquire(m, prio, then)` claims a model. `open(c)`: whether `c` still has models it has not claimed. */
+function borrowers(acquire, open) {
+	const users = /* @__PURE__ */ new Map();
+	const st = { kept: 0 };
+	return {
+		stats: st,
+		/** `c` draws `all` and has claimed `have`. */
+		note(c, all, have) {
+			for (const id of all) {
+				if (have?.has(id)) continue;
+				let s = users.get(id);
+				if (!s) users.set(id, s = /* @__PURE__ */ new Set());
+				s.add(c);
+			}
+		},
+		/** Before `m` is released. */
+		before(m) {
+			if (m.type === "tex" || m.refs !== 1 || m.state !== LIVE$8) return;
+			const s = users.get(m.id);
+			if (!s) return;
+			users.delete(m.id);
+			for (const c of s) {
+				if (c.state !== LIVE$8 && c.state !== LOADING$7 || !open(c) || c.models.includes(m.id)) continue;
+				c.models = c.models.concat(m.id);
+				acquire(m, m.prio, () => {});
+				st.kept++;
+			}
+		},
+		clear() {
+			users.clear();
+		}
+	};
+}
+// boot-hook.js
+const IDLE$8 = 0, LOADING$6 = 1, LIVE$7 = 2;
+/**
+* F: the coordinator's functions. H: what bootPlan needs, plus `up()`, `active` and `matTex()`.
+* Returns the wrapped functions, `begin(layers)` and `message(m)`.
+*/
+function hookPlan$1(bootPlan, cfg, F, H) {
+	let B = null;
+	const W = { ...F };
+	const host = { ...H };
+	Object.defineProperty(host, "land", { get: () => H.land });
+	host.startTex = (t, again) => F.startTex(t, again);
+	host.read = (src, owner, done) => W.read(src, owner, done);
+	host.plainRead = F.read;
+	host.loadPiece = (src, owner, done) => W.loadPiece(src, H.land?.urgent ? { prio: Math.min(owner.prio, -25) } : owner, done);
+	host.acquire = (r, p, d) => F.acquire(r, H.land?.urgent ? Math.min(p, -25) : p, d);
+	host.release = (r) => W.release(r);
+	host.plan = () => W.plan();
+	host.stop = (c) => W.stopCell(c);
+	host.emit = (c, ...b) => F.emit(c, ...b);
+	host.resettle = (t) => {
+		if (t.mp && t.state === LIVE$7) H.up().settle(t);
+	};
+	W.read = (src, owner, done) => B && src.len !== 0 && B.take(src, owner, done) || F.read(src, owner, done);
+	W.release = (r) => {
+		B?.borrow?.(r);
+		if (B && r.refs <= 1 && r.state !== LOADING$6) B.gone(r);
+		return F.release(r);
+	};
+	W.startTex = (t, again) => {
+		if (B && !again && H.land?.copy(t, () => F.startTex(t))) return;
+		if (B && (again ? B.reloading(t, again) : B.startTex(t))) return;
+		return F.startTex(t, again);
+	};
+	W.startModel = (m) => {
+		if (!B?.startModel(m)) F.startModel(m);
+	};
+	W.stopCell = (c) => {
+		B?.stopped(c);
+		F.stopCell(c);
+	};
+	W.startCell = (c) => {
+		if (!B) return F.startCell(c);
+		const list = c.list;
+		c.list = B.cellTex(c);
+		try {
+			F.startCell(c);
+		} finally {
+			c.list = list;
+		}
+	};
+	W.loadPiece = (src, owner, done, split, known) => {
+		if (!B || src.modelBase === void 0 || src.state !== LOADING$6 || src.piece) return F.loadPiece(src, owner, done, split, known);
+		const c = src, gen = c.gen;
+		return F.loadPiece(src, owner, (r, e) => {
+			if (gen !== c.gen || !B.active) return done(r, e);
+			if (!r) {
+				B.stopped(c);
+				return done(r, e);
+			}
+			const all = [...r.models].filter((m) => m < c.nModel).map((m) => c.modelBase + m);
+			c.models = all;
+			coverDone(c, r);
+			const some = B.cellModels(c, r.parts);
+			c.models = [];
+			done({
+				...r,
+				models: some === all ? r.models : some.map((g) => g - c.modelBase)
+			}, e);
+		}, split, known);
+	};
+	W.emit = (cmd, ...bufs) => {
+		F.emit(cmd, ...bufs);
+		if (B && cmd.op === "cell" && !cmd.more) {
+			const c = H.cells[cmd.id];
+			queueMicrotask(() => {
+				if (c.state === LIVE$7) B.landed(c);
+			});
+		}
+	};
+	W.flush = () => {
+		if (B) F.checkGate?.();
+		if (!B) return F.flush();
+		if (H.land?.on && H.land.booting()) {
+			H.S.opening = B.stats();
+			const was = [...H.active].filter((c) => c.state === LOADING$6), up = H.gov.pending, owed = H.gov.homehop?.owed;
+			const n = H.land.pending();
+			if (!n) H.land.settleAll();
+			for (const c of was) H.active.delete(c);
+			H.gov.pending = () => n;
+			if (owed) H.gov.homehop.owed = () => 0;
+			try {
+				return F.flush();
+			} finally {
+				H.gov.pending = up;
+				if (owed) H.gov.homehop.owed = owed;
+				for (const c of was) H.active.add(c);
+			}
+		}
+		H.S.opening = B.stats();
+		const more = B.pending();
+		const past = B.capped ? [...H.active].filter((c) => B.capped(c)) : [];
+		if (!more && !past.length) return F.flush();
+		if (more) H.active.add(owed);
+		for (const c of past) H.active.delete(c);
+		try {
+			F.flush();
+		} finally {
+			H.active.delete(owed);
+			for (const c of past) H.active.add(c);
+		}
+	};
+	const owed = { state: LOADING$6 };
+	W.plan = () => {
+		if (B && H.gov) {
+			const n = H.gov.stats.jumps;
+			B.before();
+			const r = F.plan();
+			B.after(H.gov.stats.jumps !== n);
+			B.hurry();
+			return r;
+		}
+		if (!B?.active) return F.plan();
+		const moved = [];
+		for (const c of H.cells) if (c.state === IDLE$8) {
+			if (B.holds(c)) {
+				moved.push(c, c.reach);
+				c.reach = -1e12;
+			} else if (B.wants(c)) {
+				moved.push(c, c.reach);
+				c.reach = Math.max(c.reach, 1e7);
+			}
+		} else if (B.keeps(c)) {
+			moved.push(c, c.reach);
+			c.reach = Math.max(c.reach, 1e7);
+		}
+		try {
+			F.plan();
+		} finally {
+			for (let i = 0; i < moved.length; i += 2) moved[i].reach = moved[i + 1];
+		}
+	};
+	return {
+		W,
+		begin(layers) {
+			const up = H.up();
+			H.gov = host.gov = up.admit && up.moves ? up : null;
+			if (H.gov) {
+				const G = H.gov, low = /* @__PURE__ */ new Set(), finish = G.finish;
+				host.governed = true;
+				host.moves = (t) => G.moves(t);
+				host.placed = (t) => {
+					if (G.moves(t)) {
+						G.admit(t);
+						t.bgoal = t.mp.to;
+						t.mp.to = 0;
+						low.add(t);
+					}
+				};
+				G.finish = () => {
+					for (const t of low) t.mp.to = t.bgoal;
+					finish();
+					for (const t of low) {
+						t.bgoal = t.mp.to;
+						t.mp.to = 0;
+					}
+				};
+				host.unplace = (t) => low.delete(t);
+				host.model = (m, got, whole) => {
+					m.got = true;
+					const g = m.g, real = m.real;
+					G.model(m, got);
+					if (!whole) {
+						m.g = g;
+						m.real = real;
+					}
+					H.changed();
+				};
+				host.due = G.due;
+				host.uses = (c, m) => G.uses(c, m);
+				host.filled = (c) => {
+					c.placed = false;
+					G.ready(c);
+				};
+				host.room = () => G.stats.reach >= 1 && !G.stats.held;
+				/** Lets the governor raise what was coarse, inside its budget. */
+				host.raise = (list, done) => {
+					for (const t of list) {
+						low.delete(t);
+						t.mp.to = 0;
+						t.had = 0;
+					}
+					G.finish = finish;
+					finish();
+					const wait = () => G.pending() ? setTimeout(wait, 100) : done();
+					wait();
+				};
+			}
+			B = bootPlan(cfg, host);
+			const from = /* @__PURE__ */ new Map();
+			const note = (g, L, i) => {
+				const t = H.texs[g], e = L.textures?.[i];
+				if (!t || !e) return;
+				let s = from.get(t);
+				if (!s) from.set(t, s = /* @__PURE__ */ new Map());
+				s.set(e, L);
+			};
+			let row = 0, ci = 0;
+			for (const L of layers) {
+				(L.materials ?? []).forEach((m, i) => [
+					"color",
+					"normal",
+					"orm",
+					"emissive"
+				].forEach((k, s) => {
+					const l = m.tex?.[k];
+					if (l >= 0) note(H.matTex()[(row + i) * 4 + s], L, l);
+				}));
+				row += L.materials?.length ?? 0;
+				for (const c of L.cells ?? []) if (c.len > 0) {
+					const C = H.cells[ci++], list = (c.tex ?? []).filter((l) => L.textures?.[l] !== void 0);
+					if (C && list.length === C.list.length) list.forEach((l, i) => note(C.list[i], L, l));
+				}
+			}
+			for (const [t, s] of from) t.bfrom = [...s].map(([e, L]) => [L, e]);
+			B.init(layers);
+			if (H.gov?.landmarkKeeps) {
+				const stop = host.stop;
+				host.stop = (c) => H.gov.landmarkKeeps(c, ...H.eye()) ? false : stop(c);
+			}
+			return B;
+		},
+		message(m) {
+			if (m.op === "boot-look") B?.look(m.eyes);
+			else if (m.op === "boot-near") B?.near(m.x, m.z, m.id, m.ms);
+			else if (m.op === "boot-allow") B?.allow(m.ms);
+			else if (m.op === "boot-release") B?.release();
+			else return false;
+			H.changed();
+			return true;
+		}
+	};
+}
+// scale-survey.js
+const I$1 = 7;
+/** Steps per unit of each packed instance column. */
+const STEPS$1 = [
+	1,
+	10,
+	10,
+	10,
+	100,
+	1e3,
+	1e3
+];
+function unpackInsts(a0){return (__bc5.h=1,__bc5.c[0])(a0)}
+const read$1 = (b) => JSON.parse(new TextDecoder().decode(b));
+/** Reads the regions handed on with `index` into its `cells` and `exact`. */
+function open$1(a0){return (__bc5.h=1,__bc5.c[1])(a0)}
+/** key -> { m, d } from the dependency table. */
+function depsOf(a0){return (__bc5.h=1,__bc5.c[2])(a0)}
+/** The scene as readers of dependencies see it: cells of regions left out carry those alone. */
+function withDeps(a0,a1){return (__bc5.h=1,__bc5.c[3])(a0,a1)}
+function boxOf(a0){return (__bc5.h=1,__bc5.c[4])(a0)}
+/** A number standing for a spot. Spots that share one are told apart by their coordinates. */
+const hashOf = (a0,a1,a2,a3)=>{return (__bc5.h=1,__bc5.c[5])(a0,a1,a2,a3)};
+/**
+* Instances grouped by layer and place, as lists [cell, i, ...], for every place some live cell uses. Lists and
+* their order are those of one pass over all cells.
+*/
+function spotsFor(a0,a1){return (__bc5.h=1,__bc5.c[6])(a0,a1)}
+const SEEN = 1, CASTS = 2, FADES = 4, INF$1 = 1e9;
+/** Metres the eye may stray from a planned position. */
+const SLACK = 4;
+/** Everything this close loads whichever way the view faces. */
+const AROUND$1 = 24;
+/** Extra angle either side of the view. */
+const TURN$1 = .2;
+/** Within this distance fine levels are kept whatever the budget. */
+const KEEP$1 = 8;
+/** Nearer than this a stand-in is at most one level coarser. */
+const HOP = 60;
+/** Unreplaceable content beyond SCRAP_FROM metres and under SCRAP bytes may wait for the fill. */
+const SCRAP_FROM = 120, SCRAP = 6e3;
+/** Longest shadow followed from a caster outside the view. */
+const SHADE$1 = 160;
+const farOf$1 = (v) => v > 0 && v < 1e8 ? v : INF$1;
+const gap$1 = (a0,a1,a2,a3,a4,a5,a6)=>{return (__bc5.h=1,__bc5.c[7])(a0,a1,a2,a3,a4,a5,a6)};
+const same = (a0,a1)=>{return (__bc5.h=1,__bc5.c[8])(a0,a1)};
+function sight$1(view) {
+	const lod = view.lod || 1, fade = view.fade ?? .1, fadeAll = !!view.fadeAll;
+	const eyes = view.eyes.map(([x, y, z, dx, dz, half]) => {
+		const n = Math.hypot(dx, dz) || 1;
+		return {
+			x,
+			y,
+			z,
+			dx: dx / n,
+			dz: dz / n,
+			half: half + TURN$1,
+			all: half >= Math.PI
+		};
+	});
+	const s = view.sun ?? [
+		0,
+		1,
+		0
+	], sh = Math.hypot(s[0], s[2]);
+	const lean = sh > .001 && s[1] > .05 ? sh / s[1] : 0, sx = sh > .001 ? -s[0] / sh : 0, sz = sh > .001 ? -s[2] / sh : 0;
+	const faces = (e, x, z, r) => {
+		const ox = x - e.x, oz = z - e.z, d = Math.hypot(ox, oz);
+		if (e.all || d < r + AROUND$1) return true;
+		const c = (ox * e.dx + oz * e.dz) / d;
+		return Math.acos(Math.max(-1, Math.min(1, c))) < e.half + Math.asin(Math.min(1, (r + SLACK) / d));
+	};
+	/** Distance range from eye e to the rectangle of group points. */
+	const span = (e, x0, z0, x1, z1) => {
+		const nx = Math.max(x0 - e.x, 0, e.x - x1), nz = Math.max(z0 - e.z, 0, e.z - z1);
+		const fx = Math.max(Math.abs(e.x - x0), Math.abs(e.x - x1)), fz = Math.max(Math.abs(e.z - z0), Math.abs(e.z - z1));
+		return [Math.hypot(nx, nz) * lod, Math.hypot(fx, fz) * lod];
+	};
+	const inBand = (lo, hi, near, far, flags) => {
+		const w = fadeAll || flags & FADES ? fade : 0;
+		return hi + SLACK >= near * (1 - w) && lo - SLACK < far * (1 + w);
+	};
+	return {
+		eyes,
+		span,
+		inBand,
+		/** 2 seen, 1 only its shadow may be seen, 0 neither. */
+		sees(e, x0, y0, z0, x1, y1, z1, flags) {
+			const x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = Math.hypot(x1 - x0, z1 - z0) / 2;
+			if (flags & SEEN && faces(e, x, z, r)) return 2;
+			if (!(flags & CASTS) || !lean) return 0;
+			const len = Math.min(SHADE$1, Math.max(2, y1 - y0) * lean);
+			for (let t = 0; t <= len + 1e-6; t += Math.max(8, len / 6)) if (faces(e, x + sx * t, z + sz * t, r)) return 1;
+			return 0;
+		}
+	};
+}
+/**
+* scene: { cells: [{ len, x, z, half, reach, s }], models: [{ levels: [{ len, near, far, s }] }], base: per cell }
+* Each cell.s is a survey entry; cell.modelBase indexes scene.models.
+* Returns { cells: Map(cell -> { models: Set, stand: [] }), levels: Map(model -> Set(level)), stands, bytes }.
+*/
+function pick$1(a0,a1){return (__bc5.h=1,__bc5.c[9])(a0,a1)}
+/** Keys under which the survey may hold a coarse copy of texture entry `e`. */
+function texKeys(a0,a1,a2){return (__bc5.h=1,__bc5.c[10])(a0,a1,a2)}
+function coarseOf(a0,a1,a2,a3){return (__bc5.h=1,__bc5.c[11])(a0,a1,a2,a3)}
+/** Key of a range in the survey: its file relative to the data root. */
+function keyer(base, moved) {
+	const root = decodeURI(new URL(base).pathname);
+	const rel = (url) => {
+		const p = decodeURI(new URL(url).pathname);
+		return p.startsWith(root) ? p.slice(root.length) : p;
+	};
+	const S = globalThis.__shipped;
+	/** Where a range is stored. Shipped scenery moves ranges; their keys stay. */
+	const place = (url, off, len) => {
+		const q = S?.place(url, off, len);
+		return q ? {
+			url: q[0],
+			off: q[1]
+		} : {
+			url,
+			off
+		};
+	};
+	return {
+		rel,
+		at: place,
+		key(url, off, len) {
+			const q = S?.origin(url, off);
+			return q ? `${rel(new URL(q[0], S.table.root).href)}:${q[1]}:${len}` : `${rel(url)}:${off}:${len}`;
+		},
+		of(L, e) {
+			const src = e.src ?? L.pack ?? "pack.bin", at = moved && src[0] === "/" ? moved.at[`${src}:${e.off ?? 0}:${e.len ?? -1}`] : void 0;
+			const url = at === void 0 ? new URL(src, L.dir).href : moved.url, off = at ?? e.off ?? 0, key = `${rel(url)}:${off}:${e.len}`;
+			if (!S) return {
+				url,
+				off,
+				key
+			};
+			if (Array.isArray(e.lib) && typeof e.lib[0] === "string" && e.lib[0]) {
+				const q = S.lib(e.lib[0], e.lib[1] ?? 0, e.len);
+				return {
+					url: q[0],
+					off: q[1],
+					key
+				};
+			}
+			return {
+				...place(url, off, e.len),
+				key
+			};
+		}
+	};
+}
+/** The scene `pick` reads, from layer descriptions. */
+function sceneOf(a0,a1,a2){return (__bc5.h=1,__bc5.c[12])(a0,a1,a2)}
+// boot-piece.js
+/**
+* A copy of the clusters of `p` that `choose(f, u, o)` accepts. `choose` returns the new [near, far] or null.
+* `p` may be one part of a split piece.
+*/
+function cut(p, choose, tags, first = 0) {
+	const n = p.cluster.count;
+	if (!n) return null;
+	const C = new Uint32Array(p.buf, p.cluster.off, n * 12), F = new Float32Array(p.buf, p.cluster.off, n * 12);
+	const I = new Uint32Array(p.buf, p.index.off, p.index.count), V = new Uint32Array(p.buf, p.vert.off, p.vert.count * 8);
+	const picked = [];
+	let ni = 0;
+	for (let o = 0; o < C.length; o += 12) {
+		if (C[o + 5] < 3) continue;
+		const b = choose(F, C, o);
+		if (b) {
+			picked.push([o, b]);
+			ni += C[o + 5];
+		}
+	}
+	if (!picked.length) return null;
+	const oc = new Uint32Array(picked.length * 12), of = new Float32Array(oc.buffer), oi = new Uint32Array(ni);
+	let ov = new Uint32Array(Math.min(V.length, ni * 8)), nv = 0, at = 0;
+	const map = /* @__PURE__ */ new Map();
+	picked.forEach(([o, b], k) => {
+		const first = C[o + 4], cnt = C[o + 5], base = C[o + 6], t = k * 12;
+		map.clear();
+		oc.set(C.subarray(o, o + 12), t);
+		oc[t + 4] = at;
+		oc[t + 6] = nv;
+		of[t + 8] = b[0];
+		of[t + 9] = b[1];
+		for (let i = first; i < first + cnt; i++) {
+			let l = map.get(I[i]);
+			if (l === void 0) {
+				l = map.size;
+				map.set(I[i], l);
+				if ((nv + 1) * 8 > ov.length) {
+					const g = new Uint32Array(ov.length * 2);
+					g.set(ov);
+					ov = g;
+				}
+				const s = (base + I[i]) * 8;
+				ov.set(V.subarray(s, s + 8), nv++ * 8);
+			}
+			oi[at++] = l;
+		}
+	});
+	const out = readPiece(writePiece({
+		vert: ov.subarray(0, nv * 8),
+		index: oi,
+		cluster: oc
+	}));
+	if (tags?.length) {
+		const at = new Map(picked.map(([o], k) => [first + o / 12, k])), rows = [];
+		for (const [key, a, cnt] of tags) for (let c = a; c < a + cnt; c++) {
+			const k = at.get(c);
+			if (k === void 0) continue;
+			const l = rows[rows.length - 1];
+			if (l && l[0] === key && l[1] + l[2] === k) l[2]++;
+			else rows.push([
+				key,
+				k,
+				1
+			]);
+		}
+		if (rows.length) out.tagged = { objects: rows };
+	}
+	return out;
+}
+/** Object keys of instance `i`, as the only instance of a piece. */
+function tagsOf(rows, i) {
+	const mine = (rows ?? []).filter(([, a, n]) => i >= a && i < a + n).map(([key]) => [
+		key,
+		0,
+		1
+	]);
+	return mine.length ? { iobjects: mine } : null;
+}
+/** Materials a piece uses. */
+function matsIn(p) {
+	const s = new Uint16Array(p.buf, p.vert.off, p.vert.count * 16), out = /* @__PURE__ */ new Set();
+	for (let i = 14; i < s.length; i += 16) out.add(s[i]);
+	return [...out];
+}
+const instances = (u32) => readPiece(writePiece({ inst: u32 }));
+// boot-plan.js
+const IDLE$7 = 0, LOADING$5 = 1, LIVE$6 = 2;
+const TEX_FLY = 64, GEO_FLY = 16, CELL_FLY = 64;
+const farOf = (v) => v > 0 && v < 1e8 ? v : 1e9;
+function bootPlan(cfg, H) {
+	if (!cfg) return null;
+	const { index, base, view } = cfg, K = keyer(base, cfg.moved);
+	const wide = !!index.wide, texFile = H.file(new URL(index.layout?.file ?? "boot/tex.bin", base).href);
+	let roaming = null, expected = null;
+	let phase = "hold", R = null, scene = null, eyes = view.eyes.slice();
+	const coarse = /* @__PURE__ */ new Set(), rising = /* @__PURE__ */ new Map(), partial = /* @__PURE__ */ new Set(), trimmed = /* @__PURE__ */ new Set();
+	const copies = /* @__PURE__ */ new Map();
+	const stands = /* @__PURE__ */ new Map();
+	const waiting = [];
+	let raised = false;
+	let spareNext = 0, spareEnd = 0, sid = 0, busy = 0, queue = [], fly = {
+		tex: 0,
+		geo: 0,
+		cell: 0
+	};
+	const stat = {
+		coarse: 0,
+		filled: 0,
+		stands: 0,
+		held: 0,
+		ahead: 0
+	};
+	const borrow = cfg.steadygi ? borrowers(H.acquire, (c) => trimmed.has(c)) : null;
+	if (borrow) stat.borrowed = borrow.stats;
+	const keyOf = (s) => {
+		const src = s.was ?? s;
+		return K.key(H.files[src.f], src.off, src.len);
+	};
+	const fill = reader(H, base);
+	fill.store(texFile);
+	H.landmarkCut = () => !!H.gov?.landmarkKeeps;
+	if (globalThis.__shipped) fill.store((f) => f === texFile || globalThis.__shipped.apart(H.files[f]));
+	fill.hold(() => H.S.held > 96 << 20 || !!H.backed?.());
+	const ahead = /* @__PURE__ */ new Map();
+	let planned = !cfg.port, parked = [], hurried = [];
+	const open = () => {
+		if (planned) return;
+		planned = true;
+		const p = parked;
+		parked = [];
+		for (const f of p) f();
+	};
+	const forget = (id) => {
+		const s = ahead.get(id);
+		if (s) {
+			ahead.delete(id);
+			fill.forget(s);
+		}
+	};
+	if (cfg.port) {
+		let counted = 0, reqs = 0, heard = performance.now(), ended = false;
+		const hurry = (id) => {
+			if (hurried.push(id) === 1) setTimeout(() => {
+				cfg.port.postMessage({ want: hurried });
+				hurried = [];
+			}, 0);
+		};
+		const over = () => {
+			open();
+			for (const id of [...ahead.keys()]) forget(id);
+		};
+		cfg.port.onmessage = ({ data: m }) => {
+			heard = performance.now();
+			if (m.plan && !planned) {
+				for (const [id, url, lo, hi] of m.plan) {
+					const s = fill.expect(H.file(url), lo, hi);
+					s.onWant = () => {
+						s.onWant = null;
+						hurry(id);
+					};
+					ahead.set(id, s);
+				}
+				open();
+			}
+			if (m.buf) {
+				const s = ahead.get(m.id);
+				if (s) {
+					ahead.delete(m.id);
+					s.onWant = null;
+					stat.ahead++;
+					fill.arrive(s, m.buf);
+				}
+			}
+			if (m.drop) for (const id of m.drop) forget(id);
+			if (m.fetched !== void 0) {
+				H.S.fetched += m.fetched - counted;
+				H.S.requests += m.requests - reqs;
+				fill.count(m.requests - reqs);
+				counted = m.fetched;
+				reqs = m.requests;
+			}
+			if (m.end) {
+				ended = true;
+				over();
+				cfg.port.close();
+			}
+		};
+		cfg.port.postMessage({ go: true });
+		const giveUp = () => {
+			cfg.port.postMessage({ stop: true });
+			over();
+		};
+		setTimeout(() => {
+			if (!planned) giveUp();
+		}, 1e4);
+		const dog = setInterval(() => {
+			if (phase !== "hold" || ended) clearInterval(dog);
+			else if (performance.now() - heard > 15e3) {
+				clearInterval(dog);
+				giveUp();
+			}
+		}, 3e3);
+	}
+	/** Everything the fill is expected to read, so that neighbours in a file share one request. */
+	function foresee(ranked) {
+		const list = [], models = /* @__PURE__ */ new Set(), texs = /* @__PURE__ */ new Set();
+		const add = (src, rank) => list.push({
+			src,
+			rank
+		});
+		const tex = (g, rank) => {
+			const t = H.texs[g];
+			if (t && (t.state === IDLE$7 || fill.waits(t)) && !texs.has(t)) {
+				texs.add(t);
+				add(t.bsame ?? t, rank);
+			}
+		};
+		const mats = (owner, m, rank) => {
+			if (m) for (const g of H.texOf(owner, m, /* @__PURE__ */ new Set())) tex(g, rank);
+		};
+		const model = (id, rank) => {
+			const m = H.models[id];
+			if (!m || models.has(m) || m.state !== IDLE$7 && !partial.has(m)) return;
+			models.add(m);
+			m.levels.forEach((l, k) => {
+				if (!m.bgot?.has(k)) {
+					add(l, rank);
+					mats(m, m.sc?.levels[k]?.s?.[8], rank);
+				}
+			});
+		};
+		for (const [r, rank] of ranked) if (r.type === "tex") {
+			if (!(H.governed && r.bgoal === 0)) add(r, rank);
+		} else if (r.levels) model(r.id, rank);
+		else {
+			if (r.state === IDLE$7 || H.governed && r.state === LOADING$5) {
+				add(r, rank);
+				mats(r, r.sc?.s?.m, rank);
+			}
+			for (const g of r.list) tex(g, rank);
+			const a = r.sc?.s?.i ?? [];
+			if (r.allModels) for (const id of r.allModels) model(id, rank);
+			else for (let i = 0; i < a.length; i += 7) if (a[i] < r.nModel) model(r.modelBase + a[i], rank);
+		}
+		if (!roaming) return fill.plan(list, FILL$1);
+		for (const e of roaming.around()) if (!coarse.has(e.src)) list.push({
+			src: e.src,
+			rank: e.rank + 200
+		});
+		for (const t of coarse) if (t.bgoal !== 0 || t.kind !== "color" || t.len <= 98304) add(t, 600);
+		for (const m of partial) m.levels.forEach((l, k) => {
+			if (!m.bgot?.has(k)) add(l, 100);
+		});
+		fill.plan(list, FILL_LAID);
+	}
+	const byCell = /* @__PURE__ */ new Map(), byModel = /* @__PURE__ */ new Map();
+	function choose() {
+		const had = R && {
+			cells: new Set([...R.cells.keys()].map((c) => c.key)),
+			levels: new Set([...R.levels].flatMap(([m, ks]) => [...ks].map((k) => m.levels[k].key)))
+		};
+		const next = pick$1(scene, {
+			...view,
+			eyes,
+			had
+		});
+		if (R) {
+			for (const [c, v] of R.cells) {
+				const n = next.cells.get(c);
+				if (!n) next.cells.set(c, v);
+				else for (const m of v.models) n.models.add(m);
+			}
+			for (const [m, ks] of R.levels) {
+				const n = next.levels.get(m);
+				if (!n) next.levels.set(m, ks);
+				else for (const k of ks) n.add(k);
+			}
+		}
+		R = next;
+		byCell.clear();
+		byModel.clear();
+		for (const [c, v] of R.cells) byCell.set(c.real, new Set([...v.models].map((m) => m.real.id)));
+		for (const [m, ks] of R.levels) byModel.set(m.real, ks);
+		for (const s of next.stands) addStand(s);
+		for (const s of [...stands.values()]) if (covered(s)) dropStand(s);
+	}
+	const covered = (s) => s.kind === "group" ? s.fine.state === LIVE$6 && wallsWhole(s.fine, LIVE$6, s.wallKeys) : !!s.fine.m.bgot?.has(s.fine.k) || s.fine.m.state === LIVE$6 && !partial.has(s.fine.m);
+	function addStand(s) {
+		const key = s.kind === "group" ? `g${s.id}:${s.near}` : `i${s.c.real.id}:${s.i}`;
+		if (stands.has(key)) return;
+		const t = s.kind === "group" ? {
+			key,
+			id: sid++,
+			kind: "group",
+			fine: s.fine.real,
+			coarse: s.coarse.real,
+			exact: index.exact[s.id],
+			seen: s.seen,
+			near: s.near
+		} : {
+			key,
+			id: sid++,
+			kind: "inst",
+			c: s.c.real,
+			i: s.i,
+			fine: {
+				m: s.fine.m.real,
+				k: s.fine.k,
+				near: s.fine.near,
+				far: s.fine.far
+			},
+			coarse: {
+				m: s.coarse.m.real,
+				k: s.coarse.k,
+				near: s.coarse.near,
+				far: s.coarse.far
+			}
+		};
+		if (covered(t)) return;
+		stands.set(key, t);
+		stat.stands++;
+		if (t.kind === "group") {
+			t.coarse.stands = [...t.coarse.stands ?? [], t];
+			t.coarse.lends = (t.coarse.lends ?? 0) + 1;
+			if (t.coarse.state === LIVE$6 || t.coarse.piece) {
+				busy++;
+				H.loadPiece(t.coarse, { prio: -20 }, (r) => {
+					if (r) {
+						coverDone(t.coarse, r);
+						cutGroup(t, r.parts);
+					}
+					busy--;
+					H.changed();
+				});
+			}
+		} else {
+			t.coarse.m.bkeep = true;
+			waiting.push(t);
+		}
+	}
+	function cutGroup(t, parts) {
+		const [gx, gz, n0, f0] = t.exact;
+		let first = 0;
+		const out = parts.map((p) => {
+			const choose = (F, C, o) => F[o + 10] === Math.fround(gx) && F[o + 11] === Math.fround(gz) && F[o + 8] === Math.fround(n0) && F[o + 9] === Math.fround(f0) && (C[o + 7] & 3) < 3 === t.seen ? [t.near, n0] : null;
+			const q = cut(p, choose, coverTags(t.coarse)?.objects, first);
+			if (q && p.cover) q.cover = coverCut(p, choose);
+			first += p.cluster.count;
+			return q;
+		}).filter(Boolean);
+		if (!out.length || !stands.has(t.key)) return;
+		const tex = [...H.texOf(t.coarse, out.flatMap(matsIn), /* @__PURE__ */ new Set())];
+		t.tex = tex;
+		busy++;
+		let left = tex.length + 1;
+		const one = () => {
+			if (--left) return;
+			busy--;
+			if (stands.has(t.key)) {
+				t.shown = true;
+				if (t.fine.wallOf) t.wallKeys = new Set(out.flatMap((p) => (p.tagged?.objects ?? []).map((o) => o[0])));
+				for (const p of out) H.emit({
+					op: "boot-add",
+					id: t.id,
+					piece: p,
+					tagged: p.tagged,
+					matBase: t.coarse.matBase,
+					size: p.buf.byteLength,
+					fine: t.fine.id,
+					coarse: t.coarse.id
+				}, p.buf);
+			}
+			H.changed();
+		};
+		for (const g of tex) H.acquire(H.texs[g], -19, one);
+		one();
+	}
+	const ghosts = /* @__PURE__ */ new Map();
+	function placeInsts() {
+		for (let i = waiting.length - 1; i >= 0; i--) {
+			const t = waiting[i];
+			if (!stands.has(t.key)) {
+				waiting.splice(i, 1);
+				continue;
+			}
+			const src = t.c.binst, m = t.coarse.m, l = m.levels[t.coarse.k];
+			if (!src || m.state !== LIVE$6) continue;
+			const copy = copies.get(l);
+			if (!copy) {
+				if (!l.breading) {
+					l.breading = true;
+					busy++;
+					H.loadPiece(l, { prio: -20 }, (r) => {
+						l.breading = false;
+						busy--;
+						if (r) {
+							copies.set(l, r.parts[0]);
+							placeInsts();
+						}
+						H.changed();
+					});
+				}
+				continue;
+			}
+			waiting.splice(i, 1);
+			const gk = `${m.id}:${t.coarse.k}:${t.fine.near}:${t.fine.far}`;
+			let g = ghosts.get(gk);
+			if (!g) {
+				if (spareNext >= spareEnd) {
+					stands.delete(t.key);
+					continue;
+				}
+				const a = l.near, b = farOf(l.far), span = t.fine.far - t.fine.near;
+				const to = (v) => t.fine.near + Math.min(1, Math.max(0, (v - a) / Math.max(.001, Math.min(b, a + 1e4) - a))) * span;
+				const p = cut(copy, (F, _, o) => [F[o + 8] <= a + .01 ? t.fine.near : to(F[o + 8]), farOf(F[o + 9]) >= b - .01 ? t.fine.far : to(F[o + 9])]);
+				if (!p) {
+					stands.delete(t.key);
+					continue;
+				}
+				g = {
+					id: spareNext++,
+					n: 0
+				};
+				ghosts.set(gk, g);
+				H.emit({
+					op: "boot-model",
+					model: g.id,
+					piece: p,
+					matBase: m.matBase,
+					of: m.id,
+					near: t.fine.near,
+					far: t.fine.far,
+					size: p.buf.byteLength
+				}, p.buf);
+			}
+			g.n++;
+			t.ghost = [gk, g];
+			const u = src.slice(t.i * 16, t.i * 16 + 16), f = new Float32Array(u.buffer);
+			u[12] = g.id;
+			f[14] = t.fine.near;
+			f[15] = t.fine.far;
+			const p = instances(u);
+			t.shown = true;
+			H.emit({
+				op: "boot-add",
+				id: t.id,
+				piece: p,
+				tagged: tagsOf(t.c.tagged?.iobjects, t.i),
+				matBase: t.c.matBase,
+				size: 0,
+				fine: t.c.id,
+				coarse: t.c.id
+			}, p.buf);
+		}
+	}
+	function dropStand(t) {
+		stands.delete(t.key);
+		if (t.kind === "group") t.coarse.lends--;
+		if (t.shown) H.emit({
+			op: "boot-drop",
+			id: t.id
+		});
+		if (t.ghost && !--t.ghost[1].n) {
+			ghosts.delete(t.ghost[0]);
+			H.emit({
+				op: "boot-unmodel",
+				model: t.ghost[1].id
+			});
+		}
+		if (t.tex) {
+			for (const g of t.tex) H.release(H.texs[g]);
+			t.tex = null;
+		}
+	}
+	const sweep = () => {
+		for (const t of [...stands.values()]) if (covered(t)) dropStand(t);
+	};
+	const dist = (x, z) => {
+		const [ex, ez] = H.eye();
+		return Math.hypot(x - ex, z - ez);
+	};
+	let landTimer = 0;
+	function later(kind, rank, run, at) {
+		queue.push({
+			kind,
+			rank,
+			run,
+			at
+		});
+	}
+	function pump() {
+		if (phase !== "fill") return;
+		if (H.land?.on && !H.land.urgent) {
+			clearTimeout(landTimer);
+			landTimer = setTimeout(pump, 200);
+			return;
+		}
+		const most = {
+			tex: TEX_FLY,
+			geo: GEO_FLY,
+			cell: CELL_FLY
+		};
+		let cells = false;
+		queue = queue.filter((q) => {
+			if (fly[q.kind] >= most[q.kind]) return true;
+			fly[q.kind]++;
+			let over = false;
+			const end = () => {
+				if (over) return;
+				over = true;
+				fly[q.kind]--;
+				stat.filled++;
+				setTimeout(pump, 0);
+			};
+			if (q.kind === "cell") cells = true;
+			q.run(end);
+			return false;
+		});
+		if (cells) H.plan();
+		if (!queue.length && !fly.tex && !fly.geo && !fly.cell && !busy) {
+			if (H.governed && !raised) {
+				if (H.cells.some((c) => c.state === LOADING$5)) {
+					if (!pump.gap) {
+						pump.gap = true;
+						busy++;
+						setTimeout(() => {
+							pump.gap = false;
+							busy--;
+							pump();
+						}, 100);
+					}
+					return;
+				}
+				raised = true;
+				busy++;
+				const list = [...coarse].filter((t) => t.state === LIVE$6 && H.moves(t));
+				for (const t of list) {
+					coarse.delete(t);
+					roaming?.low.add(t);
+				}
+				H.raise(list, () => {
+					for (const t of list) if (t.kind !== "color" && t.state === LIVE$6 && t.had === 0 && !t.mp.busy) {
+						coarse.add(t);
+						later("tex", 0, (end) => fillTex(t, end));
+					}
+					busy--;
+					pump();
+				});
+			} else finish();
+		}
+		H.changed();
+	}
+	function finish() {
+		for (const t of [...stands.values()]) dropStand(t);
+		phase = "done";
+		copies.clear();
+		for (const id of [...ahead.keys()]) forget(id);
+		fill.phase(H.governed ? "play" : "off");
+		for (const c of H.cells) {
+			c.binst = c.stands = c.allModels = c.sc = null;
+			c.bqueued = false;
+		}
+		for (const t of H.texs) {
+			t.blow = null;
+			t.bspots = t.bfrom = null;
+		}
+		borrow?.clear();
+		scene = R = null;
+		byCell.clear();
+		byModel.clear();
+		for (const m of H.models) {
+			m.bgot = m.sc = m.bseen = null;
+			m.bkeep = false;
+		}
+		H.emit({ op: "boot-done" });
+		H.ended();
+		H.plan();
+	}
+	/** Replaces a coarse copy by what the loader wants now. */
+	function fillTex(t, end) {
+		if (rising.has(t)) {
+			rising.get(t).push(end);
+			return;
+		}
+		if (!coarse.has(t) || t.state !== LIVE$6) return end();
+		H.unplace?.(t);
+		coarse.delete(t);
+		rising.set(t, [end]);
+		H.startTex(t, () => {
+			const w = rising.get(t) ?? [];
+			rising.delete(t);
+			if (t.state === LIVE$6) H.resettle?.(t);
+			for (const f of w) f();
+		});
+	}
+	/** Texels across that the spots of a texture ask for from the eye. */
+	function demand(t) {
+		const [ex, ez] = H.eye(), ey = eyes[0][1];
+		let most = 0;
+		for (const s of t.bspots ?? []) {
+			const d = Math.max(1, Math.hypot(s[0] - ex, s[1] - ey, s[2] - ez) - s[3]);
+			if (d <= s[5]) most = Math.max(most, s[4] / Math.max(s[6] ?? 0, d));
+		}
+		return most;
+	}
+	function fillModel(m, end) {
+		if (partial.has(m) && (m.state === LOADING$5 || m.bmore)) {
+			const was = m.bafter;
+			m.bafter = () => {
+				was?.();
+				fillModel(m, end);
+			};
+			return;
+		}
+		if (!partial.has(m) || m.state !== LIVE$6) return end();
+		loadLevels(m, m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k)), () => {
+			partial.delete(m);
+			sweep();
+			end();
+		});
+	}
+	function fillCell(c, end) {
+		if (trimmed.has(c) && c.state === LOADING$5) {
+			c.bafter = () => fillCell(c, end);
+			return;
+		}
+		if (!trimmed.has(c) || c.state !== LIVE$6) return end();
+		trimmed.delete(c);
+		if (H.governed && !H.room()) {
+			const have = new Set(c.models);
+			if (c.allModels.some((g) => !have.has(g))) {
+				H.stop(c);
+				H.plan();
+				return end();
+			}
+		}
+		const have = new Set(c.tex), haveM = new Set(c.models);
+		const tex = c.list.filter((g) => !have.has(g)), mods = c.allModels.filter((g) => !haveM.has(g));
+		c.tex = c.tex.concat(tex);
+		c.models = c.models.concat(mods);
+		let left;
+		c.freedEnd = end;
+		const done = () => {
+			if (c.freedEnd === end) c.freedEnd = null;
+			if (H.filled && c.state === LIVE$6 && c.models === now) H.filled(c);
+			end();
+		};
+		const now = c.models;
+		left = tex.length + mods.length + 1;
+		const fin = () => {
+			if (!--left) done();
+		};
+		for (const g of tex) H.acquire(H.texs[g], 3, fin);
+		for (const g of mods) {
+			H.uses?.(c, H.models[g]);
+			H.acquire(H.models[g], 3, fin);
+		}
+		fin();
+	}
+	/** Loads levels `ks` of a live or loading model and sends them. */
+	function loadLevels(m, ks, done, first = false, w = { prio: 3 }) {
+		const got = [];
+		let left = ks.length;
+		const gen = m.bgen;
+		const land = () => {
+			if (H.model && gen === m.bgen) {
+				const all = m.bseen ??= new Array(m.levels.length);
+				for (const [k, r] of got) all[k] = {
+					g: r.g,
+					rows: r.rows
+				};
+				H.model(m, all, m.bgot.size + got.length >= m.levels.length);
+			}
+			const tex = [...got.reduce((s, [, r]) => H.texOf(m, r.mats, s), /* @__PURE__ */ new Set())].filter((g) => !m.tex.includes(g));
+			let n = tex.length + 1;
+			const one = () => {
+				if (--n) return;
+				if (gen !== m.bgen || (first ? !m.refs : m.state !== LIVE$6)) {
+					for (const g of tex) H.release(H.texs[g]);
+					if (first) {
+						m.tex = [];
+						m.state = IDLE$7;
+						m.wait = [];
+						m.bgot = null;
+						partial.delete(m);
+					}
+					return done();
+				}
+				m.tex = m.tex.concat(tex);
+				const levels = got.map(([k, r]) => {
+					m.bgot.add(k);
+					const l = m.levels[k];
+					if (m.bkeep && phase === "hold") copies.set(l, readPiece(r.parts[0].buf.slice(0)));
+					return {
+						piece: r.parts[0],
+						near: l.near,
+						far: l.far
+					};
+				});
+				H.emit({
+					op: first ? "model" : "boot-levels",
+					id: m.id,
+					matBase: m.matBase,
+					levels,
+					size: levels.reduce((s, l) => s + l.piece.buf.byteLength, 0),
+					tex: m.tex.slice()
+				}, ...levels.map((l) => l.piece.buf));
+				if (first) H.settle(m, LIVE$6);
+				done();
+			};
+			for (const g of tex) H.acquire(H.texs[g], first ? m.prio : w.prio, one);
+			one();
+		};
+		if (!left) return land();
+		for (const k of ks) H.loadPiece(m.levels[k], first ? m : w, (r, e) => {
+			if (r) got.push([k, r]);
+			else H.fail(`model ${m.id}`, e);
+			if (!--left) land();
+		});
+	}
+	/** Adds what a later look chose to things already loaded. */
+	function topCell(c) {
+		const w = byCell.get(c);
+		if (!w || !trimmed.has(c) || c.state !== LIVE$6) return;
+		for (const id of w) if (!c.models.includes(id)) {
+			c.models = c.models.concat(id);
+			busy++;
+			H.acquire(H.models[id], -19, () => {
+				busy--;
+				H.changed();
+			});
+		}
+	}
+	function topModel(m) {
+		if (m.bafter && m.state !== LOADING$5 && !m.bmore) {
+			const f = m.bafter;
+			m.bafter = null;
+			return f();
+		}
+		if (phase !== "hold" || !partial.has(m) || m.state !== LIVE$6 || m.bmore) return;
+		const ks = [...byModel.get(m) ?? []].filter((k) => !m.bgot.has(k));
+		if (!ks.length) return;
+		busy++;
+		m.bmore = true;
+		loadLevels(m, ks, () => {
+			busy--;
+			m.bmore = false;
+			if (m.bgot?.size === m.levels.length) partial.delete(m);
+			placeInsts();
+			sweep();
+			topModel(m);
+			H.changed();
+		});
+	}
+	let early = false;
+	const near = nearPlan(H, {
+		trimmed,
+		partial,
+		lod: view.lod,
+		reads: cfg.near && nearReads(H, {
+			scene: () => scene,
+			eyes: () => eyes,
+			view,
+			partial,
+			reads: (list, o) => {
+				if (planned) fill.plan(list, o);
+				else parked.push(() => {
+					if (phase === "hold") fill.plan(list, o);
+				});
+			}
+		}),
+		top(c, ids, done) {
+			if (!trimmed.has(c) || !c.allModels) return done();
+			const have = new Set(c.tex), had = new Set(c.models);
+			const tex = c.list.filter((g) => !have.has(g)), mods = ids.filter((g) => !had.has(g));
+			if (H.governed && !H.room() && mods.length && !c.bafresh) {
+				c.bafresh = true;
+				H.stop(c);
+				H.plan();
+				return done();
+			}
+			c.tex = c.tex.concat(tex);
+			c.models = c.models.concat(mods);
+			if (c.allModels.every((g) => had.has(g) || mods.includes(g))) trimmed.delete(c);
+			let left = tex.length + mods.length + 1;
+			const gen = c.gen;
+			const fin = () => {
+				if (--left) return;
+				if (H.filled && c.state === LIVE$6 && gen === c.gen && !c.freedEnd) H.filled(c);
+				if (phase !== "done" && stands.size) sweep();
+				done();
+			};
+			for (const g of tex) H.acquire(H.texs[g], -18, fin);
+			for (const g of mods) {
+				H.uses?.(c, H.models[g]);
+				H.acquire(H.models[g], -18, fin);
+			}
+			fin();
+		},
+		whole(m, done, want) {
+			if (m.bnear && [...want ?? m.levels.keys()].every((k) => m.bnearKs.has(k) || m.bgot?.has(k))) {
+				m.bnear.push(done);
+				return;
+			}
+			if (m.bmore || m.state === LOADING$5) {
+				const was = m.bafter, first = m.state === LOADING$5;
+				m.bafter = () => {
+					was?.();
+					if (first && !was && phase === "fill" && partial.has(m) && m.state === LIVE$6) {
+						later("geo", 0, (end) => fillModel(m, end));
+						pump();
+					}
+					this.whole(m, done, want);
+				};
+				return;
+			}
+			if (!partial.has(m) || m.state !== LIVE$6) return done();
+			const ks = m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k) && (!want || want.has(k)));
+			if (!ks.length) return done();
+			m.bnearKs = new Set(ks);
+			m.bmore = true;
+			m.bnear = [done];
+			loadLevels(m, ks, () => {
+				const l = m.bnear;
+				m.bmore = false;
+				m.bnear = null;
+				if (m.bgot?.size === m.levels.length) partial.delete(m);
+				placeInsts();
+				sweep();
+				topModel(m);
+				for (const d of l) d();
+				H.changed();
+			}, false, { prio: -18 });
+		}
+	});
+	return {
+		get holding() {
+			return phase === "hold";
+		},
+		get active() {
+			return phase !== "done";
+		},
+		stats: () => ({
+			phase,
+			...stat,
+			left: queue.length,
+			near: {
+				...near.st,
+				left: near.on ? near.left : near.st.left ?? 0,
+				layers: near.on ? near.layers() : near.st.layers ?? {}
+			}
+		}),
+		allow: (ms) => near.allow(ms),
+		near(x, z, id, ms) {
+			if (phase === "hold" && H.governed) near.begin(x, z, id, ms);
+			else near.st.seq = id;
+		},
+		init(layers) {
+			scene = sceneOf(layers, index, K);
+			const same = (a, b) => a && a.len === b.len;
+			let byKey = null;
+			scene.cells.forEach((c, i) => {
+				let real = H.cells[i];
+				if (!same(real, c) || real.x !== c.x) {
+					byKey ??= new Map(H.cells.map((q) => [keyOf(q), q]));
+					real = byKey.get(c.key);
+				}
+				if (real) {
+					c.real = real;
+					real.sc = c;
+				}
+			});
+			scene.models.forEach((m, i) => {
+				const real = H.models[i];
+				if (real && real.levels.length === m.levels.length) {
+					m.real = real;
+					real.sc = m;
+				}
+			});
+			scene.cells = scene.cells.filter((c) => c.real);
+			for (const m of scene.models) if (!m.real) m.levels = [];
+			for (const t of H.texs) {
+				let r = index.tex[keyOf(t)];
+				for (const [L, e] of t.bfrom ?? []) {
+					r ??= coarseOf(index, K, L, e);
+					if (Array.isArray(e.where) && Array.isArray(e.where[0])) (t.bspots ??= []).push(...e.where);
+				}
+				t.bfrom = null;
+				if (!r) continue;
+				const q = K.at(H.files[texFile], r[0], r[1]), at = {
+					f: H.file(q.url),
+					off: q.off,
+					len: r[1]
+				};
+				if (r[2] & 4) {
+					t.bsame = at;
+					continue;
+				}
+				t.blow = t.llow = at;
+			}
+			if (H.governed) {
+				const L = lookahead(H, withDeps(scene, index), 7);
+				fill.expectSoon(L.soon);
+				if (wide) {
+					roaming = L;
+					L.within(index.box, cfg.focal);
+					fill.foresee(L.likely, L.keep);
+				} else fill.widen(L.near);
+			}
+			spareNext = H.models.length;
+			spareEnd = H.models.length + 1024;
+			choose();
+		},
+		hurry: () => fill.hurry(),
+		uses: (c) => roaming?.uses(c) ?? null,
+		/** What a landing (mqlod-land.js) needs of the fill. */
+		land: {
+			low: (t) => roaming?.low.add(t),
+			tight: (on) => {
+				fill.tight(on);
+				if (on) fill.narrow();
+			},
+			plan: (list, o) => {
+				if (roaming && phase === "fill") fill.plan(list, o, true);
+			},
+			around: (at, only) => roaming?.around(at, only) ?? [],
+			owes: (c) => phase === "fill" && (c.levels ? partial.has(c) : trimmed.has(c) || !!c.freedEnd || !!c.bafter),
+			/** Starts the queued fill of `o` now. False when none is queued. */
+			start(o, done) {
+				const q = phase === "fill" && queue.find((e) => e.at === o);
+				if (!q) return false;
+				queue = queue.filter((e) => e !== q);
+				fly.geo++;
+				q.run(() => {
+					fly.geo--;
+					stat.filled++;
+					setTimeout(pump, 0);
+					done();
+				});
+				return true;
+			}
+		},
+		/** Fetches ahead what a jump to (x, z) will read. The jump itself then plans no further reads. */
+		expect(x, z) {
+			if (!roaming || phase !== "done" && !(phase === "fill" && H.land?.takes(x, z))) return false;
+			if (phase === "fill") {
+				fill.tight(true);
+				fill.narrow();
+				setTimeout(() => {
+					if (!H.land?.on) fill.tight(false);
+				}, 5e3);
+			}
+			if (H.land) fill.plan(...H.land.ahead(roaming.around, x, z, JUMP), true);
+			else fill.plan(roaming.around([x, z]), JUMP, true);
+			expected = {
+				x,
+				z,
+				until: performance.now() + 12e3
+			};
+			return true;
+		},
+		/** Around the governor's planning. After a jump everything in reach is planned at once. */
+		before() {
+			if (phase !== "hold") near.follow(...H.eye());
+			if (roaming && phase === "done" && roaming.moved() > 30) fill.defer();
+		},
+		after(jump) {
+			if (cfg.near && H.governed && phase === "hold" && !early) {
+				early = true;
+				near.early(...H.eye());
+			}
+			if (!roaming) return;
+			roaming.track(jump);
+			const E = jump && expected, [x, z] = H.eye();
+			if (jump) {
+				expected = null;
+				if (phase === "fill" && !H.land?.on) fill.tight(false);
+			}
+			if (jump && phase === "done" && !(E && performance.now() < E.until && Math.hypot(x - E.x, z - E.z) < 80)) fill.plan(...H.land?.on ? H.land.ahead(roaming.around, x, z, JUMP) : [roaming.around(), JUMP], true);
+			else fill.resume();
+		},
+		/** Serves a read, from bytes fetched ahead where there are any. */
+		take(src, owner, done) {
+			fill.tight(!!H.land?.on);
+			if (phase === "done" && !H.governed) return null;
+			if (src.bsame) src = src.bsame;
+			if (planned) return fill.take(src, owner, done);
+			const h = { dead: false };
+			parked.push(() => {
+				if (h.dead) return;
+				const give = (b, e) => {
+					if (!h.dead) done(b, e);
+				};
+				const inner = fill.take(src, owner, give) ?? H.plainRead(src, owner, give);
+				Object.defineProperty(h, "dead", {
+					get: () => !!inner?.dead,
+					set: (v) => {
+						if (inner) inner.dead = v;
+					}
+				});
+			});
+			return h;
+		},
+		/** Cells out of their own reach that stand in for something nearer. */
+		wants: (c) => phase === "hold" && byCell.has(c) && !!c.stands,
+		keeps: (c) => phase !== "done" && !!c.lends,
+		ahead: (c) => near.ahead(c),
+		rank: (c) => phase === "hold" ? near.rank(c) : -1,
+		holds(c) {
+			return c.state === IDLE$7 && (phase === "hold" ? !byCell.has(c) && !near.has(c) : phase === "fill" && !!c.bqueued);
+		},
+		cellTex: (c) => phase === "hold" && c.sc?.s && !near.has(c) ? [] : c.list,
+		/** Called once a cell's geometry is decoded. Returns the models to wait for. */
+		cellModels(c, parts) {
+			if (phase === "done") return c.models;
+			c.allModels = c.models;
+			for (const t of c.stands ?? []) if (stands.has(t.key) && !t.tex) cutGroup(t, parts);
+			c.stands = null;
+			if (phase !== "hold" || !c.sc?.s) return c.models;
+			const n = parts.reduce((s, p) => s + p.inst.count, 0);
+			if (n) {
+				c.binst = new Uint32Array(n * 16);
+				let o = 0;
+				for (const p of parts) {
+					c.binst.set(new Uint32Array(p.buf, p.inst.off, p.inst.count * 16), o);
+					o += p.inst.count * 16;
+				}
+			}
+			trimmed.add(c);
+			const all = near.choose(c);
+			if (all) {
+				c.bafresh = true;
+				return [.../* @__PURE__ */ new Set([...byCell.get(c) ?? [], ...all])];
+			}
+			borrow?.note(c, c.allModels, byCell.get(c));
+			return [...byCell.get(c) ?? []];
+		},
+		landed(c) {
+			if (phase === "done") return;
+			c.freedEnd?.();
+			c.freedEnd = null;
+			if (c.bafter) {
+				const f = c.bafter;
+				c.bafter = null;
+				f();
+			} else if (phase === "hold") {
+				topCell(c);
+				near.landed(c);
+			}
+			if (waiting.length) placeInsts();
+			if (stands.size) sweep();
+		},
+		/** Whether t shows its coarse copy. The loader leaves such textures' classes alone until they are filled. */
+		coarse: (t) => coarse.has(t) || rising.has(t),
+		startTex(t) {
+			if (phase !== "hold") return false;
+			if (!t.blow) return false;
+			t.state = LOADING$5;
+			t.gen = (t.gen ?? 0) + 1;
+			H.read(t.blow, t, (bytes) => {
+				const whole = () => {
+					t.blow = null;
+					if (!t.refs) {
+						t.state = IDLE$7;
+						t.wait = [];
+						return;
+					}
+					H.startTex(t);
+				};
+				if (!bytes) return whole();
+				const how = {
+					mode: H.mode,
+					mask: t.mask || 15,
+					cut: t.cut,
+					want: t.want === "rgba" ? "rgba" : "bc7",
+					plain: false
+				};
+				H.decode({
+					type: "tex",
+					bytes,
+					cls: 0,
+					kind: t.kind,
+					how
+				}, t, (r) => {
+					if (!r || r.bitmap) {
+						r?.bitmap?.close();
+						return whole();
+					}
+					if (!t.refs) {
+						t.state = IDLE$7;
+						t.wait = [];
+						return;
+					}
+					const cls = H.moves(t) ? 0 : Math.max(0, H.kept(t));
+					if (H.moves(t) || t.mp) t.had = cls;
+					H.placed?.(t);
+					coarse.add(t);
+					stat.coarse++;
+					H.emit({
+						op: "tex",
+						id: t.id,
+						cls,
+						low: true,
+						kind: t.kind,
+						users: t.packed ??= Int32Array.from(t.users),
+						size: r.size,
+						format: r.format,
+						buf: r.buf,
+						offs: r.offs
+					}, r.buf);
+					H.settle(t, LIVE$6);
+					if (phase === "fill" && !(H.governed && !raised && H.moves(t))) {
+						later("tex", 0, (end) => fillTex(t, end));
+						pump();
+					}
+				});
+			});
+			return true;
+		},
+		/** The loader wants to reload t. Returns true when that is taken over here. */
+		reloading(t, done) {
+			if (rising.has(t)) {
+				if (rising.get(t).begun) {
+					rising.get(t).push(done);
+					return true;
+				}
+				rising.get(t).begun = true;
+				return false;
+			}
+			if (!coarse.has(t)) return false;
+			if (phase === "hold") {
+				t.had = H.kept(t);
+				queueMicrotask(done);
+				return true;
+			}
+			fillTex(t, done);
+			return true;
+		},
+		startModel(m) {
+			if (phase !== "hold") {
+				m.bgot = null;
+				return false;
+			}
+			const ks = near.model(m.id) ? new Set(near.some(m.id) ? [...byModel.get(m) ?? [], ...near.some(m.id)] : m.levels.keys()) : byModel.get(m);
+			if (!ks) return false;
+			m.state = LOADING$5;
+			m.tex = [];
+			m.bgot = /* @__PURE__ */ new Set();
+			m.bseen = null;
+			m.bgen = (m.bgen ?? 0) + 1;
+			if (ks.size < m.levels.length) partial.add(m);
+			loadLevels(m, [...ks], () => {
+				if (waiting.length) placeInsts();
+				if (phase === "fill" && partial.has(m) && !m.bafter) {
+					later("geo", 0, (end) => fillModel(m, end));
+					pump();
+				}
+				topModel(m);
+			}, true);
+			return true;
+		},
+		borrow: (r) => borrow?.before(r),
+		gone(r) {
+			if (coarse.delete(r)) {
+				H.unplace?.(r);
+				r.bgoal = void 0;
+			}
+			if (partial.delete(r) || r.bgot) {
+				r.bgot = null;
+				r.bgen = (r.bgen ?? 0) + 1;
+			}
+		},
+		stopped(c) {
+			trimmed.delete(c);
+			c.binst = null;
+			if (c.bafter) {
+				const f = c.bafter;
+				c.bafter = null;
+				f();
+			}
+			c.freedEnd?.();
+			c.freedEnd = null;
+			near.stopped(c);
+			for (const t of [...stands.values()]) if (t.c === c || t.coarse === c || t.fine === c) dropStand(t);
+		},
+		capped: (c) => phase === "hold" && !byCell.has(c) && near.capped(c),
+		pending() {
+			if (phase === "done") return 0;
+			return busy + (phase === "fill" ? queue.length + fly.tex + fly.geo + fly.cell : near.owed());
+		},
+		/** The real opening cameras. */
+		look(more) {
+			if (phase !== "hold") return;
+			eyes = eyes.concat(more);
+			choose();
+			for (const c of trimmed) topCell(c);
+			for (const m of [...partial]) topModel(m);
+			placeInsts();
+			H.plan();
+		},
+		release() {
+			if (phase !== "hold") return;
+			near.end();
+			phase = "fill";
+			fill.phase("fill");
+			const rank = /* @__PURE__ */ new Map();
+			const mark = (o, d) => rank.set(o, Math.min(rank.get(o) ?? 1e400, d));
+			const where = /* @__PURE__ */ new Map();
+			for (const c of H.cells) {
+				const d = Math.max(0, dist(c.x, c.z0) - c.half);
+				for (const g of c.list) mark(H.texs[g], d);
+				for (const id of c.allModels ?? []) {
+					const m = H.models[id];
+					where.set(m, Math.min(where.get(m) ?? 1e400, d));
+					for (const g of m.tex) mark(H.texs[g], d);
+				}
+			}
+			for (const t of stands.values()) if (t.kind === "group") mark(t.fine, -1e3 + dist(t.exact[0], t.exact[1]));
+			else mark(t.fine.m, -1e3 + dist(t.c.x, t.c.z0));
+			if (H.governed) {
+				for (const c of H.cells) if (c.state === IDLE$7 && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) {
+					stat.held++;
+					later("none", Math.max(0, dist(c.x, c.z0) - c.half) + 200, (end) => end(), c);
+				}
+			} else for (const c of H.cells) {
+				if (c.state !== IDLE$7 || byCell.has(c)) continue;
+				const d = Math.max(0, dist(c.x, c.z0) - c.half);
+				if (d >= c.reach + cfg.margin) continue;
+				stat.held++;
+				c.bqueued = true;
+				later("cell", rank.get(c) ?? d + 200, (end) => {
+					c.bqueued = false;
+					c.freedEnd = end;
+					queueMicrotask(() => {
+						if (c.state !== LOADING$5) {
+							c.freedEnd = null;
+							end();
+						}
+					});
+				}, c);
+			}
+			for (const m of partial) later("geo", rank.get(m) ?? (where.get(m) ?? 500) + 100, (end) => fillModel(m, end), m);
+			for (const c of trimmed) later("geo", dist(c.x, c.z0) + 300, (end) => fillCell(c, end), c);
+			for (const t of coarse) {
+				if (H.governed && H.moves(t)) {
+					later("none", 300, (end) => end(), t);
+					continue;
+				}
+				const gain = t.bgoal ?? H.kept(t), d = t.bspots ? 2e3 / (1 + demand(t) * 20) : rank.get(t) ?? 400;
+				later("tex", gain > 0 ? d / (1 + gain * .5) : 1e5 + d, (end) => fillTex(t, end), t);
+			}
+			queue.sort((a, b) => a.rank - b.rank);
+			const known = queue.filter((q) => q.at).map((q) => [q.at, q.rank]);
+			if (H.governed) {
+				queue = queue.filter((q) => q.kind !== "none");
+				fill.defer();
+				H.plan();
+				foresee(known.filter(([r]) => r.type === "tex" || r.levels || r.state !== IDLE$7));
+			} else foresee(known);
+			pump();
+		}
+	};
+}
+/** hookPlan, with the records first pointed at their places in a laid-out build. */
+function hookPlan(make, cfg, F, H) {
+	if (cfg.only) return {
+		W: F,
+		begin(layers) {
+			relocate(cfg.only, cfg.only.base, H, layers);
+			return null;
+		},
+		message: () => false
+	};
+	const K = hookPlan$1(make, cfg, F, H), begin = K.begin;
+	if (cfg.index.layout) K.begin = (layers) => {
+		relocate(cfg.index.layout, cfg.base, H, layers);
+		return begin(layers);
+	};
+	return K;
+}
+/** Worker, before the governor is made. Adjusts its config B in place. */
+function leanPlan(P, B, texs) {
+	if (P.pack) for (const t of texs) t.want ||= "bc7";
+	if (!P.halve) return;
+	B.tex *= 4;
+	B.whole *= 4;
+	B.part = false;
+	if (B.chunk > 1) B.chunk *= 4;
+}
+/** The class that holds `texels` across, never above `full`. */
+const pick = (texels, full) => Math.min(full, classOf(texels));
+// mips-plan.js
+const alias = /* @__PURE__ */ new Map();
+/** Dedupe key of a texture entry. Entries of one source always stay together. */
+function keyOf(a0,a1,a2){return (__bc3.h=1,__bc3.c[0])(a0,a1,a2)}
+/** Records the plan of entry `t` on loader texture `g`. */
+function note(g, t) {
+	if (g.cls < 0) return;
+	const m = t.mips;
+	if (!g.mp) g.mp = {
+		need: 0,
+		where: [],
+		to: 0,
+		base: 0,
+		up: false
+	};
+	if (!m) {
+		g.mp.need = 1e400;
+		g.mp.to = g.mp.base = 3;
+		return;
+	}
+	g.mp.need = Math.max(g.mp.need, m.need);
+	g.mp.to = g.mp.base = Math.max(g.mp.to, m.cls);
+	for (const v of m.where) g.mp.where.push(v);
+}
+/** Class to keep of a texture. */
+const kept = (g) => g.mp && g.cls >= 0 ? Math.min(g.cls, g.mp.to) : g.cls;
+/** Cuts `drop` top levels off an encoded chain. */
+function trim(c, drop) {
+	if (!drop || !c) return c;
+	const o = c.offs[drop];
+	return {
+		...c,
+		buf: c.buf.slice(o),
+		offs: c.offs.slice(drop).map((v) => v - o),
+		...c.spare && { spare: trim(c.spare, drop) }
+	};
+}
+/** Brings a decoded result down to class `to`. */
+async function fit(r, to) {
+	if (!(to >= 0) || to >= r.cls) return r;
+	const e = CLASSES[to];
+	if (r.bitmap) {
+		const b = await createImageBitmap(r.bitmap, {
+			premultiplyAlpha: "none",
+			colorSpaceConversion: "none",
+			resizeWidth: e,
+			resizeHeight: e,
+			resizeQuality: "high"
+		});
+		r.bitmap.close();
+		return {
+			...r,
+			cls: to,
+			bitmap: b,
+			size: e * e * 4
+		};
+	}
+	const c = trim(r, r.cls - to);
+	return {
+		...c,
+		cls: to,
+		size: c.buf.byteLength
+	};
+}
+/**
+* H: { texs, live(t), reload(t, done), changed() }.
+* While moving, textures only rise, so a camera at the edge of the route does not thrash.
+* A settling call (`reset`) also gives back what the new view does not need.
+*/
+function promoter(H) {
+	let flying = 0, raised = 0;
+	const queue = [];
+	const off = (t) => t.mp && H.live(t) && t.had !== kept(t);
+	const ask = (t) => {
+		if (!t.mp.up) {
+			t.mp.up = true;
+			queue.push(t);
+		}
+	};
+	const pump = () => {
+		while (flying < 12 && queue.length) {
+			const t = queue.shift();
+			t.mp.up = false;
+			if (!off(t) || t.mp.busy) continue;
+			flying++;
+			raised++;
+			t.mp.busy = true;
+			H.reload(t, () => {
+				flying--;
+				t.mp.busy = false;
+				if (off(t)) ask(t);
+				pump();
+				H.changed();
+			});
+		}
+	};
+	return {
+		pending: () => flying + queue.length,
+		raised: () => raised,
+		/** After a load that began before the demand changed. */
+		settle(t) {
+			if (off(t)) {
+				ask(t);
+				pump();
+			}
+		},
+		raise({ scale, kept, zoom, at, dir, cone, focal, reset }) {
+			for (const t of H.texs) {
+				const p = t.mp;
+				if (!p || p.need === 1e400) continue;
+				p.base = Math.max(p.base, pick(p.need * (kept ?? scale), t.cls));
+				let to = kept === void 0 ? p.base : Math.max(p.base, pick(p.need * scale, t.cls));
+				if (at) {
+					const w = p.where;
+					let want = p.need * zoom;
+					for (let i = 0; i < w.length; i += 6) {
+						const x = w[i] - at[0], y = w[i + 1] - at[1], z = w[i + 2] - at[2], c = Math.hypot(x, y, z), r = w[i + 3], d = Math.max(1, c - r);
+						if (d > w[i + 5]) continue;
+						if (c > r && Math.acos(Math.max(-1, Math.min(1, (x * dir[0] + y * dir[1] + z * dir[2]) / c))) > cone + Math.asin(r / c)) continue;
+						want = Math.max(want, w[i + 4] * focal / d);
+					}
+					to = Math.max(to, pick(want, t.cls));
+				}
+				if (!reset) to = Math.max(to, p.to);
+				if (to === p.to) continue;
+				p.to = to;
+				if (off(t)) ask(t);
+			}
+			pump();
+			H.changed();
+		}
+	};
+}
+const OPEN = 1e9;
+const SLOTS$1 = [
+	"color",
+	"normal",
+	"orm",
+	"emissive"
+];
+/** Share of the mapped area allowed to be stretched further than the value kept. */
+const STRAY$1 = .02;
+const BINS = 96, LOW = -6, PER = 8;
+const binOf = (s) => Math.max(0, Math.min(95, Math.ceil((Math.log2(s) - LOW) * PER)));
+const valOf = (b) => 2 ** (b / PER + LOW);
+/** What measuring needs of a layer's materials. `map` turns local texture indices into global ones. */
+function materials(a0,a1){return (__bc3.h=1,__bc3.c[1])(a0,a1)}
+const step = (d) => d <= 0 ? 0 : d >= 1e5 ? 255 : 1 + Math.round(Math.log2(d + 1) * 1.5);
+var Rows = class {
+	constructor(grid) {
+		this.grid = grid;
+		this.map = /* @__PURE__ */ new Map();
+	}
+	at(id, x, z, near, far, gx, gz) {
+		const G = this.grid, n = step(near), f = step(far);
+		const cell = G ? (Math.floor(x / G) & 1023) << 10 | Math.floor(z / G) & 1023 : 0;
+		const key = (id * 1048576 + cell) * 4096 + (n & 63) * 64 + (f & 63);
+		let r = this.map.get(key);
+		if (!r) this.map.set(key, r = {
+			id,
+			b: [
+				1e400,
+				1e400,
+				1e400,
+				-1e400,
+				-1e400,
+				-1e400
+			],
+			near,
+			far,
+			gx,
+			gz,
+			bins: new Float32Array(BINS),
+			sum: 0,
+			top: 0
+		});
+		else if (n || f < 255) {
+			const d = Math.hypot(gx - r.gx, gz - r.gz);
+			r.near = Math.min(r.near, Math.max(0, near - d));
+			r.far = Math.max(r.far, far + d);
+		}
+		return r;
+	}
+	grow(r, x0, y0, z0, x1, y1, z1) {
+		const b = r.b;
+		if (x0 < b[0]) b[0] = x0;
+		if (y0 < b[1]) b[1] = y0;
+		if (z0 < b[2]) b[2] = z0;
+		if (x1 > b[3]) b[3] = x1;
+		if (y1 > b[4]) b[4] = y1;
+		if (z1 > b[5]) b[5] = z1;
+	}
+	done() {
+		const out = new Float32Array(this.map.size * 12);
+		let o = 0;
+		for (const r of this.map.values()) {
+			let acc = 0, k = r.top;
+			for (; k > 0; k--) {
+				acc += r.bins[k];
+				if (acc >= r.sum * STRAY$1) break;
+			}
+			out[o] = r.id;
+			out.set(r.b, o + 1);
+			out[o + 7] = valOf(k);
+			out[o + 8] = r.near;
+			out[o + 9] = Math.min(r.far, OPEN);
+			out[o + 10] = r.gx;
+			out[o + 11] = r.gz;
+			o += 12;
+		}
+		return out;
+	}
+};
+/** Adds the rows of instanced models to a cell's own. `levels(i)` lists { near, far, rows } of local model i. */
+function place(rows, inst, levels, grid) {
+	if (!inst.length) return rows;
+	const R = new Rows(grid);
+	for (let i = 0; i < inst.length; i += 7) {
+		const x = inst[i], y = inst[i + 1], z = inst[i + 2], s = inst[i + 3];
+		for (const l of levels(inst[i + 4]) ?? []) {
+			const L = l.rows;
+			if (!L) continue;
+			for (let o = 0; o < L.length; o += 12) {
+				const near = Math.max(inst[i + 5], l.near, L[o + 8]), far = Math.min(inst[i + 6], l.far > 0 ? l.far : OPEN, L[o + 9]);
+				if (near >= far) continue;
+				const r = Math.hypot(Math.max(-L[o + 1], L[o + 4], 0), Math.max(-L[o + 3], L[o + 6], 0)) * s;
+				const e = R.at(L[o], x, z, near, far, x, z);
+				R.grow(e, x - r, y + L[o + 2] * s, z - r, x + r, y + L[o + 5] * s, z + r);
+				const k = binOf(L[o + 7] * s);
+				e.bins[k] += r * r + .01;
+				e.sum += r * r + .01;
+				if (k > e.top) e.top = k;
+			}
+		}
+	}
+	const more = R.done(), out = new Float32Array(rows.length + more.length);
+	out.set(rows);
+	out.set(more, rows.length);
+	return out;
+}
+/** The textures rows name and the box around them. */
+function index(R) {
+	const ids = /* @__PURE__ */ new Set(), b = [
+		1e400,
+		1e400,
+		-1e400,
+		-1e400
+	];
+	for (let o = 0; o < R.length; o += 12) {
+		ids.add(R[o]);
+		b[0] = Math.min(b[0], R[o + 1]);
+		b[1] = Math.min(b[1], R[o + 3]);
+		b[2] = Math.max(b[2], R[o + 4]);
+		b[3] = Math.max(b[3], R[o + 6]);
+	}
+	return {
+		R,
+		ids: Int32Array.from(ids),
+		b,
+		w: new Float32Array(ids.size),
+		h: new Float32Array(ids.size),
+		s: new Float32Array(ids.size),
+		x: NaN,
+		z: NaN,
+		y: NaN
+	};
+}
+const CLOSE$1 = 1.5, LEAD = 16;
+/**
+* Largest stretch over distance per texture, into `want` along the way from (x, z) by (ax, az) and into `here` from
+* (x, z) alone. Multiplied by the focal length in pixels this is texels across.
+*/
+function scan(R, x, y, z, ax, az, want, here, seen) {
+	const len2 = ax * ax + az * az;
+	for (let o = 0; o < R.length; o += 12) {
+		const id = R[o], s = R[o + 7];
+		const x0 = R[o + 1], y0 = R[o + 2], z0 = R[o + 3], x1 = R[o + 4], y1 = R[o + 5], z1 = R[o + 6];
+		const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0, dz = z < z0 ? z0 - z : z > z1 ? z - z1 : 0;
+		const d = Math.max(CLOSE$1, Math.sqrt(dx * dx + dy * dy + dz * dz));
+		const near = R[o + 8] * .92, far = R[o + 9] * 1.08, banded = near > 0 || far < 1e9;
+		const g = banded ? Math.hypot(x - R[o + 10], z - R[o + 11]) : 0;
+		let v = 0;
+		if (!banded || g >= near && g < far) {
+			v = s / d;
+			if (v > here[id]) here[id] = v;
+			if (seen) {
+				const w = x1 - x0, h = y1 - y0, l = z1 - z0;
+				seen[id] += Math.min(1, (w * h + h * l + w * l) / (4 * d * d)) + .02;
+			}
+		} else if (g >= near - LEAD && g < far + LEAD) v = s / d;
+		if (len2 > 0) {
+			let t = (((x0 + x1) / 2 - x) * ax + ((z0 + z1) / 2 - z) * az) / len2;
+			t = t < 0 ? 0 : t > 1 ? 1 : t;
+			const px = x + ax * t, pz = z + az * t;
+			const qx = px < x0 ? x0 - px : px > x1 ? px - x1 : 0, qz = pz < z0 ? z0 - pz : pz > z1 ? pz - z1 : 0;
+			const e = s / Math.max(CLOSE$1, Math.sqrt(qx * qx + dy * dy + qz * qz));
+			if (e > v) {
+				if (!banded) v = e;
+				else {
+					const g1 = Math.hypot(x + ax - R[o + 10], z + az - R[o + 11]), gm = Math.hypot(px - R[o + 10], pz - R[o + 11]);
+					if (Math.max(g, g1) >= near - LEAD && Math.min(g, g1, gm) < far + LEAD) v = e;
+				}
+			}
+		}
+		if (v > want[id]) want[id] = v;
+	}
+}
+/** A texture's spots, seven numbers each, or null without any. A flat list is read six numbers a spot. */
+function spotsOf(a0){return (__bc3.h=1,__bc3.c[2])(a0)}
+/** Most metres of look-ahead taken off a spot's distance in every direction. */
+const LEADMAX = 20;
+/**
+* Demand of one texture's spots, as stretch over distance. Returns [ahead, here, seen]: `ahead` also covers the way
+* (ax, az) the eye is travelling; `seen` weighs how much of the view the texture covers and whether it lies in front.
+*/
+function spotDemand(S, x, y, z, lead, fx, fz, out, ax = 0, az = 0) {
+	let a = 0, h = 0, seen = 0;
+	const len2 = ax * ax + az * az;
+	for (let i = 0; i < S.length; i += 7) {
+		const dx = S[i] - x, dy = S[i + 1] - y, dz = S[i + 2] - z, r = S[i + 3], s = S[i + 4], far = S[i + 5], near = S[i + 6];
+		const c = Math.sqrt(dx * dx + dy * dy + dz * dz), d = Math.max(1, c - r);
+		if (d <= far) {
+			const v = s / Math.max(near, d);
+			if (v > h) h = v;
+			const cover = Math.min(1, r * r / Math.max(1, c * c)) + .02, front = c <= r || dx * fx + dz * fz > -.2 * c ? 1 : .5;
+			seen += cover * front;
+		}
+		let e = Math.max(1, d - Math.min(lead, LEADMAX, d / 4));
+		if (len2 > 0) {
+			let t = (dx * ax + dz * az) / len2;
+			t = t < 0 ? 0 : t > 1 ? 1 : t;
+			const qx = dx - ax * t, qz = dz - az * t, q = Math.max(1, Math.sqrt(qx * qx + dy * dy + qz * qz) - r);
+			if (q < e) e = q;
+		}
+		if (e <= far) {
+			const v = s / Math.max(near, e);
+			if (v > a) a = v;
+		}
+	}
+	out[0] = a;
+	out[1] = h;
+	out[2] = seen;
+	return out;
+}
+/** Calls `mark(i)` for each texture of layer L that holds many pictures in one: leaves and shop signs. */
+function atlases(L, mark) {
+	(L.textures ?? []).forEach((t, i) => {
+		if ((t.kind ?? "color") === "color" && /atlas|^signs\//i.test(t.name ?? "")) mark(i);
+	});
+	for (const m of L.materials ?? []) {
+		const i = m.tex?.color;
+		if (i >= 0 && (m.family === "foliage" || m.family === 3)) mark(i);
+	}
+}
+/** Lowers the largest class each texture may take. */
+function capTextures(texs, P) {
+	for (const t of texs) if (t.cls >= 0) t.cls = Math.min(t.cls, t.atlas ? P.atlas : P.tex);
+}
+/** Steps the governor may take on top of the fixed scale. */
+const steps = (lods, base) => lods.filter((s) => s === 1 || s * base <= 3.000001);
+/**
+* Reach of a cell under the fixed scale `base` and the governor's `s`. `c.ends` already holds `base`.
+* Before its bands are known, room is left for anchors outside the cell.
+*/
+function reachAt(c, s, base) {
+	if (c.ends === void 0) return Math.min(c.reach, c.reach / (base * s) + 16);
+	return c.ends * base >= 1e9 ? c.reach : Math.min(c.reach, c.ends / s + c.past);
+}
+/**
+* Fits the planner's tables to preset P before the governor is made. Levels appear sooner under `base`, so their
+* textures are wanted from nearer; far edges stay, to be safe. Returns a function that wraps the governor.
+*/
+function fitPlan(P, base, texs, tell) {
+	capTextures(texs, P);
+	if (!(base > 1)) return (gov) => gov;
+	for (const t of texs) for (const S of t.spots ?? []) for (let i = 0; i < S.length; i += 7) S[i + 6] /= base;
+	return (gov) => {
+		const { keep, ready } = gov;
+		const known = (c) => {
+			if (c.ends === void 0 || c.presetTold) return;
+			c.presetTold = true;
+			const r = reachAt(c, 1, base);
+			if (r < reachAt({ reach: c.reach }, 1, base)) tell({
+				op: "reach",
+				id: c.id,
+				r
+			});
+		};
+		gov.keep = (c) => {
+			const k = keep(c);
+			known(c);
+			return k;
+		};
+		gov.ready = (c) => {
+			ready(c);
+			known(c);
+		};
+		return gov;
+	};
+}
+// scale-index.js
+const IDLE$6 = 0;
+/** Furthest the planner looks ahead, and how far the eye may move before the candidates are gathered again. */
+const AHEAD$1 = 400, DRIFT = 128;
+/** Below this many cells a plain scan is as good. */
+const FEW = 2048;
+/**
+* Returns (x, z, opening) => the cells a plan at (x, z) must look at, in their original order: every cell that
+* may come into reach, every cell not idle, and every cell an opening load may want.
+*/
+function nearby(cells, active, margin) {
+	if (cells.length < FEW) return () => cells;
+	const n = cells.length, X = new Float64Array(n), Z = new Float64Array(n), E = new Float64Array(n);
+	cells.forEach((c, i) => {
+		X[i] = c.x;
+		Z[i] = c.z0;
+		E[i] = c.half + c.reach + margin + AHEAD$1 + DRIFT + 1;
+		c.slot = i;
+	});
+	const mark = new Uint8Array(n), ids = new Int32Array(n);
+	const extra = [];
+	let ax = NaN, az = NaN, base = [], list = [], held = null;
+	function gather(x, z) {
+		for (let k = 0; k < base.length; k++) mark[base[k]] = 0;
+		base = [];
+		ax = x;
+		az = z;
+		for (let i = 0; i < n; i++) if (Math.abs(x - X[i]) < E[i] && Math.abs(z - Z[i]) < E[i]) {
+			base.push(i);
+			mark[i] = 1;
+		}
+		list = base.map((i) => cells[i]);
+		held = null;
+	}
+	return (x, z, O) => {
+		if (!(Math.abs(x - ax) < DRIFT && Math.abs(z - az) < DRIFT)) gather(x, z);
+		extra.length = 0;
+		for (const c of active) if (c.slot !== void 0 && !mark[c.slot] && c.state !== IDLE$6) extra.push(c.slot);
+		if (O?.holding) {
+			for (let i = 0; i < n; i++) if (!mark[i] && cells[i].state === IDLE$6 && O.wants?.(cells[i])) extra.push(i);
+		}
+		if (!extra.length) return list;
+		const key = extra.join();
+		if (held?.key === key) return held.list;
+		ids.set(base);
+		ids.set(extra, base.length);
+		const all = ids.subarray(0, base.length + extra.length).sort();
+		held = {
+			key,
+			list: Array.from(all, (i) => cells[i])
+		};
+		return held.list;
+	};
+}
+/**
+* The models and textures that may be held, so that counting skips the rest of the map. `note(r)` must hear of
+* every resource before it is acquired. Without `on` every resource is visited.
+*/
+function heldSet(models, texs, on) {
+	if (!on) return {
+		note() {},
+		mark() {},
+		models: () => models,
+		texs: () => texs
+	};
+	const M = [], T = [];
+	const add = (list, r) => {
+		if (!r.noted) {
+			r.noted = true;
+			list.push(r);
+		}
+	};
+	const prune = (list, keep) => {
+		let w = 0;
+		for (let i = 0; i < list.length; i++) {
+			const r = list[i];
+			if (keep(r)) list[w++] = r;
+			else r.noted = false;
+		}
+		list.length = w;
+		return list;
+	};
+	return {
+		note(r) {
+			add(r.type === "tex" ? T : M, r);
+		},
+		mark(m) {
+			add(M, m);
+		},
+		models: () => prune(M, (m) => m.refs > 0 || m.in),
+		texs: () => prune(T, (t) => t.refs > 0 || t.state === 1)
+	};
+}
+// exitres-plan.js
+/** Levels of detail by tier, finest first. */
+const RANK = {
+	full: 0,
+	close: 0,
+	near: 1,
+	mid: 2,
+	far: 3,
+	distant: 4
+};
+/** Tiers that only add to another. */
+const EXTRA = /* @__PURE__ */ new Set([
+	"shadow",
+	"roof",
+	"detail"
+]);
+const rankOf = (e) => EXTRA.has(e.tier) ? -1 : RANK[e.tier] ?? 0;
+const keysOf = (e) => [...new Set([...e.objects ?? [], ...e.iobjects ?? []].map((r) => r[0]))];
+/**
+* Returns find(keys), a Map of the cells holding the finest level of each key per layer to whether that cell holds
+* nothing of anyone else's. `cells` is in the order of the layers' entries.
+*/
+function finder(layers, cells) {
+	let index = null;
+	const build = () => {
+		index = /* @__PURE__ */ new Map();
+		let i = 0;
+		layers.forEach((L, l) => {
+			for (const e of L.cells ?? []) {
+				if (!(e.len > 0)) continue;
+				const c = cells[i++], r = rankOf(e);
+				if (r < 0 || !c || !(e.objects || e.iobjects)) continue;
+				const keys = keysOf(e);
+				for (const k of keys) {
+					if (!/^[bho]:/.test(k)) continue;
+					let m = index.get(k);
+					if (!m) index.set(k, m = /* @__PURE__ */ new Map());
+					const g = m.get(l), one = {
+						c,
+						keys
+					};
+					if (!g || r < g.r) m.set(l, {
+						r,
+						list: [one]
+					});
+					else if (r === g.r) g.list.push(one);
+				}
+			}
+		});
+	};
+	return (keys) => {
+		if (!index) build();
+		const out = /* @__PURE__ */ new Map(), mine = new Set(keys);
+		for (const k of keys) for (const g of index.get(k)?.values() ?? []) for (const o of g.list) out.set(o.c, o.keys.every((q) => mine.has(q) || !/^[bh]:/.test(q)));
+		return out;
+	};
+}
+/** `find(keys)` gives the cells to hold. */
+function keeper$1(find, models) {
+	const K = {
+		on: false,
+		at: null,
+		cells: /* @__PURE__ */ new Map(),
+		tex: /* @__PURE__ */ new Set(),
+		stats: {
+			holds: 0,
+			cells: 0,
+			tex: 0,
+			live: 0
+		},
+		set(h) {
+			K.cells = h?.keys?.length && h.at ? find(h.keys) : /* @__PURE__ */ new Map();
+			K.on = K.cells.size > 0;
+			K.at = K.on ? h.at : null;
+			K.tex = /* @__PURE__ */ new Set();
+			K.mine = /* @__PURE__ */ new Set();
+			if (K.on) {
+				K.stats.holds++;
+				K.gather();
+			}
+			K.stats.cells = K.cells.size;
+			K.stats.tex = K.tex.size;
+			K.stats.live = 0;
+		},
+		has: (c) => K.on && K.cells.has(c),
+		/** Whether a texture belongs to cells of the held building alone, which keep their detail longest. */
+		own: (t) => K.on && K.mine.has(t.id),
+		mine: /* @__PURE__ */ new Set(),
+		/** Collects the textures of held cells, which models name only once decoded. */
+		gather() {
+			let live = 0;
+			for (const [c, own] of K.cells) {
+				if (c.state === 2) live++;
+				const take = (i) => {
+					K.tex.add(i);
+					if (own) K.mine.add(i);
+				};
+				for (const i of c.list ?? []) take(i);
+				for (const i of c.tex ?? []) take(i);
+				for (const m of c.models ?? []) for (const i of models[m]?.tex ?? []) take(i);
+			}
+			K.stats.tex = K.tex.size;
+			K.stats.live = live;
+		}
+	};
+	return K;
+}
+// roam-plan.js
+const IDLE$5 = 0, LOADING$4 = 1, LIVE$5 = 2;
+/** Share of each geometry arena filled; the rest absorbs fragmentation. */
+const FILL = .9;
+/** Share of the texture budget planned for, and the share below which trimming ends. */
+const HIGH = .97, LOOSE$1 = .94;
+/** Seconds looked ahead for texture detail, metres at most, and metres of slack all round. */
+const SOON$1 = 3.5, FURTHEST = 80, REST = 6;
+/**
+* Hysteresis. A resident level is wanted until demand falls `STICK` times below it, counts `KEEP` times as much as
+* one still to fetch, and under pressure a new level must be wanted `ENTER` times over.
+*/
+const STICK = 2, KEEP = 3, ENTER = 1.1;
+/** Seconds before unneeded detail goes, and the share of the budget below which it stays. */
+const PATIENCE$1 = 10, CALM$1 = .9;
+/** Extra demand taken when a texture is raised, so that it is raised less often. */
+const AHEAD = 1.3;
+/** Raises under way at once, and raises and bytes per second. */
+const FLYING$1 = 16, RATE$1 = 120, FLOW = 8e7;
+/** Seconds between looks at demand, and metres moved before one is due. */
+const EVERY$1 = 1, STEP = 5;
+/** Steps by which level distances are drawn in when geometry runs short, before any cell is given up. */
+const LODS = [
+	1,
+	1.15,
+	1.3,
+	1.5,
+	1.75,
+	2,
+	2.4
+];
+/** While geometry is well inside its budget, cells stay this many metres, or this share of their reach, longer. */
+const LINGER = 40, LINGER_SHARE = .1, ROOMY = .8;
+/** How much nearer a waiting cell must be to displace a resident one. */
+const SWAP = .8;
+const chain$1 = (a0,a1)=>{return (__bc4.h=1,__bc4.c[0])(a0,a1)};
+const BC$1 = CLASSES.map((_, c) => chain$1(c, false)), RAW$1 = CLASSES.map((_, c) => chain$1(c, true));
+/** Bytes of one extension array, as roam-pool.js makes them. The first array of each class is sized to the opening view. */
+const chunkFor = (budget, slots) => Math.max(12e6, Math.min(32e6, budget / Math.max(4, slots - 4)));
+const chunkLayers = (chunk, per) => Math.max(1, Math.min(2048, Math.floor(chunk / per)));
+const dist$2 = (c, x, z) => {
+	const dx = Math.max(Math.abs(x - c.x) - c.half, 0), dz = Math.max(Math.abs(z - c.z0) - c.half, 0);
+	return Math.sqrt(dx * dx + dz * dz);
+};
+const sum = (g) => g[0] * 32 + g[1] * 4 + g[2] * 64 + g[3] * 64;
+/** Guessed arena use [verts, idx, clusters, insts] of a piece entry. */
+function guessGeo(a0,a1){return (__bc4.h=1,__bc4.c[1])(a0,a1)}
+/** Fastest real travel in m/s, metres a step may cover regardless, and the quickest gain in speed in m/s². */
+const FASTEST = 90, NUDGE = 2.5, GAIN = 25;
+/** Whether a step of `d` metres in `dt` seconds is a placement. */
+const hopped = (d, dt) => d > NUDGE && d > FASTEST * Math.max(dt, 1 / 60);
+/**
+* Velocity of what the planner follows. A placement, whether by a settle or by a step no vehicle could make,
+* counts as standing, so that being put somewhere loads nothing ahead.
+*/
+function tracker() {
+	let x0 = 0, z0 = 0, t0 = -1, vx = 0, vz = 0, placed = 0;
+	return {
+		get placed() {
+			return placed;
+		},
+		/** Returns [vx, vz]. */
+		at(x, z, t, still, hop) {
+			const dt = t - t0, dx = x - x0, dz = z - z0, d = Math.hypot(dx, dz);
+			if (still || hop || t0 < 0 || dt < 0 || hopped(d, dt)) {
+				if (!still && t0 >= 0) placed++;
+				vx = vz = 0;
+			} else if (dt > .001) {
+				const k = 1 - Math.exp(-dt / .4);
+				let ax = (dx / dt - vx) * k, az = (dz / dt - vz) * k;
+				const a = Math.hypot(ax, az), most = GAIN * dt;
+				if (a > most && Math.hypot(vx + ax, vz + az) > Math.hypot(vx, vz)) {
+					ax *= most / a;
+					az *= most / a;
+				}
+				vx += ax;
+				vz += az;
+			} else if (d > .01) return [vx, vz];
+			x0 = x;
+			z0 = z;
+			t0 = t;
+			return [vx, vz];
+		}
+	};
+}
+/**
+* H: { cells, models, texs, active, start, stop, hurry, full, reload(t, done), lower(t, cls) | null, changed(), booting() }
+* B: { box, speed, geo: [verts, idx, clusters, insts], tex: bytes, focal, fixed, plain }
+*/
+const governor = (H, B, cfg, opening = () => null) => cfg.homehop ? cfg.homehop.wrap(govern$1, H, B, cfg, opening, cfg.homehop) : govern$1(H, B, cfg, opening);
+function govern$1(H, B, cfg, opening) {
+	const coarse = (t) => !!opening()?.coarse?.(t);
+	const { cells, models, texs, active } = H;
+	const [x0, z0, x1, z1] = B.box ?? [
+		-1e9,
+		-1e9,
+		1e9,
+		1e9
+	];
+	const clampX = (x) => Math.min(x1, Math.max(x0, x)), clampZ = (z) => Math.min(z1, Math.max(z0, z));
+	let budget = B.tex;
+	const room = B.geo.map((n) => n * FILL), whole = (B.space ?? sum(B.geo)) * FILL;
+	let space = whole;
+	const st = {
+		raised: 0,
+		lowered: 0,
+		shed: 0,
+		held: 0,
+		cut: 0,
+		short: 0,
+		late: 0,
+		back: 0,
+		jumps: 0,
+		over: 0,
+		geo: 0,
+		peakGeo: 0,
+		tex: 0,
+		peakTex: 0,
+		scale: 1,
+		reach: 1,
+		lod: 1,
+		peakLod: 1,
+		thinned: 0,
+		partial: 0,
+		whole: 0
+	};
+	const geo = [
+		0,
+		0,
+		0,
+		0
+	], add = [
+		0,
+		0,
+		0,
+		0
+	];
+	const want = new Float32Array(texs.length), here = new Float32Array(texs.length), tw = new Float32Array(texs.length), th = new Float32Array(texs.length);
+	let easedG = 0, flow = FLOW, eye = [
+		0,
+		0,
+		0
+	], ax = 0, az = 0, now = 0, focal = B.focal, k = 1, used = 0, reach = 1;
+	let looked = -1e9, lx = 1e9, lz = 1e9, dirty = true, flying = 0, queue = [], credit = RATE$1, paid = 0, owed = false, mark = 0;
+	let fix = 1, seenG = 0, seenR = 0;
+	const seen = new Float32Array(texs.length), ts = new Float32Array(texs.length), vis = new Float32Array(texs.length).fill(1), got = [
+		0,
+		0,
+		0
+	];
+	let lead = 0, fx = 0, fz = 0;
+	const told = [];
+	for (const t of texs) {
+		t.mp = {
+			to: Math.max(0, t.cls),
+			cut: 0,
+			busy: false,
+			since: -1,
+			late: false
+		};
+		if (t.spots && !t.whole) {
+			const S = new Float32Array(t.spots.reduce((a, s) => a + s.length, 0));
+			let o = 0;
+			for (const s of t.spots) {
+				S.set(s, o);
+				o += s.length;
+			}
+			t.spots = S;
+			told.push(t);
+		} else t.spots = null;
+	}
+	const kindW = (t) => t.kind === "color" ? 1 : .8;
+	const pin = keeper$1(finder(cfg.homehop?.layers ?? [], cells), models, texs), there = [
+		0,
+		0,
+		0
+	];
+	st.exitres = pin.stats;
+	function spot(t) {
+		spotDemand(t.spots, eye[0], eye[1], eye[2], lead, fx, fz, got, ax, az);
+		want[t.id] = got[0];
+		here[t.id] = got[1];
+		seen[t.id] = got[2];
+		if (pin.on && pin.tex.has(t.id)) {
+			spotDemand(t.spots, pin.at[0], pin.at[1], pin.at[2], lead, fx, fz, there);
+			want[t.id] = Math.max(want[t.id], there[0]);
+			here[t.id] = Math.max(here[t.id], there[1]);
+			seen[t.id] = Math.max(seen[t.id], there[2]);
+		}
+	}
+	/** Share of the trimming a texture takes: the least visible give way first. */
+	const weigh = (t) => {
+		vis[t.id] = kindW(t) * (.7 + .6 * Math.min(1, Math.sqrt(seen[t.id] / .5)));
+	};
+	const size = (t, c) => c < 0 ? 0 : (B.plain || (t.raw ?? t.want === "rgba") ? RAW$1 : BC$1)[c];
+	const PER = B.plain ? RAW$1 : BC$1, CH = PER.map((p) => chunkLayers(B.chunk ?? chunkFor(B.tex, 24), p));
+	const n = [
+		0,
+		0,
+		0,
+		0
+	], m = [
+		0,
+		0,
+		0,
+		0
+	];
+	let extra = 0;
+	const alloc = (N) => {
+		let s = extra;
+		for (let c = 0; c < 4; c++) if (N[c] > 0) s += (N[c] + CH[c] / 2) * PER[c];
+		return s;
+	};
+	const tally = (N, t, c, d) => {
+		if (c >= 0) N[c] += d;
+	};
+	const after = (c, to) => {
+		n[c]--;
+		n[to]++;
+		const s = alloc(n);
+		n[c]++;
+		n[to]--;
+		return s;
+	};
+	const clsOf = (t) => t.cls < 0 ? -1 : Math.min(t.cls, t.mp.to);
+	const held = (t) => t.refs > 0 || t.state === LOADING$4;
+	const need = (t, s = 1) => B.fixed || t.whole ? t.cls : Math.min(t.cls, classOf(want[t.id] * focal * s));
+	/** How much it would show to give up class c of a texture. */
+	const shows = (t, c) => (t.whole || pin.own(t) ? 8 : Math.min(6, want[t.id] * focal / CLASSES[c - 1])) * vis[t.id];
+	/** The class a texture should have: what it needs, less the levels trimming took. */
+	const goalOf = (t, s = 1) => {
+		const c = need(t);
+		return t.mp.cut ? Math.max(0, c - t.mp.cut) : s > 1 ? need(t, s) : c;
+	};
+	const gOf = (o, i) => i === 0 && !o.real ? o.g[0] * fix : o.g[i];
+	function learn(o, g) {
+		if (!o.real && o.g[0] > 0) {
+			seenG += o.g[0];
+			seenR += g[0];
+			if (seenG > 1e5) fix = Math.min(1.6, Math.max(.4, seenR / seenG));
+		}
+		o.g = g;
+		o.real = true;
+	}
+	const kept = heldSet(models, texs, !!H.tracks);
+	function count() {
+		geo.fill(0);
+		used = 0;
+		n.fill(0);
+		extra = 0;
+		for (const c of active) {
+			if (c.state !== LOADING$4 && c.state !== LIVE$5) continue;
+			const e = c.est ??= [
+				0,
+				0,
+				0,
+				0
+			];
+			for (let i = 0; i < 4; i++) geo[i] += e[i] = gOf(c, i);
+			if (c.state === LOADING$4 && !c.piece && c.uses) for (const m of c.uses) {
+				const M = models[m];
+				if (!M.refs && M.mark !== mark) {
+					M.mark = mark;
+					for (let i = 0; i < 3; i++) geo[i] += gOf(M, i);
+				}
+			}
+		}
+		mark++;
+		for (const m of kept.models()) {
+			m.in = m.refs > 0;
+			if (m.in) for (let i = 0; i < 3; i++) geo[i] += gOf(m, i);
+		}
+		for (const t of kept.texs()) if (held(t) && !t.mp.waiting) take(t, clsOf(t), 1);
+	}
+	function take(t, c, d) {
+		if (c < 0) return;
+		used += d * size(t, c);
+		n[c] += d;
+		if (!B.plain && (t.raw ?? t.want === "rgba")) extra += d * (RAW$1[c] - BC$1[c]);
+	}
+	const move = (t, c, to) => {
+		take(t, c, -1);
+		take(t, to, 1);
+	};
+	function cost(c) {
+		for (let i = 0; i < 4; i++) add[i] = gOf(c, i);
+		for (const m of c.uses ?? []) {
+			const M = models[m];
+			if (!M.refs) for (let i = 0; i < 3; i++) add[i] += gOf(M, i);
+		}
+		return add;
+	}
+	const fits = (a, share = 1) => sum(geo) + sum(a) <= space * share && (!a[3] || geo[3] + a[3] <= room[3]);
+	const over = () => sum(geo) > space || geo[3] > room[3];
+	let li = 0, shown = 1, lodAt = -1e9;
+	const fixed = cfg.preset && B.base > 1 ? B.base : 0;
+	const lods = H.lod ? fixed ? steps(LODS, fixed) : LODS : [1];
+	/** Reach of a cell with level distances scaled by `s`. */
+	const reachAt$1 = (c, s) => fixed ? reachAt(c, s, fixed) : s === 1 ? c.reach : Math.min(c.reach, c.ends === void 0 ? c.reach / s : c.ends / s + c.past);
+	const R = (c) => reachAt$1(c, lods[li]);
+	const rank = (c) => pin.has(c) ? 0 : c.d / Math.max(R(c), 1);
+	const on = (c) => c.state === LOADING$4 || c.state === LIVE$5;
+	function endsOf(c) {
+		if (!c.band) return;
+		let f = c.band.far;
+		const I = c.band.inst;
+		for (let i = 0; i < I.length; i += 2) {
+			const M = I[i] < c.nModel ? models[c.modelBase + I[i]] : null;
+			if (!M) continue;
+			let top = 0;
+			for (const l of M.levels) top = Math.max(top, Math.min(l.far > 0 ? l.far : 1e9, l.ends ?? 1e9));
+			f = Math.max(f, Math.min(I[i + 1], top));
+		}
+		const b = c.band.box ?? [
+			c.x,
+			c.z0,
+			c.x,
+			c.z0
+		];
+		c.past = 8 + Math.hypot(Math.max(0, c.x - b[0] - c.half, b[2] - c.x - c.half), Math.max(0, c.z0 - b[1] - c.half, b[3] - c.z0 - c.half));
+		c.ends = f * 1.1 / (B.base ?? 1);
+		c.band = null;
+	}
+	const show = (s) => {
+		if (s !== shown) {
+			shown = s;
+			H.lod(s);
+		}
+		st.lod = s;
+		st.peakLod = Math.max(st.peakLod, s);
+	};
+	if (fixed && H.lod && cfg.preset.most) lods.splice(0, lods.length, ...LODS.filter((s) => s === 1 || s * fixed <= cfg.preset.most));
+	/** Draws level distances in one step and lets go of cells that then show nothing. */
+	function coarsen(keep) {
+		if (li >= lods.length - 1 || opening()?.holding) return false;
+		li++;
+		lodAt = now;
+		dirty = true;
+		show(Math.max(shown, lods[li]));
+		for (const c of [...active]) if (c !== keep && on(c) && c.d >= R(c) + cfg.margin && !opening()?.keeps?.(c) && !pin.has(c)) {
+			if (H.stop(c) !== false) st.thinned++;
+		}
+		count();
+		return true;
+	}
+	function look(all) {
+		want.fill(0);
+		here.fill(0);
+		seen.fill(0);
+		const [x, y, z] = eye;
+		for (const c of active) {
+			if (!c.rows || c.state !== LOADING$4 && c.state !== LIVE$5) continue;
+			if (c.ix?.R !== c.rows) c.ix = index(c.rows);
+			const I = c.ix, b = I.b;
+			const d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
+			if (all || !(Math.hypot(x - I.x, y - I.y, z - I.z) < Math.max(1, (d - 40) * .1))) {
+				scan(c.rows, x, y, z, ax, az, tw, th, ts);
+				for (let i = 0; i < I.ids.length; i++) {
+					const id = I.ids[i];
+					I.w[i] = tw[id];
+					I.h[i] = th[id];
+					I.s[i] = ts[id];
+					tw[id] = th[id] = ts[id] = 0;
+				}
+				I.x = x;
+				I.y = y;
+				I.z = z;
+			}
+			for (let i = 0; i < I.ids.length; i++) {
+				const id = I.ids[i];
+				if (I.w[i] > want[id]) want[id] = I.w[i];
+				if (I.h[i] > here[id]) here[id] = I.h[i];
+				seen[id] += I.s[i];
+			}
+		}
+		if (pin.on) {
+			pin.gather();
+			for (const c of pin.cells.keys()) if (c.rows && on(c)) scan(c.rows, pin.at[0], pin.at[1], pin.at[2], 0, 0, want, here);
+		}
+		for (const t of told) if (t.refs > 0) spot(t);
+		looked = now;
+		lx = eye[0];
+		lz = eye[2];
+		dirty = false;
+	}
+	/** Rows of a cell once its models are measured. */
+	function rowsOf(c) {
+		if (!c.own) return;
+		if (!c.inst?.length) {
+			c.rows = c.own;
+			return;
+		}
+		c.rows = place(c.own, c.inst, (i) => i < c.nModel ? models[c.modelBase + i]?.levels : null, c.grid);
+	}
+	function lower(t, to) {
+		const c = clsOf(t);
+		if (to >= c) return;
+		move(t, c, to);
+		t.mp.to = to;
+		t.mp.since = -1;
+		if (t.state !== LIVE$5) return;
+		st.lowered++;
+		if (H.lower) {
+			t.had = to;
+			H.lower(t, to);
+		} else ask(t);
+	}
+	function ask(t) {
+		t.mp.busy = true;
+		queue.push(t);
+	}
+	function pump() {
+		const most = H.booting() ? 48 : FLYING$1;
+		while (flying < most && queue.length) {
+			const t = queue.shift();
+			if (t.state !== LIVE$5 || t.had === clsOf(t) || coarse(t)) {
+				t.mp.busy = false;
+				continue;
+			}
+			flying++;
+			H.reload(t, () => {
+				flying--;
+				t.mp.busy = false;
+				owed = true;
+				pump();
+				H.changed();
+			});
+		}
+	}
+	const heapOf = () => {
+		const heap = [];
+		return {
+			get size() {
+				return heap.length;
+			},
+			push(v, t) {
+				const e = [v, t];
+				let i = heap.push(e) - 1;
+				while (i) {
+					const j = i - 1 >> 1;
+					if (heap[j][0] <= v) break;
+					heap[i] = heap[j];
+					i = j;
+				}
+				heap[i] = e;
+			},
+			pop() {
+				const top = heap[0], e = heap.pop();
+				if (heap.length) {
+					let i = 0;
+					for (;;) {
+						let j = 2 * i + 1;
+						if (j >= heap.length) break;
+						if (j + 1 < heap.length && heap[j + 1][0] < heap[j][0]) j++;
+						if (heap[j][0] >= e[0]) break;
+						heap[i] = heap[j];
+						i = j;
+					}
+					heap[i] = e;
+				}
+				return top;
+			}
+		};
+	};
+	/**
+	* Chooses each texture's class. A resident level counts for more than one still to be fetched, so levels stay
+	* put unless another texture needs the room clearly more. Over budget, levels go one at a time from whichever
+	* texture shows it least.
+	*/
+	const setCut = (t, c) => {
+		if (c < t.mp.cut) t.mp.freed = now;
+		t.mp.cut = c;
+	};
+	function trim(live, hard) {
+		m.fill(0);
+		for (const t of live) tally(m, t, t.mp.need = need(t), 1);
+		const full = alloc(m);
+		st.demand = m.reduce((s, v, c) => s + v * PER[c], extra);
+		const free = full <= budget * (k < 1 && !hard ? LOOSE$1 : HIGH);
+		m.fill(0);
+		for (const t of live) {
+			const p = t.mp, c = clsOf(t), res = t.state === LIVE$5 || t.state === LOADING$4 && !p.waiting;
+			p.res = res ? c : -1;
+			let g = p.need;
+			if (res && c > g && !hard) g = Math.min(c, need(t, STICK));
+			else if (res && c < g && !hard && !free && need(t, 1 / ENTER) <= c) g = c;
+			p.goal = g;
+			tally(m, t, g, 1);
+		}
+		let sum = alloc(m);
+		if (free && sum <= budget * HIGH) {
+			for (const t of live) t.mp.cut = 0;
+			k = 1;
+			return;
+		}
+		const limit = budget * (free ? HIGH : .955);
+		if (sum > budget * HIGH) {
+			const H2 = heapOf(), score = (t, c) => shows(t, c) * (c <= t.mp.res ? KEEP : 1);
+			for (const t of live) if (t.mp.goal > 0) H2.push(score(t, t.mp.goal), t);
+			while (sum > limit && H2.size) {
+				const t = H2.pop()[1], c = t.mp.goal--;
+				m[c]--;
+				m[c - 1]++;
+				sum = alloc(m);
+				if (c > 1) H2.push(score(t, c - 1), t);
+			}
+		}
+		for (const t of live) setCut(t, Math.max(0, t.mp.need - t.mp.goal));
+		k = free ? 1 : Math.min(.999, sum / full);
+	}
+	/** Brings what is held under `limit`, least visible first. */
+	function squeeze(live, limit) {
+		if (alloc(n) <= limit) return;
+		const list = live.filter((t) => clsOf(t) > 0 && !t.mp.busy && !t.mp.waiting && !coarse(t));
+		for (let round = 0; round < 3 && alloc(n) > limit; round++) {
+			for (const t of list) t.mp.miss = clsOf(t) > 0 ? shows(t, clsOf(t)) : 1e400;
+			list.sort((a, b) => a.mp.miss - b.mp.miss);
+			for (const t of list) {
+				if (alloc(n) <= limit) break;
+				const c = clsOf(t), g = goalOf(t);
+				if (c > 0 && (round > 0 || c > g)) lower(t, round > 0 ? c - 1 : g);
+			}
+		}
+	}
+	function choose(hard, keep) {
+		if (B.fixed) return;
+		const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
+		for (const t of live) weigh(t);
+		trim(live, hard && !keep);
+		const roomy = k === 1 && alloc(n) < budget * CALM$1;
+		const ups = [], idle = [];
+		for (const t of live) {
+			const p = t.mp, c = clsOf(t), goal = p.goal;
+			if (t.state === LOADING$4) {
+				if (goal < c && !p.waiting) lower(t, goal);
+				continue;
+			}
+			if (t.state !== LIVE$5 || p.busy || coarse(t)) continue;
+			if (p.hold > now && goal > c) continue;
+			const due = t.whole ? goal : Math.min(goal, classOf(here[t.id] * focal * .7));
+			if (!hard && c < due) {
+				if (!p.late) {
+					p.late = true;
+					st.late++;
+					if (now - (p.freed ?? -99) < 3) st.back++;
+				}
+			} else p.late = false;
+			if (goal > c) {
+				p.since = -1;
+				ups.push(t);
+				continue;
+			}
+			if (goal === c) {
+				p.since = -1;
+				continue;
+			}
+			if (p.cut) {
+				lower(t, goal);
+				continue;
+			}
+			if (p.since < 0) {
+				p.since = now;
+				p.spare = goal;
+			}
+			p.spare = Math.max(p.spare, goal);
+			if (!roomy && now - p.since > PATIENCE$1) lower(t, p.spare);
+			else idle.push(t);
+		}
+		squeeze(live, budget * .98);
+		for (const t of ups) t.mp.miss = shows(t, clsOf(t) + 1) * (t.mp.late ? 4 : 1);
+		ups.sort((a, b) => b.mp.miss - a.mp.miss);
+		const dt = Math.max(0, now - paid);
+		paid = now;
+		credit = Math.min(240, credit + dt * RATE$1);
+		flow = Math.min(FLOW * 2, flow + dt * FLOW);
+		let left = hard ? 1e400 : Math.min(Math.floor(credit), RATE$1 - flying - queue.length);
+		owed = false;
+		let sorted = false;
+		for (const t of ups) {
+			if (left <= 0 || !hard && flow <= 0) {
+				owed = true;
+				break;
+			}
+			const c = clsOf(t), fitsIn = (q) => after(c, q) <= budget * HIGH, goal = t.mp.goal;
+			let to = k < 1 || hard ? goal : Math.max(goal, need(t, AHEAD));
+			if (to > goal && !fitsIn(to)) to = goal;
+			if (!fitsIn(to)) {
+				if (!sorted) {
+					sorted = true;
+					for (const o of idle) o.mp.miss = shows(o, clsOf(o));
+					idle.sort((a, b) => b.mp.miss - a.mp.miss);
+				}
+				while (idle.length && !fitsIn(to)) {
+					const o = idle.pop();
+					if (o.mp.since >= 0 && !o.mp.busy) lower(o, o.mp.goal);
+				}
+				while (to > c && !fitsIn(to)) to--;
+			}
+			if (to <= c) continue;
+			move(t, c, to);
+			t.mp.to = to;
+			st.raised++;
+			left--;
+			credit = Math.max(0, credit - 1);
+			if (!hard) flow -= size(t, to) - size(t, c);
+			ask(t);
+		}
+		st.short = 0;
+		for (const t of live) if (clsOf(t) < t.mp.need) st.short++;
+		st.scale = +k.toFixed(3);
+		pump();
+	}
+	const around = nearby(cells, active, cfg.margin);
+	return {
+		stats: st,
+		note: kept.note,
+		/** Holds the finest exterior of `h.keys` as seen from `h.at`, or lets go with null (exitres-plan.js). */
+		exitres(h) {
+			pin.set(h);
+			owed = dirty = true;
+			lx = 1e9;
+		},
+		/** Whether a live texture may change class. */
+		moves: (t) => !B.fixed && t.cls >= 0,
+		pending: () => flying + queue.length,
+		raised: () => st.raised,
+		/** A texture is about to load for the first time. */
+		admit(t) {
+			if (t.cls < 0) return;
+			if (t.spots) spot(t);
+			weigh(t);
+			if (!t.mp.surveyed) t.mp.cut = 0;
+			t.mp.surveyed = false;
+			let c = goalOf(t);
+			if (!B.fixed) for (; c > 0; c--) {
+				n[c]++;
+				const s = alloc(n);
+				n[c]--;
+				if (s <= budget * .98) break;
+			}
+			t.mp.to = c;
+			t.mp.since = -1;
+			t.mp.late = false;
+			t.mp.busy = false;
+			take(t, c, 1);
+		},
+		/** The class a texture should have on arrival. */
+		landing(t, c) {
+			return Math.min(c, clsOf(t));
+		},
+		settle(t) {
+			if (t.had !== clsOf(t) || goalOf(t) > clsOf(t)) owed = true;
+		},
+		/** Bytes the banks need per byte planned for, copies and slack included. */
+		overhead(o) {
+			const b = (B.whole ?? B.tex) / Math.min(2.5, Math.max(1, o));
+			if (Math.abs(b - budget) > budget * .05) {
+				budget = b;
+				owed = true;
+			}
+		},
+		/** The arenas are too broken up for what was planned. */
+		cramp() {
+			space = Math.max(whole * .8, space - whole * .04);
+			st.cramped = (st.cramped ?? 0) + 1;
+		},
+		zoom(f) {
+			if (f > 0 && Math.abs(f - focal) > focal * .1) {
+				focal = f;
+				owed = true;
+			}
+		},
+		/** The renderer stored another class than asked. */
+		kept(t, c) {
+			if (t.state === LIVE$5) {
+				t.had = t.mp.to = c;
+				t.mp.hold = now + 10;
+				st.refused = (st.refused ?? 0) + 1;
+			}
+		},
+		/** The renderer could not lower a texture in place. */
+		again(t) {
+			if (t.state === LIVE$5 && !t.mp.busy) {
+				t.had = -1;
+				ask(t);
+				pump();
+			} else if (t.state === LIVE$5) t.had = -1;
+		},
+		/** A cell's geometry is in. */
+		measured(c, r) {
+			if (r.g) learn(c, r.g);
+			if (r.ends && c.ends === void 0) c.band = r.ends;
+			if (r.rows) {
+				c.own = r.rows;
+				c.inst = r.inst;
+			}
+			c.rows = c.own;
+			if (c.own) scan(c.own, eye[0], eye[1], eye[2], ax, az, want, here);
+		},
+		/** Whether `c` is due from (x, z) at the present level distances. */
+		wants: (c, x, z) => dist$2(c, x, z) < R(c),
+		/** Chooses classes afresh, as at the end of a settle. */
+		refresh() {
+			count();
+			look(true);
+			choose(true);
+			count();
+		},
+		/** A model's geometry is in. */
+		model(m, got) {
+			const g = [
+				0,
+				0,
+				0,
+				0
+			];
+			got.forEach((r, i) => {
+				if (!r) return;
+				if (r.rows) m.levels[i].rows = r.rows;
+				if (r.ends) m.levels[i].ends = r.ends.far;
+				if (r.g) for (let j = 0; j < 3; j++) g[j] += r.g[j];
+			});
+			if (got.some((r) => r?.g)) learn(m, g);
+			for (const c of m.by ?? []) if (c.inst?.length && c.models.includes(m.id)) {
+				const mine = [];
+				for (let i = 0; i < c.inst.length; i += 7) if (c.modelBase + c.inst[i + 4] === m.id) for (let j = 0; j < 7; j++) mine.push(c.inst[i + j]);
+				scan(place(/* @__PURE__ */ new Float32Array(0), mine, () => m.levels, c.grid), eye[0], eye[1], eye[2], ax, az, want, here);
+			}
+		},
+		uses(c, m) {
+			(m.by ??= /* @__PURE__ */ new Set()).add(c);
+		},
+		/** Whether a cell whose real size is now known may stay. */
+		keep(c) {
+			if (c.counted) return true;
+			c.counted = true;
+			for (let i = 0; i < 4; i++) geo[i] += c.g[i] - (c.est?.[i] ?? 0);
+			for (const i of c.models) {
+				const M = models[i];
+				if (M.g && !M.in) {
+					M.in = true;
+					kept.mark(M);
+					for (let j = 0; j < 3; j++) geo[j] += gOf(M, j);
+				}
+			}
+			if (sum(geo) <= space * 1.04 && geo[3] <= room[3] * 1.05) return true;
+			count();
+			if (sum(geo) <= space * 1.04 && geo[3] <= room[3] * 1.05) return true;
+			endsOf(c);
+			while (over() && coarsen(c)) if (c.d >= R(c) + cfg.margin && !pin.has(c)) {
+				st.thinned++;
+				return false;
+			}
+			if (!over()) return true;
+			const V = [...active].filter((v) => v !== c && (v.state === LOADING$4 || v.state === LIVE$5) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+			while (V.length && over()) {
+				for (let j = 0; j < 4 && V.length; j++) {
+					const v = V.shift();
+					if (H.stop(v) !== false) {
+						reach = Math.min(reach, rank(v));
+						st.cut++;
+					}
+				}
+				count();
+			}
+			easedG = now;
+			dirty = true;
+			if (!over() || pin.has(c)) return true;
+			reach = Math.max(.1, Math.min(reach, rank(c)));
+			st.cut++;
+			return false;
+		},
+		/** All of a cell's dependencies are known. */
+		ready(c) {
+			for (const m of c.models) models[m].by?.delete(c);
+			c.uses = c.models;
+			if (c.ends === void 0) endsOf(c);
+			if (!c.placed || !c.rows || c.rows === c.own) {
+				rowsOf(c);
+				c.placed = true;
+			}
+			dirty = true;
+		},
+		gone(c) {
+			c.counted = false;
+			for (const m of c.models ?? []) models[m].by?.delete(c);
+		},
+		/** Whether `c` is within its own reach from the eye. */
+		due: (c) => dist$2(c, eye[0], eye[2]) < R(c) + cfg.margin,
+		/** Whether a cell must be measured. */
+		fresh: (c) => !c.own,
+		/** Chooses the shared scale before held-back textures load. */
+		survey() {
+			for (const c of active) if (c.state === LOADING$4 && c.inst?.length) rowsOf(c);
+			look();
+			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
+			for (const t of live) weigh(t);
+			if (!B.fixed) {
+				trim(live, true);
+				const mix = [
+					0,
+					0,
+					0,
+					0
+				];
+				for (const t of live) {
+					if (t.mp.waiting) t.mp.surveyed = true;
+					mix[goalOf(t)]++;
+				}
+				if (opening()?.holding) {
+					const later = /* @__PURE__ */ new Set();
+					for (const c of cells) if (c.list.length && dist$2(c, eye[0], eye[2]) < c.reach + cfg.margin) for (const i of c.list) {
+						const t = texs[i];
+						if (!t.refs && t.cls >= 0) later.add(t);
+					}
+					const more = [
+						0,
+						0,
+						0,
+						0
+					];
+					for (const t of later) {
+						if (t.spots) spot(t);
+						more[need(t)]++;
+					}
+					if (alloc(mix.map((v, c) => v + more[c])) <= budget * HIGH) for (let c = 0; c < 4; c++) mix[c] += more[c];
+				}
+				H.mix?.(mix);
+			}
+			count();
+		},
+		/** `survey` before the geometry is in, over what is held and `more`. Returns the textures it chose for. */
+		foresee(more) {
+			for (const c of active) if (c.state === LOADING$4 && c.inst?.length) rowsOf(c);
+			look();
+			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3), set = new Set(live), out = [];
+			for (const t of more) if (!set.has(t) && t.cls >= 0 && t.state !== 3) {
+				set.add(t);
+				live.push(t);
+				if (t.spots) spot(t);
+			}
+			for (const t of live) weigh(t);
+			if (!B.fixed) {
+				trim(live, true);
+				for (const t of live) if (t.mp.waiting || t.state === IDLE$5 || t.parked) {
+					t.mp.surveyed = true;
+					out.push(t);
+				}
+			}
+			count();
+			return out;
+		},
+		/** Once everything asked for at a settle is in, shares the budget out again. */
+		finish() {
+			count();
+			look(true);
+			if (k < 1) {
+				for (const t of texs) if (t.refs > 0 && t.state === LIVE$5 && t.cls >= 0 && !(t.lsoft && t.raw === void 0)) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
+			}
+			choose(true, k < 1);
+			count();
+			report();
+		},
+		plan(x, y, z, vx, vz, t, { lead: secs, rate, jump, dir, hold }) {
+			now = t;
+			if (hold && !jump && looked > -1e8) [x, y, z] = eye;
+			eye = [
+				x,
+				y,
+				z
+			];
+			if (pin.on && Math.hypot(pin.at[0] - x, pin.at[2] - z) > 80) pin.set(null);
+			if (jump) {
+				st.jumps++;
+				k = 1;
+				reach = 1;
+				for (const t of texs) t.mp.cut = 0;
+				if (H.lod) {
+					li = 0;
+					show(1);
+				}
+			}
+			let speed = Math.hypot(vx, vz);
+			const moving = !hold && speed > .8 && secs > 0, ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0;
+			speed = Math.min(speed, B.speed);
+			const ahead = moving ? Math.min(speed * secs, 300) : 0, most = moving ? Math.min(speed * (secs + 6), 400) : 0, pace = Math.max(speed, 8);
+			const soon = Math.min(speed * SOON$1, FURTHEST);
+			lead = B.lead ?? REST;
+			if (dir) {
+				fx = dir[0];
+				fz = dir[1];
+			}
+			ax = clampX(x + ux * soon) - x;
+			az = clampZ(z + uz * soon) - z;
+			if (!moving) ax = az = 0;
+			const start = [], spare = [];
+			const roomy = li === 0 && reach === 1 && sum(geo) < space * ROOMY && geo[3] < room[3] * ROOMY;
+			const O = opening();
+			let some = around(x, z, O);
+			if (pin.on) {
+				const more = [...pin.cells.keys()].filter((c) => c.state === IDLE$5 && !some.includes(c));
+				if (more.length) some = some.concat(more);
+			}
+			for (let i = 0; i < some.length; i++) {
+				const c = some[i], far = R(c), edge = far + cfg.margin;
+				const pinned = pin.has(c);
+				if (!pinned && O?.holds?.(c)) continue;
+				const wanted = pinned || !!O?.wants?.(c);
+				if (!wanted && c.state === IDLE$5 && !O?.ahead?.(c) && (Math.abs(x - c.x) - c.half >= edge + most || Math.abs(z - c.z0) - c.half >= edge + most)) continue;
+				const d = c.d = dist$2(c, x, z);
+				let near = d, hit = d < edge || wanted ? 0 : -1, lag = 0;
+				if (moving && d < edge + most) {
+					lag = Math.min(6, 2 * c.weight / rate);
+					const far = Math.min(most, ahead + speed * lag), steps = hit < 0 ? Math.ceil(far / 16) : 0;
+					for (let s = 1; s <= steps; s++) {
+						const a = far * s / steps, q = dist$2(c, clampX(x + ux * a), clampZ(z + uz * a));
+						if (q < near) near = q;
+						if (hit < 0 && q < edge) hit = a;
+					}
+				}
+				if (hit < 0 && O?.ahead?.(c) && (c.state === IDLE$5 || li === 0 && reach === 1)) hit = 0;
+				if (hit >= 0) {
+					c.prio = d < far ? -20 + rank(c) : moving ? (hit + cfg.margin) / pace - lag : .5;
+					if (c.state === IDLE$5) start.push(c);
+					else if (c.state === LOADING$4) H.hurry(c);
+				} else if (c.state !== IDLE$5) {
+					const along = (c.x - x) * ux + (c.z0 - z) * uz;
+					let keep = cfg.margin + (moving && along < 0 ? cfg.behind : cfg.keep);
+					if (roomy) keep = Math.max(keep, cfg.margin + Math.max(LINGER, far * LINGER_SHARE));
+					if (O?.keeps?.(c)) continue;
+					if (near >= far + keep || jump) H.stop(c);
+					else {
+						c.slack = near - far;
+						spare.push(c);
+					}
+				}
+			}
+			count();
+			spare.sort((a, b) => b.slack - a.slack);
+			let s0 = 0;
+			const shed = () => {
+				if (s0 >= spare.length) return false;
+				for (let n = 0; n < 6 && s0 < spare.length; n++) if (H.stop(spare[s0++]) !== false) st.shed++;
+				count();
+				dirty = true;
+				return true;
+			};
+			for (const c of start) {
+				const r = O?.rank?.(c) ?? -1;
+				if (O?.ahead?.(c) && c.d >= R(c) + cfg.margin) c.prio = -18 + Math.min(1, c.d / 400);
+				else if (r >= 0 && c.prio < -18) c.prio = -20 + r * .3 + Math.min(1, c.d / 250) * .3;
+			}
+			if (O?.prio) for (const c of start) c.prio = O.prio(c) ?? c.prio;
+			start.sort((a, b) => a.prio - b.prio);
+			const due = jump || now - looked > EVERY$1 || Math.hypot(x - lx, z - lz) > STEP || (dirty || owed) && now - looked > .3;
+			const hard = jump;
+			const load = () => Math.max(sum(geo) / space, geo[3] / room[3]);
+			while (over() && shed());
+			while (over() && coarsen());
+			if (over()) {
+				const V = [...active].filter((c) => c.state === LOADING$4 || c.state === LIVE$5).sort((p, q) => rank(q) - rank(p));
+				let i = 0;
+				while (load() > .97 && i < V.length) {
+					for (let j = 0; j < 4 && i < V.length; j++, i++) if (H.stop(V[i]) !== false) {
+						reach = Math.min(reach, rank(V[i]));
+						st.cut++;
+					}
+					count();
+				}
+				reach = Math.max(.1, reach);
+				easedG = now;
+				dirty = true;
+			} else if (reach < 1 && now - easedG > 3 && load() < .9) {
+				reach = Math.min(1, reach * 1.05);
+				easedG = now - 2;
+			} else if (li > 0 && reach === 1 && now - lodAt > 5 && shown === lods[li]) {
+				let more = 0;
+				for (const c of some) if (c.state === IDLE$5) {
+					if (dist$2(c, x, z) < reachAt$1(c, lods[li - 1]) + cfg.margin) more += sum(cost(c));
+				}
+				if (sum(geo) + more < space * .92) {
+					li--;
+					lodAt = now;
+				} else lodAt = now - 3;
+			}
+			st.held = 0;
+			for (const c of start) {
+				if (pin.has(c)) {
+					if (H.full(c)) break;
+					c.est = [
+						0,
+						1,
+						2,
+						3
+					].map((i) => gOf(c, i));
+					for (let i = 0; i < 4; i++) geo[i] += add[i];
+					for (const m of c.uses ?? []) {
+						models[m].in = true;
+						kept.mark(models[m]);
+					}
+					H.start(c);
+					continue;
+				}
+				const must = c.d < R(c) + cfg.margin || !!opening()?.wants?.(c);
+				if (reach < 1 && (!must || rank(c) >= reach * .97)) {
+					if (!O?.ahead?.(c) || must) st.held++;
+					continue;
+				}
+				const share = must ? 1 : O?.ahead?.(c) ? .9 : .95;
+				while (!fits(cost(c), share) && shed());
+				if (must && c.d < R(c)) {
+					while (!fits(cost(c)) && coarsen()) if (c.d >= R(c)) break;
+				}
+				if (c.d >= R(c) + cfg.margin && !opening()?.wants?.(c) && (must || c.d >= R(c) + cfg.margin + most) && !O?.ahead?.(c)) continue;
+				if (!fits(cost(c), share)) {
+					if (must || !O?.ahead?.(c)) st.held++;
+					if (must && c.d < R(c)) {
+						const V = [...active].filter((v) => (v.state === LOADING$4 || v.state === LIVE$5) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+						if (!V.length) {
+							reach = Math.max(.1, Math.min(reach, rank(c)));
+							easedG = now;
+							continue;
+						}
+						while (V.length && !fits(cost(c))) {
+							for (let j = 0; j < 3 && V.length; j++) {
+								const v = V.shift();
+								if (H.stop(v) !== false) {
+									reach = Math.min(reach, rank(v));
+									st.cut++;
+								}
+							}
+							count();
+						}
+						easedG = now;
+						dirty = true;
+						if (!fits(cost(c))) {
+							reach = Math.max(.1, Math.min(reach, rank(c)));
+							continue;
+						}
+					} else continue;
+				}
+				if (H.full(c)) break;
+				c.est = [
+					0,
+					1,
+					2,
+					3
+				].map((i) => gOf(c, i));
+				for (let i = 0; i < 4; i++) geo[i] += add[i];
+				for (const m of c.uses ?? []) {
+					models[m].in = true;
+					kept.mark(models[m]);
+				}
+				H.start(c);
+			}
+			st.reach = +reach.toFixed(2);
+			if (shown > lods[li]) {
+				let wait = false;
+				for (const c of active) if (c.state === LOADING$4 && c.d < R(c)) {
+					wait = true;
+					break;
+				}
+				if (!wait && !start.some((c) => c.state === IDLE$5 && c.d < R(c))) show(lods[li]);
+			}
+			if (due && !hold) {
+				if (start.length) count();
+				look(hard);
+				choose(hard);
+				count();
+			} else if (start.length) count();
+			if (over() || used > budget) st.over++;
+			report();
+		}
+	};
+	function report() {
+		st.geo = sum(geo);
+		st.peakGeo = Math.max(st.peakGeo, st.geo);
+		st.tex = used;
+		st.peakTex = Math.max(st.peakTex, used);
+	}
+}
+govern$1 = landmarks(govern$1);
+const libOf = (a0)=>{return (__bc4.h=1,__bc4.c[2])(a0)};
+/** [address, offset, length] of a texture's range, or null. */
+function locate(a0,a1){return (__bc4.h=1,__bc4.c[3])(a0,a1)}
+new URL("../decode/decode.js", import.meta.url).href, Object.assign(() => {
+	"use strict";
+	const SLATE = 827608147, FC1 = 3228486;
+	const LANES = 13;
+	const STRIDE = [
+		32,
+		4,
+		48,
+		64
+	], NAMES = [
+		"vert",
+		"index",
+		"cluster",
+		"inst"
+	];
+	const PREV = 0, NEAR = 1, PARA = 2, ECHO = 3, FLOW = 4, MID = 5, AXIS = 6;
+	const FOLD = 4;
+	async function init(_shared) {}
+	/** `bytes`: the stored range. Returns what readPiece returns: { buf, vert, index, cluster, inst }. */
+	async function decode(bytes, meta) {
+		const b = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+		const h = new DataView(b.buffer, b.byteOffset, b.byteLength), magic = b.byteLength >= 8 ? h.getUint32(0, true) : 0;
+		if (magic === FC1) {
+			const n = h.getUint32(4, true);
+			if (n > 2 ** 30) throw new Error("fc1: too large");
+			return read(expand(await inflate(b.subarray(8), n)));
+		}
+		if (magic === SLATE) return read(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+		return read((await inflate(b, meta?.raw)).buffer);
+	}
+	const zlib = globalThis.process?.getBuiltinModule?.("node:zlib");
+	async function inflate(b, size) {
+		if (zlib) {
+			const o = zlib.inflateRawSync(b, { chunkSize: Math.max(size || 65536, 64) });
+			return o.byteOffset === 0 && o.byteLength === o.buffer.byteLength ? new Uint8Array(o.buffer) : new Uint8Array(o);
+		}
+		const ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter();
+		w.write(b).catch(() => {});
+		w.close().catch(() => {});
+		const r = ds.readable.getReader();
+		let out = new Uint8Array(size || b.byteLength * 4), at = 0;
+		for (;;) {
+			const { done, value } = await r.read();
+			if (done) break;
+			if (at + value.length > out.length) {
+				const g = new Uint8Array(Math.max(out.length * 2, at + value.length));
+				g.set(out.subarray(0, at));
+				out = g;
+			}
+			out.set(value, at);
+			at += value.length;
+		}
+		return at === out.length ? out : out.slice(0, at);
+	}
+	function read(buf) {
+		const h = new Uint32Array(buf, 0, 4);
+		if (h[0] !== SLATE) throw new Error("fc1: not a slate piece");
+		const t = new Uint32Array(buf, 16, h[1] * 4), p = { buf };
+		for (let k = 0; k < 4; k++) {
+			p[NAMES[k]] = {
+				off: 0,
+				bytes: 0,
+				count: 0
+			};
+			for (let i = 0; i < h[1]; i++) if (t[i * 4] === k + 1) p[NAMES[k]] = {
+				off: t[i * 4 + 1],
+				bytes: t[i * 4 + 2],
+				count: t[i * 4 + 2] / STRIDE[k]
+			};
+		}
+		return p;
+	}
+	function layout(counts) {
+		const offs = [];
+		let end = 80;
+		for (let k = 0; k < 4; k++) {
+			offs.push(end);
+			end += counts[k] * STRIDE[k] + 15 & -16;
+		}
+		const out = new ArrayBuffer(end), H = new Uint32Array(out, 0, 20);
+		H[0] = SLATE;
+		H[1] = 4;
+		H[2] = end;
+		for (let k = 0; k < 4; k++) {
+			H[4 + k * 4] = k + 1;
+			H[5 + k * 4] = offs[k];
+			H[6 + k * 4] = counts[k] * STRIDE[k];
+		}
+		return {
+			out,
+			offs
+		};
+	}
+	class In {
+		constructor(b, at = 0) {
+			this.b = b;
+			this.at = at;
+		}
+		u() {
+			const b = this.b;
+			let c = b[this.at++];
+			if (c < 128) return c;
+			let v = c & 127, s = 7;
+			do {
+				if (this.at >= b.length || s > 28) throw new Error("fc1: bad number");
+				c = b[this.at++];
+				v |= (c & 127) << s;
+				s += 7;
+			} while (c & 128);
+			return v >>> 0;
+		}
+		s() {
+			const v = this.u();
+			return v >>> 1 ^ -(v & 1);
+		}
+		/** n signed values. */
+		col(n, out) {
+			const b = this.b, tag = b[this.at++];
+			let at = this.at;
+			if (n > 2 ** 27) throw new Error("fc1: bad column");
+			const fresh = !out;
+			if (fresh) out = new Int32Array(n);
+			if (tag === 0) {
+				if (!fresh) out.fill(0, 0, n);
+				return out;
+			}
+			if (tag <= 4) {
+				if (at + n * tag > b.length) throw new Error("fc1: short column");
+				const o1 = at + n, o2 = o1 + n, o3 = o2 + n;
+				if (tag === 1) for (let i = 0; i < n; i++) {
+					const v = b[at + i];
+					out[i] = v >>> 1 ^ -(v & 1);
+				}
+				else if (tag === 2) for (let i = 0; i < n; i++) {
+					const v = b[at + i] | b[o1 + i] << 8;
+					out[i] = v >>> 1 ^ -(v & 1);
+				}
+				else if (tag === 3) for (let i = 0; i < n; i++) {
+					const v = b[at + i] | b[o1 + i] << 8 | b[o2 + i] << 16;
+					out[i] = v >>> 1 ^ -(v & 1);
+				}
+				else for (let i = 0; i < n; i++) {
+					const v = b[at + i] | b[o1 + i] << 8 | b[o2 + i] << 16 | b[o3 + i] << 24;
+					out[i] = v >>> 1 ^ -(v & 1);
+				}
+				this.at = at + n * tag;
+				return out;
+			}
+			if (tag === 6) {
+				const v = this.s();
+				out.fill(v, 0, n);
+				return out;
+			}
+			for (let i = 0; i < n;) {
+				let v = b[at++];
+				if (v > 127) {
+					let c = b[at++];
+					v = v & 127 | (c & 127) << 7;
+					if (c > 127) {
+						c = b[at++];
+						v |= (c & 127) << 14;
+						if (c > 127) {
+							c = b[at++];
+							v |= (c & 127) << 21;
+							if (c > 127) v |= b[at++] << 28;
+						}
+					}
+				}
+				if (v !== 0) {
+					v = v - 1 | 0;
+					out[i++] = v >>> 1 ^ -(v & 1);
+					continue;
+				}
+				this.at = at;
+				const k = this.u();
+				at = this.at;
+				if (k === 0xffffffff) {
+					out[i++] = -0x80000000;
+					continue;
+				}
+				const e = i + k + FOLD;
+				if (e > n) throw new Error("fc1: bad run");
+				if (!fresh) out.fill(0, i, e);
+				i = e;
+			}
+			if (at > b.length) throw new Error("fc1: short column");
+			this.at = at;
+			return out;
+		}
+		/** n exact words. */
+		words(n) {
+			const c = this.col(n);
+			let v = 0;
+			for (let i = 0; i < n; i++) c[i] = v = v + c[i] | 0;
+			return c;
+		}
+	}
+	const unord = (o) => o < 0 ? o ^ 0x7fffffff : o;
+	/**
+	* For every vertex: A, a neighbour already known (the vertex before when there is none); B and C such that the
+	* vertex is expected at A + B - C, or -1; and its role: 0 opens a loose triangle, 1 and 2 follow in it, 3 other.
+	*/
+	const pool = [];
+	function scratch(i, n, T = Int32Array) {
+		let a = pool[i];
+		if (!a || a.length < n) a = pool[i] = new T(Math.max(n, 4096, (a?.length ?? 0) * 1.5 | 0));
+		return a;
+	}
+	const release = () => {
+		if (pool[0]?.length > 1 << 20) pool.length = 0;
+	};
+	const TK = /* @__PURE__ */ new Int32Array(2048), TO = /* @__PURE__ */ new Int32Array(2048), TG = /* @__PURE__ */ new Int32Array(2048);
+	let tgen = 0;
+	function topology(I, first, count, base, nc, nv) {
+		const A = scratch(0, nv), B = scratch(1, nv), C = scratch(2, nv), R = scratch(3, nv, Uint8Array);
+		B.fill(-1, 0, nv);
+		C.fill(-1, 0, nv);
+		const key = TK, opp = TO, gen = TG;
+		let next = 0;
+		for (let c = 0; c < nc; c++) {
+			const f = first[c], e = f + count[c], o = base[c], g = ++tgen;
+			for (let i = f; i < e; i += 3) {
+				const x = o + I[i], y = o + I[i + 1], z = o + I[i + 2];
+				if (x >= next) {
+					A[next] = next ? next - 1 : -1;
+					R[next++] = 0;
+					if (y >= next) {
+						A[next] = x;
+						R[next++] = 1;
+						if (z >= next) {
+							A[next] = y;
+							B[next] = x;
+							R[next++] = 2;
+						}
+					} else if (z >= next) {
+						A[next] = x;
+						R[next++] = 3;
+					}
+				} else if (y >= next) {
+					if (z >= next) {
+						A[next] = x;
+						R[next++] = 1;
+						if (z >= next) {
+							A[next] = y;
+							B[next] = x;
+							R[next++] = 2;
+						}
+					} else {
+						A[next] = x;
+						R[next++] = 3;
+					}
+				} else if (z >= next) {
+					const k = I[i + 1] << 12 | I[i], s = Math.imul(k, 0x9e3779b1) >>> 21;
+					A[next] = x;
+					B[next] = y;
+					R[next] = 3;
+					if (gen[s] === g && key[s] === k) C[next] = opp[s];
+					next++;
+				}
+				const i0 = I[i], i1 = I[i + 1], i2 = I[i + 2];
+				let k = i0 << 12 | i1, s = Math.imul(k, 0x9e3779b1) >>> 21;
+				key[s] = k;
+				opp[s] = z;
+				gen[s] = g;
+				k = i1 << 12 | i2;
+				s = Math.imul(k, 0x9e3779b1) >>> 21;
+				key[s] = k;
+				opp[s] = x;
+				gen[s] = g;
+				k = i2 << 12 | i0;
+				s = Math.imul(k, 0x9e3779b1) >>> 21;
+				key[s] = k;
+				opp[s] = y;
+				gen[s] = g;
+			}
+		}
+		return {
+			A,
+			B,
+			C,
+			R
+		};
+	}
+	/** Adds residuals in place for one lane under predictor `how`. */
+	function undo(Q, n, how, t, flow) {
+		const { A, B, C, R } = t;
+		switch (how) {
+			case PREV: {
+				let p = Q[0];
+				for (let v = 1; v < n; v++) Q[v] = p = Q[v] + p | 0;
+				return;
+			}
+			case NEAR:
+				for (let v = 1; v < n; v++) Q[v] = Q[v] + Q[A[v]] | 0;
+				return;
+			case PARA:
+				for (let v = 1; v < n; v++) {
+					const c = C[v];
+					let a = Q[A[v]];
+					if (c >= 0) a = a + Q[B[v]] - Q[c] | 0;
+					Q[v] = Q[v] + a | 0;
+				}
+				return;
+			case MID:
+				for (let v = 1; v < n; v++) {
+					const c = C[v], b = B[v], a = Q[A[v]];
+					Q[v] = Q[v] + (c >= 0 ? a + Q[b] - Q[c] : b >= 0 ? a + Q[b] >> 1 : a) | 0;
+				}
+				return;
+			case ECHO: {
+				const echo = /* @__PURE__ */ new Int32Array(4);
+				for (let v = 1; v < n; v++) {
+					const c = C[v], a = Q[A[v]];
+					if (c >= 0) Q[v] = Q[v] + a + Q[B[v]] - Q[c] | 0;
+					else {
+						const r = R[v], q = Q[v] + a + echo[r] | 0;
+						Q[v] = q;
+						echo[r] = q - a | 0;
+					}
+				}
+				return;
+			}
+			case FLOW:
+				flowLane(Q, Q, n, t, flow, false);
+				return;
+			case AXIS:
+				axisLane(Q, Q, n, t, flow, false);
+				return;
+			default: throw new Error("fc1: bad predictor");
+		}
+	}
+	/** A coordinate that follows position along the gradient last seen for its material and facing. */
+	function flowLane(Q, D, n, t, flow, enc) {
+		const { A, B, C } = t, { X, Y, Z, slot } = flow, G = new Float64Array(flow.slots * 3);
+		if (enc && n) D[0] = Q[0];
+		for (let v = 1; v < n; v++) {
+			const a = A[v], c = C[v], g = slot[v] * 3;
+			let p;
+			if (c >= 0) p = Q[a] + Q[B[v]] - Q[c] | 0;
+			else p = Q[a] + Math.round(G[g] * (X[v] - X[a]) + G[g + 1] * (Y[v] - Y[a]) + G[g + 2] * (Z[v] - Z[a])) | 0;
+			let q;
+			if (enc) {
+				q = Q[v];
+				D[v] = q - p | 0;
+			} else q = Q[v] = p + D[v] | 0;
+			const b = B[v];
+			if (b >= 0 && c < 0) {
+				const ux = X[a] - X[b], uy = Y[a] - Y[b], uz = Z[a] - Z[b], wx = X[v] - X[b], wy = Y[v] - Y[b], wz = Z[v] - Z[b];
+				const uu = ux * ux + uy * uy + uz * uz, ww = wx * wx + wy * wy + wz * wz, uw = ux * wx + uy * wy + uz * wz, det = uu * ww - uw * uw;
+				if (det > 1e-6 * uu * ww) {
+					const du = Q[a] - Q[b], dw = q - Q[b], s = (du * ww - dw * uw) / det, r = (dw * uu - du * uw) / det;
+					G[g] = s * ux + r * wx;
+					G[g + 1] = s * uy + r * wy;
+					G[g + 2] = s * uz + r * wz;
+				}
+			}
+		}
+	}
+	/**
+	* A coordinate projected from one world axis. Each loose face names its axis, or keeps the last one used for its
+	* facing; the offset from the projection is remembered per facing and axis.
+	*/
+	function axisLane(Q, D, n, t, flow, enc) {
+		const { A, B, C, R } = t, P = [
+			flow.X,
+			flow.Y,
+			flow.Z
+		], { face, scale, dirs } = flow, k = flow.k;
+		const last = /* @__PURE__ */ new Int8Array(6), off = /* @__PURE__ */ new Int32Array(42), seen = /* @__PURE__ */ new Uint8Array(42);
+		for (let o = 0; o < 6; o++) last[o] = k ? o === 2 || o === 3 ? 5 : 3 : o < 2 ? o ? 5 : 6 : o < 4 ? 1 : o === 4 ? 1 : 2;
+		let j = 0, d = 0, o = 0, start = 0, ax = P[0], f = 0;
+		for (let v = 0; v < n; v++) {
+			const a = A[v], c = C[v], r = R[v];
+			let p;
+			if (r === 0) {
+				o = face[v];
+				start = v;
+				if (v + 1 < n && R[v + 1] === 1) {
+					if (enc) {
+						d = flow.choose(v, o, last[o]);
+						dirs[j++] = d === last[o] ? 0 : d + 1;
+					} else {
+						const e = dirs[j++];
+						d = e ? e - 1 : last[o];
+					}
+					last[o] = d;
+				} else d = last[o];
+				ax = P[d ? d - 1 >> 1 : 0];
+				f = d ? (d & 1 ? 1 : -1) * scale[v] : 0;
+				const m = o * 7 + d;
+				p = d && seen[m] ? off[m] + Math.round(ax[v] * f) | 0 : a < 0 ? 0 : Q[a];
+			} else if (c >= 0) p = Q[a] + Q[B[v]] - Q[c] | 0;
+			else if (r === 1 && a !== start) {
+				start = a;
+				p = Q[a] + Math.round((ax[v] - ax[a]) * f) | 0;
+			} else if (r === 3) p = Q[a] + Math.round((ax[v] - ax[a]) * f) | 0;
+			else p = Q[start] + Math.round((ax[v] - ax[start]) * f) | 0;
+			let q;
+			if (enc) {
+				q = Q[v];
+				D[v] = q - p | 0;
+			} else q = Q[v] = p + D[v] | 0;
+			if (r === 0 && d) {
+				const m = o * 7 + d;
+				off[m] = q - Math.round(ax[v] * f) | 0;
+				seen[m] = 1;
+			}
+		}
+	}
+	/** Which way a normal mostly faces, from its octahedral pair. */
+	function facing(u, v, one) {
+		let x = u / one, y = v / one;
+		const z = 1 - Math.abs(x) - Math.abs(y);
+		if (z < 0) {
+			const a = (1 - Math.abs(y)) * (x < 0 ? -1 : 1);
+			y = (1 - Math.abs(x)) * (y < 0 ? -1 : 1);
+			x = a;
+		}
+		const ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z);
+		return ay > ax && ay > az ? y > 0 ? 2 : 3 : ax > az ? x > 0 ? 0 : 1 : z > 0 ? 4 : 5;
+	}
+	/** Gradient memory per material and facing. `rank` numbers the piece's materials. */
+	function slots(rank, nm, nx, ny, one, n) {
+		const slot = scratch(22, n);
+		let lx = 1e9, ly = 0, f = 0;
+		for (let v = 0; v < n; v++) {
+			if (nx[v] !== lx || ny[v] !== ly) {
+				lx = nx[v];
+				ly = ny[v];
+				f = facing(lx, ly, one);
+			}
+			slot[v] = rank[v] * 6 + f;
+		}
+		return {
+			slot,
+			slots: nm * 6
+		};
+	}
+	function axes(rank, per, nx, ny, one, n) {
+		const face = scratch(23, n, Uint8Array), scale = scratch(24, n, Float64Array);
+		let lx = 1e9, ly = 0, f = 0;
+		for (let v = 0; v < n; v++) {
+			if (nx[v] !== lx || ny[v] !== ly) {
+				lx = nx[v];
+				ly = ny[v];
+				f = facing(lx, ly, one);
+			}
+			face[v] = f;
+			scale[v] = per[rank[v]];
+		}
+		return {
+			face,
+			scale
+		};
+	}
+	const rankOf = /* @__PURE__ */ new Int32Array(65536);
+	function indices(I, tc, ic, first, count, per, nc) {
+		let j = 0;
+		for (let c = 0; c < nc; c++) {
+			let next = 0, x = 0, y = 0, z = 0;
+			for (let i = first[c], e = i + count[c]; i < e; i += 3) {
+				const k = tc[i / 3 | 0];
+				let a, b, d;
+				if (k === 0) {
+					a = next;
+					b = next + 1;
+					d = next + 2;
+					next += 3;
+				} else if (k <= 3) {
+					if (k === 1) {
+						a = z;
+						b = y;
+					} else if (k === 2) {
+						a = x;
+						b = z;
+					} else {
+						a = y;
+						b = x;
+					}
+					d = next++;
+				} else {
+					let q = ic[j++];
+					a = q ? next - q : next++;
+					q = ic[j++];
+					b = q ? next - q : next++;
+					q = ic[j++];
+					d = q ? next - q : next++;
+					if (!(a >= 0 && b >= 0 && d >= 0)) throw new Error("fc1: bad index");
+				}
+				if (next > per[c]) throw new Error("fc1: bad index");
+				I[i] = x = a;
+				I[i + 1] = y = b;
+				I[i + 2] = z = d;
+			}
+			if (next !== per[c]) throw new Error("fc1: bad index");
+		}
+	}
+	/** Corners that sit where an earlier one does: code 0 none, 1 the same distance back as before, else a change of it. */
+	function weld(code, n) {
+		let d = 0;
+		for (let v = 0; v < n; v++) {
+			const c = code[v];
+			if (c === 0) {
+				code[v] = -1;
+				continue;
+			}
+			if (c !== 1) d += c > 0 ? c - 1 : c;
+			if (d <= 0 || d > v) throw new Error("fc1: bad weld");
+			code[v] = v - d;
+		}
+		return code;
+	}
+	function undoWeld(Q, n, how, t, W) {
+		const { A, B, C } = t;
+		for (let v = 1; v < n; v++) {
+			const w = W[v];
+			if (w >= 0) {
+				Q[v] = Q[w];
+				continue;
+			}
+			let a = Q[A[v]];
+			if (how === PREV) a = Q[v - 1];
+			else if (how === PARA) {
+				const c = C[v];
+				if (c >= 0) a = a + Q[B[v]] - Q[c] | 0;
+			}
+			Q[v] = Q[v] + a | 0;
+		}
+	}
+	function merge(D, R, S0, S1, n) {
+		let i = 0, j = 0;
+		for (let v = 0; v < n; v++) {
+			const k = R[v] ? 1 : 0;
+			D[v] = k ? S1[j] : S0[i];
+			j += k;
+			i += 1 - k;
+		}
+	}
+	function startsOf(R, n) {
+		let s = 0;
+		for (let v = 0; v < n; v++) if (!R[v]) s++;
+		return s;
+	}
+	class Lanes {
+		constructor(r, t, n) {
+			this.r = r;
+			this.t = t;
+			this.n = n;
+			this.how = new Uint8Array(LANES);
+			this.starts = -1;
+			for (let k = 0; k < LANES; k++) this.how[k] = r.u();
+		}
+		kind(k) {
+			return this.how[k] & 15;
+		}
+		get(k, flow, W) {
+			const r = this.r, n = this.n, h = this.how[k], D = scratch(4 + k, n);
+			if (h & 16) {
+				if (this.starts < 0) this.starts = startsOf(this.t.R, n);
+				const s = this.starts, S0 = r.col(s, scratch(20, s)), S1 = r.col(n - s, scratch(21, n - s));
+				merge(D, this.t.R, S0, S1, n);
+			} else {
+				if (r.b[r.at] === 0 && h <= PARA) {
+					r.at++;
+					D.fill(0, 0, n);
+					return D;
+				}
+				r.col(n, D);
+			}
+			if (W) undoWeld(D, n, h & 15, this.t, W);
+			else undo(D, n, h & 15, this.t, flow);
+			return D;
+		}
+	}
+	function putIds(vu, M, E, n) {
+		for (let v = 0; v < n; v++) vu[v * 8 + 7] = M[v] & 65535 | E[v] << 16;
+	}
+	function putPos(vf, vu, X, Y, Z, s, n) {
+		if (s) for (let v = 0, f = 0; v < n; v++, f += 8) {
+			vf[f] = X[v] * s;
+			vf[f + 1] = Y[v] * s;
+			vf[f + 2] = Z[v] * s;
+		}
+		else for (let v = 0, f = 0; v < n; v++, f += 8) {
+			vu[f] = unord(X[v]);
+			vu[f + 1] = unord(Y[v]);
+			vu[f + 2] = unord(Z[v]);
+		}
+	}
+	function putTable(vu, at, tb, q, n) {
+		for (let v = 0; v < n; v++) vu[v * 8 + at] = tb[q[v]];
+	}
+	function putNrm(vu, x, y, sh, n) {
+		for (let v = 0; v < n; v++) vu[v * 8 + 3] = x[v] << sh & 65535 | y[v] << sh << 16;
+	}
+	const moreOf = /* @__PURE__ */ new Uint8Array(65536);
+	function putNrmBy(vu, x, y, M, sh, n) {
+		for (let v = 0; v < n; v++) {
+			const m = moreOf[M[v] & 65535];
+			x[v] <<= m;
+			y[v] <<= m;
+			vu[v * 8 + 3] = x[v] << sh & 65535 | y[v] << sh << 16;
+		}
+	}
+	function getNrm(vu, x, y, n) {
+		for (let v = 0; v < n; v++) {
+			const w = vu[v * 8 + 3];
+			x[v] = w << 16 >> 16;
+			y[v] = w >> 16;
+		}
+	}
+	function ranks(rank, M, n) {
+		for (let v = 0; v < n; v++) rank[v] = rankOf[M[v] & 65535];
+	}
+	function putUv(vf, vu, U, W, steps, rank, n) {
+		for (let v = 0; v < n; v++) {
+			const s = steps[rank[v]];
+			if (s) {
+				vf[v * 8 + 4] = U[v] * s;
+				vf[v * 8 + 5] = W[v] * s;
+			} else {
+				vu[v * 8 + 4] = unord(U[v]);
+				vu[v * 8 + 5] = unord(W[v]);
+			}
+		}
+	}
+	function ungreen(a, b, c, n) {
+		for (let v = 0; v < n; v++) {
+			a[v] += b[v];
+			c[v] += b[v];
+		}
+	}
+	function putCol(vu, a, b, c, d, cs, n) {
+		if (!cs) {
+			for (let v = 0; v < n; v++) vu[v * 8 + 6] = a[v] | b[v] << 8 | c[v] << 16 | d[v] << 24;
+			return;
+		}
+		const up = /* @__PURE__ */ new Uint8Array(256);
+		for (let x = 0; x < 256 >> cs; x++) up[x] = x << cs | x >> 8 - 2 * cs;
+		for (let v = 0; v < n; v++) vu[v * 8 + 6] = up[a[v]] | up[b[v]] << 8 | up[c[v]] << 16 | up[d[v]] << 24;
+	}
+	function vertices(r, t, nv, flags, vf, vu) {
+		const L = new Lanes(r, t, nv), k5 = L.kind(5), k6 = L.kind(6);
+		const M = L.get(11, null);
+		putIds(vu, M, L.get(12, null), nv);
+		const ps = flags & 2 ? 0 : 2 ** r.s();
+		let X, Y, Z;
+		if (flags & 64) {
+			const W = weld(r.col(nv, scratch(30, nv)), nv);
+			X = L.get(0, null, W);
+			Y = L.get(1, null, W);
+			Z = L.get(2, null, W);
+		} else {
+			X = L.get(0, null);
+			Y = L.get(1, null);
+			Z = L.get(2, null);
+		}
+		putPos(vf, vu, X, Y, Z, ps, nv);
+		const flows = k5 === FLOW || k6 === FLOW, axial = k5 === AXIS || k6 === AXIS;
+		const sh = r.u();
+		let nx = null, ny = null, one = 32767;
+		if (sh === 99) {
+			putTable(vu, 3, r.words(r.u()), L.get(3, null), nv);
+			if (flows || axial) {
+				nx = scratch(26, nv);
+				ny = scratch(27, nv);
+				getNrm(vu, nx, ny, nv);
+			}
+		} else if (sh === 98) {
+			const base = r.u(), n = r.u(), ms = r.words(n), ss = r.col(n);
+			for (let i = 0; i < n; i++) moreOf[ms[i] & 65535] = ss[i];
+			nx = L.get(3, null);
+			ny = L.get(4, null);
+			putNrmBy(vu, nx, ny, M, base, nv);
+			for (let i = 0; i < n; i++) moreOf[ms[i] & 65535] = 0;
+			one = 32767 >> base;
+		} else {
+			nx = L.get(3, null);
+			ny = L.get(4, null);
+			putNrm(vu, nx, ny, sh, nv);
+			one = 32767 >> sh;
+		}
+		const nm = r.u(), mm = r.words(nm), me = r.col(nm), steps = new Float64Array(nm), rank = scratch(25, nv);
+		for (let i = 0; i < nm; i++) {
+			steps[i] = me[i] === 127 ? 0 : 2 ** me[i];
+			rankOf[mm[i] & 65535] = i;
+		}
+		ranks(rank, M, nv);
+		let flow = null, ax = null;
+		if (flows) {
+			const s = slots(rank, nm, nx, ny, one, nv);
+			flow = {
+				X,
+				Y,
+				Z,
+				slot: s.slot,
+				slots: s.slots
+			};
+		}
+		if (axial) {
+			const sc = r.col(nm), per = new Float64Array(nm);
+			for (let i = 0; i < nm; i++) per[i] = sc[i] / 4096;
+			const s = axes(rank, per, nx, ny, one, nv);
+			ax = {
+				X,
+				Y,
+				Z,
+				face: s.face,
+				scale: s.scale,
+				k: 0,
+				dirs: null
+			};
+		}
+		let U, W;
+		for (let k = 5; k < 7; k++) {
+			let q;
+			if (L.kind(k) === AXIS) {
+				ax.k = k - 5;
+				ax.dirs = r.col(r.u());
+				q = L.get(k, ax);
+			} else q = L.get(k, flow);
+			if (k === 5) U = q;
+			else W = q;
+		}
+		putUv(vf, vu, U, W, steps, rank, nv);
+		if (flags & 32) {
+			const n = r.u(), at = r.words(n), a = r.words(n), b = r.words(n);
+			for (let i = 0; i < n; i++) {
+				vu[at[i] * 8 + 4] = a[i];
+				vu[at[i] * 8 + 5] = b[i];
+			}
+		}
+		if (flags & 8) putTable(vu, 6, r.words(r.u()), L.get(7, null), nv);
+		else {
+			const cs = r.u(), a = L.get(7, null), b = L.get(8, null), c = L.get(9, null), d = L.get(10, null);
+			if (cs & 8) ungreen(a, b, c, nv);
+			putCol(vu, a, b, c, d, cs & 7, nv);
+		}
+	}
+	/** Centred, scaled template coordinates. */
+	function frame(uv, at, n, A, B) {
+		let mu = 0, mv = 0;
+		for (let i = 0; i < n; i++) {
+			mu += uv[(at + i) * 2] / n;
+			mv += uv[(at + i) * 2 + 1] / n;
+		}
+		let uu = 0, ww = 0;
+		for (let i = 0; i < n; i++) {
+			const a = uv[(at + i) * 2] - mu, b = uv[(at + i) * 2 + 1] - mv;
+			uu += a * a;
+			ww += b * b;
+		}
+		const su = Math.sqrt(uu / n) || 1, sv = Math.sqrt(ww / n) || 1;
+		for (let i = 0; i < n; i++) {
+			A[at + i] = (uv[(at + i) * 2] - mu) / su;
+			B[at + i] = (uv[(at + i) * 2 + 1] - mv) / sv;
+		}
+	}
+	function oct(x, y, z) {
+		const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+		let u = x / s, v = y / s;
+		if (z < 0) {
+			const a = (1 - Math.abs(v)) * (u < 0 ? -1 : 1);
+			v = (1 - Math.abs(u)) * (v < 0 ? -1 : 1);
+			u = a;
+		}
+		return Math.round(u * 32767) & 65535 | (Math.round(v * 32767) & 65535) << 16;
+	}
+	const NCH = 10;
+	function cards(r, head, first, count, base, per, nc, vf, vu, I) {
+		const { perC, nT, gOf } = head;
+		const G = [];
+		for (let g = 0, n = r.u(); g < n; g++) {
+			const mat = r.u(), kind = r.u(), big = r.u(), size = r.u() / 65536, drop = r.u(), nq = r.u(), fq = r.u(), cardsN = r.u();
+			G.push({
+				mat,
+				kind,
+				big,
+				step: Math.max(.002, size / 24),
+				fs: size / fq,
+				rs: size / 12,
+				drop,
+				nq,
+				n: cardsN,
+				top: 255 >> drop
+			});
+		}
+		const tn = r.col(nT), ti = r.col(nT), tv = new Int32Array(nT + 1), tt = new Int32Array(nT + 1);
+		for (let i = 0; i < nT; i++) {
+			tv[i + 1] = tv[i] + tn[i];
+			tt[i + 1] = tt[i] + ti[i];
+		}
+		const uv = r.words(tv[nT] * 2), tix = r.col(tt[nT]), A = new Float64Array(tv[nT]), B = new Float64Array(tv[nT]);
+		for (let i = 0; i < nT; i++) frame(uv, tv[i], tn[i], A, B);
+		let total = 0;
+		for (const g of G) total += g.n;
+		const which = r.col(total);
+		for (const g of G) {
+			const n = g.n;
+			g.c = [
+				r.words(n),
+				r.words(n),
+				r.words(n)
+			];
+			g.ax = [
+				r.col(n),
+				r.col(n),
+				r.col(n),
+				r.col(n),
+				r.col(n),
+				r.col(n)
+			];
+			g.res = g.big ? r.col(r.u()) : null;
+			g.ch = g.kind === 2 ? [r.words(n)] : Array.from({ length: NCH }, () => r.words(n));
+			if (g.kind === 1 && g.big) {
+				g.sn = r.col(n * 6);
+				g.sl = [r.col(n * 8), r.col(n * 8)];
+			}
+			g.at = 0;
+			g.ri = 0;
+			g.up = /* @__PURE__ */ new Uint8Array(256);
+			for (let x = 0; x <= g.top; x++) g.up[x] = Math.round(x * 255 / g.top);
+		}
+		const F = /* @__PURE__ */ new Float64Array(9), L = /* @__PURE__ */ new Float64Array(8);
+		let w = 0;
+		for (let c = 0; c < nc; c++) {
+			if (!perC[c]) continue;
+			const g = G[gOf[c]];
+			let v = per[c], i = first[c] + count[c];
+			const end = v + perC[c];
+			while (v < end) {
+				const t = which[w++], k = g.at++, t0 = tv[t], n = tn[t];
+				if (!(k < g.n) || v + n > end) throw new Error("fc1: bad card");
+				for (let a = 0; a < 3; a++) {
+					F[a * 3] = g.c[a][k] * g.step;
+					F[a * 3 + 1] = g.ax[a * 2][k] * g.fs;
+					F[a * 3 + 2] = g.ax[a * 2 + 1][k] * g.fs;
+				}
+				let nx = 0, ny = 1, nz = 0, nw = oct(0, 1, 0), col = -1, id = g.mat;
+				if (g.kind === 2) id = g.mat | g.ch[0][k] << 26;
+				else {
+					nx = g.ch[0][k] / g.nq;
+					ny = g.ch[1][k] / g.nq;
+					nz = 1 - Math.abs(nx) - Math.abs(ny);
+					const s = Math.max(-nz, 0);
+					nx += nx >= 0 ? -s : s;
+					ny += ny >= 0 ? -s : s;
+					const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+					nx /= l;
+					ny /= l;
+					nz /= l;
+					nw = oct(nx, ny, nz);
+					for (let q = 0; q < 8; q++) L[q] = g.ch[q + 2][k];
+					col = g.up[L[0]] | g.up[L[1]] << 8 | g.up[L[2]] << 16 | g.up[L[3]] << 24;
+					id = g.mat | L[4] << 16 | L[5] << 20 | L[6] << 24 | L[7] << 28;
+				}
+				for (let j = 0; j < n; j++) {
+					const a = A[t0 + j], b = B[t0 + j], f = (base[c] + v + j) * 8;
+					let x = F[0] + F[1] * a + F[2] * b, y = F[3] + F[4] * a + F[5] * b, z = F[6] + F[7] * a + F[8] * b;
+					if (g.big) {
+						x += g.res[g.ri++] * g.rs;
+						y += g.res[g.ri++] * g.rs;
+						z += g.res[g.ri++] * g.rs;
+					}
+					vf[f] = x;
+					vf[f + 1] = y;
+					vf[f + 2] = z;
+					vf[f + 4] = uv[(t0 + j) * 2] / 4096;
+					vf[f + 5] = uv[(t0 + j) * 2 + 1] / 4096;
+					if (g.big && g.kind === 1) {
+						const s = g.sn, o = k * 6;
+						vu[f + 3] = oct(nx + (s[o] * a + s[o + 1] * b) / 8, ny + (s[o + 2] * a + s[o + 3] * b) / 8, nz + (s[o + 4] * a + s[o + 5] * b) / 8);
+						let cc = 0, e = g.mat;
+						for (let q = 0; q < 8; q++) {
+							const S = g.sl[q >> 2], p = k * 8 + (q & 3) * 2, top = q < 4 ? g.top : 15;
+							let m = Math.round(L[q] + S[p] * a + S[p + 1] * b);
+							m = m < 0 ? 0 : m > top ? top : m;
+							if (q < 4) cc |= g.up[m] << q * 8;
+							else e |= m << q * 4;
+						}
+						vu[f + 6] = cc;
+						vu[f + 7] = e;
+					} else {
+						vu[f + 3] = nw;
+						vu[f + 6] = col;
+						vu[f + 7] = id;
+					}
+				}
+				for (let j = tt[t]; j < tt[t + 1]; j++) I[i++] = v + tix[j];
+				v += n;
+			}
+		}
+	}
+	function expand(b) {
+		const r = new In(b);
+		if (r.u() !== 1) throw new Error("fc1: unknown version");
+		const nv = r.u(), ni = r.u(), nc = r.u(), nn = r.u(), flags = r.u();
+		if (nv * 32 + ni * 4 + nc * 48 + nn * 64 > 2 ** 30) throw new Error("fc1: too large");
+		const { out, offs } = layout([
+			nv,
+			ni,
+			nc,
+			nn
+		]);
+		const vf = new Float32Array(out, offs[0], nv * 8), vu = new Uint32Array(out, offs[0], nv * 8), I = new Uint32Array(out, offs[1], ni);
+		const cf = new Float32Array(out, offs[2], nc * 12), cu = new Uint32Array(out, offs[2], nc * 12);
+		const nu = new Int32Array(out, offs[3], nn * 16);
+		const count = r.col(nc), per = r.col(nc), first = new Int32Array(nc), base = new Int32Array(nc);
+		let head = null, gnv = nv, gni = ni;
+		if (flags & 16) {
+			head = {
+				countC: r.col(nc),
+				perC: r.col(nc),
+				gOf: r.words(nc),
+				nT: r.u(),
+				first: new Int32Array(nc),
+				base: new Int32Array(nc)
+			};
+			gnv = gni = 0;
+		}
+		for (let c = 0, f = 0, o = 0; c < nc; c++) {
+			first[c] = f;
+			base[c] = o;
+			if (head) {
+				head.first[c] = gni;
+				head.base[c] = gnv;
+				gni += count[c];
+				gnv += per[c];
+				f += head.countC[c];
+				o += head.perC[c];
+			}
+			f += count[c];
+			o += per[c];
+			if (f > ni || o > nv || count[c] % 3) throw new Error("fc1: bad cluster");
+		}
+		const nt = r.u(), tab = [
+			r.words(nt),
+			r.words(nt),
+			r.words(nt)
+		], ti = r.words(nc);
+		const ng = r.u(), gx = r.words(ng), gz = r.words(ng), gi = r.words(nc);
+		const bs = flags & 4 ? null : 2 ** r.s(), bnd = [
+			r.col(nc),
+			r.col(nc),
+			r.col(nc),
+			r.col(nc)
+		];
+		const acc = [
+			0,
+			0,
+			0
+		];
+		for (let c = 0; c < nc; c++) {
+			const o = c * 12, t = ti[c], g = gi[c];
+			for (let k = 0; k < 3; k++) {
+				acc[k] = acc[k] + bnd[k][c] | 0;
+				if (bs) cf[o + k] = acc[k] * bs;
+				else cu[o + k] = unord(acc[k]);
+			}
+			if (bs) cf[o + 3] = bnd[3][c] * bs;
+			else cu[o + 3] = unord(bnd[3][c]);
+			cu[o + 4] = first[c];
+			cu[o + 5] = count[c] + (head ? head.countC[c] : 0);
+			cu[o + 6] = base[c];
+			cu[o + 7] = tab[0][t];
+			cu[o + 8] = tab[1][t];
+			cu[o + 9] = tab[2][t];
+			cu[o + 10] = gx[g];
+			cu[o + 11] = gz[g];
+		}
+		const tc = r.col(gni / 3, scratch(28, gni / 3)), nic = r.u(), ic = r.col(nic, scratch(29, nic));
+		if (nic > gni) throw new Error("fc1: bad index");
+		const gf = head ? head.first : first, gb = head ? head.base : base;
+		indices(I, tc, ic, gf, count, per, nc);
+		if (gnv) vertices(r, topology(I, gf, count, gb, nc, gnv), gnv, flags, vf, vu);
+		if (head) {
+			for (let c = nc - 1; c >= 0; c--) {
+				if (count[c]) I.copyWithin(first[c], gf[c], gf[c] + count[c]);
+				if (per[c]) vu.copyWithin(base[c] * 8, gb[c] * 8, (gb[c] + per[c]) * 8);
+			}
+			cards(r, head, first, count, base, per, nc, vf, vu, I);
+		}
+		if (nn) {
+			const ex = r.u(), ts = ex ? 0 : 2 ** r.s(), rs = ex ? 0 : 2 ** r.s(), nf = new Float32Array(out, offs[3], nn * 16);
+			for (let k = 0; k < 16; k++) {
+				const c = r.words(nn);
+				if (!ex && k < 12) {
+					const s = (k & 3) === 3 ? ts : rs;
+					for (let i = 0; i < nn; i++) nf[i * 16 + k] = c[i] * s;
+				} else for (let i = 0; i < nn; i++) nu[i * 16 + k] = ex && k < 12 ? unord(c[i]) : c[i];
+			}
+		}
+		release();
+		return out;
+	}
+	/** Shared with the encoder. */
+	const internals = {
+		FC1,
+		LANES,
+		PREV,
+		NEAR,
+		PARA,
+		ECHO,
+		FLOW,
+		MID,
+		AXIS,
+		FOLD,
+		topology,
+		flowLane,
+		axisLane,
+		axes,
+		slots,
+		frame,
+		oct,
+		expand,
+		read
+	};
+	return {
+		get internals() {
+			return internals;
+		},
+		get decode() {
+			return decode;
+		},
+		get init() {
+			return init;
+		}
+	};
+}, { one: true });
+const codecOf = (a0,a1)=>{return (__bc4.h=1,__bc4.c[4])(a0,a1)};
+/** Metres for cells that no coarser level can stand in for. */
+const BARE = 100;
+const gap = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** The shared index, or one of its own where the rule is off. */
+function landingIndex(layers) {
+	const I = coverOf() ?? coverIndex(layers);
+	const halves = /* @__PURE__ */ new Map(), of = [];
+	for (const c of I.cells) {
+		const key = c.e.id !== void 0 ? `${c.layer.name}|${c.e.id}` : null;
+		of.push(key);
+		if (key) (halves.get(key) ?? halves.set(key, []).get(key)).push(c.id);
+	}
+	return {
+		on: !!coverOf(),
+		role: I.role,
+		root: I.root,
+		owners: I.owners,
+		halves: (id) => halves.get(of[id]) ?? [],
+		ground: (id) => !!I.cells[id]?.layer.ground
+	};
+}
+/**
+* The cells a landing at (x, z) waits for. `due(c)`: whether `c` is in its own reach.
+* Returns { coarse: Set, close: Set }.
+*/
+function landingSet(cells, index, x, z, due) {
+	const coarse = /* @__PURE__ */ new Set(), close = /* @__PURE__ */ new Set();
+	const add = (id) => {
+		const c = cells[id];
+		if (c && due(c)) coarse.add(c);
+	};
+	for (const c of cells) {
+		const d = gap(c, x, z);
+		if (d > 250 || !due(c)) continue;
+		const role = index.role(c.id);
+		if (role === "level") {
+			const roots = index.root(c.id);
+			for (const id of roots) add(id);
+			if (!roots.length || roots.includes(c.id) || !index.on && d <= BARE) coarse.add(c);
+		} else if (role === "alone" && d <= BARE) coarse.add(c);
+		if (d <= 50) close.add(c);
+	}
+	for (const c of [...close]) for (const id of index.owners(c.id)) for (const r of index.root(id)) add(r);
+	for (const set of [coarse, close]) for (const c of [...set]) for (const id of index.halves(c.id)) if (due(cells[id])) set.add(cells[id]);
+	for (const c of coarse) close.delete(c);
+	return {
+		coarse,
+		close
+	};
+}
+/** Metres from the opening point beyond which a settle leaves the opening load (boot-side.js). */
+const AWAY = 80;
+/** Milliseconds after a wait, and metres, within which another move shares its limit. */
+const SAME$2 = 5e3, AREA = 150;
+/** Seconds of downloading a landing may plan for. Beyond that textures come as their small copies first. */
+const ROOM = 3, RATE = 6e6;
+/** Metres within which the coarse level of every layer comes before all else. */
+const STREET = 70;
+/** Small copies replaced by their originals at once after a landing. */
+const SHARPEN = 12;
+/** Reads of a lean landing bridge short gaps only, so that the link carries what is needed. */
+const TIGHT = {
+	gap: 524288,
+	most: 4e6,
+	span: 2 << 20
+};
+/** Longest the neighbourhood keeps the link to itself after a capped wait, in ms. */
+const TAIL = 1e4;
+const IDLE$4 = 0, LOADING$3 = 1, LIVE$4 = 2;
+/**
+* H: { cells, models, texs, active, stop, hurry, changed, plan(), opening(), openGate(), margin, eye(), layers,
+*      rate(), gov, read, decode, emit, settle, reload, mode, cached(t) }
+*/
+function landing(H) {
+	const st = {
+		landings: 0,
+		capped: 0,
+		ms: 0,
+		left: 0,
+		most: 0,
+		held: 0,
+		lean: 0,
+		copies: 0,
+		coarse: 0,
+		close: 0,
+		coarseLeft: 0,
+		ids: []
+	};
+	let armed = false, home = null, at = null, over = false, t0 = 0, timer = 0, owed = 0, turn = 0, gave = 0, tail = false, planned = 0;
+	let index = null, opened = false;
+	const names = [];
+	for (const L of H.layers ?? []) for (const c of L.cells ?? []) if (c.len > 0) names.push(L.name ?? "");
+	let coarse = /* @__PURE__ */ new Set(), close = /* @__PURE__ */ new Set(), set = [], ended = -1e9, began = -1e9, fills = /* @__PURE__ */ new Set(), asked = false, root = [0, 0];
+	const near = (c) => coarse.has(c) || close.has(c);
+	const pick = (x, z) => landingSet(H.cells, index ??= landingIndex(H.layers), x, z, (c) => gap(c, x, z) < c.reach + H.margin);
+	const order = (c, x, z, first = coarse) => {
+		const d = gap(c, x, z), kind = index.ground(c.id) ? 0 : /facade|hero/.test(names[c.id]) ? .5 : /trees/.test(names[c.id]) ? 1 : 1.5;
+		return (first.has(c) ? d <= STREET ? -40 : -34 : d <= 20 ? -37 : -30) + kind + Math.min(.9, d / 250);
+	};
+	let inner = null, full = false;
+	const view = {
+		get holding() {
+			return !!inner?.holding;
+		},
+		get active() {
+			return !!inner?.active;
+		},
+		holds: (c) => c.state === IDLE$4 && (!near(c) || !opened && close.has(c) && gap(c, at[0], at[1]) > 20) || !!inner?.holds?.(c),
+		wants: (c) => !!inner?.wants?.(c),
+		keeps: (c) => !!inner?.keeps?.(c),
+		ahead: (c) => !!inner?.ahead?.(c),
+		rank: (c) => inner?.rank?.(c) ?? -1,
+		prio: (c) => near(c) ? order(c, at[0], at[1]) : null,
+		coarse: (t) => soft.has(t) || !!inner?.coarse?.(t)
+	};
+	let lean = false, sharpening = 0, fresh = false;
+	const soft = /* @__PURE__ */ new Set(), later = [];
+	/** Whether the neighbourhood of (x, z) would take too long to download whole. */
+	function heavy(x, z) {
+		const uses = H.opening()?.uses;
+		if (!uses || !H.gov?.moves) return false;
+		const seen = /* @__PURE__ */ new Set();
+		let n = 0;
+		const add = (r) => {
+			if (seen.has(r) || r.state !== IDLE$4 || r.parked) return;
+			seen.add(r);
+			if (r.type === "tex") {
+				if (!H.cached(r)) n += Math.max(0, r.len);
+			} else for (const l of r.levels) n += l.len;
+		};
+		const want = pick(x, z);
+		for (const c of [...want.coarse, ...want.close]) {
+			if (c.state !== IDLE$4) continue;
+			n += c.len;
+			for (const g of c.list) add(H.texs[g]);
+			for (const r of uses(c) ?? []) add(r);
+		}
+		return n > Math.min(H.rate(), RATE) * ROOM;
+	}
+	const copies = (t) => !!t.llow && t.cls > 0 && H.gov.moves(t) && !H.cached(t);
+	function sharpen() {
+		while (sharpening < SHARPEN && later.length && !at) {
+			const t = later.shift();
+			if (t.state !== LIVE$4 || t.raw !== void 0 || t.mp.busy) continue;
+			t.mp.busy = true;
+			sharpening++;
+			H.reload(t, () => {
+				sharpening--;
+				t.mp.busy = false;
+				if (t.state === LIVE$4) H.gov.settle(t);
+				sharpen();
+				H.changed();
+			});
+		}
+	}
+	function hand() {
+		for (const t of soft) {
+			if (t.state !== LIVE$4 || t.raw !== void 0) continue;
+			H.opening()?.land?.low(t);
+			if (t.kind !== "color") later.push(t);
+			fresh = true;
+		}
+		soft.clear();
+	}
+	const wanted = (c) => H.gov?.wants ? H.gov.wants(c, at[0], at[1]) : gap(c, at[0], at[1]) < c.reach;
+	const owes = (c) => c.state === LOADING$3 || fills.has(c) || c.state === LIVE$4 && !!c.models?.some((id) => fills.has(H.models[id]));
+	/** Cells due here that are still idle: held back by the opening fill, or not yet asked for. */
+	function idle() {
+		const O = H.opening(), g = H.gov?.stats, short = !!g && (g.held > 0 || g.reach < 1);
+		let held = 0, due = 0;
+		for (const c of set) {
+			if (c.state !== IDLE$4 || !wanted(c)) continue;
+			if (!opened && close.has(c) && gap(c, at[0], at[1]) > 20) {
+				held++;
+				continue;
+			}
+			if (O?.holds?.(c)) held++;
+			else if (!short) due++;
+		}
+		return [held, due];
+	}
+	const loading = () => {
+		let n = 0;
+		for (const c of set) if (c.state === LOADING$3) n++;
+		return n;
+	};
+	function left() {
+		let n = owed + loading();
+		st.coarseLeft = 0;
+		for (const c of coarse) if (owes(c)) st.coarseLeft++;
+		if (!n) {
+			if (!opened && at) {
+				opened = true;
+				H.plan();
+				if (loading()) return loading();
+			}
+			const [held, due] = idle();
+			n = held;
+			if (due && !asked) {
+				asked = true;
+				H.plan();
+				n += loading();
+			}
+		}
+		return n;
+	}
+	const done = () => {
+		owed--;
+		H.changed();
+	};
+	function hurry(c) {
+		const p = Math.min(-25, c.prio);
+		const raise = (r) => {
+			if (r.state === LOADING$3 && r.prio > p) r.prio = p;
+		};
+		for (const g of c.tex) raise(H.texs[g]);
+		for (const id of c.models) {
+			const m = H.models[id];
+			if (m.state === LOADING$3) {
+				raise(m);
+				for (const g of m.tex) raise(H.texs[g]);
+			}
+		}
+	}
+	/** Has the opening fill complete `o` now, under the fill's own rules. */
+	function start(F, o) {
+		if (!F.owes(o) || fills.has(o)) return;
+		fills.add(o);
+		owed++;
+		const mine = turn, end = () => {
+			if (mine !== turn) return;
+			fills.delete(o);
+			done();
+		};
+		L.urgent = true;
+		const began = F.start(o, end);
+		L.urgent = false;
+		if (began) return;
+		const poll = () => {
+			if (mine === turn && F.owes(o) && (o.levels || o.state === LIVE$4 || o.state === LOADING$3)) {
+				if (!o.levels && o.state === LIVE$4) hurry(o);
+				setTimeout(poll, 100).unref?.();
+			} else end();
+		};
+		poll();
+	}
+	function fill(F, c) {
+		start(F, c);
+		if (c.state === LIVE$4) hurry(c);
+		for (const id of c.allModels) start(F, H.models[id]);
+	}
+	const L = {
+		st,
+		urgent: false,
+		/** Play has begun: every settle from now on is a landing. */
+		arm() {
+			armed = true;
+		},
+		/** `on` while a settle asks for everything in reach, as settleFull does. */
+		full(on) {
+			full = on;
+			if (on && at) finish();
+		},
+		/** Whoever waited has given up. */
+		give() {
+			if (at && !tail && !over) {
+				clearTimeout(timer);
+				over = true;
+				gave = performance.now();
+				st.capped++;
+				H.openGate();
+				H.changed();
+			}
+		},
+		/** Whether a settle now waits only for its neighbourhood. */
+		get on() {
+			return !!at;
+		},
+		get lean() {
+			return !!at && lean;
+		},
+		booting: () => !!H.booting?.(),
+		settleAll: () => H.settleAll?.(),
+		/** The reads to plan ahead for a landing at (x, z), from `around` of boot-keep.js. */
+		ahead(around, x, z, usual) {
+			if (!at && !this.takes(x, z)) return [around([x, z]), usual];
+			const want = at ? {
+				coarse,
+				close
+			} : pick(x, z);
+			const list = around([x, z], (c) => want.coarse.has(c) || want.close.has(c) && gap(c, x, z) <= 20).map((e) => e.of ? {
+				src: e.src,
+				rank: order(e.of, x, z, want.coarse) + e.rank * .001
+			} : e);
+			return this.leanAt(x, z) ? [list.map((e) => ({
+				src: this.source(e.src),
+				rank: e.rank
+			})), TIGHT] : [list, TIGHT];
+		},
+		/** The opening load as the governor should see it. */
+		view(O) {
+			if (!at) return O;
+			inner = O;
+			return view;
+		},
+		/** Whether what lies around (x, z) is being fetched for a landing. */
+		takes: (x, z) => !full && (armed || !!home && Math.hypot(x - home[0], z - home[1]) > AWAY),
+		/** Whether a landing at (x, z) takes small copies of textures. */
+		leanAt: (x, z) => at ? lean : heavy(x, z),
+		/** What to fetch ahead for `src`. */
+		source: (src) => src.type === "tex" && copies(src) ? src.llow : src,
+		/** Loads `t` as its small copy when the landing is lean. */
+		copy(t, whole) {
+			if (!at || !lean || !copies(t)) return false;
+			t.state = LOADING$3;
+			t.gen = (t.gen ?? 0) + 1;
+			const back = () => {
+				if (!t.refs) {
+					t.state = IDLE$4;
+					t.wait = [];
+					return;
+				}
+				whole();
+			};
+			H.read(t.llow, t, (bytes) => {
+				if (!bytes) return back();
+				const how = {
+					mode: H.mode,
+					mask: t.mask || 15,
+					cut: t.cut,
+					want: t.want === "rgba" ? "rgba" : "bc7",
+					plain: false
+				};
+				H.decode({
+					type: "tex",
+					bytes,
+					cls: 0,
+					kind: t.kind,
+					how
+				}, t, (r) => {
+					if (!r || r.bitmap) {
+						r?.bitmap?.close();
+						return back();
+					}
+					if (!t.refs) {
+						t.state = IDLE$4;
+						t.wait = [];
+						return;
+					}
+					H.gov.admit(t);
+					t.mp.to = 0;
+					t.had = 0;
+					t.raw = void 0;
+					t.lsoft = true;
+					soft.add(t);
+					st.copies++;
+					H.emit({
+						op: "tex",
+						id: t.id,
+						cls: 0,
+						low: true,
+						kind: t.kind,
+						users: t.packed ??= Int32Array.from(t.users),
+						size: r.size,
+						format: r.format,
+						buf: r.buf,
+						offs: r.offs
+					}, r.buf);
+					H.settle(t, LIVE$4);
+					if (!at || tail) {
+						hand();
+						fresh = false;
+						H.gov.refresh();
+						sharpen();
+					}
+				});
+			});
+			return true;
+		},
+		/** Before the governor plans a settle at (x, z). */
+		begin(x, z) {
+			home ??= [x, z];
+			const O = H.opening();
+			if (O?.holding || full) return;
+			if (!armed && !(O?.active && Math.hypot(x - home[0], z - home[1]) > AWAY)) return;
+			const again = at && Math.hypot(x - at[0], z - at[1]) < 30;
+			const now0 = performance.now(), shared = (at && !tail || now0 - ended < SAME$2) && Math.hypot(x - root[0], z - root[1]) < AREA;
+			at = [x, z];
+			({coarse, close} = pick(x, z));
+			opened = [...coarse].filter((c) => c.state !== LIVE$4 || index.on && !coverReady(c.id)).length <= coarse.size * .15;
+			set = [...coarse, ...close];
+			st.coarse = coarse.size;
+			st.close = close.size;
+			st.ids = [...coarse].map((c) => c.id);
+			asked = false;
+			if (again && !tail) return;
+			if (again && now0 - ended < SAME$2) {
+				tail = false;
+				over = true;
+				clearTimeout(timer);
+				return;
+			}
+			turn++;
+			over = tail = false;
+			t0 = now0;
+			st.landings++;
+			st.gave = "";
+			st.most = st.left = 0;
+			fills = /* @__PURE__ */ new Set();
+			owed = 0;
+			if (!shared) {
+				began = t0;
+				gave = 0;
+				root = [x, z];
+			}
+			hand();
+			lean = heavy(x, z);
+			if (lean) st.lean++;
+			for (const c of [...H.active]) if (c.state === LOADING$3 && !near(c)) {
+				H.stop(c);
+				st.held++;
+			}
+			clearTimeout(timer);
+			if (shared && gave) {
+				over = true;
+				return;
+			}
+			setTimeout(() => {
+				if (at && !over) H.openGate();
+			}, 2e3).unref?.();
+			const soon = H.soon ?? 6e3, longest = H.longest ?? 11e3;
+			const watch = () => {
+				const now = performance.now(), n = left(), spent = now - began;
+				for (const c of fills) if (c.state === LIVE$4 && !c.levels) hurry(c);
+				const bare = st.coarseLeft > 0 || [...coarse].some((c) => c.state === IDLE$4 && wanted(c));
+				if (!opened && (st.coarseLeft <= coarse.size * .3 || spent > 1500)) {
+					opened = true;
+					H.plan();
+					return watch();
+				}
+				if (!n || spent < soon || bare && spent < longest) {
+					timer = setTimeout(watch, Math.min(200, soon));
+					timer.unref?.();
+					return;
+				}
+				over = true;
+				gave = now;
+				st.capped++;
+				st.left = n;
+				st.gave = bare ? "coarse" : "detail";
+				st.ms = Math.round(now - t0);
+				H.openGate();
+				H.changed();
+			};
+			timer = setTimeout(watch, Math.min(200, soon));
+			timer.unref?.();
+		},
+		/** After the governor planned. */
+		planned() {
+			if (!at) return;
+			if (tail) {
+				const [x, z] = H.eye();
+				if (Math.hypot(x - at[0], z - at[1]) > 60) {
+					clearTimeout(timer);
+					finish();
+					return;
+				}
+				for (const c of set) if (c.state === LOADING$3) {
+					c.prio = order(c, at[0], at[1]);
+					H.hurry(c);
+				}
+				return;
+			}
+			for (const c of set) {
+				if (c.state !== LOADING$3) continue;
+				c.prio = order(c, at[0], at[1]);
+				H.hurry(c);
+			}
+			const O = H.opening(), F = O?.active && O.land;
+			if (F) {
+				if (planned !== turn) {
+					planned = turn;
+					F.tight(true);
+					F.plan(...L.ahead(F.around, at[0], at[1], TIGHT));
+				}
+				for (const c of set) if (c.allModels && (c.state === LIVE$4 || c.state === LOADING$3)) fill(F, c);
+			}
+		},
+		/** Textures of the cells held back, so that the budget is shared out with them in mind. */
+		later(uses) {
+			const out = [];
+			if (!at || !uses) return out;
+			for (const c of H.cells) {
+				if (c.state !== IDLE$4 || near(c) || gap(c, at[0], at[1]) >= c.reach + H.margin) continue;
+				for (const g of c.list) out.push(H.texs[g]);
+				for (const r of uses(c) ?? []) if (r.type === "tex") out.push(r);
+			}
+			return out;
+		},
+		/** What the settle still waits for. */
+		pending() {
+			if (over) return 0;
+			const n = left();
+			st.left = n;
+			st.most = Math.max(st.most, n);
+			if (!n) st.ms = Math.round(performance.now() - t0);
+			return n;
+		},
+		/** The settle is over: the rest follows, after what a capped wait left owing nearby. */
+		end() {
+			if (!at || tail) return;
+			clearTimeout(timer);
+			ended = performance.now();
+			opened = true;
+			if (over && left()) {
+				tail = true;
+				const until = performance.now() + TAIL;
+				const look = () => {
+					if (performance.now() < until && left()) {
+						timer = setTimeout(look, 200);
+						timer.unref?.();
+					} else finish();
+				};
+				look();
+				return;
+			}
+			finish();
+		}
+	};
+	function finish() {
+		at = null;
+		over = tail = lean = false;
+		owed = 0;
+		turn++;
+		coarse = /* @__PURE__ */ new Set();
+		close = /* @__PURE__ */ new Set();
+		set = [];
+		hand();
+		H.opening()?.land?.tight(false);
+		fills = /* @__PURE__ */ new Set();
+		const k = turn;
+		setTimeout(() => {
+			if (k === turn) {
+				H.plan();
+				if (fresh) {
+					fresh = false;
+					H.gov.refresh();
+				}
+				sharpen();
+			}
+		}, 0);
+	}
+	return L;
+}
+// cuthop-plan.js
+const IDLE$3 = 0, LOADING$2 = 1, FAILED$1 = 3;
+/** Share of a settle's cells whose contents must be known ahead. */
+const KNOWN = .9;
+/** Metres within which a settle counts as the one expected. */
+const SAME$1 = 60;
+/** Whether the class of texture `t` is known without its geometry. */
+const known = (t) => t.cls === 0 || t.cls > 0 && (!!t.spots || !!t.whole);
+const none = () => {};
+/** H: { active, texs, gov, acquire, release, startTex, gate(), opening(), eye() } */
+function cuthop(H) {
+	const st = {
+		jumps: 0,
+		early: 0,
+		models: 0,
+		held: 0,
+		skipped: 0,
+		expected: 0
+	};
+	let on = false, holds = [], marked = [];
+	function end() {
+		on = false;
+		for (const t of marked) if (t.state === IDLE$3 || t.parked) t.mp.surveyed = false;
+		marked = [];
+		const was = holds;
+		holds = [];
+		for (const r of was) H.release(r);
+	}
+	const take = (r, prio) => {
+		holds.push(r);
+		H.acquire(r, prio, none);
+	};
+	return {
+		stats: st,
+		/** Whether `t` may start although the gate is shut. */
+		passes: (t) => on && known(t),
+		/** A settle after a jump has been planned and its gate shut. */
+		begin() {
+			end();
+			const O = H.opening(), gate = H.gate();
+			if (!gate || !O?.uses || O.active && !(H.land?.on && !O.holding) || !H.gov.foresee) return;
+			const tex = /* @__PURE__ */ new Map(), mods = /* @__PURE__ */ new Map();
+			let cells = 0, told = 0;
+			const note = (m, r, p) => {
+				if (r.state !== FAILED$1 && !(m.get(r) <= p)) m.set(r, p);
+			};
+			for (const c of H.active) {
+				if (c.state !== LOADING$2 || c.piece) continue;
+				cells++;
+				for (const g of c.list) note(tex, H.texs[g], c.prio);
+				const u = O.uses(c);
+				if (!u) continue;
+				told++;
+				for (const r of u) note(r.type === "tex" ? tex : mods, r, c.prio);
+			}
+			if (!cells) return;
+			if (told < cells * KNOWN && !H.land?.on) {
+				st.skipped++;
+				return;
+			}
+			st.jumps++;
+			marked = H.gov.foresee(H.land?.on ? [...tex.keys(), ...H.land.later(O.uses)] : [...tex.keys()]);
+			on = true;
+			const wait = [];
+			for (const t of gate.list) {
+				if (!known(t)) {
+					wait.push(t);
+					continue;
+				}
+				t.mp.waiting = false;
+				if (t.refs) {
+					st.early++;
+					H.startTex(t);
+				} else {
+					t.state = IDLE$3;
+					t.wait = [];
+				}
+			}
+			gate.list = wait;
+			st.held += wait.length;
+			for (const [m, p] of mods) if (m.state === IDLE$3 || m.parked) {
+				st.models++;
+				take(m, p - .01);
+			}
+			for (const [t, p] of tex) if ((t.state === IDLE$3 || t.parked) && known(t)) {
+				st.early++;
+				take(t, p);
+			}
+		},
+		/** Whether this settle's known needs have been claimed early. */
+		get on() {
+			return on;
+		},
+		/** The settle is over, or another jump follows. */
+		end,
+		/** The player will shortly be moved to (x, z). */
+		expect(x, z) {
+			const O = H.opening(), [ex, ez] = H.eye();
+			if (!O?.expect || O.active && !(H.land?.takes(x, z) && !O.holding) || H.gate() || !Number.isFinite(x) || !Number.isFinite(z) || Math.hypot(x - ex, z - ez) < SAME$1) return;
+			if (O.expect(x, z)) st.expected++;
+		}
+	};
+}
+// homehop-keep.js
+const IDLE$2 = 0, LIVE$3 = 2;
+const chain = (c, plain) => {
+	let n = 0;
+	for (let e = CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
+	return n;
+};
+const BC = CLASSES.map((_, c) => chain(c, false));
+const RAW = CLASSES.map((_, c) => chain(c, true));
+const geoBytes = (g) => g ? g[0] * 32 + g[1] * 4 + g[2] * 64 : 0;
+/**
+* Shares of each budget. `keep`: held between jumps. `rest`: in use and kept together between jumps.
+* `pass`: the same while a jump finds out what the new place wants.
+*/
+const LIMITS = {
+	tex: {
+		keep: .08,
+		rest: .5,
+		pass: .75
+	},
+	geo: {
+		keep: .1,
+		rest: .6,
+		pass: .75
+	}
+};
+/** Milliseconds a jump may hold on to everything should it never finish, and the same for a placement nobody waits for. */
+const PASSING = 1e4, LOOSE = 2e3;
+/** Milliseconds between looks at what is kept in play. */
+const EVERY = 1e3;
+/** How widely a texture is used over the map: the ground its spots cover. */
+function spread(t) {
+	const S = t.spots;
+	if (!S) return 1;
+	let a = 0;
+	for (let i = 0; i < S.length; i += 7) a += S[i + 3] * S[i + 3];
+	return Math.sqrt(a);
+}
+/**
+* G: the governor. H: its host. B: its config.
+* K: { emit(c), acquire(r, prio, then), release(r), reload(t, done), gated(), opening() }.
+*/
+function keeper(G, H, B, cfg, K) {
+	const L = cfg.homehopKeep ?? LIMITS;
+	const texCap = B.tex, geoCap = B.space ?? geoBytes(B.geo);
+	const texs = /* @__PURE__ */ new Map(), models = /* @__PURE__ */ new Map();
+	let texHeld = 0, geoHeld = 0, saved = 0, passing = false, passTimer = 0, looked = 0, turn = 0, eye = [
+		0,
+		0,
+		0
+	], owed = 0;
+	let later = [], ahead = null;
+	const st = {
+		reused: 0,
+		raised: 0,
+		savedMB: 0,
+		texMB: 0,
+		geoMB: 0
+	};
+	const got = [
+		0,
+		0,
+		0
+	];
+	const sizeOf = (t, c) => (B.plain || t.raw ? RAW : BC)[c];
+	const on = () => !K.opening()?.active;
+	const mb = (b) => Math.round(b / 1e5) / 10;
+	const report = () => {
+		st.texMB = mb(texHeld);
+		st.geoMB = mb(geoHeld);
+		st.savedMB = mb(saved);
+	};
+	const demand = (t) => spotDemand(t.spots, eye[0], eye[1], eye[2], B.lead ?? 6, 0, -1, got)[0];
+	function unpark(r) {
+		if (r.type === "tex") {
+			texHeld -= texs.get(r);
+			texs.delete(r);
+		} else {
+			geoHeld -= models.get(r);
+			models.delete(r);
+		}
+		r.parked = false;
+	}
+	function evict(r) {
+		unpark(r);
+		r.state = IDLE$2;
+		r.parkTex = null;
+		K.emit({
+			op: r.type === "tex" ? "untex" : "unmodel",
+			id: r.id
+		});
+	}
+	/** Work saved per byte kept, favouring what is used widely, came back before and went lately. */
+	function worth(r, bytes) {
+		const back = 1 + Math.min(3, r.backs ?? 0), age = .6 ** Math.min(6, turn - r.left);
+		if (r.type !== "tex") return back * age;
+		r.spread ??= spread(r);
+		return (passing && r.spots && demand(r) > 0 ? 100 : 1) * back * age * Math.log2(2 + r.spread) * Math.sqrt(BC[r.cls]) / Math.sqrt(bytes);
+	}
+	function trim(map, held, most) {
+		if (held <= most) return;
+		const list = [...map].map(([r, b]) => [
+			worth(r, b),
+			r,
+			b
+		]).sort((a, b) => a[0] - b[0]);
+		for (const [, r, b] of list) {
+			if (held <= most) break;
+			evict(r);
+			held -= b;
+		}
+	}
+	/** Bytes the textures waiting at the gate will take. */
+	function expected() {
+		let n = 0;
+		for (const t of H.texs) {
+			if (!t.mp?.waiting || t.cls < 0) continue;
+			n += BC[t.whole ? t.cls : t.spots && t.cls > 0 ? Math.min(t.cls, classOf(demand(t) * B.focal)) : 0];
+		}
+		return n;
+	}
+	/** What is held now, which the governor counts only later. */
+	function held() {
+		let tex = 0, geo = G.stats.geo, tight = false;
+		for (const t of H.texs) if (t.refs > 0 && t.cls >= 0 && !t.mp.waiting) {
+			tex += sizeOf(t, Math.min(t.cls, t.mp.to));
+			if (t.mp.cut > 0) tight = true;
+		}
+		for (const m of H.models) if (m.refs > 0 && !m.in) geo += geoBytes(m.g);
+		return {
+			tex,
+			geo,
+			tight
+		};
+	}
+	function fit() {
+		const s = G.stats, tight = s.scale < 1 || s.reach < 1 || s.lod > 1 || s.held > 0 || !!ahead?.tight;
+		const used = (ahead ? ahead.tex : s.tex) + (K.gated() && (passing || ahead) ? expected() : 0);
+		const most = (o, cap, u) => tight ? 0 : passing ? cap * o.pass - u : Math.min(cap * o.keep, cap * o.rest - u);
+		trim(texs, texHeld, Math.max(0, most(L.tex, texCap, used)));
+		trim(models, geoHeld, Math.max(0, most(L.geo, geoCap, ahead ? ahead.geo : s.geo)));
+		report();
+	}
+	function pass(ms) {
+		passing = true;
+		clearTimeout(passTimer);
+		passTimer = setTimeout(() => {
+			rest();
+			H.changed();
+		}, ms);
+		passTimer.unref?.();
+	}
+	function rest() {
+		clearTimeout(passTimer);
+		passTimer = 0;
+		passing = false;
+		wakeLater();
+		fit();
+	}
+	const keepable = (t) => t.cls >= 0 && t.had >= 0 && t.had === Math.min(t.cls, t.mp.to) && t.raw !== void 0 && !t.mp.busy && !t.mp.hold && !K.opening()?.coarse?.(t);
+	/** The last reference to live `r` goes. True when it is kept. */
+	function park(r) {
+		if (!on()) return false;
+		r.parked = true;
+		r.left = turn;
+		if (r.type === "tex") {
+			if (!keepable(r)) {
+				r.parked = false;
+				return false;
+			}
+			const b = sizeOf(r, r.had);
+			texs.set(r, b);
+			texHeld += b;
+		} else {
+			if (!r.got || !r.real || !r.levels.length) {
+				r.parked = false;
+				return false;
+			}
+			const b = geoBytes(r.g);
+			models.set(r, b);
+			geoHeld += b;
+			const list = r.parkTex = r.tex;
+			r.tex = [];
+			for (const g of list) K.release(H.texs[g]);
+		}
+		if (!passing && (texHeld > texCap * L.tex.keep * 1.25 + 8e6 || geoHeld > geoCap * L.geo.keep * 1.25 + 4e6)) fit();
+		return true;
+	}
+	function done(t) {
+		const w = t.waking;
+		t.waking = null;
+		if (!t.refs) {
+			t.refs = 1;
+			K.release(t);
+			return;
+		}
+		for (const f of w) f();
+	}
+	/** Brings a woken texture to the class a fresh load would have. */
+	function settleTex(t, chosen) {
+		const had = t.had;
+		t.mp.surveyed = !!chosen;
+		G.admit(t);
+		const want = Math.min(t.cls, t.mp.to);
+		if (want <= had) {
+			if (want < had) {
+				if (H.lower) {
+					t.had = want;
+					H.lower(t, want);
+				} else t.mp.to = had;
+			}
+			return done(t);
+		}
+		t.mp.busy = true;
+		owed++;
+		st.raised++;
+		K.reload(t, () => {
+			t.mp.busy = false;
+			owed--;
+			done(t);
+			H.changed();
+		});
+	}
+	function wakeLater() {
+		if (!later.length) return;
+		const l = later;
+		later = [];
+		for (const t of l) settleTex(t, false);
+	}
+	/** `r` is wanted again. */
+	function wake(r, prio, then) {
+		saved += (r.type === "tex" ? texs : models).get(r);
+		unpark(r);
+		r.refs = 1;
+		r.prio = prio;
+		r.backs = (r.backs ?? 0) + 1;
+		G.note?.(r);
+		st.reused++;
+		r.waking = [then];
+		if (r.type === "tex") {
+			if (K.gated() && !r.spots && !r.whole) {
+				r.mp.to = r.had;
+				r.mp.surveyed = false;
+				later.push(r);
+				return;
+			}
+			return settleTex(r, K.gated() && r.mp.surveyed);
+		}
+		const list = r.tex = r.parkTex;
+		r.parkTex = null;
+		G.model?.(r, []);
+		let n = list.length + 1;
+		const one = () => {
+			if (!--n) done(r);
+		};
+		for (const g of list) K.acquire(H.texs[g], prio, one);
+		one();
+	}
+	return {
+		stats: st,
+		/** True when the acquisition was handled here. */
+		acquire(r, prio, then) {
+			if (r.parked) {
+				wake(r, prio, then);
+				return true;
+			}
+			if (r.waking) {
+				r.refs++;
+				if (prio < r.prio) r.prio = prio;
+				r.waking.push(then);
+				return true;
+			}
+			return false;
+		},
+		/** True when the release was handled here. */
+		release(r) {
+			if (r.waking) {
+				r.refs--;
+				return true;
+			}
+			if (r.refs !== 1 || r.state !== LIVE$3) return false;
+			r.refs = 0;
+			if (park(r)) return true;
+			r.refs = 1;
+			return false;
+		},
+		pending: () => owed + later.length,
+		/** Before the governor plans. */
+		before(x, y, z, jump) {
+			eye = [
+				x,
+				y,
+				z
+			];
+			if (jump) ahead = null;
+			if (!jump || !on()) return;
+			turn++;
+			pass(H.booting() ? PASSING : LOOSE);
+		},
+		after(jump) {
+			const now = performance.now();
+			if (jump || now - looked > EVERY) {
+				looked = now;
+				fit();
+			}
+		},
+		/** The gate opened: everything the new place wants has been claimed. */
+		opened() {
+			ahead = null;
+			wakeLater();
+			if (passing) rest();
+		},
+		/** Nearly everything the new place wants has been claimed early and is loading. */
+		claimed() {
+			if (!passing) return;
+			passing = false;
+			clearTimeout(passTimer);
+			passTimer = 0;
+			ahead = held();
+			fit();
+		},
+		/** A settle is over. */
+		landed() {
+			ahead = null;
+			if (passing) rest();
+			else fit();
+		},
+		/** The renderer ran short. */
+		drop(r) {
+			evict(r);
+			report();
+		},
+		clear() {
+			for (const r of [...texs.keys(), ...models.keys()]) evict(r);
+			report();
+		}
+	};
+}
+// mqpool-retry.js
+const LIVE$2 = 2;
+/** Milliseconds before the first retry and the longest wait; retries under way at once. */
+const FIRST = 2e3, LONGEST = 3e4, FLYING = 8;
+/** `again(t)` has the governor load t whole again, or let go of it if nothing uses it. `packs`: BC7 is available. */
+function retries(again, stats = () => null, packs = false) {
+	const waiting = /* @__PURE__ */ new Map();
+	const tries = /* @__PURE__ */ new WeakMap();
+	let timer = 0;
+	function arm(ms) {
+		if (timer) return;
+		timer = setTimeout(run, ms);
+		timer.unref?.();
+	}
+	function run() {
+		timer = 0;
+		const now = performance.now();
+		let sent = 0, next = 1e400;
+		for (const [t, { at, gen }] of waiting) {
+			if (t.state !== LIVE$2 || t.gen !== gen || t.mp.busy) {
+				waiting.delete(t);
+				continue;
+			}
+			if (at > now) {
+				next = Math.min(next, at - now);
+				continue;
+			}
+			if (sent >= FLYING) {
+				next = Math.min(next, 250);
+				continue;
+			}
+			waiting.delete(t);
+			sent++;
+			again(t);
+		}
+		if (waiting.size) arm(Math.max(50, next));
+	}
+	return { 
+	/** The renderer holds nothing of t. */
+lost(t) {
+		if (!t?.mp || t.state !== LIVE$2) return;
+		const st = stats();
+		if (st) st.lost = (st.lost ?? 0) + 1;
+		t.had = -1;
+		if (packs && t.raw) {
+			t.want = "bc7";
+			t.raw = false;
+		}
+		if (t.parked) {
+			again(t);
+			return;
+		}
+		const now = performance.now(), was = tries.get(t), n = was && now - was.at < LONGEST * 2 ? was.n + 1 : 1;
+		tries.set(t, {
+			n,
+			at: now
+		});
+		const ms = Math.min(LONGEST, FIRST * 2 ** (n - 1));
+		waiting.set(t, {
+			at: now + ms,
+			gen: t.gen
+		});
+		if (timer) {
+			clearTimeout(timer);
+			timer = 0;
+		}
+		arm(Math.min(ms, FIRST));
+	} };
+}
+// homehop-sight.js
+const INF = 1e9;
+/** Rays per full turn, and the metres at which a ray's horizon is kept. */
+const RAYS = 128, STEPS = [
+	0,
+	8,
+	16,
+	24,
+	32,
+	48,
+	64,
+	80,
+	100,
+	125,
+	150,
+	180,
+	220,
+	260,
+	320,
+	400,
+	500,
+	650,
+	800,
+	1e3,
+	1400,
+	2e3
+];
+const TURN = 2 * Math.PI / RAYS;
+/** Side of the tiles large cells are judged in, and of the grid roofs are kept in. */
+const TILE = 40, GRID = 64;
+/** Longest shadow followed from a caster out of sight. */
+const SHADE = 50;
+/**
+* How tall the content of a cell stands above the ground, how far off it is worth waiting for, and how far it may
+* reach past the cell's square. `tall` content stands as high as the buildings there, and `one` marks a cell that
+* holds a single building.
+*/
+function kindOf(layer = "", tier = "", half = 64) {
+	const L = String(layer), T = String(tier);
+	if (/road|ground|terrain|pave/.test(L)) return {
+		h: 3,
+		far: T === "near" || T === "detail" ? 300 : INF,
+		pad: 4
+	};
+	if (/flora|plant|mulch|growth|clutter|grass/.test(T) || /detail/.test(L)) return {
+		h: 2,
+		far: 60,
+		pad: 0
+	};
+	if (/tree|veg/.test(L)) return {
+		h: 18,
+		far: INF,
+		pad: 6,
+		casts: true
+	};
+	if (/sign/.test(L)) return {
+		h: 8,
+		far: 100,
+		pad: 4
+	};
+	if (/furn|prop/.test(L)) return {
+		h: T === "distant" ? 12 : 6,
+		far: T === "distant" ? 400 : 140,
+		pad: 4
+	};
+	if (/hero|landmark|shop/.test(L)) return half < 32 ? {
+		h: 25,
+		far: INF,
+		pad: 20,
+		tall: true,
+		one: true,
+		casts: true
+	} : {
+		h: 25,
+		far: INF,
+		pad: 8,
+		tall: true,
+		casts: true
+	};
+	if (/facade|build|house/.test(L)) return {
+		h: 12,
+		far: INF,
+		pad: 6,
+		tall: true,
+		casts: true
+	};
+	return {
+		h: 12,
+		far: 250,
+		pad: 12,
+		casts: true
+	};
+}
+/** For each ray, the steepest slope hidden at each step. */
+function horizon(e, walls) {
+	const n = STEPS.length, H = new Float32Array(RAYS * n).fill(-1e9), open = new Uint8Array(RAYS), step = TURN;
+	const mid = Math.atan2(e.dz, e.dx);
+	for (let r = 0; r < RAYS; r++) {
+		const a = (r + .5) * step - Math.PI;
+		let d = Math.abs(a - mid) % (2 * Math.PI);
+		if (d > Math.PI) d = 2 * Math.PI - d;
+		open[r] = e.half >= Math.PI || d <= e.half + step ? 1 : 0;
+	}
+	for (let w = 0; w < walls.length; w += 5) {
+		const ax = walls[w] - e.x, az = walls[w + 1] - e.z, bx = walls[w + 2] - e.x, bz = walls[w + 3] - e.z, top = walls[w + 4] - e.y;
+		const a0 = Math.atan2(az, ax);
+		let da = Math.atan2(bz, bx) - a0;
+		if (da > Math.PI) da -= 2 * Math.PI;
+		else if (da < -Math.PI) da += 2 * Math.PI;
+		const lo = da < 0 ? a0 + da : a0, span = Math.abs(da);
+		const ex = bx - ax, ez = bz - az;
+		for (let k = Math.ceil((lo + Math.PI) / step - .5); (k + .5) * step - Math.PI <= lo + span; k++) {
+			const r = (k % RAYS + RAYS) % RAYS;
+			if (!open[r]) continue;
+			const a = (k + .5) * step - Math.PI, cx = Math.cos(a), cz = Math.sin(a), den = cx * ez - cz * ex;
+			if (Math.abs(den) < 1e-9) continue;
+			const t = (ax * ez - az * ex) / den;
+			if (t <= .5) continue;
+			const s = stepAt(t) + 1, v = top / t;
+			if (s < n && v > H[r * n + s]) H[r * n + s] = v;
+		}
+	}
+	for (let r = 0; r < RAYS; r++) {
+		if (!open[r]) continue;
+		for (let s = 1; s < n; s++) if (H[r * n + s - 1] > H[r * n + s]) H[r * n + s] = H[r * n + s - 1];
+	}
+	return {
+		...e,
+		H,
+		open
+	};
+}
+const stepAt = (d) => {
+	let s = 0;
+	while (s < STEPS.length - 1 && STEPS[s + 1] <= d) s++;
+	return s;
+};
+/** Whether any of the box shows from eye `e`. */
+function shows(e, x0, z0, x1, z1, top) {
+	const n = STEPS.length, step = TURN;
+	const near = Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(z0 - e.z, 0, e.z - z1));
+	if (near < 2) return true;
+	const far = Math.hypot(Math.max(Math.abs(x0 - e.x), Math.abs(x1 - e.x)), Math.max(Math.abs(z0 - e.z), Math.abs(z1 - e.z)));
+	const mid = Math.atan2((z0 + z1) / 2 - e.z, (x0 + x1) / 2 - e.x);
+	let lo = 0, hi = 0;
+	for (let i = 0; i < 4; i++) {
+		let d = Math.atan2((i & 2 ? z1 : z0) - e.z, (i & 1 ? x1 : x0) - e.x) - mid;
+		if (d > Math.PI) d -= 2 * Math.PI;
+		else if (d < -Math.PI) d += 2 * Math.PI;
+		if (d < lo) lo = d;
+		if (d > hi) hi = d;
+	}
+	const up = top - e.y, slope = up / (up > 0 ? near : Math.max(far, 1)), s = stepAt(near);
+	const k0 = Math.floor((mid + lo + Math.PI) / step), k1 = Math.min(k0 + RAYS - 1, Math.floor((mid + hi + Math.PI) / step));
+	for (let k = k0; k <= k1; k++) {
+		const r = (k % RAYS + RAYS) % RAYS;
+		if (e.open[r] && slope > e.H[r * n + s]) return true;
+	}
+	return false;
+}
+/** The highest roof over a rectangle. */
+function roofsOf(R) {
+	const grid = /* @__PURE__ */ new Map(), key = (i, j) => i * 65536 + j;
+	for (let o = 0; o < R.length; o += 5) for (let i = Math.floor(R[o] / GRID); i <= Math.floor(R[o + 2] / GRID); i++) for (let j = Math.floor(R[o + 1] / GRID); j <= Math.floor(R[o + 3] / GRID); j++) {
+		const k = key(i, j), l = grid.get(k);
+		if (l) l.push(o);
+		else grid.set(k, [o]);
+	}
+	/** The smallest building around (x, z). */
+	const under = (x, z) => {
+		let best = -1, area = INF;
+		for (const o of grid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))) ?? []) {
+			const a = (R[o + 2] - R[o]) * (R[o + 3] - R[o + 1]);
+			if (a < area && R[o] - 2 <= x && R[o + 2] + 2 >= x && R[o + 1] - 2 <= z && R[o + 3] + 2 >= z) {
+				best = o;
+				area = a;
+			}
+		}
+		return best < 0 ? null : [
+			R[best] - 4,
+			R[best + 1] - 4,
+			R[best + 2] + 4,
+			R[best + 3] + 4,
+			R[best + 4] + 4
+		];
+	};
+	const over = (x0, z0, x1, z1) => {
+		let top = -1e9;
+		for (let i = Math.floor(x0 / GRID); i <= Math.floor(x1 / GRID); i++) for (let j = Math.floor(z0 / GRID); j <= Math.floor(z1 / GRID); j++) {
+			const l = grid.get(key(i, j));
+			if (l) {
+				for (const o of l) if (R[o + 4] > top && R[o] < x1 && R[o + 2] > x0 && R[o + 1] < z1 && R[o + 3] > z0) top = R[o + 4];
+			}
+		}
+		return top;
+	};
+	return {
+		under,
+		over
+	};
+}
+function sight(view) {
+	const walls = view.walls ?? [], [ax, ay, az] = view.at, ground = view.ground ?? ay - 2.5, { under, over } = roofsOf(view.roofs ?? []);
+	const eyes = view.eyes.map(([x, y, z, dx, dz, half]) => horizon({
+		x,
+		y,
+		z,
+		dx,
+		dz,
+		half
+	}, walls));
+	const s = view.sun ?? [
+		0,
+		1,
+		0
+	], sh = Math.hypot(s[0], s[2]);
+	const lean = sh > .001 && s[1] > .05 ? Math.min(3, sh / s[1]) : 0, sx = sh > .001 ? -s[0] / sh : 0, sz = sh > .001 ? -s[2] / sh : 0;
+	const gap = (x0, z0, x1, z1) => Math.hypot(Math.max(x0 - ax, 0, ax - x1), Math.max(z0 - az, 0, az - z1));
+	const seen = (x0, z0, x1, z1, top) => {
+		for (const e of eyes) if (shows(e, x0, z0, x1, z1, top)) return true;
+		return false;
+	};
+	return {
+		/** Whether something around (x, y, z) within `r` may show. */
+		spot: (x, y, z, r) => gap(x - r, z - r, x + r, z + r) < 24 || seen(x - r, z - r, x + r, z + r, y + r),
+		/** Distance to the nearest part of cell `c` that may show, or -1. `kind` comes from `kindOf`. */
+		cell(c, kind) {
+			const pad = kind.pad, B = kind.one ? under(c.x, c.z0) : null;
+			const [x0, z0, x1, z1] = B ?? [
+				c.x - c.half - pad,
+				c.z0 - c.half - pad,
+				c.x + c.half + pad,
+				c.z0 + c.half + pad
+			], d = gap(x0, z0, x1, z1);
+			if (d < 24) return d;
+			if (d > kind.far) return -1;
+			const n = B ? 1 : Math.max(1, Math.min(10, Math.round((x1 - x0) / TILE))), w = (x1 - x0) / n, h = (z1 - z0) / n;
+			let best = INF;
+			for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+				const u = x0 + i * w, v = z0 + j * h, q = gap(u, v, u + w, v + h);
+				if (q > kind.far || q >= best) continue;
+				const top = B ? B[4] : kind.tall ? Math.max(ground + kind.h, over(u, v, u + w, v + h)) : ground + kind.h;
+				if (seen(u, v, u + w, v + h, top)) {
+					best = q;
+					continue;
+				}
+				if (kind.casts && lean && q < 120 && q + 100 < best) {
+					const len = Math.min(SHADE, (top - ground) * lean), ox = sx * len, oz = sz * len;
+					if (seen(u + Math.min(0, ox), v + Math.min(0, oz), u + w + Math.max(0, ox), v + h + Math.max(0, oz), ground + 1)) best = q + 100;
+				}
+			}
+			return best < INF ? best : -1;
+		}
+	};
+}
+// homehop-plan.js
+const IDLE$1 = 0, LOADING$1 = 1, LIVE$1 = 2;
+/** Metres from the planned landing within which a settle belongs to it. */
+const SAME = 40;
+/**
+* The rest follows in waves, so that reads travel together: cells and bytes of cells in a wave, and milliseconds
+* before the next may start. Indoors the waves are small; once the player is out they are larger.
+*/
+const INSIDE = {
+	cells: 16,
+	bytes: 12e5,
+	every: 900
+}, OUTSIDE = {
+	cells: 24,
+	bytes: 2e6,
+	every: 600
+};
+/** Milliseconds between looks while the rest follows, and the longest it waits to be told to begin. */
+const TICK = 100, PATIENCE = 3e4;
+/** Priority of what follows, behind anything needed now. */
+const LATER = 1.5;
+const dist$1 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
+/** `make(H, B, cfg, opening)` builds the governor. `K`: { layers, plan() }. Returns that governor with `homehop` on it. */
+function homehop(make, H, B, cfg, opening, K) {
+	let kinds = null;
+	const kind = (c) => {
+		if (!kinds) {
+			kinds = [];
+			for (const L of K.layers) for (const e of L.cells ?? []) if (e.len > 0) kinds.push(kindOf(L.name, e.tier, (e.size ?? 128) / 2));
+		}
+		return kinds[c.id] ?? kindOf("", "", c.half);
+	};
+	const st = {
+		trips: 0,
+		first: 0,
+		later: 0,
+		left: 0,
+		soft: 0,
+		phase: ""
+	};
+	let next = null, S = null, at = null, phase = "", out = false, landed = false, eager = false, timer = 0, wave = -1e9, patience = PATIENCE, eye = [
+		0,
+		0,
+		0
+	];
+	let later = /* @__PURE__ */ new Set(), going = /* @__PURE__ */ new Set(), open = /* @__PURE__ */ new Set(), soft = /* @__PURE__ */ new Set(), seenTex = /* @__PURE__ */ new Map();
+	const to = (p) => {
+		phase = st.phase = p;
+	};
+	/** Whether nothing of a texture shows from inside. */
+	function unseen(t) {
+		let v = seenTex.get(t);
+		if (v !== void 0) return v;
+		v = false;
+		if (t.spots && !t.whole && t.cls > 0) {
+			const P = t.spots, [x, y, z] = at;
+			v = true;
+			for (let i = 0; i < P.length; i += 7) {
+				const d = Math.max(1, Math.hypot(P[i] - x, P[i + 1] - y, P[i + 2] - z) - P[i + 3]);
+				if (d > P[i + 5] || classOf(P[i + 4] / Math.max(P[i + 6], d) * B.focal) === 0) continue;
+				if (S.spot(P[i], P[i + 1], P[i + 2], P[i + 3])) {
+					v = false;
+					break;
+				}
+			}
+		}
+		seenTex.set(t, v);
+		return v;
+	}
+	/** Whether a raise of `t` waits until the rest follows. */
+	const waits = (t) => {
+		if (phase !== "hold" && phase !== "wait" || !(t.had >= 0) || !unseen(t)) return false;
+		soft.add(t);
+		return true;
+	};
+	const O = {
+		get holding() {
+			return !!opening()?.holding;
+		},
+		get active() {
+			return !!opening()?.active;
+		},
+		holds: (c) => later.has(c) && !open.has(c) || !!opening()?.holds?.(c),
+		wants: (c) => !!opening()?.wants?.(c),
+		keeps: (c) => !!opening()?.keeps?.(c),
+		ahead: (c) => !later.has(c) && !!opening()?.ahead?.(c),
+		rank: (c) => opening()?.rank?.(c) ?? -1,
+		prio: (c) => opening()?.prio?.(c) ?? null,
+		coarse: (t) => !!opening()?.coarse?.(t) || waits(t)
+	};
+	const start = (c) => {
+		if (open.delete(c)) {
+			c.prio = LATER + Math.min(.9, c.d / 1e3);
+			going.add(c);
+		}
+		later.delete(c);
+		H.start(c);
+	};
+	const G = make({
+		...H,
+		start
+	}, B, cfg, () => phase ? O : opening());
+	const { plan, admit, finish, survey, cramp, kept, again } = G;
+	G.stats.homehop = st;
+	const keep = K.acquire && !B.fixed && B.retain ? keeper(G, H, B, cfg, {
+		...K,
+		opening
+	}) : null;
+	if (keep) {
+		st.keep = keep.stats;
+		G.survey = () => {
+			survey();
+			keep.opened();
+		};
+		G.cramp = () => {
+			keep.clear();
+			cramp();
+		};
+		G.kept = (t, c) => {
+			keep.clear();
+			kept(t, c);
+		};
+		G.again = (t) => {
+			if (t.parked) keep.drop(t);
+			else again(t);
+		};
+	}
+	const retry = retries((t) => G.again(t), () => G.stats, !B.plain);
+	G.lost = (t) => {
+		keep?.clear();
+		retry.lost(t);
+	};
+	function end() {
+		clearTimeout(timer);
+		timer = 0;
+		to("");
+		st.left = 0;
+		S = null;
+		out = landed = eager = false;
+		later = /* @__PURE__ */ new Set();
+		going = /* @__PURE__ */ new Set();
+		open = /* @__PURE__ */ new Set();
+		soft = /* @__PURE__ */ new Set();
+		seenTex = /* @__PURE__ */ new Map();
+	}
+	function begin(view) {
+		end();
+		at = view.at;
+		S = sight(view);
+		patience = view.patience ?? PATIENCE;
+		let first = 0;
+		for (const c of H.cells) {
+			if (dist$1(c, at[0], at[2]) >= c.reach + cfg.margin) continue;
+			if (S.cell(c, kind(c)) >= 0) first++;
+			else later.add(c);
+		}
+		to("hold");
+		st.trips++;
+		st.first = first;
+		st.later = st.left = later.size;
+	}
+	/** Lets the next few cells through. */
+	function feed() {
+		clearTimeout(timer);
+		timer = 0;
+		if (phase === "wait") {
+			to("fill");
+			for (const t of soft) if (t.state === LIVE$1) {
+				t.mp.late = true;
+				G.settle(t);
+			}
+			soft.clear();
+		}
+		if (phase !== "fill") return;
+		let n = 0, bytes = 0;
+		for (const c of going) if (c.state === LOADING$1) {
+			n++;
+			bytes += c.len;
+		} else going.delete(c);
+		const due = [];
+		for (const c of later) {
+			if (c.state !== IDLE$1) {
+				later.delete(c);
+				continue;
+			}
+			const d = dist$1(c, eye[0], eye[2]);
+			if (d < c.reach + cfg.margin) due.push([d / Math.max(c.reach, 1), c]);
+		}
+		st.left = due.length + n;
+		if (!st.left) {
+			end();
+			H.changed();
+			return;
+		}
+		const most = out ? OUTSIDE : INSIDE, now = performance.now();
+		if (n <= most.cells / 4 && bytes < most.bytes / 2 && now - wave >= most.every && due.length) {
+			wave = now;
+			due.sort((a, b) => a[0] - b[0]);
+			for (const [, c] of due) {
+				if (n >= most.cells || bytes >= most.bytes) break;
+				open.add(c);
+				n++;
+				bytes += c.len;
+			}
+			K.plan();
+			for (const c of open) later.delete(c);
+			open.clear();
+		}
+		if (phase === "fill") timer = setTimeout(feed, TICK);
+	}
+	function rest() {
+		if (phase !== "hold") return;
+		to("wait");
+		timer = setTimeout(feed, eager || out ? 0 : patience);
+	}
+	G.plan = (x, y, z, vx, vz, t, o) => {
+		eye = [
+			x,
+			y,
+			z
+		];
+		keep?.before(x, y, z, o.jump);
+		if (next) {
+			const v = next;
+			next = null;
+			if (Math.hypot(v.at[0] - x, v.at[2] - z) < SAME && !opening()?.holding) begin(v);
+			else end();
+		} else if (phase && (o.jump || landed && H.booting())) end();
+		const r = plan(x, y, z, vx, vz, t, o);
+		keep?.after(o.jump);
+		return r;
+	};
+	G.admit = (t) => {
+		admit(t);
+		if (phase !== "hold" || !G.moves(t)) return;
+		if (t.mp.to > 0 && unseen(t)) {
+			t.mp.to = 0;
+			soft.add(t);
+			st.soft++;
+		}
+	};
+	G.finish = () => {
+		finish();
+		keep?.landed();
+		rest();
+	};
+	G.homehop = {
+		/**
+		* `view` for the settle about to come; `landed` when that settle is over; `go` lets the rest follow; `out`
+		* hurries it once the player has stepped outside; `end` drops the plan.
+		*/
+		tell(m) {
+			if (m.view) next = m.view;
+			if (m.landed) {
+				next = null;
+				if (phase) {
+					rest();
+					landed = true;
+				}
+			}
+			if (m.out !== void 0 && phase) {
+				out = !!m.out;
+				if (out && phase !== "hold") feed();
+			}
+			if (m.go && phase) {
+				eager = true;
+				if (phase === "wait") feed();
+			}
+			if (m.end) {
+				next = null;
+				if (phase) {
+					end();
+					K.plan();
+				}
+			}
+			H.changed();
+		},
+		/** Cells still to follow, or while settling textures being raised. */
+		owed: (booting) => booting ? keep?.pending() ?? 0 : phase === "wait" || phase === "fill" ? Math.max(1, st.left - going.size) : 0,
+		claimed: () => keep?.claimed(),
+		acquire: (r, prio, then) => !!keep?.acquire(r, prio, then),
+		release: (r) => !!keep?.release(r),
+		/** While the rest follows, two decode workers do it, or half of them once the player is out. */
+		rests: (pool, w) => phase === "fill" && !w.n && pool.length > 2 && pool.indexOf(w) >= (out ? Math.max(2, pool.length >> 1) : 2)
+	};
+	return G;
+}
+// load-plan.js
+let opening = null;
+const pace = tracker();
+let holding = false, dir = null, gov = null, leapt = false, ey = 0, settling = false;
+const tables = [], coded = [];
+const SPAN = 4 << 20, DRIVE_SPAN = 1 << 20, READS = 6, HOLD = 192 << 20, URGENT = 2.5, CALM = 2 << 20;
+const IDLE = 0, LOADING = 1, LIVE = 2, FAILED = 3;
+const SLOTS = [
+	"color",
+	"normal",
+	"orm",
+	"emissive"
+];
+let staged = null, hop = null;
+let cfg, mode;
+let land = null, landDue = false;
+const plainRoom = [
+	false,
+	false,
+	false,
+	false
+];
+const cells = [], models = [], texs = [], files = [];
+let matTex;
+const active = /* @__PURE__ */ new Set();
+const S = {
+	gpuMs: 0,
+	gpuTex: 0,
+	refused: 0,
+	worstDb: 99,
+	fetched: 0,
+	requests: 0,
+	ranges: 0,
+	waste: 0,
+	workerMs: 0,
+	chainMs: 0,
+	failed: 0,
+	added: 0,
+	dropped: 0,
+	texels: 0,
+	held: 0,
+	planMs: 0,
+	latency: .5,
+	rate: 6e6
+};
+const fileIds = /* @__PURE__ */ new Map();
+function file(a0){return (__bc2.h=1,__bc2.c[0])(a0)}
+const KIND = {
+	color: "color",
+	colour: "color",
+	srgb: "color",
+	albedo: "color",
+	basecolor: "color",
+	emissive: "color",
+	normal: "normal",
+	orm: "orm",
+	data: "orm",
+	linear: "orm"
+};
+const USE = [
+	"color",
+	"normal",
+	"orm",
+	"color"
+];
+/** Channels each material slot may read. */
+const READS_MASK = [
+	15,
+	3,
+	7,
+	7
+];
+const wantOf = (a0)=>{return (__bc2.h=1,__bc2.c[1])(a0)};
+/** Where a range named in a layer lies now: ranges of another build's files were copied into one pack. */
+function where(a0,a1,a2,a3){return (__bc2.h=1,__bc2.c[2])(a0,a1,a2,a3)}
+function build(a0){return (__bc2.h=1,__bc2.c[3])(a0)}
+/** Textures the materials of a decoded piece use. */
+function texOf(owner, mats, into) {
+	for (const m of mats) if (m < owner.nMat) for (let s = 0; s < 4; s++) {
+		const g = matTex[(owner.matBase + m) * 4 + s];
+		if (g >= 0) into.add(g);
+	}
+	return into;
+}
+let out = [], move = [], queued = false, ack = 0;
+let unapplied = 0;
+function emit(c, ...bufs) {
+	out.push(c);
+	unapplied += c.size ?? 0;
+	for (const b of bufs) move.push(b);
+	if (cfg?.geopack) {
+		for (const p of c.levels ? c.levels.map((l) => l.piece) : [c.piece]) if (p?.geopack) for (const a of [
+			p.geopack.words,
+			p.geopack.idx,
+			p.geopack.rec,
+			p.geopack.dir
+		]) move.push(a.buffer);
+	}
+	flushSoon();
+}
+function flushSoon() {
+	if (!queued) {
+		queued = true;
+		setTimeout(flush, booting ? 8 : 0);
+	}
+}
+function flush() {
+	if (guard) S.coverKept = coverStats().kept;
+	queued = false;
+	let pending = up.pending();
+	if (cfg.mips) S.raised = up.raised();
+	if (gov?.homehop) pending += gov.homehop.owed(booting);
+	for (const c of active) if (c.state === LOADING) pending++;
+	if (gov && settling && !pending) {
+		settling = false;
+		gov.finish();
+		pending = up.pending();
+	}
+	if (gov && !booting) pending -= up.pending();
+	postMessage({
+		cmds: out,
+		ack,
+		pending,
+		stats: {
+			...S,
+			speed,
+			lead: leadNow
+		}
+	}, move);
+	out = [];
+	move = [];
+}
+function fail(what, err) {
+	S.failed++;
+	if (S.failed <= 8) emit({
+		op: "error",
+		msg: `load: ${what}: ${err}`
+	});
+}
+let reads = [], busy = 0, flying = 0, pumpTimer = 0, holdUntil = 0, open = false, linkFrom = 0, linkBytes = 0;
+function read(src, owner, done) {
+	if (src.len === 0) {
+		queueMicrotask(() => done(null, "empty range"));
+		return null;
+	}
+	const r = {
+		f: src.f,
+		off: src.off,
+		len: src.len,
+		owner,
+		done,
+		dead: false
+	};
+	reads.push(r);
+	if (holdUntil && owner.prio <= URGENT) {
+		clearTimeout(pumpTimer);
+		pumpTimer = 0;
+	}
+	pumpSoon();
+	return r;
+}
+function pumpSoon(ms = 0) {
+	if (!pumpTimer) pumpTimer = setTimeout(() => {
+		pumpTimer = 0;
+		pump();
+	}, ms);
+}
+function pump() {
+	if (busy >= READS) return;
+	reads = reads.filter((r) => !r.dead);
+	if (!reads.length) {
+		open = false;
+		holdUntil = 0;
+		return;
+	}
+	while (busy < READS && reads.length) {
+		let best = 0;
+		for (let i = 1; i < reads.length; i++) if (reads[i].owner.prio < reads[best].owner.prio) best = i;
+		const head = reads[best];
+		if (unapplied > HOLD && head.owner.prio > -10 && !booting) return;
+		if (!booting && speed > 1 && head.owner.prio > URGENT && flying > CALM) return;
+		if (!open && !booting && speed > 1 && head.owner.prio > URGENT && cfg.batch > 0) {
+			const now = performance.now();
+			if (!holdUntil) holdUntil = now + cfg.batch;
+			if (now < holdUntil) {
+				pumpSoon(holdUntil - now);
+				return;
+			}
+			open = true;
+		}
+		holdUntil = 0;
+		const group = [head], span = booting ? SPAN : DRIVE_SPAN;
+		let lo = head.off, hi = head.off + head.len;
+		head.taken = true;
+		if (head.len > 0) {
+			const same = reads.filter((r) => r.f === head.f && r.len > 0).sort((a, b) => a.off - b.off);
+			const join = (r) => {
+				const a = Math.min(lo, r.off), b = Math.max(hi, r.off + r.len);
+				if (r.off > hi + cfg.gap || r.off + r.len < lo - cfg.gap || b - a > span) return false;
+				r.taken = true;
+				group.push(r);
+				lo = a;
+				hi = b;
+				return true;
+			};
+			const i = same.indexOf(head);
+			for (let k = i + 1; k < same.length && join(same[k]); k++);
+			for (let k = i - 1; k >= 0 && join(same[k]); k--);
+		}
+		reads = reads.filter((r) => !r.taken);
+		fetchGroup(head.f, lo, hi, group);
+	}
+	if (!reads.length) open = false;
+}
+async function fetchRange(url, lo, hi, whole) {
+	for (let i = 0;; i++) try {
+		S.requests++;
+		const r = await fetch(url, whole ? {} : { headers: { range: `bytes=${lo}-${hi - 1}` } });
+		if (!r.ok) {
+			const e = /* @__PURE__ */ new Error(`${url}: ${r.status}`);
+			e.final = r.status < 500 && r.status !== 429;
+			throw e;
+		}
+		const b = await r.arrayBuffer();
+		S.fetched += b.byteLength;
+		if (whole) return b;
+		if (r.status === 200) return b.slice(lo, hi);
+		if (b.byteLength !== hi - lo) throw new Error(`${url}: short read`);
+		return b;
+	} catch (e) {
+		if (e.final || i >= 2) throw e;
+		await new Promise((ok) => setTimeout(ok, 150 * (i + 1)));
+	}
+}
+async function fetchGroup(f, lo, hi, group) {
+	if (!busy++) {
+		linkFrom = performance.now();
+		linkBytes = 0;
+	}
+	S.ranges += group.length;
+	const whole = group[0].len < 0, span = whole ? 0 : hi - lo;
+	flying += span;
+	try {
+		const b = await fetchRange(files[f], lo, hi, whole);
+		linkBytes += b.byteLength;
+		const took = (performance.now() - linkFrom) / 1e3;
+		if (linkBytes > 1e6 && took > .05) {
+			S.rate += (Math.min(2e8, Math.max(1e6, linkBytes / took)) - S.rate) * .3;
+			linkFrom = performance.now();
+			linkBytes = 0;
+		}
+		let used = 0;
+		for (const r of group) {
+			used += whole ? b.byteLength : r.len;
+			if (r.dead) continue;
+			r.done(group.length === 1 ? b : b.slice(r.off - lo, r.off - lo + r.len));
+		}
+		S.waste += Math.max(0, b.byteLength - used);
+	} catch (e) {
+		for (const r of group) if (!r.dead) r.done(null, e.message);
+	}
+	busy--;
+	flying -= span;
+	pump();
+}
+const KEPT = 64e6, images = /* @__PURE__ */ new Map();
+let keptBytes = 0;
+function keepImage(t, b) {
+	if (images.has(t) || b.byteLength > KEPT / 8) return;
+	images.set(t, b.slice(0));
+	keptBytes += b.byteLength;
+	for (const [o, v] of images) {
+		if (keptBytes <= KEPT) break;
+		images.delete(o);
+		keptBytes -= v.byteLength;
+	}
+}
+const stash = (t, bytes) => {
+	if (bytes && kept(t) < t.cls) keepImage(t, bytes);
+};
+function readImage(t, done) {
+	if (!gov) return read(t, t, done);
+	const b = images.get(t);
+	if (b) {
+		images.delete(t);
+		images.set(t, b);
+		queueMicrotask(() => done(b.slice(0)));
+		return null;
+	}
+	const take = (bytes, err) => {
+		stash(t, bytes);
+		done(bytes, err);
+	};
+	if (t.early) {
+		if (t.earlyBy && t.prio < t.earlyBy.prio) t.earlyBy.prio = t.prio;
+		t.early.push(take);
+		return null;
+	}
+	return read(t, t, take);
+}
+/** Fetches an image while the geometry that decides its size is on its way. */
+let aheadBytes = 0;
+/** Keeps the owner of the read `early` is about to make, so that it can be hurried. */
+function keepEarly(t) {
+	const next = read;
+	read = (src, by, done) => {
+		read = next;
+		t.earlyBy = by;
+		return next(src, by, (bytes, err) => {
+			if (t.earlyBy === by) t.earlyBy = null;
+			done(bytes, err);
+		});
+	};
+}
+function early(t, prio) {
+	if (t.earlyBy && prio < t.earlyBy.prio) t.earlyBy.prio = prio;
+	if (t.state !== IDLE || t.early || images.has(t) || aheadBytes > KEPT) return;
+	keepEarly(t);
+	const w = t.early = [], n = Math.max(0, t.len);
+	aheadBytes += n;
+	read(t, { prio }, (bytes, err) => {
+		t.early = null;
+		if (!w.length) {
+			if (!bytes) {
+				aheadBytes -= n;
+				return;
+			}
+			keepImage(t, bytes);
+			setTimeout(() => aheadBytes -= n, 2e3);
+			return;
+		}
+		aheadBytes -= n;
+		const copies = w.map((_, i) => bytes && i ? bytes.slice(0) : bytes);
+		w.forEach((f, i) => f(copies[i], err));
+	});
+}
+const pool = [], jobs = /* @__PURE__ */ new Map();
+const geoQ = [], texQ = [];
+let jobId = 0;
+function spawn(n) {
+	for (let i = 0; i < n; i++) {
+		const w = {
+			w: new Worker(new URL("./load-work.js", new URL("./load-plan.js", import.meta.url).href), { type: "module" }),
+			n: 0,
+			since: 0
+		};
+		w.w.onmessage = ({ data }) => {
+			const j = jobs.get(data.id), now = performance.now();
+			jobs.delete(data.id);
+			w.n--;
+			S.workerMs += now - w.since;
+			w.since = now;
+			S.chainMs += data.chainMs ?? 0;
+			j.done(data.error ? null : data, data.error);
+			dispatch();
+		};
+		w.w.onerror = (e) => {
+			e.preventDefault();
+			pool.splice(pool.indexOf(w), 1);
+			w.w.terminate();
+			for (const [id, j] of jobs) if (j.w === w) {
+				jobs.delete(id);
+				j.done(null, `worker: ${e.message}`);
+			}
+			dispatch();
+		};
+		coded.forEach((spec, codec) => w.w.postMessage({
+			type: "codec",
+			codec,
+			spec
+		}));
+		tables.forEach((table, layer) => {
+			if (table) w.w.postMessage({
+				type: "table",
+				layer,
+				table
+			});
+		});
+		pool.push(w);
+	}
+}
+function decode(job, owner, done) {
+	if (cfg.wcrown && job.type === "piece" && owner?.levels) {
+		const k = cfg.wcrown.find(([a, b]) => owner.id >= a && owner.id < b);
+		if (k) job.wcrown = k[2];
+	}
+	if (cfg.gl?.codec && job.how) job.how.codec = cfg.gl.codec;
+	(job.type === "piece" ? geoQ : texQ).push({
+		job,
+		owner,
+		done
+	});
+	dispatch();
+}
+function take(q) {
+	let b = 0;
+	for (let i = 1; i < q.length; i++) if (q[i].owner.prio < q[b].owner.prio) b = i;
+	const j = q[b];
+	q[b] = q[q.length - 1];
+	q.pop();
+	return j;
+}
+function dispatch() {
+	if (!pool.length) {
+		for (const j of [...geoQ.splice(0), ...texQ.splice(0)]) j.done(null, "no decode worker");
+		return;
+	}
+	for (const w of pool) while (w.n < 2 && (geoQ.length || texQ.length)) {
+		if (gov?.homehop?.rests(pool, w)) break;
+		const j = take(geoQ.length ? geoQ : texQ);
+		if (!w.n) w.since = performance.now();
+		j.job.id = ++jobId;
+		j.w = w;
+		jobs.set(jobId, j);
+		w.n++;
+		if (j.job.gpu && !onGpu(j.job.how)) j.job.gpu = false;
+		w.w.postMessage(j.job, [j.job.bytes ?? j.job.bitmap]);
+	}
+}
+function loadPiece(src, owner, done, split = 0, known = false) {
+	return read(src, owner, (bytes, err) => {
+		if (!bytes) return done(null, err);
+		const job = {
+			type: "piece",
+			bytes,
+			raw: src.raw,
+			split,
+			geopack: cfg.geopack
+		};
+		if (src.codec !== void 0) {
+			job.codec = src.codec;
+			job.meta = src.meta;
+		}
+		const cover = coverJob(src);
+		if (cover) job.cover = cover;
+		if (gov && !known) {
+			job.layer = src.layer;
+			job.grid = src.grid;
+			if (src.told) job.told = true;
+		}
+		decode(job, owner, done);
+	});
+}
+let gpu = null, gpuOpen = false, gpuBusy = 0, gpuBytes = 0, gpuWait = null, gpuSeen = 0;
+const gpuJobs = /* @__PURE__ */ new Map();
+function openGpu() {
+	if (!cfg.gpu || mode !== "auto" && mode !== "bc7") return;
+	gpu = new Worker(new URL("./load-gpu.js", new URL("./load-plan.js", import.meta.url).href), { type: "module" });
+	let opened;
+	gpuWait = new Promise((ok) => opened = ok);
+	const lose = (why) => {
+		opened();
+		gpuWait = null;
+		gpuOpen = false;
+		if (why) S.gpuError = why;
+		for (const [id, j] of gpuJobs) {
+			gpuJobs.delete(id);
+			j.again();
+		}
+		gpuBusy = gpuBytes = 0;
+		gpu?.terminate();
+		gpu = null;
+	};
+	gpu.onerror = (e) => {
+		e.preventDefault();
+		lose("gpu worker failed");
+	};
+	const dog = setInterval(() => {
+		if (!gpu) clearInterval(dog);
+		else if (gpuBusy && cfg.gpu !== 2 && performance.now() - gpuSeen > 5e3) lose("gpu encoder stalled");
+	}, 1e3);
+	gpu.onmessage = ({ data }) => {
+		gpuSeen = performance.now();
+		if ("opened" in data) {
+			gpuOpen = data.opened;
+			opened();
+			gpuWait = null;
+			if (!gpuOpen) lose();
+			else closeGpu();
+			return;
+		}
+		if (data.gpuMs !== void 0) {
+			S.gpuMs += data.gpuMs;
+			closeGpu();
+			return;
+		}
+		const j = gpuJobs.get(data.id);
+		gpuJobs.delete(data.id);
+		gpuBusy--;
+		gpuBytes -= j.size;
+		if (data.retry) {
+			gpuOpen = false;
+			S.gpuError = data.why;
+			j.cpu(data.retry);
+			return;
+		}
+		S.gpuTex++;
+		j.done(data);
+	};
+	gpu.postMessage({
+		open: true,
+		force: cfg.gpu === 2
+	});
+	if (cfg.gpu !== 2) setTimeout(() => {
+		if (gpuWait) {
+			opened();
+			gpuWait = null;
+		}
+	}, 1500);
+}
+function closeGpu() {
+	if (gpu && !booting && !staged?.active && !gpuBusy && !gpuWait) {
+		gpu.postMessage({ close: true });
+		gpu = null;
+		gpuOpen = false;
+	}
+}
+const onGpu = (how) => (gpuOpen || gpuWait) && (booting || staged?.active) && !how.cut && how.want !== "rgba" && (cfg.gpu === 2 || gpuBytes < 256e6);
+let gate = null;
+function openGate() {
+	if (!gate) return;
+	const g = gate;
+	gate = null;
+	clearTimeout(g.timer);
+	gov.survey();
+	for (const t of g.list) {
+		t.mp.waiting = false;
+		if (t.refs) startTex(t);
+		else {
+			t.state = IDLE;
+			t.wait = [];
+		}
+	}
+	flushSoon();
+}
+function checkGate() {
+	if (!gate) return;
+	for (const c of active) if (c.state === LOADING && (!c.piece || c.models.some((m) => models[m].state === LOADING && !models[m].got))) return;
+	openGate();
+}
+function acquire(r, prio, then) {
+	if (gov?.homehop?.acquire(r, prio, then)) return;
+	if (!r.refs++) gov?.note(r);
+	if (gate && r.type === "tex" && r.state === IDLE && !hop?.passes(r)) {
+		r.prio = prio;
+		r.wait.push(then);
+		r.state = LOADING;
+		r.mp.waiting = true;
+		gate.list.push(r);
+		return;
+	}
+	if (r.state === IDLE) {
+		r.prio = prio;
+		r.wait.push(then);
+		(r.type === "tex" ? startTex : startModel)(r);
+		return;
+	}
+	if (r.earlyBy && prio < r.earlyBy.prio) r.earlyBy.prio = prio;
+	if (prio < r.prio) {
+		r.prio = prio;
+		if (r.type !== "tex") {
+			for (const t of r.tex) if (prio < texs[t].prio) texs[t].prio = prio;
+		}
+	}
+	if (r.state === LOADING) r.wait.push(then);
+	else then();
+}
+function settle(r, state) {
+	r.state = state;
+	const w = r.wait;
+	r.wait = [];
+	for (const f of w) f();
+	if (!r.refs) {
+		r.refs = 1;
+		release(r);
+	}
+}
+/** Cells carry the hysteresis, so what no cell uses goes at once. A load still running finishes first. */
+function release(r) {
+	if (gov?.homehop?.release(r)) return;
+	if (--r.refs > 0 || r.state === LOADING) return;
+	if (r.state === LIVE) emit({
+		op: r.type === "tex" ? "untex" : "unmodel",
+		id: r.id
+	});
+	r.state = IDLE;
+	if (r.type !== "tex") {
+		for (const t of r.tex) release(texs[t]);
+		r.tex = [];
+	}
+}
+let up = promoter({
+	texs,
+	live: (t) => t.state === LIVE,
+	reload: (t, end) => startTex(t, end),
+	changed: () => flushSoon()
+});
+/** With `again`, replaces a live texture by one of another class. */
+function startTex(t, again, whole) {
+	if (!again) {
+		gov?.admit(t);
+		t.state = LOADING;
+	}
+	const gen = t.gen = (t.gen ?? 0) + 1;
+	let keep = kept(t);
+	const dropped = () => {
+		if (again) {
+			if (t.gen === gen && t.state === LIVE) return false;
+			again();
+			again = () => {};
+			return true;
+		}
+		if (t.refs) return false;
+		t.state = IDLE;
+		t.wait = [];
+		return true;
+	};
+	readImage(t, (bytes, err) => {
+		if (dropped()) return;
+		if (gov) keep = kept(t);
+		const done = (r, e) => {
+			if (gov && r && t.cls >= 0) keep = gov.landing(t, keep);
+			if (r?.only && (keep < r.cls || t.had !== r.cls - r.only)) r = {
+				...r,
+				stale: true
+			};
+			if (r && t.mp && keep < r.cls) return fit(r, keep).then((q) => land(q), (x) => land(null, x));
+			land(r, e);
+		};
+		const land = (r, e) => {
+			if (dropped()) {
+				r?.bitmap?.close();
+				return;
+			}
+			if (r?.stale) {
+				if (keep === t.had) return again();
+				return startTex(t, again, true);
+			}
+			if (!r && again) {
+				t.had = keep;
+				return again();
+			}
+			if (!r) {
+				fail(`texture ${files[t.f]}@${t.off}`, e);
+				return settle(t, FAILED);
+			}
+			if (gov && t.cls < 0) {
+				t.cls = r.cls;
+				t.mp.to = r.cls;
+			}
+			if (gov) t.raw = !!r.bitmap || !r.format.startsWith("bc");
+			if (t.mp) t.had = r.cls;
+			else t.cls = r.cls;
+			S.texels += r.w * r.h;
+			if (r.db) {
+				if (r.db < 36) {
+					S.refused++;
+					t.want = "rgba";
+				} else if (r.db < S.worstDb) S.worstDb = r.db;
+			}
+			if (gov && r.db >= 36 && !t.want) t.want = "bc7";
+			const c = {
+				op: "tex",
+				id: t.id,
+				cls: r.cls,
+				kind: t.kind,
+				users: t.packed ??= Int32Array.from(t.users),
+				size: r.size
+			};
+			if (r.only) {
+				c.only = r.only;
+				gov.stats.partial++;
+			}
+			if (r.bitmap) {
+				c.bitmap = r.bitmap;
+				emit(c, r.bitmap);
+			} else {
+				c.format = r.format;
+				c.buf = r.buf;
+				c.offs = r.offs;
+				if (r.spare) {
+					c.spare = r.spare;
+					emit(c, r.buf, r.spare.buf);
+				} else emit(c, r.buf);
+			}
+			if (again) return again();
+			settle(t, LIVE);
+			if (t.mp) up.settle(t);
+		};
+		if (!bytes) return done(null, err);
+		const how = {
+			mode,
+			mask: t.mask || 15,
+			cut: t.cut,
+			want: t.want,
+			plain: t.cls < 0 ? plainRoom.every(Boolean) : plainRoom[keep],
+			spare: true,
+			...t.mp && { keep }
+		};
+		if (gov && again && !whole && cfg.roam.part && t.raw === false && t.had >= 0 && t.had < keep && (t.want === "bc7" || mode === "bc7" || !how.plain)) {
+			how.only = keep - t.had;
+			how.want = "bc7";
+		}
+		if (!onGpu(how)) return decode({
+			type: "tex",
+			bytes,
+			cls: t.cls,
+			kind: t.kind,
+			how
+		}, t, done);
+		decode({
+			type: "tex",
+			bytes,
+			cls: t.cls,
+			kind: t.kind,
+			how,
+			gpu: true
+		}, t, async (r, e) => {
+			if (!r) return done(null, e);
+			if (!r.gpu) return done(r);
+			if (gpuWait) await gpuWait;
+			const cpu = (bitmap) => decode({
+				type: "tex",
+				bitmap,
+				cls: r.cls,
+				w: r.w,
+				h: r.h,
+				kind: t.kind,
+				how
+			}, t, done);
+			if (dropped()) {
+				r.bitmap.close();
+				return;
+			}
+			if (!gpuOpen) return cpu(r.bitmap);
+			const id = ++jobId;
+			if (!gpuBusy++) gpuSeen = performance.now();
+			gpuBytes += r.size;
+			gpuJobs.set(id, {
+				done,
+				cpu,
+				size: r.size,
+				again: () => read(t, t, (b, err) => b ? decode({
+					type: "tex",
+					bytes: b,
+					cls: r.cls,
+					kind: t.kind,
+					how
+				}, t, done) : done(null, err))
+			});
+			gpu.postMessage({
+				id,
+				bitmap: r.bitmap,
+				cls: r.cls,
+				edge: CLASSES[r.cls],
+				w: r.w,
+				h: r.h,
+				kind: t.kind,
+				how
+			}, [r.bitmap]);
+		});
+	});
+}
+function startModel(m) {
+	m.state = LOADING;
+	const got = new Array(m.levels.length);
+	let left = m.levels.length;
+	const finish = () => {
+		m.tex = [...got.reduce((s, g) => g ? texOf(m, g.mats, s) : s, /* @__PURE__ */ new Set())];
+		if (gov) {
+			m.got = true;
+			gov.model(m, got);
+		}
+		let n = m.tex.length + 1;
+		const one = () => {
+			if (--n) return;
+			if (!m.refs) {
+				for (const t of m.tex) release(texs[t]);
+				m.tex = [];
+				m.state = IDLE;
+				m.wait = [];
+				return;
+			}
+			const levels = [];
+			got.forEach((g, i) => {
+				if (g) levels.push({
+					piece: g.parts[0],
+					near: m.levels[i].near,
+					far: m.levels[i].far
+				});
+			});
+			if (cfg.cover && !levels.length && m.levels.length) emit({
+				op: "cover-fail",
+				model: m.id
+			});
+			emit({
+				op: "model",
+				id: m.id,
+				matBase: m.matBase,
+				levels,
+				size: levels.reduce((s, l) => s + l.piece.buf.byteLength, 0),
+				...cfg.cover && { tex: m.tex.slice() }
+			}, ...levels.map((l) => l.piece.buf));
+			settle(m, LIVE);
+		};
+		for (const t of m.tex) acquire(texs[t], m.prio, one);
+		one();
+		checkGate();
+	};
+	if (!left) return finish();
+	m.levels.forEach((l, i) => loadPiece(l, m, (r, e) => {
+		if (r) got[i] = r;
+		else fail(`model ${m.id}`, e);
+		if (!--left) finish();
+	}, 0, !!m.real));
+}
+function startCell(c) {
+	c.state = LOADING;
+	c.t0 = performance.now();
+	c.jumped = speed <= 1;
+	c.batched = c.prio > URGENT;
+	active.add(c);
+	const gen = ++c.gen;
+	const later = !!gov && !c.told && gov.fresh(c);
+	c.tex = later ? [] : c.list;
+	c.models = [];
+	c.left = 1;
+	c.piece = null;
+	const one = () => {
+		if (gen !== c.gen || --c.left) return;
+		if (gov) {
+			if (!gov.keep(c)) {
+				stopCell(c);
+				flushSoon();
+				return;
+			}
+			gov.ready(c);
+		}
+		S.held -= c.size;
+		if (!booting && !c.jumped) {
+			const l = Math.min(4, Math.max(0, (performance.now() - c.t0 - (c.batched ? cfg.batch : 0)) / 1e3));
+			S.latency += (l - S.latency) * (l > S.latency ? .15 : .05);
+		}
+		c.state = LIVE;
+		S.added++;
+		const parts = c.piece, k = parts.length;
+		let first = 0;
+		parts.forEach((piece, i) => {
+			emit({
+				op: "cell",
+				id: c.id,
+				piece,
+				matBase: c.matBase,
+				modelBase: c.modelBase,
+				size: piece.buf.byteLength,
+				more: i < k - 1,
+				...c.tagged && {
+					tagged: coverTags(c),
+					first
+				},
+				...cfg.cover && i === k - 1 && {
+					tex: c.tex.slice(),
+					gen: coverGen(c.id)
+				}
+			}, piece.buf);
+			first += piece.cluster.count;
+		});
+		c.piece = null;
+		if (deferred && S.held <= HOLD) {
+			deferred = false;
+			plan();
+		}
+	};
+	c.left += c.tex.length;
+	for (const t of c.tex) acquire(texs[t], c.prio, one);
+	if (later && (booting || c.prio < 0) && !land?.lean) for (const t of c.list) early(texs[t], c.prio);
+	c.read = loadPiece(c, { get prio() {
+		return c.prio - .02;
+	} }, (r, e) => {
+		c.read = null;
+		if (gen !== c.gen) return;
+		if (!r) {
+			fail(`cell ${c.id}`, e);
+			if (cfg.cover) emit({
+				op: "cover-fail",
+				id: c.id
+			});
+			dropDeps(c);
+			c.state = FAILED;
+			flushSoon();
+			checkGate();
+			return;
+		}
+		c.piece = r.parts;
+		c.size = r.size;
+		S.held += r.size;
+		if (!c.coverSeen || c.coverSeen !== r.parts) coverDone(c, r);
+		if (gov) gov.measured(c, r);
+		const have = new Set(c.tex), more = [...texOf(c, r.mats, later ? new Set(c.list) : /* @__PURE__ */ new Set())].filter((t) => !have.has(t));
+		c.tex = more.length ? c.tex.concat(more) : c.tex;
+		c.models = [...r.models].filter((m) => m < c.nModel).map((m) => c.modelBase + m);
+		if (gov) for (const m of c.models) gov.uses(c, models[m]);
+		c.left += more.length + c.models.length;
+		for (const t of more) acquire(texs[t], c.prio, one);
+		for (const m of c.models) acquire(models[m], c.prio - .01, one);
+		one();
+		checkGate();
+	}, booting ? 0 : cfg.split, !!gov && !!c.real);
+}
+function dropDeps(c) {
+	gov?.gone(c);
+	for (const t of c.tex) release(texs[t]);
+	for (const m of c.models) release(models[m]);
+	c.tex = c.models = [];
+}
+function stopCell(c) {
+	c.gen++;
+	if (c.state === LIVE) {
+		emit({
+			op: "uncell",
+			id: c.id,
+			...cfg.cover && { gen: coverGen(c.id) }
+		});
+		coverGone(c.id);
+		S.dropped++;
+		dropDeps(c);
+	} else if (c.state === LOADING) {
+		if (c.read) c.read.dead = true;
+		if (c.piece) S.held -= c.size;
+		c.piece = null;
+		dropDeps(c);
+	}
+	c.state = IDLE;
+	active.delete(c);
+}
+let deferred = false, guard = null;
+const stopAny = stopCell;
+stopCell = (c) => gov?.landmarkKeeps?.(c, ex, ez) ? false : stopAny(c);
+let ex = 0, ez = 0, et = -1, vx = 0, vz = 0, speed = 0, leadNow = 0, booting = true, frozen = false;
+function dist(c, x, z) {
+	const dx = Math.max(Math.abs(x - c.x) - c.half, 0), dz = Math.max(Math.abs(z - c.z0) - c.half, 0);
+	return Math.sqrt(dx * dx + dz * dz);
+}
+function track(x, z, t, jump) {
+	const dt = t - et, d = Math.hypot(x - ex, z - ez);
+	if (jump || et < 0 || dt < 0) vx = vz = 0;
+	else if (dt > .001) {
+		const k = 1 - Math.exp(-dt / .4);
+		vx += ((x - ex) / dt - vx) * k;
+		vz += ((z - ez) / dt - vz) * k;
+	} else if (d < .01) {
+		vx *= .5;
+		vz *= .5;
+	}
+	ex = x;
+	ez = z;
+	et = t;
+	speed = Math.hypot(vx, vz);
+}
+function plan() {
+	const t0 = performance.now();
+	leadNow = cfg.lead > 0 ? Math.min(Math.max(8, cfg.lead), Math.max(cfg.lead, S.latency * 2.5)) : 0;
+	if (gov) {
+		const fresh = leapt && booting && !gate;
+		if (leapt) hop?.end();
+		if (leapt && booting) {
+			settling = true;
+			if (!gate && !cfg.roam.fixed) gate = {
+				list: [],
+				timer: setTimeout(openGate, 8e3)
+			};
+		}
+		if (booting && landDue) {
+			landDue = false;
+			land?.begin(ex, ez);
+		}
+		gov.plan(ex, ey, ez, vx, vz, et, {
+			lead: leadNow,
+			rate: S.rate,
+			jump: leapt,
+			dir,
+			hold: holding && !booting
+		});
+		leapt = false;
+		land?.planned();
+		if (fresh && gate && hop) {
+			hop.begin();
+			if (hop.on) gov.homehop?.claimed?.();
+		}
+		checkGate();
+		if (holdUntil) {
+			clearTimeout(pumpTimer);
+			pumpTimer = 0;
+			pumpSoon();
+		}
+		S.planMs += performance.now() - t0;
+		S.roam = gov.stats;
+		flushSoon();
+		return;
+	}
+	const moving = speed > 1 && cfg.lead > 0, ahead = moving ? Math.min(speed * leadNow, 300) : 0, most = moving ? Math.min(speed * (leadNow + 8), 400) : 0;
+	const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0;
+	const start = [], pace = Math.max(speed, 8);
+	for (let i = 0; i < cells.length; i++) {
+		const c = cells[i], d = dist(c, ex, ez), edge = c.reach + cfg.margin;
+		let near = d, hit = d < edge ? 0 : -1, cost = 0;
+		if (moving && d < edge + most) {
+			cost = Math.min(8, 2 * c.weight / S.rate);
+			const far = Math.min(most, ahead + speed * cost), steps = Math.ceil(far / 16);
+			for (let s = 1; s <= steps; s++) {
+				const a = far * s / steps, q = dist(c, ex + ux * a, ez + uz * a);
+				if (q < near) near = q;
+				if (hit < 0 && q < edge) hit = a;
+			}
+		}
+		if (hit >= 0) {
+			c.prio = d < c.reach ? -20 + d / Math.max(c.reach, 1) : moving ? (hit + cfg.margin) / pace - cost : .5;
+			if (c.state === IDLE) start.push(c);
+			else if (c.state === LOADING) {
+				for (const t of c.tex) if (c.prio < texs[t].prio) texs[t].prio = c.prio;
+				for (const m of c.models) if (c.prio < models[m].prio) {
+					models[m].prio = c.prio;
+					for (const t of models[m].tex) if (c.prio < texs[t].prio) texs[t].prio = c.prio;
+				}
+			}
+		} else if (c.state !== IDLE) {
+			const along = (c.x - ex) * ux + (c.z0 - ez) * uz;
+			const keep = cfg.margin + (moving && along < 0 ? cfg.behind : cfg.keep);
+			if (near >= c.reach + keep) (guard ?? stopCell)(c);
+		}
+	}
+	start.sort((a, b) => a.prio - b.prio);
+	for (const c of start) {
+		if (S.held > HOLD && c.prio > -10) {
+			deferred = true;
+			break;
+		}
+		startCell(c);
+	}
+	if (holdUntil) {
+		clearTimeout(pumpTimer);
+		pumpTimer = 0;
+		pumpSoon();
+	}
+	S.planMs += performance.now() - t0;
+	flushSoon();
+}
+/** Roaming takes its velocity from real travel only: a settle or a hop is a placement. */
+function follow(m) {
+	[vx, vz] = pace.at(m.x, m.z, m.t, m.jump || booting, m.hop);
+	speed = Math.hypot(vx, vz);
+	gov.stats.placed = pace.placed;
+}
+function govern(layers) {
+	const B = cfg.roam;
+	let ci = 0, mi = 0;
+	const fitted = cfg.preset ? fitPlan(cfg.preset, B.base, texs, emit) : null;
+	for (const L of layers) {
+		for (const m of L.models ?? []) {
+			const g = models[mi++].g = [
+				0,
+				0,
+				0,
+				0
+			];
+			for (const l of m.levels ?? []) if (l.len > 0) guessGeo(l, cfg.geopack).forEach((v, i) => g[i] += v);
+		}
+		for (const c of L.cells ?? []) if (c.len > 0) {
+			const C = cells[ci++];
+			C.g = guessGeo(c, cfg.geopack);
+			C.grid = Math.max(48, (c.size ?? 128) / 3);
+		}
+	}
+	if (cfg.preset) leanPlan(cfg.preset, B, texs);
+	if (cfg.wallsFirst) markWalls(layers, cells);
+	const hurry = (c) => {
+		for (const t of c.tex) if (c.prio < texs[t].prio) texs[t].prio = c.prio;
+		for (const m of c.models) if (c.prio < models[m].prio) {
+			models[m].prio = c.prio;
+			for (const t of models[m].tex) if (c.prio < texs[t].prio) texs[t].prio = c.prio;
+		}
+		if (!c.piece && !c.tex.length && c.read && c.prio < -20.05 && c.prio > -21 && !land?.lean) for (const i of c.list) early(texs[i], c.prio);
+		for (const i of c.list) {
+			const t = texs[i];
+			if (t.earlyBy && c.prio < t.earlyBy.prio) t.earlyBy.prio = c.prio;
+			if ((t.state === LOADING || t.earlyBy) && c.prio < t.prio) t.prio = c.prio;
+		}
+	};
+	cfg.homehop = {
+		wrap: homehop,
+		layers,
+		plan: () => {
+			if (!frozen) plan();
+		},
+		emit: (c) => emit(c),
+		acquire: (r, p, f) => acquire(r, p, f),
+		release: (r) => release(r),
+		reload: (t, f) => startTex(t, f),
+		gated: () => !!gate
+	};
+	const stop0 = stopCell;
+	if (guard) stopCell = guard;
+	gov = up = governor({
+		cells,
+		models,
+		texs,
+		active,
+		hurry,
+		tracks: true,
+		start: startCell,
+		stop: stopCell,
+		changed: flushSoon,
+		booting: () => booting,
+		reload: (t, done) => {
+			t.prio = Math.min(t.prio, 1);
+			startTex(t, done);
+		},
+		full: (c) => {
+			if (S.held > HOLD && c.prio > -10) {
+				deferred = true;
+				return true;
+			}
+			return false;
+		},
+		mix: (n) => emit({
+			op: "mix",
+			n
+		}),
+		lod: B.lod ? (s) => emit({
+			op: "lod",
+			s
+		}) : null,
+		lower: B.lower ? (t, cls) => emit({
+			op: "lower",
+			id: t.id,
+			cls
+		}) : null
+	}, B, cfg, () => land ? land.view(opening) : opening);
+	stopCell = stop0;
+	if (fitted) fitted(gov);
+	if (!cfg.gl) gov.stats.landing = (land = landing({
+		cells,
+		models,
+		texs,
+		active,
+		stop: stopCell,
+		hurry,
+		changed: flushSoon,
+		plan: () => {
+			if (!frozen) plan();
+		},
+		opening: () => opening,
+		openGate,
+		margin: cfg.margin,
+		eye: () => [ex, ez],
+		layers,
+		rate: () => S.rate,
+		moved: () => S.fetched + S.added + S.texels + S.workerMs,
+		gov,
+		mode,
+		read: (s, o, f) => read(s, o, f),
+		decode,
+		emit: (c, b) => emit(c, b),
+		settle,
+		reload: (t, f) => {
+			t.prio = Math.min(t.prio, 1);
+			startTex(t, f);
+		},
+		cached: (t) => images.has(t),
+		booting: () => booting,
+		settleAll() {
+			if (settling && gov) {
+				openGate();
+				settling = false;
+				gov.finish();
+			}
+		}
+	})).st;
+	if (cfg.cuthop) {
+		hop = cuthop({
+			active,
+			texs,
+			gov,
+			land,
+			acquire,
+			release,
+			startTex: (t) => startTex(t),
+			gate: () => gate,
+			opening: () => opening,
+			eye: () => [ex, ez]
+		});
+		S.cuthop = hop.stats;
+	}
+}
+onmessage = ({ data: m }) => {
+	switch (m.op) {
+		case "homehop":
+			gov?.homehop?.tell(m);
+			break;
+		case "land":
+			if (m.leave) land?.give();
+			else if (m.full !== void 0) land?.full(m.full);
+			else land?.arm();
+			break;
+		case "exitres":
+			gov?.exitres?.(m.hold);
+			if (gov && !frozen) plan();
+			break;
+		case "zoom":
+			gov?.zoom(m.focal);
+			if (gov && !frozen) plan();
+			break;
+		case "retex":
+			if (gov && m.whole) gov.stats.whole++;
+			if (m.lost) gov?.lost?.(texs[m.id]);
+			else gov?.again(texs[m.id]);
+			break;
+		case "kept":
+			gov?.kept(texs[m.id], m.cls);
+			break;
+		case "cuthop":
+			if (!frozen && !booting) hop?.expect(m.x, m.z);
+			break;
+		case "cramped":
+			gov?.cramp();
+			if (gov && !frozen) plan();
+			break;
+		case "mips":
+			up.raise(m);
+			break;
+		case "init": {
+			cfg = m.cfg;
+			mode = cfg.mode;
+			const { table, bases } = build(m.layers);
+			coverBegin(m.layers, !!cfg.cover);
+			coverBegin$1(m.layers, cells, cfg);
+			guard = cfg.cover ? coverGuard(cells, (c) => stopCell(c), () => [ex, ez], (c) => c.reach) : null;
+			if (cfg.roam) {
+				govern(m.layers);
+				ey = m.y ?? 0;
+				dir = m.dir ?? null;
+				leapt = true;
+			}
+			spawn(cfg.workers);
+			openGpu();
+			const geo = new Float32Array(cells.length * 4);
+			cells.forEach((c, i) => geo.set([
+				c.x,
+				c.z0,
+				c.half,
+				cfg.preset && cfg.roam.base > 1 ? reachAt(c, 1, cfg.roam.base) : c.reach
+			], i * 4));
+			postMessage({
+				init: true,
+				table,
+				bases,
+				geo,
+				counts: {
+					materials: matTex.length / 4,
+					models: models.length,
+					textures: texs.length,
+					cells: cells.length
+				}
+			}, [table.buffer, geo.buffer]);
+			track(m.x, m.z, m.t, true);
+			if (gov) pace.at(m.x, m.z, m.t, true);
+			plan();
+			break;
+		}
+		case "eye":
+			if (!frozen) {
+				landDue = booting;
+				track(m.x, m.z, m.t, m.jump);
+				if (gov) {
+					follow(m);
+					ey = m.y ?? ey;
+					dir = m.dir ?? dir;
+					holding = !!m.hold;
+					if (m.over) gov.overhead(m.over);
+					if (m.jump) leapt = true;
+				}
+				plan();
+			}
+			ack = m.seq;
+			flushSoon();
+			break;
+		case "boot":
+			booting = m.on;
+			if (!m.on) hop?.end();
+			if (!m.on && m.left && gov) {
+				openGate();
+				settling = false;
+				gov.finish();
+			}
+			if (!m.on) {
+				landDue = false;
+				if (land?.on && settling && gov) {
+					openGate();
+					settling = false;
+					gov.finish();
+				}
+				land?.end();
+			}
+			if (!m.on && cfg.freeze) frozen = true;
+			if (!m.on) S.rate = Math.min(S.rate, 6e6);
+			closeGpu();
+			pumpSoon();
+			break;
+		case "freeze":
+			frozen = m.on;
+			if (!m.on) {
+				vx = vz = speed = 0;
+				et = -1;
+			}
+			break;
+		case "cover":
+			coverTold(m);
+			if (guard) flushSoon();
+			break;
+		case "took":
+			unapplied -= m.bytes;
+			if (reads.length) pumpSoon();
+	}
+};
+const unstaged = onmessage;
+onmessage = (e) => {
+	const m = e.data;
+	if (m.op === "init" && m.cfg.opening) {
+		const K = hookPlan(bootPlan, m.cfg.opening, {
+			read,
+			release,
+			acquire,
+			startTex,
+			startModel,
+			startCell,
+			stopCell,
+			loadPiece,
+			emit,
+			flush,
+			plan,
+			checkGate
+		}, {
+			cells,
+			models,
+			texs,
+			files,
+			S,
+			active,
+			mode: m.cfg.mode,
+			kept,
+			moves: (t) => !!m.cfg.opening.moves && !!t.mp,
+			up: () => up,
+			matTex: () => matTex,
+			file,
+			decode,
+			texOf,
+			settle,
+			fail,
+			changed: flushSoon,
+			eye: () => [ex, ez],
+			ended: () => closeGpu(),
+			get land() {
+				return land;
+			},
+			cached: (t) => typeof images !== "undefined" && images.has(t),
+			backed: () => unapplied > HOLD
+		});
+		({read, release, startTex, startModel, startCell, stopCell, loadPiece, emit, flush, plan} = K.W);
+		plan = () => {
+			staged = K.begin(m.layers);
+			plan = K.W.plan;
+			if (typeof opening !== "undefined") opening = staged;
+			plan();
+		};
+		onmessage = (x) => {
+			if (K.message(x.data)) ack = x.data.seq;
+			else unstaged(x);
+		};
+	}
+	unstaged(e);
+};
+
+;__bcr[0]=1;

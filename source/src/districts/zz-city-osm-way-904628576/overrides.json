@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "osm:way/904628576": {
+   "height": 3.8,
+   "levels": 1,
+   "style": "cape_cod",
+   "columns": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.4,
+    "yaw": -1.571,
+    "color": "#6a665f",
+    "overhang": 0.4,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1376.3,
+       -111.4
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "features": [
+     "shutters",
+     "no_porch"
+    ],
+    "bays": 4,
+    "bayWidth": 3.2,
+    "windowWidth": 1.0,
+    "windowHeight": 1.4
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.2,
+     "sillHeight": 0.25,
+     "bays": 1
+    }
+   ],
+   "dormers": [
+    {
+     "side": "S",
+     "kind": "gabled",
+     "count": 2,
+     "span": [
+      0.15,
+      0.85
+     ],
+     "width": 1.8,
+     "height": 1.4,
+     "setback": 0.8,
+     "material": "siding",
+     "color": "#e8e4da",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 1.0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1370.2,
+      -106.5
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

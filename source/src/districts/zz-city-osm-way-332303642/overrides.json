@@ -1,0 +1,14 @@
+{"buildings": {
+  "osm:way/332303642": {
+   "facade": {"color": "#a0654a", "ground": null, "top": null, "features": ["no_cornice", "no_clutter"], "sides": {"N": {"color": "#a0654a", "ground": null, "top": null}, "E": {"color": "#a0654a", "ground": null, "top": null}, "W": {"color": "#a0654a", "ground": null, "top": null}}},
+   "parts": [
+    {"polygon": [[[-1448, -1347.9], [-1446.9, -1347.9], [-1446.9, -1352], [-1435.9, -1352], [-1436, -1315.3], [-1448, -1315.3]]], "minHeight": 0, "height": 16.3, "roof": {"shape": "flat", "material": "membrane_white", "color": "#e4e6e4", "elements": [{"kind": "hvac", "count": 2}]}, "facade": {"material": "brick_red", "color": "#a0654a", "frameColor": "#2f4a3e", "glassColor": "#3b444b", "windowStyle": "punched", "windowWidth": 1.4, "windowHeight": 2.3, "sillHeight": 0.8, "groupSize": 1, "widthIsGroup": true, "surround": ["sill"], "muntins": [1, 2], "bayWidth": 3.8, "features": ["no_cornice", "no_clutter"]}, "kind": "main", "levels": 4},
+    {"polygon": [[[-1448, -1347.9], [-1448, -1321.4], [-1451.9, -1321.4], [-1451.8, -1347.9]]], "minHeight": 0, "height": 9, "roof": {"shape": "flat", "material": "membrane_white", "color": "#3c3a3c", "elements": []}, "facade": {"material": "brick_red", "color": "#a0654a", "windowStyle": "sparse", "windowWidth": 1.1, "windowHeight": 1.8, "sillHeight": 0.9, "groupSize": 1, "widthIsGroup": true, "surround": [], "muntins": [1, 1], "bayWidth": 6, "frameColor": "#2f4a3e", "features": ["no_cornice"]}, "kind": "wing", "levels": 2},
+    {"polygon": [[[-1437.7, -1351.7], [-1436.3, -1351.7], [-1436.3, -1350.3], [-1437.7, -1350.3]]], "minHeight": 0, "height": 18, "roof": {"shape": "flat", "material": "membrane_white", "color": "#dee4eb", "parapet": 0}, "facade": {"material": "brick_red", "color": "#a0654a"}, "kind": "chimney"}
+   ],
+   "panels": [],
+   "bands": [],
+   "canopies": [],
+   "bayWindows": []
+  }
+}}

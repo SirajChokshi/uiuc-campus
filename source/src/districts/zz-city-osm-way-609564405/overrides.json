@@ -1,0 +1,11 @@
+{
+  "buildings": {
+    "osm:way/609564405": {
+      "confirmed": ["roof"],
+      "roof": {"shape": "gabled", "height": 1.2, "yaw": 0, "color": "#6a6a68"},
+      "entrances": [
+        {"at": [68.1, -1447.5], "yaw": -3.127, "kind": "garage", "treatment": "flush", "width": 4.6, "height": 2.2, "door": "overhead", "main": true}
+      ]
+    }
+  }
+}

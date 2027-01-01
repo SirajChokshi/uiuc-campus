@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/1563933571": {
+   "roof": {
+    "material": "roof_shingle",
+    "color": "#4a4d4f",
+    "height": 0.9,
+    "parapet": null,
+    "overhang": 0.3
+   }
+  }
+ }
+}

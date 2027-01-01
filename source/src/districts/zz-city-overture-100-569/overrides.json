@@ -1,0 +1,100 @@
+{
+ "buildings": {
+  "overture:100_569": {
+   "confirmed": [
+    "facade"
+   ],
+   "roof": {
+    "material": "roof_metal",
+    "color": "#8a5646",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#e2e0da",
+    "trimMaterial": "paint",
+    "trimColor": "#e2e0da",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        93.2,
+        565.4
+       ],
+       [
+        106.9,
+        565.8
+       ],
+       [
+        106.8,
+        571.7
+       ],
+       [
+        93.0,
+        571.3
+       ]
+      ]
+     ],
+     "minHeight": 4.3,
+     "height": 4.7,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#8a5646",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#e2e0da",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e0da",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ]
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      100.04,
+      565.95
+     ],
+     "yaw": -0.03,
+     "count": 4,
+     "spacing": 4.33,
+     "diameter": 0.22,
+     "material": "paint",
+     "color": "#e2e0da",
+     "part": 0
+    },
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      99.91,
+      571.15
+     ],
+     "yaw": 3.11,
+     "count": 4,
+     "spacing": 4.33,
+     "diameter": 0.22,
+     "material": "paint",
+     "color": "#e2e0da",
+     "part": 0
+    }
+   ]
+  }
+ }
+}

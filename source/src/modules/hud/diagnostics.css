@@ -1,0 +1,8 @@
+.gc-page-diagnostics { width: min(680px, 100%); }
+.gc .gc-page .gc-row.gc-diag-entry { margin-top: 14px; opacity: 0.7; font-size: 0.9em; }
+.gc .gc-page .gc-row.gc-diag-entry.sel { opacity: 1; }
+.gc-diag-count { opacity: 0.7; font-size: 0.9em; }
+.gc-diag-card { margin: 8px 6px; padding: 12px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); user-select: text; -webkit-user-select: text; }
+.gc-diag-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.gc-diag-card dl { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; margin: 0; font-size: 13px; line-height: 1.4; }
+.gc-diag-card dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

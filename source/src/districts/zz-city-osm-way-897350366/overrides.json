@@ -1,0 +1,125 @@
+{
+ "buildings": {
+  "osm:way/897350366": {
+   "height": 3.0,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       796,
+       878
+      ]
+     }
+    ],
+    "color": "#9a9c9c",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        781.9,
+        870.5
+       ],
+       [
+        800.3,
+        870.5
+       ],
+       [
+        800.3,
+        885.4
+       ],
+       [
+        781.9,
+        885.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         796,
+         878
+        ]
+       }
+      ],
+      "color": "#9a9c9c"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        783.9,
+        885.4
+       ],
+       [
+        792.2,
+        885.4
+       ],
+       [
+        792.2,
+        894.5
+       ],
+       [
+        783.9,
+        894.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.8,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "elements": [],
+      "color": "#9a9c9c"
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      788.0,
+      885.4
+     ],
+     "kind": "gabled",
+     "width": 5,
+     "height": 1.8,
+     "windowStyle": "paired",
+     "windowWidth": 2.2,
+     "windowHeight": 1.1
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

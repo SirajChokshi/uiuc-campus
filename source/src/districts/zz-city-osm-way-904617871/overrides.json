@@ -1,0 +1,27 @@
+{
+ "buildings": {
+  "osm:way/904617871": {
+   "entrances": [
+    {
+     "at": [1605.6, 2298.5],
+     "yaw": 0.008,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    },
+    {
+     "at": [1611.3, 2298.4],
+     "yaw": 0.021,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.1,
+     "door": "overhead"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "buildings": {
+  "osm:way/856938899": {
+   "facade": {
+    "color": "#e8e8e4",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#c9cbcc",
+    "windowStyle": "none",
+    "bays": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#9d9a93",
+     "height": 0.4
+    }
+   },
+   "entrances": [
+    {
+     "at": [-309.1, 1558.8],
+     "yaw": -3.142,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.4,
+     "height": 2.3,
+     "door": "wood",
+     "main": true,
+     "doorColor": "#3b332c"
+    }
+   ],
+   "panels": [
+    {
+     "side": "S",
+     "at": [-317.8, 1558.3],
+     "width": 3.7,
+     "heights": [0, 2.8],
+     "depth": -3.0,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a4c40",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "at": [-313.5, 1558.3],
+     "width": 3.7,
+     "heights": [0, 2.8],
+     "depth": -3.0,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a4c40",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "at": [-309.2, 1558.3],
+     "width": 3.7,
+     "heights": [0, 2.8],
+     "depth": -3.0,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a4c40",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "at": [-304.9, 1558.3],
+     "width": 3.7,
+     "heights": [0, 2.8],
+     "depth": -3.0,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a4c40",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "at": [-300.6, 1558.3],
+     "width": 3.7,
+     "heights": [0, 2.8],
+     "depth": -3.0,
+     "doors": true,
+     "material": "wood",
+     "color": "#5a4c40",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

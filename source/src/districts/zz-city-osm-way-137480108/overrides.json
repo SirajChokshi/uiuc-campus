@@ -1,0 +1,25 @@
+{
+  "buildings": {
+    "osm:way/137480108": {
+      "confirmed": ["facade","roof"],
+      "absent": ["chimney"],
+      "facade": {"color":"#a35a45","trimColor":"#c8c0ae","sides":null,"bays":null,"glazing":null,"features":["no_cornice"]},
+      "parts": [
+        {"polygon":[[[124.1,701.5],[136.0,701.4],[136.0,696.5],[134.3,696.5],[134.3,689.0],[147.7,689.0],[147.7,696.5],[146.0,696.5],[146.0,701.2],[155.6,701.1],[155.7,719.0],[124.2,719.2]]],"minHeight":0,"height":9.8,"kind":"main","levels":2,"roof":{"shape":"flat","material":"membrane_white","color":"#c2c5cb","parapet":0.8,"elements":[{"kind":"hvac","count":2,"at":[130,711]}]},"facade":{"material":"brick_red","color":"#a35a45","windowStyle":"none","glazing":0,"features":["no_cornice"],"plinth":{"height":0}}},
+        {"polygon":[[[142.5,707.5],[149.5,707.5],[149.5,714.5],[142.5,714.5]]],"minHeight":9.8,"height":14.4,"kind":"penthouse","roof":{"shape":"flat","material":"membrane_dark","color":"#4a4a4a","parapet":0},"facade":{"material":"metal_panel","color":"#5c5956"}},
+        {"polygon":[[[136.5,707.5],[142.5,707.5],[142.5,714.5],[136.5,714.5]]],"minHeight":9.8,"height":13.3,"kind":"penthouse","roof":{"shape":"flat","material":"membrane_dark","color":"#4a4a4a","parapet":0},"facade":{"material":"metal_panel","color":"#5c5956"}}
+      ],
+      "entrances": [
+        {"at":[141.0,688.5],"yaw":0,"main":true,"name":"North entrance","treatment":"stoop","width":1.5,"steps":7,"height":2.5,"door":"glazed_wood","doorColor":"#ecebe4"},
+        {"at":[123.7,710.0],"yaw":1.576,"treatment":"stoop","width":1.6,"height":2.4,"steps":7,"door":"glazed_wood","doorColor":"#ecebe4"},
+        {"at":[146.5,700.0],"yaw":-1.571,"treatment":"flush","width":1.0,"height":2.3,"door":"metal"}
+      ],
+      "signs": [
+        {"text":"Agricultural Bioprocess Laboratory","style":"campus_post"}
+      ],
+      "panels": [],
+      "bands": [],
+      "basements": []
+    }
+  }
+}

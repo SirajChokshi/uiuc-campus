@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "osm:way/620401464": {
+   "facade": {
+    "features": [
+     "no_clutter"
+    ],
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 2.3,
+    "windowHeight": 1.8,
+    "sillHeight": 1.0,
+    "bayWidth": 3.8,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#3a3d40",
+    "surround": [
+     "sill"
+    ],
+    "sides": {
+     "E": {
+      "bays": 3
+     },
+     "W": {
+      "bays": 3
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1104.7,
+      -527.3
+     ],
+     "yaw": 0.033,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#3a3d40",
+     "steps": 0
+    }
+   ],
+   "signs": [
+    {
+     "text": "Cognition Works",
+     "style": "wall_sign",
+     "at": [
+      1104.7,
+      -527.3
+     ],
+     "width": 4.8,
+     "height": 0.75,
+     "mountHeight": 3.6,
+     "color": "#f4f1ea",
+     "background": "#2f4a3a",
+     "font": "sans",
+     "lit": false
+    },
+    {
+     "text": "507",
+     "style": "plaque",
+     "at": [
+      1103.0,
+      -527.25
+     ],
+     "width": 0.62,
+     "height": 0.34,
+     "mountHeight": 1.55,
+     "color": "#f4f1ea",
+     "background": "#2f4a3a",
+     "font": "sans"
+    }
+   ]
+  }
+ }
+}

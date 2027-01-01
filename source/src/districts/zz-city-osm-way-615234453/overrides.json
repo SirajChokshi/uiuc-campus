@@ -1,0 +1,15 @@
+{
+  "buildings": {
+    "osm:way/615234453": {
+      "parts": [
+        {"polygon":[[[-893.7,-968.3],[-886.3,-968.3],[-886.2,-957.5],[-893.6,-957.5]]],"minHeight":0,"height":8,"roof":{"shape":"flat","material":"membrane_dark","color":"#403b42","elements":[{"kind":"chimney","count":1,"at":[-892,-958.5]}]},"facade":{"material":"painted_brick","color":"#a04a42","windowStyle":"arched","windowWidth":0.9,"windowHeight":1.9,"bayWidth":3.2,"sillHeight":0.8,"glazing":0.12,"muntins":[1,2],"surround":["sill","lintel"],"frameColor":"#eceae4","glassColor":"#4a5862","ground":{"material":"painted_brick","color":"#a04a42","windowStyle":"storefront","windowWidth":2.4,"windowHeight":3,"bayWidth":2.5,"sillHeight":0.3,"glazing":0.7,"muntins":[1,2],"frameColor":"#1f2022","glassColor":"#4a5862","floors":1}},"kind":"main","levels":2},
+        {"polygon":[[[-893.6,-957.5],[-886.2,-957.5],[-885.9,-931.3],[-893.4,-931.2]]],"minHeight":0,"height":4.7,"roof":{"shape":"flat","material":"membrane_dark","color":"#403b42","elements":[],"parapet":0.3},"facade":{"material":"concrete_block","color":"#7fa79c","features":["no_cornice"]},"kind":"wing","levels":1}
+      ],
+      "panels": [
+        {"part":0,"side":"E","material":"painted_brick","color":"#a04a42","windowStyle":"arched","windowWidth":0.9,"windowHeight":1.9,"muntins":[1,2],"surround":["sill","lintel"],"frameColor":"#eceae4","bays":1},
+        {"part":1,"side":"E","material":"concrete_block","color":"#7fa79c","windowStyle":"punched","windowWidth":1.0,"windowHeight":1.9,"sillHeight":1.0,"bays":5,"muntins":[1,1],"surround":[],"frameColor":"#232426","span":[0.24,0.97]},
+        {"part":1,"side":"S","material":"concrete_block","color":"#b9b8b2","windowStyle":"none"}
+      ]
+    }
+  }
+}

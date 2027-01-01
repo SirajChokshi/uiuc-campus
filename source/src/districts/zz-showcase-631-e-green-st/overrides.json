@@ -1,0 +1,116 @@
+{
+  "buildings": {
+    "osm:way/265508792": {
+      "confirmed": [
+        "facade",
+        "facade.color",
+        "facade.windows",
+        "roof.material"
+      ],
+      "roof": {
+        "material": "membrane_white",
+        "color": "#b9b8b2",
+        "parapet": 0
+      },
+      "columns": [],
+      "signs": [],
+      "facade": {
+        "material": "brick_tan",
+        "color": "#dcc6a0",
+        "trimMaterial": "limestone",
+        "trimColor": "#cfc8b8",
+        "windowStyle": "none",
+        "bays": null,
+        "surround": [],
+        "features": [],
+        "ground": {
+          "material": "limestone",
+          "color": "#cfc8b8",
+          "windowStyle": "none",
+          "bays": null,
+          "surround": []
+        },
+        "sides": {
+          "E": {
+            "material": "brick_tan",
+            "color": "#dcc6a0",
+            "windowStyle": "none",
+            "bays": null,
+            "surround": [],
+            "ground": {
+              "material": "limestone",
+              "color": "#cfc8b8",
+              "windowStyle": "none",
+              "bays": null,
+              "surround": []
+            }
+          },
+          "S": {
+            "material": "brick_buff_mottled",
+            "color": "#b09a80"
+          }
+        },
+        "weathering": 0.4
+      }
+    }
+  },
+  "businesses": {
+    "campustown-urgent-care": {
+      "detail": {
+        "entryW": 0,
+        "fascia": false,
+        "h": 3.2,
+        "mount": "door",
+        "runs": [
+          {
+            "text": "CampusTown\n"
+          },
+          {
+            "text": "Urgent Care"
+          }
+        ],
+        "font": "geo",
+        "fg": "#ffffff",
+        "signW": 0.62,
+        "signH": 0.24,
+        "signY": 1.5,
+        "feats": [
+          "plain"
+        ],
+        "neon": false,
+        "posters": false,
+        "board": false,
+        "frame": "#2c302c",
+        "wall": "stone",
+        "wallColor": "#b5ad9c",
+        "bladeBg": "#a3203f",
+        "bladeFg": "#ffffff",
+        "bladeText": "WALK IN",
+        "extraSigns": [
+          {
+            "mount": "window",
+            "standIn": true,
+            "runs": [
+              {
+                "text": "CampusTown\n"
+              },
+              {
+                "text": "Urgent Care\n"
+              },
+              {
+                "text": "Mon-Fri 9-6\nSat-Sun 9-4",
+                "scale": 0.6
+              }
+            ],
+            "font": "geo",
+            "fg": "#ffffff",
+            "signX": 6.8,
+            "signY": 1.35,
+            "signW": 0.68,
+            "signH": 0.5
+          }
+        ]
+      }
+    }
+  }
+}

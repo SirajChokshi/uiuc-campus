@@ -1,0 +1,137 @@
+{
+ "buildings": {
+  "osm:way/1548485441": {
+   "confirmed": [
+    "facade"
+   ],
+   "height": 13.3,
+   "floorHeight": 3.9,
+   "roof": {
+    "color": "#3a3b3b",
+    "parapet": 0.3
+   },
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "color": "#cfc8ba",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "sides": {
+     "N": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "bays": null,
+      "muntins": null,
+      "surround": [],
+      "features": [
+       "no_cornice"
+      ]
+     },
+     "W": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "bays": null,
+      "muntins": null,
+      "surround": [],
+      "features": [
+       "no_cornice"
+      ]
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      -1201.51,
+      -1134.39
+     ],
+     "width": 0.6,
+     "heights": [
+      0,
+      4.4
+     ],
+     "material": "siding",
+     "color": "#5e7550",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1204.3,
+      -1134.95
+     ],
+     "span": [
+      0.1466,
+      0.8534
+     ],
+     "heights": [
+      5.3999999999999995,
+      8.1
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.65,
+     "widthIsGroup": true,
+     "windowHeight": 2.3,
+     "sillHeight": 0.2,
+     "bays": 2,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#33363c",
+     "recessDepth": 0.18
+    },
+    {
+     "at": [
+      -1204.3,
+      -1134.95
+     ],
+     "span": [
+      0.1466,
+      0.8534
+     ],
+     "heights": [
+      8.4,
+      11.1
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.65,
+     "widthIsGroup": true,
+     "windowHeight": 2.3,
+     "sillHeight": 0.2,
+     "bays": 2,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#33363c",
+     "recessDepth": 0.18
+    }
+   ]
+  }
+ }
+}

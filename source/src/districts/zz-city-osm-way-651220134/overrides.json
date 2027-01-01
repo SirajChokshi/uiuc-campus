@@ -1,0 +1,296 @@
+{
+ "buildings": {
+  "osm:way/651220134": {
+   "height": 3.6,
+   "levels": 1,
+   "floorHeight": 3.4,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#dadde2",
+    "parapet": 0.15
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 1.4,
+    "bayWidth": 3.6,
+    "sillHeight": 0.95,
+    "glazing": 0.18,
+    "surround": [
+     "sill"
+    ],
+    "muntins": [
+     2,
+     1
+    ],
+    "frameColor": "#3a302a",
+    "features": [
+     "no_cornice"
+    ],
+    "trimMaterial": "paint",
+    "trimColor": "#6e4a40",
+    "plinth": {
+     "height": 0.3,
+     "material": "concrete",
+     "color": "#968c7d"
+    },
+    "sides": {
+     "E": null,
+     "N": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        921.4,
+        -786.5
+       ],
+       [
+        947.3,
+        -786.5
+       ],
+       [
+        947.3,
+        -770.3
+       ],
+       [
+        921.4,
+        -770.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dadde2",
+      "parapet": 0,
+      "overhang": 0.3,
+      "skirt": {
+       "depth": 1.15,
+       "height": 2.4,
+       "material": "roof_shingle",
+       "color": "#55585c"
+      },
+      "deck": {
+       "material": "membrane_white",
+       "color": "#dadde2"
+      },
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "E": {
+        "windowStyle": "none"
+       },
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        928.2,
+        -770.3
+       ],
+       [
+        939.8,
+        -770.3
+       ],
+       [
+        939.8,
+        -760.4
+       ],
+       [
+        928.2,
+        -760.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dadde2",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.8,
+      "windowHeight": 1.4,
+      "bayWidth": 3.6,
+      "sillHeight": 0.95,
+      "glazing": 0.18,
+      "surround": [
+       "sill"
+      ],
+      "muntins": [
+       2,
+       1
+      ],
+      "frameColor": "#3a302a",
+      "features": [
+       "no_cornice"
+      ],
+      "trimMaterial": "paint",
+      "trimColor": "#6e4a40",
+      "plinth": {
+       "height": 0.3,
+       "material": "concrete",
+       "color": "#968c7d"
+      },
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "kind": "connector",
+     "polygon": [
+      [
+       [
+        914.0,
+        -783.9
+       ],
+       [
+        921.4,
+        -783.9
+       ],
+       [
+        921.4,
+        -774.1
+       ],
+       [
+        914.0,
+        -774.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.1,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dadde2",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.8,
+      "windowHeight": 1.4,
+      "bayWidth": 3.6,
+      "sillHeight": 0.95,
+      "glazing": 0.18,
+      "surround": [
+       "sill"
+      ],
+      "muntins": [
+       2,
+       1
+      ],
+      "frameColor": "#3a302a",
+      "features": [
+       "no_cornice"
+      ],
+      "trimMaterial": "paint",
+      "trimColor": "#6e4a40",
+      "plinth": {
+       "height": 0.3,
+       "material": "concrete",
+       "color": "#968c7d"
+      },
+      "sides": {
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      934.0,
+      -760.4
+     ],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.25,
+     "door": "glass",
+     "doorColor": "#3a302a",
+     "steps": 0
+    }
+   ],
+   "confirmed": [
+    "parts",
+    "roof.shape",
+    "facade.color"
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "at": [
+      947.3,
+      -784.9
+     ],
+     "width": 2.2,
+     "heights": [
+      0.8,
+      2.5
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.6,
+     "windowHeight": 1.4,
+     "sillHeight": 0.95,
+     "muntins": [
+      2,
+      1
+     ],
+     "frameColor": "#3a302a",
+     "surround": [
+      "sill"
+     ]
+    }
+   ],
+   "signs": [
+    {
+     "text": "St. Patrick / Parish Center",
+     "style": "channel_letters",
+     "part": 1,
+     "at": [
+      930.4,
+      -760.4
+     ],
+     "width": 2.7,
+     "height": 0.85,
+     "mountHeight": 1.55,
+     "color": "#3b2c26",
+     "font": "serif",
+     "lit": false
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "buildings": {
+  "osm:way/918521934": {
+   "facade": {
+    "material": "brick_tan",
+    "color": "#9c7d62",
+    "trimMaterial": "paint",
+    "trimColor": "#5e4c40",
+    "surround": [],
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "brick_tan",
+      "color": "#9c7d62"
+     },
+     "E": {
+      "material": "brick_tan",
+      "color": "#9c7d62"
+     },
+     "S": {
+      "material": "brick_tan",
+      "color": "#9c7d62"
+     }
+    }
+   },
+   "roof": {
+    "parapet": 0.4
+   },
+   "panels": [
+    {
+     "side": "W",
+     "at": [
+      -1514,
+      1412.65
+     ],
+     "heights": [
+      3.0,
+      4.4
+     ],
+     "material": "corrugated",
+     "color": "#7a6452",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1517.9,
+      1424.45
+     ],
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1517.85,
+      1424.0
+     ],
+     "width": 4.0,
+     "heights": [
+      0.15,
+      2.75
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 3.8,
+     "windowHeight": 2.5,
+     "sillHeight": 0.05,
+     "muntins": [
+      3,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#3a3330",
+     "glassColor": "#3c4650"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1517.95,
+      1430.15
+     ],
+     "windowStyle": "none"
+    }
+   ],
+   "bands": [
+    {
+     "side": "W",
+     "at": [
+      -1514,
+      1412.65
+     ],
+     "height": 2.9,
+     "thickness": 0.08,
+     "depth": 0.1,
+     "material": "paint",
+     "color": "#4a3c32"
+    }
+   ]
+  }
+ }
+}

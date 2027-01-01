@@ -1,0 +1,113 @@
+{
+ "buildings": {
+  "osm:way/620401490": {
+   "confirmed": ["facade", "roof", "levels"],
+   "height": 5.9,
+   "levels": 2,
+   "floorHeight": 2.85,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.15,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#5f5450",
+    "overhang": 0.45,
+    "parapet": 0,
+    "elements": []
+   },
+   "gables": [
+    {
+     "side": "all",
+     "material": "siding",
+     "color": "#8a7466",
+     "windowStyle": "none"
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 1.5,
+    "windowHeight": 1.2,
+    "sillHeight": 0.95,
+    "bayWidth": 3.9,
+    "muntins": [2, 1],
+    "frameColor": "#c9c8c2",
+    "surround": ["sill"],
+    "material": "brick_brown",
+    "color": "#9a7560",
+    "trimMaterial": "wood",
+    "trimColor": "#5a4a42",
+    "glazing": null,
+    "features": ["window_ac", "no_sign", "no_cornice", "no_clutter"],
+    "plinth": {
+     "height": 0.35,
+     "material": "concrete",
+     "color": "#8c857c"
+    },
+    "sides": {
+     "E": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "widthIsGroup": false,
+      "windowWidth": 1.5,
+      "windowHeight": 1.2,
+      "sillHeight": 0.95,
+      "bayWidth": 3.9,
+      "muntins": [2, 1],
+      "frameColor": "#c9c8c2",
+      "surround": ["sill"],
+      "bays": 2
+     }
+    }
+   },
+   "bands": [
+    {
+     "side": "all",
+     "height": 5.65,
+     "thickness": 0.25,
+     "depth": 0.04,
+     "material": "wood",
+     "color": "#5a4a42"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [685.8, -533.6],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "canopy",
+     "width": 1.1,
+     "height": 2.15,
+     "steps": 1,
+     "door": "glass",
+     "doorColor": "#6b6a66",
+     "canopy": {
+      "kind": "canopy",
+      "width": 2.4,
+      "depth": 1.1,
+      "fascia": 0.22,
+      "color": "#5a4a42",
+      "material": "metal_panel"
+     }
+    },
+    {
+     "at": [710.5, -529.4],
+     "yaw": 3.142,
+     "treatment": "canopy",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#4a4f48",
+     "canopy": {
+      "kind": "awning",
+      "width": 3.0,
+      "depth": 1.0,
+      "color": "#3f5a52"
+     }
+    }
+   ]
+  }
+ }
+}

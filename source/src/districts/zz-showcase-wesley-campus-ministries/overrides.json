@@ -1,0 +1,390 @@
+{
+ "buildings": {
+  "osm:way/138520017": {
+   "roof": {
+    "color": "#80858a"
+   },
+   "facade": {
+    "material": "limestone_coursed",
+    "color": "#d8d0bf",
+    "trimColor": "#ddd6c6",
+    "sides": null,
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      240,
+      -299.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.7,
+     "steps": 0,
+     "height": 2.95,
+     "door": "wood",
+     "doorColor": "#3b2a1f"
+    },
+    {
+     "at": [
+      266.5,
+      -302.3
+     ],
+     "yaw": -1.571,
+     "name": "Etc. Coffeehouse side",
+     "treatment": "archway",
+     "width": 1.6,
+     "steps": 0,
+     "height": 2.5,
+     "door": "wood",
+     "doorColor": "#4a2c22"
+    }
+   ],
+   "signs": [],
+   "gables": [],
+   "bayWindows": [],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        236.0,
+        -299.2
+       ],
+       [
+        244.0,
+        -299.2
+       ],
+       [
+        244.0,
+        -286.9
+       ],
+       [
+        236.0,
+        -286.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.5,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 6.0,
+      "yaw": -1.571,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        213.0,
+        -312.9
+       ],
+       [
+        225.9,
+        -312.9
+       ],
+       [
+        225.9,
+        -299.2
+       ],
+       [
+        222.0,
+        -299.2
+       ],
+       [
+        222.0,
+        -286.9
+       ],
+       [
+        225.9,
+        -286.9
+       ],
+       [
+        225.9,
+        -279.5
+       ],
+       [
+        217.2,
+        -279.5
+       ],
+       [
+        217.2,
+        -306.1
+       ],
+       [
+        213.0,
+        -306.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.2,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.4,
+      "yaw": 0,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        254.3,
+        -311.9
+       ],
+       [
+        260.5,
+        -311.9
+       ],
+       [
+        260.5,
+        -310.6
+       ],
+       [
+        266.2,
+        -310.6
+       ],
+       [
+        266.2,
+        -299.8
+       ],
+       [
+        264.2,
+        -299.8
+       ],
+       [
+        264.2,
+        -287.6
+       ],
+       [
+        266.75,
+        -287.6
+       ],
+       [
+        266.75,
+        -281.4
+       ],
+       [
+        260.5,
+        -281.4
+       ],
+       [
+        260.5,
+        -279.1
+       ],
+       [
+        254.3,
+        -279.1
+       ],
+       [
+        254.3,
+        -286.9
+       ],
+       [
+        258.0,
+        -286.9
+       ],
+       [
+        258.0,
+        -299.2
+       ],
+       [
+        254.3,
+        -299.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.2,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.4,
+      "yaw": 0,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        204.9,
+        -308.15
+       ],
+       [
+        217.2,
+        -308.15
+       ],
+       [
+        217.2,
+        -301.6
+       ],
+       [
+        204.9,
+        -301.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "connector",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.2,
+      "yaw": -1.571,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        260.5,
+        -281.4
+       ],
+       [
+        264.8,
+        -281.4
+       ],
+       [
+        264.8,
+        -279.1
+       ],
+       [
+        260.5,
+        -279.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 0.4,
+      "yaw": -1.571,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        222.0,
+        -299.2
+       ],
+       [
+        236.0,
+        -299.2
+       ],
+       [
+        236.0,
+        -286.9
+       ],
+       [
+        222.0,
+        -286.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.5,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 6.0,
+      "yaw": -1.571,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        244.0,
+        -299.2
+       ],
+       [
+        258.0,
+        -299.2
+       ],
+       [
+        258.0,
+        -286.9
+       ],
+       [
+        244.0,
+        -286.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.5,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 6.0,
+      "yaw": -1.571,
+      "material": "roof_slate",
+      "color": "#80858a",
+      "overhang": 0.1
+     }
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "etc-coffeehouse": {
+   "detail": {
+    "signW": 0.3,
+    "signH": 0.2,
+    "signY": 0.2,
+    "extraSigns": [
+     {
+      "text": "Etc. Coffeehouse",
+      "mount": "blade",
+      "blade": "rect",
+      "signX": -4.3,
+      "signY": 1.75,
+      "signW": 1.0,
+      "signH": 0.8,
+      "font": "serif",
+      "type": "painted",
+      "fg": "#3d2c18",
+      "bg": "#e3d49a",
+      "icon": "none"
+     }
+    ]
+   }
+  }
+ }
+}

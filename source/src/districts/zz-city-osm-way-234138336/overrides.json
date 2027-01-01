@@ -1,0 +1,68 @@
+{
+ "buildings": {
+  "osm:way/234138336": {
+   "kind": "office",
+   "confirmed": [
+    "facade",
+    "roof",
+    "entrances"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 1.1,
+    "material": "roof_shingle",
+    "color": "#8e9094",
+    "overhang": 0.6,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#d2c6ae",
+    "trimMaterial": "paint",
+    "trimColor": "#4a352c",
+    "frameColor": "#e4e0d6",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "plinth": {
+     "material": "brick_red",
+     "color": "#7c4a3a",
+     "height": 0.8
+    }
+   },
+   "entrances": [
+    {
+     "at": [-991.5, 2455.4],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 1,
+     "door": "glass",
+     "doorColor": "#4a352c"
+    },
+    {
+     "at": [-985.6, 2451.0],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.1,
+     "steps": 1,
+     "door": "metal",
+     "doorColor": "#2c3236"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

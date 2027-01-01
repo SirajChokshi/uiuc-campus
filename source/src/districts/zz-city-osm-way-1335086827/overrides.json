@@ -1,0 +1,15 @@
+{
+  "buildings": {
+    "osm:way/1335086827": {
+      "confirmed": ["roof"],
+      "height": 4.2,
+      "floorHeight": null,
+      "roof": {"height": 3.3, "color": "#9a9c9b", "elements": []},
+      "basements": [
+        {"height": 1.0, "windowStyle": "sparse", "windowWidth": 0.8, "windowHeight": 0.4}
+      ],
+      "facade": {"features": ["shutters", "porch"]},
+      "dormers": []
+    }
+  }
+}

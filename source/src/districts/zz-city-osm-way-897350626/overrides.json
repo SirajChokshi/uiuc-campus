@@ -1,0 +1,30 @@
+{
+ "buildings": {
+  "osm:way/897350626": {
+   "roof": {
+    "color": "#6e6155",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     }
+    ]
+   },
+   "facade": {
+    "material": "brick_tan",
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 1.8,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "sill"
+    ],
+    "glazing": null
+   }
+  }
+ }
+}

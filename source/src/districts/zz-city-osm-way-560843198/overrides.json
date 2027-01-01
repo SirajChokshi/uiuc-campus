@@ -1,0 +1,78 @@
+{
+ "buildings": {
+  "osm:way/560843198": {
+   "height": 4.6,
+   "floorHeight": 4.2,
+   "roof": {
+    "parapet": 0.4
+   },
+   "facade": {
+    "color": "#9a5442",
+    "trimColor": "#d6ccb4",
+    "features": [
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#aaa69c",
+     "height": 0.3
+    },
+    "sides": {
+     "N": {
+      "color": "#9a5442"
+     },
+     "E": {
+      "color": "#9a5442"
+     },
+     "W": {
+      "color": "#9a5442"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      398.5,
+      882.4
+     ],
+     "yaw": 0.019,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.3,
+     "door": "metal",
+     "doorColor": "#4a4c4e",
+     "main": true
+    }
+   ],
+   "bands": [
+    {
+     "side": "S",
+     "height": 2.0,
+     "thickness": 0.22,
+     "depth": 0.03,
+     "material": "cast_stone",
+     "color": "#d6ccb4"
+    },
+    {
+     "side": "E",
+     "height": 2.0,
+     "thickness": 0.22,
+     "depth": 0.03,
+     "material": "cast_stone",
+     "color": "#d6ccb4"
+    },
+    {
+     "side": "W",
+     "height": 2.0,
+     "thickness": 0.22,
+     "depth": 0.03,
+     "material": "cast_stone",
+     "color": "#d6ccb4"
+    }
+   ]
+  }
+ }
+}

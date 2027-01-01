@@ -1,0 +1,348 @@
+{
+ "buildings": {
+  "osm:relation/1956136": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "entrances"
+   ],
+   "floorHeight": 2.85,
+   "groundFloorHeight": 2.8,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4a4a4c",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "spandrel_ribbed",
+    "color": "#d3d6d5",
+    "trimMaterial": "paint",
+    "trimColor": "#e2e3df",
+    "windowStyle": "ribbon",
+    "windowWidth": 3.5,
+    "windowHeight": 1.6,
+    "bayWidth": 3.66,
+    "sillHeight": 1,
+    "glazing": 0.5,
+    "frameColor": "#e2e3df",
+    "glassColor": "#3a434a",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ]
+   },
+   "absent": [
+    "towers",
+    "columns",
+    "hvac"
+   ],
+   "columns": [],
+   "bands": [],
+   "signs": [
+    {
+     "text": "University of Illinois / Snyder Hall / Stanley O. Ikenberry Commons",
+     "style": "campus_post",
+     "color": "#e8e8e8",
+     "background": "#1f2340",
+     "yaw": -1.571,
+     "width": 1.6,
+     "height": 1,
+     "mountHeight": 0.8,
+     "lit": false,
+     "font": "sans",
+     "at": [-637.1, 598.85]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-681.99, 601.4],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "main": true,
+     "name": "South passage, west door"
+    },
+    {
+     "at": [-671.01, 601.4],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "South passage, east door"
+    },
+    {
+     "at": [-701.937, 580.3],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "West breezeway, north door"
+    },
+    {
+     "at": [-701.937, 591.9],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "West breezeway, south door"
+    },
+    {
+     "at": [-651.063, 580.3],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "East breezeway, north door"
+    },
+    {
+     "at": [-651.063, 591.9],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "East breezeway, south door"
+    },
+    {
+     "at": [-698.46, 564.524],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "kind": "service",
+     "name": "Receiving room door"
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-645.39, 564.524],
+       [-645.39, 563.774],
+       [-644.768, 563.774],
+       [-644.768, 571.46],
+       [-643.011, 571.46],
+       [-643.011, 575.12],
+       [-649.233, 575.12],
+       [-649.233, 580.3],
+       [-657.102, 580.3],
+       [-657.102, 575.852],
+       [-695.898, 575.852],
+       [-695.898, 580.3],
+       [-703.767, 580.3],
+       [-703.767, 575.12],
+       [-709.989, 575.12],
+       [-709.989, 571.46],
+       [-708.232, 571.46],
+       [-708.232, 563.774],
+       [-707.61, 563.774],
+       [-707.61, 564.524]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "ribbon",
+      "windowWidth": 3.5,
+      "windowHeight": 1.6,
+      "bayWidth": 3.66,
+      "sillHeight": 1,
+      "glazing": 0.5,
+      "frameColor": "#e2e3df",
+      "glassColor": "#3a434a",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-681.99, 596.348],
+       [-695.898, 596.348],
+       [-695.898, 591.9],
+       [-703.767, 591.9],
+       [-703.767, 597.08],
+       [-709.989, 597.08],
+       [-709.989, 600.74],
+       [-708.232, 600.74],
+       [-708.232, 608.426],
+       [-681.99, 608.426]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "ribbon",
+      "windowWidth": 3.5,
+      "windowHeight": 1.6,
+      "bayWidth": 3.66,
+      "sillHeight": 1,
+      "glazing": 0.5,
+      "frameColor": "#e2e3df",
+      "glassColor": "#3a434a",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-671.01, 596.348],
+       [-657.102, 596.348],
+       [-657.102, 591.9],
+       [-649.233, 591.9],
+       [-649.233, 597.08],
+       [-643.011, 597.08],
+       [-643.011, 600.74],
+       [-644.768, 600.74],
+       [-644.768, 608.426],
+       [-671.01, 608.426]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "ribbon",
+      "windowWidth": 3.5,
+      "windowHeight": 1.6,
+      "bayWidth": 3.66,
+      "sillHeight": 1,
+      "glazing": 0.5,
+      "frameColor": "#e2e3df",
+      "glassColor": "#3a434a",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-644.768, 563.774],
+       [-644.768, 571.46],
+       [-643.011, 571.46],
+       [-643.011, 575.12],
+       [-643.999, 575.12],
+       [-643.999, 597.08],
+       [-643.011, 597.08],
+       [-643.011, 600.74],
+       [-644.768, 600.74],
+       [-644.768, 608.426],
+       [-708.232, 608.426],
+       [-708.232, 600.74],
+       [-709.989, 600.74],
+       [-709.989, 597.08],
+       [-709.001, 597.08],
+       [-709.001, 575.12],
+       [-709.989, 575.12],
+       [-709.989, 571.46],
+       [-708.232, 571.46],
+       [-708.232, 563.774]
+      ],
+      [
+       [-695.898, 575.852],
+       [-657.102, 575.852],
+       [-657.102, 596.348],
+       [-695.898, 596.348]
+      ]
+     ],
+     "minHeight": 2.8,
+     "height": 11.6,
+     "kind": "wing",
+     "levels": 3,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "spandrel_ribbed",
+      "color": "#d3d6d5",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "ribbon",
+      "windowWidth": 3.5,
+      "windowHeight": 1.6,
+      "bayWidth": 3.66,
+      "sillHeight": 1.25,
+      "glazing": 0.5,
+      "frameColor": "#e2e3df",
+      "glassColor": "#3a434a",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

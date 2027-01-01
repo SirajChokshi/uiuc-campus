@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/245340133": {
+   "confirmed": ["roof.color"],
+   "roof": { "color": "#45464a", "parapet": 0.3 },
+   "facade": {
+    "material": "brick_red",
+    "color": "#9a5440",
+    "trimColor": "#2f3236",
+    "muntins": [2, 1],
+    "windowWidth": 1.6,
+    "windowHeight": 1.1,
+    "sillHeight": 1.7,
+    "frameColor": "#e8e6e0",
+    "surround": ["sill"],
+    "plinth": { "height": 0 }
+   },
+   "bands": [
+    { "side": "E", "height": 3.75, "thickness": 0.55, "depth": 0.04, "material": "metal_panel", "color": "#2f3236" },
+    { "side": "N", "height": 3.75, "thickness": 0.55, "depth": 0.04, "material": "metal_panel", "color": "#2f3236" },
+    { "side": "W", "height": 3.75, "thickness": 0.55, "depth": 0.04, "material": "metal_panel", "color": "#2f3236" }
+   ]
+  }
+ }
+}

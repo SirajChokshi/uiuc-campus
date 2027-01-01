@@ -1,0 +1,148 @@
+{
+ "buildings": {
+  "osm:way/234138353": {
+   "kind": "utility",
+   "style": "utilitarian",
+   "height": 3.1,
+   "front": 1.571,
+   "confirmed": [
+    "facade",
+    "roof",
+    "entrances",
+    "height"
+   ],
+   "roof": {
+    "shape": "skillion",
+    "slopeYaw": 1.571,
+    "height": 0.7,
+    "material": "roof_membrane",
+    "color": "#8e9090",
+    "overhang": 0.3,
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#d2c6ae",
+    "trimMaterial": "paint",
+    "trimColor": "#4a352c",
+    "frameColor": "#e4e0d6",
+    "windowStyle": "none",
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "plinth": {
+     "material": "brick_red",
+     "color": "#7c4a3a",
+     "height": 0.6
+    }
+   },
+   "panels": [
+    {
+     "side": "S",
+     "at": [-1001.2, 2452.3],
+     "width": 1.6,
+     "heights": [0.95, 2.1],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 0.9,
+     "muntins": [2, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e4e0d6"
+    },
+    {
+     "side": "S",
+     "at": [-994.6, 2452.3],
+     "width": 1.6,
+     "heights": [0.95, 2.1],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 0.9,
+     "muntins": [2, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e4e0d6"
+    },
+    {
+     "side": "N",
+     "at": [-995.5, 2443.5],
+     "width": 1.6,
+     "heights": [0.95, 2.1],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 0.9,
+     "muntins": [2, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e4e0d6"
+    },
+    {
+     "side": "N",
+     "at": [-1000.5, 2443.5],
+     "width": 1.6,
+     "heights": [0.95, 2.1],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 0.9,
+     "muntins": [2, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e4e0d6"
+    },
+    {
+     "side": "E",
+     "at": [-992.05, 2446.8],
+     "width": 1.6,
+     "heights": [0.95, 2.1],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.3,
+     "windowHeight": 0.9,
+     "muntins": [2, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e4e0d6"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1004, 2446.45],
+     "yaw": 1.571,
+     "main": true,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.9,
+     "height": 2.3,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#8c8274"
+    },
+    {
+     "at": [-1004, 2451.1],
+     "yaw": 1.571,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.05,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#4a352c"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

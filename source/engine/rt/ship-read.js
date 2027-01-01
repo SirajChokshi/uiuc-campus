@@ -1,0 +1,423 @@
+
+
+
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const rotl = (x, r) => (x << r) | (x >>> (32 - r));
+const mix = (h) => { h = Math.imul((h ^ (h >>> 16)) | 0, 0x85ebca6b); h = Math.imul((h ^ (h >>> 13)) | 0, 0xc2b2ae35); return (h ^ (h >>> 16)) | 0; };
+export function checksum(u) {
+  const len = u.byteLength, n = len >>> 2, w = u.byteOffset & 3 ? new Int32Array(u.slice(0, n * 4).buffer) : new Int32Array(u.buffer, u.byteOffset, n);
+  let a = 0x2545f491 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
+  for (; i + 3 < n; i += 4) {
+    a = Math.imul(rotl((a + Math.imul(w[i], 0x85ebca6b)) | 0, 13), 0x9e3779b1);
+    c = Math.imul(rotl((c + Math.imul(w[i + 1], 0x85ebca6b)) | 0, 13), 0x9e3779b1);
+    d = Math.imul(rotl((d + Math.imul(w[i + 2], 0x85ebca6b)) | 0, 13), 0x9e3779b1);
+    e = Math.imul(rotl((e + Math.imul(w[i + 3], 0x85ebca6b)) | 0, 13), 0x9e3779b1);
+  }
+  for (; i < n; i++) a = Math.imul(rotl((a + Math.imul(u[i * 4] | (u[i * 4 + 1] << 8) | (u[i * 4 + 2] << 16) | (u[i * 4 + 3] << 24), 0x85ebca6b)) | 0, 17), 0x27d4eb2f);
+  for (let k = n * 4; k < len; k++) c = Math.imul(rotl((c + Math.imul(u[k], 0x165667b1)) | 0, 11), 0x9e3779b1);
+  const x = mix((rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18)) | 0), y = mix((Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x) | 0);
+  let s = '';
+  for (let k = 0; k < 30; k += 6) s += ABC[(x >>> k) & 63] + ABC[(y >>> k) & 63];
+  return s;
+}
+
+export const MOUNTS = { data: 'slate/data/', cutover: 'cutover/' };
+export const CLIENT = ['cutover/stall/', 'cutover/boot/files.bin'];
+export const TAG = 'gc-ship';
+const GAP = 128 * 1024, MOST = 16 << 20, KEEP = 48 << 20, WAIT = 8, STREAMS = 8;
+const TYPES = { json: 'application/json', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', js: 'text/javascript', mjs: 'text/javascript', txt: 'text/plain' };
+
+export const fault = (why) => Object.assign(new Error(`shipped scenery: ${why}`), { final: true, shipped: true });
+
+const inflate = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+const plain = async (u, codec, size) => {
+  if (!codec) return u;
+  if (codec !== 'd' && codec !== 'z') throw fault(`unknown codec ${codec}`);
+  let b;
+  try { b = await inflate(u); } catch { throw fault('a cell does not unpack'); }
+  if (size !== undefined && b.length !== size) throw fault('short cell');
+  return b;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const tally = () => ({ requests: 0, bytes: 0, peak: 0 });
+
+async function range(get, url, lo, len, fresh, stats) {
+  for (let i = 0; ; i++) {
+    let wait = 200 * (i + 1);
+    try {
+      stats.requests++;
+      const r = await get(url, { headers: { range: `bytes=${lo}-${lo + len - 1}` }, ...(fresh && { cache: 'reload' }) });
+      if (r.status === 429) wait = Math.min(10000, Math.max(1000, (+r.headers.get('retry-after') || 0) * 1000));
+      if (!r.ok) throw Object.assign(new Error(`${url}: ${r.status}`), { final: r.status < 500 && r.status !== 429 });
+      const b = new Uint8Array(await r.arrayBuffer());
+      stats.bytes += b.length;
+      const out = r.status === 200 ? b.subarray(lo, lo + len) : b;
+      if (out.length !== len) throw new Error(`${url}: short read`);
+      return out;
+    } catch (e) { if (e.final || i >= 4) throw e; await sleep(wait); }
+  }
+}
+
+async function checked(get, url, lo, hi, list, stats) {
+  const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
+  let b = await range(get, url, lo, hi - lo, false, stats);
+  if (!bad(b)) return b;
+  b = await range(get, url, lo, hi - lo, true, stats);
+  const x = bad(b);
+  if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
+  return b;
+}
+
+function gate(stats) {
+  const later = [];
+  let busy = 0;
+  return async (job) => {
+    if (busy >= STREAMS) await new Promise((ok) => later.push(ok)); else busy++;
+    stats.peak = Math.max(stats.peak ?? 0, busy);
+    try { return await job(); } finally { const next = later.shift(); if (next) next(); else busy--; }
+  };
+}
+
+function store(urls, get, stats, wait = 0, slot = gate(stats)) {
+  const flying = new Map();
+  let queue = [], timer = null;
+  const send = async (r) => {
+    try {
+      const b = await slot(() => checked(get, urls[r.u], r.lo, r.hi, r.m.map(({ c }) => [c[1], c[2], c[5]]), stats));
+      const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
+      r.m.forEach((q, i) => { flying.delete(q.k); q.ok(out[i]); });
+    } catch (e) { for (const q of r.m) { flying.delete(q.k); q.no(e); } }
+  };
+  const flush = () => {
+    timer = null;
+    const list = queue.sort((p, q) => p.c[0] - q.c[0] || p.c[1] - q.c[1]);
+    queue = [];
+    const runs = [];
+    let g = null;
+    for (const q of list) {
+      const [u, at, n] = q.c;
+      if (g && g.u === u && at - g.hi <= GAP && at + n - g.lo <= MOST) { g.hi = Math.max(g.hi, at + n); g.m.push(q); }
+      else runs.push((g = { u, lo: at, hi: at + n, m: [q] }));
+    }
+    runs.forEach(send);
+  };
+  return (list) => {
+    const all = list.map((c) => {
+      const k = `${c[0]}:${c[1]}:${c[2]}`;
+      let p = flying.get(k);
+      if (!p) { p = new Promise((ok, no) => queue.push({ k, c, ok, no })); flying.set(k, p); }
+      return p;
+    });
+    if (queue.length && !timer) { if (wait) timer = setTimeout(flush, wait); else flush(); }
+    return Promise.all(all);
+  };
+}
+
+function hostSums(packs) {
+  const by = new Map();
+  return (i, off) => {
+    if (!packs.sums?.[i]) return '';
+    let m = by.get(i);
+    if (!m) {
+      by.set(i, (m = new Map()));
+      const offs = [...new Set(Object.values(packs.index).filter((e) => e[0] === i && e[2]).map((e) => e[1]))].sort((a, b) => a - b);
+      offs.forEach((o, j) => m.set(o, packs.sums[i].substr(j * 10, 10)));
+    }
+    return m.get(off) ?? '';
+  };
+}
+
+export async function openShipped({ base, lib, packs, pin, onFault, get = globalThis.fetch.bind(globalThis) }) {
+  if (!packs?.index) throw fault('this build has no packed library');
+  const urls = [], num = new Map(), stats = tally();
+  const url = (i) => { if (!num.has(i)) num.set(i, urls.push(new URL((packs.slots ?? packs.names)[i], lib).href) - 1); return num.get(i); };
+  const read = store(urls, get, stats);
+  const entry = (k) => (Object.hasOwn(packs.index, k) ? packs.index[k] : null);
+  const file = (k) => { const e = entry(k); if (!e) throw fault(`${k} is missing`); return [url(e[0]), e[1], e[2], undefined, e[3] ?? '', '']; };
+  const text = (u) => { try { return JSON.parse(new TextDecoder().decode(u)); } catch { throw fault('an index is unreadable'); } };
+  const cell = (s, k) => {
+    const r = s?.cells[k];
+    if (!r) throw fault(`${s?.set}/${k} is missing`);
+    const [u, at] = file(`prebuilt/b/${s.blocks[r[0]]}.bin`);
+    return [u, at + r[1], r[2], r[3], r[4], r[5]];
+  };
+  file('prebuilt/ship.idx');
+  const idx = ['prebuilt/ship.idx', ...Object.keys(packs.index).filter((k) => /^prebuilt\/ship\.[^/]+\.idx$/.test(k))];
+  const mine = idx.map(file), u0 = mine[0][0], end = Math.max(...mine.filter((c) => c[0] === u0).map((c) => c[1] + c[2]));
+  const after = Object.keys(packs.index).find((k) => k.startsWith('prebuilt/b/') && packs.index[k][0] === packs.index[idx[0]][0] && packs.index[k][1] === end);
+  const guess = after && packs.index[after][2] <= 8 << 20 ? file(after) : null;
+  const got = await read(guess ? [...mine, guess] : mine);
+  const heads = new Map(idx.map((k, i) => [k, text(got[i])]));
+  const top = heads.get('prebuilt/ship.idx');
+  if (pin && (top.rev !== pin.rev || top.meta?.id !== pin.id)) throw fault(`found ${top.rev}/${top.meta?.id}, this build needs ${pin.rev}/${pin.id}`);
+  const names = Object.keys(top.meta?.sets ?? {});
+  const rest = names.map((n) => { const s = heads.get(`prebuilt/${n}.idx`); if (!s) throw fault(`set ${n} is missing`); return s; });
+  const tc = cell(top, 'index'), hit = guess && tc[0] === guess[0] && tc[1] === guess[1] && tc[2] === guess[2] && checksum(got[idx.length]) === tc[5];
+  const body = hit ? await plain(got[idx.length], tc[4], tc[3]) : (await read([tc]))[0];
+  const index = text(body), sets = {};
+  if (index.v !== 1 || index.id !== top.meta.id) throw fault('unknown or foreign table');
+  if (pin?.abi !== undefined && index.abi !== pin.abi) throw fault(`layout ${index.abi}, this build reads ${pin.abi}`);
+  names.forEach((n, i) => {
+    const s = rest[i];
+    if (s.rev !== index.rev) throw fault(`${n} belongs to another bake`);
+    sets[n] = s;
+  });
+
+  const addrs = [], addrOf = new Map(), ORDER = 'ship.d._order', apart = index.apart ?? [];
+  const addr = (u, key) => {
+    const side = key !== undefined && apart.some((g) => key.startsWith(`${g}.`)) ? 1 : 0, k = `${u}:${side}`;
+    if (!addrOf.has(k)) addrOf.set(k, addrs.push([u, side]) - 1);
+    return addrOf.get(k);
+  };
+  const files = {}, outside = [];
+  for (const [f, [n, size, , row]] of Object.entries(index.files)) {
+    const k = f.indexOf('/'), mount = MOUNTS[f.slice(0, k)];
+    if (!mount) continue;
+    const spans = [], path = mount + f.slice(k + 1);
+    for (let i = 0, off = 0; i < row.length; off += row[i + 1], i += 2) {
+      const [s, key] = row[i][0] === '@' ? row[i].slice(1).split('|') : [n, row[i]];
+      const c = cell(sets[s], key);
+      spans.push([off, ...c, addr(c[0], s === ORDER ? key : undefined)]);
+    }
+    files[path] = [size, spans];
+  }
+  const moved = Object.keys(index.ext ?? {}).map((k) => decodeURIComponent(k.slice(1)));
+  if (moved.length && entry('prebuilt/build.files.idx')) {
+    const m = text((await read([file('prebuilt/build.files.idx')]))[0]);
+    for (const f of moved) if (m.cells[f]) { const c = cell(m, f); files[f] = [c[3], [[0, ...c, addr(c[0])]]]; outside.push(f); }
+  }
+
+  const libs = {}, sums = hostSums(packs), lost = [];
+  for (const [key, rows] of Object.entries(index.lib ?? {})) {
+    const e = entry(key);
+    if (!e) { lost.push(`${key} is missing`); continue; }
+    const u = url(e[0]), copies = index.copied?.[key] ?? [];
+    libs[key] = [e[2], rows.map(([inner, len, , sum]) => {
+      if (inner < 0 || inner + len > e[2]) { lost.push(`${key} is shorter than the range read`); return null; }
+      const copy = copies.find((c) => c[0] === inner && c[1] === len);
+      if (copy) { const c = cell(sets[ORDER], copy[2]); return [inner, len, addr(c[0], copy[2]), c[1], c[5]]; }
+      return [inner, len, addr(u), e[1] + inner, sum ?? (!inner && len === e[2] ? sums(e[0], e[1]) : '')];
+    })];
+  }
+  if (lost.length) throw fault(`${lost.length} library files do not fit: ${lost.slice(0, 3).join(', ')}`);
+  return { ...serve({ root: new URL(base).href, urls, addrs, files, libs, outside }, get, stats, onFault), index };
+}
+
+const hrefOf = (input, root) => {
+  try { const u = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url, root); return u.origin + u.pathname; } catch { return ''; }
+};
+const mounted = (root) => {
+  const mounts = Object.values(MOUNTS).map((m) => root + m), own = CLIENT.map((m) => root + m);
+  return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
+};
+const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === 'object' ? input.headers : undefined)).get('range') ?? '');
+
+export function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
+  const { root, urls, addrs, files, libs, outside } = table, slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
+  const mine = mounted(root), direct = root + 'ship/', far = new Set(outside);
+  const address = addrs.map((_, i) => direct + i);
+  let back = null, held = 0;
+  const kept = new Map();
+  const id = (s) => `${s[1]}:${s[2]}`;
+
+  const find = (spans, lo) => {
+    let a = 0, b = spans.length;
+    while (a < b) { const m = (a + b) >> 1; if (spans[m][0] + spans[m][4] <= lo) a = m + 1; else b = m; }
+    return a;
+  };
+  async function bytes(f, lo, hi) {
+    const spans = files[f][1], want = [];
+    for (let i = find(spans, lo); i < spans.length && spans[i][0] < hi; i++) want.push(spans[i]);
+    const got = new Map(), need = [];
+    for (const s of want) { const k = id(s); if (kept.has(k)) got.set(k, kept.get(k)); else need.push(s); }
+    (await read(need.map((s) => s.slice(1, 7)))).forEach((c, i) => got.set(id(need[i]), c));
+    const out = new Uint8Array(hi - lo);
+    for (const s of want) {
+      const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
+      out.set(c.subarray(from - s[0], to - s[0]), from - lo);
+      if (to - from < s[4] && !kept.has(id(s))) {
+        kept.set(id(s), c.slice()); held += c.length;
+        for (const [k, v] of kept) { if (held <= KEEP) break; kept.delete(k); held -= v.length; }
+      }
+    }
+    return out.buffer;
+  }
+
+  const name = (input) => {
+    const href = hrefOf(input, root);
+    if (href.startsWith(root)) { const f = decodeURIComponent(href.slice(root.length)); if (mine(href) || far.has(f)) return f; }
+    return null;
+  };
+  function place(url, off, len) {
+    const f = name(url), e = f !== null && Object.hasOwn(files, f) ? files[f] : null, s = e && len > 0 ? e[1][find(e[1], off)] : null;
+    if (!s || s[5] || off < s[0] || off + len > s[0] + s[4]) return null;
+    return [address[s[7]], s[2] + off - s[0]];
+  }
+  function lib(key, inner = 0, len) {
+    const e = Object.hasOwn(libs, key) ? libs[key] : null, n = len > 0 ? len : e ? e[0] - inner : 0;
+    const r = e?.[1].find((x) => x[0] === inner && x[1] === n);
+    if (!r) throw fault(`library range ${key}@${inner}+${len ?? 'rest'} is not one this bake recorded`);
+    return [address[r[2]], r[3], n];
+  }
+  const number = (url) => (typeof url === 'string' && url.startsWith(direct) ? +url.slice(direct.length) : -1);
+  function index() {
+    if (back) return back;
+    const by = addrs.map(() => new Map());
+    for (const [f, [, spans]] of Object.entries(files)) for (const s of spans) if (!s[5] && !by[s[7]].has(`${s[2]}:${s[3]}`)) by[s[7]].set(`${s[2]}:${s[3]}`, [s[2], s[3], s[6], '', f, s[0]]);
+    for (const key in libs) for (const [, len, a, at, sum] of libs[key][1]) if (!by[a].has(`${at}:${len}`)) by[a].set(`${at}:${len}`, [at, len, sum, key, null, 0]);
+    return (back = by.map((m) => {
+      const l = [...m.values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      let reach = 0;
+      l.reach = l.map((x) => (reach = Math.max(reach, x[0] + x[1])));
+      return l;
+    }));
+  }
+  const under = (l, at) => {
+    let a = 0, b = l.length;
+    while (a < b) { const m = (a + b) >> 1; if (l.reach[m] <= at) a = m + 1; else b = m; }
+    return a;
+  };
+  function origin(url, at) {
+    const a = number(url);
+    if (a < 0) return null;
+    const l = index()[a] ?? [];
+    for (let i = under(l, at); i < l.length && l[i][0] <= at; i++) if (l[i][4] !== null && at < l[i][0] + l[i][1]) return [l[i][4], l[i][5] + at - l[i][0]];
+    return null;
+  }
+  async function placed(a, lo, hi) {
+    const l = index()[a];
+    if (!l) throw fault(`no address ${a}`);
+    const list = [];
+    let from = lo, to = hi;
+    for (let i = under(l, lo); i < l.length && l[i][0] < hi; i++) {
+      const x = l[i];
+      if (x[0] + x[1] <= lo) continue;
+      if (x[3] && (x[0] < lo || x[0] + x[1] > hi)) continue;
+      list.push(x); from = Math.min(from, x[0]); to = Math.max(to, x[0] + x[1]);
+    }
+    const url = urls[addrs[a][0]];
+    if (to - from <= MOST || list.length < 2) {
+      const b = await slot(() => checked(get, url, from, to, list, stats));
+      return b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+    }
+    const runs = [];
+    let g = null;
+    for (const x of list) {
+      if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST)) { g.hi = Math.max(g.hi, x[0] + x[1]); g.list.push(x); } else runs.push((g = { lo: x[0], hi: x[0] + x[1], list: [x] }));
+    }
+    const out = new Uint8Array(hi - lo);
+    await Promise.all(runs.map(async (r) => {
+      const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
+      out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
+    }));
+    return out.buffer;
+  }
+
+  async function answer(input, init) {
+    const a = number(input);
+    if (a >= 0) {
+      const m = rangeOf(input, init);
+      if (!m || !m[2]) return new Response(null, { status: 400 });
+      const lo = +m[1], hi = +m[2] + 1;
+      return new Response(await placed(a, lo, hi), { status: 206, headers: { 'content-length': String(hi - lo) } });
+    }
+    const f = name(input);
+    if (f === null || (far.has(f) && !rangeOf(input, init))) return get(input, init);
+    if (!Object.hasOwn(files, f)) return new Response(null, { status: 404 });
+    const size = files[f][0];
+    const type = { 'content-type': TYPES[f.slice(f.lastIndexOf('.') + 1)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' };
+    const m = rangeOf(input, init);
+    if (!m) return new Response(await bytes(f, 0, size), { status: 200, headers: { ...type, 'content-length': String(size) } });
+    const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
+    if (lo >= hi) return new Response(null, { status: 416 });
+    return new Response(await bytes(f, lo, hi), { status: 206, headers: { ...type, 'content-length': String(hi - lo), 'content-range': `bytes ${lo}-${hi - 1}/${size}` } });
+  }
+  const told = (e) => { if (e?.shipped) onFault(e.message); throw e; };
+  const fetch = (input, init) => answer(input, init).catch(told);
+
+  function install(G = globalThis) { G.fetch = fetch; G.__shipped = api; return api; }
+  const api = {
+    table, fetch, bytes, install, stats, place, origin,
+    lib: (k, i, n) => { try { return lib(k, i, n); } catch (e) { return told(e); } },
+    has: (f) => Object.hasOwn(files, f),
+    apart: (url) => addrs[number(url)]?.[1] === 1,
+  };
+  return api;
+}
+
+export function report(message, G = globalThis) {
+  if (G.__shipFault) return;
+  G.__shipFault = message;
+  console.error(`[ship] ${message}`);
+  if (typeof G.dispatchEvent === 'function' && typeof CustomEvent === 'function') G.dispatchEvent(new CustomEvent('shipfault', { detail: message }));
+}
+
+export const WORKERS = ['load-plan.js', 'boot-ahead.js'];
+
+export function handOver(takes, G = globalThis, S = G.__shipped) {
+  if (typeof G.Worker !== 'function') return;
+  if (G.__shippedWorkers) { G.__shippedWorkers.push(takes); return; }
+  const all = (G.__shippedWorkers = [takes]);
+  const here = G.location?.href ?? S.table.root;
+  G.Worker = new Proxy(G.Worker, {
+    construct(C, args, to) {
+      const w = Reflect.construct(C, args, to);
+      const href = hrefOf(String(args[0]), here);
+      if (all.some((t) => t(href))) {
+        w.addEventListener?.('message', (e) => { if (e.data?.shipFault) { e.stopImmediatePropagation(); report(e.data.shipFault, G); } });
+        w.postMessage({ shipped: S.table });
+      }
+      return w;
+    },
+  });
+}
+
+export function listen(takes = () => false, G = globalThis) {
+  if (typeof G.addEventListener !== 'function' || typeof document !== 'undefined' || G.__shippedListen) return;
+  G.__shippedListen = true;
+  const inner = G.fetch.bind(G);
+  let S = null;
+  G.fetch = (input, init) => (S ? S.fetch(input, init) : inner(input, init));
+  G.addEventListener('message', (e) => {
+    if (!e.data?.shipped) return;
+    e.stopImmediatePropagation();
+    S = serve(e.data.shipped, inner, tally(), (m) => G.postMessage({ shipFault: m }));
+    G.__shipped = S;
+    handOver(takes, G, S);
+  });
+}
+
+export function pinOf(doc = globalThis.document) {
+  const t = doc?.querySelector?.(`meta[name="${TAG}"]`)?.getAttribute('content');
+  if (!t) return null;
+  const [rev, id, abi] = t.trim().split(/\s+/);
+  return { rev, id, ...(abi !== undefined && { abi: +abi }) };
+}
+
+export async function openPinned(base, get = globalThis.fetch.bind(globalThis), pin = pinOf()) {
+  if (!pin) {
+    const r = await get(new URL('ship.json', base).href, { cache: 'no-cache' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`ship.json: ${r.status}`);
+    if (/html/.test(r.headers.get('content-type') ?? '')) return null;
+    pin = await r.json();
+  }
+  const lib = new URL('world/resources/', base).href;
+  const m = await get(lib + 'manifest.json', { cache: 'no-cache' });
+  if (!m.ok) throw fault(`manifest.json: ${m.status}`);
+  return openShipped({ base, lib, packs: (await m.json()).packs, pin, get, onFault: (x) => report(x) });
+}
+
+export function holdFor(base, opening, G = globalThis) {
+  const root = new URL(base).href, inner = G.fetch.bind(G), mine = mounted(root), here = G.location?.href ?? root;
+  const ready = Promise.resolve(opening).then((S) => { if (!S) throw fault('this build pins none'); G.__shipped = S; return S; });
+  ready.catch(() => {});
+  G.fetch = (input, init) => {
+    const href = hrefOf(input, here);
+    if (!mine(href) && !href.startsWith(root + 'ship/')) return inner(input, init);
+    const at = typeof input === 'string' ? href : input;
+    return G.__shipped ? G.__shipped.fetch(at, init) : ready.then((S) => S.fetch(at, init));
+  };
+  G.__shippedReady = ready;
+  return ready;
+}

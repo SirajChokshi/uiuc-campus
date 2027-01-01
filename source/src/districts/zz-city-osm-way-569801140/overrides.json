@@ -1,0 +1,515 @@
+{
+ "buildings": {
+  "osm:way/569801140": {
+   "confirmed": [
+    "kind",
+    "facade",
+    "parts",
+    "roof"
+   ],
+   "kind": "medical",
+   "height": 4.6,
+   "facade": {
+    "material": "composite_panel",
+    "color": "#c4b8a2",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#b9ae98",
+    "sides": null,
+    "windowStyle": "punched",
+    "windowWidth": 1.6,
+    "windowHeight": 1.6,
+    "sillHeight": 0.8,
+    "bayWidth": 3.4,
+    "muntins": [1, 1],
+    "surround": [],
+    "frameColor": "#8e9496",
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-1227, 1879.1],
+       [-1214.2, 1879.1],
+       [-1214.2, 1886.6],
+       [-1227, 1886.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "kind": "pavilion",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 0.8,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "material": "paint",
+      "color": "#b5a88f"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1227, 1886.6],
+       [-1215.6, 1886.6],
+       [-1215.6, 1893.65],
+       [-1218.3, 1893.7],
+       [-1227, 1892.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 0.2,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "trimColor": "#6f9458"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1242.6, 1892.8],
+       [-1242.4, 1879.1],
+       [-1227, 1879.1],
+       [-1227, 1892.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 1.5,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 2
+       }
+      ]
+     },
+     "facade": {
+      "trimColor": "#6f9458"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1234.2, 1892.8],
+       [-1218.3, 1893.7],
+       [-1214.3, 1926.9],
+       [-1227, 1931.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 1.4,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 4
+       }
+      ]
+     },
+     "facade": {
+      "trimColor": "#6f9458"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1230.9, 1933.2],
+       [-1210.1, 1924.4],
+       [-1206, 1932.7],
+       [-1227, 1941.4]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.2,
+     "kind": "pavilion",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 1.9,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 2
+       }
+      ]
+     },
+     "facade": {
+      "trimColor": "#6f9458"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1223.7, 1940.1],
+       [-1209.9, 1934.4],
+       [-1188.2, 1961.1],
+       [-1200.4, 1970.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 1.4,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 6
+       }
+      ]
+     },
+     "facade": {
+      "trimColor": "#6f9458"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1227, 1883.1],
+       [-1218.6, 1883.1],
+       [-1218.6, 1893.6],
+       [-1227, 1892.8]
+      ]
+     ],
+     "minHeight": 4.2,
+     "height": 6.1,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e5e9",
+      "parapet": 0.3,
+      "elements": []
+     },
+     "facade": {
+      "material": "siding",
+      "color": "#6f9458",
+      "trimColor": "#6f9458",
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "at": [-1222, 1879.1],
+     "width": 7.2,
+     "windowStyle": "punched",
+     "bays": 3,
+     "windowWidth": 1.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.8,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#6f7678",
+     "heights": [0, 2.7]
+    },
+    {
+     "part": 0,
+     "at": [-1214.2, 1883.6],
+     "width": 4.4,
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 2.08,
+     "windowHeight": 1.7,
+     "sillHeight": 0.8,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#6f7678",
+     "heights": [0, 2.7]
+    },
+    {
+     "part": 1,
+     "side": "E",
+     "heights": [0, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "side": "S",
+     "heights": [0, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "at": [-1215.6, 1890.1],
+     "width": 7.0,
+     "heights": [0, 5.4],
+     "material": "paint",
+     "color": "#d9a52e",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "at": [-1215.6, 1890.1],
+     "width": 7.0,
+     "heights": [0, 2.8],
+     "windowStyle": "curtain",
+     "bayWidth": 1.4,
+     "windowWidth": 1.4,
+     "frameColor": "#c8ccce",
+     "glassColor": "#4a645e"
+    },
+    {
+     "part": 2,
+     "side": "all",
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 2,
+     "at": [-1230, 1879.1],
+     "width": 4.4,
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 2.08,
+     "windowHeight": 1.7,
+     "sillHeight": 0.8,
+     "muntins": [1, 1],
+     "surround": [
+      "transom"
+     ],
+     "frameColor": "#a9aeb0",
+     "heights": [0, 2.7]
+    },
+    {
+     "part": 2,
+     "at": [-1230, 1879.1],
+     "width": 4.4,
+     "heights": [0, 0.8],
+     "material": "composite_panel",
+     "color": "#b4b8b6",
+     "windowStyle": "none"
+    },
+    {
+     "part": 2,
+     "at": [-1240, 1879.1],
+     "width": 4.8,
+     "heights": [0, 2.7],
+     "windowStyle": "none"
+    },
+    {
+     "part": 3,
+     "at": [-1217.3, 1902.0],
+     "width": 16.72,
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 3,
+     "at": [-1215.3, 1918.6],
+     "width": 16.72,
+     "heights": [3.5, 7],
+     "material": "siding",
+     "color": "#84a46c",
+     "windowStyle": "none"
+    },
+    {
+     "part": 3,
+     "at": [-1232.4, 1902.55],
+     "width": 19.83,
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 3,
+     "at": [-1228.8, 1922.05],
+     "width": 19.83,
+     "heights": [3.5, 7],
+     "material": "siding",
+     "color": "#84a46c",
+     "windowStyle": "none"
+    },
+    {
+     "part": 5,
+     "at": [-1204.48, 1941.08],
+     "width": 17.2,
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 5,
+     "at": [-1193.62, 1954.42],
+     "width": 17.2,
+     "heights": [3.5, 7],
+     "material": "siding",
+     "color": "#84a46c",
+     "windowStyle": "none"
+    },
+    {
+     "part": 5,
+     "at": [-1217.88, 1947.77],
+     "width": 19.27,
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 5,
+     "at": [-1206.23, 1963.12],
+     "width": 19.27,
+     "heights": [3.5, 7],
+     "material": "siding",
+     "color": "#84a46c",
+     "windowStyle": "none"
+    },
+    {
+     "part": 5,
+     "side": "SE",
+     "heights": [2.7, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    },
+    {
+     "part": 4,
+     "side": "all",
+     "heights": [2.9, 7],
+     "material": "siding",
+     "color": "#6f9458",
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1215.1999999999998, 1888.0],
+     "yaw": -1.5708,
+     "main": true,
+     "name": "Audiology & Speech-Language Pathology Clinic",
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#c8ccce"
+    },
+    {
+     "at": [-1207.5, 1928.5],
+     "yaw": -1.112,
+     "treatment": "canopy",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "canopy": {
+      "width": 5.5,
+      "depth": 3.5,
+      "fascia": 0.35,
+      "posts": 2,
+      "postColor": "#c8ccce",
+      "material": "metal_panel",
+      "color": "#c8ccce"
+     }
+    },
+    {
+     "at": [-1235.6, 1878.6],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "doorColor": "#b5b7b6",
+     "door": "metal"
+    },
+    {
+     "at": [-1230, 1918.5],
+     "yaw": 1.753,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    },
+    {
+     "at": [-1210.3, 1958.6],
+     "yaw": 2.22,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    },
+    {
+     "at": [-1198.9, 1970.3],
+     "yaw": -2.47,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    },
+    {
+     "at": [-1229.2, 1938],
+     "yaw": 2.015,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal"
+    }
+   ],
+   "canopies": [],
+   "signs": [
+    {
+     "text": "University of Illinois / AUDIOLOGY & / SPEECH-LANGUAGE / PATHOLOGY CLINIC",
+     "style": "channel_letters",
+     "color": "#f0f2f2",
+     "background": "#d9a52e",
+     "width": 6.0,
+     "height": 2.3,
+     "mountHeight": 2.95,
+     "font": "sans",
+     "at": [-1215.6, 1890.1],
+     "part": 1,
+     "keep": true
+    }
+   ]
+  }
+ }
+}

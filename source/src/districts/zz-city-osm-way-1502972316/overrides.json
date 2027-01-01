@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "osm:way/1502972316": {
+   "height": 2.8,
+   "floorHeight": null,
+   "roof": {"shape":"hipped","height":0.7,"material":"roof_shingle","color":"#7d7a76","overhang":0.25},
+   "facade": {"material":"wood","color":"#a89478","trimMaterial":"wood","trimColor":"#7a6a58"},
+   "columns": [
+    {"kind":"pilotis","order":"square","at":[553.1,-1139.75],"yaw":1.5708,"count":3,"spacing":3.4,"diameter":0.2,"material":"wood","color":"#a89478"},
+    {"kind":"pilotis","order":"square","at":[554.9,-1139.75],"yaw":-1.5708,"count":3,"spacing":3.4,"diameter":0.2,"material":"wood","color":"#a89478"}
+   ]
+  }
+ }
+}

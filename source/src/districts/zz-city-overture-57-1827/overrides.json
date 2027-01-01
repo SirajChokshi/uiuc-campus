@@ -1,0 +1,31 @@
+{
+ "buildings": {
+  "overture:57_1827": {
+   "roof": {"material": "roof_metal", "color": "#8e9090", "overhang": 0.25, "shape": "gabled", "height": 1.0, "yaw": 0},
+   "facade": {
+    "material": "corrugated",
+    "color": "#b9bcba",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#6f7375",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.2}
+   },
+   "entrances": [
+    {
+     "at": [56.7, 1831.5],
+     "yaw": 3.109,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.1,
+     "height": 2.5,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#c9ccca"
+    }
+   ],
+   "absent": ["signage", "hvac"],
+   "height": 2.9,
+   "floorHeight": 2.9
+  }
+ }
+}

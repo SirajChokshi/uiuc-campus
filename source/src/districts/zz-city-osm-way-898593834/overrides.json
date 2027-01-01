@@ -1,0 +1,1 @@
+{"buildings": {"osm:way/898593834": {"height": 3.8, "levels": 1, "floorHeight": null, "roof": {"shape": "hipped", "height": 2.7, "yaw": 0, "material": "roof_shingle", "color": "#5a4a44", "overhang": 0.45}, "dormers": [{"side": "W", "kind": "gabled", "count": 1}]}}}

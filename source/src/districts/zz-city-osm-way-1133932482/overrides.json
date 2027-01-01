@@ -1,0 +1,92 @@
+{
+ "buildings": {
+  "osm:way/1133932482": {
+   "confirmed": ["facade", "height"],
+   "height": 9.0,
+   "levels": 2,
+   "floorHeight": 4.2,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#e2e2e0",
+    "parapet": 0.3,
+    "elements": []
+   },
+   "absent": ["chimney", "hvac"],
+   "facade": {
+    "material": "brick_red",
+    "color": "#8e5646",
+    "trimMaterial": "paint",
+    "trimColor": "#c9cccd",
+    "windowStyle": "none",
+    "features": ["no_clutter", "no_cornice", "no_sign"],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "precast_concrete",
+      "color": "#c9c0ae",
+      "windowStyle": "none",
+      "bays": null,
+      "surround": null,
+      "spandrelColor": null
+     },
+     "S": {
+      "material": "precast_concrete",
+      "color": "#c9c0ae",
+      "windowStyle": "none",
+      "accent": null,
+      "recessDepth": null,
+      "bays": null
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [-622.6, 1677.0],
+     "yaw": -1.575,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.2,
+     "steps": 0,
+     "height": 2.4,
+     "door": "glass"
+    }
+   ],
+   "columns": [],
+   "panels": [
+    {
+     "at": [-628.45, 1663.6],
+     "material": "precast_concrete",
+     "color": "#c9c0ae",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-654.65, 1663.55],
+     "width": 18.3,
+     "material": "precast_concrete",
+     "color": "#c9c0ae",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-625.5, 1672.8],
+     "material": "paint",
+     "color": "#9a9fa4",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-622.61, 1676.05],
+     "width": 6.5,
+     "heights": [0, 3.4],
+     "depth": -2.2,
+     "doors": true,
+     "material": "paint",
+     "color": "#9a9fa4",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "interior": "int_lclb",
+ "hero": "hero_lclb",
+ "origin": [88,3.6,135],
+ "level": 0,
+ "windows": [
+  {"at":[76.097,5,126.64],"yaw":0.0154,"width":7.64,"height":2.34,"depth":0.25},
+  {"at":[76.373,5,144.53],"yaw":-3.1266,"width":7.64,"height":2.34,"depth":0.25}
+ ],
+ "clear": [{"min":[71.5,3.5,126.3],"max":[100,11,144.8]}],
+ "standIn": ["emissive_always_lobby","emissive_lounge"],
+ "look": {"day":1.15,"night":0.75,"tint":[0.95,1.0,1.12]},
+ "large": {"far":40,"glow":0.7},
+ "variants": [
+  {
+   "heroRevisions": ["2026-12-29T10:36:44Z"],
+   "windows": [
+    {"at":[76.1,5,126.84],"yaw":0.0154,"width":4.72,"height":2.32,"depth":0.3},
+    {"at":[76.37,5,144.33],"yaw":-3.1266,"width":4.72,"height":2.32,"depth":0.3}
+   ],
+   "standIn": null
+  }
+ ]
+}

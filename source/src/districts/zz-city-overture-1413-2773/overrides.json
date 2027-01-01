@@ -1,0 +1,43 @@
+{
+ "buildings": {
+  "overture:1413_2773": {
+   "roof": {"material": "roof_metal", "color": "#c3c8c7", "overhang": 0.25, "shape": "skillion", "height": 1.4, "slopeYaw": 3.1416},
+   "facade": {
+    "material": "corrugated",
+    "color": "#cfcac0",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#7c8285",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {
+     "at": [1411.5, 2769.9],
+     "yaw": 0,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 3.0,
+     "height": 2.7,
+     "door": "overhead",
+     "doorColor": "#ecebe6",
+     "main": true
+    },
+    {"at": [1414.6, 2769.9], "yaw": 0, "treatment": "flush", "width": 1.0, "height": 2.15, "door": "metal", "doorColor": "#d9d8d2"}
+   ],
+   "absent": ["signage", "hvac"],
+   "height": 2.8,
+   "floorHeight": 2.8,
+   "front": 0,
+   "parts": [
+    {
+     "polygon": [[[1407.6, 2770.3], [1416.4, 2770.3], [1416.4, 2778.2], [1407.6, 2778.2]]],
+     "minHeight": 0,
+     "height": 2.8,
+     "levels": 1,
+     "kind": "main",
+     "roof": {"shape": "skillion", "height": 1.4, "slopeYaw": 3.1416, "material": "roof_metal", "color": "#c3c8c7", "overhang": 0.25}
+    }
+   ]
+  }
+ }
+}

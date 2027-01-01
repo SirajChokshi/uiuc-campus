@@ -1,0 +1,28 @@
+{"buildings": {"osm:way/615875525": {
+  "confirmed": ["facade.color", "roof.material"],
+  "height": 4.2,
+  "floorHeight": 4.2,
+  "groundFloorHeight": 4.2,
+  "roof": {"shape": "round", "height": 1.4, "yaw": -0.314, "material": "roof_metal", "color": "#6f7880"},
+  "facade": {"material": "painted_brick", "color": "#c9c0a4", "trimMaterial": "concrete", "trimColor": "#b5ad95", "windowStyle": "none", "features": ["no_cornice", "no_sign"], "plinth": {"height": 0}, "sides": null},
+  "parts": [
+    {"polygon": [[[-1336.4, -850.3], [-1325.2, -846.8], [-1332.14, -824.24], [-1343.6, -827.83]]], "minHeight": 0, "height": 4.2, "kind": "main", "levels": 1, "roof": {"shape": "round", "height": 1.4, "yaw": -0.314, "material": "roof_metal", "color": "#6f7880", "overhang": 0, "elements": []}, "facade": {"material": "painted_brick", "color": "#c9c0a4", "windowStyle": "none", "sides": {"N": {"material": "painted_brick", "color": "#c9c0a4", "windowStyle": "sparse", "windowWidth": 1, "windowHeight": 1.7, "bayWidth": 6, "sillHeight": 0.85, "glazing": 0.06, "frameColor": "#3a3a3a", "glassColor": "#3b444b"}}}},
+    {"polygon": [[[-1343.6, -827.83], [-1332.14, -824.24], [-1333.2, -820.8], [-1344.7, -824.4]]], "minHeight": 0, "height": 3.6, "kind": "addition", "levels": 1, "roof": {"shape": "flat", "material": "membrane_dark", "color": "#4a4644", "parapet": 0.3, "elements": []}, "facade": {"material": "painted_brick", "color": "#c9c0a4", "windowStyle": "none"}}
+  ],
+  "entrances": [
+    {"at": [-1330.6, -849], "yaw": -0.303, "main": true, "treatment": "flush", "width": 1.1, "steps": 0, "height": 2.3, "door": "glass", "doorColor": "#2e2e2e"},
+    {"at": [-1337.41, -848.14], "yaw": 1.26, "kind": "service", "treatment": "flush", "width": 1.6, "steps": 0, "height": 2.4, "door": "metal", "doorColor": "#2a2a2a"}
+  ],
+  "panels": [
+    {"part": 0, "at": [-1337.84, -845.81], "yaw": 1.26, "width": 0.6, "heights": [0, 2.8], "depth": 0.16, "material": "painted_brick", "color": "#b5ad95", "windowStyle": "none"},
+    {"part": 0, "at": [-1339.28, -841.31], "yaw": 1.26, "width": 0.6, "heights": [0, 2.8], "depth": 0.16, "material": "painted_brick", "color": "#b5ad95", "windowStyle": "none"},
+    {"part": 0, "at": [-1340.72, -836.82], "yaw": 1.26, "width": 0.6, "heights": [0, 2.8], "depth": 0.16, "material": "painted_brick", "color": "#b5ad95", "windowStyle": "none"},
+    {"part": 0, "at": [-1342.16, -832.32], "yaw": 1.26, "width": 0.6, "heights": [0, 2.8], "depth": 0.16, "material": "painted_brick", "color": "#b5ad95", "windowStyle": "none"}
+  ],
+  "bands": [
+    {"part": 0, "at": [-1340.0, -839.07], "yaw": 1.26, "height": 2.8, "thickness": 0.3, "depth": 0.16, "material": "concrete", "color": "#b5ad95"}
+  ],
+  "signs": [
+    {"text": "WELDING SUPPLY", "style": "window", "background": "#b3ab92", "part": 0, "at": [-1337.93, -845.54], "yaw": 1.26, "width": 8, "height": 0.75, "mountHeight": 3.25, "color": "#5e594d", "font": "sans", "lit": false, "keep": true}
+  ]
+}}}

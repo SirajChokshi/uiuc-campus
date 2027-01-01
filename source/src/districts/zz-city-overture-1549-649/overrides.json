@@ -1,0 +1,74 @@
+{
+ "buildings": {
+  "overture:-1549_-649": {
+   "confirmed": [
+    "roof"
+   ],
+   "style": "cape_cod",
+   "height": 4.4,
+   "levels": 1,
+   "floorHeight": null,
+   "groundFloorHeight": 3.4,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#5c5f5e",
+    "overhang": 0.45,
+    "height": 4.4,
+    "yaw": -0.05,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [-1551, -653.6]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#e3dcc6",
+    "windowHeight": 1.6,
+    "sillHeight": 1.0,
+    "surround": [
+     "casing"
+    ]
+   },
+   "dormers": [
+    {
+     "side": "E",
+     "kind": "gabled",
+     "count": 2,
+     "span": [0.08, 0.92],
+     "width": 2.2,
+     "height": 1.5,
+     "setback": 0.8,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    },
+    {
+     "side": "W",
+     "kind": "gabled",
+     "count": 2,
+     "span": [0.08, 0.92],
+     "width": 2.2,
+     "height": 1.5,
+     "setback": 0.8,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 0.85,
+     "windowHeight": 1.2,
+     "sillHeight": 0.3,
+     "muntins": [1, 2]
+    }
+   ]
+  }
+ }
+}

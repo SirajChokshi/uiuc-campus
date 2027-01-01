@@ -1,0 +1,469 @@
+{
+ "buildings": {
+  "osm:way/1532365156": {
+   "facade": {
+    "awningColor": "#7a2632",
+    "plinth": {
+     "material": "cast_stone",
+     "color": "#cfc6b4",
+     "height": 0.6
+    },
+    "trimColor": "#b3aca0",
+    "features": [
+     "awnings",
+     "no_cornice"
+    ],
+    "sides": {
+     "N": {
+      "awningColor": "#7a2632",
+      "plinth": {
+       "material": "cast_stone",
+       "color": "#cfc6b4",
+       "height": 0.6
+      },
+      "trimColor": "#b3aca0"
+     },
+     "E": {
+      "awningColor": "#7a2632",
+      "plinth": {
+       "material": "cast_stone",
+       "color": "#cfc6b4",
+       "height": 0.6
+      },
+      "trimColor": "#b3aca0"
+     },
+     "S": {
+      "awningColor": "#7a2632",
+      "plinth": {
+       "material": "cast_stone",
+       "color": "#cfc6b4",
+       "height": 0.6
+      },
+      "trimColor": "#b3aca0"
+     }
+    }
+   },
+   "parapets": [
+    {
+     "at": [
+      -1597.674,
+      2136.603
+     ],
+     "width": 5.72,
+     "kind": "raised",
+     "rise": 1.6,
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "trimColor": "#a6a197"
+    },
+    {
+     "at": [
+      -1600.387,
+      2159.734
+     ],
+     "width": 2.9,
+     "kind": "raised",
+     "rise": 0.6,
+     "material": "brick_red",
+     "color": "#8f5546",
+     "trimColor": "#a6a197"
+    },
+    {
+     "at": [
+      -1599.645,
+      2153.408
+     ],
+     "width": 8.0,
+     "kind": "raised",
+     "rise": 1.3,
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "trimColor": "#a6a197"
+    },
+    {
+     "at": [
+      -1601.62,
+      2170.242
+     ],
+     "width": 4.9,
+     "kind": "raised",
+     "rise": 1.6,
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "trimColor": "#a6a197"
+    },
+    {
+     "at": [
+      -1593.801,
+      2125.947
+     ],
+     "width": 5.34,
+     "kind": "raised",
+     "rise": 1.1,
+     "material": "brick_red",
+     "color": "#8f5546",
+     "trimColor": "#a6a197"
+    },
+    {
+     "at": [
+      -1600.846,
+      2181.654
+     ],
+     "width": 5.75,
+     "kind": "raised",
+     "rise": 1.1,
+     "material": "brick_red",
+     "color": "#8f5546",
+     "trimColor": "#a6a197"
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      -1598.592,
+      2144.429
+     ],
+     "width": 10.08,
+     "heights": [
+      0,
+      0.6
+     ],
+     "material": "cast_stone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1600.586,
+      2161.428
+     ],
+     "width": 8.15,
+     "heights": [
+      0,
+      0.6
+     ],
+     "material": "cast_stone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1602.384,
+      2176.758
+     ],
+     "width": 3.7,
+     "heights": [
+      0,
+      0.6
+     ],
+     "material": "cast_stone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1598.372,
+      2142.552
+     ],
+     "width": 4.5,
+     "heights": [
+      3.0,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1600.861,
+      2163.772
+     ],
+     "width": 3.43,
+     "heights": [
+      3.0,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1602.338,
+      2176.365
+     ],
+     "width": 2.91,
+     "heights": [
+      3.0,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1597.389,
+      2134.17
+     ],
+     "width": 10.62,
+     "heights": [
+      4.1,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1599.645,
+      2153.408
+     ],
+     "width": 8.0,
+     "heights": [
+      4.1,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1601.614,
+      2170.198
+     ],
+     "width": 9.55,
+     "heights": [
+      4.1,
+      5.6
+     ],
+     "material": "stucco",
+     "color": "#d6cdbb",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1598.372,
+      2142.552
+     ],
+     "width": 4.5,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.7,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840",
+     "material": "stucco",
+     "color": "#d6cdbb"
+    },
+    {
+     "at": [
+      -1598.905,
+      2147.096
+     ],
+     "width": 2.85,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 2.3,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840"
+    },
+    {
+     "at": [
+      -1600.387,
+      2159.734
+     ],
+     "width": 2.9,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 2.35,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840"
+    },
+    {
+     "at": [
+      -1600.853,
+      2163.707
+     ],
+     "width": 3.3,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 2.75,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840",
+     "material": "stucco",
+     "color": "#d6cdbb"
+    },
+    {
+     "at": [
+      -1602.347,
+      2176.445
+     ],
+     "width": 2.75,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 2.2,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840",
+     "material": "stucco",
+     "color": "#d6cdbb"
+    },
+    {
+     "at": [
+      -1593.647,
+      2124.586
+     ],
+     "width": 2.6,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 2.05,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840"
+    },
+    {
+     "at": [
+      -1600.9,
+      2182.101
+     ],
+     "width": 4.85,
+     "heights": [
+      0,
+      0.6
+     ],
+     "material": "cast_stone",
+     "color": "#cfc6b4",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1600.9,
+      2182.101
+     ],
+     "width": 4.85,
+     "heights": [
+      0.6,
+      3.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.875,
+     "windowHeight": 2.3,
+     "sillHeight": 0.05,
+     "muntins": [
+      4,
+      4
+     ],
+     "surround": [],
+     "frameColor": "#1c1c1c",
+     "glassColor": "#2f3840"
+    }
+   ],
+   "bands": [
+    {
+     "side": "N",
+     "height": 1.3,
+     "thickness": 0.12,
+     "depth": 0.03,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "S",
+     "height": 1.3,
+     "thickness": 0.12,
+     "depth": 0.03,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1594.4,
+      2126.9
+     ],
+     "yaw": 1.458,
+     "name": "Bowie Chiropractic",
+     "kind": "storefront",
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#2a2a2c",
+     "main": true
+    }
+   ],
+   "confirmed": [
+    "facade"
+   ]
+  }
+ }
+}

@@ -1,0 +1,82 @@
+import type { XZ } from '../../../core/data.ts';
+import { dist, type Path } from '../graph.ts';
+import type { Site, Sites } from '../sites.ts';
+
+export const ABOUT = 'It’s your first day as a transfer student. Meet Casey, your orientation leader, and set out to find your crew on campus.';
+export const CALL = 'Hey, transfer student! Over here! I’m the one in orange.';
+
+export const HELLO = [
+  'Casey: There you are! I’m Casey, a senior and your orientation leader.',
+  'You: Hi. I just transferred in. It’s my first day and I know nobody.',
+  'Casey: You know me now! My job is to help you find your crew here.',
+];
+export const AGAIN = ['Casey: Back for seconds? I love the commitment. Walk with me!'];
+
+export const keepsake = (n: number) => `Casey: Grab that orange I. There are ${n} keepsakes like it.`;
+
+export const goal = (junie: boolean) => junie
+  ? ['You: So where do I find a crew?', 'Casey: My friend Junie’s Lost & Found Club needs one more member. I’ll get you there.']
+  : ['You: So where do I start?', 'Casey: Help people out, win a few races and make a name for yourself.'];
+
+export const treat = (where: string, cash: boolean) => `Casey: ${cash ? `That $15 is welcome money for ${where}.` : `Let’s get a treat at ${where}.`} Snacks heal and refuel you.`;
+export const onward = (where: string) => `Casey: ${where} is this way. Come on!`;
+export const after = (junie: boolean) => junie
+  ? ['You: What’s the Lost & Found Club like?', 'Casey: Chaotic. Broke. The best people I know. You’ll fit right in.']
+  : ['You: I think I’m going to like it here.', 'Casey: Told you. Give it a week and you’ll be giving the tours.'];
+
+export const dare = (drink: boolean, prize: number, given: boolean) => drink
+  ? `Casey: Race you! ${given ? 'Here, chug this energy drink.' : 'Chug your energy drink.'} $${prize} if you beat me.`
+  : `Casey: Race you! Hold Shift to sprint. $${prize} if you beat me.`;
+export const DRANK = 'Casey: Feel that? Your stamina barely drops now. Go, go, go!';
+export const GO = 'Casey: No drink? Brave. Go, go, go!';
+export const GO_PLAIN = 'Casey: Ready, set, go!';
+export const won = (prize: number) => `Casey: You beat me! $${prize}, as promised.`;
+export const LOST = 'Casey: Four years of practice. You’ll get me next time.';
+export const GIFT = 'Casey: Take an energy drink for later. It’s in your backpack on your phone (P).';
+export const SPARE = 'Casey: Here’s a spare energy drink. Use it from your backpack on your phone (P).';
+
+const SIGHTS: Record<string, string> = {
+  'Illini Union': 'Up ahead is the Illini Union. It has a bowling alley in the basement!',
+  'Foellinger Auditorium': 'That’s Foellinger Auditorium. The dome has 396 bulbs and a pineapple on top.',
+  'Lincoln Hall': 'That’s Lincoln Hall. Rub Lincoln’s nose inside for luck on exams.',
+  'Alma Mater': 'That’s Alma Mater. Everyone gets a graduation photo with her.',
+  'English Building': 'That’s the English Building. Legend says it has a ghost. I walk fast here.',
+  'Illini Union Bookstore': 'That’s the Illini Union Bookstore. People lined up here for a squishy toy.',
+};
+
+export interface Sight { name: string; at: XZ;   s: number; line: string }
+
+const the = (n: string) => (/(union|building|library|center|centre|auditorium|stadium|museum|armory|observatory|institute|bookstore|fountain|tower|arboretum)$/i.test(n) && !/^the /i.test(n) ? `the ${n}` : n);
+
+function lineFor(s: Site) {
+  if (SIGHTS[s.name]) return `Casey: ${SIGHTS[s.name]}`;
+  if (s.grounds) return `Casey: This is ${the(s.name)}. Remember it, it’s where everyone meets up.`;
+  const first = s.fact?.split(/(?<=[.!?])\s/)[0];
+  return first && first.length < 90 ? `Casey: ${first}` : `Casey: That’s ${the(s.name)}. A good landmark if you ever get lost.`;
+}
+
+export function sightAlong(sites: Sites, way: Path, skip?: string): Sight | null {
+  let best: Sight | null = null, top = -Infinity;
+  const consider = (site: Site, fame: number) => {
+    if (site.name === skip) return;
+    for (let s = Math.min(4, way.length); s <= way.length; s += 6) {
+      const q = way.sample(s), ahead = way.sample(s + 8).at, l = dist(q.at, ahead) || 1, d = dist(q.at, site.center) || 1;
+      const gap = Math.max(0, d - site.size), facing = ((ahead[0] - q.at[0]) * (site.center[0] - q.at[0]) + (ahead[1] - q.at[1]) * (site.center[1] - q.at[1])) / (l * d);
+      if (gap > (site.known ? 150 : 60)) continue;
+      const score = fame + (site.grounds ? -10 : facing * 25) - gap * 0.3 - s * 0.1;
+      if (score > top) { top = score; best = { name: site.name, at: site.center, s, line: lineFor(site) }; }
+    }
+  };
+  for (const l of sites.landmarks) if (dist(l.center, way.sample(way.length / 2).at) < way.length / 2 + 250) consider(l, (l.known ? 60 - (l.rank ?? 0) : 10) + (SIGHTS[l.name] ? 15 : 0));
+  if (!best) for (const b of sites.buildingsAround(way.sample(way.length / 2).at, 0, Math.max(60, way.length / 2), /./, 8, (b) => !!b.name)) consider(b, 0);
+  return best;
+}
+
+export const findWay = (where: string, junie: boolean) => junie
+  ? `Junie’s club is out by ${where}. My friend Theo will meet you there. Press M for the map.`
+  : `Last lesson! My friend Theo is at ${where}, guarding snacks. Press M to find the way.`;
+export const takeRideBlind = (what: string, where: string) => `Take my ${what} to ${where}. My friend Theo is waiting near Junie’s club.`;
+export const MIDWAY = 'Casey told me about you, new kid! I’m by the finish.';
+export const LAST = 'Nearly there! Junie’s pink car is just past Theo.';
+export const farewell = (quick: boolean, map: boolean): [string, string] => ['Theo',
+  `${quick ? 'I’m Theo. Nice speed!' : 'I’m Theo. You made it!'} Go join Junie’s club.${map ? ' M is the map.' : ''} More to do is on your phone (P).`];

@@ -1,0 +1,96 @@
+{
+ "buildings": {
+  "osm:way/897350645": {
+   "roof": {
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1201.5,
+        822.0
+       ],
+       [
+        1211.6,
+        822.0
+       ],
+       [
+        1211.6,
+        829.8
+       ],
+       [
+        1201.5,
+        829.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#52534f",
+      "height": 2.4,
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1205.5,
+         827
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1202.4,
+        816.7
+       ],
+       [
+        1211.6,
+        816.7
+       ],
+       [
+        1211.6,
+        825.9
+       ],
+       [
+        1202.4,
+        825.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#52534f",
+      "height": 2.0,
+      "overhang": 0.4,
+      "yaw": 0,
+      "elements": []
+     },
+     "levels": 2
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 0.9
+    }
+   ]
+  }
+ }
+}

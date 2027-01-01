@@ -1,0 +1,80 @@
+{
+  "buildings": {
+    "osm:way/613546682": {
+      "entrances": [
+        {
+          "at": [
+            -1309.57,
+            -1041.81
+          ],
+          "yaw": -1.874,
+          "name": "Les Gourmets Cuisine",
+          "kind": "storefront",
+          "treatment": "recessed",
+          "width": 1.1,
+          "steps": 0,
+          "height": 2.4,
+          "door": "glass",
+          "main": true
+        }
+      ]
+    }
+  },
+  "businesses": {
+    "quality": {
+      "detail": {
+        "front": [
+          -1381.2,
+          -1044.9,
+          -1381.2,
+          -1038.1
+        ],
+        "exact": true,
+        "wall": "paint",
+        "wallColor": "#c9c7c0",
+        "base": "#c9c7c0",
+        "frame": "#c9c7c0",
+        "band": "#c9c7c0",
+        "h": 5.0,
+        "mount": "wall",
+        "signY": 3.25,
+        "signH": 0.6,
+        "dressing": "quality"
+      }
+    },
+    "les-gourmets-cuisine": {
+      "detail": {
+        "front": [
+          -1310.3,
+          -1041.15,
+          -1308.56,
+          -1046.71
+        ],
+        "exact": true,
+        "openings": "d g4",
+        "wall": "paint",
+        "wallColor": "#2f2b2a",
+        "sides": [
+          [
+            -1312.04,
+            -1035.59,
+            -1310.3,
+            -1041.15
+          ]
+        ],
+        "sideDetail": [
+          {
+            "mount": "hidden",
+            "fascia": true,
+            "exact": true,
+            "openings": "g5",
+            "awning": "slope",
+            "awningColor": "#26282b",
+            "awningSpan": "full",
+            "awningDepth": 1.0
+          }
+        ]
+      }
+    }
+  }
+}

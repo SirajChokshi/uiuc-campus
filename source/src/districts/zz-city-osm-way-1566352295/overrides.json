@@ -1,0 +1,26 @@
+{
+ "buildings": {
+  "osm:way/1566352295": {
+   "height": 3.2,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "overhang": 0.3,
+    "height": 1.8,
+    "color": "#96826f"
+   },
+   "facade": {
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8b83",
+     "height": 0.15
+    },
+    "trimMaterial": "wood",
+    "trimColor": "#ecebe4"
+   },
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

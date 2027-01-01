@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/1330497633": {
+   "roof": {
+    "shape": "gabled",
+    "height": 2.0
+   },
+   "facade": {
+    "bays": 3,
+    "frameColor": "#f1efe9"
+   },
+   "gables": [
+    {
+     "side": "N",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 0.8
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "buildings": {
+  "osm:way/1104445092": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height"
+   ],
+   "height": 6.3,
+   "floorHeight": 6.0,
+   "roof": {
+    "elements": [],
+    "variant": null,
+    "shape": "gabled",
+    "height": 1.4,
+    "material": "roof_metal",
+    "color": "#cfd1d3",
+    "overhang": 0.4,
+    "yaw": 0
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#e4e5e1",
+    "trimMaterial": "paint",
+    "trimColor": "#e4e5e1",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "bays": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.6
+    },
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "openings": [
+    {
+     "kind": "tuck_under",
+     "side": "E",
+     "span": [
+      0.0,
+      1.0
+     ],
+     "height": 5.7,
+     "depth": 7.5,
+     "posts": 0,
+     "postColor": "#6b6258"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      521.6,
+      2209.0
+     ],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#3b3631",
+     "kind": "gate",
+     "main": true
+    }
+   ]
+  }
+ }
+}

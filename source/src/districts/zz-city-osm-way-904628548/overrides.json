@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/904628548": {
+   "roof": {
+    "shape": "pyramidal",
+    "height": 1.8,
+    "color": "#73797a",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1458.6,
+       -61.2
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

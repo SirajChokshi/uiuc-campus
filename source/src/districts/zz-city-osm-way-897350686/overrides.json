@@ -1,0 +1,150 @@
+{
+ "buildings": {
+  "osm:way/897350686": {
+   "height": 5.6,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        854.2,
+        823.8
+       ],
+       [
+        865,
+        823.8
+       ],
+       [
+        865,
+        830.8
+       ],
+       [
+        854.2,
+        830.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 3.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#403e3a",
+      "overhang": 0.4,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        859.6,
+        827
+       ],
+       [
+        865,
+        827
+       ],
+       [
+        865,
+        834
+       ],
+       [
+        859.6,
+        834
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 3.0,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#403e3a",
+      "overhang": 0.4,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        854.2,
+        821.7
+       ],
+       [
+        865,
+        821.7
+       ],
+       [
+        865,
+        823.8
+       ],
+       [
+        854.2,
+        823.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.1,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.5,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#403e3a",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f0ea",
+    "features": [
+     "porch"
+    ],
+    "glazing": null
+   },
+   "entrances": [
+    {
+     "at": [
+      857,
+      831.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

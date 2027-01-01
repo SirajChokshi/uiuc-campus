@@ -1,0 +1,4 @@
+{
+ "materials": {"window_rooms": "far"},
+ "far": {"0/window_rooms": {"glass": [[0, 0.765, 1, 1]]}}
+}

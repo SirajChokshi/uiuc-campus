@@ -1,0 +1,77 @@
+{
+ "buildings": {
+  "osm:way/904628509": {
+   "confirmed": ["parts"],
+   "roof": {
+    "variant": null
+   },
+   "facade": {
+    "bayWidth": 3.2,
+    "glazing": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[1028.4, -161.9], [1036.6, -161.9], [1036.6, -151.4], [1028.4, -151.4]]
+     ],
+     "minHeight": 0,
+     "height": 7.0,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#626468",
+      "overhang": 0.4,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [[1026.6, -159.8], [1038.3, -159.8], [1038.3, -153.2], [1026.6, -153.2]]
+     ],
+     "minHeight": 0,
+     "height": 6.8,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.2,
+      "yaw": 1.571,
+      "material": "roof_shingle",
+      "color": "#626468",
+      "overhang": 0.4,
+      "elements": []
+     }
+    }
+   ],
+   "bayWindows": [
+    {
+     "part": 1,
+     "side": "E",
+     "at": [1038.3, -156.5],
+     "kind": "canted",
+     "storeys": [1, 2],
+     "width": 3.4,
+     "depth": 0.9
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.1,
+     "sillHeight": 0.6,
+     "muntins": [1, 2]
+    }
+   ]
+  }
+ }
+}

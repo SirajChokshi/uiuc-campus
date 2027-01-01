@@ -1,0 +1,42 @@
+{
+ "buildings": {
+  "osm:way/821820308": {
+   "confirmed": ["roof.material"],
+   "height": 5.1,
+   "levels": 1,
+   "roof": {"shape": "gabled", "height": 1.8, "yaw": -1.571, "material": "roof_metal", "color": "#d5d9db", "overhang": 0.2, "elements": []},
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [[-181.4, 1813.2], [-134.7, 1813.1], [-134.7, 1832.8], [-181.4, 1832.9]]
+     ],
+     "minHeight": 0,
+     "height": 5.1,
+     "levels": 1,
+     "roof": {"shape": "gabled", "height": 1.8, "yaw": -1.571, "material": "roof_metal", "color": "#d5d9db", "overhang": 0.2, "elements": []}
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [[-134.7, 1819.7], [-130.3, 1819.7], [-130.3, 1832.8], [-134.7, 1832.8]]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "roof": {"shape": "skillion", "height": 0.8, "slopeYaw": -1.571, "material": "roof_metal", "color": "#d5d9db", "overhang": 0.15, "elements": []}
+    }
+   ],
+   "facade": {
+    "trimMaterial": "metal_panel",
+    "trimColor": "#8b9094",
+    "plinth": {"material": "concrete", "color": "#a9a69f", "height": 0.3},
+    "features": ["no_clutter"]
+   },
+   "entrances": [
+    {"at": [-144.2, 1833.3], "yaw": -3.14, "main": true, "treatment": "flush", "width": 2.4, "height": 2.6, "door": "metal", "doorColor": "#a9adae"},
+    {"at": [-163.3, 1833.4], "yaw": -3.14, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#a9adae"}
+   ]
+  }
+ }
+}

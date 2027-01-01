@@ -1,0 +1,109 @@
+{
+ "buildings": {
+  "osm:way/546424220": {
+   "style": "residential_vernacular",
+   "height": 3.8,
+   "levels": 1,
+   "floorHeight": 3.8,
+   "groundFloorHeight": 3.8,
+   "roof": {
+    "shape": "gabled",
+    "variant": "cross_gabled",
+    "height": 3.2,
+    "yaw": 0,
+    "color": "#6a6d6c",
+    "overhang": 0.45
+   },
+   "facade": {
+    "features": [
+     "porch"
+    ],
+    "surround": [
+     "sill",
+     "casing"
+    ],
+    "sillHeight": 1.2,
+    "windowHeight": 1.45
+   },
+   "entrances": [
+    {
+     "at": [
+      -1593.4,
+      300
+     ],
+     "yaw": 0.011,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 0,
+     "kind": "porch_posts",
+     "count": 3,
+     "order": "square",
+     "height": 2.5,
+     "diameter": 0.2,
+     "spacing": 3.6,
+     "along": 0.5,
+     "material": "wood",
+     "color": "#f1efe8"
+    }
+   ],
+   "gables": [
+    {
+     "side": "N",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.9,
+     "windowHeight": 1.2,
+     "sillHeight": 0.5,
+     "muntins": [
+      1,
+      2
+     ]
+    },
+    {
+     "side": "E",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 1.1,
+     "sillHeight": 0.2,
+     "muntins": [
+      1,
+      2
+     ]
+    },
+    {
+     "side": "W",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 1.1,
+     "sillHeight": 0.2,
+     "muntins": [
+      1,
+      2
+     ]
+    },
+    {
+     "side": "S",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 1.1,
+     "sillHeight": 0.2,
+     "muntins": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ }
+}

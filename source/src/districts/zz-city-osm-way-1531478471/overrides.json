@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/1531478471": {
+   "height": 4.5,
+   "floorHeight": null,
+   "roof": {"color": "#d2d7d9"},
+   "facade": {"color": "#d8d6d0", "trimColor": "#c9c7c1"},
+   "columns": [
+    {"kind": "pilotis", "order": "square", "at": [-1655.0, 1940.3], "yaw": 3.11, "count": 1, "diameter": 0.18, "material": "steel", "color": "#c4c2bc"},
+    {"kind": "pilotis", "order": "square", "at": [-1648.6, 1940.5], "yaw": 3.11, "count": 1, "diameter": 0.18, "material": "steel", "color": "#c4c2bc"},
+    {"kind": "pilotis", "order": "square", "at": [-1642.4, 1940.7], "yaw": 3.11, "count": 1, "diameter": 0.18, "material": "steel", "color": "#c4c2bc"}
+   ]
+  }
+ }
+}

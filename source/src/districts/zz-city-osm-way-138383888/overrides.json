@@ -1,0 +1,14 @@
+{"buildings": {"osm:way/138383888": {
+ "height": 4.3,
+ "roof": {"parapet":0.2},
+ "entrances": [
+  {"at":[-1403.2,2321.6],"yaw":0,"main":true,"treatment":"flush","width":1.8,"steps":0,"height":2.3,"door":"glass","ramp":true,"doorColor":"#3a3430"},
+  {"at":[-1432.8,2343.2],"yaw":1.571,"treatment":"flush","width":1,"height":2.2,"door":"metal"},
+  {"at":[-1406.4,2353.5],"yaw":-3.142,"treatment":"flush","width":1,"height":2.2,"door":"metal"}
+ ],
+ "facade": {"material":"brick_brown","color":"#86604e","trimMaterial":"corrugated","trimColor":"#4a4441","features":["no_cornice","no_sign"],"surround":[],"muntins":[2,1],"plinth":{"height":0}},
+ "panels": [
+  {"side":"all","heights":[3.0,4.5],"material":"corrugated","color":"#4a4441","windowStyle":"none"},
+  {"side":"N","at":[-1421.25,2329.8],"width":22.1,"heights":[0,3.0],"material":"brick_brown","color":"#86604e","windowStyle":"none"}
+ ]
+}}}

@@ -1,0 +1,86 @@
+import * as THREE from 'three/webgpu';
+import type { ComingIn } from '../../../core/entry-ahead.ts';
+import type { Ctx } from '../../../core/types.ts';
+import { openings } from '../nincam/openings.ts';
+import { boxesIn, Survey, type Bulk, type BulkBox } from './drawn.ts';
+import type { Leaves } from './leaves.ts';
+import type { P3 } from './rig.ts';
+
+interface Storey { level?: number; node?: string }
+interface Boxes { boxes?: unknown }
+interface Extra { buildingId?: string; entrances?: unknown; doors?: unknown; floors?: Storey[]; collision?: { outside?: Boxes; floors?: Boxes[] } }
+const V = new THREE.Vector3();
+
+export class House {
+  private ctx: Ctx;
+  private leaves: Leaves;
+  private id = '';
+  private seek = 1;
+  private root: THREE.Object3D | null = null;
+  private extra: Extra = {};
+  private levels = new Map<number, Survey>();
+  private solid: BulkBox[] = [];
+
+  constructor(ctx: Ctx, leaves: Leaves) { this.ctx = ctx; this.leaves = leaves; }
+
+  forget() { this.id = ''; this.root = null; this.extra = {}; this.levels.clear(); this.solid = []; this.leaves.hinge(null); this.leaves.seal([]); }
+
+  private find(id: string, at: P3, dt: number) {
+    if (id === this.id && (this.seek += dt) < 1) return;
+    this.id = id; this.seek = 0;
+    let group: THREE.Object3D | null = null, extra: Extra = {}, best = 150;
+    for (const o of this.ctx.scene.children) {
+      if (!o.name.startsWith('home:')) continue;
+      const x = this.ctx.assets?.entries.get(o.name.slice(5))?.extra as Extra | undefined, d = x?.buildingId === id ? 0 : Math.hypot(o.position.x - at.x, o.position.z - at.z);
+      if (x && d < best) { best = d; extra = x; group = o; }
+    }
+    this.take(group, group?.children.find((c) => c.visible) ?? null, extra);
+  }
+
+  ahead(c: ComingIn) {
+    if (this.root !== c.model) {
+      const extra = this.ctx.assets?.entries.get(c.group.name.slice(5))?.extra as Extra | undefined;
+      if (!extra) return false;
+      this.id = c.building; this.seek = 0;
+      this.take(c.group, c.model, extra);
+      const gone = () => { c.model.removeEventListener('removed', gone); if (this.root === c.model) this.forget(); };
+      c.model.addEventListener('removed', gone);
+      return true;
+    }
+    const s = this.levels.get(c.level);
+    if (!s) { this.levels.set(c.level, this.survey(c.level, c.floorY)); return true; }
+    if (s.done) return false;
+    if (s.work(2)) this.leaves.moved++;
+    return true;
+  }
+
+  private survey(level: number, floorY: number) {
+    const f = Array.isArray(this.extra.floors) ? this.extra.floors.find((q) => q?.level === level) : undefined;
+    return new Survey(this.root!.getObjectByName(f?.node || `level_${level}`) ?? null, floorY, this.solid);
+  }
+
+  private take(group: THREE.Object3D | null, root: THREE.Object3D | null, extra: Extra) {
+    if (root === this.root) return;
+    this.root = root; this.extra = extra; this.levels.clear();
+    this.leaves.hinge(root, extra.doors ?? []);
+    this.leaves.seal(group ? openings(extra.entrances, group.position.y) : []);
+    const C = extra.collision;
+    this.solid = [];
+    if (!group) return;
+    group.updateMatrixWorld();
+    for (const f of [C?.outside, ...(Array.isArray(C?.floors) ? C.floors : [])]) for (const b of boxesIn(f?.boxes)) {
+      V.set(b.c[0], b.c[1], b.c[2]).applyMatrix4(group.matrixWorld);
+      this.solid.push({ c: [V.x, V.y, V.z], s: b.s, yaw: b.yaw + group.rotation.y });
+    }
+  }
+
+  update(id: string, at: P3, level: number, floorY: number, dt: number, now: boolean): Bulk | null {
+    if (!id) return null;
+    this.find(id, at, dt);
+    if (!this.root) return null;
+    let s = this.levels.get(level);
+    if (!s) this.levels.set(level, (s = this.survey(level, floorY)));
+    if (!s.done && s.work(now ? 60 : 2)) this.leaves.moved++;
+    return s.done ? s.bulk : null;
+  }
+}

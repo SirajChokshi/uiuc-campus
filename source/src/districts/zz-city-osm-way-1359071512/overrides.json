@@ -1,0 +1,69 @@
+{
+ "buildings": {
+  "osm:way/1359071512": {
+   "kind": "utility",
+   "style": "utilitarian",
+   "confirmed": [
+    "kind",
+    "facade"
+   ],
+   "height": 3.0,
+   "floorHeight": 3.0,
+   "absent": [
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.2,
+    "yaw": -0.035,
+    "color": "#3e3e3e",
+    "overhang": 0.3,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#a39a8a",
+    "trimMaterial": "wood",
+    "trimColor": "#e8e5dc",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": 0,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "features": [
+     "no_porch",
+     "no_sign",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8a80",
+     "height": 0.25
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -334.6,
+      -1434.2
+     ],
+     "yaw": 3.101,
+     "kind": "garage",
+     "main": true,
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.2,
+     "door": "overhead",
+     "doorColor": "#d6d2c8",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

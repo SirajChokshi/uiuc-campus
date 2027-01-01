@@ -1,0 +1,32 @@
+{"buildings": {"osm:way/856838417": {
+  "kind": "utility",
+  "height": 4.9,
+  "confirmed": ["facade", "roof", "height"],
+  "roof": {"shape": "flat", "material": "membrane_dark", "color": "#4b4d50", "parapet": 0.35, "elements": []},
+  "facade": {"material": "brick_red", "color": "#a8604c", "trimMaterial": "paint", "trimColor": "#3a3a3c", "windowStyle": "none", "windowWidth": null, "windowHeight": null, "bayWidth": null, "sillHeight": null, "bays": null, "muntins": null, "glazing": null, "surround": null, "plinth": {"height": 0}, "features": ["no_clutter", "no_sign"], "sides": {"SE": null, "SW": null, "NW": null}},
+  "panels": [
+   {"side": "NE", "along": 0.5, "width": 15.4, "heights": [1.8, 3.7], "windowStyle": "punched", "bays": 4, "windowWidth": 3.25, "windowHeight": 1.7, "bayWidth": 3.85, "sillHeight": 0.1, "muntins": [1, 1], "surround": [], "recessDepth": 0.35, "frameColor": "#2a2c2e", "glassColor": "#2c3238"},
+   {"side": "NE", "at": [155.269, 1154.098], "width": 3.65, "heights": [3.6, 4.05], "material": "paint", "color": "#4a4c4f", "windowStyle": "none"},
+   {"side": "NE", "at": [156.5, 1155.307], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [154.039, 1152.889], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [152.523, 1151.399], "width": 3.65, "heights": [3.6, 4.05], "material": "paint", "color": "#4a4c4f", "windowStyle": "none"},
+   {"side": "NE", "at": [153.753, 1152.608], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [151.293, 1150.19], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [149.777, 1148.701], "width": 3.65, "heights": [3.6, 4.05], "material": "paint", "color": "#4a4c4f", "windowStyle": "none"},
+   {"side": "NE", "at": [151.007, 1149.91], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [148.547, 1147.492], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [147.031, 1146.002], "width": 3.65, "heights": [3.6, 4.05], "material": "paint", "color": "#4a4c4f", "windowStyle": "none"},
+   {"side": "NE", "at": [148.261, 1147.211], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"},
+   {"side": "NE", "at": [145.8, 1144.793], "width": 0.2, "heights": [1.9, 3.6], "material": "cast_stone", "color": "#cfc8ba", "windowStyle": "none"}
+  ],
+  "bands": [
+   {"side": "SE", "heights": [0.8, 1.55, 2.3, 3.05], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"},
+   {"side": "SW", "heights": [0.8, 1.55, 2.3, 3.05], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"},
+   {"side": "NW", "heights": [0.8, 1.55, 2.3, 3.05], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"},
+   {"side": "NE", "heights": [0.8, 1.55], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"}
+  ],
+  "entrances": [
+   {"at": [143.3, 1145.7], "yaw": 0.79, "main": true, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#23262b"},
+   {"at": [155.6, 1157.8], "yaw": -2.36, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#23262b"}
+  ]
+}}}

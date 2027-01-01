@@ -1,0 +1,23 @@
+{
+ "hero": "hero_mcfarland",
+ "revision": "2026-12-29T12:09:57Z",
+ "level": 2,
+ "file": "modules/farshells/hero_mcfarland@2026-12-29T12-09-57Z.bin",
+ "bytes": 144991,
+ "print": {
+  "tris": 3852,
+  "box": [
+   -10.4,
+   -2.5,
+   -17.1,
+   10.6,
+   56.42,
+   15.8
+  ],
+  "area": 3695.2
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_mcfarland model (2026-12-29T12:09:57Z) of the game's asset library, whose credits list its parts"
+ }
+}

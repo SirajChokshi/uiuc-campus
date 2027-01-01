@@ -1,0 +1,59 @@
+{
+ "buildings": {
+  "osm:way/593415971": {
+   "height": 3.6,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#6e6a66",
+    "height": 2.4,
+    "yaw": 0,
+    "overhang": 0.45
+   },
+   "facade": {
+    "sillHeight": 1.15,
+    "windowHeight": 1.4
+   },
+   "entrances": [
+    {
+     "at": [
+      -1652.6,
+      106.2
+     ],
+     "yaw": 1.571,
+     "treatment": "porch",
+     "width": 1.0,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#e8e6e0",
+     "main": true
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 1.571,
+     "kind": "porch_posts",
+     "count": 3,
+     "spacing": 3.2,
+     "order": "square",
+     "height": 2.4,
+     "diameter": 0.2,
+     "depth": 2.2,
+     "material": "wood",
+     "color": "#ece8de"
+    }
+   ],
+   "gables": [
+    {
+     "side": "N",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.9,
+     "sillHeight": 0.4
+    }
+   ]
+  }
+ }
+}

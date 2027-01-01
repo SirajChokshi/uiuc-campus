@@ -1,0 +1,24 @@
+{
+ "buildings": {
+  "osm:way/557570972": {
+   "kind": "house",
+   "style": "cape_cod",
+   "height": 4.4,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {"shape": "gabled", "height": 4.2, "overhang": 0.4, "color": "#4b4e50"},
+   "facade": {"windowWidth": 1.0, "windowHeight": 1.6, "sillHeight": 1.2, "bays": 3},
+   "dormers": [
+    {"kind": "shed", "width": 5.2, "height": 2.0, "setback": 0.4, "windowStyle": "punched", "bays": 2, "windowWidth": 1.0, "windowHeight": 1.3, "sillHeight": 0.4, "muntins": [1, 2], "side": "W"},
+    {"kind": "shed", "width": 4.4, "height": 2.0, "setback": 0.4, "windowStyle": "punched", "bays": 2, "windowWidth": 1.0, "windowHeight": 1.3, "sillHeight": 0.4, "muntins": [1, 2], "side": "E"}
+   ],
+   "gables": [
+    {"side": "N", "windowStyle": "paired", "windowWidth": 2.0, "windowHeight": 1.5, "sillHeight": -0.4, "muntins": [1, 2]},
+    {"side": "S", "windowStyle": "paired", "windowWidth": 2.0, "windowHeight": 1.5, "sillHeight": -0.4, "muntins": [1, 2]}
+   ],
+   "columns": [
+    {"yaw": 1.592, "kind": "porch_posts", "count": 4, "spacing": 2.6, "depth": 1.8, "diameter": 0.22, "order": "square", "height": 2.6, "material": "wood", "color": "#efede6"}
+   ]
+  }
+ }
+}

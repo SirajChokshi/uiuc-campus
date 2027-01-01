@@ -1,0 +1,85 @@
+
+.ph-wrap-screen { overflow: clip; }
+.ph-wrap-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 90% at 100% 100%, rgba(4, 6, 12, 0.42), rgba(4, 6, 12, 0.16) 55%, transparent 80%); }
+.ph-ghost { pointer-events: none; }
+.ph-ghost::before { display: none; }
+.ph-shell-still *, .ph-shell-still *::before, .ph-shell-still *::after { animation: none !important; transition: none !important; }
+
+.ph-device { position: absolute; transform-origin: 50% 115%; }
+.ph-shell-body {
+  --ph-shell-r: 54px;
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; isolation: isolate;
+}
+.ph-shell-rim, .ph-shell-band, .ph-shell-bezel { position: absolute; inset: 0; border-radius: var(--ph-shell-r); }
+
+
+.ph-shell-rim {
+  background: #1d1c1b;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), -2px 1.5px 0 0.5px #55524e, -2.5px 2px 0 1.5px rgba(0, 0, 0, 0.6),
+    -2px 6px 12px rgba(0, 0, 0, 0.3), -10px 24px 48px rgba(0, 0, 0, 0.38), -20px 48px 110px rgba(0, 0, 0, 0.32);
+}
+
+.ph-shell-band {
+  inset: 0; border-radius: var(--ph-shell-r);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 18%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.3) 100%),
+    conic-gradient(from 200deg at 50% 50%, #7f7b75, #b5b0a8 8%, #d9d5ce 12%, #98938c 20%, #76726c 30%, #aaa59e 38%, #e2ded7 44%, #a6a199 50%, #85817b 60%, #c2bdb6 68%, #7d7973 78%, #696661 88%, #9b968f 95%, #7f7b75);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.6), inset -1px -1px 1.5px rgba(0, 0, 0, 0.35);
+}
+
+.ph-shell-band::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0.5;
+  background:
+    linear-gradient(#4a4845, #4a4845) 0 100px / 100% 5px no-repeat,
+    linear-gradient(#4a4845, #4a4845) 0 calc(100% - 100px) / 100% 5px no-repeat,
+    linear-gradient(#4a4845, #4a4845) 104px 0 / 5px 100% no-repeat;
+}
+.ph-shell-bezel {
+  inset: 4.5px; border-radius: calc(var(--ph-shell-r) - 4.5px);
+  background: linear-gradient(160deg, #1a1b1e, #060607 30%, #030304 70%, #0e0f11);
+  box-shadow: 0 0 0 1px rgba(30, 28, 26, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1.5px 1px rgba(255, 255, 255, 0.14);
+}
+.ph-shell-night .ph-shell-band, .ph-shell-night .ph-shell-keys { filter: brightness(0.66) saturate(0.8); }
+
+.ph-shell-keys { position: absolute; inset: 0; pointer-events: none; }
+.ph-shell-key { position: absolute; left: -6px; width: 9px; border-radius: 3px 0 0 3px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.35)), linear-gradient(90deg, #e4e0d9, #a19d96 40%, #5a5753); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), -1px 2px 3px rgba(0, 0, 0, 0.4); }
+.ph-shell-action { top: 130px; height: 34px; }
+.ph-shell-up { top: 192px; height: 62px; }
+.ph-shell-down { top: 268px; height: 62px; }
+.ph-shell-side, .ph-shell-cam { left: auto; right: -4px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.35)), linear-gradient(270deg, #c4c0b9, #8a867f 40%, #4a4845); }
+.ph-shell-side { top: 216px; height: 98px; }
+.ph-shell-cam { top: 470px; height: 58px; right: -2px; }
+
+.ph-screen { position: absolute; left: 10px; top: 10px; width: 360px; height: 760px; border-radius: 44px; overflow: hidden; isolation: isolate; background: #000; contain: strict; }
+
+.ph-screen::after { content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 0 6px rgba(0, 0, 0, 0.18); }
+
+
+@supports (corner-shape: superellipse(1.4)) {
+  .ph-shell-body { --ph-shell-r: 70px; }
+  .ph-shell-rim, .ph-shell-band, .ph-shell-band::before, .ph-shell-bezel, .ph-screen, .ph-screen::after { corner-shape: superellipse(1.4); }
+  .ph-screen { border-radius: 60px; }
+}
+
+.ph-wall, .ph-layer, .ph-home, .ph-lock, .ph-app, .ph-page { position: absolute; inset: 0; }
+.ph-layer { pointer-events: none; z-index: 2; }
+.ph-app { pointer-events: auto; overflow: hidden; background: var(--ph-grouped); }
+
+
+.ph-shell-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.ph-shell-over { box-shadow: -6px 0 24px rgba(0, 0, 0, 0.16); }
+.ph-shell-cover { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+.ph-shell-hid { opacity: 0 !important; }
+
+
+.gc .ph-foot { position: absolute; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; margin: 0 1.4em 1.4em 0; padding: 0.3em 0; border: 0; border-radius: 0.35em; background: rgba(8, 11, 18, 0.8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0.4em 1.2em rgba(0, 0, 0, 0.25); pointer-events: none; font-family: var(--sans); }
+.gc:not(.gc-using-pad) .ph-foot:not(:has(.gc-hint:not([hidden], .gc-pad-only))), .gc-using-pad .ph-foot:not(:has(.gc-hint:not([hidden], .gc-kb-only))) { visibility: hidden; }
+.ph-hints { display: contents; }
+.gc .ph-foot .gc-hint { display: flex; flex-direction: row-reverse; justify-content: flex-start; align-items: center; gap: 0.7em; height: 2.15em; padding: 0 0.7em 0 1em; color: #fff; font-size: 1em; font-weight: 600; letter-spacing: 0.01em; line-height: 1; }
+.gc .ph-foot .gc-caps { gap: 0.25em; margin: 0; }
+.gc .ph-foot .gc-hint kbd { min-width: 1.8em; height: 1.8em; font-size: 0.86em; }
+.gc .ph-foot .gc-hint kbd:not(.gc-pad) { padding: 0 0.5em 0.1em; border-radius: 0.28em; color: #0d1320; background: linear-gradient(#ffffff, #dfe5ee); box-shadow: inset 0 -0.16em 0 #aab3c2; }
+.gc .ph-foot .gc-hint kbd.gc-pad:is([data-b='A'], [data-b='B'], [data-b='X'], [data-b='Y']) { width: 1.9em; height: 1.9em; min-width: 0; }
+.ph-shell-arrows { width: 2.6em; height: 1.1em; fill: currentColor; }
+
+.ph-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font-size: 13px; font-weight: 600; line-height: 22px; text-align: center; z-index: 1; }

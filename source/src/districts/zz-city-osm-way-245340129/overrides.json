@@ -1,0 +1,10 @@
+{"buildings": {
+  "osm:way/245340129": {
+   "yearBuilt": 1995,
+   "roof": {"elements":[{"kind":"hvac","at":[-1003,-930]},{"kind":"hvac","at":[-1004,-922]}]},
+   "facade": {"accent":null,"sides":{"W":{"material":"stucco","color":"#d2c2a6","trimColor":"#b9b7b0","windowStyle":"none","features":["no_cornice"],"plinth":{"height":0}},"N":{"material":"stucco","color":"#d2c2a6","trimColor":"#8f8c86"},"S":{"material":"stucco","color":"#d2c2a6","trimColor":"#8f8c86"}}},
+   "panels": [
+    {"side":"W","material":"stucco","color":"#d2c2a6","windowStyle":"none"}
+   ]
+  }
+}}

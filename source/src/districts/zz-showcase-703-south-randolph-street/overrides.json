@@ -1,0 +1,132 @@
+{
+ "buildings": {
+  "osm:way/618856506": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "floorHeight",
+    "front",
+    "roof",
+    "entrances"
+   ],
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": 3.0,
+   "groundFloorHeight": null,
+   "front": -1.5708,
+   "absent": [
+    "hvac",
+    "chimney",
+    "signage",
+    "columns"
+   ],
+   "columns": [],
+   "balconies": [],
+   "dormers": [],
+   "gables": [],
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "color": "#6e5c4c",
+    "overhang": 0.5,
+    "elements": [],
+    "variant": null,
+    "height": 2.5,
+    "yaw": 1.5708
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#e6e2d8",
+    "trimMaterial": "paint",
+    "trimColor": "#5e3a32",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.4,
+    "bayWidth": 3.5,
+    "sillHeight": 0.85,
+    "glazing": null,
+    "sides": null,
+    "ground": null,
+    "bays": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "frameColor": "#5e3a32",
+    "surround": [],
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.5,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "accent": {
+     "material": "concrete",
+     "color": "#a39d92",
+     "share": 0.1
+    },
+    "top": {
+     "material": "brick_wirecut",
+     "color": "#8a5442",
+     "floors": 1
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1548.1,
+      -137.4
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#5e3a32",
+     "steps": 0
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1567.0,
+        -143.2
+       ],
+       [
+        -1548.6,
+        -143.2
+       ],
+       [
+        -1548.6,
+        -134.9
+       ],
+       [
+        -1567.0,
+        -134.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#6e5c4c",
+      "overhang": 0.5,
+      "elements": [],
+      "height": 2.5,
+      "yaw": 1.5708
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "buildings": {
+  "osm:way/856938915": {
+   "roof": {"material": "roof_metal", "color": "#a08c72", "overhang": 0.15, "elements": [], "shape": "gabled", "height": 0.8, "yaw": -1.5708},
+   "facade": {
+    "material": "corrugated",
+    "color": "#b39a76",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#7a6650",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {
+     "at": [225.1, 1748.5],
+     "yaw": -1.5708,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 4.9,
+     "height": 4.9,
+     "door": "overhead",
+     "doorColor": "#35302b",
+     "main": true
+    },
+    {"at": [225.1, 1744.2], "yaw": -1.5708, "treatment": "flush", "width": 1.0, "height": 2.15, "door": "metal", "doorColor": "#8a7458"}
+   ],
+   "absent": ["signage", "hvac"],
+   "panels": [
+    {"at": [196, 1758.7], "side": "S", "width": 1.2, "heights": [4.0, 5.2], "material": "louver", "color": "#7d7f80", "windowStyle": "none"},
+    {"at": [216, 1758.7], "side": "S", "width": 1.2, "heights": [4.0, 5.2], "material": "louver", "color": "#7d7f80", "windowStyle": "none"},
+    {"at": [206, 1736.8], "side": "N", "width": 1.2, "heights": [4.0, 5.2], "material": "louver", "color": "#7d7f80", "windowStyle": "none"},
+    {"at": [186.9, 1747.7], "side": "W", "width": 1.6, "heights": [4.0, 5.0], "material": "louver", "color": "#7d7f80", "windowStyle": "none"}
+   ],
+   "confirmed": ["facade", "roof"]
+  }
+ }
+}

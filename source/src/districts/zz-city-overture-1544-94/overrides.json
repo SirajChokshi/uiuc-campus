@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "overture:-1544_94": {
+   "height": 6.0,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#5a4a44",
+    "height": 2.4,
+    "yaw": 0,
+    "overhang": 0.4
+   }
+  }
+ }
+}

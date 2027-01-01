@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/1547804688": {
+   "confirmed": ["roof"],
+   "style": "american_foursquare",
+   "height": 4.1,
+   "levels": 1,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "roof": {"shape":"hipped","height":2.9,"yaw":0,"color":"#6a6c70","overhang":0.6,"elements":[{"kind":"chimney","count":1,"at":[720.6,-1211.5]}]},
+   "facade": {"material":"siding","color":"#8fa3b5","trimMaterial":"wood","trimColor":"#efece4","windowStyle":"punched","windowWidth":0.95,"windowHeight":1.5,"sillHeight":1.4,"muntins":[1,2],"frameColor":"#f2f2ee","surround":["sill","casing"],"bayWidth":3.6,"glazing":null,"bays":2,"features":["no_porch"],"sides":{"E":{"bayWidth":3.8},"W":{"bayWidth":3.8}},"plinth":{"material":"concrete","color":"#a39d93","height":0.8}},
+   "columns": [],
+   "dormers": [
+    {"side":"N","kind":"hipped","width":2.4,"height":1.3,"setback":1.2,"windowStyle":"paired","windowWidth":1.4,"windowHeight":0.8}
+   ],
+   "entrances": [
+    {"at":[722.6,-1207.57],"yaw":-3.129,"main":true,"treatment":"stoop","width":0.95,"height":2.1,"steps":3,"door":"glazed_wood","doorColor":"#5b3a2a"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "buildings": {
+  "osm:way/608406632": {
+   "confirmed": ["roof", "kind"],
+   "kind": "house",
+   "style": "residential_vernacular",
+   "height": 3.1,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.5,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#5e5f5c",
+    "overhang": 0.3
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#d4d0c4",
+    "trimMaterial": "wood",
+    "trimColor": "#f0ede6",
+    "windowStyle": "punched",
+    "windowWidth": 0.85,
+    "windowHeight": 1.3,
+    "sillHeight": 1.0,
+    "bayWidth": 3.4,
+    "groupSize": 1,
+    "widthIsGroup": true,
+    "surround": ["casing"],
+    "muntins": [1, 2],
+    "frameColor": "#f2f0ea",
+    "sides": {
+     "S": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1564.8, 364.8],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.1,
+     "steps": 2,
+     "door": "wood"
+    }
+   ],
+   "panels": [
+    {
+     "at": [-1562.7, 364.8],
+     "width": 1.2,
+     "heights": [0.95, 2.55],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.9,
+     "windowHeight": 1.3,
+     "sillHeight": 0.15,
+     "groupSize": 1,
+     "widthIsGroup": true,
+     "surround": ["casing"],
+     "side": "S",
+     "muntins": [1, 2],
+     "frameColor": "#f2f0ea"
+    }
+   ]
+  }
+ }
+}

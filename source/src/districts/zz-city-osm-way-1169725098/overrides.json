@@ -1,0 +1,28 @@
+{
+ "buildings": {
+  "osm:way/1169725098": {
+   "kind": "other",
+   "confirmed": ["kind", "height", "facade", "roof"],
+   "height": 5.3,
+   "entrances": [],
+   "absent": ["hvac", "towers", "signage"],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#3d4448",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#2b3033",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null
+   }
+  }
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "buildings": {
+  "osm:way/904620257": {
+   "height": 5.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "material": "roof_shingle",
+    "overhang": 0.45,
+    "yaw": -1.571,
+    "color": "#5e605f",
+    "variant": null,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1167.8,
+        957.6
+       ],
+       [
+        1181.1,
+        957.6
+       ],
+       [
+        1181.1,
+        964.8
+       ],
+       [
+        1167.8,
+        964.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5e605f",
+      "height": 2.3,
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1172,
+         962.3
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1171.8,
+        964.8
+       ],
+       [
+        1181.1,
+        964.8
+       ],
+       [
+        1181.1,
+        969.2
+       ],
+       [
+        1171.8,
+        969.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#5e605f",
+      "height": 0.7,
+      "overhang": 0.3,
+      "elements": [],
+      "slopeYaw": 3.142
+     },
+     "levels": 1,
+     "facade": {
+      "features": []
+     }
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 0.008,
+     "kind": "portico",
+     "count": 2,
+     "order": "tuscan",
+     "height": 2.4,
+     "diameter": 0.22,
+     "spacing": 2.2,
+     "depth": 1.5,
+     "material": "wood",
+     "color": "#f0eee8",
+     "pediment": true
+    }
+   ]
+  }
+ }
+}

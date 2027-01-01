@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/546424221": {
+   "height": 3.1,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.7,
+    "yaw": 0,
+    "color": "#7a6656",
+    "overhang": 0.4,
+    "parapet": 0
+   },
+   "facade": {
+    "color": "#c9c2b0",
+    "bays": 2,
+    "bayWidth": 2.9,
+    "sillHeight": 0.95,
+    "windowHeight": 1.35
+   },
+   "entrances": [
+    {
+     "at": [
+      -1607.2,
+      300.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "gables": [
+    {
+     "side": "N",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.6,
+     "windowHeight": 0.6,
+     "sillHeight": 0.15,
+     "muntins": [
+      1,
+      2
+     ]
+    }
+   ]
+  }
+ }
+}

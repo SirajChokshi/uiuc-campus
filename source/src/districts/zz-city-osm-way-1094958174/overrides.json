@@ -1,0 +1,157 @@
+{
+ "buildings": {
+  "osm:way/1094958174": {
+   "kind": "utility",
+   "height": 6.3,
+   "floorHeight": null,
+   "absent": ["hvac", "signage"],
+   "roof": {"shape": "gabled", "height": 1.5, "yaw": 0, "material": "roof_metal", "color": "#dcdcd6"},
+   "facade": {"features": ["no_clutter", "no_sign"]},
+   "parts": [
+    {"kind": "main", "polygon": [[[-1540, 2482.0], [-1521.5, 2482.2], [-1521.6, 2494.9], [-1540, 2494.66]]], "minHeight": 0, "height": 6.3, "levels": 1, "roof": {"shape": "gabled", "height": 1.5, "yaw": 0, "material": "roof_metal", "color": "#dcdcd6", "overhang": 0.2, "elements": []}, "facade": {"color": "#cfc6b2"}},
+    {
+     "kind": "other",
+     "polygon": [[[-1565.2, 2491.6], [-1559.1, 2491.6], [-1559.1, 2494.4], [-1565.2, 2494.4]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#c4c0b8", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#8c5a40", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1558.98, 2491.6], [-1553.0, 2491.6], [-1553.0, 2494.4], [-1558.98, 2494.4]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#bdb9b0", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#80503a", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1552.88, 2491.6], [-1546.6, 2491.6], [-1546.6, 2494.5], [-1552.88, 2494.5]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#c8c4bc", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#7d3a30", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1546.48, 2491.6], [-1540.1, 2491.6], [-1540.1, 2494.6], [-1546.48, 2494.6]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#b8b4ac", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#5f5a55", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1565.2, 2488.6], [-1559.1, 2488.6], [-1559.1, 2491.5], [-1565.2, 2491.5]]],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#c0bcb4", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#6b4a3a", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1558.98, 2488.6], [-1553.0, 2488.6], [-1553.0, 2491.5], [-1558.98, 2491.5]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#b4b0a8", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#6e5040", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1552.88, 2488.6], [-1546.6, 2488.6], [-1546.6, 2491.5], [-1552.88, 2491.5]]],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#bdb9b0", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#7a4a36", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1546.48, 2488.6], [-1540.1, 2488.6], [-1540.1, 2491.5], [-1546.48, 2491.5]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#7a5044", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#8c5a40", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1556.0, 2476.4], [-1553.9, 2476.4], [-1553.9, 2482.4], [-1556.0, 2482.4]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#7a5a48", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#80503a", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1556.0, 2482.5], [-1553.9, 2482.5], [-1553.9, 2488.5], [-1556.0, 2488.5]]],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#6a5044", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#7d3a30", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1553.8, 2476.4], [-1551.8, 2476.4], [-1551.8, 2482.4], [-1553.8, 2482.4]]],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#8a6450", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#5f5a55", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1553.8, 2482.5], [-1551.8, 2482.5], [-1551.8, 2488.5], [-1553.8, 2488.5]]],
+     "minHeight": 0,
+     "height": 7.8,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#6e4c3c", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#6b4a3a", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1543.4, 2484.6], [-1540.1, 2484.6], [-1540.1, 2488.5], [-1543.4, 2488.5]]],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "corrugated", "color": "#6e4c3c", "parapet": 0, "elements": []},
+     "facade": {"material": "corrugated", "color": "#6e5040", "trimColor": "#4a403a", "windowStyle": "none", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}}
+    }
+   ],
+   "entrances": [{"yaw": 3.129, "kind": "garage", "treatment": "flush", "width": 4, "height": 4.2, "door": "overhead", "at": [-1535.5, 2495.0], "main": true}, {"yaw": 3.129, "kind": "garage", "treatment": "flush", "width": 4, "height": 4.2, "door": "overhead", "at": [-1527.0, 2495.1]}],
+   "bands": [],
+   "panels": [
+    {"part": 1, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#86604a", "windowStyle": "none"},
+    {"part": 1, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#c4c0b8", "windowStyle": "none"},
+    {"part": 2, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#7d3a30", "windowStyle": "none"},
+    {"part": 2, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#bdb9b0", "windowStyle": "none"},
+    {"part": 3, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#6b4a3a", "windowStyle": "none"},
+    {"part": 3, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#c8c4bc", "windowStyle": "none"},
+    {"part": 4, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#9a948a", "windowStyle": "none"},
+    {"part": 4, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#b8b4ac", "windowStyle": "none"},
+    {"part": 5, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#c0bcb4", "windowStyle": "none"},
+    {"part": 6, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#8c5a40", "windowStyle": "none"},
+    {"part": 6, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#b4b0a8", "windowStyle": "none"},
+    {"part": 7, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#bdb9b0", "windowStyle": "none"},
+    {"part": 8, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#7d3a30", "windowStyle": "none"},
+    {"part": 8, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#7a5044", "windowStyle": "none"},
+    {"part": 9, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#6b4a3a", "windowStyle": "none"},
+    {"part": 9, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#7a5a48", "windowStyle": "none"},
+    {"part": 10, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#6a5044", "windowStyle": "none"},
+    {"part": 11, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#8a6450", "windowStyle": "none"},
+    {"part": 12, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#8c5a40", "windowStyle": "none"},
+    {"part": 12, "side": "all", "heights": [5.2, 7.8], "material": "corrugated", "color": "#6e4c3c", "windowStyle": "none"},
+    {"part": 13, "side": "all", "heights": [2.6, 5.2], "material": "corrugated", "color": "#6e4c3c", "windowStyle": "none"}
+   ]
+  }
+ }
+}

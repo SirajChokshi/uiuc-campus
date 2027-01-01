@@ -1,0 +1,23 @@
+{
+ "hero": "hero_japan_house",
+ "revision": "2026-12-29T16:10:32Z",
+ "level": 2,
+ "file": "modules/farshells/hero_japan_house@2026-12-29T16-10-32Z.bin",
+ "bytes": 42088,
+ "print": {
+  "tris": 1122,
+  "box": [
+   -14.08,
+   -2.6,
+   -22.2,
+   13.29,
+   7.51,
+   17.64
+  ],
+  "area": 1439.2
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_japan_house model (2026-12-29T16:10:32Z) of the game's asset library, whose credits list its parts"
+ }
+}

@@ -1,0 +1,147 @@
+{
+ "buildings": {
+  "osm:way/904620155": {
+   "height": 5.6,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        929.4,
+        962.5
+       ],
+       [
+        941.1,
+        962.5
+       ],
+       [
+        941.1,
+        970.2
+       ],
+       [
+        929.4,
+        970.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#4a4a4a",
+      "overhang": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        925.8,
+        960.9
+       ],
+       [
+        929.4,
+        960.9
+       ],
+       [
+        929.4,
+        967.7
+       ],
+       [
+        925.8,
+        967.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#4a4a4a",
+      "overhang": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        930.2,
+        960.9
+       ],
+       [
+        937.5,
+        960.9
+       ],
+       [
+        937.5,
+        962.5
+       ],
+       [
+        930.2,
+        962.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.8,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#4a4a4a",
+      "overhang": 0.25,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "windowWidth": 1.2,
+    "bayWidth": 3.8
+   },
+   "columns": [
+    {
+     "kind": "portico",
+     "order": "tuscan",
+     "count": 2,
+     "height": 2.7,
+     "diameter": 0.25,
+     "spacing": 2.0,
+     "depth": 1.5,
+     "material": "wood",
+     "color": "#f2f0ea",
+     "pediment": true
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      933.85,
+      960.4
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "portico",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,271 @@
+{
+ "buildings": {
+  "osm:way/387284197": {
+   "height": 3.0,
+   "levels": 1,
+   "floorHeight": null,
+   "absent": [
+    "chimney",
+    "hvac",
+    "signage"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#34363a",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "sandstone",
+    "color": "#c9b89a",
+    "trimMaterial": "paint",
+    "trimColor": "#eeece6",
+    "frameColor": "#eeece6",
+    "windowStyle": "none",
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_porch",
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        986.8,
+        870.7
+       ],
+       [
+        991.9,
+        870.7
+       ],
+       [
+        991.9,
+        878.7
+       ],
+       [
+        986.8,
+        878.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        983.8,
+        867.8
+       ],
+       [
+        988.1,
+        867.8
+       ],
+       [
+        988.1,
+        870.7
+       ],
+       [
+        983.8,
+        870.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.85,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        983.8,
+        870.7
+       ],
+       [
+        986.8,
+        870.7
+       ],
+       [
+        986.8,
+        878.7
+       ],
+       [
+        983.8,
+        878.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        988.1,
+        868.9
+       ],
+       [
+        990.4,
+        868.9
+       ],
+       [
+        990.4,
+        870.7
+       ],
+       [
+        988.1,
+        870.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        991.9,
+        870.7
+       ],
+       [
+        994.3,
+        870.7
+       ],
+       [
+        994.3,
+        878.7
+       ],
+       [
+        991.9,
+        878.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.05,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        977.9,
+        870.4
+       ],
+       [
+        983.8,
+        870.4
+       ],
+       [
+        983.8,
+        878.6
+       ],
+       [
+        977.9,
+        878.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#34363a",
+      "parapet": 0,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      990.9,
+      869.8
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "flush",
+     "steps": 2,
+     "width": 0.95,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#1e1d1c"
+    },
+    {
+     "at": [
+      980.85,
+      869.9
+     ],
+     "yaw": 0,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.3,
+     "door": "overhead",
+     "doorColor": "#a8232e"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "buildings": {
+  "osm:way/904628627": {
+   "confirmed": ["roof","parts"],
+   "height": 6.4,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {"shape":"hipped","height":2.6,"material":"roof_shingle","color":"#6e4a40","overhang":0.6,"yaw":-1.571,"variant":null},
+   "facade": {"features":["no_porch"],"ground":null,"trimColor":"#e8e2d4","windowStyle":"punched","windowWidth":1.0,"windowHeight":1.6,"bayWidth":3.4,"sillHeight":0.9,"glazing":null,"groupSize":null,"widthIsGroup":null,"muntins":[1,2]},
+   "parts": [
+    {"polygon":[[[1331.2,118],[1341.7,118],[1341.7,126.3],[1331.2,126.3]]],"minHeight":0,"height":6.4,"kind":"main","roof":{"shape":"hipped","height":2.6,"material":"roof_shingle","color":"#6e4a40","overhang":0.6,"yaw":-1.571,"elements":[{"kind":"solar","count":8,"at":[1336.5,124.3]}]},"levels":2},
+    {"polygon":[[[1331.3,126.3],[1337.7,126.3],[1337.7,130.6],[1331.3,130.6]]],"minHeight":0,"height":3.5,"kind":"addition","roof":{"shape":"gabled","height":1.3,"material":"roof_shingle","color":"#6e4a40","overhang":0.3,"yaw":0,"elements":[{"kind":"solar","count":4,"at":[1333.0,128.5]}]},"levels":1}
+   ],
+   "entrances": [
+    {"at":[1338.7,117.4],"yaw":0.009,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

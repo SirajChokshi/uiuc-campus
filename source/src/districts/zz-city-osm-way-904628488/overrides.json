@@ -1,0 +1,165 @@
+{
+ "buildings": {
+  "osm:way/904628488": {
+   "height": 6.5,
+   "levels": 2,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.5,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1150.5,
+       86
+      ]
+     },
+     {
+      "kind": "solar",
+      "count": 1,
+      "at": [
+       1149.6,
+       88.3
+      ]
+     }
+    ],
+    "color": "#8a8b8a",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1143.5,
+        81.0
+       ],
+       [
+        1155.7,
+        81.0
+       ],
+       [
+        1155.7,
+        90.2
+       ],
+       [
+        1143.5,
+        90.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1150.5,
+         86
+        ]
+       },
+       {
+        "kind": "solar",
+        "count": 1,
+        "at": [
+         1149.6,
+         88.3
+        ]
+       }
+      ],
+      "color": "#8a8b8a"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1145.9,
+        78.4
+       ],
+       [
+        1153.8,
+        78.4
+       ],
+       [
+        1153.8,
+        81.0
+       ],
+       [
+        1145.9,
+        81.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.6,
+      "material": "roof_shingle",
+      "elements": [],
+      "slopeYaw": 0,
+      "color": "#8a8b8a",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1150.5,
+      90.2
+     ],
+     "yaw": -3.124,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 3.142,
+     "kind": "porch_posts",
+     "count": 3,
+     "order": "tuscan",
+     "height": 2.6,
+     "diameter": 0.25,
+     "spacing": 2.6,
+     "along": 0.5,
+     "depth": 2.6,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": false
+    }
+   ],
+   "facade": {
+    "features": [
+     "shutters",
+     "porch"
+    ],
+    "bays": 5
+   },
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

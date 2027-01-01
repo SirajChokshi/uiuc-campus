@@ -1,0 +1,20 @@
+{
+ "buildings": {
+  "osm:way/904620216": {
+   "confirmed": ["facade"],
+   "height": 5.6,
+   "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 4.4, "overhang": 0.35, "yaw": -1.571, "color": "#858083", "variant": null},
+   "parts": [
+    {"polygon": [[[1039.7, 957.7], [1050.8, 957.7], [1050.8, 967.0], [1039.7, 967.0]]], "minHeight": 0, "height": 5.6, "kind": "main", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 4.4, "overhang": 0.35, "yaw": -1.571, "color": "#858083"}, "levels": 2},
+    {"polygon": [[[1034.4, 958.8], [1039.7, 958.8], [1039.7, 967.0], [1034.4, 967.0]]], "minHeight": 0, "height": 5.0, "kind": "wing", "roof": {"shape": "gabled", "material": "roof_shingle", "elements": [], "height": 3.2, "overhang": 0.3, "yaw": -1.571, "color": "#858083"}, "levels": 2},
+    {"polygon": [[[1039.7, 967.0], [1046.1, 967.0], [1046.1, 971.4], [1039.7, 971.4]]], "minHeight": 0, "height": 3.1, "kind": "wing", "roof": {"shape": "flat", "material": "roof_membrane", "elements": [], "parapet": 0.15, "color": "#4a4a4c"}, "levels": 1, "facade": {"surround": [], "features": []}},
+    {"polygon": [[[1039.8, 961.8], [1040.8, 961.8], [1040.8, 963.2], [1039.8, 963.2]]], "minHeight": 6, "height": 11.3, "kind": "chimney"}
+   ],
+   "dormers": [
+    {"part": 0, "side": "S", "at": [1043.0, 967.0], "width": 1.5, "height": 1.2, "setback": 0.8, "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 0.9, "muntins": [2, 2]},
+    {"part": 0, "side": "S", "at": [1046.0, 967.0], "width": 1.5, "height": 1.2, "setback": 0.8, "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 0.9, "muntins": [2, 2]},
+    {"part": 0, "side": "S", "at": [1049.0, 967.0], "width": 1.5, "height": 1.2, "setback": 0.8, "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 0.9, "muntins": [2, 2]}
+   ]
+  }
+ }
+}

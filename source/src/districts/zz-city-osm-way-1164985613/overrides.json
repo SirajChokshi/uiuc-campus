@@ -1,0 +1,48 @@
+{
+ "buildings": {
+  "osm:way/1164985613": {
+   "confirmed": [
+    "facade",
+    "height",
+    "parts"
+   ],
+   "height": 7.7,
+   "roof": {
+    "shape": "flat",
+    "material": "roof_membrane",
+    "color": "#1c1f25",
+    "parapet": 0
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#1b1e24",
+    "trimMaterial": "paint",
+    "trimColor": "#1b1e24",
+    "sides": null
+   },
+   "absent": [
+    "columns",
+    "hvac",
+    "towers"
+   ],
+   "parapets": [],
+   "signs": [],
+   "parts": [
+    {
+     "polygon": [
+      [[-17.8, 1364.4], [-16.9, 1364.4], [-16.9, 1373.4], [-17.8, 1373.4]]
+     ],
+     "minHeight": 2.8,
+     "height": 7.7,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#1c1f25",
+      "parapet": 0
+     }
+    }
+   ]
+  }
+ }
+}

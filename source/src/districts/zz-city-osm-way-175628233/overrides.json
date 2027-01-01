@@ -1,0 +1,274 @@
+{
+ "buildings": {
+  "osm:way/175628233": {
+   "height": 3.5,
+   "levels": 1,
+   "floorHeight": null,
+   "front": 0,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.8,
+    "yaw": 1.5708,
+    "material": "roof_shingle",
+    "color": "#5e6062",
+    "overhang": 0.45,
+    "variant": null
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.1,
+    "windowHeight": 1.1,
+    "bayWidth": 4.3,
+    "sillHeight": 1.3,
+    "muntins": [1, 1],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#e6e6e1",
+    "material": "siding",
+    "color": "#9a9e9c",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e6e1",
+    "plinth": {
+     "material": "concrete",
+     "color": "#8d8b86",
+     "height": 0.25
+    },
+    "features": [
+     "no_clutter"
+    ],
+    "bays": null,
+    "glazing": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [574.6, 206.6],
+       [605.45, 206.6],
+       [605.45, 218.6],
+       [574.6, 218.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.5,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "yaw": 1.5708,
+      "material": "roof_shingle",
+      "color": "#5e6062",
+      "overhang": 0.45,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.1,
+      "windowHeight": 1.1,
+      "bayWidth": 4.3,
+      "sillHeight": 1.3,
+      "muntins": [1, 1],
+      "surround": [
+       "casing"
+      ],
+      "frameColor": "#e6e6e1",
+      "material": "siding",
+      "color": "#9a9e9c",
+      "trimMaterial": "paint",
+      "trimColor": "#e6e6e1",
+      "plinth": {
+       "material": "concrete",
+       "color": "#8d8b86",
+       "height": 0.25
+      },
+      "features": [
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [586.15, 202.65],
+       [596.55, 202.65],
+       [596.55, 222.0],
+       [586.15, 222.0]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.5,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.6,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5e6062",
+      "overhang": 0.45,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.1,
+      "windowHeight": 1.1,
+      "bayWidth": 7.5,
+      "sillHeight": 1.3,
+      "muntins": [1, 1],
+      "surround": [
+       "casing"
+      ],
+      "frameColor": "#e6e6e1",
+      "material": "siding",
+      "color": "#9a9e9c",
+      "trimMaterial": "paint",
+      "trimColor": "#e6e6e1",
+      "plinth": {
+       "material": "concrete",
+       "color": "#8d8b86",
+       "height": 0.25
+      },
+      "features": [
+       "no_clutter"
+      ],
+      "sides": {
+       "E": {
+        "windowStyle": "none"
+       },
+       "W": {
+        "windowStyle": "none"
+       },
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [591.35, 202.4],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "steps": 0
+    },
+    {
+     "at": [574.2, 207.6],
+     "yaw": 1.57,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#dcdcd6",
+     "steps": 0
+    },
+    {
+     "at": [597.6, 218.9],
+     "yaw": 3.14,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#dcdcd6",
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "part": 1,
+     "at": [587.9, 202.65],
+     "width": 2.0,
+     "heights": [1.0, 2.7],
+     "material": "siding",
+     "color": "#9a9e9c",
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.1,
+     "bays": 1,
+     "muntins": [1, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e6e6e1"
+    },
+    {
+     "part": 1,
+     "at": [594.8, 202.65],
+     "width": 2.0,
+     "heights": [1.0, 2.7],
+     "material": "siding",
+     "color": "#9a9e9c",
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.1,
+     "bays": 1,
+     "muntins": [1, 1],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#e6e6e1"
+    },
+    {
+     "part": 1,
+     "at": [591.35, 202.65],
+     "width": 2.3,
+     "heights": [2.4, 2.95],
+     "material": "paint",
+     "color": "#e6e6e1",
+     "windowStyle": "ribbon",
+     "windowWidth": 2.3,
+     "windowHeight": 0.5,
+     "bayWidth": 0.77,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#e6e6e1"
+    },
+    {
+     "part": 1,
+     "at": [589.9, 202.65],
+     "width": 0.5,
+     "heights": [0, 3.0],
+     "depth": 0.5,
+     "material": "paint",
+     "color": "#e6e6e1",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "at": [592.8, 202.65],
+     "width": 0.5,
+     "heights": [0, 3.0],
+     "depth": 0.5,
+     "material": "paint",
+     "color": "#e6e6e1",
+     "windowStyle": "none"
+    }
+   ],
+   "canopies": [
+    {
+     "part": 1,
+     "side": "N",
+     "at": [591.35, 202.65],
+     "width": 3.6,
+     "height": 3.0,
+     "depth": 0.6,
+     "fascia": 0.45,
+     "material": "paint",
+     "color": "#e6e6e1",
+     "undersideColor": "#e6e6e1"
+    }
+   ],
+   "confirmed": [
+    "facade",
+    "roof",
+    "front"
+   ]
+  }
+ }
+}

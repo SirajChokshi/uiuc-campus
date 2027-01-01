@@ -1,0 +1,95 @@
+{
+ "buildings": {
+  "osm:way/897350601": {
+   "height": 6.3,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 2.8,
+    "material": "roof_shingle",
+    "color": "#6f7276",
+    "overhang": 0.4,
+    "yaw": 1.5708
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [1455.4, 713.7],
+       [1466.0, 713.7],
+       [1466.0, 723.1],
+       [1455.4, 723.1]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#6f7276",
+      "overhang": 0.4,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [1465.4, 720.3]
+       }
+      ],
+      "yaw": 1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1459.7, 709],
+       [1468.2, 709],
+       [1468.2, 713.7],
+       [1459.7, 713.7]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.0,
+      "material": "roof_shingle",
+      "color": "#6f7276",
+      "overhang": 0.3,
+      "elements": [],
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1466.0, 713.7],
+       [1468.2, 713.7],
+       [1468.2, 723.1],
+       [1466.0, 723.1]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.6,
+      "material": "roof_shingle",
+      "color": "#6f7276",
+      "overhang": 0.2,
+      "slopeYaw": -1.5708,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none"
+     }
+    }
+   ]
+  }
+ }
+}

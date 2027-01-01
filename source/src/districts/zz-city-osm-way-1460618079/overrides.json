@@ -1,0 +1,36 @@
+{
+ "buildings": {
+  "osm:way/1460618079": {
+   "confirmed": ["roof"],
+   "height": 4.3,
+   "floorHeight": 4.3,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.5,
+    "material": "roof_shingle",
+    "color": "#6b645e",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#cfc3a8",
+    "trimMaterial": "cast_stone",
+    "trimColor": "#d8cfbc"
+   },
+   "columns": [
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [-1466.8, 510.45],
+     "yaw": 1.584,
+     "count": 2,
+     "spacing": 6.8,
+     "diameter": 0.45,
+     "height": 4.3,
+     "material": "brick_red",
+     "color": "#7a4c42"
+    }
+   ]
+  }
+ }
+}

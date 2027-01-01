@@ -1,0 +1,159 @@
+{
+ "buildings": {
+  "osm:way/897350582": {
+   "style": "american_foursquare",
+   "height": 6.6,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        993.3,
+        585.3
+       ],
+       [
+        1004.2,
+        585.3
+       ],
+       [
+        1004.2,
+        601.2
+       ],
+       [
+        993.3,
+        601.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5c5a5f",
+      "overhang": 0.5,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1004.2,
+        585.3
+       ],
+       [
+        1006.9,
+        585.3
+       ],
+       [
+        1006.9,
+        601.2
+       ],
+       [
+        1004.2,
+        601.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.7,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#5c5a5f",
+      "overhang": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1002.75,
+        597.4
+       ],
+       [
+        1003.6500000000001,
+        597.4
+       ],
+       [
+        1003.6500000000001,
+        598.6
+       ],
+       [
+        1002.75,
+        598.6
+       ]
+      ]
+     ],
+     "minHeight": 5,
+     "height": 9.3,
+     "kind": "chimney",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#8a4a38"
+     }
+    }
+   ],
+   "facade": {
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 2.0,
+    "windowHeight": 1.5,
+    "bayWidth": 4.2,
+    "sillHeight": 1.0,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f0ea",
+    "features": [],
+    "glazing": null,
+    "sides": {
+     "S": {
+      "bays": 2,
+      "bayWidth": 5.0
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      996.25,
+      601.7
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "portico",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#e2e0d6"
+    }
+   ]
+  }
+ }
+}

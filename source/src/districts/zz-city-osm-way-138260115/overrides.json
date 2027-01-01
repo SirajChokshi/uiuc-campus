@@ -1,0 +1,30 @@
+{
+ "buildings": {
+  "osm:way/138260115": {
+   "confirmed": ["facade","roof","parts"],
+   "height": 8.8,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {"shape": "flat", "material": "membrane_dark", "color": "#6a6b6d", "parapet": 0, "overhang": 0, "elements": []},
+   "facade": {"material": "concrete", "color": "#c9b796", "trimMaterial": "concrete", "trimColor": "#a9a294", "windowStyle": "none", "features": ["no_sign","no_clutter","no_cornice"]},
+   "absent": ["chimney","signage","hvac"],
+   "parts": [
+    {
+     "polygon": [
+      [[425.6,1654.3],[425.8,1631.7],[471.3,1632],[471.1,1654.6]]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "kind": "main",
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "membrane_dark", "color": "#6a6b6d", "parapet": 0, "overhang": 0, "elements": []}
+    }
+   ],
+   "entrances": [
+    {"at": [471.6,1646.5], "yaw": -1.562, "main": true, "treatment": "flush", "width": 1.8, "height": 2.3, "door": "metal", "doorColor": "#4a4743"},
+    {"at": [425.7,1643.6], "yaw": 1.562, "kind": "service", "treatment": "flush", "width": 3.6, "height": 3.6, "door": "overhead", "doorColor": "#8d8f8e", "steps": 0},
+    {"at": [425.7,1647.0], "yaw": 1.562, "kind": "service", "treatment": "flush", "width": 1.1, "height": 2.2, "door": "metal", "doorColor": "#5b5a55", "steps": 0}
+   ]
+  }
+ }
+}

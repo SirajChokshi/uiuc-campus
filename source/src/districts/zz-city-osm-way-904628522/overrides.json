@@ -1,0 +1,20 @@
+{
+ "buildings": {
+  "osm:way/904628522": {
+   "confirmed": ["roof","parts"],
+   "height": 3.5,
+   "floorHeight": null,
+   "columns": [],
+   "roof": {"shape":"gabled","height":2.4,"material":"roof_shingle","color":"#3e4044","overhang":0.35,"yaw":0},
+   "facade": {"bays":null,"features":["shutters","no_porch"]},
+   "parts": [
+    {"polygon":[[[1489.1,75.2],[1495.4,75.2],[1495.4,87.5],[1489.1,87.5]]],"minHeight":0,"height":3.5,"kind":"main","roof":{"shape":"gabled","height":2.4,"material":"roof_shingle","color":"#3e4044","overhang":0.35,"yaw":0,"elements":[{"kind":"chimney","at":[1492.5,82.5]}]},"levels":1},
+    {"polygon":[[[1492.3,80.4],[1498.4,80.4],[1498.4,87.5],[1492.3,87.5]]],"minHeight":0,"height":3.5,"kind":"wing","roof":{"shape":"gabled","height":2.3,"material":"roof_shingle","color":"#3e4044","overhang":0.35,"yaw":-1.571},"levels":1},
+    {"polygon":[[[1495.4,75.2],[1498.4,75.2],[1498.4,80.4],[1495.4,80.4]]],"minHeight":0,"height":3.2,"kind":"addition","roof":{"shape":"skillion","height":0.6,"material":"roof_shingle","color":"#3e4044","overhang":0.2,"yaw":-1.571,"slopeYaw":0},"levels":1}
+   ],
+   "entrances": [
+    {"at":[1493.6,88.0],"yaw":-3.142,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

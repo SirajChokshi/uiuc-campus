@@ -1,0 +1,100 @@
+{
+ "buildings": {
+  "osm:way/556874144": {
+   "roof": {
+    "parapet": 0.35,
+    "elements": []
+   },
+   "facade": {
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [
+     "sill"
+    ],
+    "windowWidth": 1.1,
+    "windowHeight": 1.25,
+    "sides": {
+     "N": {
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "windowWidth": 1.1,
+      "windowHeight": 1.25,
+      "features": []
+     },
+     "E": {
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "windowWidth": 1.1,
+      "windowHeight": 1.25,
+      "features": []
+     },
+     "W": {
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [
+       "sill"
+      ],
+      "windowWidth": 1.1,
+      "windowHeight": 1.25,
+      "features": []
+     }
+    },
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8e8a",
+     "height": 0.4
+    }
+   },
+   "balconies": [],
+   "entrances": [
+    {
+     "at": [
+      534.2,
+      -601.2
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "wood",
+     "doorColor": "#4a4f55"
+    },
+    {
+     "at": [
+      540.15,
+      -609.8
+     ],
+     "yaw": -1.5708,
+     "treatment": "canopy",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 2,
+     "door": "wood",
+     "doorColor": "#4a4f55",
+     "canopy": {
+      "width": 3.6,
+      "depth": 1.2,
+      "fascia": 0.2,
+      "color": "#e6e5df",
+      "material": "paint"
+     }
+    }
+   ]
+  }
+ }
+}

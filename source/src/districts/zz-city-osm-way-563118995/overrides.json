@@ -1,0 +1,39 @@
+{
+ "buildings": {
+  "osm:way/563118995": {
+   "height": 4.0,
+   "roof": {"shape": "flat", "material": "corrugated", "color": "#a3a5a3", "parapet": 0.2, "elements": []},
+   "absent": ["hvac", "chimney"],
+   "parts": [
+    {"kind": "main", "polygon": [[[-1306.3, 1719.4], [-1306.2, 1705.1], [-1285.3, 1705.2], [-1285.4, 1719.5]]], "minHeight": 0, "height": 4.0, "levels": 1},
+    {
+     "kind": "other",
+     "polygon": [[[-1296.7, 1709.8999999999999], [-1295.8999999999999, 1709.8999999999999], [-1295.8999999999999, 1710.7], [-1296.7, 1710.7]]],
+     "minHeight": 4.0,
+     "height": 4.5,
+     "levels": 1,
+     "roof": {"shape": "pyramidal", "height": 0.25, "material": "roof_metal", "color": "#8d8f8e", "overhang": 0.1, "elements": []},
+     "facade": {"material": "metal_panel", "color": "#8d8f8e", "windowStyle": "none", "sides": {"N": {"material": "metal_panel", "color": "#8d8f8e"}, "E": {"material": "metal_panel", "color": "#8d8f8e"}, "W": {"material": "metal_panel", "color": "#8d8f8e"}}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1300.2, 1713.8999999999999], [-1299.3999999999999, 1713.8999999999999], [-1299.3999999999999, 1714.7], [-1300.2, 1714.7]]],
+     "minHeight": 4.0,
+     "height": 4.5,
+     "levels": 1,
+     "roof": {"shape": "pyramidal", "height": 0.25, "material": "roof_metal", "color": "#8d8f8e", "overhang": 0.1, "elements": []},
+     "facade": {"material": "metal_panel", "color": "#8d8f8e", "windowStyle": "none", "sides": {"N": {"material": "metal_panel", "color": "#8d8f8e"}, "E": {"material": "metal_panel", "color": "#8d8f8e"}, "W": {"material": "metal_panel", "color": "#8d8f8e"}}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1294.6000000000001, 1713.8999999999999], [-1293.8, 1713.8999999999999], [-1293.8, 1714.7], [-1294.6000000000001, 1714.7]]],
+     "minHeight": 4.0,
+     "height": 4.5,
+     "levels": 1,
+     "roof": {"shape": "pyramidal", "height": 0.25, "material": "roof_metal", "color": "#8d8f8e", "overhang": 0.1, "elements": []},
+     "facade": {"material": "metal_panel", "color": "#8d8f8e", "windowStyle": "none", "sides": {"N": {"material": "metal_panel", "color": "#8d8f8e"}, "E": {"material": "metal_panel", "color": "#8d8f8e"}, "W": {"material": "metal_panel", "color": "#8d8f8e"}}}
+    }
+   ]
+  }
+ }
+}

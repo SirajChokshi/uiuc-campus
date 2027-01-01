@@ -1,0 +1,23 @@
+{
+ "hero": "hero_david_kinley",
+ "revision": "2026-12-29T15:29:54Z",
+ "level": 2,
+ "file": "modules/farshells/hero_david_kinley@2026-12-29T15-29-54Z.bin",
+ "bytes": 200387,
+ "print": {
+  "tris": 1893,
+  "box": [
+   -15.66,
+   -3.2,
+   -47.09,
+   21.25,
+   25.9,
+   49.03
+  ],
+  "area": 12120.6
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_david_kinley model (2026-12-29T15:29:54Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

@@ -1,0 +1,207 @@
+{
+ "buildings": {
+  "osm:way/897350596": {
+   "facade": {
+    "windowsAboveCover": true,
+    "features": [
+     "chimney"
+    ]
+   },
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.9,
+    "yaw": -1.571,
+    "color": "#3c3e44",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1317.5,
+        789.9
+       ],
+       [
+        1328.5,
+        789.9
+       ],
+       [
+        1328.5,
+        800.0
+       ],
+       [
+        1317.5,
+        800.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#3c3e44",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1334.65,
+        798.16
+       ],
+       [
+        1332.86,
+        799.95
+       ],
+       [
+        1330.34,
+        799.95
+       ],
+       [
+        1328.55,
+        798.16
+       ],
+       [
+        1328.55,
+        795.64
+       ],
+       [
+        1330.34,
+        793.85
+       ],
+       [
+        1332.86,
+        793.85
+       ],
+       [
+        1334.65,
+        795.64
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.4,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 2.4,
+      "material": "roof_metal",
+      "color": "#6f8a8c",
+      "overhang": 0.3,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "windowWidth": 1.0,
+      "windowHeight": 1.5,
+      "sillHeight": 1.0,
+      "bayWidth": 2.4
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1328.0,
+        795.8
+       ],
+       [
+        1329.5,
+        795.8
+       ],
+       [
+        1329.5,
+        798.0
+       ],
+       [
+        1328.0,
+        798.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#3c3e44",
+      "parapet": 0.1,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1334.4,
+        796.8
+       ],
+       [
+        1337.9,
+        796.8
+       ],
+       [
+        1337.9,
+        802.0
+       ],
+       [
+        1334.4,
+        802.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.0,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#3c3e44",
+      "overhang": 0.35,
+      "elements": []
+     }
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ],
+   "entrances": [
+    {
+     "at": [
+      1324.0,
+      789.4
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

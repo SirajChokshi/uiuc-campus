@@ -1,0 +1,23 @@
+{
+ "hero": "hero_igb",
+ "revision": "2026-12-29T02:43:32Z",
+ "level": 2,
+ "file": "modules/farshells/hero_igb@2026-12-29T02-43-32Z.bin",
+ "bytes": 128098,
+ "print": {
+  "tris": 1198,
+  "box": [
+   -28.69,
+   -3.2,
+   -52.16,
+   28.74,
+   27.2,
+   52.25
+  ],
+  "area": 13462.1
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_igb model (2026-12-29T02:43:32Z) of the game's asset library, whose credits list its parts"
+ }
+}

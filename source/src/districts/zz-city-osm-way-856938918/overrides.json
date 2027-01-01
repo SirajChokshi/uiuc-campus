@@ -1,0 +1,46 @@
+{
+ "buildings": {
+  "osm:way/856938918": {
+   "roof": {"material": "roof_metal", "color": "#c9cccb", "overhang": 0.25, "height": 2.1},
+   "facade": {
+    "material": "corrugated",
+    "color": "#e2e2dc",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#a9adae",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {"at": [239.6, 1807.7], "yaw": 0, "kind": "garage", "treatment": "flush", "width": 3.6, "height": 3.8, "door": "overhead", "doorColor": "#ecebe6"},
+    {
+     "at": [238.5, 1826.7],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#ecebe6",
+     "main": true
+    },
+    {"at": [242.8, 1826.7], "yaw": 3.1416, "treatment": "flush", "width": 1.0, "height": 2.15, "door": "metal", "doorColor": "#d9d8d2"}
+   ],
+   "absent": ["signage", "hvac"],
+   "height": 5.5,
+   "floorHeight": 5.5,
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 0.6,
+     "sillHeight": 0.73,
+     "bays": 1,
+     "muntins": [1, 4],
+     "frameColor": "#a9adae",
+     "glassColor": "#4a4d50"
+    }
+   ],
+   "front": 3.1416
+  }
+ }
+}

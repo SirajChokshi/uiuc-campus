@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/904628524": {
+   "height": 5.8,
+   "roof": {"height": 3.4},
+   "gables": [
+    {"side": "S", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.1, "sillHeight": 0.4, "muntins": [3, 2]}
+   ],
+   "floorHeight": null
+  }
+ }
+}

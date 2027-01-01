@@ -1,0 +1,10 @@
+{"buildings": {"osm:way/1081537644": {
+  "roof": {"shape":"flat","material":"roof_metal","color":"#55585c","parapet":0,"elements":[]},
+  "facade": {"material":"metal_panel","color":"#4a4e52","windowStyle":"none"},
+  "parts": [
+   {"polygon":[[[-1257.2,-879.9],[-1256.8,-881.3],[-1244.3,-877.6],[-1244.8,-876.1]]],"minHeight":2.85,"height":3.2,"kind":"main","levels":1,"roof":{"shape":"flat","material":"roof_metal","color":"#55585c","parapet":0,"elements":[]}}
+  ],
+  "columns": [
+   {"kind":"colonnade","order":"square","diameter":0.12,"material":"metal_panel","color":"#4a4e52","part":0,"at":[-1250.645,-879.157],"yaw":2.844,"count":6,"spacing":2.47}
+  ]
+}}}

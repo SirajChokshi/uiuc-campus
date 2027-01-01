@@ -1,0 +1,88 @@
+{
+  "buildings": {
+    "osm:way/151319469": {
+      "confirmed": ["entrances", "roof.material"],
+      "facade": {"color": "#a05c46", "sides": null, "features": ["no_sign"], "plinth": {"height": 0}},
+      "parts": [
+        {
+          "polygon": [
+            [
+              [1191.08, 1813.14],
+              [1194.77, 1815.27],
+              [1194.77, 1819.53],
+              [1191.08, 1821.66],
+              [1191.08, 1825.92],
+              [1187.39, 1828.05],
+              [1183.7, 1825.92],
+              [1180.01, 1828.05],
+              [1176.32, 1825.92],
+              [1172.0, 1825.3],
+              [1172.0, 1815.63],
+              [1172.63, 1815.27],
+              [1176.32, 1813.14],
+              [1176.32, 1808.88],
+              [1180.01, 1806.75],
+              [1183.7, 1808.88],
+              [1187.39, 1806.75],
+              [1191.08, 1808.88]
+            ]
+          ],
+          "minHeight": 0,
+          "height": 3.3,
+          "roof": {"shape": "hipped", "height": 1.7, "yaw": -1.571, "material": "membrane_white", "color": "#cccecb"},
+          "facade": {
+            "material": "brick_red",
+            "color": "#a05c46",
+            "windowStyle": "punched",
+            "windowWidth": 0.7,
+            "windowHeight": 1.6,
+            "sillHeight": 0.95,
+            "bayWidth": 4.2,
+            "muntins": [1, 2],
+            "surround": [],
+            "frameColor": "#efede7",
+            "recessDepth": 0.12,
+            "bays": null,
+            "glazing": null,
+            "features": ["no_clutter", "no_cornice", "no_sign"],
+            "plinth": {"height": 0}
+          },
+          "kind": "main",
+          "levels": 1
+        },
+        {
+          "polygon": [
+            [
+              [1171.6, 1815.9],
+              [1172.5, 1815.4],
+              [1172.5, 1825.3],
+              [1171.6, 1825.3],
+              [1171.6, 1828.8],
+              [1154.6, 1829.3],
+              [1154.6, 1813.9],
+              [1167.6, 1813.4]
+            ]
+          ],
+          "minHeight": 0,
+          "height": 5.5,
+          "roof": {"shape": "flat", "material": "membrane_white", "color": "#d8dad9", "parapet": 0.4, "elements": []},
+          "facade": {"material": "brick_red", "color": "#a05c46", "features": ["no_clutter"]},
+          "kind": "addition",
+          "levels": 1
+        }
+      ],
+      "panels": [
+        {"part": 0, "at": [1192.92, 1820.6], "width": 4.3, "windowStyle": "none"},
+        {"part": 0, "at": [1185.55, 1826.99], "width": 4.3, "windowStyle": "none"},
+        {"part": 0, "at": [1185.55, 1807.82], "width": 4.3, "windowStyle": "none"},
+        {"part": 0, "at": [1191.08, 1811.01], "width": 4.3, "windowStyle": "none"},
+        {"part": 0, "at": [1174.2, 1825.3], "width": 4.4, "windowStyle": "none"}
+      ],
+      "entrances": [
+        {"at": [1174.47, 1814.2], "yaw": 0.524, "main": true, "treatment": "flush", "width": 1.8, "height": 2.3, "door": "glass"},
+        {"at": [1189.6, 1808.03], "yaw": -0.524, "treatment": "flush", "width": 1, "height": 2.2, "door": "glazed_wood", "doorColor": "#ebe9e2"},
+        {"at": [1154.6, 1823.0], "yaw": 1.571, "treatment": "flush", "width": 1.8, "height": 2.2, "door": "metal", "doorColor": "#6b6e70"}
+      ]
+    }
+  }
+}

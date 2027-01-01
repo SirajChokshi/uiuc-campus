@@ -1,0 +1,76 @@
+{
+ "buildings": {
+  "osm:way/406516976": {
+   "confirmed": ["facade", "roof"],
+   "height": 6.9,
+   "levels": 2,
+   "floorHeight": null,
+   "groundFloorHeight": null,
+   "absent": ["hvac"],
+   "roof": {
+    "shape": "gabled",
+    "variant": null,
+    "height": 4.7,
+    "yaw": 0,
+    "color": "#6a6c6c",
+    "overhang": 0.4,
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "none",
+    "muntins": [1, 2],
+    "windowWidth": 0.95,
+    "windowHeight": 1.7,
+    "bayWidth": 3.6,
+    "sillHeight": 1.0,
+    "bays": null,
+    "glazing": null,
+    "surround": [],
+    "features": ["no_sign", "no_clutter", "no_porch", "no_cornice"],
+    "sides": null,
+    "plinth": {
+     "material": "brick_brown",
+     "color": "#7a5a48",
+     "height": 0.6
+    }
+   },
+   "parts": [
+    {
+     "polygon": [[[740.1,-145.5],[745.1,-145.5],[745.1,-133.1],[737.0,-133.1],[737.0,-143.8],[740.1,-143.8]]],
+     "minHeight": 0,
+     "height": 6.9,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6c6c",
+      "elements": [],
+      "height": 4.7,
+      "overhang": 0.4,
+      "yaw": 0
+     },
+     "levels": 2
+    }
+   ],
+   "gables": [],
+   "panels": [],
+   "bands": [],
+   "dormers": [],
+   "bayWindows": [],
+   "entrances": [
+    {
+     "at": [740.85, -145.5],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "steps": 4,
+     "main": true,
+     "door": "glazed_wood",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "columns": null
+  }
+ }
+}

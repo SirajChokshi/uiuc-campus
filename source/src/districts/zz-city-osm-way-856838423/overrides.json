@@ -1,0 +1,70 @@
+{
+ "buildings": {
+  "osm:way/856838423": {
+   "confirmed": ["facade", "roof"],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4a4b4d",
+    "parapet": 0.4,
+    "elements": []
+   },
+   "absent": ["hvac"],
+   "facade": {
+    "material": "brick_brown",
+    "color": "#7a4f40",
+    "trimMaterial": "steel",
+    "trimColor": "#3a3a3c",
+    "windowStyle": "none",
+    "features": ["no_clutter", "no_sign"],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": null,
+     "S": null,
+     "W": null
+    }
+   },
+   "entrances": [
+    {
+     "at": [-265.3, 1112.2],
+     "yaw": -1.546,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#3b3f45"
+    },
+    {
+     "at": [-265.6, 1100.5],
+     "yaw": -1.546,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#3b3f45"
+    },
+    {
+     "at": [-282.4, 1111.9],
+     "yaw": 1.595,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#3b3f45"
+    },
+    {
+     "at": [-280.2, 1096],
+     "yaw": 0.025,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#3b3f45"
+    }
+   ]
+  }
+ }
+}

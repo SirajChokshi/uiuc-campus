@@ -1,0 +1,228 @@
+{
+ "buildings": {
+  "osm:way/1374550515": {
+   "kind": "utility",
+   "height": 6.0,
+   "levels": 1,
+   "floorHeight": 6.0,
+   "groundFloorHeight": 6.0,
+   "absent": [
+    "chimney",
+    "columns",
+    "towers"
+   ],
+   "facade": {
+    "material": "stucco",
+    "color": "#b09a7e",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#a8947a",
+    "windowStyle": "none",
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ]
+   },
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#b9bab7",
+    "parapet": 0.35,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [
+       975.3,
+       -1083.5
+      ]
+     }
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        966.4,
+        -1101.3
+       ],
+       [
+        975.2,
+        -1101.5
+       ],
+       [
+        980.7,
+        -1101.3
+       ],
+       [
+        980.7,
+        -1096.9
+       ],
+       [
+        986.4,
+        -1097
+       ],
+       [
+        986.5,
+        -1086.2
+       ],
+       [
+        987.1,
+        -1070.5
+       ],
+       [
+        988.2,
+        -1070.5
+       ],
+       [
+        988.2,
+        -1069.2
+       ],
+       [
+        989,
+        -1069.2
+       ],
+       [
+        989,
+        -1061.9
+       ],
+       [
+        985.7,
+        -1061.8
+       ],
+       [
+        985.8,
+        -1056.9
+       ],
+       [
+        967.1,
+        -1056.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 1
+    }
+   ],
+   "columns": [],
+   "bands": [],
+   "openings": [
+    {
+     "kind": "tuck_under",
+     "at": [
+      971.1,
+      -1056.66
+     ],
+     "width": 5.9,
+     "depth": 20,
+     "height": 4.1,
+     "posts": 0
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      976.45,
+      -1056.75
+     ],
+     "width": 2.75,
+     "heights": [
+      0.6,
+      4.1
+     ],
+     "material": "glass",
+     "color": "#262a2d",
+     "windowStyle": "curtain",
+     "bayWidth": 1.375,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#b9bcbe",
+     "depth": -0.12
+    },
+    {
+     "at": [
+      980.1,
+      -1056.81
+     ],
+     "width": 2.75,
+     "heights": [
+      0.6,
+      4.1
+     ],
+     "material": "glass",
+     "color": "#262a2d",
+     "windowStyle": "curtain",
+     "bayWidth": 1.375,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#b9bcbe",
+     "depth": -0.12
+    },
+    {
+     "at": [
+      983.75,
+      -1056.87
+     ],
+     "width": 2.75,
+     "heights": [
+      0.6,
+      4.1
+     ],
+     "material": "glass",
+     "color": "#262a2d",
+     "windowStyle": "curtain",
+     "bayWidth": 1.375,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#b9bcbe",
+     "depth": -0.12
+    },
+    {
+     "side": "all",
+     "heights": [
+      4.1,
+      6.35
+     ],
+     "material": "stucco",
+     "color": "#a8947a",
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      976.6,
+      -1101.45
+     ],
+     "yaw": -0.035,
+     "main": true,
+     "kind": "service",
+     "treatment": "flush",
+     "door": "metal",
+     "doorColor": "#6f6a62",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0
+    }
+   ],
+   "signs": [],
+   "confirmed": [
+    "kind",
+    "facade.color",
+    "entrances"
+   ]
+  }
+ }
+}

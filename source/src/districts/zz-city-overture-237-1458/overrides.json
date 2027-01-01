@@ -1,0 +1,43 @@
+{
+ "buildings": {
+  "overture:237_-1458": {
+   "front": -3.14,
+   "roof": {
+    "height": 1.5,
+    "color": "#8a847c"
+   },
+   "facade": {
+    "sides": {
+     "S": null,
+     "E": {
+      "material": "siding",
+      "color": "#8f9aa0",
+      "windowStyle": "sparse",
+      "windowWidth": 0.9,
+      "windowHeight": 0.8,
+      "bayWidth": 7,
+      "sillHeight": 1.2,
+      "glazing": 0.04,
+      "frameColor": "#f0eee8",
+      "glassColor": "#56636c"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      237.0,
+      -1453.7
+     ],
+     "yaw": -3.14,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.6,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,153 @@
+{
+ "buildings": {
+  "osm:way/897350443": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 6.7,
+   "levels": 2,
+   "groundFloorHeight": 3.5,
+   "floorHeight": 3.2,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.9,
+    "yaw": 0,
+    "color": "#66686a"
+   },
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "sillHeight": 0.95,
+    "windowHeight": 1.6,
+    "bayWidth": 4.2,
+    "muntins": [
+     1,
+     2
+    ],
+    "sides": {
+     "N": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "widthIsGroup": false,
+      "windowWidth": 1.05,
+      "windowHeight": 1.6,
+      "sillHeight": 0.85,
+      "bayWidth": 2.8,
+      "bays": 3,
+      "muntins": [
+       1,
+       2
+      ],
+      "glazing": null,
+      "surround": [
+       "casing",
+       "sill"
+      ],
+      "frameColor": "#f0eee8"
+     }
+    }
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1458.0,
+        639.3
+       ],
+       [
+        1466.4,
+        639.3
+       ],
+       [
+        1466.4,
+        643.8
+       ],
+       [
+        1467.8,
+        643.8
+       ],
+       [
+        1467.8,
+        654.2
+       ],
+       [
+        1455.4,
+        654.2
+       ],
+       [
+        1455.4,
+        643.3
+       ],
+       [
+        1458.0,
+        643.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.7,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.9,
+      "material": "roof_shingle",
+      "color": "#66686a",
+      "overhang": 0.5,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1459.0,
+         644.8
+        ]
+       },
+       {
+        "kind": "chimney",
+        "at": [
+         1460.0,
+         648.7
+        ]
+       }
+      ],
+      "yaw": 0
+     }
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      1467.1,
+      643.8
+     ],
+     "width": 1.4,
+     "heights": [
+      0.5,
+      6.7
+     ],
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1462.2,
+      638.8
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 3,
+     "height": 2.15,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

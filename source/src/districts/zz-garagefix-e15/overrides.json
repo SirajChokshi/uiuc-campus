@@ -1,0 +1,16 @@
+{
+  "buildings": {
+    "osm:way/1168776675": {
+      "interim": true,
+      "entrances": [
+        {"at": [-423.8, 785.1], "yaw": 0.01, "name": "Vehicle entrance", "kind": "garage", "width": 6, "height": 3.5, "main": true},
+        {"at": [-502.3, 785.5], "yaw": 0, "name": "Northwest stair", "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glass", "steps": 0}
+      ],
+      "parts": [
+        {"polygon": [[[-505.3, 786.4], [-414.8, 785.5], [-414.7, 792.6], [-412.6, 792.6], [-412.3, 820.2], [-420.6, 820.3], [-420.6, 823.6], [-498.2, 824.4], [-498.3, 820.5], [-504.9, 820.6]]], "minHeight": 0, "height": 12, "roof": {"shape": "flat", "material": "concrete", "color": "#c8c8c5", "elements": [], "parapet": 0.5}, "kind": "main", "levels": 3},
+        {"polygon": [[[-505.7, 786.0], [-499, 786.0], [-499, 793.4], [-505.7, 793.4]]], "minHeight": 0, "height": 15, "roof": {"shape": "flat", "material": "concrete", "color": "#a8a296", "elements": [], "parapet": 0.2}, "facade": {"material": "glass", "color": "#4a5a62", "windowStyle": "curtain", "bayWidth": 1.1, "frameColor": "#2f3438", "glassColor": "#3f4e56", "trimMaterial": "metal_panel", "trimColor": "#a8a296", "windowHeight": 3.6, "sillHeight": 0.05, "windowWidth": 1.1, "muntins": [1, 2], "surround": [], "glazing": 0.95, "features": []}, "kind": "tower", "levels": 4},
+        {"polygon": [[[-419.6, 785.3], [-414.5, 785.3], [-414.5, 792.3], [-419.6, 792.3]]], "minHeight": 0, "height": 15, "roof": {"shape": "flat", "material": "concrete", "color": "#a8a296", "elements": [], "parapet": 0.2}, "facade": {"material": "glass", "color": "#4a5a62", "windowStyle": "curtain", "bayWidth": 1.1, "frameColor": "#2f3438", "glassColor": "#3f4e56", "trimMaterial": "metal_panel", "trimColor": "#a8a296", "windowHeight": 3.6, "sillHeight": 0.05, "windowWidth": 1.1, "muntins": [1, 2], "surround": [], "glazing": 0.95, "features": []}, "kind": "tower", "levels": 4}
+      ]
+    }
+  }
+}

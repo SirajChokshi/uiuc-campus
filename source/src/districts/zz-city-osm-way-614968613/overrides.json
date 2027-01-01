@@ -1,0 +1,19 @@
+{"buildings": {
+  "osm:way/614968613": {
+   "confirmed": ["levels","facade"],
+   "height": 3.9,
+   "levels": 1,
+   "floorHeight": 3.9,
+   "roof": {"material":"roof_membrane","color":"#77736c","parapet":0.15,"elements":[]},
+   "facade": {"material":"stucco","color":"#8c8883","windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"frameColor":null,"glassColor":null,"ground":null,"trimMaterial":"metal_panel","trimColor":"#3a3836","features":["no_cornice","no_clutter"],"plinth":{"height":0},"sides":{"N":{"material":"stucco","color":"#8c8883","windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"frameColor":null,"glassColor":null,"ground":null},"S":{"material":"stucco","color":"#8c8883","windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"frameColor":null,"glassColor":null,"ground":null},"W":{"material":"stucco","color":"#8c8883","windowStyle":"none"}}},
+   "entrances": [
+    {"at":[-1014.8,-874.1],"yaw":-1.855,"main":true,"treatment":"flush","width":1.1,"steps":0,"height":2.2,"door":"glazed_wood","doorColor":"#4a4f55"}
+   ],
+   "panels": [
+    {"side":"E","span":[0.19,0.45],"heights":[1.0,2.9],"windowWidth":2.4,"windowHeight":1.7,"sillHeight":0.1,"muntins":[2,1],"surround":[],"frameColor":"#b4b8ba","recessDepth":0.15,"material":"stucco","color":"#8c8883","windowStyle":"punched","bays":1}
+   ],
+   "bands": [
+    {"height":3.85,"thickness":0.2,"depth":0.08,"material":"metal_panel","color":"#3a3836"}
+   ]
+  }
+}}

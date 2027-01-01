@@ -1,0 +1,23 @@
+{
+ "hero": "hero_eceb",
+ "revision": "2026-12-29T15:49:14Z",
+ "level": 2,
+ "file": "modules/farshells/hero_eceb@2026-12-29T15-49-14Z.bin",
+ "bytes": 210292,
+ "print": {
+  "tris": 1750,
+  "box": [
+   -55.15,
+   -3,
+   -33.81,
+   42.59,
+   32.4,
+   52.12
+  ],
+  "area": 33747.7
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_eceb model (2026-12-29T15:49:14Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

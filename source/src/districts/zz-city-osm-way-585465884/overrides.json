@@ -1,0 +1,40 @@
+{
+ "buildings": {
+  "osm:way/585465884": {
+   "confirmed": ["facade","height"],
+   "height": 10.4,
+   "groundFloorHeight": 4.6,
+   "roof": {"shape":"flat","material":"membrane_dark","color":"#3e4044","parapet":0.3,"elements":[{"kind":"skylight","at":[-1372.56,-931.1]},{"kind":"skylight","at":[-1367.8,-929.56]},{"kind":"hvac","at":[-1362.09,-927.72]},{"kind":"skylight","at":[-1356.38,-925.88]},{"kind":"skylight","at":[-1352.57,-924.65]}]},
+   "facade": {"material":"limestone","color":"#b3aa9a","trimMaterial":"limestone","trimColor":"#c2b9a8","windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"bays":null,"muntins":null,"surround":null,"features":["storefront","no_cornice","no_sign"],"plinth":{"height":0},"ground":{"material":"limestone","color":"#b3aa9a"},"sides":{"N":{"material":"brick_red","color":"#84483a","windowStyle":"none","features":["no_cornice"]},"S":{"material":"brick_red","color":"#84483a","windowStyle":"none","features":["no_cornice"]},"E":{"features":["no_cornice"]}}},
+   "bands": [
+    {"at":[-1380.85,-933.6],"width":7.81,"side":"W","height":8.55,"thickness":0.25,"depth":0.24,"material":"limestone","color":"#c2b9a8"}
+   ],
+   "parapets": [],
+   "signs": [
+    {"text":"PRECISION","style":"window","at":[-1380.92,-935.45],"side":"W","color":"#8a8276","background":"#aaa191","width":2.6,"height":0.5,"mountHeight":8.95,"font":"sans","lit":false,"keep":true},
+    {"text":"GRAPHICS","style":"window","at":[-1380.78,-931.7],"side":"W","color":"#8a8276","background":"#aaa191","width":2.6,"height":0.5,"mountHeight":8.95,"font":"sans","lit":false,"keep":true}
+   ],
+   "panels": [
+    {"at":[-1380.92,-935.45],"width":2.2,"side":"W","heights":[4.6,8.55],"material":"limestone","color":"#b3aa9a","windowStyle":"arched","windowWidth":1.8,"windowHeight":2.8,"sillHeight":0.7,"groupSize":1,"widthIsGroup":true,"surround":["sill","keystone","casing"],"muntins":[2,2],"bays":1,"frameColor":"#2e2c2a","glassColor":"#3c464d"},
+    {"at":[-1380.78,-931.7],"width":2.2,"side":"W","heights":[4.6,8.55],"material":"limestone","color":"#b3aa9a","windowStyle":"arched","windowWidth":1.8,"windowHeight":2.8,"sillHeight":0.7,"groupSize":1,"widthIsGroup":true,"surround":["sill","keystone","casing"],"muntins":[2,2],"bays":1,"frameColor":"#2e2c2a","glassColor":"#3c464d"},
+    {"at":[-1380.99,-937.2],"width":0.6,"side":"W","heights":[4.6,10.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.16},
+    {"at":[-1380.99,-937.15],"width":0.7,"side":"W","heights":[7.15,7.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.28},
+    {"at":[-1380.85,-933.55],"width":0.6,"side":"W","heights":[4.6,10.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.16},
+    {"at":[-1380.85,-933.55],"width":0.8,"side":"W","heights":[7.15,7.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.28},
+    {"at":[-1380.71,-930.0],"width":0.6,"side":"W","heights":[4.6,10.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.16},
+    {"at":[-1380.71,-930.05],"width":0.7,"side":"W","heights":[7.15,7.4],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.28},
+    {"at":[-1380.92,-935.38],"width":2.65,"side":"W","heights":[9.7,10.1],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.12},
+    {"at":[-1380.78,-931.78],"width":2.56,"side":"W","heights":[9.7,10.1],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.12},
+    {"at":[-1380.99,-937.15],"width":0.7,"side":"W","heights":[0,4.6],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.15},
+    {"at":[-1380.71,-929.95],"width":0.5,"side":"W","heights":[0,4.6],"material":"limestone","color":"#c2b9a8","windowStyle":"none","depth":0.15},
+    {"at":[-1380.85,-933.5],"width":6.61,"side":"W","heights":[0,3.2],"material":"paint","color":"#1e1d1c","windowStyle":"curtain","windowHeight":2.7,"sillHeight":0.4,"bayWidth":2.2,"frameColor":"#1e1d1c","glassColor":"#3c464d","muntins":[1,1],"surround":[]},
+    {"at":[-1380.85,-933.5],"width":6.61,"side":"W","heights":[3.2,4.1],"material":"paint","color":"#1e1d1c","windowStyle":"curtain","windowHeight":0.75,"sillHeight":0.08,"bayWidth":2.2,"frameColor":"#6a6c70","glassColor":"#8a8e94","muntins":[8,3],"surround":[]},
+    {"at":[-1380.85,-933.5],"width":6.61,"side":"W","heights":[4.1,4.6],"material":"paint","color":"#1e1d1c","windowStyle":"none"},
+    {"at":[-1380.32,-929.58],"width":0.8,"side":"S","heights":[3.2,10.4],"material":"limestone","color":"#b3aa9a","windowStyle":"none"}
+   ],
+   "entrances": [
+    {"at":[-1381.3,-932.6],"yaw":1.609,"main":true,"treatment":"flush","width":1,"steps":0,"height":2.4,"door":"glass","doorColor":"#1e1d1c"}
+   ]
+  }
+ }
+}

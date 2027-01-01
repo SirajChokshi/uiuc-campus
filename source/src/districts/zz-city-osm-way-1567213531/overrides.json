@@ -1,0 +1,42 @@
+{
+ "buildings": {
+  "osm:way/1567213531": {
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "overhang": 0.3,
+    "height": 1.5,
+    "color": "#5c5e5c"
+   },
+   "facade": {
+    "plinth": {
+     "material": "concrete",
+     "color": "#8f8b83",
+     "height": 0.15
+    },
+    "trimMaterial": "wood",
+    "trimColor": "#ecebe4",
+    "material": "siding",
+    "color": "#74879a"
+   },
+   "entrances": [
+    {
+     "at": [
+      970.8,
+      676.7
+     ],
+     "yaw": 0.018,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.4,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

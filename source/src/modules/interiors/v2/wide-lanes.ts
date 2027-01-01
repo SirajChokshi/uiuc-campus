@@ -1,0 +1,20 @@
+import * as campusoffice from './wide-campusoffice.ts';
+import * as office from './wide-office.ts';
+import * as tradeoffice from './wide-tradeoffice.ts';
+import * as living from './wide-living.ts';
+import * as wash from './wide-wash.ts';
+import * as meet from './wide-meet.ts';
+import * as teach from './wide-teach.ts';
+import * as store from './wide-store.ts';
+import * as trade from './wide-trade.ts';
+import * as play from './wide-play.ts';
+import * as bed from './wide-bed.ts';
+import * as kitchen from './wide-kitchen.ts';
+import * as laboffice from './wide-laboffice.ts';
+import * as campuswash from './wide-campuswash.ts';
+import * as homestore from './wide-homestore.ts';
+import * as rest from './wide-rest.ts';
+import { enrol } from './wide-roll.ts';
+
+export const LANES = { campusoffice, office, tradeoffice, living, wash, meet, teach, store, trade, play, bed, kitchen, laboffice, campuswash, homestore, rest };
+enrol(LANES);

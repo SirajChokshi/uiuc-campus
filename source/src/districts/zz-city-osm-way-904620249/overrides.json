@@ -1,0 +1,151 @@
+{
+ "buildings": {
+  "osm:way/904620249": {
+   "height": 5.4,
+   "levels": 2,
+   "floorHeight": 2.7,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.6,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       783,
+       920.5
+      ]
+     }
+    ],
+    "color": "#5a4a40",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        779.0,
+        916.0
+       ],
+       [
+        789.2,
+        916.0
+       ],
+       [
+        789.2,
+        925.1
+       ],
+       [
+        779.0,
+        925.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.6,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         783,
+         920.5
+        ]
+       }
+      ],
+      "color": "#5a4a40"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        789.2,
+        916.0
+       ],
+       [
+        791.2,
+        916.0
+       ],
+       [
+        791.2,
+        925.1
+       ],
+       [
+        789.2,
+        925.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.9,
+      "material": "roof_shingle",
+      "elements": [],
+      "slopeYaw": -1.571,
+      "color": "#5a4a40",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "gables": [
+    {
+     "side": "all",
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.3,
+     "part": 0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      784.1,
+      925.1
+     ],
+     "yaw": 3.133,
+     "main": true,
+     "treatment": "portico",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 3.142,
+     "kind": "portico",
+     "count": 2,
+     "order": "tuscan",
+     "height": 2.6,
+     "diameter": 0.25,
+     "spacing": 2.2,
+     "along": 0.5,
+     "depth": 1.6,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": true
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

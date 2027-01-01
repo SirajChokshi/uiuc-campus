@@ -1,0 +1,14 @@
+{
+ "buildings": {
+  "overture:1577_1718": {
+   "confirmed": ["roof.yaw"],
+   "roof": {"yaw": -1.725, "height": 1.7, "color": "#66645f"},
+   "facade": {
+    "plinth": {"material": "concrete", "color": "#8f8b83", "height": 0.2}
+   },
+   "entrances": [
+    {"at": [1582.84, 1719.52], "yaw": -1.725, "kind": "garage", "treatment": "flush", "width": 4.9, "height": 2.1, "door": "overhead", "main": true}
+   ]
+  }
+ }
+}

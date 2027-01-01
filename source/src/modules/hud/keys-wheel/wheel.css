@@ -1,0 +1,62 @@
+
+.gcw { --d: min(72vmin, 860px); --y: calc(50% - 2.5vmin); position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.gcw-veil { position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--y), rgba(5, 8, 15, 0.72) 0, rgba(5, 8, 15, 0.55) calc(var(--d) * 0.45), rgba(5, 8, 15, 0.22) calc(var(--d) * 0.95), rgba(5, 8, 15, 0.12) 100%); }
+.gcw-stage { position: absolute; left: 50%; top: var(--y); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); font-size: calc(var(--d) / 40); }
+.gcw-dial { position: absolute; inset: 0; }
+.gcw-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.gcw-halo { fill: rgba(6, 10, 18, 0.42); stroke: rgba(190, 210, 240, 0.14); stroke-width: 1.5; }
+.gcw-disc { fill: url(#gcw-hubfill); fill-opacity: 0.96; stroke: rgba(190, 210, 240, 0.2); stroke-width: 2; }
+
+.gcw-face { fill: url(#gcw-face); stroke: rgba(190, 210, 240, 0.16); stroke-width: 1.5; stroke-linejoin: round; }
+.gcw-fill { opacity: 0; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.gcw-edge { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.gcw-mark { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; opacity: 0; }
+.gcw-glyph { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gcw-label { fill: #e4e9f1; font: 700 22px var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.gcw-freq { fill: #a6b2c4; font: 600 17px var(--display); letter-spacing: 0.08em; }
+.gcw-badge rect { fill: #f5f7fb; stroke: #0b111e; stroke-width: 2; }
+.gcw-badge text { fill: #0d1320; font: 700 16px var(--sans); }
+.gcw-eq rect { fill: var(--c); transform-box: fill-box; transform-origin: 50% 100%; animation: gcw-eq 0.7s ease-in-out infinite alternate; }
+.gcw-eq rect:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.55s; transform: scaleY(0.6); }
+.gcw-eq rect:nth-child(3) { animation-delay: -0.5s; animation-duration: 0.8s; transform: scaleY(0.8); }
+@keyframes gcw-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+
+.gcw-cell.on .gcw-mark { opacity: 1; }
+.gcw-cell.on .gcw-fill { opacity: 0.28; stroke-opacity: 0.5; }
+.gcw-cell.sel .gcw-fill { opacity: 1; stroke-opacity: 1; }
+.gcw-cell.sel .gcw-edge { opacity: 1; }
+.gcw-cell.sel .gcw-glyph { stroke: #fff; stroke-width: 2; }
+.gcw-cell.sel .gcw-label, .gcw-cell.sel .gcw-freq { fill: #fff; }
+.gcw-cell.sel .gcw-eq rect { fill: #fff; }
+.gcw-cell.off .gcw-glyph { stroke: #7d8798; opacity: 0.55; }
+.gcw-cell.off .gcw-label { fill: #7d8798; }
+.gcw-cell.off .gcw-badge { opacity: 0.45; }
+.gcw-cell.off.sel .gcw-fill { fill: rgba(160, 172, 190, 0.2); stroke: rgba(190, 200, 215, 0.6); }
+.gcw-cell.off.sel .gcw-edge { stroke: #8b95a5; }
+.gcw-cell.off.sel .gcw-glyph { stroke: #c3cad6; opacity: 0.9; }
+.gcw-cell.off.sel .gcw-label { fill: #c3cad6; }
+.gcw-cell.sure .gcw-fill { fill: var(--bad); fill-opacity: 0.7; stroke: #fff; stroke-width: 3; }
+
+.gcw-needle { color: var(--accent); }
+.gcw-needle path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+
+.gcw-hub { position: absolute; left: 50%; top: 50%; width: 14.6em; height: 14.6em; margin: -7.3em 0 0 -7.3em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35em; text-align: center; }
+.gcw-eyebrow { font: 700 1.05em/1 var(--display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--c); }
+.gcw-title { font: italic 800 2.35em/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; padding: 0 0.12em; max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
+.gcw-title.long { font-size: 1.9em; }
+.gcw-detail { font-size: max(1.18em, 12px); line-height: 1.25; color: var(--soft); text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gcw-hub.off .gcw-title { color: #c3cad6; }
+.gcw-hub.off .gcw-detail { color: #ffb3a0; }
+.gcw-hub.sure .gcw-eyebrow { color: #ff8a92; }
+.gcw-extra { display: flex; align-items: center; gap: 0.45em; margin-top: 0.25em; font-weight: 600; font-size: 1.05em; }
+
+.gcw-tabs { position: absolute; left: 50%; bottom: 100%; translate: -50% 0.6em; display: flex; align-items: center; gap: 0.4em; white-space: nowrap; font-size: max(1.1em, 12px); }
+.gcw-tab { display: inline-flex; align-items: center; gap: 0.45em; padding: 0.4em 1em; border-radius: 2px; background: rgba(9, 14, 25, 0.86); box-shadow: inset 0 0 0 1px rgba(190, 210, 240, 0.16); color: var(--muted); font: 700 1.2em/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; }
+.gcw-tab.on { background: var(--accent-fill); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0.3em 1em rgba(255, 95, 31, 0.3); }
+.gcw-tabs kbd { margin-left: 0.3em; }
+
+.gcw-foot { position: absolute; left: 50%; top: 100%; translate: -50% -0.6em; display: flex; gap: 1.5em; padding: 0.5em 2.6em; white-space: nowrap; font-size: max(1.1em, 12px); font-weight: 600; color: #eef2f8; background: linear-gradient(90deg, transparent, rgba(8, 12, 22, 0.82) 12%, rgba(8, 12, 22, 0.82) 88%, transparent); }
+.gcw-hint { display: inline-flex; align-items: center; gap: 0.45em; }
+
+
+.gcw-up :is(.gc-prompts, .gc-radio, .gc-banner, .gc-pins, .gc-hints) { visibility: hidden; }

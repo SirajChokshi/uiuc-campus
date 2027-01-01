@@ -1,0 +1,165 @@
+{
+ "buildings": {
+  "osm:way/618856510": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "floorHeight",
+    "front",
+    "roof",
+    "entrances"
+   ],
+   "height": 6.5,
+   "levels": 2,
+   "floorHeight": 2.9,
+   "groundFloorHeight": null,
+   "front": -1.5708,
+   "absent": [
+    "hvac",
+    "chimney",
+    "signage",
+    "columns"
+   ],
+   "columns": [],
+   "balconies": [],
+   "dormers": [],
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#64656a",
+    "overhang": 0.35,
+    "elements": [],
+    "variant": null,
+    "height": 2.3,
+    "yaw": 0
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#9ea9b8",
+    "trimMaterial": "paint",
+    "trimColor": "#eeece6",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.4,
+    "bayWidth": 3.5,
+    "sillHeight": 0.85,
+    "glazing": null,
+    "sides": null,
+    "ground": null,
+    "bays": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "frameColor": "#eeece6",
+    "surround": [],
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.5,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter",
+     "no_porch"
+    ],
+    "accent": {
+     "material": "brick_flecked",
+     "color": "#8c5040",
+     "share": 0.1
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1547.7,
+      -129.4
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.95,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#2c4436",
+     "steps": 0
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1557.2,
+        -130.8
+       ],
+       [
+        -1548.2,
+        -130.8
+       ],
+       [
+        -1548.2,
+        -121.5
+       ],
+       [
+        -1557.2,
+        -121.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#64656a",
+      "overhang": 0.35,
+      "elements": [],
+      "height": 2.3,
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1548.2,
+        -128.0
+       ],
+       [
+        -1545.7,
+        -128.0
+       ],
+       [
+        -1545.7,
+        -121.5
+       ],
+       [
+        -1548.2,
+        -121.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.75,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#64656a",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": []
+     }
+    }
+   ]
+  }
+ }
+}

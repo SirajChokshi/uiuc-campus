@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "osm:way/546428377": {
+   "confirmed": [
+    "facade"
+   ],
+   "roof": {
+    "parapet": 0.3
+   },
+   "columns": [],
+   "absent": [
+    "columns"
+   ],
+   "signs": [
+    {
+     "text": "DARK TOWER",
+     "style": "window",
+     "color": "#a33a3c",
+     "background": "#f4f2ee",
+     "yaw": -1.571,
+     "width": 0.6,
+     "height": 0.6,
+     "mountHeight": 1.7,
+     "along": 0.63
+    }
+   ],
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "sides": {
+     "N": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "bays": null,
+      "muntins": null,
+      "surround": [],
+      "features": [
+       "no_cornice"
+      ],
+      "ground": {
+       "windowStyle": "none"
+      }
+     },
+     "W": {
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "groupSize": null,
+      "widthIsGroup": null,
+      "bays": null,
+      "muntins": null,
+      "surround": [],
+      "features": [
+       "no_cornice"
+      ],
+      "ground": {
+       "windowStyle": "none"
+      }
+     },
+     "S": {
+      "material": "stucco",
+      "color": "#9a9894",
+      "features": [
+       "no_cornice"
+      ]
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      -1227.6,
+      -1072.55
+     ],
+     "span": [
+      0.0403,
+      0.9597
+     ],
+     "heights": [
+      5.5,
+      9.0
+     ],
+     "windowStyle": "arched",
+     "windowWidth": 1.1,
+     "widthIsGroup": true,
+     "windowHeight": 3.0,
+     "sillHeight": 0.2,
+     "bays": 5,
+     "surround": [],
+     "muntins": [
+      2,
+      3
+     ],
+     "frameColor": "#6e6a68",
+     "recessDepth": 0.2
+    }
+   ]
+  }
+ }
+}

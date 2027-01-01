@@ -1,0 +1,354 @@
+{
+ "buildings": {
+  "osm:way/265351154": {
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        596.8,
+        -386
+       ],
+       [
+        622,
+        -386
+       ],
+       [
+        622,
+        -371
+       ],
+       [
+        596.8,
+        -371
+       ],
+       [
+        596.8,
+        -373
+       ],
+       [
+        601.5,
+        -373
+       ],
+       [
+        601.5,
+        -380.8
+       ],
+       [
+        596.8,
+        -380.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "connector",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6d6a5c",
+      "parapet": 0.5,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_roman",
+      "color": "#d07a4c",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dcd8ce",
+      "windowStyle": "vertical",
+      "windowWidth": 2.6,
+      "windowHeight": 1.7,
+      "bayWidth": 3.4,
+      "sillHeight": 1.2,
+      "glazing": 0.4,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2a2a2a",
+      "glassColor": "#343a40",
+      "spandrelColor": "#c9b998"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        588.8,
+        -380.8
+       ],
+       [
+        588.8,
+        -386.8
+       ],
+       [
+        596.8,
+        -386.8
+       ],
+       [
+        596.8,
+        -380.8
+       ],
+       [
+        601.5,
+        -380.8
+       ],
+       [
+        601.5,
+        -373
+       ],
+       [
+        596.8,
+        -373
+       ],
+       [
+        596.8,
+        -367.5
+       ],
+       [
+        588.8,
+        -367.5
+       ],
+       [
+        588.8,
+        -373
+       ],
+       [
+        582.8,
+        -373
+       ],
+       [
+        582.8,
+        -380.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 34.6,
+     "kind": "tower",
+     "levels": 10,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5f5d62",
+      "parapet": 0.5,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_roman",
+      "color": "#d07a4c",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dcd8ce",
+      "windowStyle": "vertical",
+      "windowWidth": 2.6,
+      "windowHeight": 1.7,
+      "bayWidth": 3.4,
+      "sillHeight": 1.2,
+      "glazing": 0.4,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2a2a2a",
+      "glassColor": "#343a40",
+      "spandrelColor": "#c9b998"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        622,
+        -386
+       ],
+       [
+        658,
+        -386
+       ],
+       [
+        658,
+        -360
+       ],
+       [
+        644,
+        -360
+       ],
+       [
+        644,
+        -370
+       ],
+       [
+        622,
+        -370
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 21.8,
+     "kind": "main",
+     "levels": 6,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5f5d62",
+      "parapet": 0.5,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_roman",
+      "color": "#d07a4c",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dcd8ce",
+      "windowStyle": "vertical",
+      "windowWidth": 2.6,
+      "windowHeight": 1.7,
+      "bayWidth": 3.4,
+      "sillHeight": 1.2,
+      "glazing": 0.4,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2a2a2a",
+      "glassColor": "#343a40",
+      "spandrelColor": "#c9b998"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        640,
+        -380
+       ],
+       [
+        650,
+        -380
+       ],
+       [
+        650,
+        -373
+       ],
+       [
+        640,
+        -373
+       ]
+      ]
+     ],
+     "minHeight": 21.8,
+     "height": 25.4,
+     "kind": "penthouse",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5f5d62",
+      "parapet": 0.5,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_roman",
+      "color": "#d07a4c",
+      "trimMaterial": "cast_stone_smooth",
+      "trimColor": "#cdbfa2",
+      "windowStyle": "vertical",
+      "windowWidth": 2.6,
+      "windowHeight": 1.7,
+      "bayWidth": 3.4,
+      "sillHeight": 1.2,
+      "glazing": 0.4,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2a2a2a",
+      "glassColor": "#343a40",
+      "spandrelColor": "#c9b998"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        645.5,
+        -390.5
+       ],
+       [
+        652.3,
+        -390.5
+       ],
+       [
+        652.3,
+        -386
+       ],
+       [
+        645.5,
+        -386
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5f5d62",
+      "parapet": 0.5,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_roman",
+      "color": "#d07a4c",
+      "trimMaterial": "precast_concrete",
+      "trimColor": "#dcd8ce",
+      "windowStyle": "vertical",
+      "windowWidth": 2.6,
+      "windowHeight": 1.7,
+      "bayWidth": 3.4,
+      "sillHeight": 1.2,
+      "glazing": 0.4,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2a2a2a",
+      "glassColor": "#343a40",
+      "spandrelColor": "#c9b998"
+     }
+    }
+   ],
+   "panels": [],
+   "canopies": [],
+   "signs": [],
+   "facade": {
+    "sides": null,
+    "features": [],
+    "bays": null,
+    "color": "#d07a4c"
+   },
+   "entrances": [
+    {
+     "at": [
+      615.5,
+      -371
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 2.2,
+     "height": 2.4,
+     "door": "glass"
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "hendrick-house": {
+   "detail": {
+    "mount": "hidden"
+   }
+  }
+ }
+}

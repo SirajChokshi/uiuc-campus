@@ -1,0 +1,27 @@
+{
+ "buildings": {
+  "osm:way/1566340142": {
+   "confirmed": ["facade"],
+   "front": 1.571,
+   "facade": {
+    "material": "wood",
+    "color": "#8a3f30",
+    "trimColor": "#7a372a"
+   },
+   "entrances": [
+    {
+     "at": [711.3, 56.0],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 4.6,
+     "height": 2.2,
+     "steps": 0,
+     "main": true,
+     "kind": "garage",
+     "door": "overhead",
+     "doorColor": "#8a3f30"
+    }
+   ]
+  }
+ }
+}

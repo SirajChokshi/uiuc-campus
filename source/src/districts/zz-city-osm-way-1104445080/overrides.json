@@ -1,0 +1,82 @@
+{
+ "buildings": {
+  "osm:way/1104445080": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height",
+    "levels"
+   ],
+   "height": 2.3,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "variant": null,
+    "shape": "round",
+    "height": 2.6,
+    "material": "membrane_white",
+    "color": "#eceeee",
+    "overhang": 0,
+    "yaw": 0
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#e6e8e8",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e8e8",
+    "windowStyle": "none",
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_clutter"
+    ]
+   },
+   "gables": [
+    {
+     "material": "paint",
+     "color": "#5e5446",
+     "windowStyle": "none"
+    }
+   ],
+   "panels": [
+    {
+     "side": "S",
+     "span": [
+      0.0,
+      1.0
+     ],
+     "material": "paint",
+     "color": "#5e5446",
+     "windowStyle": "none"
+    },
+    {
+     "side": "N",
+     "span": [
+      0.0,
+      1.0
+     ],
+     "material": "paint",
+     "color": "#5e5446",
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      599.1,
+      1987.6
+     ],
+     "yaw": -3.132,
+     "kind": "gate",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.1,
+     "main": true,
+     "door": "metal",
+     "doorColor": "#5e5446"
+    }
+   ]
+  }
+ }
+}

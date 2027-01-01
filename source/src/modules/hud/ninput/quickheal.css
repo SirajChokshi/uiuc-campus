@@ -1,0 +1,6 @@
+.gc-quickheal { display: flex; align-items: center; gap: 0.5em; padding: 0.3em 0.5em 0.3em 0.35em; background: rgba(5, 8, 14, 0.82); font-size: 0.9em; font-weight: 600; white-space: nowrap; }
+.gc-quickheal-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gc-quickheal-n { display: inline-flex; align-items: center; gap: 0.25em; color: var(--good); }
+.gc-quickheal-n .gc-icon { width: 1em; height: 1em; }
+.gc .gc-phone:has(.gc-tab:nth-child(6).on) { --app: 214, 150, 96; }
+.gc .gc-phone .gc-tabs:not(:has([hidden])) button.gc-tab { font-size: 10.5px; padding-left: 0; padding-right: 0; }

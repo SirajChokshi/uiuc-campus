@@ -1,0 +1,34 @@
+{
+ "buildings": {
+  "osm:way/608406622": {
+   "confirmed": ["roof"],
+   "height": 5.2,
+   "levels": 2,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.5,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#8c8e8c",
+    "overhang": 0.4
+   },
+   "facade": {
+    "windowHeight": 1.25,
+    "sillHeight": 0.75,
+    "features": ["no_porch"]
+   },
+   "entrances": [
+    {
+     "at": [-1580.2, 418.4],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,157 @@
+{
+ "buildings": {
+  "osm:way/904620189": {
+   "height": 5.4,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.5,
+    "material": "roof_shingle",
+    "color": "#45464a",
+    "overhang": 0.4,
+    "variant": null,
+    "yaw": 0,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        947.9,
+        971.0
+       ],
+       [
+        947.9,
+        960.3
+       ],
+       [
+        956.2,
+        960.3
+       ],
+       [
+        956.2,
+        971.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "material": "roof_shingle",
+      "color": "#45464a",
+      "overhang": 0.4,
+      "yaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         952,
+         966
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        947.9,
+        975.9
+       ],
+       [
+        947.9,
+        971.0
+       ],
+       [
+        956.2,
+        971.0
+       ],
+       [
+        956.2,
+        975.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.6,
+      "material": "roof_shingle",
+      "color": "#45464a",
+      "overhang": 0.3,
+      "yaw": 0
+     },
+     "levels": 1
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.45,
+    "bayWidth": 2.9,
+    "sillHeight": 0.85,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#e6dfcf",
+    "frameColor": "#f6f3ec",
+    "features": []
+   },
+   "gables": [
+    {
+     "part": 0,
+     "side": "N",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.0,
+     "sillHeight": 0.3
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      953.3,
+      959.8
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "count": 2,
+     "spacing": 2.2,
+     "depth": 1.6,
+     "diameter": 0.26,
+     "order": "plain_round",
+     "color": "#e6dfcf"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

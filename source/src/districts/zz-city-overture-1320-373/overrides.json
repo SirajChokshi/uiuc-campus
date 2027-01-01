@@ -1,0 +1,9 @@
+{"buildings": {"overture:-1320_373": {
+ "facade": {"color":"#b9ab93","accent":null,"sides":null,"trimMaterial":"metal_panel","trimColor":"#8f8474","features":["no_sign"],"plinth":{"height":0}},
+ "panels": [
+  {"side":"all","heights":[0,2.1],"material":"corrugated","color":"#4f5256","windowStyle":"none"}
+ ],
+ "bands": [
+  {"height":2.1,"thickness":0.08,"depth":0.04,"material":"metal_panel","color":"#6d6a66"}
+ ]
+}}}

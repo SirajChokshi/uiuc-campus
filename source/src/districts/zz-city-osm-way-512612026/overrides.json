@@ -1,0 +1,151 @@
+{
+ "buildings": {
+  "osm:way/512612026": {
+   "kind": "office",
+   "confirmed": [
+    "facade",
+    "kind"
+   ],
+   "roof": {
+    "parapet": 0.7,
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 2,
+      "at": [
+       623,
+       -966.5
+      ]
+     },
+     {
+      "kind": "hvac",
+      "count": 2,
+      "at": [
+       632,
+       -966.5
+      ]
+     },
+     {
+      "kind": "hvac",
+      "count": 4,
+      "at": [
+       639,
+       -957
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#c87a5c",
+    "trimMaterial": "cast_stone",
+    "trimColor": "#d2c4b0",
+    "windowStyle": "punched",
+    "windowWidth": 2.0,
+    "windowHeight": 2.1,
+    "bayWidth": 3.2,
+    "sillHeight": 0.2,
+    "muntins": [
+     4,
+     3
+    ],
+    "surround": [
+     "sill",
+     "lintel"
+    ],
+    "recessDepth": 0.15,
+    "frameColor": "#f2f2ee",
+    "features": [
+     "no_cornice",
+     "no_sign"
+    ],
+    "ground": {
+     "material": "brick_red",
+     "color": "#c87a5c",
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "windowHeight": 3.2,
+     "bayWidth": 3.2,
+     "sillHeight": 0.2,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [
+      "transom"
+     ],
+     "recessDepth": 0.15,
+     "frameColor": "#f2f2ee"
+    },
+    "top": {
+     "material": "stucco",
+     "color": "#c4b6a6",
+     "windowStyle": "punched",
+     "windowWidth": 2.1,
+     "windowHeight": 2.5,
+     "bayWidth": 3.2,
+     "sillHeight": 0.4,
+     "muntins": [
+      2,
+      2
+     ],
+     "surround": [
+      "casing"
+     ],
+     "frameColor": "#f2f2ee"
+    },
+    "plinth": {
+     "height": 0
+    },
+    "sides": null
+   },
+   "signs": [
+    {
+     "text": "Einstein Bros. Bagels",
+     "style": "window",
+     "color": "#3b2a20",
+     "background": "#e9c46a",
+     "yaw": -0.785,
+     "width": 0.4,
+     "height": 0.4,
+     "mountHeight": 1.6
+    }
+   ],
+   "bands": [
+    {
+     "side": "all",
+     "height": 12.4,
+     "thickness": 0.4,
+     "depth": 0.1,
+     "material": "stucco",
+     "color": "#cbbdac"
+    },
+    {
+     "side": "all",
+     "height": 12.8,
+     "thickness": 0.35,
+     "depth": 0.2,
+     "material": "stucco",
+     "color": "#cbbdac"
+    },
+    {
+     "side": "all",
+     "height": 13.15,
+     "thickness": 0.35,
+     "depth": 0.3,
+     "material": "stucco",
+     "color": "#cbbdac"
+    },
+    {
+     "side": "all",
+     "height": 13.5,
+     "thickness": 0.3,
+     "depth": 0.42,
+     "material": "stucco",
+     "color": "#cbbdac"
+    }
+   ],
+   "canopies": []
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "osm:way/897350485": {
+   "height": 5.3,
+   "roof": {
+    "color": "#9a978e",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        792.4,
+        780.5
+       ],
+       [
+        803.95,
+        780.5
+       ],
+       [
+        803.95,
+        789.5
+       ],
+       [
+        792.4,
+        789.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.3,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#9a978e",
+      "overhang": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        792.5,
+        789.5
+       ],
+       [
+        799.25,
+        789.5
+       ],
+       [
+        799.25,
+        796.2
+       ],
+       [
+        792.5,
+        796.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#8a8884",
+      "parapet": 0.15,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        792.4499999999999,
+        785.0
+       ],
+       [
+        793.35,
+        785.0
+       ],
+       [
+        793.35,
+        786.2
+       ],
+       [
+        792.4499999999999,
+        786.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.4,
+     "kind": "chimney",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3e",
+      "parapet": 0.15,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#8a4a38"
+     }
+    }
+   ],
+   "facade": {
+    "features": [
+     "chimney"
+    ]
+   }
+  }
+ }
+}

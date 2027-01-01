@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/897350727": {
+   "height": 2.8,
+   "roof": {
+    "yaw": 0,
+    "height": 1.1,
+    "color": "#7c5446"
+   }
+  }
+ }
+}

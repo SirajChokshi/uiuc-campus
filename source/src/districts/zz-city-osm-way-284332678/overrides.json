@@ -1,0 +1,10 @@
+{"buildings": {"osm:way/284332678": {
+  "confirmed": ["levels"],
+  "levels": 1,
+  "floorHeight": 4.5,
+  "facade": {"windowStyle":"none","bays":null,"sides":{"E":{"windowStyle":"none"}}},
+  "panels": [
+   {"at":[-1220.1,-997.35],"yaw":2.788,"span":[0.1228,0.918],"heights":[0.4,3.1],"windowStyle":"punched","windowWidth":3.6,"windowHeight":2.4,"sillHeight":0.1,"bays":1,"surround":["transom"],"muntins":[3,1],"frameColor":"#d5d6d6","recessDepth":0.12,"material":"painted_brick","color":"#a8383a"},
+   {"at":[-1211.15,-1004.9],"yaw":-1.862,"span":[0.0646,0.9354],"heights":[1.0,2.8],"windowStyle":"punched","windowWidth":1.2,"windowHeight":1.5,"sillHeight":0.1,"bays":2,"surround":[],"muntins":[1,2],"frameColor":"#3a3a3a","material":"painted_brick","color":"#a8383a"}
+  ]
+}}}

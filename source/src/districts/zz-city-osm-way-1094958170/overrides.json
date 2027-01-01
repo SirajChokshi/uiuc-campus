@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/1094958170": {
+   "confirmed": [
+    "facade"
+   ],
+   "signs": [],
+   "entrances": [
+    {
+     "at": [-1567.2, 1877.9],
+     "yaw": 1.452,
+     "name": "Rehab Professionals",
+     "kind": "storefront",
+     "treatment": "canopy",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "main": true
+    },
+    {
+     "at": [-1554.665, 1809.385],
+     "yaw": -0.114,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#1f2426"
+    }
+   ],
+   "panels": [
+    {
+     "at": [-1554.665, 1809.385],
+     "width": 6.0,
+     "heights": [0, 3.5],
+     "material": "stucco",
+     "color": "#d9d0bf",
+     "windowStyle": "punched",
+     "windowWidth": 5.2,
+     "windowHeight": 3.0,
+     "sillHeight": 0.2,
+     "bays": 1,
+     "groupSize": 1,
+     "widthIsGroup": true,
+     "muntins": [4, 1],
+     "frameColor": "#1f2426",
+     "glassColor": "#2c353c",
+     "surround": [
+      "transom"
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "kind": "main",
+     "levels": 1,
+     "minHeight": 0,
+     "height": 4.7,
+     "polygon": [
+      [[-1568.1, 1889.3], [-1565.3, 1865.9], [-1566.7, 1865.8], [-1562.7, 1832], [-1561.6, 1832.1], [-1558.9, 1808.9], [-1549.3, 1810], [-1549.5, 1811.4], [-1544, 1812], [-1553.1, 1889.6], [-1558.7, 1889], [-1558.9, 1890.4]]
+     ],
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3c3e41",
+      "parapet": 0,
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [-1547.9, 1818]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1549.43, 1831]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1550.95, 1844]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1552.59, 1858]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1554.12, 1871]
+       },
+       {
+        "kind": "hvac",
+        "at": [-1555.76, 1885]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "other",
+     "levels": 1,
+     "minHeight": 3.5,
+     "height": 4.6,
+     "polygon": [
+      [[-1550.293, 1809.886], [-1558.9, 1808.9], [-1561.6, 1832.1], [-1562.7, 1832.0], [-1566.7, 1865.8], [-1565.3, 1865.9], [-1568.1, 1889.3], [-1559.893, 1890.281], [-1560.083, 1891.87], [-1570.475, 1890.627], [-1567.484, 1865.639], [-1568.885, 1865.541], [-1564.885, 1831.741], [-1563.785, 1831.846], [-1560.9, 1807.056], [-1550.111, 1808.297]]
+     ],
+     "roof": {
+      "shape": "flat",
+      "material": "roof_shingle",
+      "color": "#6c6e6a",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#d9d0bf",
+      "trimMaterial": "paint",
+      "trimColor": "#d9d0bf",
+      "accent": null,
+      "windowStyle": "none",
+      "features": [
+       "no_cornice"
+      ],
+      "sides": null,
+      "ground": null
+     }
+    }
+   ],
+   "roof": {
+    "color": "#3c3e41",
+    "parapet": 0
+   },
+   "facade": {
+    "color": "#8c5446",
+    "accent": null,
+    "trimColor": "#d9d0bf",
+    "features": [
+     "storefront"
+    ],
+    "windowWidth": 5.6,
+    "windowHeight": 3.0,
+    "bayWidth": 6.8,
+    "sillHeight": 0.2,
+    "bays": null,
+    "glazing": null,
+    "spandrelColor": "#d9d0bf",
+    "frameColor": "#1f2426",
+    "glassColor": "#2c353c",
+    "surround": [
+     "transom"
+    ],
+    "sides": {
+     "N": {
+      "accent": null,
+      "features": [],
+      "color": "#8c5446"
+     },
+     "E": {
+      "accent": null,
+      "features": [],
+      "color": "#8c5446"
+     },
+     "S": {
+      "accent": null,
+      "features": [],
+      "color": "#8c5446"
+     }
+    }
+   }
+  }
+ }
+}

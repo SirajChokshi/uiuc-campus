@@ -1,0 +1,36 @@
+{
+ "buildings": {
+  "osm:way/293231596": {
+   "confirmed": ["facade","parts","floorHeight"],
+   "height": 10,
+   "levels": 2,
+   "floorHeight": 4.2,
+   "roof": {"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.5},
+   "facade": {"material":"brick_tan","color":"#a8885f","trimMaterial":"limestone","trimColor":"#a39b8e","accent":null,"features":[],"sides":null,"windowStyle":"punched","windowWidth":1.7,"windowHeight":1.0,"bayWidth":2.4,"sillHeight":1.2,"glazing":null,"muntins":[3,1],"surround":[],"frameColor":"#a4acb6","glassColor":"#3b4650","recessDepth":null,"plinth":{"material":"limestone","color":"#b3a894","height":0.3}},
+   "parts": [
+    {"polygon":[[[1331.5,-84.1],[1335.4,-84.2],[1335.4,-86.4],[1371.3,-87.2],[1371.3,-85.9],[1379.1,-86.1],[1379,-87.4],[1415.9,-88.3],[1416,-85.7],[1419.6,-85.8],[1419.8,-75.2],[1416.2,-75.1],[1416.4,-65.4],[1404.6,-65.1],[1405.1,-45],[1397.9,-44.8],[1397.9,-46.3],[1380.2,-45.9],[1371.5,-45.7],[1353.9,-45.3],[1354,-44.2],[1347.6,-44],[1347.2,-64.2],[1335.9,-64],[1335.6,-74.5],[1331.8,-74.4]]],"minHeight":0,"height":10,"kind":"main","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.5,"elements":[{"kind":"hvac","count":4,"at":[1376,-63]}]}},
+    {"polygon":[[[1371.5,-48.7],[1380.3,-48.9],[1380.3,-45.0],[1371.5,-44.8]]],"minHeight":0,"height":11.6,"kind":"pavilion","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.4,"elements":[]},"facade":{"material":"brick_tan","color":"#a8885f","windowStyle":"none","plinth":{"height":0},"sides":{"S":{"material":"limestone","color":"#a39b8e","windowStyle":"none","plinth":{"height":0},"trimColor":"#a39b8e"}}}},
+    {"polygon":[[[1373.8,-44.85],[1378.0,-44.95],[1378.0,-43.85],[1373.8,-43.75]]],"minHeight":8.9,"height":11.6,"kind":"other","levels":1,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.4,"elements":[]},"facade":{"material":"limestone","color":"#a39b8e","windowStyle":"none","plinth":{"height":0},"trimColor":"#a39b8e"}},
+    {"polygon":[[[1371.5,-44.8],[1373.8,-44.85],[1373.8,-43.75],[1371.5,-43.7]]],"minHeight":0,"height":11.6,"kind":"pavilion","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.4,"elements":[]},"facade":{"material":"limestone","color":"#a39b8e","windowStyle":"none","plinth":{"height":0},"trimColor":"#a39b8e","sides":{"W":{"material":"brick_tan","color":"#a8885f","windowStyle":"none","plinth":{"height":0}}}}},
+    {"polygon":[[[1378.0,-44.95],[1380.3,-45.0],[1380.3,-43.9],[1378.0,-43.85]]],"minHeight":0,"height":11.6,"kind":"pavilion","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3a3e","parapet":0.4,"elements":[]},"facade":{"material":"limestone","color":"#a39b8e","windowStyle":"none","plinth":{"height":0},"trimColor":"#a39b8e","sides":{"E":{"material":"brick_tan","color":"#a8885f","windowStyle":"none","plinth":{"height":0}}}}}
+   ],
+   "columns": [],
+   "panels": [],
+   "bands": [
+    {"part":0,"height":8.25,"thickness":0.45,"depth":0.0,"material":"limestone","color":"#857f76"},
+    {"part":0,"height":10.25,"thickness":0.25,"depth":0.08,"material":"limestone","color":"#a39b8e"}
+   ],
+   "entrances": [
+    {"at":[1375.9,-44.5],"yaw":-3.119,"main":true,"treatment":"flush","width":3.0,"steps":3,"height":2.2,"door":"glass","doorColor":"#a4acb6","ramp":false},
+    {"at":[1337.8,-63.6],"yaw":-3.119,"treatment":"flush","width":1.8,"height":2.3,"door":"glass","doorColor":"#9aa3ad"},
+    {"at":[1333.9,-74.0],"yaw":-3.119,"treatment":"flush","width":1.8,"height":2.3,"door":"glass","doorColor":"#9aa3ad"},
+    {"at":[1418.1,-74.7],"yaw":-3.119,"treatment":"flush","width":1.8,"height":2.3,"door":"glass","doorColor":"#9aa3ad"},
+    {"at":[1416.9,-66.8],"yaw":-1.548,"treatment":"flush","width":1.1,"height":2.3,"door":"glass","doorColor":"#9aa3ad"},
+    {"at":[1375.3,-86.5],"yaw":0.023,"treatment":"recessed","width":2.4,"height":2.3,"door":"glass","doorColor":"#9aa3ad"}
+   ],
+   "signs": [
+    {"text":"URBANA SCHOOL DISTRICT / LEAL SCHOOL","style":"monument","color":"#f0f0f0","background":"#9a4a32","yaw":-3.142,"lit":true}
+   ]
+  }
+ }
+}

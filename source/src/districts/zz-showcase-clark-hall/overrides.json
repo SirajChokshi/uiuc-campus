@@ -1,0 +1,229 @@
+{
+ "buildings": {
+  "osm:way/138062541": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "height": 12.6,
+   "front": -1.5708,
+   "facade": {
+    "material": "brick_red",
+    "color": "#ac5c38",
+    "trimMaterial": "limestone",
+    "trimColor": "#fff4e0",
+    "frameColor": "#eeece6",
+    "windowStyle": "punched",
+    "muntins": [
+     4,
+     4
+    ],
+    "windowWidth": 1.35,
+    "windowHeight": 2.0,
+    "bayWidth": 3.2,
+    "recessDepth": 0.16,
+    "surround": [
+     "sill",
+     "lintel",
+     "keystone"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "sides": null,
+    "top": null,
+    "ground": null
+   },
+   "roof": {
+    "shape": "hipped",
+    "material": "standing_seam_metal",
+    "color": "#9aa0a4",
+    "height": 4.3,
+    "overhang": 0,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -566.15,
+        428.6
+       ],
+       [
+        -569.3,
+        428.6
+       ],
+       [
+        -569.3,
+        408.35
+       ],
+       [
+        -582.0,
+        408.35
+       ],
+       [
+        -582.0,
+        418.65
+       ],
+       [
+        -581.7,
+        418.65
+       ],
+       [
+        -581.7,
+        428.75
+       ],
+       [
+        -596.9,
+        428.75
+       ],
+       [
+        -596.9,
+        441.75
+       ],
+       [
+        -581.7,
+        441.75
+       ],
+       [
+        -581.7,
+        451.85
+       ],
+       [
+        -582.0,
+        451.85
+       ],
+       [
+        -582.0,
+        462.15
+       ],
+       [
+        -569.3,
+        462.15
+       ],
+       [
+        -569.3,
+        441.9
+       ],
+       [
+        -566.15,
+        441.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 12.6,
+     "kind": "main",
+     "levels": 3,
+     "roof": {
+      "shape": "hipped",
+      "material": "standing_seam_metal",
+      "color": "#9aa0a4",
+      "height": 4.3,
+      "overhang": 0,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -565.8,
+      435.25
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "name": "Main entrance",
+     "treatment": "portico",
+     "width": 1.3,
+     "height": 2.55,
+     "ramp": false,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6",
+     "steps": 4
+    },
+    {
+     "at": [
+      -582.4,
+      410.85
+     ],
+     "yaw": 1.5708,
+     "name": "Northwest door",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 1,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6"
+    },
+    {
+     "at": [
+      -583.0,
+      428.35
+     ],
+     "yaw": 0,
+     "name": "Courtyard door in the inside corner",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 4,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6"
+    },
+    {
+     "at": [
+      -597.3,
+      435.25
+     ],
+     "yaw": 1.5708,
+     "name": "West end door",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 0,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6"
+    },
+    {
+     "at": [
+      -583.0,
+      442.15
+     ],
+     "yaw": 3.1416,
+     "name": "Southwest courtyard door",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 4,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6"
+    },
+    {
+     "at": [
+      -582.4,
+      459.65
+     ],
+     "yaw": 1.5708,
+     "name": "Southwest door",
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.4,
+     "steps": 1,
+     "door": "glazed_wood",
+     "doorColor": "#eeece6"
+    }
+   ],
+   "panels": [],
+   "gables": [],
+   "bands": [],
+   "dormers": [],
+   "columns": []
+  }
+ }
+}

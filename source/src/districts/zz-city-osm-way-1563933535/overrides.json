@@ -1,0 +1,41 @@
+{
+ "buildings": {
+  "osm:way/1563933535": {
+   "roof": {
+    "color": "#7d7a73"
+   },
+   "facade": {
+    "sides": {
+     "N": {
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.0,
+      "sillHeight": 3.1,
+      "bayWidth": 3.0
+     },
+     "S": {
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.0,
+      "sillHeight": 3.1,
+      "bayWidth": 3.0
+     },
+     "E": {
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.0,
+      "sillHeight": 3.1,
+      "bayWidth": 3.0
+     },
+     "W": {
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.0,
+      "sillHeight": 3.1,
+      "bayWidth": 3.0
+     }
+    }
+   }
+  }
+ }
+}

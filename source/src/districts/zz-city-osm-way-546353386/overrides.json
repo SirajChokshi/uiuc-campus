@@ -1,0 +1,506 @@
+{
+"buildings": {
+"osm:way/546353386": {
+"style": "garden_apartment",
+"front": 0,
+"height": 8.7,
+"levels": 3,
+"parts": [
+{
+"polygon": [
+[
+[
+-804.0,
+-838.4
+],
+[
+-795.3,
+-838.4
+],
+[
+-795.3,
+-822.8
+],
+[
+-804.0,
+-822.8
+]
+]
+],
+"minHeight": 0,
+"height": 8.7,
+"kind": "main",
+"roof": {
+"material": "roof_shingle",
+"color": "#6a6966",
+"height": 2.0,
+"overhang": 0.3,
+"shape": "gabled",
+"yaw": -1.5708,
+"elements": [
+{
+"kind": "hvac",
+"at": [
+-802.65,
+-828
+]
+},
+{
+"kind": "hvac",
+"at": [
+-801.05,
+-828
+]
+},
+{
+"kind": "hvac",
+"at": [
+-798.25,
+-828
+]
+},
+{
+"kind": "hvac",
+"at": [
+-796.65,
+-828
+]
+}
+]
+},
+"levels": 3
+},
+{
+"polygon": [
+[
+[
+-811.5,
+-837.4
+],
+[
+-804.0,
+-837.4
+],
+[
+-804.0,
+-823.6
+],
+[
+-811.5,
+-823.6
+]
+]
+],
+"minHeight": 0,
+"height": 8.7,
+"kind": "wing",
+"roof": {
+"material": "roof_shingle",
+"color": "#6a6966",
+"height": 2.0,
+"overhang": 0.3,
+"shape": "skillion",
+"slopeYaw": 1.5708,
+"elements": []
+},
+"levels": 3
+},
+{
+"polygon": [
+[
+[
+-795.3,
+-837.4
+],
+[
+-787.8,
+-837.4
+],
+[
+-787.8,
+-823.6
+],
+[
+-795.3,
+-823.6
+]
+]
+],
+"minHeight": 0,
+"height": 8.7,
+"kind": "wing",
+"roof": {
+"material": "roof_shingle",
+"color": "#6a6966",
+"height": 2.0,
+"overhang": 0.3,
+"shape": "skillion",
+"slopeYaw": -1.5708,
+"elements": []
+},
+"levels": 3
+}
+],
+"roof": {
+"shape": "gabled",
+"height": 2.0,
+"color": "#6a6966",
+"overhang": 0.3
+},
+"facade": {
+"windowStyle": "paired",
+"windowWidth": 2.0,
+"widthIsGroup": true,
+"groupSize": 2,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bayWidth": 4.6,
+"muntins": [
+1,
+2
+],
+"surround": [
+"casing"
+],
+"frameColor": "#f0f0ec",
+"recessDepth": 0.12,
+"material": "siding",
+"color": "#a3a7a4",
+"trimMaterial": "paint",
+"trimColor": "#ecece8",
+"accent": null,
+"glazing": null,
+"features": [
+"no_clutter"
+],
+"plinth": {
+"height": 0.25,
+"material": "concrete",
+"color": "#9a978f"
+}
+},
+"entrances": [
+{
+"at": [
+-811.9,
+-830.4
+],
+"yaw": 1.578,
+"treatment": "flush",
+"width": 1,
+"height": 2.2,
+"steps": 0,
+"door": "glass",
+"inferred": true
+},
+{
+"at": [
+-799.65,
+-838.4
+],
+"yaw": 0,
+"main": true,
+"treatment": "recessed",
+"width": 1.1,
+"height": 2.2,
+"steps": 0,
+"door": "glass",
+"inferred": true
+}
+],
+"panels": [
+{
+"part": 1,
+"side": "N",
+"bays": 1,
+"windowStyle": "paired",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 2,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bayWidth": 4.6,
+"muntins": [
+1,
+2
+],
+"surround": [
+"casing"
+],
+"frameColor": "#f0f0ec",
+"recessDepth": 0.12
+},
+{
+"part": 1,
+"side": "S",
+"bays": 1,
+"windowStyle": "paired",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 2,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bayWidth": 4.6,
+"muntins": [
+1,
+2
+],
+"surround": [
+"casing"
+],
+"frameColor": "#f0f0ec",
+"recessDepth": 0.12
+},
+{
+"part": 2,
+"side": "N",
+"bays": 1,
+"windowStyle": "paired",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 2,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bayWidth": 4.6,
+"muntins": [
+1,
+2
+],
+"surround": [
+"casing"
+],
+"frameColor": "#f0f0ec",
+"recessDepth": 0.12
+},
+{
+"part": 2,
+"side": "S",
+"bays": 1,
+"windowStyle": "paired",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 2,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bayWidth": 4.6,
+"muntins": [
+1,
+2
+],
+"surround": [
+"casing"
+],
+"frameColor": "#f0f0ec",
+"recessDepth": 0.12
+},
+{
+"part": 0,
+"side": "N",
+"span": [
+0.39,
+0.61
+],
+"material": "siding",
+"color": "#7f8688",
+"depth": -1.1,
+"doors": true,
+"windowStyle": "punched",
+"windowWidth": 1.0,
+"windowHeight": 1.8,
+"sillHeight": 0.5,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+1
+],
+"surround": []
+},
+{
+"part": 0,
+"side": "N",
+"span": [
+0.03,
+0.37
+],
+"storeys": [
+1,
+1
+],
+"windowStyle": "punched",
+"windowWidth": 1.4,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+2
+],
+"surround": []
+},
+{
+"part": 0,
+"side": "N",
+"span": [
+0.63,
+0.97
+],
+"storeys": [
+1,
+1
+],
+"windowStyle": "punched",
+"windowWidth": 1.4,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+2
+],
+"surround": []
+},
+{
+"part": 0,
+"side": "S",
+"span": [
+0.39,
+0.61
+],
+"material": "siding",
+"color": "#7f8688",
+"depth": -1.1,
+"doors": true,
+"windowStyle": "punched",
+"windowWidth": 1.0,
+"windowHeight": 1.8,
+"sillHeight": 0.5,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+1
+],
+"surround": []
+},
+{
+"part": 0,
+"side": "S",
+"span": [
+0.03,
+0.37
+],
+"storeys": [
+1,
+1
+],
+"windowStyle": "punched",
+"windowWidth": 1.4,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+2
+],
+"surround": []
+},
+{
+"part": 0,
+"side": "S",
+"span": [
+0.63,
+0.97
+],
+"storeys": [
+1,
+1
+],
+"windowStyle": "punched",
+"windowWidth": 1.4,
+"windowHeight": 1.4,
+"sillHeight": 0.9,
+"bays": 1,
+"groupSize": 1,
+"muntins": [
+1,
+2
+],
+"surround": []
+}
+],
+"balconies": [
+{
+"part": 0,
+"side": "N",
+"kind": "loggia",
+"along": 0.2,
+"width": 2.7,
+"storeys": [
+2,
+3
+],
+"depth": 1.3,
+"rail": "bars",
+"railColor": "#5e4a3c",
+"color": "#8a8e8e"
+},
+{
+"part": 0,
+"side": "N",
+"kind": "loggia",
+"along": 0.8,
+"width": 2.7,
+"storeys": [
+2,
+3
+],
+"depth": 1.3,
+"rail": "bars",
+"railColor": "#5e4a3c",
+"color": "#8a8e8e"
+},
+{
+"part": 0,
+"side": "S",
+"kind": "loggia",
+"along": 0.2,
+"width": 2.7,
+"storeys": [
+2,
+3
+],
+"depth": 1.3,
+"rail": "bars",
+"railColor": "#5e4a3c",
+"color": "#8a8e8e"
+},
+{
+"part": 0,
+"side": "S",
+"kind": "loggia",
+"along": 0.8,
+"width": 2.7,
+"storeys": [
+2,
+3
+],
+"depth": 1.3,
+"rail": "bars",
+"railColor": "#5e4a3c",
+"color": "#8a8e8e"
+}
+],
+"gables": [
+{
+"material": "siding",
+"color": "#a3a7a4",
+"windowStyle": "none"
+}
+]
+}
+}
+}

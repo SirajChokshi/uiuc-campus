@@ -1,0 +1,44 @@
+{
+ "buildings": {
+  "overture:1414_2755": {
+   "roof": {"material": "roof_shingle", "color": "#8d8f8d", "overhang": 0.3, "height": 1.7},
+   "facade": {
+    "material": "siding",
+    "color": "#cfcac0",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#e8e6e0",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {
+     "at": [1414.2, 2759.4],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 3.3,
+     "height": 2.5,
+     "door": "overhead",
+     "doorColor": "#dcdad3",
+     "main": true
+    }
+   ],
+   "absent": ["signage", "hvac"],
+   "height": 2.9,
+   "floorHeight": 2.9,
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 0.6,
+     "sillHeight": 0.59,
+     "bays": 1,
+     "muntins": [1, 4],
+     "frameColor": "#e8e6e0",
+     "glassColor": "#4a4d50"
+    }
+   ],
+   "front": 3.1416
+  }
+ }
+}

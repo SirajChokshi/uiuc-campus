@@ -1,0 +1,101 @@
+{
+ "buildings": {
+  "osm:way/897350538": {
+   "height": 5.6,
+   "levels": 2,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.8,
+    "material": "roof_shingle",
+    "color": "#62544a",
+    "overhang": 0.5,
+    "variant": null,
+    "yaw": 0,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1025.7,
+        500
+       ],
+       [
+        1025.7,
+        490
+       ],
+       [
+        1036.2,
+        490
+       ],
+       [
+        1036.2,
+        500
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#62544a",
+      "overhang": 0.5,
+      "yaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1031,
+         496
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1036.2,
+        500
+       ],
+       [
+        1036.2,
+        490
+       ],
+       [
+        1039.2,
+        490
+       ],
+       [
+        1039.2,
+        500
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "addition",
+     "roof": {
+      "shape": "hipped",
+      "height": 1.0,
+      "material": "roof_shingle",
+      "color": "#62544a",
+      "overhang": 0.3,
+      "yaw": 0
+     },
+     "levels": 1
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

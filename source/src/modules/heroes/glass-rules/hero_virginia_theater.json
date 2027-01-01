@@ -1,0 +1,5 @@
+{
+ "materials": {"emissive_marquee": "far"},
+ "far": {"1/emissive_marquee": {"glass": [[0.5, 0, 1, 0.5], [0, 0.5, 0.5, 0.64]], "cell": [3.5, 4], "lit": 0.9},
+  "2/emissive_marquee": {"glass": [[0.5, 0, 1, 0.5], [0, 0.5, 0.5, 0.64]], "cell": [3.5, 4], "lit": 0.9}}
+}

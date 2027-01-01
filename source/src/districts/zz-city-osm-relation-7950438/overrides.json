@@ -1,0 +1,35 @@
+{
+ "buildings": {
+  "osm:relation/7950438": {
+   "height": 8.4,
+   "levels": 3,
+   "floorHeight": 2.8,
+   "roof": {"shape": "hipped", "height": 3.2, "color": "#7c7872", "overhang": 0.45},
+   "facade": {"material": "brick_tan", "color": "#c6b59c", "trimColor": "#eeece6", "accent": null, "features": [], "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.3, "bayWidth": 3.6, "sillHeight": 0.95, "bays": null, "glazing": null, "muntins": [2, 1], "surround": ["sill"], "recessDepth": 0.15, "frameColor": "#f0f0ec", "plinth": {"material": "concrete", "color": "#a39d93", "height": 0.4}},
+   "entrances": [
+    {"yaw": -3.131, "treatment": "canopy", "width": 1.6, "height": 2.2, "door": "glass", "doorColor": "#e8e6e0", "canopy": {"width": 3.0, "depth": 1.3, "fascia": 0.3, "color": "#eeece6", "posts": 2, "postColor": "#eeece6"}, "at": [512.2, -791.4], "main": true},
+    {"yaw": -3.131, "treatment": "canopy", "width": 1.6, "height": 2.2, "door": "glass", "doorColor": "#e8e6e0", "canopy": {"width": 3.0, "depth": 1.3, "fascia": 0.3, "color": "#eeece6", "posts": 2, "postColor": "#eeece6"}, "at": [530.2, -792.096]}
+   ],
+   "openings": [
+    {"at": [515.2, -826.651], "side": "N", "kind": "passage", "width": 4.5, "height": 2.4},
+    {"at": [494.5, -826.412], "side": "N", "kind": "tuck_under", "width": 17, "depth": 6, "height": 2.4, "posts": 2, "postColor": "#b4b0a8"}
+   ],
+   "panels": [
+    {"at": [516.9, -804.2], "side": "N", "material": "siding", "color": "#aeb2b2"},
+    {"at": [516.7, -815.0], "side": "S", "material": "siding", "color": "#aeb2b2"},
+    {"at": [505.8, -809.4], "side": "E", "material": "siding", "color": "#aeb2b2"},
+    {"at": [527.9, -809.8], "side": "W", "material": "siding", "color": "#aeb2b2"}
+   ],
+   "balconies": [
+    {"at": [490.8, -791.662], "side": "S", "width": 3.2, "kind": "loggia", "storeys": [1, 3], "depth": 1.7, "rail": "bars", "railColor": "#7a2a2a", "material": "concrete", "color": "#b4b0a8"},
+    {"at": [498.0, -791.741], "side": "S", "width": 3.2, "kind": "loggia", "storeys": [1, 3], "depth": 1.7, "rail": "bars", "railColor": "#7a2a2a", "material": "concrete", "color": "#b4b0a8"},
+    {"at": [505.2, -791.821], "side": "S", "width": 3.2, "kind": "loggia", "storeys": [1, 3], "depth": 1.7, "rail": "bars", "railColor": "#7a2a2a", "material": "concrete", "color": "#b4b0a8"},
+    {"at": [509.5, -804.1], "side": "N", "width": 3.2, "kind": "loggia", "storeys": [1, 3], "depth": 1.5, "rail": "light", "railColor": "#7a2a2a", "material": "concrete", "color": "#b4b0a8"},
+    {"at": [513.2, -804.1], "side": "N", "width": 3.2, "kind": "loggia", "storeys": [1, 3], "depth": 1.5, "rail": "light", "railColor": "#7a2a2a", "material": "concrete", "color": "#b4b0a8"}
+   ],
+   "signs": [
+    {"text": "1004", "style": "plaque", "at": [530.2, -792.096], "side": "S", "mount": "canopy", "width": 0.9, "height": 0.28, "color": "#3a3a3a", "background": "#eeece6", "keep": true, "lit": false}
+   ]
+  }
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "buildings": {
+  "osm:way/1519290724": {
+   "confirmed": ["facade", "roof"],
+   "style": "victorian",
+   "height": 5.9,
+   "levels": 2,
+   "roof": {
+    "variant": null,
+    "height": 2.9,
+    "color": "#5e4c46"
+   },
+   "facade": {
+    "color": "#5a3e33",
+    "trimColor": "#6a4c40",
+    "frameColor": "#cfc6b4",
+    "windowWidth": 0.9,
+    "windowHeight": 1.6,
+    "bayWidth": 3.4,
+    "sillHeight": 0.8,
+    "bays": null,
+    "surround": ["casing"],
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [[[735.8,-114.4],[747.2,-114.4],[747.2,-105.6],[735.8,-105.6]]],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5e4c46",
+      "elements": [],
+      "height": 2.9,
+      "overhang": 0.4,
+      "yaw": -1.571
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[736.8,-110.0],[743.2,-110.0],[743.2,-101.8],[736.8,-101.8]]],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5e4c46",
+      "elements": [],
+      "height": 2.3,
+      "overhang": 0.4,
+      "yaw": 0
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "gables": [
+    {
+     "material": "wood_shingle",
+     "color": "#4e362d"
+    },
+    {
+     "part": 1,
+     "side": "S",
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.9,
+     "windowHeight": 0.7
+    }
+   ],
+   "bayWindows": [
+    {
+     "part": 1,
+     "side": "S",
+     "at": [740.0, -101.8],
+     "kind": "canted",
+     "width": 3.2,
+     "depth": 0.8,
+     "storeys": [1, 2],
+     "material": "siding",
+     "color": "#5a3e33",
+     "roof": "hipped",
+     "frameColor": "#cfc6b4"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [745.2, -105.6],
+     "yaw": 3.142,
+     "treatment": "porch",
+     "width": 1,
+     "height": 2.1,
+     "steps": 3,
+     "main": true,
+     "door": "wood",
+     "doorColor": "#3a2a22"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 3.142,
+     "kind": "porch_posts",
+     "count": 2,
+     "order": "square",
+     "height": 2.4,
+     "diameter": 0.2,
+     "spacing": 3.2,
+     "depth": 3.6,
+     "material": "wood",
+     "color": "#6a4c40",
+     "pediment": false
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{"buildings": {
+  "osm:way/245340139": {
+   "confirmed": ["facade"],
+   "yearBuilt": 2012,
+   "roof": {"parapet":0.3,"elements":[{"kind":"hvac","at":[-1018.5,-953]},{"kind":"hvac","at":[-1021.5,-945]},{"kind":"solar","count":2,"at":[-1017.5,-958]}]},
+   "facade": {"color":"#ecebe6","features":["no_cornice","no_clutter"],"plinth":{"height":0},"ground":{"color":"#ecebe6","surround":[],"muntins":[1,1]},"sides":{"N":{"material":"painted_brick","color":"#ecebe6","features":["no_cornice","no_clutter"],"windowStyle":"none","ground":null},"E":{"color":"#ecebe6","features":["no_cornice","no_clutter"],"ground":{"color":"#ecebe6"}},"W":{"color":"#ecebe6","features":["no_cornice","no_clutter"],"ground":null}}},
+   "panels": [
+    {"side":"N","span":[0.0833,0.3055],"heights":[0.33,2.73],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":2.3,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"},
+    {"side":"N","span":[0.0833,0.3055],"heights":[2.73,6.83],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":4.0,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"},
+    {"side":"N","span":[0.3889,0.6111],"heights":[0.33,2.73],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":2.3,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"},
+    {"side":"N","span":[0.3889,0.6111],"heights":[2.73,6.83],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":4.0,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"},
+    {"side":"N","span":[0.6944,0.9166],"heights":[0.33,2.73],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":2.3,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"},
+    {"side":"N","span":[0.6944,0.9166],"heights":[2.73,6.83],"depth":-0.3,"material":"paint","color":"#1f2022","windowStyle":"punched","bays":1,"windowWidth":1.5,"windowHeight":4.0,"sillHeight":0.05,"muntins":[1,1],"surround":[],"frameColor":"#1f2022","glassColor":"#2c3236"}
+   ]
+  }
+}}

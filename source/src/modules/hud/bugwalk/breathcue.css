@@ -1,0 +1,7 @@
+.gc-bars.winded { position: relative; }
+.gc-bars.winded .gc-stamina { background: rgba(240, 150, 60, 0.28); }
+.gc-bars.winded .gc-stamina i { background: linear-gradient(90deg, #d9772b, #ffc06a); }
+.gc-breath-mark { display: none; position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; z-index: 1; background: #fff; }
+.gc-bars.winded .gc-breath-mark { display: block; }
+.gc-breath { position: absolute; right: 0; bottom: 100%; z-index: 2; display: flex; align-items: center; gap: 0.4em; padding: 0.2em 0.6em; white-space: nowrap; font-size: 0.9em; font-weight: 600; color: #ffc06a; background: rgba(5, 8, 14, 0.88); box-shadow: inset 2px 0 0 #f0a04a; }
+.gc-breath.ready { color: #f4f6f9; }

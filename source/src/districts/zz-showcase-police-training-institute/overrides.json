@@ -1,0 +1,13 @@
+{"buildings":{"osm:way/275865025":{
+ "confirmed":["facade","roof","levels"],
+ "height":10.6,"levels":3,"floorHeight":null,
+ "roof":{"shape":"flat","material":"membrane_dark","color":"#3e3d40","parapet":0,"elements":[]},
+ "facade":{"material":"brick_buff_mottled","color":"#d6b88e","weathering":0.5,"trimMaterial":"limestone","trimColor":"#d4c8b0",
+  "windowStyle":"punched","windowWidth":1.15,"windowHeight":1.75,"bayWidth":4,"sillHeight":0.9,"glazing":null,"groupSize":null,"widthIsGroup":null,
+  "muntins":[2,1],"surround":["sill","transom"],"frameColor":"#4a3e36","features":["no_cornice","no_sign","no_clutter"],
+  "ground":null,"sides":null,"plinth":{"height":0}},
+ "parts":[],
+ "entrances":[
+  {"at":[-517,111.4],"yaw":1.571,"main":true,"treatment":"flush","door":"metal","doorColor":"#2e2c2a","width":1.2,"height":2.3,"steps":3},
+  {"at":[-477.3,122.6],"yaw":-1.571,"treatment":"flush","door":"metal","doorColor":"#4a4440","width":1.8,"height":2.2,"ramp":true}],
+ "signs":[],"absent":["chimney","hvac","signage"]}}}

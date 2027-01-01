@@ -1,0 +1,33 @@
+{
+  "buildings": {
+    "osm:way/245340105": {
+      "facade": {
+        "material": "brick_red",
+        "color": "#c4644a",
+        "features": ["no_cornice", "no_sign"],
+        "sides": {
+          "N": {"material": "brick_red", "color": "#c4644a", "surround": ["sill"], "trimMaterial": "brick_red", "trimColor": "#a85440"},
+          "E": {"material": "brick_red", "color": "#c4644a", "surround": ["sill"], "trimMaterial": "brick_red", "trimColor": "#a85440"},
+          "S": {"material": "brick_red", "color": "#c4644a", "surround": ["sill"], "trimMaterial": "brick_red", "trimColor": "#a85440"}
+        },
+        "plinth": {"material": "concrete", "color": "#9a958c", "height": 0.2}
+      },
+      "entrances": [{"at": [-972.6, -1029.7], "yaw": 0, "main": true, "treatment": "flush", "width": 1.1, "steps": 0, "inferred": true, "height": 2.2, "door": "glass"}],
+      "signs": [
+        {
+          "text": "Dr Anita Pride",
+          "style": "awning",
+          "color": "#ffffff",
+          "background": "#1f6a55",
+          "yaw": 1.571,
+          "width": 3.8,
+          "height": 0.8,
+          "mountHeight": 2.5,
+          "lit": false,
+          "font": "script"
+        }
+      ],
+      "confirmed": ["facade.color"]
+    }
+  }
+}

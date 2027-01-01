@@ -1,0 +1,24 @@
+{
+  "buildings": {
+    "overture:1011_1254": {
+      "height": 3.0,
+      "front": 3.11,
+      "roof": {"height": 1.0, "color": "#7c7e82"},
+      "facade": {"color": "#c4c2ba", "trimColor": "#8d8f8e", "plinth": {"material": "concrete", "color": "#9a968e", "height": 0.25}},
+      "entrances": [
+        {
+          "at": [1011.1, 1257.2],
+          "yaw": 3.11,
+          "kind": "garage",
+          "treatment": "flush",
+          "width": 2.6,
+          "inferred": true,
+          "height": 2.4,
+          "door": "overhead",
+          "main": true,
+          "doorColor": "#d6d4cc"
+        }
+      ]
+    }
+  }
+}

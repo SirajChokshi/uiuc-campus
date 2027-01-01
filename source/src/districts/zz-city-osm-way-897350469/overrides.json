@@ -1,0 +1,50 @@
+{
+ "buildings": {
+  "osm:way/897350469": {
+   "height": 6.2,
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#6e6056",
+    "overhang": 0.35,
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       1012.5,
+       443.8
+      ],
+      "count": 4
+     }
+    ]
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#c9c2ae",
+    "trimMaterial": "wood",
+    "trimColor": "#efede6",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#efede6",
+    "features": [],
+    "shutterColor": "#4a3f38",
+    "surround": [
+     "sill",
+     "shutters"
+    ]
+   }
+  }
+ }
+}

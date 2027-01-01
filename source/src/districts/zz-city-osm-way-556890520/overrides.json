@@ -1,0 +1,24 @@
+{
+ "buildings": {
+  "osm:way/556890520": {
+   "height": 6.2,
+   "floorHeight": 3.1,
+   "roof": {"shape": "hipped", "height": 2.3, "overhang": 0.55, "color": "#9a9d9c", "material": "roof_shingle", "elements": [{"kind": "chimney", "at": [534.5, -740.5]}]},
+   "facade": {"features": [], "frameColor": "#e6dcc0", "windowsAboveCover": true, "plinth": {"material": "brick_brown", "color": "#6a4a3c", "height": 0.6}},
+   "parts": [
+    {"kind": "main", "polygon": [[[530.2, -742.1], [539.6, -742.1], [539.6, -732.7], [530.2, -732.7]]], "minHeight": 0, "height": 6.2, "levels": 2},
+    {"kind": "addition", "polygon": [[[539.6, -741.8], [542.0, -741.8], [542.0, -733.0], [539.6, -733.0]]], "minHeight": 0, "height": 3.4, "levels": 1, "facade": {"windowStyle": "grouped", "groupSize": 3, "widthIsGroup": true, "windowWidth": 2.6, "windowHeight": 1.4, "sillHeight": 1.1, "bayWidth": 3.0, "muntins": [1, 2], "frameColor": "#e6dcc0", "surround": ["casing"]}, "roof": {"shape": "flat", "material": "roof_membrane", "color": "#6d6e6c", "parapet": 0, "eaves": {"depth": 0.3, "thickness": 0.25, "color": "#e6dcc0"}}}
+   ],
+   "entrances": [
+    {"at": [542.0, -738.5], "yaw": -1.571, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "door": "glazed_wood", "doorColor": "#5a4636", "steps": 3}
+   ],
+   "dormers": [
+    {"part": 0, "side": "E", "kind": "hipped", "width": 3.0, "height": 1.1, "setback": 1.0, "windowStyle": "paired", "windowWidth": 1.8, "windowHeight": 0.7, "muntins": [1, 1]}
+   ],
+   "panels": [
+    {"part": 1, "at": [542.0, -735.6], "side": "E", "width": 4.4, "windowStyle": "punched", "bays": 4, "windowWidth": 0.95, "windowHeight": 1.5, "sillHeight": 1.2, "muntins": [1, 2], "frameColor": "#e6dcc0", "surround": ["casing"]},
+    {"part": 1, "at": [542.0, -740.5], "side": "E", "width": 2.2, "windowStyle": "punched", "bays": 2, "windowWidth": 0.95, "windowHeight": 1.5, "sillHeight": 1.2, "muntins": [1, 2], "frameColor": "#e6dcc0", "surround": ["casing"]}
+   ]
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "buildings": {
+  "osm:way/897350556": {
+   "height": 6.7,
+   "levels": 2,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.0,
+    "material": "roof_shingle",
+    "color": "#4f5458",
+    "overhang": 0.7,
+    "variant": null,
+    "yaw": 0,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       961.5,
+       549.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.0,
+    "sillHeight": 0.95,
+    "muntins": [
+     3,
+     2
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f1efe7",
+    "frameColor": "#40434a",
+    "features": [
+     "brackets",
+     "porch"
+    ],
+    "plinth": {
+     "material": "brick_brown",
+     "color": "#6e5a4c",
+     "height": 0.6
+    },
+    "sides": {
+     "N": {
+      "top": {
+       "windowStyle": "grouped",
+       "windowWidth": 2.4,
+       "windowHeight": 1.25,
+       "bayWidth": 4.4,
+       "sillHeight": 1.3,
+       "muntins": [
+        3,
+        2
+       ],
+       "surround": [
+        "casing",
+        "sill"
+       ],
+       "glazing": null,
+       "groupSize": 3,
+       "widthIsGroup": true
+      }
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      960.9,
+      536.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#3d4a52"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

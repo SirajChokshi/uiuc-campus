@@ -1,0 +1,34 @@
+{
+  "buildings": {
+    "osm:way/557571031": {
+      "confirmed": ["facade", "roof", "levels"],
+      "height": 7.0,
+      "levels": 2,
+      "floorHeight": null,
+      "groundFloorHeight": null,
+      "roof": {"shape": "gabled", "height": 1.2, "overhang": 0.7, "color": "#8d8d90"},
+      "facade": {"material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.05, "muntins": [2, 1], "surround": [], "trimColor": "#c9cdd0", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "trimMaterial": "paint", "bayWidth": 4.2, "sillHeight": 1.6, "bays": 2, "plinth": {"height": 0}, "features": ["no_clutter", "no_sign"], "sides": {"W": {"material": "brick_orange", "color": "#e8936e", "windowStyle": "none", "glazing": null}}},
+      "parts": [
+        {"polygon": [[[360.6, -760.721], [369.9, -760.8], [370.1, -731.1], [360.9, -731.021]]], "minHeight": 0, "height": 7.0, "kind": "main", "levels": 2, "roof": {"shape": "gabled", "height": 1.2, "yaw": -3.13, "overhang": 0.7, "material": "roof_shingle", "color": "#8d8d90", "elements": []}}
+      ],
+      "entrances": [
+        {"at": [360.11, -759.421], "yaw": 1.581, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "door": "wood", "doorColor": "#6a5a50", "steps": 0}
+      ],
+      "panels": [
+        {"side": "N", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.05, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [4.6, 7.0], "bays": 2, "sillHeight": 0.9},
+        {"side": "N", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.05, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [2.0, 4.6], "bays": 2, "sillHeight": 1.0},
+        {"side": "N", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 0.85, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [0, 2.0], "bays": 2, "sillHeight": 0.6},
+        {"side": "S", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.05, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [4.6, 7.0], "bays": 2, "sillHeight": 0.9},
+        {"side": "S", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 1.05, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [2.0, 4.6], "bays": 2, "sillHeight": 1.0},
+        {"side": "S", "span": [0.0, 1.0], "material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.6, "windowHeight": 0.85, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "heights": [0, 2.0], "bays": 2, "sillHeight": 0.6},
+        {"material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.0, "windowHeight": 1.2, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "side": "W", "span": [0.08, 1.0], "bays": 4, "heights": [3.0, 7.0], "sillHeight": 0.9},
+        {"material": "brick_orange", "color": "#e8936e", "windowStyle": "punched", "windowWidth": 1.0, "windowHeight": 1.2, "muntins": [2, 1], "surround": [], "trimColor": "#b86e52", "frameColor": "#7a6254", "glassColor": "#3e4a52", "recessDepth": 0.16, "side": "W", "span": [0.08, 1.0], "bays": 4, "heights": [0, 3.0], "sillHeight": 0.9}
+      ],
+      "balconies": [],
+      "columns": [],
+      "signs": [],
+      "basements": [],
+      "absent": ["signage", "chimney", "hvac"]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+ "buildings": {
+  "osm:way/897350656": {
+   "height": 5.6,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.9,
+    "yaw": -1.571,
+    "color": "#6d6c67",
+    "overhang": 0.45,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1232.0,
+        650.0
+       ],
+       [
+        1245.0,
+        650.0
+       ],
+       [
+        1245.0,
+        661.0
+       ],
+       [
+        1232.0,
+        661.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6d6c67",
+      "height": 2.9,
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1244.3,
+         655.5
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1232.0,
+        661.0
+       ],
+       [
+        1239.5,
+        661.0
+       ],
+       [
+        1239.5,
+        666.6
+       ],
+       [
+        1232.0,
+        666.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6d6c67",
+      "height": 1.2,
+      "overhang": 0.4,
+      "yaw": 0,
+      "elements": []
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1245.0,
+        650.5
+       ],
+       [
+        1248.2,
+        650.5
+       ],
+       [
+        1248.2,
+        657.2
+       ],
+       [
+        1245.0,
+        657.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#6d6c67",
+      "height": 0.8,
+      "overhang": 0.3,
+      "elements": [],
+      "slopeYaw": -1.571
+     },
+     "levels": 1
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0,
+     "side": "W"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1239.2,
+      649.6
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

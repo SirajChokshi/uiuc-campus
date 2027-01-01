@@ -1,0 +1,12 @@
+{
+  "businesses": {
+    "dandy-hound": {
+      "detail": {
+        "forecourt": "dandy-hound",
+        "openings": "w1.5 f2.5 w1 d w4",
+        "board": true,
+        "skipFixtures": ["prop_front_hightop_set", "patio_heater"]
+      }
+    }
+  }
+}

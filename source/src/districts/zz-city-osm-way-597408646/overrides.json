@@ -1,0 +1,163 @@
+{
+ "buildings": {
+  "osm:way/597408646": {
+   "height": 6.6,
+   "levels": 2,
+   "floorHeight": 3.3,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.1,
+    "material": "roof_shingle",
+    "color": "#6e5650",
+    "overhang": 0.7,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#cfc6b8",
+    "trimMaterial": "paint",
+    "trimColor": "#f2f1ec",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.6,
+    "bayWidth": 3.8,
+    "sillHeight": 1.05,
+    "glazing": null,
+    "bays": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f1ec",
+    "features": [
+     "no_clutter"
+    ],
+    "sides": null,
+    "ground": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#a39d92",
+     "height": 0.6
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -344.3,
+        -1221.3
+       ],
+       [
+        -332.7,
+        -1221.3
+       ],
+       [
+        -332.7,
+        -1231.5
+       ],
+       [
+        -344.3,
+        -1231.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.1,
+      "material": "roof_shingle",
+      "color": "#6e5650",
+      "overhang": 0.7,
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       },
+       "W": {
+        "windowStyle": "none"
+       },
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        -341.8,
+        -1227.0
+       ],
+       [
+        -332.7,
+        -1227.0
+       ],
+       [
+        -332.7,
+        -1237.4
+       ],
+       [
+        -341.8,
+        -1237.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.1,
+      "material": "roof_shingle",
+      "color": "#6e5650",
+      "overhang": 0.7,
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "W": {
+        "windowStyle": "none"
+       },
+       "N": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -344.3,
+      -1228.6
+     ],
+     "yaw": 1.5708,
+     "main": true,
+     "treatment": "porch",
+     "width": 1.0,
+     "height": 2.2,
+     "steps": 4,
+     "door": "glazed_wood",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "confirmed": [
+    "facade",
+    "roof"
+   ]
+  }
+ }
+}

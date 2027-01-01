@@ -1,0 +1,83 @@
+{
+ "buildings": {
+  "osm:way/546353360": {
+   "confirmed": ["roof.color", "roof.material", "front"],
+   "height": 4.5,
+   "floorHeight": null,
+   "front": -1.89,
+   "roof": { "material": "membrane_white", "color": "#dcdedd", "parapet": 0.4 },
+   "facade": {
+    "color": "#d9cfbc",
+    "trimColor": "#4f5559",
+    "features": ["no_cornice"],
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "frameColor": "#3a3d40",
+    "sides": {
+     "E": null,
+     "N": { "material": "stucco", "color": "#d9cfbc", "windowStyle": "punched", "windowWidth": 2.2, "windowHeight": 1.5, "bayWidth": 5.5, "sillHeight": 1.2, "glazing": 0.12, "muntins": [2, 1], "surround": ["sill"], "frameColor": "#3a3d40", "bays": 4 }
+    },
+    "material": "stucco",
+    "plinth": { "material": "stucco", "color": "#8a7f70", "height": 0.55 }
+   },
+   "parts": [
+    { "kind": "main", "polygon": [ [ [-1052.1, -839.2], [-1028.9, -831.7], [-1031.89, -822.72], [-1054.96, -830.22] ] ], "minHeight": 0, "height": 4.5, "levels": 1 },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [-1054.96, -830.22],
+       [-1031.89, -822.72],
+       [-1033.3, -818.5],
+       [-1056.3, -826.0]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.2,
+     "levels": 1,
+     "facade": {
+      "windowStyle": "none",
+      "sides": {
+       "N": { "windowStyle": "none" }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    { "at": [-1030.39, -827.23], "yaw": -1.89, "treatment": "flush", "width": 1.6, "height": 2.3, "steps": 0, "door": "glass", "main": true },
+    { "at": [-1032.89, -819.73], "yaw": -1.89, "treatment": "flush", "width": 1.0, "height": 2.2, "steps": 0, "door": "glass", "kind": "exit" },
+    {
+     "at": [-1044.12, -836.62],
+     "yaw": -0.31,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "kind": "service",
+     "doorColor": "#4f5559",
+     "canopy": { "kind": "canopy", "width": 2.0, "depth": 0.9, "fascia": 0.25, "material": "metal_panel", "color": "#4f5559", "undersideColor": "#c8c3b8" }
+    }
+   ],
+   "panels": [
+    { "side": "E", "along": 0.196, "width": 3.2, "heights": [0.35, 3.05], "windowStyle": "punched", "windowWidth": 2.6, "windowHeight": 2.2, "bays": 1, "frameColor": "#3a3d40", "muntins": [2, 1], "surround": ["sill"], "part": 0 },
+    { "side": "E", "along": 0.803, "width": 3.2, "heights": [0.35, 3.05], "windowStyle": "punched", "windowWidth": 2.6, "windowHeight": 2.2, "bays": 1, "frameColor": "#3a3d40", "muntins": [2, 1], "surround": ["sill"], "part": 0 },
+    { "side": "E", "along": 0.697, "width": 2.1, "heights": [0.35, 3.05], "windowStyle": "punched", "windowWidth": 1.5, "windowHeight": 2.2, "bays": 1, "frameColor": "#3a3d40", "muntins": [2, 1], "surround": ["sill"], "part": 1 },
+    { "side": "E", "part": 0, "span": [0.08, 0.92], "heights": [3.75, 4.3], "material": "metal_panel", "color": "#7d7062", "windowStyle": "none", "depth": 0.06 }
+   ],
+   "canopies": [
+    { "side": "E", "part": 0, "kind": "canopy", "height": 3.15, "depth": 1.2, "fascia": 0.4, "material": "metal_panel", "color": "#4f5559", "undersideColor": "#bdb7aa" },
+    { "side": "E", "part": 1, "kind": "canopy", "height": 3.15, "depth": 1.2, "fascia": 0.4, "material": "metal_panel", "color": "#4f5559", "undersideColor": "#c8c3b8" }
+   ],
+   "style": "strip_commercial",
+   "bands": [
+    { "side": "N", "part": 0, "height": 3.6, "thickness": 0.25, "depth": 0.04, "material": "stucco", "color": "#8a7f70" },
+    { "side": "E", "part": 1, "height": 4.2, "thickness": 0.25, "depth": 0.04, "material": "stucco", "color": "#8a7f70" }
+   ]
+  }
+ }
+}

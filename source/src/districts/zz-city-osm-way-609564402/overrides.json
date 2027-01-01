@@ -1,0 +1,19 @@
+{
+  "buildings": {
+    "osm:way/609564402": {
+      "confirmed": ["roof", "levels", "entrances"],
+      "height": 5.9,
+      "levels": 2,
+      "floorHeight": null,
+      "roof": {"shape": "gabled", "height": 2.0, "yaw": 0, "material": "roof_shingle", "color": "#767775", "overhang": 0.4, "elements": []},
+      "facade": {"material": "siding", "color": "#c9c2b0", "windowStyle": "punched", "windowWidth": 0.95, "windowHeight": 1.45, "bayWidth": 3.4, "sillHeight": 0.85, "muntins": [1, 2], "frameColor": "#f1efe9", "groupSize": null, "widthIsGroup": null, "bays": 2, "glazing": null, "trimColor": "#f1efe9", "features": ["porch"], "surround": ["casing"], "sides": null},
+      "parts": [
+        {"polygon": [[[60.6, -1441.4], [67.3, -1441.4], [67.3, -1432.6], [60.6, -1432.6]]], "minHeight": 0, "height": 5.9, "levels": 2, "kind": "main", "roof": {"shape": "gabled", "height": 2.0, "yaw": 0, "material": "roof_shingle", "color": "#767775", "overhang": 0.4, "elements": [{"kind": "solar", "at": [65.5, -1437]}]}},
+        {"polygon": [[[54.5, -1442.5], [60.6, -1442.5], [60.6, -1432.6], [54.5, -1432.6]]], "minHeight": 0, "height": 3.3, "levels": 1, "kind": "wing", "roof": {"shape": "gabled", "height": 1.9, "yaw": -1.5708, "material": "roof_shingle", "color": "#767775", "overhang": 0.4, "elements": [{"kind": "solar", "at": [57.4, -1434.6]}]}, "facade": {"bays": 2}}
+      ],
+      "entrances": [
+        {"at": [62.6, -1432.1], "yaw": -3.1416, "main": true, "treatment": "porch", "width": 1, "steps": 3, "height": 2.2, "door": "wood"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "interior": "int_foellinger",
+ "hero": "hero_foellinger",
+ "requires": {"notBuild":["d699b94cacd1","bf832fcd29b0"]},
+ "origin": [-1,5.2,172],
+ "level": 0,
+ "windows": [
+  {"at":[1.58,7.71,150.14],"yaw":0,"width":3.18,"height":5.06,"depth":0.3},
+  {"at":[-4.67,7.71,150.14],"yaw":0,"width":3.18,"height":5.06,"depth":0.3},
+  {"at":[7.83,7.71,150.14],"yaw":0,"width":3.18,"height":5.06,"depth":0.3},
+  {"at":[-10.6,7.22,148.43],"yaw":0.0004,"width":1.69,"height":2.59,"depth":0.3,"through":[0.8,0.9]},
+  {"at":[13.76,7.22,148.43],"yaw":0.0004,"width":1.69,"height":2.59,"depth":0.3,"through":[0.8,0.9]}
+ ],
+ "clear": [{"min":[-20,4.5,148],"max":[25,16,195]}],
+ "look": {"day":3.0,"dayTint":[0.94,1.0,1.12],"night":1.2,"tint":[1.15,1.0,0.82],"contrast":0.95},
+ "large": {"levels":[],"far":50,"glow":0.8}
+}

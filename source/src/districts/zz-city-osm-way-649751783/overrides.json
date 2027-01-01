@@ -1,0 +1,33 @@
+{
+  "buildings": {
+    "osm:way/649751783": {
+      "height": 2.6,
+      "roof": {"shape": "pyramidal", "height": 1.0, "material": "wood_shingle", "color": "#7a7268", "overhang": 0.3},
+      "facade": {"material": "wood", "color": "#8f877c", "trimMaterial": "wood", "trimColor": "#8f877c"},
+      "columns": [
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [743.85, 1239.75],
+          "yaw": -0.588,
+          "count": 2,
+          "spacing": 2.3
+        },
+        {
+          "kind": "porch_posts",
+          "order": "square",
+          "diameter": 0.2,
+          "material": "wood",
+          "color": "#8f877c",
+          "at": [742.6, 1241.5],
+          "yaw": 2.554,
+          "count": 2,
+          "spacing": 2.3
+        }
+      ]
+    }
+  }
+}

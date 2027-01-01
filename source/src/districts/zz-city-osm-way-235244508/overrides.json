@@ -1,0 +1,52 @@
+{
+ "buildings": {
+  "osm:way/235244508": {
+   "confirmed": [
+    "facade",
+    "height",
+    "roof",
+    "entrances"
+   ],
+   "height": 3.0,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.6,
+    "yaw": -1.571,
+    "material": "roof_metal",
+    "color": "#dcdedc",
+    "overhang": 0.3,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#cfd2d0",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#ecebe6",
+    "windowStyle": "none",
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#a3a097",
+     "height": 0.3
+    }
+   },
+   "entrances": [
+    {
+     "at": [-737.8, 1890.55],
+     "yaw": 0.004,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#dcdcd8",
+     "steps": 0,
+     "main": true
+    }
+   ]
+  }
+ }
+}

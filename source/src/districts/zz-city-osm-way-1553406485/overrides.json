@@ -1,0 +1,101 @@
+{
+ "buildings": {
+  "osm:way/1553406485": {
+   "confirmed": ["facade", "roof"],
+   "height": 7.4,
+   "floorHeight": 7.4,
+   "roof": {
+    "shape": "skillion",
+    "height": 1.3,
+    "slopeYaw": 1.571,
+    "parapet": null,
+    "overhang": 0,
+    "material": "membrane_white",
+    "color": "#dcdcd8"
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#7c5c4c",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#8a8276",
+    "windowStyle": "none",
+    "plinth": {
+     "height": 0
+    },
+    "features": ["no_sign", "no_clutter"]
+   },
+   "entrances": [
+    {
+     "at": [-1480.6, 2340.0],
+     "yaw": -0.01,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#4a4038",
+     "main": true
+    },
+    {
+     "at": [-1474.9, 2340.1],
+     "yaw": -0.01,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#4a4038"
+    },
+    {
+     "at": [-1480.8, 2361.8],
+     "yaw": 3.13,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#4a4038"
+    },
+    {
+     "at": [-1475.1, 2361.9],
+     "yaw": 3.13,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.3,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#4a4038"
+    }
+   ],
+   "panels": [
+    {
+     "side": "E",
+     "heights": [5.0, 9.5],
+     "aboveEaves": true,
+     "material": "corrugated",
+     "color": "#a59c8e",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "heights": [5.0, 9.5],
+     "aboveEaves": true,
+     "material": "corrugated",
+     "color": "#a59c8e",
+     "windowStyle": "none"
+    }
+   ],
+   "gables": [
+    {
+     "material": "brick_brown",
+     "color": "#7c5c4c"
+    },
+    {
+     "side": "E",
+     "material": "corrugated",
+     "color": "#a59c8e"
+    }
+   ]
+  }
+ }
+}

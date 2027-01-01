@@ -1,0 +1,113 @@
+{
+ "buildings": {
+  "osm:way/546424241": {
+   "roof": {
+    "elements": []
+   },
+   "absent": [
+    "chimney",
+    "hvac"
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1404.0,
+      -29.1
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 2,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#f2f2f0"
+    },
+    {
+     "at": [
+      -1396.5,
+      -20.2
+     ],
+     "yaw": -1.571,
+     "main": false,
+     "treatment": "flush",
+     "width": 2,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#f2f2f0"
+    }
+   ],
+   "panels": [],
+   "bands": [],
+   "facade": {
+    "weathering": 0.4,
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "concrete_block_painted",
+      "color": "#e6e7e4",
+      "windowStyle": "none"
+     },
+     "S": {
+      "material": "concrete_block_painted",
+      "color": "#e6e7e4",
+      "windowStyle": "none"
+     },
+     "W": {
+      "material": "concrete_block_painted",
+      "color": "#e6e7e4",
+      "windowStyle": "none"
+     },
+     "E": {
+      "material": "concrete_block_painted",
+      "color": "#e6e7e4",
+      "windowStyle": "none"
+     }
+    },
+    "material": "concrete_block_painted",
+    "color": "#e6e7e4",
+    "windowStyle": "none",
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "siteMaterials": [
+     {
+      "material": "split_face_block",
+      "color": "#e0e1de"
+     },
+     {
+      "material": "limestone_coursed",
+      "color": "#8f8a82"
+     }
+    ]
+   }
+  }
+ },
+ "businesses": {
+  "ittonken": {
+   "detail": {
+    "skipFixtures": "sf_green_500_ittonken",
+    "mount": "hidden",
+    "backing": "#3a3c40",
+    "fg": "#3a3c40",
+    "bg": "#3a3c40",
+    "accent": "#3a3c40",
+    "runs": [
+     {
+      "text": "Ittonken",
+      "color": "#3a3c40"
+     }
+    ],
+    "sub": "",
+    "picture": "none",
+    "neon": false,
+    "posters": false
+   }
+  }
+ }
+}

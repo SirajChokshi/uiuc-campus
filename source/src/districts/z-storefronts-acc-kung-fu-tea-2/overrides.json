@@ -1,0 +1,16 @@
+{
+  "businesses": {
+    "kung-fu-tea-2": {
+      "at": [497.44, 108.925],
+      "frontageWidth": 6.95,
+      "detail": {
+        "front": [497.4, 105.45, 497.48, 112.4],
+        "exact": true,
+        "openings": "s0.75 g1.8 g2 g0.6 d1.2 s0.6",
+        "exactBays": { "openings": "s0.75 g1.8 g2 g0.6 d1.2 s0.6", "kick": 0.3, "head": 2.85, "doorH": 2.2, "awningLift": 0.6, "transoms": [2, 2, 1], "transomFill": "#eee8e4", "transomMark": "#c8505a" },
+        "base": "#ddd5cb",
+        "signW": 3.6
+      }
+    }
+  }
+}

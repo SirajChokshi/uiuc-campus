@@ -1,0 +1,58 @@
+{
+ "buildings": {
+  "osm:way/245487812": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "height",
+    "roof"
+   ],
+   "height": 7.0,
+   "levels": 3,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.4,
+    "color": "#6a605a",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#a8806e",
+    "trimColor": "#6e5a4c",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "features": [
+     "no_porch"
+    ],
+    "sides": null
+   },
+   "columns": [],
+   "absent": [
+    "chimney"
+   ],
+   "entrances": [
+    {
+     "at": [
+      498.42,
+      -698.6
+     ],
+     "yaw": -1.561,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 1.85,
+     "door": "wood",
+     "doorColor": "#4a3a30",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

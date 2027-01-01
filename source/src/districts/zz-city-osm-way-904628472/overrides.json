@@ -1,0 +1,22 @@
+{"buildings": {"osm:way/904628472": {
+    "height": 4.6,
+    "levels": 1,
+    "floorHeight": null,
+    "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#7c7e7c", "overhang": 0.45, "height": 4.5, "yaw": 0, "variant": null, "elements": null},
+    "parts": [
+      {"polygon": [[[823, -140.8], [834.8, -140.8], [834.8, -131.1], [823, -131.1]]], "minHeight": 0, "height": 4.6, "kind": "main", "levels": 1, "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#7c7e7c", "overhang": 0.45, "height": 4.5, "yaw": 0}}
+    ],
+    "entrances": [
+      {"at": [823, -135.9], "yaw": 1.571, "main": true, "treatment": "porch", "width": 1, "steps": 4, "height": 2.1, "door": "wood"}
+    ],
+    "columns": [
+      {"yaw": 1.571, "kind": "porch_posts", "count": 4, "order": "tuscan", "height": 2.6, "diameter": 0.25, "spacing": 2.8, "along": 0.5, "material": "wood", "color": "#f0ead9", "pediment": false}
+    ],
+    "gables": [
+      {"windowStyle": "paired", "windowWidth": 1.7, "windowHeight": 1.4, "sillHeight": 1, "muntins": [1, 2]}
+    ],
+    "dormers": [
+      {"side": "W", "kind": "shed", "width": 6, "height": 1.8, "setback": 0.8, "windowStyle": "grouped", "windowWidth": 3.2, "windowHeight": 1.2, "muntins": [1, 2]},
+      {"side": "E", "kind": "shed", "width": 6, "height": 1.8, "setback": 0.8, "windowStyle": "grouped", "windowWidth": 3.2, "windowHeight": 1.2, "muntins": [1, 2]}
+    ]
+  }}}

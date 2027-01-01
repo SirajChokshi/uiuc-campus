@@ -1,0 +1,159 @@
+{
+ "buildings": {
+  "osm:way/904618514": {
+   "height": 5.3,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.5,
+    "material": "roof_shingle",
+    "overhang": 0.35,
+    "yaw": -1.571,
+    "color": "#4e5052",
+    "variant": null,
+    "elements": []
+   },
+   "style": "residential_vernacular",
+   "confirmed": [
+    "facade"
+   ],
+   "floorHeight": null,
+   "facade": {
+    "color": "#85847e",
+    "surround": [
+     "casing"
+    ],
+    "features": [
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "windowStyle": "paired",
+    "windowWidth": 1.6,
+    "windowHeight": 1.4,
+    "bayWidth": 4.0,
+    "sillHeight": 1.0,
+    "muntins": [
+     1,
+     2
+    ],
+    "groupSize": 2,
+    "widthIsGroup": true
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1475.1,
+        997.4
+       ],
+       [
+        1483.8,
+        997.4
+       ],
+       [
+        1483.8,
+        1004.8
+       ],
+       [
+        1475.1,
+        1004.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.3,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#4e5052",
+      "height": 3.5,
+      "overhang": 0.35,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1479,
+         1001.6
+        ]
+       }
+      ]
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "S": {
+        "windowStyle": "none"
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1479.5,
+        1001.1
+       ],
+       [
+        1483.85,
+        1001.1
+       ],
+       [
+        1483.85,
+        1005.2
+       ],
+       [
+        1479.5,
+        1005.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#4e5052",
+      "height": 4.1,
+      "overhang": 0.3,
+      "yaw": 0,
+      "elements": []
+     },
+     "levels": 1,
+     "facade": {
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "dormers": [],
+   "gables": [
+    {
+     "part": 1,
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1480.8,
+      1005.6
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "steps": 5,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#eeeeea"
+    }
+   ]
+  }
+ }
+}

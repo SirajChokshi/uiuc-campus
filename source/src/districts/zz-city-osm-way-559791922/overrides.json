@@ -1,0 +1,386 @@
+{
+ "buildings": {
+  "osm:way/559791922": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "features": [],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1238.5, 750],
+     "yaw": -1.563,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.4,
+     "door": "glass",
+     "doorColor": "#8d9295"
+    },
+    {
+     "at": [-1247.7, 724.4],
+     "yaw": 0.005,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1
+    },
+    {
+     "at": [-1311.7, 724.9],
+     "yaw": 0.007,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1
+    },
+    {
+     "at": [-1328.6, 731.5],
+     "yaw": 1.578,
+     "kind": "loading",
+     "door": "overhead",
+     "width": 2.8,
+     "height": 3.0,
+     "doorColor": "#b9bcbc",
+     "inferred": true
+    },
+    {
+     "at": [-1328.6, 735.8],
+     "yaw": 1.578,
+     "kind": "loading",
+     "door": "overhead",
+     "width": 2.8,
+     "height": 3.0,
+     "doorColor": "#b9bcbc",
+     "inferred": true
+    },
+    {
+     "at": [-1328.6, 740.1],
+     "yaw": 1.578,
+     "kind": "loading",
+     "door": "overhead",
+     "width": 2.8,
+     "height": 3.0,
+     "doorColor": "#b9bcbc",
+     "inferred": true
+    }
+   ],
+   "panels": [
+    {
+     "part": 1,
+     "at": [-1239.094, 738.8],
+     "width": 16.8,
+     "heights": [0, 1.1],
+     "material": "paint",
+     "color": "#d6d7d4",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "at": [-1239.094, 738.8],
+     "width": 16.8,
+     "heights": [1.1, 3.25],
+     "material": "paint",
+     "color": "#d6d7d4",
+     "windowStyle": "ribbon",
+     "windowHeight": 1.95,
+     "bayWidth": 1.2,
+     "sillHeight": 0.1,
+     "frameColor": "#7d8285",
+     "glassColor": "#56655f",
+     "surround": [],
+     "muntins": [1, 1]
+    },
+    {
+     "part": 1,
+     "at": [-1239.012, 749.6],
+     "width": 4.8,
+     "heights": [0, 3.25],
+     "material": "paint",
+     "color": "#7d8285",
+     "windowStyle": "curtain",
+     "windowHeight": 2.9,
+     "bayWidth": 1.2,
+     "sillHeight": 0.1,
+     "frameColor": "#7d8285",
+     "glassColor": "#56655f",
+     "surround": [],
+     "muntins": [1, 1]
+    },
+    {
+     "part": 1,
+     "at": [-1239.076, 741.2],
+     "width": 21.6,
+     "heights": [3.2, 4.9],
+     "material": "paint",
+     "color": "#c9bfa8",
+     "windowStyle": "none"
+    },
+    {
+     "part": 1,
+     "at": [-1239.076, 741.2],
+     "width": 21.6,
+     "heights": [4.9, 5.6],
+     "material": "paint",
+     "color": "#8f9294",
+     "windowStyle": "none"
+    }
+   ],
+   "bands": [
+    {
+     "part": 1,
+     "at": [-1238.994, 751.95],
+     "width": 0.12,
+     "heights": [3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.003, 750.8],
+     "width": 0.12,
+     "heights": [3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.012, 749.6],
+     "width": 0.12,
+     "heights": [3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.021, 748.4],
+     "width": 0.12,
+     "heights": [3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.03, 747.2],
+     "width": 0.12,
+     "heights": [3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.04, 746.0],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.049, 744.8],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.058, 743.6],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.067, 742.4],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.076, 741.2],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.085, 740.0],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.094, 738.8],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.103, 737.6],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.113, 736.4],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.122, 735.2],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.131, 734.0],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.14, 732.8],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.149, 731.6],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.158, 730.45],
+     "width": 0.12,
+     "heights": [0, 3.25],
+     "thickness": 1.65,
+     "depth": 0.05,
+     "material": "paint",
+     "color": "#7d8285"
+    },
+    {
+     "part": 1,
+     "at": [-1239.076, 741.2],
+     "width": 21.6,
+     "height": 4.840000000000001,
+     "thickness": 0.12,
+     "depth": 0.06,
+     "material": "paint",
+     "color": "#8a8e90"
+    }
+   ],
+   "canopies": [
+    {
+     "part": 1,
+     "at": [-1239.016, 749.1],
+     "width": 5.4,
+     "height": 3.0,
+     "depth": 2.6,
+     "fascia": 0.22,
+     "color": "#a3a6a8",
+     "undersideColor": "#c9c8c2",
+     "posts": 0
+    },
+    {
+     "part": 0,
+     "at": [-1328.2, 735.8],
+     "width": 13.5,
+     "height": 4.3,
+     "depth": 3.0,
+     "fascia": 0.35,
+     "color": "#c8c9c7",
+     "posts": 0
+    }
+   ],
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "order": "plain_round",
+     "at": [-1236.7, 749.1],
+     "yaw": -1.563,
+     "count": 2,
+     "diameter": 0.14,
+     "spacing": 4.9,
+     "material": "paint",
+     "color": "#a3a6a8"
+    }
+   ],
+   "signs": [
+    {
+     "text": "UNIVERSITY OF ILLINOIS / HOUSING / FOOD STORES / 1321 S. Oak Street",
+     "style": "campus_post",
+     "color": "#f2f2ee",
+     "background": "#23252a",
+     "yaw": -1.571,
+     "at": [-1229.0, 745.6],
+     "width": 1.8,
+     "height": 1.2,
+     "mountHeight": 0.8,
+     "lit": false,
+     "font": "serif"
+    }
+   ]
+  }
+ }
+}

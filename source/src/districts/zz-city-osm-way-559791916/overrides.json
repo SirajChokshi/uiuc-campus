@@ -1,0 +1,82 @@
+{
+ "buildings": {
+  "osm:way/559791916": {
+   "absent": [
+    "signage"
+   ],
+   "facade": {
+    "color": "#94604c",
+    "bays": null,
+    "bayWidth": 7,
+    "windowWidth": 1.6,
+    "windowHeight": 1.5,
+    "sillHeight": 1.6,
+    "muntins": [2, 2],
+    "surround": [
+     "sill",
+     "lintel"
+    ],
+    "frameColor": "#d9d6cc",
+    "features": [
+     "no_sign"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#b3aea3",
+     "height": 0.6
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1268.7, 616.1],
+     "yaw": -1.564,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "height": 2.2,
+     "door": "metal",
+     "ramp": true,
+     "doorColor": "#8a8c88"
+    },
+    {
+     "at": [-1282.2, 623.9],
+     "yaw": -3.138,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#8a8c88"
+    },
+    {
+     "at": [-1291.5, 607.5],
+     "yaw": 0.004,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#8a8c88"
+    },
+    {
+     "at": [-1277.3, 607.4],
+     "yaw": 0.004,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "ramp": true,
+     "doorColor": "#8a8c88"
+    },
+    {
+     "at": [-1296.8, 620.9],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#8a8c88"
+    }
+   ]
+  }
+ }
+}

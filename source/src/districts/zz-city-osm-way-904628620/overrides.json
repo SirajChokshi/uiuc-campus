@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/904628620": {
+   "roof": {
+    "elements": [
+     {"kind": "chimney", "at": [790.5, 76.3]}
+    ]
+   },
+   "facade": {"features": ["shutters", "porch"], "surround": ["shutters", "casing"]},
+   "entrances": [
+    {"at": [796.1, 76.3], "yaw": -1.571, "main": true, "treatment": "porch", "width": 1, "steps": 4, "inferred": true, "height": 2.1, "door": "wood"}
+   ],
+   "columns": [
+    {"kind": "porch_posts", "count": 4, "spacing": 3.0, "depth": 2.2, "diameter": 0.22, "order": "square", "material": "wood", "color": "#f1efe9", "pediment": false}
+   ]
+  }
+ }
+}

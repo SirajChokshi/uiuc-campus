@@ -1,0 +1,30 @@
+{
+ "buildings": {
+  "osm:way/904628519": {
+   "confirmed": ["roof","parts"],
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {"shape":"gabled","height":3.3,"material":"roof_shingle","color":"#7f8286","overhang":0.4,"yaw":-1.571,"elements":[]},
+   "dormers": [
+    {"side":"N","at":[1514.8,8.4],"kind":"gabled","width":2.4,"height":1.3,"setback":0.3,"windowStyle":"paired","windowWidth":1.5}
+   ],
+   "facade": {"features":["shutters","porch"],"bays":null,"glazing":null,"bayWidth":3.2,"sillHeight":1.1,"windowHeight":1.35,"sides":{"N":{"bays":2,"bayWidth":2.6}}},
+   "parts": [
+    {"polygon":[[[1507.1,5.8],[1512.8,5.8],[1512.8,8.4],[1517.9,8.4],[1517.9,16.0],[1507.1,16.0]]],"minHeight":0,"height":5.8,"kind":"main","roof":{"shape":"gabled","height":3.3,"material":"roof_shingle","color":"#7f8286","overhang":0.4,"yaw":-1.571,"elements":[]},"levels":2}
+   ],
+   "panels": [
+    {"side":"E","windowStyle":"none","heights":[0.5,2.9],"at":[1512.8,7.1]}
+   ],
+   "gables": [
+    {"side":"E","windowStyle":"punched","windowWidth":0.75,"windowHeight":0.9,"sillHeight":0.35,"muntins":[1,2]}
+   ],
+   "columns": [
+    {"yaw":0,"kind":"porch_posts","count":3,"order":"square","height":2.3,"diameter":0.2,"spacing":2.3,"depth":2.2,"material":"wood","color":"#f1efe9","pediment":false}
+   ],
+   "entrances": [
+    {"at":[1514.08,7.9],"yaw":0,"main":true,"treatment":"porch","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

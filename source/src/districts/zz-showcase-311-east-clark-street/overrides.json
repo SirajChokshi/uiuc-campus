@@ -1,0 +1,143 @@
+{
+ "buildings": {
+  "osm:way/513425584": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "entrances"
+   ],
+   "balconies": [],
+   "columns": [],
+   "signs": [],
+   "absent": [
+    "hvac",
+    "chimney"
+   ],
+   "height": 9.0,
+   "levels": 3,
+   "floorHeight": 3.0,
+   "front": 0,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.4,
+    "yaw": 0,
+    "color": "#5f5e62",
+    "overhang": 0.35,
+    "elements": [],
+    "material": "roof_shingle"
+   },
+   "facade": {
+    "material": "siding_fine_vinyl",
+    "color": "#c4ccd2",
+    "trimMaterial": "paint",
+    "trimColor": "#eeeeea",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.4,
+    "bayWidth": 3.4,
+    "sillHeight": 0.9,
+    "glazing": null,
+    "bays": null,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "features": [
+     "no_sign",
+     "no_clutter",
+     "no_cornice",
+     "no_porch"
+    ],
+    "sides": null,
+    "ground": null,
+    "top": null,
+    "accent": null,
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.4,
+    "glassColor": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -586.6,
+        -856.5
+       ],
+       [
+        -573.4,
+        -856.5
+       ],
+       [
+        -573.4,
+        -834.0
+       ],
+       [
+        -586.6,
+        -834.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.0,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.4,
+      "material": "roof_shingle",
+      "color": "#5f5e62",
+      "overhang": 0.3,
+      "elements": [],
+      "yaw": 0
+     },
+     "levels": 3
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -573.4,
+      -848.6
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "steps": 0,
+     "door": "glazed_wood",
+     "doorColor": "#5a6f86"
+    },
+    {
+     "at": [
+      -586.6,
+      -848.6
+     ],
+     "yaw": 1.5708,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "steps": 0,
+     "door": "glazed_wood",
+     "doorColor": "#5a6f86"
+    }
+   ],
+   "openings": [],
+   "panels": [],
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "canopies": [],
+   "dormers": []
+  }
+ }
+}

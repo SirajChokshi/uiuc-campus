@@ -1,0 +1,12 @@
+{"buildings": {
+  "osm:way/613815104": {
+   "entrances": [
+    {"at": [-1456.94, -1205.33], "yaw": -3.126, "name": "First Mid Bank & Trust", "kind": "storefront", "treatment": "flush", "width": 1.9, "steps": 0, "height": 2.3, "door": "glass", "main": true}
+   ],
+   "facade": {"sides": {"S": {"color": "#8e5f4c", "windowStyle": "punched", "windowWidth": 3.1, "windowHeight": 2.6, "bayWidth": 4.3, "sillHeight": 0.9, "bays": 3, "groupSize": 1, "widthIsGroup": true, "muntins": [3, 2], "surround": [], "frameColor": "#c4c8c8", "glassColor": "#4f6a66", "glazing": null}}},
+   "bands": [
+    {"part": 0, "side": "S", "height": 5.12, "thickness": 0.18, "depth": 0.08, "material": "cast_stone", "color": "#b8ab96"}
+   ],
+   "confirmed": ["entrances"]
+  }
+}}

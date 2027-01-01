@@ -1,0 +1,124 @@
+{
+ "buildings": {
+  "osm:way/620958437": {
+   "confirmed": [
+    "roof"
+   ],
+   "style": "bungalow",
+   "height": 3.3,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.9,
+    "yaw": 0.0,
+    "material": "roof_shingle",
+    "color": "#6a7070",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#8a9c76",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 0.8,
+    "bays": null,
+    "glazing": null,
+    "muntins": [1, 2],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimColor": "#eeeae0",
+    "features": [
+     "no_porch"
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "minHeight": 0,
+     "height": 3.3,
+     "levels": 1,
+     "polygon": [
+      [[-1510.9, 381.45], [-1502.4, 381.45], [-1502.4, 391.65], [-1510.9, 391.65]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 3.9,
+      "yaw": 0.0,
+      "material": "roof_shingle",
+      "color": "#6a7070",
+      "overhang": 0.4
+     }
+    },
+    {
+     "kind": "wing",
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "polygon": [
+      [[-1502.4, 381.5], [-1499.45, 381.5], [-1499.45, 387.4], [-1502.4, 387.4]]
+     ],
+     "roof": {
+      "shape": "skillion",
+      "height": 0.8,
+      "slopeYaw": -1.5708,
+      "material": "roof_shingle",
+      "color": "#6a7070",
+      "overhang": 0.3
+     }
+    },
+    {
+     "kind": "wing",
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "polygon": [
+      [[-1511.75, 385.6], [-1510.9, 385.6], [-1510.9, 391.6], [-1511.75, 391.6]]
+     ],
+     "roof": {
+      "shape": "skillion",
+      "height": 0.3,
+      "slopeYaw": 1.5708,
+      "material": "roof_shingle",
+      "color": "#6a7070",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 1.3,
+     "muntins": [1, 2]
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "at": [-1510.9, 386.0],
+     "kind": "gabled",
+     "width": 2.0,
+     "height": 1.5
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1511.4, 383.3],
+     "yaw": 1.5708,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

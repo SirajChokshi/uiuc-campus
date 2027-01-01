@@ -1,0 +1,29 @@
+{
+ "buildings": {
+  "osm:way/1564577852": {
+   "roof": {
+    "material": "roof_shingle",
+    "color": "#4e4442",
+    "height": 1.2,
+    "parapet": null,
+    "overhang": 0.3
+   },
+   "entrances": [
+    {
+     "at": [
+      1383.7,
+      -141.5
+     ],
+     "yaw": -3.122,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "inferred": true,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true
+    }
+   ]
+  }
+ }
+}

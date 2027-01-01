@@ -1,0 +1,523 @@
+{
+ "buildings": {
+  "osm:way/911416467": {
+   "kind": "commercial",
+   "confirmed": ["facade", "roof"],
+   "facade": {
+    "spandrelColor": null,
+    "features": ["no_cornice", "no_clutter", "no_sign"]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [-1499, -1215.5],
+       [-1483.2, -1215.5],
+       [-1483.2, -1205.8],
+       [-1499, -1205.8]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e4e4e2",
+      "elements": [],
+      "parapet": 0
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7d4a3c",
+      "windowStyle": "none",
+      "frameColor": "#e8e6de",
+      "glassColor": "#3b444b",
+      "ground": {
+       "material": "paint",
+       "color": "#2e2c2d",
+       "windowStyle": "none",
+       "floors": 1
+      },
+      "sides": {
+       "N": {
+        "material": "brick_red",
+        "color": "#7a4a3c",
+        "windowStyle": "punched",
+        "windowWidth": 1.1,
+        "windowHeight": 1.6,
+        "bayWidth": 3.8,
+        "sillHeight": 0.85,
+        "glazing": 0.2,
+        "frameColor": "#e6e2d8",
+        "glassColor": "#3b444b",
+        "bays": 4,
+        "ground": {
+         "windowStyle": "none",
+         "floors": 1
+        },
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "surround": ["sill"],
+        "muntins": [1, 2],
+        "windowsAboveCover": true
+       },
+       "E": {
+        "material": "brick_tan",
+        "color": "#c2ad8c",
+        "windowStyle": "none",
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "ground": {
+         "material": "brick_tan",
+         "color": "#c2ad8c",
+         "windowStyle": "none",
+         "floors": 1
+        }
+       },
+       "W": {
+        "material": "brick_red",
+        "color": "#7a5446",
+        "windowStyle": "sparse",
+        "windowWidth": 1.1,
+        "windowHeight": 1.6,
+        "bayWidth": 6,
+        "sillHeight": 0.85,
+        "glazing": 0.06,
+        "frameColor": "#5a5650",
+        "glassColor": "#3b444b",
+        "ground": {
+         "material": "brick_red",
+         "color": "#7a5446",
+         "windowStyle": "sparse",
+         "windowWidth": 1.1,
+         "windowHeight": 1.6,
+         "bayWidth": 6,
+         "sillHeight": 0.85,
+         "glazing": 0.06,
+         "frameColor": "#5a5650",
+         "glassColor": "#3b444b",
+         "floors": 1,
+         "surround": [],
+         "muntins": [1, 2]
+        },
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "surround": [],
+        "muntins": [1, 2]
+       }
+      },
+      "features": ["no_cornice", "no_clutter"],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "kind": "main",
+     "levels": 3
+    },
+    {
+     "polygon": [
+      [
+       [-1483.2, -1215.5],
+       [-1499, -1215.5],
+       [-1499.2, -1245.3],
+       [-1483.3, -1245.4]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "roof": {
+      "shape": "gabled",
+      "height": 2,
+      "yaw": -3.138,
+      "material": "membrane_white",
+      "color": "#e6e6e4",
+      "overhang": 0,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 3,
+        "at": [-1485.5, -1242]
+       }
+      ]
+     },
+     "facade": {
+      "material": "brick_brown",
+      "color": "#6a4a40",
+      "windowStyle": "sparse",
+      "windowWidth": 1.1,
+      "windowHeight": 1.6,
+      "bayWidth": 6,
+      "sillHeight": 0.85,
+      "glazing": 0.06,
+      "frameColor": "#5a5650",
+      "glassColor": "#3b444b",
+      "features": ["no_cornice"],
+      "sides": {
+       "N": {
+        "windowStyle": "none",
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "surround": [],
+        "muntins": [1, 2]
+       },
+       "E": {
+        "material": "brick_tan",
+        "color": "#c2ad8c",
+        "windowStyle": "sparse",
+        "windowWidth": 1.1,
+        "windowHeight": 1.6,
+        "bayWidth": 6,
+        "sillHeight": 0.85,
+        "glazing": 0.06,
+        "frameColor": "#5a5650",
+        "glassColor": "#3b444b",
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "surround": [],
+        "muntins": [1, 2]
+       },
+       "W": {
+        "material": "brick_red",
+        "color": "#6a4a40",
+        "windowStyle": "sparse",
+        "windowWidth": 1.1,
+        "windowHeight": 1.6,
+        "bayWidth": 6,
+        "sillHeight": 0.85,
+        "glazing": 0.06,
+        "frameColor": "#5a5650",
+        "glassColor": "#3b444b",
+        "features": ["no_cornice"],
+        "plinth": {
+         "height": 0
+        },
+        "surround": [],
+        "muntins": [1, 2]
+       }
+      },
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "concrete",
+      "trimColor": "#7d746c",
+      "surround": [],
+      "muntins": [1, 2]
+     },
+     "kind": "wing",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [-1494.6, -1243.8],
+       [-1489.4, -1243.8],
+       [-1489.4, -1240.3],
+       [-1494.6, -1240.3]
+      ]
+     ],
+     "minHeight": 5.4,
+     "height": 7.6,
+     "kind": "penthouse",
+     "roof": {
+      "shape": "gabled",
+      "height": 0.6,
+      "yaw": 0,
+      "material": "membrane_white",
+      "color": "#d8d8d6",
+      "overhang": 0
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#c9c9c6",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [-1495.3, -1216.3],
+       [-1494.5, -1216.3],
+       [-1494.5, -1215.5],
+       [-1495.3, -1215.5]
+      ]
+     ],
+     "minHeight": 5.4,
+     "height": 11.6,
+     "kind": "chimney",
+     "facade": {
+      "material": "steel",
+      "color": "#8a8580"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1490.6, -1205.3],
+     "yaw": -3.142,
+     "main": true,
+     "name": "Closed theater lobby",
+     "treatment": "flush",
+     "width": 2.0,
+     "steps": 0,
+     "height": 2.4,
+     "door": "glass",
+     "doorColor": "#a9aaa6"
+    },
+    {
+     "at": [-1494.3, -1205.3],
+     "yaw": -3.142,
+     "name": "The Vintage Edge Barbershop",
+     "kind": "storefront",
+     "treatment": "recessed",
+     "width": 1,
+     "steps": 0,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [-1485.2, -1245.4],
+     "yaw": 0,
+     "kind": "exit",
+     "treatment": "flush",
+     "width": 1.5,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#cfcac0",
+     "steps": 0
+    },
+    {
+     "at": [-1496.8, -1245.3],
+     "yaw": 0,
+     "kind": "exit",
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#cfcac0",
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "at": [-1483.22, -1218.5],
+     "part": 1,
+     "width": 6,
+     "heights": [0, 5.4],
+     "material": "brick_tan",
+     "color": "#c2ad8c",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1495.9, -1205.8],
+     "part": 0,
+     "width": 3.2,
+     "heights": [4.3, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1495.9, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [4.85, 6.65],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1495.9, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [7.5, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1495.9, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [6.65, 7.5],
+     "material": "brick_red",
+     "color": "#7d4a3c",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1491.1, -1205.8],
+     "part": 0,
+     "width": 3.2,
+     "heights": [4.3, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1491.1, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [4.85, 6.65],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1491.1, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [7.5, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1491.1, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [6.65, 7.5],
+     "material": "brick_red",
+     "color": "#7d4a3c",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1486.3, -1205.8],
+     "part": 0,
+     "width": 3.2,
+     "heights": [4.3, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1486.3, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [4.85, 6.65],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1486.3, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [7.5, 9.3],
+     "material": "limestone",
+     "color": "#ddd5c2",
+     "windowStyle": "grouped",
+     "windowWidth": 2.9,
+     "windowHeight": 1.7,
+     "sillHeight": 0.05,
+     "groupSize": 3,
+     "widthIsGroup": true,
+     "surround": [],
+     "muntins": [3, 3],
+     "bays": 1,
+     "frameColor": "#f0eee8",
+     "glassColor": "#3a4248"
+    },
+    {
+     "at": [-1486.3, -1205.8],
+     "part": 0,
+     "width": 3.0,
+     "heights": [6.65, 7.5],
+     "material": "brick_red",
+     "color": "#7d4a3c",
+     "windowStyle": "none"
+    },
+    {
+     "at": [-1488.95, -1205.8],
+     "part": 0,
+     "width": 9.7,
+     "heights": [0, 2.95],
+     "material": "paint",
+     "color": "#3a3636",
+     "windowStyle": "none",
+     "depth": -1.3,
+     "doors": true
+    }
+   ],
+   "bands": [
+    {
+     "perStorey": true,
+     "storeys": [50, 50]
+    }
+   ],
+   "parapets": [],
+   "canopies": [],
+   "signs": [
+    {
+     "text": "The Vintage Edge Barbershop",
+     "style": "window",
+     "color": "#f2eee4",
+     "background": "#26282a",
+     "yaw": -3.142,
+     "width": 1.5,
+     "height": 0.8,
+     "mountHeight": 1.5,
+     "at": [-1495.5, -1205.8]
+    }
+   ]
+  }
+ }
+}

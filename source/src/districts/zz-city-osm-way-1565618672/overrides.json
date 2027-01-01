@@ -1,0 +1,84 @@
+{
+ "buildings": {
+  "osm:way/1565618672": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "signs": [],
+   "roof": {
+    "shape": "hipped",
+    "height": 2.8,
+    "material": "roof_shingle",
+    "color": "#4a4b4e",
+    "overhang": 0,
+    "skirt": {
+     "depth": 4.9,
+     "height": 2.8,
+     "sides": [
+      "N",
+      "S",
+      "E"
+     ],
+     "raised": true
+    },
+    "deck": {
+     "material": "membrane_dark",
+     "color": "#3e3f42"
+    },
+    "elements": []
+   },
+   "facade": {
+    "material": "concrete_block_painted",
+    "color": "#dcc496",
+    "features": [
+     "no_cornice"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "trimMaterial": "paint",
+    "trimColor": "#dcc496",
+    "sides": {
+     "N": {
+      "material": "concrete_block_painted",
+      "color": "#dcc496",
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "E": {
+      "material": "concrete_block_painted",
+      "color": "#dcc496",
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "W": {
+      "material": "concrete_block_painted",
+      "color": "#dcc496",
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "S": {
+      "material": "concrete_block_painted",
+      "color": "#dcc496",
+      "features": [
+       "no_cornice"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

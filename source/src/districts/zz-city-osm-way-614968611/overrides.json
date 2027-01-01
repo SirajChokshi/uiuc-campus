@@ -1,0 +1,15 @@
+{"buildings": {
+  "osm:way/614968611": {
+   "confirmed": ["facade"],
+   "roof": {"material":"membrane_dark","color":"#33343a","parapet":0.3,"elements":[{"kind":"skylight","at":[-1026.6,-888.4]},{"kind":"skylight","at":[-1025.6,-882.6]},{"kind":"hvac","at":[-1022.2,-892.0]},{"kind":"hvac","at":[-1023.4,-893.4]}]},
+   "facade": {"sides":{"S":{"material":"painted_brick","color":"#474d55","trimMaterial":"metal_panel","trimColor":"#2c2f33","features":["no_cornice","no_clutter"],"windowStyle":"none","ground":null,"plinth":{"height":0}},"E":{"ground":{"floors":1,"windowStyle":"none"}}}},
+   "panels": [
+    {"side":"S","span":[0.093,0.341],"heights":[0.35,3.15],"windowWidth":1.8,"windowHeight":2.6,"sillHeight":0.1,"muntins":[2,1],"surround":[],"frameColor":"#b4b8ba","recessDepth":0.15,"material":"painted_brick","color":"#474d55","windowStyle":"punched","bays":1},
+    {"side":"S","span":[0.3658,0.4897],"heights":[1.2,3.15],"windowWidth":0.8,"windowHeight":1.75,"sillHeight":0.1,"windowStyle":"arched","muntins":[1,1],"surround":[],"frameColor":"#2c2f33","recessDepth":0.25,"material":"painted_brick","color":"#474d55","bays":1},
+    {"side":"S","span":[0.5331,0.6571],"heights":[1.2,3.15],"windowWidth":0.8,"windowHeight":1.75,"sillHeight":0.1,"windowStyle":"arched","muntins":[1,1],"surround":[],"frameColor":"#2c2f33","recessDepth":0.25,"material":"painted_brick","color":"#474d55","bays":1},
+    {"side":"S","span":[0.6757,0.9113],"heights":[0.35,3.15],"windowWidth":1.7,"windowHeight":2.6,"sillHeight":0.1,"muntins":[2,1],"surround":[],"frameColor":"#b4b8ba","recessDepth":0.15,"material":"painted_brick","color":"#474d55","windowStyle":"punched","bays":1},
+    {"side":"S","span":[0.186,0.9051],"heights":[4.65,7.35],"windowWidth":5.6,"windowHeight":2.5,"sillHeight":0.1,"muntins":[3,1],"surround":[],"frameColor":"#2c2f33","recessDepth":0.15,"material":"painted_brick","color":"#474d55","windowStyle":"punched","bays":1},
+    {"side":"E","span":[0.369,0.4545],"heights":[0.2,2.9],"windowWidth":2.0,"windowHeight":2.5,"sillHeight":0.1,"muntins":[2,1],"surround":[],"frameColor":"#b4b8ba","recessDepth":0.15,"windowStyle":"punched","bays":1}
+   ]
+  }
+}}

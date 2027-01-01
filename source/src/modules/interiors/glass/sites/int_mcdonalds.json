@@ -1,0 +1,17 @@
+{
+ "interior": "int_mcdonalds",
+ "hero": "hero_mcdonalds",
+ "origin": [-221.44,0.21,-320.306],
+ "shift": [0.12,0,0],
+ "level": 0,
+ "windows": [
+  {"at":[-220.44,1.83,-320.43],"yaw":-3.1416,"width":5.3,"height":2.7},
+  {"at":[-215.1,1.35,-324.16],"yaw":-3.1416,"width":1.62,"height":1.76}
+ ],
+ "clear": {"min":[-223.15,0.1,-332.6],"max":[-213.8,3.5,-320.3]},
+ "keepOut": [{"min":[-216.8,-2,-324.4],"max":[-213.3,8,-319.5]},{"min":[-228,-2,-321.4],"max":[-223.09,8,-319.5]},{"min":[-228,-2,-320.4],"max":[-213,0.4,-319.5]}],
+ "glass": ["glass_storefront"],
+ "standIn": ["emissive_room","emissive_room_deck","emissive_furniture","emissive_always_screens"],
+ "keep": [{"min":[-223.2,0.3,-320.56],"max":[-222.95,3.3,-320.4]}],
+ "look": {"day":0.5,"night":1.4,"tint":[1.27,0.96,0.63],"contrast":1.12}
+}

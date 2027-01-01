@@ -1,0 +1,114 @@
+{
+ "buildings": {
+  "osm:way/608406630": {
+   "confirmed": [
+    "roof"
+   ],
+   "front": 3.1416,
+   "height": 4.3,
+   "levels": 1,
+   "style": "bungalow",
+   "roof": {
+    "shape": "gabled",
+    "height": 3.7,
+    "yaw": 0.0,
+    "material": "roof_shingle",
+    "color": "#5c5954",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#9a5a48",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.7,
+    "bayWidth": 3.2,
+    "sillHeight": 1.3,
+    "bays": null,
+    "glazing": null,
+    "muntins": [1, 2],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimColor": "#eeeae0",
+    "features": [
+     "porch",
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "minHeight": 0,
+     "height": 4.3,
+     "levels": 1,
+     "polygon": [
+      [[-1546, 352.5], [-1537.7, 352.5], [-1537.7, 365.2], [-1546, 365.2]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 3.7,
+      "yaw": 0.0,
+      "material": "roof_shingle",
+      "color": "#5c5954",
+      "overhang": 0.4
+     }
+    },
+    {
+     "kind": "wing",
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "polygon": [
+      [[-1542.5, 349], [-1536.5, 349], [-1536.5, 352.5], [-1542.5, 352.5]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 1.6,
+      "yaw": 0.0,
+      "material": "roof_shingle",
+      "color": "#5c5954",
+      "overhang": 0.4
+     },
+     "facade": {
+      "sillHeight": 0.9,
+      "windowHeight": 1.4
+     }
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "W",
+     "count": 2,
+     "kind": "gabled",
+     "width": 2.0,
+     "height": 1.5
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1541.85, 365.7],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

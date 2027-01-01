@@ -1,0 +1,26 @@
+{
+  "buildings": {
+    "osm:way/904629522": {
+      "gables": [
+        {"part": 0, "side": "N", "along": 0.42, "width": 6.5, "material": "wood_shingle", "color": "#4c5c6e", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 0.8, "sillHeight": 0.8, "muntins": [1, 1], "frameColor": "#f2f0ea"}
+      ],
+      "dormers": [
+        {"part": 0, "side": "N", "along": 0.78, "kind": "gabled", "width": 1.6, "height": 1.3, "setback": 2.2, "color": "#7d5b55", "windowStyle": "round", "windowWidth": 0.7, "windowHeight": 0.7}
+      ]
+    },
+    "osm:way/651220144": {
+      "gables": [
+        {"side": "S", "along": 0.25, "width": 4.3, "material": "wood_shingle", "color": "#b9c0cf"},
+        {"side": "E", "windowStyle": "grouped"}
+      ],
+      "dormers": [
+        {"side": "S", "along": 0.66, "kind": "gabled", "width": 2.4, "windowStyle": "paired"}
+      ]
+    },
+    "osm:way/614479500": {
+      "parapets": [
+        {"part": 0, "at": [-1522.35, -1360.0], "width": 3.4, "kind": "gable", "rise": 2.4, "material": "wood_shingle", "color": "#d6d4cc"}
+      ]
+    }
+  }
+}

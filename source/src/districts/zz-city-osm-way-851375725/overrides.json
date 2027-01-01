@@ -1,0 +1,37 @@
+{
+ "buildings": {
+  "osm:way/851375725": {
+   "height": 3.1,
+   "levels": 1,
+   "floorHeight": 3.1,
+   "groundFloorHeight": 3.1,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.2,
+    "yaw": 0,
+    "color": "#9a9e9c",
+    "material": "roof_shingle",
+    "parapet": 0,
+    "overhang": 0.5
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#e6e6e2",
+    "trimColor": "#f0f0ec",
+    "windowWidth": 1.0,
+    "windowHeight": 1.2,
+    "sillHeight": 1.0,
+    "surround": [
+     "sill",
+     "casing"
+    ],
+    "sides": {
+     "S": {
+      "bays": 2,
+      "bayWidth": 4.2
+     }
+    }
+   }
+  }
+ }
+}

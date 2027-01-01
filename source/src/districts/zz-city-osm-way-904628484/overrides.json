@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/904628484": {
+   "confirmed": ["roof","parts"],
+   "height": 3.3,
+   "roof": {"shape":"gabled","height":2.1,"material":"roof_shingle","color":"#6f6c68","overhang":0.4,"yaw":-1.571,"variant":null,"elements":[]},
+   "facade": {"bays":null,"features":[]},
+   "parts": [
+    {"polygon":[[[1490.6,111.6],[1500.5,111.6],[1500.5,118.0],[1498.2,118.0],[1498.2,122.6],[1493.0,122.6],[1493.0,118.0],[1490.6,118.0]]],"minHeight":0,"height":3.3,"kind":"main","roof":{"shape":"gabled","height":2.1,"material":"roof_shingle","color":"#6f6c68","overhang":0.4,"yaw":-1.571,"variant":"cross_gabled","elements":[]},"levels":1},
+    {"polygon":[[[1490.6,118.0],[1493.0,118.0],[1493.0,122.6],[1498.2,122.6],[1498.2,118.0],[1500.5,118.0],[1500.5,129.9],[1490.6,129.9]]],"minHeight":0,"height":3.1,"kind":"addition","roof":{"shape":"flat","material":"membrane_white","color":"#b9b8b3","parapet":0.1,"elements":[]},"levels":1},
+    {"polygon":[[[1486.8,125.1],[1490.6,125.1],[1490.6,129.9],[1486.8,129.9]]],"minHeight":0,"height":2.7,"kind":"addition","roof":{"shape":"gabled","height":0.8,"material":"roof_shingle","color":"#6f6c68","overhang":0.25,"yaw":-1.571,"elements":[]},"levels":1}
+   ],
+   "entrances": [
+    {"at":[1492.6,111.1],"yaw":0,"main":true,"treatment":"stoop","width":1,"steps":4,"inferred":true,"height":2.1,"door":"wood"}
+   ]
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "buildings": {
+  "osm:way/562609202": {
+   "confirmed": [
+    "facade",
+    "facade.color",
+    "facade.sides",
+    "facade.windows"
+   ],
+   "absent": [
+    "chimney",
+    "hvac"
+   ],
+   "roof": {
+    "elements": []
+   },
+   "facade": {
+    "weathering": 0.4,
+    "addedTrim": false,
+    "features": [
+     "storefront",
+     "no_clutter",
+     "no_cornice"
+    ],
+    "sides": {
+     "N": {
+      "material": "concrete_block_painted",
+      "color": "#dcd3bd",
+      "windowStyle": "none",
+      "bays": null,
+      "plinth": {
+       "material": "brick_gloss",
+       "color": "#f6f6f4",
+       "height": 0
+      }
+     },
+     "S": {
+      "material": "paint",
+      "color": "#46536a"
+     },
+     "W": {
+      "windowStyle": "none",
+      "material": "concrete_block_painted",
+      "color": "#c4bdae"
+     }
+    },
+    "material": "concrete_block_painted",
+    "color": "#dcd3bd"
+   },
+   "panels": [],
+   "bands": []
+  }
+ },
+ "businesses": {
+  "jerusalem-restaurant": {
+   "detail": {
+    "extraSigns": []
+   }
+  }
+ }
+}

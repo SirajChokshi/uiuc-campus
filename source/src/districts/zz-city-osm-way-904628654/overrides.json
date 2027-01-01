@@ -1,0 +1,52 @@
+{
+ "buildings": {
+  "osm:way/904628654": {
+   "height": 4.2,
+   "roof": {
+    "height": 2.2,
+    "color": "#46433f"
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0,
+     "sillHeight": 0.15,
+     "bays": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1546.3,
+      -22.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "levels": 1,
+   "facade": {
+    "sillHeight": 1.25,
+    "windowHeight": 1.6,
+    "bayWidth": 3.6
+   },
+   "basements": [
+    {
+     "windowStyle": "sparse",
+     "windowWidth": 0.8,
+     "windowHeight": 0.4,
+     "height": 0.75,
+     "sillHeight": 0.2
+    }
+   ],
+   "floorHeight": null
+  }
+ }
+}

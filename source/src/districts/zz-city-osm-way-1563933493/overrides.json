@@ -1,0 +1,47 @@
+{
+ "buildings": {
+  "osm:way/1563933493": {
+   "front": 3.142,
+   "roof": {
+    "color": "#6e5a52",
+    "height": 1.0
+   },
+   "entrances": [
+    {
+     "at": [
+      1159.25,
+      -37.0
+     ],
+     "yaw": 3.142,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.8,
+     "inferred": true,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true
+    }
+   ],
+   "facade": {
+    "sides": {
+     "S": null,
+     "E": {
+      "material": "siding",
+      "color": "#f2f1ec",
+      "windowStyle": "sparse",
+      "windowWidth": 0.8,
+      "windowHeight": 0.9,
+      "bayWidth": 5,
+      "sillHeight": 1.2,
+      "glazing": 0.05,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f2f0ea"
+     }
+    }
+   }
+  }
+ }
+}

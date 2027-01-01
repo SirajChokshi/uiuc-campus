@@ -1,0 +1,23 @@
+{
+ "hero": "hero_observatory",
+ "revision": "2026-12-29T06:44:22Z",
+ "level": 2,
+ "file": "modules/farshells/hero_observatory@2026-12-29T06-44-22Z.bin",
+ "bytes": 149514,
+ "print": {
+  "tris": 1683,
+  "box": [
+   -20.17,
+   -1.6,
+   -15.02,
+   19.16,
+   13.15,
+   12.45
+  ],
+  "area": 2294.1
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_observatory model (2026-12-29T06:44:22Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

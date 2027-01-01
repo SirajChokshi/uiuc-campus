@@ -1,0 +1,23 @@
+{
+ "hero": "hero_foellinger",
+ "revision": "2026-12-29T10:20:29Z",
+ "level": 2,
+ "file": "modules/farshells/hero_foellinger@2026-12-29T10-20-29Z.bin",
+ "bytes": 213789,
+ "print": {
+  "tris": 4601,
+  "box": [
+   -39.23,
+   -3.09,
+   -50.7,
+   26.4,
+   28.89,
+   58.15
+  ],
+  "area": 12360.1
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_foellinger model (2026-12-29T10:20:29Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

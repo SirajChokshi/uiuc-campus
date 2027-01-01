@@ -1,0 +1,104 @@
+{
+ "buildings": {
+  "osm:way/620958438": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 3.3,
+   "levels": 1,
+   "style": "residential_vernacular",
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": 1.5708,
+    "material": "roof_shingle",
+    "color": "#8a7d6c",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#8d9aa3",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 4.4,
+    "sillHeight": 0.8,
+    "bays": null,
+    "glazing": null,
+    "muntins": [1, 2],
+    "surround": [
+     "casing",
+     "shutters"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimColor": "#eeeae0",
+    "features": [],
+    "shutterColor": "#3d4650"
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "minHeight": 0,
+     "height": 3.3,
+     "levels": 1,
+     "polygon": [
+      [[-1477.1, 381.75], [-1467.1, 381.75], [-1467.1, 391], [-1477.1, 391]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "yaw": 1.5708,
+      "material": "roof_shingle",
+      "color": "#8a7d6c",
+      "overhang": 0.4,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [-1473.5, 386.6]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "wing",
+     "minHeight": 0,
+     "height": 3.3,
+     "levels": 1,
+     "polygon": [
+      [[-1474.5, 379.5], [-1469.1, 379.5], [-1469.1, 381.75], [-1474.5, 381.75]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 0.9,
+      "yaw": 0.0,
+      "material": "roof_shingle",
+      "color": "#8a7d6c",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1471.8, 379.0],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

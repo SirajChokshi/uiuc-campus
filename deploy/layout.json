@@ -1,0 +1,413 @@
+{
+ "library": "world/resources",
+ "engine": "slate-000000000000",
+ "refers": [
+  "assets/gl-engine-DQDl4bPt.js",
+  "assets/index-DHVzTlKt.js",
+  "slate-000000000000/rt/boot-ahead.js",
+  "slate-000000000000/rt/dboot.js",
+  "slate-000000000000/rt/embed.js",
+  "slate-000000000000/rt/gatefix-files.js",
+  "slate-000000000000/rt/load-plan.js",
+  "slate-000000000000/rt/load-work.js",
+  "slate-000000000000/rt/ship-read.js",
+  "slate-000000000000/rt/ultra/plug-work.js"
+ ],
+ "workers": [
+  {
+   "file": "assets/atlas-worker-BqQ_rXa9.js",
+   "inline": true
+  },
+  {
+   "file": "assets/blocks-worker-BWSqxSzS.js",
+   "inline": true
+  },
+  {
+   "file": "assets/blocks-worker-DwSOHKzF.js",
+   "inline": true
+  },
+  {
+   "file": "assets/bounce-worker-D0QjHzWA.js",
+   "inline": true
+  },
+  {
+   "file": "assets/brickwork-worker-DcvsqLm5.js",
+   "inline": true
+  },
+  {
+   "file": "assets/cast-worker-D2cDLd95.js",
+   "inline": true
+  },
+  {
+   "file": "assets/cut-walls-worker-_Jio1Xyg.js",
+   "inline": true
+  },
+  {
+   "file": "assets/damage-worker-BTOupRAu.js",
+   "inline": true
+  },
+  {
+   "file": "assets/decode-away-worker-CEn86C1o.js",
+   "inline": true
+  },
+  {
+   "file": "assets/decode-worker-CIxEY0n1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/decode-worker-D6Tk5oge.js",
+   "inline": true
+  },
+  {
+   "file": "assets/face-worker-2uh4mFYs.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fill-worker-B0CEtqKq.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fill-worker-DziPaKex.js",
+   "inline": true
+  },
+  {
+   "file": "assets/forge-worker-D787620T.js",
+   "inline": true
+  },
+  {
+   "file": "assets/frvis-worker-CcCtv2f-.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fzarrive-meter-worker-a5puQhVD.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fzdrive-body-worker-Cfs35-Gm.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fzdrive-repose-worker-BGmt2KTs.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fzdrive-repose-worker-CFJyNaY2.js",
+   "inline": true
+  },
+  {
+   "file": "assets/fzdrive-walk-worker-WAkDKohH.js",
+   "inline": true
+  },
+  {
+   "file": "assets/geometry-worker-D_3g5j9x.js",
+   "inline": true
+  },
+  {
+   "file": "assets/ground-field-worker-BEHx5Hee.js",
+   "inline": true
+  },
+  {
+   "file": "assets/ground-worker-DVyCa7sz.js",
+   "inline": true
+  },
+  {
+   "file": "assets/hero-blocks-worker-CUmwfR3D.js",
+   "inline": true
+  },
+  {
+   "file": "assets/hero-tone-worker-n3aebMKb.js",
+   "inline": true
+  },
+  {
+   "file": "assets/hero-worker-BoSpv7nv.js",
+   "inline": true
+  },
+  {
+   "file": "assets/hero-worker-UfaZkuBF.js",
+   "inline": true
+  },
+  {
+   "file": "assets/instack-goods-worker-D6iUto_0.js",
+   "inline": true
+  },
+  {
+   "file": "assets/lamp-worker-BukRB8U2.js",
+   "inline": true
+  },
+  {
+   "file": "assets/layers-worker-CsYM3M-8.js",
+   "inline": true
+  },
+  {
+   "file": "assets/ldmods-worker-CG5IZFjc.js",
+   "inline": true
+  },
+  {
+   "file": "assets/ldnet-ahead-worker-BKcABVgs.js",
+   "inline": true
+  },
+  {
+   "file": "assets/lean-worker-BDRRtS11.js",
+   "inline": true
+  },
+  {
+   "file": "assets/library-worker-B2EAEiHJ.js",
+   "inline": true
+  },
+  {
+   "file": "assets/mats-worker-DgnONAIs.js",
+   "inline": true
+  },
+  {
+   "file": "assets/mem-nat-worker-BK6_7gmL.js",
+   "inline": true
+  },
+  {
+   "file": "assets/mem-tex-worker-BaK6nG-s.js",
+   "inline": true
+  },
+  {
+   "file": "assets/pack-worker-B_ScyMoI.js",
+   "inline": true
+  },
+  {
+   "file": "assets/paint-worker-B7L8xim1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/panorama-worker-D89-uz_7.js",
+   "inline": true
+  },
+  {
+   "file": "assets/pattern-worker-DoB5EEx8.js",
+   "inline": true
+  },
+  {
+   "file": "assets/peek-build-worker-BhfCAIgf.js",
+   "inline": true
+  },
+  {
+   "file": "assets/peek-build-worker-umS44cxg.js",
+   "inline": true
+  },
+  {
+   "file": "assets/peek-large-worker-CakSn9oZ.js",
+   "inline": true
+  },
+  {
+   "file": "assets/pixels-worker-C14Lqnpj.js",
+   "inline": true
+  },
+  {
+   "file": "assets/planting-worker-nydomIxW.js",
+   "inline": true
+  },
+  {
+   "file": "assets/preload-light-worker-C6yzqELO.js",
+   "inline": true
+  },
+  {
+   "file": "assets/sccars-worker-C8OuO_Or.js",
+   "inline": true
+  },
+  {
+   "file": "assets/shatter-work-dtb4ejCa.js",
+   "inline": true
+  },
+  {
+   "file": "assets/shell-worker-qba4r0-Z.js",
+   "inline": true
+  },
+  {
+   "file": "assets/sight-worker-k6K91FiQ.js",
+   "inline": true
+  },
+  {
+   "file": "assets/spray-worker-BXX_q_G1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/stimg-worker-Dea4i0Hh.js",
+   "inline": true
+  },
+  {
+   "file": "assets/stpeak-deck-worker-B2G_BmQg.js",
+   "inline": true
+  },
+  {
+   "file": "assets/stpeak-deck-worker-DPkFEeg1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/strand-worker-Dqp4LF5H.js",
+   "inline": true
+  },
+  {
+   "file": "assets/strand-worker-tl4iysfb.js",
+   "inline": true
+  },
+  {
+   "file": "assets/texel-pack-worker-CNxehevX.js",
+   "inline": true
+  },
+  {
+   "file": "assets/texel-worker-FXuOb8J2.js",
+   "inline": true
+  },
+  {
+   "file": "assets/trees-worker-xgSsEssq.js",
+   "inline": true
+  },
+  {
+   "file": "assets/tripload-worker-a_FAMvhp.js",
+   "inline": true
+  },
+  {
+   "file": "assets/walkin-quick-goods-worker-BXjVmFfi.js",
+   "inline": true
+  },
+  {
+   "file": "assets/walkin-read-worker-_cbZdHp2.js",
+   "inline": true
+  },
+  {
+   "file": "assets/walltex-worker-CSwiI6uf.js",
+   "inline": true
+  },
+  {
+   "file": "assets/watchdog-worker-S5TcEpf7.js",
+   "inline": true
+  },
+  {
+   "file": "assets/water-leap-worker-DIFhkBO0.js",
+   "inline": true
+  },
+  {
+   "file": "assets/water-tex-worker-wR7ouX4w.js",
+   "inline": true
+  },
+  {
+   "file": "assets/wildlife-worker-DXxeGXru.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-8i-UoeHd.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-8tlfNx4H.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-BAS-FLSn.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-BBelvwNm.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-BvHtwFSA.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-C2UUskWM.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-C2uIwsRu.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-CCndwKqp.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-CEVBz8l1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-CceCucXp.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-CeLesja5.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-Cn3F2pJ1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-D-_Jw5Ng.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-D50icb7L.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-DCyN3ZJu.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-DO-QAwb1.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-D_vtf3s9.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-Da1g2Xrb.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-Dh6r9nol.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-UELqmN06.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/boot-ahead.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/boot-work.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/load-gpu.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/load-plan.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/load-work.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/ultra/plug-work.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/ultra/r-dayroad-work.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/ultra/r-refl-src-work.js",
+   "inline": true
+  },
+  {
+   "file": "slate-000000000000/rt/ultra/r-tod-gi-work.js",
+   "inline": true
+  }
+ ],
+ "packed": {
+  "assets/index-CW5hvKsL.js": "https://origin.invalid"
+ }
+}

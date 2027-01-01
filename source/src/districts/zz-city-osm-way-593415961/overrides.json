@@ -1,0 +1,38 @@
+{
+ "buildings": {
+  "osm:way/593415961": {
+   "style": "american_foursquare",
+   "roof": {
+    "shape": "hipped",
+    "height": 2.0,
+    "yaw": 0,
+    "color": "#625f59",
+    "overhang": 0.5
+   },
+   "facade": {
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "muntins": [
+     1,
+     2
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      -1510.9,
+      139.8
+     ],
+     "yaw": 1.579,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1.1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.3,
+     "door": "glazed_wood"
+    }
+   ]
+  }
+ }
+}

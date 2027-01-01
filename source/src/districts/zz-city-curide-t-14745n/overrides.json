@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "curide:t-14745n": {
+   "confirmed": ["kind", "facade", "height"],
+   "absent": ["hvac", "chimney"],
+   "kind": "commercial",
+   "style": "commercial_vernacular",
+   "height": 3.5,
+   "levels": 1,
+   "floorHeight": 3.5,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4a4b4e",
+    "parapet": 0.3,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#4a6c86",
+    "trimMaterial": "wood",
+    "trimColor": "#e6e6e0",
+    "windowStyle": "punched",
+    "windowWidth": 2.2,
+    "windowHeight": 1.5,
+    "sillHeight": 0.9,
+    "bayWidth": 5.2,
+    "bays": 2,
+    "muntins": [2, 1],
+    "surround": ["casing"],
+    "frameColor": "#e6e6e0",
+    "glassColor": "#3c4650",
+    "glazing": null,
+    "features": ["no_cornice", "no_sign"],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a978f",
+     "height": 0.3
+    },
+    "sides": {
+     "E": {
+      "material": "siding",
+      "color": "#4a6c86",
+      "windowStyle": "sparse",
+      "windowWidth": 1.2,
+      "windowHeight": 1.2,
+      "sillHeight": 1.1,
+      "bayWidth": 6,
+      "bays": 1,
+      "muntins": [2, 1],
+      "surround": ["casing"],
+      "frameColor": "#e6e6e0"
+     },
+     "S": {
+      "material": "siding",
+      "color": "#4a6c86",
+      "windowStyle": "none"
+     },
+     "W": {
+      "material": "siding",
+      "color": "#4a6c86",
+      "windowStyle": "none"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [-660.6, -970.9],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#e6e6e0"
+    }
+   ]
+  }
+ }
+}

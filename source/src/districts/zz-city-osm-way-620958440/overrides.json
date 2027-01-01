@@ -1,0 +1,73 @@
+{
+ "buildings": {
+  "osm:way/620958440": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 4.2,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.1,
+    "yaw": 1.5708,
+    "material": "roof_shingle",
+    "color": "#8c8d8c",
+    "overhang": 0.4
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "minHeight": 0,
+     "height": 4.2,
+     "levels": 1,
+     "polygon": [
+      [[-1458.03, 389.6], [-1457.8, 382.1], [-1449.5, 382.3], [-1449.7, 389.8]]
+     ],
+     "roof": {
+      "shape": "gabled",
+      "height": 3.1,
+      "yaw": 1.5708,
+      "material": "roof_shingle",
+      "color": "#8c8d8c",
+      "overhang": 0.4
+     }
+    },
+    {
+     "kind": "wing",
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "polygon": [
+      [[-1458.1, 391.8], [-1458.03, 389.6], [-1453.7, 389.7], [-1453.8, 391.9]]
+     ],
+     "roof": {
+      "shape": "skillion",
+      "height": 0.9,
+      "slopeYaw": 3.1416,
+      "material": "roof_shingle",
+      "color": "#8c8d8c",
+      "overhang": 0.3
+     }
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "paired",
+     "windowWidth": 1.8,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "width": 4.0,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.1,
+     "muntins": [1, 2]
+    }
+   ]
+  }
+ }
+}

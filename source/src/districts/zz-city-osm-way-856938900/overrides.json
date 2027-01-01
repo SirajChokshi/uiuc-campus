@@ -1,0 +1,62 @@
+{
+ "buildings": {
+  "osm:way/856938900": {
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "material": "corrugated",
+    "color": "#8c7462",
+    "overhang": 0.3
+   },
+   "facade": {
+    "material": "wood",
+    "color": "#7a5a4e",
+    "trimMaterial": "paint",
+    "trimColor": "#a89a8c",
+    "windowStyle": "none",
+    "bays": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null
+   },
+   "entrances": [
+    {
+     "at": [-283.9, 1467],
+     "yaw": -3.142,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 2.8,
+     "door": "wood",
+     "main": true,
+     "doorColor": "#5e463c"
+    },
+    {
+     "at": [-269.0, 1460.75],
+     "yaw": -1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 6.0,
+     "height": 2.7,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#2e2824"
+    },
+    {
+     "at": [-298.7, 1460.75],
+     "yaw": 1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.0,
+     "height": 2.7,
+     "steps": 0,
+     "door": "wood",
+     "doorColor": "#5e463c"
+    }
+   ]
+  }
+ }
+}

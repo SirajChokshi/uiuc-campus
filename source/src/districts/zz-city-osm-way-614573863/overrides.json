@@ -1,0 +1,22 @@
+{"buildings": {"osm:way/614573863": {
+  "confirmed": ["roof.material"],
+  "absent": ["chimney"],
+  "roof": {"color":"#3a3d40","parapet":0.3},
+  "facade": {"windowStyle":"punched","windowWidth":2.2,"windowHeight":1.4,"bayWidth":4.2,"sillHeight":0.95,"muntins":[2,1],"surround":["sill"],"trimColor":"#b9b2a6","sides":{"N":{"windowStyle":"none"}}},
+  "parts": [
+   {"polygon":[[[-1618.5,-793.8],[-1594.5,-793.8],[-1594.5,-777],[-1618.5,-777]]],"minHeight":0,"height":6.6,"roof":{"shape":"flat","material":"membrane_dark","color":"#3a3d40","parapet":0.3,"elements":[{"kind":"hvac","count":1,"at":[-1615,-784]}]},"facade":{"material":"brick_red","color":"#8c5a48"},"kind":"main","levels":2},
+   {"polygon":[[[-1617.2,-805.3],[-1594.4,-805.3],[-1594.4,-793.8],[-1617.2,-793.8]]],"minHeight":0,"height":3.8,"roof":{"shape":"flat","material":"built_up_gravel","color":"#6e6b65","parapet":0.25,"elements":[]},"facade":{"material":"brick_red","color":"#8c5a48","windowStyle":"sparse","windowWidth":1.8,"windowHeight":1.2,"bayWidth":8,"sillHeight":1.1,"sides":{"W":{"windowStyle":"none"}}},"kind":"wing","levels":1}
+  ],
+  "entrances": [
+   {"at":[-1599.3,-776.7],"yaw":-3.142,"main":true,"treatment":"canopy","width":1.8,"steps":0,"height":2.3,"door":"glass","canopy":{"kind":"canopy","width":4.0,"depth":2.0,"fascia":0.4,"color":"#4a4644"}}
+  ],
+  "panels": [
+   {"at":[-1606.5,-777.0],"yaw":3.142,"part":0,"span":[0.7167,0.8833],"heights":[0,6.6],"material":"precast_concrete","color":"#b9b2a6","windowStyle":"none"},
+   {"at":[-1606.5,-777.0],"yaw":3.142,"part":0,"span":[0.7417,0.8583],"heights":[4.1,5.9],"windowStyle":"punched","windowWidth":2.4,"windowHeight":1.5,"sillHeight":0.1,"bays":1,"surround":[],"muntins":[2,1],"frameColor":"#3a3632","material":"precast_concrete","color":"#b9b2a6"}
+  ],
+  "bands": [
+   {"side":"all","perStorey":true,"storeys":[50,50]},
+   {"part":0,"height":6.75,"thickness":0.18,"depth":0.05,"material":"metal_panel","color":"#4a4644"},
+   {"part":1,"height":3.9,"thickness":0.16,"depth":0.05,"material":"metal_panel","color":"#4a4644"}
+  ]
+}}}

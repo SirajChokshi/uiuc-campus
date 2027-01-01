@@ -1,0 +1,8 @@
+{
+ "revisions": [1],
+ "materials": {"1/emissive_shops": "far", "2/emissive_shops": "far"},
+ "far": {
+  "1/emissive_shops": {"glass": [[0, 0, 1, 1]], "cols": 1, "lit": 1, "gain": 0.8},
+  "2/emissive_shops": {"glass": [[0, 0, 1, 1]], "cols": 1, "lit": 1, "gain": 0.8}
+ }
+}

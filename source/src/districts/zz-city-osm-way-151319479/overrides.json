@@ -1,0 +1,119 @@
+{
+ "buildings": {
+  "osm:way/151319479": {
+   "confirmed": [
+    "facade",
+    "front",
+    "roof.material",
+    "style"
+   ],
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#3e3f42",
+    "parapet": 0.15,
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_orange",
+    "color": "#a5533a",
+    "windowStyle": "none",
+    "bays": null,
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#b5ab9c",
+     "height": 0.3
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1184.5,
+      1357.1
+     ],
+     "yaw": -1.558,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#e8e0c8",
+     "steps": 1
+    },
+    {
+     "at": [
+      1176.3,
+      1354.7
+     ],
+     "yaw": 1.564,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#d8d2c0"
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      1184.0,
+      1356.76
+     ],
+     "width": 2.1,
+     "depth": -1.5,
+     "doors": true,
+     "heights": [
+      0,
+      2.6
+     ],
+     "material": "brick_orange",
+     "color": "#a5533a",
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      1183.97,
+      1353.86
+     ],
+     "width": 1.2,
+     "heights": [
+      0.5,
+      1.1
+     ],
+     "material": "louver",
+     "color": "#e6dfc8",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": [
+    {
+     "text": "NORTH LAUNDRY",
+     "style": "wall_sign",
+     "at": [
+      1184.0,
+      1356.76
+     ],
+     "yaw": -1.558,
+     "mountHeight": 2.72,
+     "width": 1.1,
+     "height": 0.22,
+     "font": "sans",
+     "color": "#eeece6",
+     "background": "#2c2826",
+     "keep": true,
+     "lit": false
+    }
+   ]
+  }
+ }
+}

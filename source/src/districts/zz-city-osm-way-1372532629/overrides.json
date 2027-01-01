@@ -1,0 +1,47 @@
+{
+ "buildings": {
+  "osm:way/1372532629": {
+   "roof": {"parapet":0.6,"elements":[{"kind":"hvac","count":3,"at":[607,-1506]},{"kind":"hvac","count":3,"at":[613,-1506]},{"kind":"hvac","count":3,"at":[629,-1504]}]},
+   "facade": {
+    "material": "brick_tan",
+    "color": "#b39a80",
+    "accent": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "glazing": null,
+    "sillHeight": null,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#a9a7a2",
+    "features": ["no_cornice","no_sign"],
+    "bays": null,
+    "frameColor": "#e8e8e6",
+    "plinth": {"height":0},
+    "sides": {"E":{"material":"brick_tan","color":"#b39a80","accent":null,"windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"glazing":null,"sillHeight":null,"bays":null,"trimColor":"#a9a7a2","plinth":{"height":0}}}
+   },
+   "bands": [
+    {"side":"S","heights":[5.55,5.8],"thickness":0.1,"depth":0.03,"material":"brick_brown","color":"#6e5a52"},
+    {"side":"N","heights":[5.55,5.8],"thickness":0.1,"depth":0.03,"material":"brick_brown","color":"#6e5a52"},
+    {"side":"W","heights":[5.55,5.8],"thickness":0.1,"depth":0.03,"material":"brick_brown","color":"#6e5a52"},
+    {"side":"S","height":0,"thickness":2.0,"depth":0.04,"material":"brick_brown","color":"#6e5a52"},
+    {"side":"N","height":0,"thickness":2.0,"depth":0.04,"material":"brick_brown","color":"#6e5a52"},
+    {"side":"W","height":0,"thickness":2.0,"depth":0.04,"material":"brick_brown","color":"#6e5a52"}
+   ],
+   "entrances": [
+    {"at":[625.8,-1492.67],"yaw":-3.139,"main":true,"treatment":"canopy","width":1.2,"height":2.3,"door":"glass","doorColor":"#d8d8d6","steps":0,"canopy":{"width":3.4,"depth":1.6,"fascia":0.32,"material":"metal_panel","color":"#1f2f78","undersideColor":"#2a2f45","posts":0}},
+    {"at":[598.2,-1499.5],"yaw":1.571,"treatment":"canopy","width":1.0,"height":2.2,"door":"metal","doorColor":"#5a5c60","steps":0,"canopy":{"width":2.4,"depth":1.2,"fascia":0.32,"material":"metal_panel","color":"#1f2f78","undersideColor":"#2a2f45","posts":0}}
+   ],
+   "panels": [
+    {"side":"S","at":[608.3,-1492.62],"width":12.0,"heights":[2.0,3.6],"material":"brick_tan","color":"#b39a80","windowStyle":"punched","windowWidth":1.05,"windowHeight":1.1,"sillHeight":0.05,"bays":4,"muntins":[2,1],"surround":[],"frameColor":"#e8e8e6"},
+    {"side":"S","at":[620.3,-1492.65],"width":8.0,"heights":[2.0,3.6],"material":"brick_tan","color":"#b39a80","windowStyle":"punched","windowWidth":1.05,"windowHeight":1.1,"sillHeight":0.05,"bays":2,"muntins":[2,1],"surround":[],"frameColor":"#e8e8e6"},
+    {"side":"S","at":[630.8,-1492.68],"width":4.4,"heights":[2.0,3.6],"material":"brick_tan","color":"#b39a80","windowStyle":"punched","windowWidth":1.05,"windowHeight":1.1,"sillHeight":0.05,"bays":1,"muntins":[2,1],"surround":[],"frameColor":"#e8e8e6"},
+    {"side":"S","at":[636.8,-1492.69],"width":4.0,"heights":[2.0,3.6],"material":"brick_tan","color":"#b39a80","windowStyle":"punched","windowWidth":1.05,"windowHeight":1.1,"sillHeight":0.05,"bays":1,"muntins":[2,1],"surround":[],"frameColor":"#e8e8e6"}
+   ],
+   "signs": [
+    {"text":"KEDPLASMA","side":"S","at":[616.3,-1492.64],"style":"channel_letters","color":"#1f2f78","background":"#a8947e","keep":true,"lit":true,"mountHeight":4.6,"width":7.0,"height":1.0},
+    {"text":"UNITED STATES","side":"S","at":[616.3,-1492.64],"style":"channel_letters","color":"#1f2f78","background":"#a8947e","keep":true,"lit":true,"mountHeight":4.1,"width":6.0,"height":0.45}
+   ]
+  }
+ }
+}

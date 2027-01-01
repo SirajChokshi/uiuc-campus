@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/897350616": {
+   "confirmed": ["facade"],
+   "height": 7.4,
+   "floorHeight": 3.6,
+   "roof": {"height": 3.6, "overhang": 0.3},
+   "facade": {"material": "fiber_cement", "color": "#b8b4ab", "trimMaterial": "paint", "trimColor": "#4a4c4e", "windowStyle": "grouped", "groupSize": 3, "windowWidth": 1.0, "widthIsGroup": false, "windowHeight": 2.1, "sillHeight": 0.7, "bayWidth": 6, "muntins": [1, 1], "surround": [], "frameColor": "#3a3c3e", "features": []},
+   "parts": [
+    {"polygon": [[[1011.8, 651.9], [1026.0, 651.9], [1026.0, 664.0], [1011.8, 664.0]]], "minHeight": 0, "height": 7.4, "kind": "main", "roof": {"shape": "gabled", "material": "standing_seam_metal", "elements": [{"kind": "skylight", "count": 1, "at": [1024.7, 660.5]}], "height": 3.6, "overhang": 0.3, "yaw": -1.571, "color": "#7b7e80"}, "levels": 2},
+    {"polygon": [[[1002.5, 660.4], [1014.2, 660.4], [1014.2, 671.4], [1002.5, 671.4]]], "minHeight": 0, "height": 5.9, "kind": "wing", "roof": {"shape": "gabled", "material": "standing_seam_metal", "elements": [], "height": 1.3, "overhang": 0.3, "yaw": -1.571, "color": "#7b7e80"}, "levels": 2, "facade": {"windowWidth": 0.9, "windowHeight": 1.6, "sillHeight": 0.8}}
+   ]
+  }
+ }
+}

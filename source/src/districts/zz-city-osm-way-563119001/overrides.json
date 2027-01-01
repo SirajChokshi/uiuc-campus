@@ -1,0 +1,115 @@
+{
+ "buildings": {
+  "osm:way/563119001": {
+   "roof": {
+    "parapet": 0.25,
+    "material": "built_up_gravel",
+    "color": "#a3a5a3",
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [
+       -1317.5,
+       1787
+      ]
+     },
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [
+       -1317.5,
+       1816
+      ]
+     },
+     {
+      "kind": "hvac",
+      "count": 1,
+      "at": [
+       -1286,
+       1816
+      ]
+     }
+    ]
+   },
+   "floorHeight": 3.5,
+   "facade": {
+    "material": "brick_brown",
+    "color": "#8c7460",
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 0.9,
+    "sillHeight": 1.5,
+    "bayWidth": 8,
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#5a5650",
+    "bays": 5,
+    "trimMaterial": "concrete",
+    "trimColor": "#8f8a82",
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "brick_brown",
+      "color": "#8c7460",
+      "windowStyle": "punched",
+      "windowWidth": 1.8,
+      "windowHeight": 0.9,
+      "sillHeight": 1.5,
+      "bayWidth": 8,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [],
+      "frameColor": "#5a5650"
+     },
+     "E": {
+      "material": "brick_brown",
+      "color": "#8c7460",
+      "windowStyle": "punched",
+      "windowWidth": 1.8,
+      "windowHeight": 0.9,
+      "sillHeight": 1.5,
+      "bayWidth": 8,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [],
+      "frameColor": "#5a5650"
+     },
+     "S": {
+      "material": "brick_brown",
+      "color": "#8c7460",
+      "windowStyle": "punched",
+      "windowWidth": 1.8,
+      "windowHeight": 0.9,
+      "sillHeight": 1.5,
+      "bayWidth": 8,
+      "muntins": [
+       2,
+       1
+      ],
+      "surround": [],
+      "frameColor": "#5a5650"
+     }
+    }
+   },
+   "bands": [
+    {
+     "height": 3.0,
+     "thickness": 0.75,
+     "depth": 0.15,
+     "material": "concrete",
+     "color": "#8f8a82"
+    }
+   ]
+  }
+ }
+}

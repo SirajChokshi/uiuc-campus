@@ -1,0 +1,15 @@
+export const SEEDS: Record<string, number> = {
+  'bike_race0#4545.ytvwk1': 3,
+  'bike_race0#4577.1nnk2nb': 3,
+  'bike_race1#3062.1kdnrbz': 0,
+  'bike_race2#3179.xpo4eb': 1,
+  'bike_race2#3216.swtk3v': 1,
+  'bike_race2#5596.5xj23o': -1,
+  'bike_race2#5599.1oim3m7': -1,
+  'street_race0#2638.1dr32os': 0,
+  'street_race0#2638.mrwjaa': 0,
+  'street_race1#1981.1xo88sd': 4,
+  'street_race1#1981.pmaq7r': 4,
+  'street_race2#3341.1idu5ut': 4,
+  'street_race2#3341.renmgb': 4,
+};

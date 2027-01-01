@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/1567832118": {
+   "height": 6.8,
+   "floorHeight": 3.4,
+   "roof": {
+    "height": 2.7,
+    "color": "#7a7b78"
+   },
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

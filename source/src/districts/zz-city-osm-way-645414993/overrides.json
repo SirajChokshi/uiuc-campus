@@ -1,0 +1,8 @@
+{"buildings": {"osm:way/645414993": {
+ "height": 3.5,
+ "facade": {"accent":null,"color":"#232c6e","spandrelColor":"#2b2725","windowStyle":"ribbon","bays":null,"glazing":null,"windowWidth":null,"windowHeight":2.35,"sillHeight":0.1,"bayWidth":1.9,"muntins":[1,2],"surround":[],"frameColor":"#2b2725","trimColor":"#232c6e","features":["no_cornice","no_clutter"]},
+ "roof": {"color":"#8f877c","parapet":0,"skirt":null,"elements":[]},
+ "panels": [
+  {"side":"W","heights":[0,2.5],"material":"metal_panel","color":"#2b2725"}
+ ]
+}}}

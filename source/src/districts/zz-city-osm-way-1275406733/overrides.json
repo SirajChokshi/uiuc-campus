@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/1275406733": {
+   "dormers": [
+    {
+     "side": "W",
+     "at": [747.75, -61.5],
+     "kind": "gabled",
+     "width": 4.0,
+     "height": 1.3
+    },
+    {
+     "side": "E",
+     "at": [757.25, -61.5],
+     "kind": "gabled",
+     "width": 4.0,
+     "height": 1.3
+    }
+   ]
+  }
+ }
+}

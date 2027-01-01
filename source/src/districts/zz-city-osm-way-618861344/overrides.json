@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/618861344": {
+  "height": 3.4,
+  "floorHeight": 3.4,
+  "groundFloorHeight": 3.4,
+  "roof": {"shape":"hipped","height":3.4,"yaw":1.5708,"material":"roof_shingle","color":"#8f918e"},
+  "dormers": [
+   {"side":"W","kind":"gabled","width":3.0,"height":1.4,"setback":1.2}
+  ],
+  "entrances": [
+   {"at":[-1652.6,-116.6],"yaw":1.56,"main":true,"treatment":"porch","width":1,"steps":3,"height":2.1,"door":"wood"}
+  ]
+}}}

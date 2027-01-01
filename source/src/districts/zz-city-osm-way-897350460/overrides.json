@@ -1,0 +1,170 @@
+{
+ "buildings": {
+  "osm:way/897350460": {
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": 3.2,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.8,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [],
+    "color": "#6a5a4c",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1136.0,
+        235.0
+       ],
+       [
+        1148.7,
+        235.0
+       ],
+       [
+        1148.7,
+        242.5
+       ],
+       [
+        1136.0,
+        242.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.8,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [],
+      "color": "#6a5a4c"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1136.0,
+        242.5
+       ],
+       [
+        1140.0,
+        242.5
+       ],
+       [
+        1140.0,
+        247.0
+       ],
+       [
+        1136.0,
+        247.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "elements": [],
+      "color": "#6a5a4c"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1139.3,
+      235.0
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 0,
+     "kind": "porch_posts",
+     "count": 3,
+     "order": "square",
+     "height": 2.6,
+     "diameter": 0.2,
+     "spacing": 2.6,
+     "along": 0.5,
+     "depth": 2.2,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": false
+    }
+   ],
+   "bayWindows": [],
+   "parapets": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      1145.3,
+      235.0
+     ],
+     "kind": "gable",
+     "width": 6.4,
+     "rise": 3.8,
+     "window": true
+    }
+   ],
+   "gables": [
+    {
+     "side": "E",
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.4,
+     "part": 0
+    },
+    {
+     "side": "W",
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.4,
+     "part": 0
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [
+      1144.0,
+      242.5
+     ],
+     "kind": "shed",
+     "width": 5,
+     "height": 1.6,
+     "windowStyle": "grouped",
+     "windowWidth": 3.6,
+     "windowHeight": 1.0
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{"buildings": {"osm:way/651220146": {
+  "roof": {"shape":"gabled","height":2.4,"yaw":0.0,"material":"roof_shingle","color":"#7d7f80","overhang":0.4,"elements":[{"kind":"chimney","count":1}]},
+  "gables": [
+   {"windowStyle":"punched","windowWidth":0.8,"windowHeight":1.1}
+  ]
+}}}

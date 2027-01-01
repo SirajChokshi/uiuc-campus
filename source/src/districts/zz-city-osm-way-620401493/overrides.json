@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/620401493": {
+   "confirmed": [
+    "height",
+    "levels",
+    "roof"
+   ],
+   "style": "midcentury_apartment",
+   "height": 5.4,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.7,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#7b776f",
+    "overhang": 0.4
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#b9b2a4",
+    "windowStyle": "punched",
+    "windowWidth": 1.4,
+    "windowHeight": 1.3,
+    "bayWidth": 3.5,
+    "sillHeight": 0.85,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": [2,1],
+    "surround": [],
+    "features": []
+   },
+   "entrances": [
+    {
+     "at": [691.9,-411.9],
+     "yaw": 1.588,
+     "main": true,
+     "treatment": "canopy",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#5b4a3e",
+     "steps": 1
+    }
+   ]
+  }
+ }
+}

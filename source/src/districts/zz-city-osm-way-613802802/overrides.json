@@ -1,0 +1,246 @@
+{
+ "buildings": {
+  "osm:way/613802802": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "color": "#84463a",
+    "trimColor": "#a39a8a",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ]
+   },
+   "panels": [
+    {
+     "at": [
+      -1282.694,
+      -1055.307
+     ],
+     "span": [
+      0.0386,
+      0.2361
+     ],
+     "heights": [
+      5.35,
+      8.45
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#cfc6b4",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1282.694,
+      -1055.307
+     ],
+     "span": [
+      0.0386,
+      0.2361
+     ],
+     "heights": [
+      8.45,
+      11.55
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#cfc6b4",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1283.565,
+      -1052.502
+     ],
+     "span": [
+      0.2803,
+      0.4779
+     ],
+     "heights": [
+      5.35,
+      8.45
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#cfc6b4",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1283.565,
+      -1052.502
+     ],
+     "span": [
+      0.2803,
+      0.4779
+     ],
+     "heights": [
+      8.45,
+      11.55
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#cfc6b4",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1284.435,
+      -1049.698
+     ],
+     "span": [
+      0.5221,
+      0.7197
+     ],
+     "heights": [
+      5.35,
+      8.45
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#2e2624",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1284.435,
+      -1049.698
+     ],
+     "span": [
+      0.5221,
+      0.7197
+     ],
+     "heights": [
+      8.45,
+      11.55
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#2e2624",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1285.306,
+      -1046.893
+     ],
+     "span": [
+      0.7639,
+      0.9614
+     ],
+     "heights": [
+      5.35,
+      8.45
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#2e2624",
+     "recessDepth": 0.2
+    },
+    {
+     "at": [
+      -1285.306,
+      -1046.893
+     ],
+     "span": [
+      0.7639,
+      0.9614
+     ],
+     "heights": [
+      8.45,
+      11.55
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "widthIsGroup": true,
+     "windowHeight": 2.0,
+     "sillHeight": 0.4,
+     "bays": 1,
+     "surround": [],
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#2e2624",
+     "recessDepth": 0.2
+    }
+   ]
+  }
+ }
+}

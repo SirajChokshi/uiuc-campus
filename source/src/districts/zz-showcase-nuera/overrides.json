@@ -1,0 +1,106 @@
+{
+ "buildings": {
+  "osm:way/1127860871": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "height",
+    "roof"
+   ],
+   "height": 5.2,
+   "roof": {
+    "parapet": 0.6,
+    "color": "#d4d4d0",
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#c48f62",
+    "trimMaterial": "steel",
+    "trimColor": "#1c1d20",
+    "plinth": {
+     "material": "cast_stone_smooth",
+     "color": "#66504c",
+     "height": 0
+    },
+    "windowStyle": "none",
+    "accent": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "features": [],
+    "sides": {
+     "W": null,
+     "SW": {
+      "material": "brick_blend",
+      "color": "#c48f62",
+      "windowStyle": "none"
+     }
+    }
+   }
+  }
+ },
+ "businesses": {
+  "nuera": {
+   "detail": {
+    "front": [-967.362, -318.92, -963.138, -313.98],
+    "exact": true,
+    "wall": "metal",
+    "wallColor": "#26282b",
+    "base": "#1c1d20",
+    "frame": "#1a1b1e",
+    "band": "#26282b",
+    "openings": "g2 D g2",
+    "feats": [
+     "plain",
+     "full_height"
+    ],
+    "skipFixtures": [
+     "prop_req3_sign_nuera_leaf"
+    ],
+    "h": 4.7,
+    "fascia": true,
+    "backing": "#26282b",
+    "signY": 3.1,
+    "signW": 4.6,
+    "signH": 1.5,
+    "sideDetail": [
+     {
+      "band": "#26282b",
+      "h": 4.6,
+      "awning": "none",
+      "exact": true,
+      "openings": "g3",
+      "mark": null,
+      "mount": "wall",
+      "icon": "leaf",
+      "fg": "#f2f2f2",
+      "signW": 0.9,
+      "signH": 1.5,
+      "skipFixtures": false,
+      "fascia": true
+     },
+     {
+      "band": "#26282b",
+      "h": 4.6,
+      "awning": "none",
+      "exact": true,
+      "openings": "g2",
+      "mark": null,
+      "mount": "wall",
+      "icon": "leaf",
+      "fg": "#f2f2f2",
+      "signW": 0.9,
+      "signH": 1.5,
+      "skipFixtures": false,
+      "fascia": true
+     }
+    ]
+   }
+  }
+ }
+}

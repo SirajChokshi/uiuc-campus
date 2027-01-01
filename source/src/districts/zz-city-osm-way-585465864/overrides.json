@@ -1,0 +1,17 @@
+{"buildings": {"osm:way/585465864": {
+  "confirmed": ["roof"],
+  "roof": {"shape":"hipped","height":3.1,"material":"roof_shingle","color":"#8e908e","overhang":0.45},
+  "parts": [
+   {"polygon":[[[-1516.1,-735.505],[-1505.6,-735.9],[-1505.3,-728.5],[-1515.8,-728.105]]],"minHeight":0,"height":6.3,"kind":"main","levels":2,"roof":{"shape":"hipped","height":3.1,"material":"roof_shingle","color":"#8e908e","overhang":0.45,"elements":[{"kind":"chimney","count":1}]}},
+   {"polygon":[[[-1518.9,-735.4],[-1516.1,-735.505],[-1515.8,-728.105],[-1518.6,-728]]],"minHeight":0,"height":3.1,"kind":"porch","roof":{"shape":"flat","material":"roof_membrane","color":"#7a7068","parapet":0}}
+  ],
+  "entrances": [
+   {"at":[-1516.223,-733.598],"yaw":1.611,"main":true,"treatment":"porch","width":1,"steps":0,"height":2.1,"door":"wood"}
+  ],
+  "dormers": [
+   {"part":0,"side":"W","kind":"hipped","width":2.4,"height":1.3,"windowStyle":"punched","bays":2,"windowWidth":0.7,"windowHeight":0.8}
+  ],
+  "gables": [
+   {"part":0,"side":"S","width":3.0,"windowStyle":"punched","bays":1,"windowWidth":0.8,"windowHeight":1.0}
+  ]
+}}}

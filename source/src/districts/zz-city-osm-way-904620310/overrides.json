@@ -1,0 +1,168 @@
+{
+ "buildings": {
+  "osm:way/904620310": {
+   "height": 3.8,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.4,
+    "material": "roof_shingle",
+    "overhang": 0.3,
+    "yaw": -1.571,
+    "color": "#4f5457",
+    "elements": []
+   },
+   "style": "cape_cod",
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1220.3,
+        956.0
+       ],
+       [
+        1230.6,
+        956.0
+       ],
+       [
+        1230.6,
+        964.6
+       ],
+       [
+        1220.3,
+        964.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.8,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#4f5457",
+      "height": 3.4,
+      "overhang": 0.3,
+      "yaw": -1.571,
+      "elements": []
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1230.6,
+        962.5
+       ],
+       [
+        1233.6,
+        962.5
+       ],
+       [
+        1233.6,
+        964.6
+       ],
+       [
+        1230.6,
+        964.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "connector",
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#4f5457",
+      "height": 0.6,
+      "overhang": 0.2,
+      "elements": [],
+      "slopeYaw": 0
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1230.1,
+        964.6
+       ],
+       [
+        1233.6,
+        964.6
+       ],
+       [
+        1233.6,
+        969.9
+       ],
+       [
+        1230.1,
+        969.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.6,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#4f5457",
+      "height": 1.0,
+      "overhang": 0.2,
+      "elements": [],
+      "slopeYaw": 3.142
+     },
+     "levels": 1,
+     "facade": {
+      "features": []
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "side": "N",
+     "at": [
+      1227.8,
+      956.0
+     ],
+     "kind": "gabled",
+     "width": 2.2,
+     "height": 1.6,
+     "part": 0
+    },
+    {
+     "side": "S",
+     "at": [
+      1226.0,
+      964.6
+     ],
+     "kind": "shed",
+     "width": 4.0,
+     "height": 2.0,
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.1,
+     "muntins": [
+      1,
+      2
+     ],
+     "bays": 1,
+     "part": 0,
+     "setback": 0.5
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0,
+     "part": 0
+    }
+   ]
+  }
+ }
+}

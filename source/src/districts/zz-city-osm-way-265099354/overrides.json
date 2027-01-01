@@ -1,0 +1,213 @@
+{
+ "buildings": {
+  "osm:way/265099354": {
+   "confirmed": ["facade"],
+   "columns": [],
+   "signs": [
+    {
+     "text": "WORLD HARVEST",
+     "style": "channel_letters",
+     "color": "#f6f4f0",
+     "background": "#a8574a",
+     "yaw": -1.571,
+     "width": 6,
+     "height": 0.7,
+     "mountHeight": 4.6,
+     "font": "serif"
+    },
+    {
+     "text": "Strawberry Fields Caf\u00e9",
+     "style": "wall_sign",
+     "color": "#e9e4d8",
+     "background": "#33353c",
+     "yaw": -1.571,
+     "width": 3.8,
+     "height": 1.6,
+     "mountHeight": 4.2,
+     "lit": true,
+     "font": "script",
+     "at": [1351.6, -558.2]
+    },
+    {
+     "text": "Old MAIN / SQUARE",
+     "style": "channel_letters",
+     "part": 1,
+     "side": "S",
+     "at": [1352.5, -547.407],
+     "width": 3.6,
+     "height": 1.7,
+     "mountHeight": 5.4,
+     "color": "#f1eee6",
+     "font": "serif",
+     "keep": true
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1338.8, -547.25],
+     "width": 5.8,
+     "heights": [0.9, 3.3],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 5.2,
+     "windowHeight": 2.1,
+     "sillHeight": 0.15,
+     "bayWidth": 5.8,
+     "muntins": [4, 1],
+     "surround": [],
+     "frameColor": "#3b3430"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1345.6, -547.33],
+     "width": 5.8,
+     "heights": [0.9, 3.3],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 5.2,
+     "windowHeight": 2.1,
+     "sillHeight": 0.15,
+     "bayWidth": 5.8,
+     "muntins": [4, 1],
+     "surround": [],
+     "frameColor": "#3b3430"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1350.5, -547.39],
+     "width": 2.0,
+     "heights": [0.45, 3.1],
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 1.6,
+     "windowHeight": 2.4,
+     "sillHeight": 0.05,
+     "bayWidth": 2.0,
+     "muntins": [2, 1],
+     "surround": [],
+     "frameColor": "#3b3430"
+    }
+   ],
+   "facade": {
+    "color": "#cc6c55",
+    "trimMaterial": "brick_red",
+    "trimColor": "#cc6c55",
+    "features": ["no_cornice"],
+    "sides": {
+     "N": {"color": "#cc6c55", "trimMaterial": "brick_red", "trimColor": "#cc6c55", "features": ["no_cornice"], "surround": []},
+     "W": {"color": "#cc6c55", "trimMaterial": "brick_red", "trimColor": "#cc6c55", "features": ["no_cornice"], "surround": []},
+     "S": {"color": "#cc6c55", "trimMaterial": "brick_red", "trimColor": "#cc6c55", "features": ["no_cornice"], "surround": [], "windowStyle": "none"}
+    }
+   },
+   "parts": [
+    {
+     "polygon": [[[1334.5, -590.6], [1351.3, -590.8], [1351.7, -547.4], [1334.9, -547.2]]],
+     "minHeight": 0,
+     "height": 6.7,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dde1e5",
+      "parapet": 0.4,
+      "elements": [{"kind": "hvac", "count": 3, "at": [1337.5, -556]}]
+     },
+     "kind": "main"
+    },
+    {
+     "kind": "tower",
+     "polygon": [[[1349.241, -553.778], [1355.641, -553.837], [1355.7, -547.437], [1349.3, -547.378]]],
+     "minHeight": 3.6,
+     "height": 8.4,
+     "roof": {"shape": "pyramidal", "height": 1.9, "material": "standing_seam_metal", "color": "#b0452f", "overhang": 0.4, "elements": []},
+     "facade": {
+      "material": "brick_red",
+      "color": "#cc6c55",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter"],
+      "trimMaterial": "brick_red",
+      "trimColor": "#cc6c55",
+      "plinth": {"height": 0},
+      "sides": {
+       "N": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       },
+       "S": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       },
+       "W": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       }
+      }
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [[[1351.3, -590.8], [1355.3, -590.837], [1355.641, -553.837], [1351.641, -553.8]]],
+     "minHeight": 3.6,
+     "height": 5.4,
+     "roof": {"shape": "flat", "material": "roof_membrane", "color": "#b9b4ad", "parapet": 0, "elements": []},
+     "facade": {
+      "material": "brick_red",
+      "color": "#cc6c55",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter"],
+      "trimMaterial": "brick_red",
+      "trimColor": "#cc6c55",
+      "plinth": {"height": 0},
+      "sides": {
+       "N": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       },
+       "S": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       },
+       "W": {
+        "material": "brick_red",
+        "color": "#cc6c55",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_clutter"],
+        "trimMaterial": "brick_red",
+        "trimColor": "#cc6c55",
+        "plinth": {"height": 0}
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

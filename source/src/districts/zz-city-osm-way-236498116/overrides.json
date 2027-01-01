@@ -1,0 +1,518 @@
+{
+ "buildings": {
+  "osm:way/236498116": {
+   "height": 14.8,
+   "levels": 3,
+   "groundFloorHeight": 5.0,
+   "floorHeight": 4.6,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#c9cacd",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#5c4845",
+    "trimMaterial": "paint",
+    "trimColor": "#5c4845"
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1514.776,
+        -502.129
+       ],
+       [
+        1489.685,
+        -501.468
+       ],
+       [
+        1489.014,
+        -526.96
+       ],
+       [
+        1486.403,
+        -526.891
+       ],
+       [
+        1486.218,
+        -533.9
+       ],
+       [
+        1519.419,
+        -534.774
+       ],
+       [
+        1520.064,
+        -510.271
+       ],
+       [
+        1514.565,
+        -510.126
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 8.6,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#4a3b39",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "trimMaterial": "paint",
+      "trimColor": "#5c4845",
+      "windowStyle": "none",
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1467.6,
+        -533.4
+       ],
+       [
+        1486.2,
+        -533.9
+       ],
+       [
+        1487.1,
+        -500.4
+       ],
+       [
+        1486.6,
+        -500.4
+       ],
+       [
+        1486.7,
+        -499.1
+       ],
+       [
+        1476.6,
+        -498.821
+       ],
+       [
+        1476.255,
+        -510.821
+       ],
+       [
+        1468.255,
+        -510.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.6,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c4c5c6",
+      "parapet": 0.3,
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [
+         1481.577,
+         -509.258
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         1481.472,
+         -513.256
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         1481.366,
+         -517.255
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         1481.261,
+         -521.254
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         1481.156,
+         -525.252
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "windowStyle": "ribbon",
+      "windowWidth": 1.6,
+      "bayWidth": 1.6,
+      "windowHeight": 1.5,
+      "sillHeight": 1.1,
+      "glazing": 0.4,
+      "recessDepth": 0.38,
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "windowsAboveCover": true
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [
+      [
+       [
+        1521.3,
+        -501.3
+       ],
+       [
+        1489.711,
+        -500.469
+       ],
+       [
+        1489.014,
+        -526.96
+       ],
+       [
+        1486.403,
+        -526.891
+       ],
+       [
+        1486.203,
+        -534.5
+       ],
+       [
+        1520.403,
+        -535.4
+       ]
+      ]
+     ],
+     "minHeight": 8.6,
+     "height": 11.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#4a3b39",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "trimMaterial": "paint",
+      "trimColor": "#5c4845",
+      "windowStyle": "none",
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [
+      [
+       [
+        1520.274,
+        -502.273
+       ],
+       [
+        1489.685,
+        -501.468
+       ],
+       [
+        1489.014,
+        -526.96
+       ],
+       [
+        1486.403,
+        -526.891
+       ],
+       [
+        1486.218,
+        -533.9
+       ],
+       [
+        1519.419,
+        -534.774
+       ]
+      ]
+     ],
+     "minHeight": 11.0,
+     "height": 12.6,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#4a3b39",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "trimMaterial": "paint",
+      "trimColor": "#5c4845",
+      "windowStyle": "none",
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "other",
+     "polygon": [
+      [
+       [
+        1521.3,
+        -501.3
+       ],
+       [
+        1489.711,
+        -500.469
+       ],
+       [
+        1489.014,
+        -526.96
+       ],
+       [
+        1486.403,
+        -526.891
+       ],
+       [
+        1486.203,
+        -534.5
+       ],
+       [
+        1520.403,
+        -535.4
+       ]
+      ]
+     ],
+     "minHeight": 12.6,
+     "height": 14.8,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c9cacd",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "trimMaterial": "paint",
+      "trimColor": "#5c4845",
+      "windowStyle": "none",
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "connector",
+     "polygon": [
+      [
+       [
+        1489.711,
+        -500.469
+       ],
+       [
+        1487.1,
+        -500.4
+       ],
+       [
+        1486.403,
+        -526.891
+       ],
+       [
+        1489.014,
+        -526.96
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.4,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "glass",
+      "color": "#3a4248",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "glass",
+      "color": "#4a4c50",
+      "windowStyle": "curtain",
+      "windowWidth": 1.6,
+      "bayWidth": 1.6,
+      "windowHeight": 4.0,
+      "sillHeight": 0.3,
+      "glazing": 0.9,
+      "ground": null,
+      "features": [
+       "no_cornice"
+      ],
+      "frameColor": "#2f2725"
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1468.255,
+        -510.6
+       ],
+       [
+        1476.255,
+        -510.821
+       ],
+       [
+        1476.6,
+        -498.821
+       ],
+       [
+        1468.6,
+        -498.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c4c5c6",
+      "parapet": 0.3,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#5c4845",
+      "windowStyle": "none",
+      "windowWidth": 1.6,
+      "bayWidth": 1.6,
+      "windowHeight": 1.5,
+      "sillHeight": 1.1,
+      "glazing": 0.4,
+      "recessDepth": 0.38,
+      "ground": null,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "windowsAboveCover": true
+     }
+    }
+   ],
+   "panels": [],
+   "signs": [
+    {
+     "text": "Busey",
+     "style": "channel_letters",
+     "color": "#ece8e2",
+     "background": "#5c4845",
+     "width": 5.6,
+     "height": 1.6,
+     "lit": true,
+     "font": "serif",
+     "part": 2,
+     "keep": true,
+     "side": "E",
+     "at": [
+      1521.184,
+      -505.698
+     ],
+     "mountHeight": 9.0
+    },
+    {
+     "text": "Busey",
+     "style": "channel_letters",
+     "color": "#ece8e2",
+     "background": "#5c4845",
+     "width": 5.0,
+     "height": 1.6,
+     "lit": true,
+     "font": "serif",
+     "part": 4,
+     "keep": true,
+     "side": "E",
+     "at": [
+      1520.513,
+      -531.202
+     ],
+     "mountHeight": 12.9
+    },
+    {
+     "text": "Busey",
+     "style": "channel_letters",
+     "color": "#ece8e2",
+     "background": "#5c4845",
+     "width": 5.6,
+     "height": 1.6,
+     "lit": true,
+     "font": "serif",
+     "part": 2,
+     "keep": true,
+     "side": "N",
+     "at": [
+      1514.905,
+      -535.256
+     ],
+     "mountHeight": 9.0
+    }
+   ],
+   "confirmed": [
+    "parts",
+    "facade.windows"
+   ]
+  }
+ }
+}

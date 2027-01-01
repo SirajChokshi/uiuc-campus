@@ -1,0 +1,65 @@
+{
+ "buildings": {
+  "osm:way/1011505722": {
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "roof": {
+    "color": "#3e4246",
+    "height": 1.1,
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       1412.0,
+       23.8
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1415.8,
+       23.8
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#e4e4e0",
+    "sides": {
+     "E": {
+      "color": "#e4e4e0"
+     },
+     "S": {
+      "color": "#e4e4e0"
+     },
+     "W": {
+      "color": "#e4e4e0"
+     }
+    },
+    "plinth": {
+     "height": 0.2,
+     "material": "concrete",
+     "color": "#8f8b83"
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1414,
+      19.7
+     ],
+     "yaw": 0.013,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true,
+     "doorColor": "#f0f0ec"
+    }
+   ]
+  }
+ }
+}

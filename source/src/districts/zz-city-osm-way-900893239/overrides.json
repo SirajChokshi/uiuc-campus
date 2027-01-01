@@ -1,0 +1,29 @@
+{
+ "buildings": {
+  "osm:way/900893239": {
+   "height": 4.5,
+   "levels": 1,
+   "roof": {
+    "height": 4.4,
+    "color": "#a9acac"
+   },
+   "facade": {
+    "color": "#e4e6e6",
+    "features": [
+     "porch"
+    ],
+    "surround": [
+     "casing"
+    ]
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "bays": 2,
+     "windowWidth": 1.6,
+     "windowHeight": 1.3
+    }
+   ]
+  }
+ }
+}

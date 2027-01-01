@@ -1,0 +1,142 @@
+{
+ "buildings": {
+  "osm:way/897350677": {
+   "height": 5.7,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.0,
+    "yaw": 1.571,
+    "color": "#6a6a72",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1419.0,
+        775.6
+       ],
+       [
+        1428.8,
+        775.6
+       ],
+       [
+        1428.8,
+        783.8
+       ],
+       [
+        1419.0,
+        783.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.7,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6a72",
+      "overhang": 0.4,
+      "height": 2.0,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1420.0,
+         777.5
+        ]
+       }
+      ]
+     },
+     "facade": {
+      "bays": 3,
+      "windowStyle": "punched",
+      "windowWidth": 0.95,
+      "windowHeight": 1.4,
+      "sillHeight": 1.0
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1420.0,
+        774.0
+       ],
+       [
+        1426.6,
+        774.0
+       ],
+       [
+        1426.6,
+        784.8
+       ],
+       [
+        1420.0,
+        784.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.7,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6a72",
+      "overhang": 0.4,
+      "height": 1.9,
+      "yaw": 0,
+      "elements": []
+     },
+     "facade": {
+      "bays": 3,
+      "windowStyle": "punched",
+      "windowWidth": 0.85,
+      "windowHeight": 1.4,
+      "sillHeight": 1.0
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1423.3,
+      773.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "windowsAboveCover": true
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 0.8,
+     "sillHeight": 0.25,
+     "part": 1,
+     "side": "N"
+    }
+   ]
+  }
+ }
+}

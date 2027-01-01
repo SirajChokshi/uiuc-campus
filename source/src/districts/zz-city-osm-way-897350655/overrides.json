@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/897350655": {
+   "style": "american_foursquare",
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 2.8,
+    "color": "#4a4b4d"
+   }
+  }
+ }
+}

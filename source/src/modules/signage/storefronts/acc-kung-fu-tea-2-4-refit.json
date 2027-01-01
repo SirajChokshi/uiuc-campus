@@ -1,0 +1,733 @@
+{
+ "buildings": {
+  "osm:relation/19645296": {
+   "confirmed": [
+    "facade",
+    "parts",
+    "roof"
+   ],
+   "facade": {
+    "material": "brick_flemish_flecked",
+    "color": "#a6604a",
+    "trimMaterial": "limestone",
+    "trimColor": "#e4dccb",
+    "surround": [],
+    "features": [
+     "storefront",
+     "no_cornice",
+     "no_sign",
+     "no_porch",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": null,
+    "siteMaterials": [
+     {
+      "material": "cast_stone_smooth",
+      "color": "#dcd5c6"
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      495.4,
+      101.05
+     ],
+     "yaw": 1.582,
+     "main": true,
+     "name": "Entrance on Gregory Street",
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.75,
+     "door": "glass",
+     "doorColor": "#6e2a24",
+     "steps": 0
+    },
+    {
+     "at": [
+      497.1,
+      94.5
+     ],
+     "yaw": 1.581,
+     "name": "Bab Plus",
+     "kind": "storefront",
+     "treatment": "awning",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#96352c"
+    },
+    {
+     "at": [
+      497,
+      111.2
+     ],
+     "yaw": 1.582,
+     "name": "Kung Fu Tea",
+     "kind": "storefront",
+     "treatment": "awning",
+     "width": 1.1,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#6a2a26"
+    },
+    {
+     "at": [
+      497.2,
+      127.8
+     ],
+     "yaw": 1.582,
+     "name": "bb.q Chicken",
+     "kind": "storefront",
+     "treatment": "awning",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#96352c"
+    },
+    {
+     "at": [
+      497.4,
+      145
+     ],
+     "yaw": 1.582,
+     "name": "Caff\u00e9 Bene Urbana",
+     "kind": "storefront",
+     "treatment": "awning",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#96352c"
+    },
+    {
+     "at": [
+      516.8,
+      157.9
+     ],
+     "yaw": -3.128,
+     "name": "1010 W Nevada entrance",
+     "treatment": "flush",
+     "width": 1.9,
+     "height": 2.9,
+     "door": "glass",
+     "doorColor": "#6e2a24",
+     "steps": 0
+    },
+    {
+     "at": [
+      534.4,
+      113.5
+     ],
+     "yaw": -1.559,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal"
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        498,
+        157.7
+       ],
+       [
+        534.4,
+        157.2
+       ],
+       [
+        533.3,
+        66
+       ],
+       [
+        497.3,
+        66.5
+       ],
+       [
+        497.6,
+        96.6
+       ],
+       [
+        496.81,
+        96.64
+       ],
+       [
+        504.5,
+        96.6
+       ],
+       [
+        504.6,
+        105.45
+       ],
+       [
+        497.4,
+        105.45
+       ]
+      ],
+      [
+       [
+        518.9,
+        73.3
+       ],
+       [
+        520.2,
+        148.3
+       ],
+       [
+        510.4,
+        148.5
+       ],
+       [
+        509.2,
+        73.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 18.8,
+     "kind": "main",
+     "levels": 5
+    },
+    {
+     "polygon": [
+      [
+       [
+        495.75,
+        96.65
+       ],
+       [
+        504.5,
+        96.6
+       ],
+       [
+        504.6,
+        105.45
+       ],
+       [
+        495.85,
+        105.45
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9,
+     "kind": "pavilion",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "limestone",
+      "color": "#c9bda4",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        495.75,
+        96.65
+       ],
+       [
+        504.5,
+        96.6
+       ],
+       [
+        504.6,
+        105.45
+       ],
+       [
+        495.85,
+        105.45
+       ]
+      ]
+     ],
+     "minHeight": 9,
+     "height": 19.2,
+     "kind": "pavilion",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 5.2,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "elements": [],
+      "yaw": 1.571
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        497.46,
+        120.8
+       ],
+       [
+        497.38,
+        113.8
+       ],
+       [
+        504.69,
+        113.8
+       ],
+       [
+        504.69,
+        120.8
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": 1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        497.77,
+        148.5
+       ],
+       [
+        497.69,
+        141.5
+       ],
+       [
+        504.9,
+        141.5
+       ],
+       [
+        504.9,
+        148.5
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": 1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        509.3,
+        66.21
+       ],
+       [
+        519.3,
+        66.07
+       ],
+       [
+        519.3,
+        71.8
+       ],
+       [
+        509.3,
+        71.8
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.2,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        497.36,
+        84.25
+       ],
+       [
+        497.29,
+        77.25
+       ],
+       [
+        504.6,
+        77.25
+       ],
+       [
+        504.6,
+        84.25
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": 1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        533.49,
+        72.05
+       ],
+       [
+        533.55,
+        76.45
+       ],
+       [
+        526.32,
+        76.45
+       ],
+       [
+        526.32,
+        72.05
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.8,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": -1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        533.66,
+        85.5
+       ],
+       [
+        533.75,
+        93.5
+       ],
+       [
+        526.5,
+        93.5
+       ],
+       [
+        526.5,
+        85.5
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": -1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        534.21,
+        131.25
+       ],
+       [
+        534.3,
+        139.25
+       ],
+       [
+        527.06,
+        139.25
+       ],
+       [
+        527.06,
+        131.25
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": -1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    },
+    {
+     "polygon": [
+      [
+       [
+        534.41,
+        148.05
+       ],
+       [
+        534.46,
+        152.45
+       ],
+       [
+        527.24,
+        152.45
+       ],
+       [
+        527.24,
+        148.05
+       ]
+      ]
+     ],
+     "minHeight": 18.2,
+     "height": 18.8,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.8,
+      "material": "roof_shingle",
+      "color": "#6f6f72",
+      "yaw": -1.571,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_flemish_flecked",
+      "color": "#a6604a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_porch",
+       "no_clutter"
+      ],
+      "sides": {}
+     },
+     "kind": "other"
+    }
+   ],
+   "gables": [],
+   "bands": [],
+   "balconies": [],
+   "panels": [],
+   "signs": []
+  }
+ },
+ "businesses": {
+  "bab-plus": {
+   "detail": {
+    "wall": "stone",
+    "wallColor": "#b9b1a2",
+    "band": "#b9b1a2",
+    "frame": "#6a2620",
+    "awning": "none",
+    "openings": "s0.7 g3.951 D g1.549 s0.7",
+    "posters": false,
+    "feats": [
+     "plain"
+    ],
+    "base": "#b9b1a2"
+   }
+  },
+  "kung-fu-tea-2": {
+   "detail": {
+    "wall": "stone",
+    "wallColor": "#b9b1a2",
+    "band": "#b9b1a2",
+    "frame": "#6a2620",
+    "awning": "none",
+    "posters": false,
+    "feats": [
+     "plain"
+    ],
+    "base": "#b9b1a2",
+    "outline": null
+   }
+  },
+  "bb-q-chicken": {
+   "detail": {
+    "wall": "stone",
+    "wallColor": "#b9b1a2",
+    "band": "#b9b1a2",
+    "frame": "#6a2620",
+    "awning": "none",
+    "openings": "s0.7 g1.633 D g3.867 s0.7",
+    "posters": false,
+    "feats": [
+     "plain"
+    ],
+    "base": "#b9b1a2"
+   }
+  },
+  "caffe-bene-urbana": {
+   "detail": {
+    "wall": "stone",
+    "wallColor": "#b9b1a2",
+    "band": "#b9b1a2",
+    "frame": "#6a2620",
+    "awning": "none",
+    "openings": "s0.7 g4.444 D g0.6 s1.0 g5.056 s0.7",
+    "posters": false,
+    "feats": [
+     "plain"
+    ],
+    "sideDetail": [
+     {
+      "wall": "stone",
+      "wallColor": "#b9b1a2",
+      "band": "#b9b1a2",
+      "frame": "#6a2620",
+      "awning": "none",
+      "openings": "s0.7 g6.9 s0.7",
+      "posters": false,
+      "feats": [
+       "plain"
+      ],
+      "base": "#b9b1a2"
+     }
+    ],
+    "base": "#b9b1a2",
+    "outline": null
+   }
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "buildings": {
+  "osm:way/904620228": {
+   "height": 6.1,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.6,
+    "material": "roof_shingle",
+    "overhang": 0.45,
+    "yaw": -1.571,
+    "color": "#6e5448",
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1394.2,
+       1000.8
+      ]
+     }
+    ]
+   },
+   "confirmed": [
+    "facade"
+   ],
+   "floorHeight": null,
+   "facade": {
+    "color": "#85837b",
+    "trimColor": "#aeb3b2",
+    "frameColor": "#b8bcba",
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "glazing": null,
+    "surround": [
+     "shutters"
+    ],
+    "shutterColor": "#4a5964",
+    "features": [
+     "no_porch"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#8d877c",
+     "height": 0.5
+    },
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.45,
+    "bayWidth": 3.6,
+    "sillHeight": 1.1,
+    "muntins": [
+     1,
+     2
+    ],
+    "sides": {
+     "S": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "bayWindows": [],
+   "entrances": [
+    {
+     "at": [
+      1390.25,
+      1006.6
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#7e2a26"
+    }
+   ]
+  }
+ }
+}

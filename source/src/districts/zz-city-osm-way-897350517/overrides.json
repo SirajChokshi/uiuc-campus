@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "osm:way/897350517": {
+   "style": "residential_vernacular",
+   "height": 5.6,
+   "levels": 2,
+   "floorHeight": null,
+   "confirmed": [
+    "roof",
+    "levels"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 2.3,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#9a9c9e",
+    "overhang": 0.35,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     }
+    ]
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#a7a99f",
+    "trimMaterial": "wood",
+    "trimColor": "#efede6",
+    "windowStyle": "punched",
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.2,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#efede6",
+    "features": [
+     "chimney"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        993.7,
+        436.9
+       ],
+       [
+        1003.1,
+        436.9
+       ],
+       [
+        1003.1,
+        446.6
+       ],
+       [
+        993.7,
+        446.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 2.3,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#9a9c9e",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       },
+       {
+        "kind": "solar",
+        "at": [
+         998.4,
+         444.5
+        ],
+        "count": 8
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        989.6,
+        441.0
+       ],
+       [
+        993.7,
+        441.0
+       ],
+       [
+        993.7,
+        446.6
+       ],
+       [
+        1003.1,
+        446.6
+       ],
+       [
+        1003.1,
+        450.1
+       ],
+       [
+        989.6,
+        450.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "hipped",
+      "height": 1.2,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#6f7072",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      998.2,
+      436.4
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "buildings": {
+  "osm:way/904620175": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 5.8,
+   "groundFloorHeight": 3.1,
+   "columns": null,
+   "absent": [
+    "columns"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": -1.5708,
+    "color": "#4a4c4e",
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 0.95,
+    "windowHeight": 1.35,
+    "sillHeight": 1.0,
+    "bayWidth": 3.0,
+    "bays": 3,
+    "muntins": [
+     3,
+     4
+    ],
+    "glazing": null,
+    "features": [
+     "porch"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1438.8,
+        864.8
+       ],
+       [
+        1448.0,
+        864.8
+       ],
+       [
+        1448.0,
+        875.0
+       ],
+       [
+        1438.8,
+        875.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "material": "roof_shingle",
+      "color": "#4a4c4e",
+      "overhang": 0.45,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1440.4,
+         871.4
+        ]
+       }
+      ],
+      "yaw": -1.5708
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "N",
+     "kind": "shed",
+     "width": 7.0,
+     "height": 1.2,
+     "setback": 0.8,
+     "windowStyle": "grouped",
+     "windowWidth": 4.4,
+     "windowHeight": 0.8
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1443.4,
+      864.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 1,
+     "height": 2.05,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

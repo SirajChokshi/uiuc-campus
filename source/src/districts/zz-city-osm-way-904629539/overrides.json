@@ -1,0 +1,48 @@
+{
+ "buildings": {
+  "osm:way/904629539": {
+   "confirmed": ["facade", "roof", "levels", "height"],
+   "style": "residential_vernacular",
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {"shape": "gabled", "yaw": 1.5708, "height": 2.2, "material": "roof_shingle", "color": "#6e4a44", "overhang": 0.45, "elements": []},
+   "facade": {
+    "material": "siding",
+    "color": "#cbb79c",
+    "trimMaterial": "paint",
+    "trimColor": "#f0eee8",
+    "windowStyle": "punched",
+    "windowWidth": 0.85,
+    "windowHeight": 1.5,
+    "bayWidth": 3.6,
+    "sillHeight": 1.0,
+    "glazing": null,
+    "bays": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": [1, 2],
+    "surround": ["casing"],
+    "frameColor": "#f2f0ea",
+    "features": ["no_porch"],
+    "sides": null,
+    "plinth": {"material": "painted_brick", "color": "#7a3c3a", "height": 0.8}
+   },
+   "parts": [
+    {"kind": "main", "polygon": [[[860.4, -196.2], [868.2, -196.2], [868.2, -191.8], [860.4, -191.8]]], "minHeight": 0, "height": 6.3, "levels": 2, "roof": {"shape": "gabled", "yaw": 1.5708, "height": 2.1, "material": "roof_shingle", "color": "#6e4a44", "overhang": 0.45, "elements": []}, "facade": {"sides": {"S": {"windowStyle": "none"}}}},
+    {"kind": "wing", "polygon": [[[860.4, -198.2], [865.4, -198.2], [865.4, -194.0], [860.4, -194.0]]], "minHeight": 0, "height": 6.3, "levels": 2, "roof": {"shape": "gabled", "yaw": 0, "height": 2.1, "material": "roof_shingle", "color": "#6e4a44", "overhang": 0.45, "elements": []}},
+    {"kind": "wing", "polygon": [[[858.4, -200.8], [866.0, -200.8], [866.0, -195.6], [858.4, -195.6]]], "minHeight": 0, "height": 6.1, "levels": 2, "roof": {"shape": "gabled", "yaw": 1.5708, "height": 2.0, "material": "roof_shingle", "color": "#6e4a44", "overhang": 0.45, "elements": [{"kind": "chimney", "count": 1, "at": [862.6, -198.4]}]}},
+    {"kind": "addition", "polygon": [[[865.4, -200.4], [869.2, -200.4], [869.2, -196.2], [865.4, -196.2]]], "minHeight": 0, "height": 5.6, "levels": 2, "roof": {"shape": "skillion", "slopeYaw": -1.5708, "height": 0.5, "material": "roof_shingle", "color": "#6e4a44", "overhang": 0.3, "elements": []}}
+   ],
+   "panels": [
+    {"part": 0, "side": "S", "at": [861.1, -191.8], "width": 1.2, "heights": [1.4, 3.1], "windowStyle": "punched", "windowWidth": 0.7, "windowHeight": 1.5, "sillHeight": 0.1, "bays": 1, "muntins": [1, 2]},
+    {"part": 0, "side": "S", "at": [862.0, -191.8], "width": 1.35, "heights": [4.300000000000001, 6.0], "windowStyle": "punched", "windowWidth": 0.85, "windowHeight": 1.5, "sillHeight": 0.1, "bays": 1, "muntins": [1, 2]},
+    {"part": 0, "side": "S", "at": [866.4, -191.8], "width": 1.35, "heights": [4.300000000000001, 6.0], "windowStyle": "punched", "windowWidth": 0.85, "windowHeight": 1.5, "sillHeight": 0.1, "bays": 1, "muntins": [1, 2]},
+    {"part": 0, "side": "S", "at": [866.55, -191.8], "width": 1.9, "heights": [1.25, 3.35], "windowStyle": "punched", "windowWidth": 1.4, "windowHeight": 1.9, "sillHeight": 0.1, "bays": 1, "muntins": [1, 1], "surround": ["casing", "transom"]}
+   ],
+   "gables": [{"side": "all", "windowStyle": "none"}],
+   "balconies": [{"part": 2, "side": "N", "at": [860.6, -200.8], "width": 3.0, "storeys": [2, 2], "depth": 1.6, "rail": "bars", "railColor": "#f0eee8"}],
+   "entrances": [{"at": [863.35, -191.8], "yaw": 3.1416, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "steps": 4, "door": "wood", "inferred": true, "doorColor": "#ebe9e2"}]
+  }
+ }
+}

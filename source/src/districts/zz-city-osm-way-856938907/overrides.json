@@ -1,0 +1,62 @@
+{
+ "buildings": {
+  "osm:way/856938907": {
+   "roof": {"material": "roof_metal", "color": "#86685c", "overhang": 0.25, "elements": []},
+   "facade": {
+    "material": "corrugated",
+    "color": "#d8d6cf",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#6f5a50",
+    "features": ["no_sign", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a5a198", "height": 0.25}
+   },
+   "entrances": [
+    {
+     "at": [-12.8, 1749],
+     "yaw": 1.5708,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 4.6,
+     "height": 3.9,
+     "door": "overhead",
+     "doorColor": "#6f625a",
+     "main": true
+    },
+    {"at": [-12.8, 1754], "yaw": 1.5708, "treatment": "flush", "width": 1.0, "height": 2.15, "door": "metal", "doorColor": "#d9d8d2"},
+    {
+     "at": [-12.8, 1736],
+     "yaw": 1.5708,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 4.6,
+     "height": 3.9,
+     "door": "overhead",
+     "doorColor": "#6f625a"
+    },
+    {
+     "at": [-4.2, 1771.5],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 4.6,
+     "height": 3.9,
+     "door": "overhead",
+     "doorColor": "#6f625a"
+    },
+    {"at": [-4.2, 1727.1], "yaw": 0, "treatment": "flush", "kind": "garage", "width": 4.6, "height": 3.9, "door": "overhead", "doorColor": "#6f625a"},
+    {
+     "at": [4.4, 1751.2],
+     "yaw": -1.5708,
+     "treatment": "flush",
+     "kind": "garage",
+     "width": 3.6,
+     "height": 3.6,
+     "door": "overhead",
+     "doorColor": "#6f625a"
+    }
+   ],
+   "absent": ["signage", "hvac"],
+   "front": 1.5708
+  }
+ }
+}

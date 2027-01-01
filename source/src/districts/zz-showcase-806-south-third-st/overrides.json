@@ -1,0 +1,28 @@
+{"buildings": {"osm:way/245375045": {
+"confirmed": ["facade","facade.color","facade.windows","facade.sides","roof","levels"],
+"yearBuilt": 2003,
+"style": "contemporary",
+"height": 9.5,
+"levels": 3,
+"floorHeight": null,
+"roof": {"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[],"overhang":null},
+"facade": {"material":"siding_fiber_cement_lap","color":"#55504f","windowStyle":"none","trimMaterial":"steel","trimColor":"#34312f","frameColor":"#2c2b2c","glassColor":"#4a5864","features":["no_cornice","no_sign"],"plinth":{"height":0},"accent":null,"windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"groupSize":null,"widthIsGroup":null,"bays":null,"muntins":null,"sides":null},
+"parts": [
+{"kind":"main","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-680.6,-107.7],[-677.9,-107.7],[-677.9,-113.9],[-651.6,-113.9],[-651.6,-108.6],[-648.9,-108.6],[-648.9,-108.0],[-657.0,-108.0],[-657.0,-101.0],[-675.6,-101.0],[-675.6,-106.7],[-680.6,-106.7]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"siding_fiber_cement_lap","color":"#55504f","windowStyle":"none"}},
+{"kind":"podium","levels":1,"minHeight":0,"height":3.1,"polygon":[[[-679.4,-107.7],[-677.9,-107.7],[-677.9,-113.9],[-651.6,-113.9],[-651.6,-108.6],[-648.9,-108.6],[-648.9,-101.0],[-679.4,-101.0]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"concrete_block","color":"#9a9184","windowStyle":"none"}},
+{"kind":"wing","levels":3,"minHeight":0,"height":10.45,"polygon":[[[-681.58,-113.9],[-677.9,-113.9],[-677.9,-107.7],[-681.58,-107.7]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"painted_brick","color":"#2c2a52","windowStyle":"none","sides":{"E":{"material":"fiber_cement_panel","color":"#3e3b3c"},"S":{"material":"fiber_cement_panel","color":"#3e3b3c"}}}},
+{"kind":"wing","levels":3,"minHeight":0,"height":10.3,"polygon":[[[-651.6,-113.9],[-648.0,-113.9],[-648.0,-108.6],[-651.6,-108.6]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"brick_wirecut","color":"#d4742c","windowStyle":"none","sides":{"W":{"material":"siding_fiber_cement_lap","color":"#55504f"},"S":{"material":"siding_fiber_cement_lap","color":"#55504f"}}}},
+{"kind":"wing","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-677.4,-115.4],[-673.6,-115.4],[-673.6,-113.9],[-677.4,-113.9]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"siding_fiber_cement_lap","color":"#55504f","windowStyle":"none"}},
+{"kind":"wing","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-669.0,-115.4],[-662.6,-115.4],[-662.6,-113.9],[-669.0,-113.9]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"siding_fiber_cement_lap","color":"#55504f","windowStyle":"none"}},
+{"kind":"wing","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-657.6,-115.4],[-653.8,-115.4],[-653.8,-113.9],[-657.6,-113.9]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"siding_fiber_cement_lap","color":"#55504f","windowStyle":"none"}},
+{"kind":"wing","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-682.1,-106.7],[-675.6,-106.7],[-675.6,-100.4],[-682.1,-100.4]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"fiber_cement_panel","color":"#3e3b3c","windowStyle":"none"}},
+{"kind":"wing","levels":2,"minHeight":3.1,"height":9.5,"polygon":[[[-657.0,-108.0],[-647.6,-108.0],[-647.6,-100.0],[-657.0,-100.0]]],"roof":{"shape":"flat","material":"membrane_dark","color":"#45474b","parapet":0,"elements":[]},"facade":{"material":"fiber_cement_panel","color":"#3e3b3c","windowStyle":"none"}}],
+"bayWindows": [],
+"balconies": [],
+"panels": [
+{"part":0,"side":"W","at":[-680.6,-107.2],"width":1.0,"heights":[3.1,9.5],"material":"siding_grooved","color":"#4a4542","windowStyle":"none"}],
+"openings": [
+{"part":1,"side":"N","at":[-663.2,-113.9],"width":20.4,"kind":"tuck_under","depth":5.6,"height":2.6,"posts":3,"postColor":"#a39a8c"}],
+"entrances": [
+{"at":[-679.8,-104.6],"yaw":1.571,"main":true,"treatment":"flush","width":1.8,"height":2.3,"door":"glass","doorColor":"#2c2b2c","steps":0}]
+}}}

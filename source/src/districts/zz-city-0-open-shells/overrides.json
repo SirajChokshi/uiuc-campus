@@ -1,0 +1,861 @@
+{
+ "buildings": {
+  "overture:115_656": {
+   "style": "modernist",
+   "kind": "other",
+   "entrances": [],
+   "absent": [
+    "towers",
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#6b544a",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#cfcdc6",
+    "windowStyle": "none",
+    "glazing": 0,
+    "surround": [],
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        120.8,
+        649
+       ],
+       [
+        121.1,
+        663.1
+       ],
+       [
+        110,
+        663.3
+       ],
+       [
+        109.7,
+        649.2
+       ]
+      ]
+     ],
+     "minHeight": 4.4,
+     "height": 4.8,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#6b544a",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#cfcdc6",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        109.7,
+        649.2
+       ],
+       [
+        120.8,
+        649.0
+       ],
+       [
+        121.1,
+        663.1
+       ],
+       [
+        110.0,
+        663.3
+       ],
+       [
+        109.99,
+        662.95
+       ],
+       [
+        120.74,
+        662.76
+       ],
+       [
+        120.46,
+        649.36
+       ],
+       [
+        109.71,
+        649.55
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 1.9,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#a9a59c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7d4638",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "concrete",
+      "trimColor": "#a9a59c"
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "part": 0,
+     "at": [
+      110.15,
+      656.24
+     ],
+     "yaw": 1.589,
+     "count": 4,
+     "spacing": 4.23,
+     "order": "square",
+     "diameter": 0.3,
+     "material": "paint",
+     "color": "#cfcdc6"
+    },
+    {
+     "kind": "pilotis",
+     "part": 0,
+     "at": [
+      120.2,
+      656.06
+     ],
+     "yaw": 1.589,
+     "count": 4,
+     "spacing": 4.23,
+     "order": "square",
+     "diameter": 0.3,
+     "material": "paint",
+     "color": "#cfcdc6"
+    }
+   ]
+  },
+  "osm:way/1092763243": {
+   "style": "modernist",
+   "kind": "other",
+   "height": 2.8,
+   "front": 0.023,
+   "floorHeight": 2.8,
+   "entrances": [],
+   "absent": [
+    "towers",
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#2c3338",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#26324a",
+    "windowStyle": "none",
+    "glazing": 0,
+    "surround": [],
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": null,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#26324a"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1295.7,
+        1067.3
+       ],
+       [
+        -1289.9,
+        1067.1
+       ],
+       [
+        -1289.7,
+        1071.6
+       ],
+       [
+        -1295.6,
+        1071.7
+       ]
+      ]
+     ],
+     "minHeight": 2.45,
+     "height": 2.8,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#2c3338",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#26324a",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1295.41,
+        1071.41
+       ],
+       [
+        -1290.01,
+        1071.23
+       ],
+       [
+        -1290.0,
+        1071.39
+       ],
+       [
+        -1295.4,
+        1071.57
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.15,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f8088",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "glass",
+      "color": "#6f8088",
+      "windowStyle": "curtain",
+      "glazing": 0.9,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "bayWidth": 1.2,
+      "frameColor": "#2b3036",
+      "glassColor": "#56636c"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1294.22,
+        1070.87
+       ],
+       [
+        -1291.22,
+        1070.77
+       ],
+       [
+        -1291.21,
+        1071.22
+       ],
+       [
+        -1294.21,
+        1071.32
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 0.48,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#5d6268",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#5d6268",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "part": 0,
+     "at": [
+      -1292.79,
+      1067.45
+     ],
+     "yaw": 0.023,
+     "count": 3,
+     "spacing": 2.65,
+     "order": "square",
+     "diameter": 0.14,
+     "material": "metal_panel",
+     "color": "#2b3036"
+    }
+   ]
+  },
+  "osm:way/1374550527": {
+   "style": "modernist",
+   "kind": "other",
+   "height": 2.8,
+   "front": 1.571,
+   "floorHeight": 2.8,
+   "entrances": [],
+   "absent": [
+    "towers",
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "roof_metal",
+    "color": "#2c3338",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "metal_panel",
+    "color": "#26324a",
+    "windowStyle": "none",
+    "glazing": 0,
+    "surround": [],
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": null,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#26324a"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        769.9,
+        -1172.9
+       ],
+       [
+        770,
+        -1176.4
+       ],
+       [
+        772.1,
+        -1176.4
+       ],
+       [
+        772,
+        -1172.9
+       ]
+      ]
+     ],
+     "minHeight": 2.45,
+     "height": 2.8,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#2c3338",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#26324a",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        771.71,
+        -1173.1
+       ],
+       [
+        771.8,
+        -1176.2
+       ],
+       [
+        771.97,
+        -1176.2
+       ],
+       [
+        771.89,
+        -1173.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.15,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#6f8088",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "glass",
+      "color": "#6f8088",
+      "windowStyle": "curtain",
+      "glazing": 0.9,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "bayWidth": 1.2,
+      "frameColor": "#2b3036",
+      "glassColor": "#56636c"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        771.23,
+        -1173.5
+       ],
+       [
+        771.29,
+        -1175.8
+       ],
+       [
+        771.74,
+        -1175.8
+       ],
+       [
+        771.68,
+        -1173.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 0.48,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#5d6268",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#5d6268",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "part": 0,
+     "at": [
+      770.2,
+      -1174.65
+     ],
+     "yaw": 1.571,
+     "count": 2,
+     "spacing": 3.0,
+     "order": "square",
+     "diameter": 0.14,
+     "material": "metal_panel",
+     "color": "#2b3036"
+    }
+   ]
+  },
+  "osm:way/1374550515": {
+   "kind": "utility",
+   "style": "utilitarian",
+   "height": 5.8,
+   "floorHeight": 5.8,
+   "groundFloorHeight": null,
+   "confirmed": [
+    "kind",
+    "facade"
+   ],
+   "absent": [
+    "towers",
+    "signage",
+    "hvac",
+    "chimney"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#b9bab7",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#ddd3c2",
+    "windowStyle": "none",
+    "glazing": 0,
+    "surround": [],
+    "features": [
+     "no_clutter",
+     "no_cornice",
+     "no_sign",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "trimMaterial": "metal_panel",
+    "trimColor": "#b9b6b0"
+   },
+   "entrances": [
+    {
+     "at": [
+      974.75,
+      -1056.32
+     ],
+     "yaw": -3.126,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.4,
+     "height": 4.0,
+     "door": "overhead",
+     "doorColor": "#3a3633"
+    },
+    {
+     "at": [
+      979.15,
+      -1056.39
+     ],
+     "yaw": -3.126,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.4,
+     "height": 4.0,
+     "door": "overhead",
+     "doorColor": "#3a3633",
+     "main": true,
+     "name": "Ambulance bays"
+    },
+    {
+     "at": [
+      983.55,
+      -1056.46
+     ],
+     "yaw": -3.126,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.4,
+     "height": 4.0,
+     "door": "overhead",
+     "doorColor": "#3a3633"
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        971.8,
+        -1101.4
+       ],
+       [
+        975.2,
+        -1101.5
+       ],
+       [
+        980.7,
+        -1101.3
+       ],
+       [
+        980.7,
+        -1096.9
+       ],
+       [
+        986.4,
+        -1097
+       ],
+       [
+        986.5,
+        -1086.2
+       ],
+       [
+        987.1,
+        -1070.5
+       ],
+       [
+        988.2,
+        -1070.5
+       ],
+       [
+        988.2,
+        -1069.2
+       ],
+       [
+        989,
+        -1069.2
+       ],
+       [
+        989,
+        -1061.9
+       ],
+       [
+        985.7,
+        -1061.8
+       ],
+       [
+        985.8,
+        -1056.9
+       ],
+       [
+        972.5,
+        -1056.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#b9bab7",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "stucco",
+      "color": "#ddd3c2",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "trimMaterial": "metal_panel",
+      "trimColor": "#b9b6b0"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        966.4,
+        -1101.3
+       ],
+       [
+        971.8,
+        -1101.4
+       ],
+       [
+        972.5,
+        -1056.7
+       ],
+       [
+        967.1,
+        -1056.6
+       ]
+      ]
+     ],
+     "minHeight": 4.6,
+     "height": 5.8,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#b9bab7",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel",
+      "color": "#b9b6b0",
+      "windowStyle": "none",
+      "glazing": 0,
+      "surround": [],
+      "features": [
+       "no_clutter",
+       "no_cornice",
+       "no_sign",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ],
+   "bands": [
+    {
+     "height": 4.6,
+     "thickness": 1.2,
+     "depth": 0.05,
+     "material": "metal_panel",
+     "color": "#b9b6b0",
+     "part": 0
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "part": 1,
+     "at": [
+      967.35,
+      -1079
+     ],
+     "yaw": 1.586,
+     "count": 6,
+     "spacing": 8.6,
+     "order": "square",
+     "diameter": 0.8,
+     "material": "stucco",
+     "color": "#ddd3c2"
+    }
+   ]
+  }
+ }
+}

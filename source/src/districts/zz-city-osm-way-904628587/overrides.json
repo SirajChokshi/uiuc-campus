@@ -1,0 +1,76 @@
+{
+ "buildings": {
+  "osm:way/904628587": {
+   "height": 6.0,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1485.1,
+        -32.5
+       ],
+       [
+        1497.9,
+        -32.5
+       ],
+       [
+        1497.9,
+        -22.2
+       ],
+       [
+        1485.1,
+        -22.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.1,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#3c4044",
+      "overhang": 0.4,
+      "elements": []
+     },
+     "facade": {
+      "bays": 5
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1491.5,
+      -21.7
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.1,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#3c4044",
+    "overhang": 0.4
+   },
+   "facade": {
+    "bays": null
+   },
+   "floorHeight": null
+  }
+ }
+}

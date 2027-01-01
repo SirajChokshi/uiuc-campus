@@ -1,0 +1,11 @@
+{
+ "buildings": {
+  "osm:way/1563933536": {
+   "roof": {
+    "shape": "hipped",
+    "height": 1.2,
+    "color": "#6e6c69"
+   }
+  }
+ }
+}

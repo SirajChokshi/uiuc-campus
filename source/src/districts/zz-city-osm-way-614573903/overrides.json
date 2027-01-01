@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "osm:way/614573903": {
+   "confirmed": [
+    "roof",
+    "height"
+   ],
+   "height": 3.6,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#8f9291",
+    "overhang": 0.45,
+    "height": 2.7,
+    "yaw": 0
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-1555.2, -623.4],
+       [-1544.8, -623.4],
+       [-1544.9, -610.8],
+       [-1555.2, -610.9]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#8f9291",
+      "overhang": 0.45,
+      "height": 2.7,
+      "yaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [-1551.5, -618.5]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [-1560, -615.5],
+       [-1559.9, -617.1],
+       [-1555.2, -617.1],
+       [-1555.2, -610.9],
+       [-1560, -610.9]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#8f9291",
+      "overhang": 0.3,
+      "height": 1.6,
+      "yaw": -1.571
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [-1565.6, -615.5],
+       [-1560, -615.5],
+       [-1560, -610.9],
+       [-1557, -610.9],
+       [-1557, -606.1],
+       [-1565.7, -606.2]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.7,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#8f9291",
+      "overhang": 0.3,
+      "height": 1.0,
+      "yaw": -1.571
+     }
+    }
+   ],
+   "facade": {
+    "color": "#d5d6d2",
+    "bays": 3,
+    "windowHeight": 1.6,
+    "sillHeight": 0.9,
+    "surround": [
+     "casing"
+    ],
+    "plinth": {
+     "material": "brick_brown",
+     "height": 0.6
+    }
+   },
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.0,
+     "sillHeight": 0.2
+    }
+   ],
+   "parapets": [
+    {
+     "side": "E",
+     "part": 0,
+     "kind": "gable",
+     "along": 0.52,
+     "width": 6.5,
+     "rise": 2.5,
+     "window": true
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1544.4, -616.8],
+     "yaw": -1.579,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "yaw": -1.571,
+     "count": 4,
+     "order": "square",
+     "height": 2.6,
+     "diameter": 0.2,
+     "spacing": 2.2,
+     "along": 0.5,
+     "color": "#f2f1ec"
+    }
+   ]
+  }
+ }
+}

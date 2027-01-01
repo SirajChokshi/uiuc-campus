@@ -1,0 +1,24 @@
+{
+ "building": "osm:way/207763577",
+ "trees": [{ "id": "t3218", "at": [-604.5, -299.4] }],
+ "remove": [{ "kind": "dressing:curb-parterre", "at": [-599.9, -299] }],
+ "clear": [
+  { "walls": ["N", "E"], "depth": 4, "what": ["plants"] },
+  { "walls": ["W", "S"], "depth": 5, "what": ["plants"] },
+  { "ring": [[-632.8, -296], [-628.3, -296], [-628.3, -256.1], [-589.6, -256.4], [-589.6, -252.3], [-632.8, -252.3]], "what": ["dumpster"] }
+ ],
+ "cover": [
+  { "surface": "sidewalk", "ring": [[-631, -294.9], [-589.6, -295.4], [-589.6, -300.9], [-631, -300.5]] },
+  { "surface": "concrete", "ring": [[-633.6, -287.8], [-628.4, -287.8], [-628.2, -255.9], [-626, -255.9], [-626, -251.3], [-632, -252.7], [-633.2, -258.2]] },
+  { "surface": "concrete", "ring": [[-626.4, -256], [-589.6, -256.2], [-589.6, -251.8], [-626.4, -251.3]] },
+  { "surface": "concrete", "ring": [[-630.6, -296.5], [-628.4, -296.5], [-628.4, -287.5], [-630.6, -287.5]] }
+ ],
+ "plants": [
+  {"kind": "pot", "at": [-621.65, -299.19], "raise": 0.62, "width": 0.9, "height": 0.9, "tone": "red", "leaves": "dark"},
+  {"kind": "pot", "at": [-623.15, -299.17], "raise": 0.62, "width": 0.9, "height": 0.8, "tone": "yellow", "leaves": "light"},
+  {"kind": "tree", "at": [-626.05, -299.14], "raise": 0.05, "width": 2.8, "height": 4.2, "tone": "light"}
+ ],
+ "objects": [
+  {"kind": "bike_rack", "at": [-605.05, -299.4], "face": "S", "style": "hoop", "hoops": 3, "color": "silver"}
+ ]
+}

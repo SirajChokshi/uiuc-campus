@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/1563933561": {
+   "roof": {
+    "height": 1.6,
+    "color": "#74777a",
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1409.5,
+       82.0
+      ]
+     }
+    ]
+   },
+   "height": 6.2,
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

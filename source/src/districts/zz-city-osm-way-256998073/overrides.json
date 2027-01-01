@@ -1,0 +1,589 @@
+{
+ "buildings": {
+  "osm:way/256998073": {
+   "signs": [
+    {
+     "text": "U N I T E D   S T A T E S   P O S T   O F F I C E",
+     "style": "channel_letters",
+     "color": "#9e9b95",
+     "background": "#5e4036",
+     "width": 13.4,
+     "height": 0.56,
+     "mountHeight": 4.8,
+     "font": "serif",
+     "part": 0,
+     "side": "S",
+     "at": [
+      -1363.9,
+      -1534.2
+     ],
+     "keep": true
+    },
+    {
+     "text": "C H A M P A I G N ,   I L L I N O I S   6 1 8 2 0",
+     "style": "channel_letters",
+     "color": "#9e9b95",
+     "background": "#5e4036",
+     "width": 13.1,
+     "height": 0.56,
+     "mountHeight": 4.05,
+     "font": "serif",
+     "part": 0,
+     "side": "S",
+     "at": [
+      -1364.05,
+      -1534.2
+     ],
+     "keep": true
+    },
+    {
+     "text": "Kohinoor | INDIAN RESTAURANT & LOUNGE",
+     "style": "wall_sign",
+     "color": "#f4f1ec",
+     "background": "#1e1e20",
+     "yaw": -3.135,
+     "width": 6,
+     "height": 0.9,
+     "mountHeight": 3,
+     "lit": true,
+     "font": "serif",
+     "at": [
+      -1343.5,
+      -1520.8
+     ]
+    }
+   ],
+   "panels": [
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "none",
+     "part": 0,
+     "side": "N"
+    },
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "none",
+     "part": 0,
+     "side": "W"
+    },
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "none",
+     "part": 0,
+     "side": "S"
+    },
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "sparse",
+     "windowWidth": 1.5,
+     "windowHeight": 1.5,
+     "bayWidth": 12,
+     "sillHeight": 0.9,
+     "frameColor": "#3a3a3a",
+     "surround": [],
+     "part": 0,
+     "side": "E"
+    },
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "sparse",
+     "windowWidth": 1.5,
+     "windowHeight": 1.5,
+     "bayWidth": 12,
+     "sillHeight": 0.9,
+     "frameColor": "#3a3a3a",
+     "surround": [],
+     "part": 2,
+     "side": "W"
+    },
+    {
+     "material": "brick_brown",
+     "color": "#5e4036",
+     "windowStyle": "sparse",
+     "windowWidth": 1.5,
+     "windowHeight": 1.5,
+     "bayWidth": 12,
+     "sillHeight": 0.9,
+     "frameColor": "#3a3a3a",
+     "surround": [],
+     "part": 5,
+     "side": "S"
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1315.2,
+        -1533
+       ],
+       [
+        -1347.6,
+        -1533
+       ],
+       [
+        -1347.6,
+        -1534.4
+       ],
+       [
+        -1374,
+        -1534.2
+       ],
+       [
+        -1374,
+        -1581.5
+       ],
+       [
+        -1315.5,
+        -1581.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc"
+     },
+     "facade": {
+      "material": "brick_brown",
+      "color": "#5e4036"
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1382,
+        -1581.7
+       ],
+       [
+        -1375.4,
+        -1581.7
+       ],
+       [
+        -1375.4,
+        -1580.7
+       ],
+       [
+        -1374,
+        -1580.7
+       ],
+       [
+        -1374,
+        -1535.6
+       ],
+       [
+        -1375.4,
+        -1535.6
+       ],
+       [
+        -1375.4,
+        -1534.2
+       ],
+       [
+        -1381.7,
+        -1534.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.3,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "precast_concrete",
+      "color": "#a89a84"
+     },
+     "kind": "wing",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1315.5,
+        -1581.5
+       ],
+       [
+        -1374,
+        -1581.5
+       ],
+       [
+        -1374,
+        -1581.7
+       ],
+       [
+        -1373.7,
+        -1591.4
+       ],
+       [
+        -1321.8,
+        -1591.7
+       ],
+       [
+        -1321.9,
+        -1607.4
+       ],
+       [
+        -1315.6,
+        -1607.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc"
+     },
+     "kind": "wing",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1347.5,
+        -1520.8
+       ],
+       [
+        -1347.6,
+        -1534.4
+       ],
+       [
+        -1339.6,
+        -1534.4
+       ],
+       [
+        -1339.5,
+        -1520.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc",
+      "parapet": 0.3
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#85523f",
+      "trimMaterial": "brick_red",
+      "trimColor": "#6f4a3d",
+      "accent": {
+       "material": "brick_red",
+       "color": "#85523f",
+       "share": 0
+      },
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "windowStyle": "sparse",
+      "windowWidth": 1,
+      "windowHeight": 1.7,
+      "bayWidth": 5,
+      "sillHeight": 1,
+      "frameColor": "#3e3a36",
+      "glassColor": "#3b444b",
+      "surround": [],
+      "sides": {
+       "S": {
+        "material": "brick_red",
+        "color": "#85523f",
+        "trimMaterial": "brick_red",
+        "trimColor": "#6f4a3d",
+        "windowStyle": "paired",
+        "bays": 2,
+        "windowWidth": 1.9,
+        "widthIsGroup": true,
+        "groupSize": 2,
+        "windowHeight": 1.5,
+        "sillHeight": 0.8,
+        "muntins": [
+         1,
+         2
+        ],
+        "surround": [
+         "casing"
+        ],
+        "frameColor": "#7fb0d4",
+        "glassColor": "#3b444b",
+        "features": [
+         "no_cornice"
+        ],
+        "ground": {
+         "material": "brick_red",
+         "color": "#85523f",
+         "trimMaterial": "brick_red",
+         "trimColor": "#6f4a3d",
+         "windowStyle": "punched",
+         "bays": 1,
+         "windowWidth": 3.2,
+         "windowHeight": 2,
+         "sillHeight": 0.7,
+         "surround": [
+          "casing"
+         ],
+         "frameColor": "#7fb0d4",
+         "glassColor": "#3b444b",
+         "floors": 1
+        }
+       }
+      }
+     },
+     "kind": "wing",
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1339.5,
+        -1520.8
+       ],
+       [
+        -1339.6,
+        -1533
+       ],
+       [
+        -1322.2,
+        -1533.2
+       ],
+       [
+        -1322.1,
+        -1521
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc"
+     },
+     "kind": "wing",
+     "levels": 1,
+     "facade": {
+      "material": "brick_red",
+      "color": "#85523f",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#2c3034",
+      "accent": {
+       "material": "brick_red",
+       "color": "#85523f",
+       "share": 0
+      },
+      "features": [
+       "no_cornice"
+      ],
+      "plinth": {
+       "height": 0
+      },
+      "windowStyle": "punched",
+      "windowWidth": 1.3,
+      "windowHeight": 1.5,
+      "bayWidth": 5.5,
+      "sillHeight": 1.1,
+      "surround": [
+       "casing"
+      ],
+      "frameColor": "#7fb0d4",
+      "glassColor": "#3b444b"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -1322.1,
+        -1521
+       ],
+       [
+        -1322.2,
+        -1533.2
+       ],
+       [
+        -1315.2,
+        -1533.2
+       ],
+       [
+        -1315.1,
+        -1521
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c8c4bc"
+     },
+     "kind": "wing",
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1382.3,
+      -1557.8
+     ],
+     "yaw": 1.577,
+     "main": true,
+     "treatment": "recessed",
+     "width": 1.8,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -1347.8,
+      -1592
+     ],
+     "yaw": 0.006,
+     "kind": "loading",
+     "treatment": "recessed",
+     "width": 3,
+     "steps": 0,
+     "inferred": true,
+     "height": 3,
+     "door": "overhead"
+    },
+    {
+     "at": [
+      -1341.3,
+      -1520.3
+     ],
+     "yaw": -3.135,
+     "treatment": "recessed",
+     "width": 1.8,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.4,
+     "door": "wood",
+     "doorColor": "#b98449",
+     "name": "Kohinoor",
+     "kind": "storefront"
+    },
+    {
+     "at": [
+      -1337.7,
+      -1520.4
+     ],
+     "yaw": -3.135,
+     "treatment": "awning",
+     "width": 1,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.3,
+     "door": "wood",
+     "canopy": {
+      "color": "#3a3633",
+      "width": 1.6
+     }
+    },
+    {
+     "at": [
+      -1342.6,
+      -1592.0
+     ],
+     "yaw": 0.006,
+     "kind": "loading",
+     "treatment": "recessed",
+     "width": 3,
+     "steps": 0,
+     "inferred": true,
+     "height": 3,
+     "door": "overhead"
+    },
+    {
+     "at": [
+      -1337.4,
+      -1592.0
+     ],
+     "yaw": 0.006,
+     "kind": "loading",
+     "treatment": "recessed",
+     "width": 3,
+     "steps": 0,
+     "inferred": true,
+     "height": 3,
+     "door": "overhead"
+    }
+   ],
+   "balconies": [
+    {
+     "side": "S",
+     "part": 3,
+     "along": 0.275,
+     "width": 2.1,
+     "depth": 0.3,
+     "storeys": [
+      2,
+      2
+     ],
+     "rail": "bars",
+     "railColor": "#1f1f1f"
+    },
+    {
+     "side": "S",
+     "part": 3,
+     "along": 0.725,
+     "width": 2.1,
+     "depth": 0.3,
+     "storeys": [
+      2,
+      2
+     ],
+     "rail": "bars",
+     "railColor": "#1f1f1f"
+    }
+   ],
+   "canopies": [
+    {
+     "side": "S",
+     "part": 4,
+     "depth": 0.8,
+     "fascia": 0.7,
+     "height": 3.5,
+     "color": "#2c3034"
+    }
+   ],
+   "bands": [
+    {
+     "side": "S",
+     "part": 4,
+     "height": 3.1,
+     "thickness": 0.4,
+     "depth": 0,
+     "color": "#b79a72"
+    }
+   ]
+  }
+ }
+}

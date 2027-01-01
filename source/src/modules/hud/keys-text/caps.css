@@ -1,0 +1,9 @@
+
+.gc .gc-hold { display: inline-flex; align-items: center; gap: 0.4em; flex: none; overflow: visible; white-space: nowrap; }
+.gc .gc-hold > i { font-style: normal; font-size: 0.82em; font-weight: 600; opacity: 0.8; }
+.gc .gc-prompt .gc-hold { margin-left: 0.3em; }
+.gc kbd.gc-wide { padding-left: 0.55em; padding-right: 0.55em; letter-spacing: 0.01em; }
+.gc kbd.gc-pad:is([data-b='L3'], [data-b='R3'], [data-b^='LS'], [data-b^='RS']) { border-radius: 1em; padding: 0 0.55em; }
+.gc kbd.gc-pad:is([data-b='LB'], [data-b='RB']) { border-radius: 0.7em 0.7em 0.3em 0.3em; }
+.gc kbd.gc-pad:is([data-b='LT'], [data-b='RT']) { border-radius: 0.8em 0.8em 0.25em 0.25em; }
+.gc kbd.gc-pad[data-b^='D-pad'] { border-radius: 0.3em; padding: 0 0.5em; }

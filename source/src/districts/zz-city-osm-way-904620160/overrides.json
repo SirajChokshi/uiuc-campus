@@ -1,0 +1,68 @@
+{
+ "buildings": {
+  "osm:way/904620160": {
+   "height": 3.6,
+   "levels": 1,
+   "style": "ranch",
+   "roof": {
+    "shape": "hipped",
+    "height": 1.6,
+    "material": "roof_shingle",
+    "color": "#80786e",
+    "overhang": 0.6,
+    "variant": null,
+    "yaw": 1.571,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       988,
+       999
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowStyle": "paired",
+    "windowWidth": 0.9,
+    "windowHeight": 1.3,
+    "bayWidth": 4.2,
+    "sillHeight": 1.0,
+    "muntins": [
+     1,
+     1
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f1efe7",
+    "frameColor": "#f1efe7",
+    "features": []
+   },
+   "entrances": [
+    {
+     "at": [
+      984.6,
+      1006.5
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#5a4030"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

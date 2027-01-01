@@ -1,0 +1,13 @@
+[
+ {
+  "key": "5ba71759",
+  "inner": [[353.63,7.75,-117.85,16.36,3.1,0,1]],
+  "outer": [379.75,4.6,-57.85],
+  "revision": "2026-12-29T19:47:36Z",
+  "panes": [[-8.18,8.184,-1.57,1.58,0,51.546]],
+  "kinds": ["clear"],
+  "had": ["emissive_always_lobby","emissive_always_lobby_floor","emissive_interior","emissive_interior_foyer","glass_lobby"],
+  "stand": [266,0.03],
+  "others": []
+ }
+]

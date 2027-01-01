@@ -1,0 +1,224 @@
+{
+ "buildings": {
+  "new:fsi-technical-rescue-prop": {
+   "kind": "utility",
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "material": "corrugated",
+    "color": "#8d9096",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "muntins": null,
+    "frameColor": null,
+    "glassColor": null,
+    "trimMaterial": "steel",
+    "trimColor": "#7c7f85",
+    "features": [
+     "no_clutter",
+     "no_sign",
+     "no_cornice",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[-1444.9, 2443.2], [-1432.9, 2442.5], [-1432.6, 2447.2], [-1444.8, 2448]]
+     ],
+     "minHeight": 0,
+     "height": 10.5,
+     "kind": "main",
+     "levels": 4,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8d9096",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "muntins": null,
+      "frameColor": null,
+      "glassColor": null,
+      "trimMaterial": "steel",
+      "trimColor": "#7c7f85",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#6a6d72",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [[-1445.6, 2436], [-1442.5, 2436], [-1442.2, 2443], [-1445, 2443.2]]
+     ],
+     "minHeight": 0,
+     "height": 8.5,
+     "kind": "wing",
+     "levels": 3,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8d9096",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "muntins": null,
+      "frameColor": null,
+      "glassColor": null,
+      "trimMaterial": "steel",
+      "trimColor": "#7c7f85",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#6a6d72",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [[-1442.3, 2437.6], [-1433.1, 2437.6], [-1433.1, 2439.8], [-1442.3, 2439.8]]
+     ],
+     "minHeight": 6,
+     "height": 9,
+     "kind": "connector",
+     "levels": 1,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8d9096",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "muntins": null,
+      "frameColor": null,
+      "glassColor": null,
+      "trimMaterial": "steel",
+      "trimColor": "#7c7f85",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#6a6d72",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [[-1433, 2439.7], [-1430.1, 2439.7], [-1430.1, 2444.6], [-1433, 2444.6]]
+     ],
+     "minHeight": 0,
+     "height": 12.8,
+     "kind": "tower",
+     "levels": 5,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8d9096",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "muntins": null,
+      "frameColor": null,
+      "glassColor": null,
+      "trimMaterial": "steel",
+      "trimColor": "#7c7f85",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice",
+       "no_porch"
+      ],
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#6a6d72",
+      "parapet": 0,
+      "elements": []
+     }
+    }
+   ],
+   "roof": {
+    "color": "#6a6d72"
+   },
+   "bands": [
+    {
+     "heights": [2.5, 5.12, 7.75],
+     "thickness": 0.22,
+     "depth": 0.05,
+     "material": "steel",
+     "color": "#777a80"
+    }
+   ],
+   "parapets": [
+    {
+     "side": "all",
+     "kind": "railing",
+     "color": "#9a9da2"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1438.7, 2447.6],
+     "yaw": 3.076,
+     "main": true,
+     "inferred": true,
+     "treatment": "flush",
+     "width": 2.0,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#6f7278",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

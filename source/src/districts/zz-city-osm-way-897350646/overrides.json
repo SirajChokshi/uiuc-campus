@@ -1,0 +1,38 @@
+{
+ "buildings": {
+  "osm:way/897350646": {
+   "height": 3.8,
+   "levels": 1,
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.5,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#74736f",
+    "overhang": 0.45,
+    "elements": []
+   },
+   "facade": {
+    "sillHeight": 1.1
+   },
+   "entrances": [
+    {
+     "at": [
+      1067.8,
+      368.8
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

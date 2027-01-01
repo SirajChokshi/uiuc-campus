@@ -1,0 +1,175 @@
+{
+ "buildings": {
+  "osm:way/265508795": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "roof"
+   ],
+   "levels": 2,
+   "groundFloorHeight": 4.0,
+   "floorHeight": 3.4,
+   "height": 8.0,
+   "absent": [
+    "hvac"
+   ],
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#34373a",
+    "parapet": 0.9
+   },
+   "facade": {
+    "weathering": 0.3,
+    "material": "brick_wirecut",
+    "color": "#c4a07e",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "surround": null,
+    "frameColor": "#2a2b2e",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ],
+    "ground": {
+     "material": "brick_wirecut",
+     "color": "#c4a07e",
+     "accent": null,
+     "windowStyle": "none",
+     "windowWidth": null,
+     "windowHeight": null,
+     "bayWidth": null,
+     "sillHeight": null,
+     "glazing": null,
+     "bays": null,
+     "frameColor": null,
+     "glassColor": null
+    },
+    "sides": {
+     "E": {
+      "material": "brick_blend",
+      "color": "#b09884",
+      "windowStyle": "none"
+     },
+     "S": {
+      "material": "concrete_block_painted",
+      "color": "#8a7560",
+      "windowStyle": "none",
+      "ground": {
+       "material": "concrete_block_painted",
+       "color": "#6e6a67",
+       "windowStyle": "none"
+      }
+     }
+    },
+    "plinth": {
+     "height": 0
+    }
+   },
+   "panels": [
+    {
+     "side": "N",
+     "span": [
+      0,
+      0.5029
+     ],
+     "heights": [
+      0,
+      4.0
+     ],
+     "material": "stucco",
+     "color": "#b3a089",
+     "windowStyle": "none"
+    }
+   ],
+   "parapets": [
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.0,
+      0.062
+     ],
+     "rise": 0.2,
+     "trimColor": "#c4b8a2"
+    },
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.2263,
+      0.4015
+     ],
+     "rise": 0.2,
+     "trimColor": "#c4b8a2"
+    },
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.4015,
+      0.5985
+     ],
+     "rise": 0.4,
+     "trimColor": "#c4b8a2"
+    },
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.5985,
+      0.7737
+     ],
+     "rise": 0.2,
+     "trimColor": "#c4b8a2"
+    },
+    {
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.938,
+      1.0
+     ],
+     "rise": 0.2,
+     "trimColor": "#c4b8a2"
+    }
+   ],
+   "style": "contemporary",
+   "yearBuilt": 2012
+  }
+ },
+ "businesses": {
+  "kajiken": {
+   "detail": {
+    "wallColor": "#7a5c48",
+    "base": "#7a5c48",
+    "band": "#7a5c48",
+    "bg": "#7a5c48",
+    "board": false,
+    "openings": "d w2.4",
+    "runs": [
+     {
+      "text": "KYO MATCHA ",
+      "font": "geo",
+      "scale": 0.8
+     },
+     {
+      "text": " KAJIKEN ",
+      "font": "marker",
+      "scale": 1.2
+     },
+     {
+      "text": " TE'AMO",
+      "font": "geo",
+      "scale": 0.8
+     }
+    ]
+   }
+  }
+ }
+}

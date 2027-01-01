@@ -1,0 +1,90 @@
+{
+  "businesses": {
+    "shiquan-wonton": {
+      "detail": {
+        "h": 4.9,
+        "wallColor": "#4a3f3b",
+        "base": "#4a3f3b",
+        "bandMaterial": "brick",
+        "type": "channel",
+        "fg": "#f4d21f",
+        "font": "soft",
+        "case": "upper",
+        "blade": "none",
+        "openings": "s1.6 g7.6 s0.9 g4 s0.9 g2.5 d",
+        "signH": 1.4,
+        "feats": [
+          "plain",
+          "green-west"
+        ],
+        "skipFixtures": [
+          "window_bay"
+        ]
+      }
+    },
+    "naya-indian-cuisine": {
+      "detail": {
+        "h": 4.8,
+        "wallColor": "#4a3f3b",
+        "base": "#4a3f3b",
+        "frame": "#1b1b1c",
+        "bandMaterial": "brick",
+        "type": "channel",
+        "fg": "#f4f4f2",
+        "bg": "#2c2d30",
+        "accent": "#2c2d30",
+        "font": "soft",
+        "case": "upper",
+        "icon": "none",
+        "blade": "none",
+        "board": false,
+        "signH": 1.0,
+        "feats": [
+          "plain",
+          "green-west"
+        ],
+        "skipFixtures": [
+          "window_bay"
+        ]
+      }
+    },
+    "evergreen-tobacco": {
+      "detail": {
+        "openings": "g2 s0.4 g2 s0.4 g2 s0.4 D",
+        "band": "#c9a03a",
+        "feats": [
+          "neon",
+          "plain",
+          "green-west"
+        ],
+        "skipFixtures": [
+          "window_bay"
+        ]
+      }
+    },
+    "campus-pantry": {
+      "detail": {
+        "h": 3.8,
+        "bandMaterial": "brick",
+        "wallColor": "#7c4c3c",
+        "type": "channel",
+        "fg": "#22396e",
+        "outline": "#f2f2ee",
+        "font": "cond",
+        "case": "upper",
+        "blade": "none",
+        "frame": "#1c1c1e",
+        "base": "#7c4c3c",
+        "awning": "none",
+        "signH": 0.95,
+        "feats": [
+          "plain",
+          "green-west"
+        ],
+        "skipFixtures": [
+          "window_bay"
+        ]
+      }
+    }
+  }
+}

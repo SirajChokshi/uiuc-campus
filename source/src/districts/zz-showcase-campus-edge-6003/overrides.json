@@ -1,0 +1,97 @@
+{
+ "buildings": {
+  "osm:way/618536003": {
+   "confirmed": [
+    "facade",
+    "levels"
+   ],
+   "height": 10.4,
+   "levels": 3,
+   "floorHeight": 3.15,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#e4e4e0",
+    "parapet": 0,
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "siding_board_batten",
+    "color": "#747d86",
+    "trimMaterial": "steel",
+    "trimColor": "#2c2e30",
+    "accent": null,
+    "ground": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "weathering": 0.3,
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_sign",
+     "no_cornice"
+    ],
+    "sides": {
+     "N": {
+      "material": "board_formed_concrete",
+      "color": "#a39e94"
+     },
+     "E": {
+      "material": "brick_charcoal",
+      "color": "#45413f"
+     },
+     "S": {
+      "material": "paint",
+      "color": "#4f5052"
+     },
+     "W": {
+      "material": "limestone_coursed",
+      "color": "#a4a5a1"
+     }
+    }
+   },
+   "panels": [],
+   "bands": [],
+   "entrances": [
+    {
+     "at": [
+      -1562.25,
+      -218.85
+     ],
+     "yaw": -1.565,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.7,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#26282a",
+     "doorY": 7.1
+    },
+    {
+     "at": [
+      -1575.65,
+      -218.75
+     ],
+     "yaw": 1.577,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.7,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#26282a",
+     "doorY": 7.1
+    }
+   ]
+  }
+ }
+}

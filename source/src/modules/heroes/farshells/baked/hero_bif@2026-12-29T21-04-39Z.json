@@ -1,0 +1,23 @@
+{
+ "hero": "hero_bif",
+ "revision": "2026-12-29T21:04:39Z",
+ "level": 2,
+ "file": "modules/farshells/hero_bif@2026-12-29T21-04-39Z.bin",
+ "bytes": 174922,
+ "print": {
+  "tris": 2503,
+  "box": [
+   -39.43,
+   -3,
+   -47.5,
+   49,
+   22.81,
+   47.7
+  ],
+  "area": 25614.3
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_bif model (2026-12-29T21:04:39Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

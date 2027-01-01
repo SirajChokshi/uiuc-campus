@@ -1,0 +1,135 @@
+{
+ "buildings": {
+  "osm:way/1553404877": {
+   "facade": {
+    "color": "#d6c79a",
+    "trimColor": "#5a3a30",
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.2
+    },
+    "windowWidth": 1.6,
+    "windowHeight": 0.9
+   },
+   "entrances": [
+    {
+     "at": [
+      -1289.5,
+      2101.5
+     ],
+     "yaw": 0.013,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1271.9,
+      2101.3
+     ],
+     "yaw": 0.013,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "N",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": [
+    {
+     "text": "South Studio 5",
+     "style": "wall_sign",
+     "color": "#f2f2f2",
+     "background": "#1e2433",
+     "side": "N",
+     "at": [
+      -1291.6,
+      2102.0
+     ],
+     "width": 1.0,
+     "height": 0.5,
+     "mountHeight": 1.9,
+     "lit": false,
+     "font": "sans",
+     "keep": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "buildings": {
+  "osm:way/856938898": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "color": "#ecebe6",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#d0d0cc",
+    "windowStyle": "none",
+    "bays": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#a3a19b",
+     "height": 0.5
+    }
+   },
+   "panels": [
+    {
+     "heights": [2.0, 3.1],
+     "windowStyle": "ribbon",
+     "windowWidth": 24,
+     "windowHeight": 0.9,
+     "sillHeight": 0.1,
+     "bayWidth": 3.0,
+     "frameColor": "#d8d8d4",
+     "glassColor": "#3a3f44",
+     "side": "E",
+     "span": [0.1, 0.9]
+    },
+    {
+     "heights": [2.0, 3.1],
+     "windowStyle": "ribbon",
+     "windowWidth": 24,
+     "windowHeight": 0.9,
+     "sillHeight": 0.1,
+     "bayWidth": 3.0,
+     "frameColor": "#d8d8d4",
+     "glassColor": "#3a3f44",
+     "side": "W",
+     "span": [0.1, 0.9]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-319.2, 1479.4],
+     "yaw": 0,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.6,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#dcdcd8",
+     "main": true
+    },
+    {
+     "at": [-319.2, 1512.3],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.6,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#dcdcd8"
+    },
+    {
+     "at": [-313.2, 1493.6],
+     "yaw": -1.5708,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#c8c8c4"
+    }
+   ],
+   "parts": [
+    {
+     "kind": "chimney",
+     "polygon": [
+      [
+       [-319.55, 1485.15],
+       [-318.85, 1485.15],
+       [-318.85, 1485.85],
+       [-319.55, 1485.85]
+      ]
+     ],
+     "minHeight": 5.3,
+     "height": 6.0,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 0.3,
+      "material": "roof_metal",
+      "color": "#b9bcbe"
+     },
+     "facade": {
+      "material": "steel",
+      "color": "#b9bcbe",
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "chimney",
+     "polygon": [
+      [
+       [-319.55, 1491.15],
+       [-318.85, 1491.15],
+       [-318.85, 1491.85],
+       [-319.55, 1491.85]
+      ]
+     ],
+     "minHeight": 5.3,
+     "height": 6.0,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 0.3,
+      "material": "roof_metal",
+      "color": "#b9bcbe"
+     },
+     "facade": {
+      "material": "steel",
+      "color": "#b9bcbe",
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "chimney",
+     "polygon": [
+      [
+       [-319.55, 1499.65],
+       [-318.85, 1499.65],
+       [-318.85, 1500.35],
+       [-319.55, 1500.35]
+      ]
+     ],
+     "minHeight": 5.3,
+     "height": 6.0,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 0.3,
+      "material": "roof_metal",
+      "color": "#b9bcbe"
+     },
+     "facade": {
+      "material": "steel",
+      "color": "#b9bcbe",
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "chimney",
+     "polygon": [
+      [
+       [-319.55, 1505.65],
+       [-318.85, 1505.65],
+       [-318.85, 1506.35],
+       [-319.55, 1506.35]
+      ]
+     ],
+     "minHeight": 5.3,
+     "height": 6.0,
+     "roof": {
+      "shape": "pyramidal",
+      "height": 0.3,
+      "material": "roof_metal",
+      "color": "#b9bcbe"
+     },
+     "facade": {
+      "material": "steel",
+      "color": "#b9bcbe",
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ]
+  }
+ }
+}

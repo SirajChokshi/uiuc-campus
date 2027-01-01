@@ -1,0 +1,23 @@
+{
+ "hero": "hero_siebel_cs",
+ "revision": "2026-12-29T21:00:29Z",
+ "level": 2,
+ "file": "modules/farshells/hero_siebel_cs@2026-12-29T21-00-29Z.bin",
+ "bytes": 161158,
+ "print": {
+  "tris": 1717,
+  "box": [
+   -57.5,
+   -4.5,
+   -45.8,
+   57.67,
+   27.4,
+   45.2
+  ],
+  "area": 30601.6
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_siebel_cs model (2026-12-29T21:00:29Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

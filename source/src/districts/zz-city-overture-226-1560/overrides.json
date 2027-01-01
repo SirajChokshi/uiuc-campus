@@ -1,0 +1,11 @@
+{
+ "buildings": {
+  "overture:226_-1560": {
+   "roof": {
+    "shape": "hipped",
+    "height": 1.7,
+    "color": "#8f7c66"
+   }
+  }
+ }
+}

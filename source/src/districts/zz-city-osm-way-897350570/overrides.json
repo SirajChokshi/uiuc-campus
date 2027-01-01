@@ -1,0 +1,60 @@
+{
+ "buildings": {
+  "osm:way/897350570": {
+   "yearBuilt": 1920,
+   "height": 6.0,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.5,
+    "yaw": 0,
+    "color": "#3f3f46"
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1304.2,
+        256.5
+       ],
+       [
+        1313.6,
+        256.5
+       ],
+       [
+        1313.6,
+        265.2
+       ],
+       [
+        1304.2,
+        265.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "material": "roof_shingle",
+      "overhang": 0.4,
+      "yaw": 0,
+      "color": "#3f3f46",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ]
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{"buildings": {"osm:way/143923785": {
+  "entrances": [
+    {"at": [-1442.0, -1291.9], "yaw": -0.019, "main": true, "name": "Hill Street pedestrian entrance", "treatment": "flush", "width": 1.8, "height": 2.6, "steps": 0, "door": "glass", "doorColor": "#26282a"},
+    {"at": [-1524.2, -1262.1], "yaw": 1.573, "name": "Randolph Street vehicle entrance and exit", "kind": "garage", "treatment": "flush", "width": 7.0, "height": 3.0, "steps": 0},
+    {"at": [-1445.4, -1253.7], "yaw": -1.606, "name": "Access to M2 on Neil", "inferred": true}
+  ],
+  "signs": [
+    {"text": "P", "style": "wall_sign", "color": "#ffffff", "background": "#2d6fb8", "yaw": 0, "width": 1.8, "height": 1.8, "mountHeight": 6.5, "font": "sans", "at": [-1447.9, -1291.5]},
+    {"text": "P", "style": "wall_sign", "color": "#ffffff", "background": "#2d6fb8", "yaw": 1.571, "width": 1.8, "height": 1.8, "mountHeight": 6.5, "font": "sans", "at": [-1523.7, -1262.1]}
+  ],
+  "panels": [
+    {"part": 0, "side": "W", "span": [0.5, 1.0], "heights": [0, 6.9], "material": "precast_concrete", "color": "#c9c5bd", "windowStyle": "none"},
+    {"part": 0, "side": "W", "span": [0.6496, 0.844], "heights": [0, 4.2], "depth": -2.5, "doors": true, "material": "concrete", "color": "#8f8c86", "windowStyle": "none"}
+  ]
+}}}

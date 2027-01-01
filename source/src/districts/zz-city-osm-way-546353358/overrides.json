@@ -1,0 +1,68 @@
+{
+ "buildings": {
+  "osm:way/546353358": {
+   "confirmed": ["levels"],
+   "style": "strip_commercial",
+   "height": 5.4,
+   "levels": 1,
+   "floorHeight": null,
+   "front": 2.85,
+   "roof": { "shape": "gabled", "height": 1.4, "yaw": -0.29, "material": "roof_metal", "color": "#696d6d", "parapet": 0, "overhang": 0.35 },
+   "facade": {
+    "material": "stucco",
+    "color": "#c9bda8",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#3a3632",
+    "features": ["no_cornice", "no_sign"],
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 1.4,
+    "bayWidth": 5.3,
+    "sillHeight": 1.2,
+    "glazing": 0.08,
+    "muntins": [2, 1],
+    "surround": ["sill"],
+    "frameColor": "#2f3336",
+    "plinth": { "material": "stucco", "color": "#857a6a", "height": 0.5 },
+    "sides": {
+     "E": null,
+     "W": null,
+     "N": null,
+     "S": { "windowStyle": "none" }
+    }
+   },
+   "gables": [
+    { "material": "corrugated", "color": "#6f665c" }
+   ],
+   "panels": [
+    { "side": "all", "heights": [3.4, 5.4], "material": "corrugated", "color": "#6f665c", "windowStyle": "none" },
+    { "side": "S", "along": 0.2, "width": 3.1, "heights": [0.5, 3.1], "windowStyle": "punched", "windowWidth": 2.5, "windowHeight": 2.4, "bays": 1, "frameColor": "#2f3336", "muntins": [2, 1], "surround": ["transom", "sill"], "material": "stucco", "color": "#c9bda8" },
+    { "side": "S", "along": 0.474, "width": 3.1, "heights": [0.5, 3.1], "windowStyle": "punched", "windowWidth": 2.5, "windowHeight": 2.4, "bays": 1, "frameColor": "#2f3336", "muntins": [2, 1], "surround": ["transom", "sill"], "material": "stucco", "color": "#c9bda8" }
+   ],
+   "bands": [
+    { "height": 3.3, "thickness": 0.14, "depth": 0.08, "material": "metal_panel", "color": "#3a3632" }
+   ],
+   "entrances": [
+    { "at": [-1040.27, -849.04], "yaw": 2.85, "treatment": "flush", "width": 1.7, "height": 2.4, "steps": 0, "door": "glass", "main": true },
+    {
+     "at": [-1035.2, -855.86],
+     "yaw": -1.86,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "glass",
+     "canopy": { "kind": "canopy", "width": 2.0, "depth": 1.0, "fascia": 0.3, "material": "metal_panel", "color": "#3a3632", "undersideColor": "#c8c3b8" }
+    }
+   ],
+   "canopies": [
+    { "side": "S", "span": [0.055, 0.856], "kind": "canopy", "height": 3.3, "depth": 1.2, "fascia": 0.35, "material": "metal_panel", "color": "#3a3632", "undersideColor": "#c8c3b8" }
+   ],
+   "signs": [
+    { "text": "FOR LEASE", "style": "wall_sign", "side": "S", "along": 0.456, "mountHeight": 4.0, "width": 4.2, "height": 0.95, "color": "#f4f1ea", "background": "#7a3a30", "font": "sans", "lit": false, "keep": true },
+    { "text": "215", "style": "plaque", "side": "S", "along": 0.736, "mountHeight": 2.65, "width": 0.9, "height": 0.42, "color": "#f4f1ea", "background": "#3a3632", "font": "sans", "lit": false, "keep": true },
+    { "text": "215 S LOCUST", "style": "wall_sign", "side": "E", "along": 0.5, "mountHeight": 4.0, "width": 3.8, "height": 0.75, "color": "#f4f1ea", "background": "#3a3632", "font": "sans", "lit": false, "keep": true }
+   ]
+  }
+ }
+}

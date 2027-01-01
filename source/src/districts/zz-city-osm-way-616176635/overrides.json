@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "osm:way/616176635": {
+   "confirmed": [
+    "facade",
+    "entrances"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1460.2,
+        -439.3
+       ],
+       [
+        1468.3,
+        -439.3
+       ],
+       [
+        1468.3,
+        -427.8
+       ],
+       [
+        1460.2,
+        -427.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#cfd0d1"
+     },
+     "facade": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1463.5,
+        -427.8
+       ],
+       [
+        1465.5,
+        -427.8
+       ],
+       [
+        1465.5,
+        -424.6
+       ],
+       [
+        1463.5,
+        -424.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.9,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#c4c4c4"
+     },
+     "kind": "connector",
+     "levels": 1,
+     "facade": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1460.2,
+        -424.6
+       ],
+       [
+        1468.4,
+        -424.6
+       ],
+       [
+        1468.4,
+        -415.3
+       ],
+       [
+        1460.2,
+        -415.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#cfd0d1"
+     },
+     "facade": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     },
+     "kind": "wing",
+     "levels": 1
+    }
+   ],
+   "panels": [],
+   "entrances": [
+    {
+     "at": [
+      1464.3,
+      -439.8
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 2,
+     "height": 2.2,
+     "doorColor": "#6e4a3e",
+     "door": "metal"
+    }
+   ],
+   "roof": {
+    "eaves": null
+   },
+   "facade": {
+    "material": "brick_buff_mottled",
+    "color": "#c49a74",
+    "sides": {
+     "E": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     },
+     "S": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     },
+     "W": {
+      "material": "brick_buff_mottled",
+      "color": "#c49a74"
+     }
+    }
+   }
+  }
+ }
+}

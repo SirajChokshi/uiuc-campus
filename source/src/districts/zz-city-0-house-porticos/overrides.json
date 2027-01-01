@@ -1,0 +1,324 @@
+{
+  "buildings": {
+    "osm:way/1581714090": {
+      "columns": [
+        {"yaw": 3.08, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#efece3", "pediment": true}
+      ]
+    },
+    "osm:way/1581714085": {
+      "columns": [
+        {"yaw": 3.009, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f3efe2", "pediment": true}
+      ]
+    },
+    "osm:way/897350569": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350548": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350509": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350588": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350736": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620176": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620209": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350772": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350615": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620320": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350464": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904628722": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f1efe8", "pediment": true}
+      ]
+    },
+    "osm:way/904620330": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350395": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620181": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904629523": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#4f5a4c", "pediment": true}
+      ]
+    },
+    "osm:way/897350633": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350582": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350769": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620249": {
+      "columns": [
+        {"yaw": 3.133, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620196": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350750": {
+      "columns": [
+        {"yaw": 0.015, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/651220181": {
+      "columns": [
+        {"yaw": -3.112, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f3efe2", "pediment": true}
+      ]
+    },
+    "osm:way/897350712": {
+      "columns": [
+        {"yaw": 1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620347": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/651220069": {
+      "columns": [
+        {"yaw": -0.007, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f4f3ef", "pediment": true}
+      ]
+    },
+    "osm:way/897350809": {
+      "columns": [
+        {"yaw": -0.007, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620329": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620155": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620335": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350741": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350500": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904629460": {
+      "columns": [
+        {"yaw": 0.018, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f1efe8", "pediment": true}
+      ]
+    },
+    "osm:way/904620216": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620346": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620188": {
+      "columns": [
+        {"yaw": -3.129, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350455": {
+      "columns": [
+        {"yaw": -0.009, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350450": {
+      "columns": [
+        {"yaw": -0.01, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620305": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620257": {
+      "columns": [
+        {"yaw": 0.008, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350647": {
+      "columns": [
+        {"yaw": 1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620300": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350624": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350604": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620315": {
+      "columns": [
+        {"yaw": -0.008, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620153": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620276": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620152": {
+      "columns": [
+        {"yaw": 3.129, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350439": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350406": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350806": {
+      "columns": [
+        {"yaw": -1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620309": {
+      "columns": [
+        {"yaw": 0.019, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350692": {
+      "columns": [
+        {"yaw": -3.119, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350601": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620280": {
+      "columns": [
+        {"yaw": 0.008, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620297": {
+      "columns": [
+        {"yaw": -3.142, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/897350648": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620175": {
+      "columns": [
+        {"yaw": 0.011, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620334": {
+      "columns": [
+        {"yaw": 0.017, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620243": {
+      "columns": [
+        {"yaw": 0, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904620286": {
+      "columns": [
+        {"yaw": 3.129, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    },
+    "osm:way/904618822": {
+      "columns": [
+        {"yaw": 1.571, "kind": "portico", "count": 2, "order": "tuscan", "height": 2.4, "diameter": 0.22, "spacing": 2.2, "depth": 1.5, "material": "wood", "color": "#f0eee8", "pediment": true}
+      ]
+    }
+  }
+}

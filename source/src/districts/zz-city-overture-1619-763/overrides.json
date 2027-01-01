@@ -1,0 +1,34 @@
+{
+ "buildings": {
+  "overture:-1619_763": {
+   "kind": "shed",
+   "front": 1.5708,
+   "roof": {
+    "color": "#62666a"
+   },
+   "facade": {
+    "sides": {
+     "W": null,
+     "S": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1624.2,
+      763.3
+     ],
+     "yaw": 1.5708,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.9,
+     "height": 2.1,
+     "door": "overhead",
+     "main": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "buildings": {
+  "osm:way/904628541": {
+   "confirmed": [
+    "roof",
+    "facade",
+    "parts"
+   ],
+   "height": 6.9,
+   "floorHeight": 3.4,
+   "roof": {
+    "shape": "gabled",
+    "variant": null,
+    "height": 2.5,
+    "color": "#4f423d",
+    "overhang": 0.45,
+    "yaw": -1.5708
+   },
+   "facade": {
+    "windowsAboveCover": true,
+    "color": "#8c5440",
+    "trimColor": "#d8d6cf",
+    "frameColor": "#c9cccb",
+    "surround": [
+     "sill",
+     "casing"
+    ],
+    "bayWidth": 6.6,
+    "windowWidth": 0.85,
+    "windowHeight": 1.45,
+    "sides": {
+     "N": {
+      "color": "#8c5440",
+      "frameColor": "#c9cccb",
+      "surround": [
+       "sill",
+       "casing"
+      ],
+      "sillHeight": 1.3,
+      "windowHeight": 1.45
+     },
+     "E": {
+      "color": "#8c5440",
+      "frameColor": "#c9cccb",
+      "surround": [
+       "sill",
+       "casing"
+      ],
+      "sillHeight": 1.3,
+      "windowHeight": 1.45
+     },
+     "W": {
+      "color": "#8c5440",
+      "frameColor": "#c9cccb",
+      "surround": [
+       "sill",
+       "casing"
+      ],
+      "sillHeight": 1.3,
+      "windowHeight": 1.45
+     }
+    },
+    "sillHeight": 1.35
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1158.6,
+        81.2
+       ],
+       [
+        1171.0,
+        81.2
+       ],
+       [
+        1171.0,
+        90.25
+       ],
+       [
+        1158.6,
+        90.25
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.9,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.5,
+      "material": "roof_shingle",
+      "color": "#4f423d",
+      "overhang": 0.45,
+      "elements": [],
+      "yaw": -1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1160.9,
+        76.2
+       ],
+       [
+        1168.5,
+        76.2
+       ],
+       [
+        1168.5,
+        85.5
+       ],
+       [
+        1160.9,
+        85.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.4,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "material": "roof_shingle",
+      "color": "#4f423d",
+      "overhang": 0.4,
+      "elements": [
+       {
+        "kind": "solar",
+        "at": [
+         1162.8,
+         79.0
+        ]
+       },
+       {
+        "kind": "solar",
+        "at": [
+         1166.6,
+         79.0
+        ]
+       }
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1171.0,
+        83.5
+       ],
+       [
+        1174.0,
+        83.5
+       ],
+       [
+        1174.0,
+        88.8
+       ],
+       [
+        1171.0,
+        88.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "hipped",
+      "height": 0.9,
+      "material": "roof_shingle",
+      "color": "#4f423d",
+      "overhang": 0.3,
+      "elements": [],
+      "yaw": 0
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "bays": 1,
+      "windowWidth": 0.8,
+      "windowHeight": 1.4,
+      "bayWidth": 2.5,
+      "sillHeight": 1.2,
+      "muntins": [
+       1,
+       1
+      ],
+      "surround": [
+       "sill",
+       "casing"
+      ],
+      "sides": {
+       "E": {
+        "windowStyle": "punched",
+        "bays": 2,
+        "bayWidth": 3
+       }
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1164.8,
+      90.8
+     ],
+     "yaw": -3.134,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#b02a22"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "S",
+     "along": 0.5,
+     "width": 1.4,
+     "heights": [
+      4.65,
+      6.3
+     ],
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "bays": 1,
+     "windowWidth": 0.8,
+     "windowHeight": 1.0,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [
+      "sill",
+      "casing"
+     ]
+    }
+   ]
+  }
+ }
+}

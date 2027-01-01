@@ -1,0 +1,134 @@
+{
+ "buildings": {
+  "osm:way/904620161": {
+   "height": 5.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "material": "roof_shingle",
+    "overhang": 0.3,
+    "yaw": 0,
+    "color": "#6d6c67",
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1240.4,
+        995.8
+       ],
+       [
+        1247.6,
+        995.8
+       ],
+       [
+        1247.6,
+        1007.9
+       ],
+       [
+        1240.4,
+        1007.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6d6c67",
+      "height": 3.0,
+      "overhang": 0.3,
+      "yaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1244.5,
+         1004.5
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        1239.8,
+        1000.0
+       ],
+       [
+        1251.9,
+        1000.0
+       ],
+       [
+        1251.9,
+        1007.4
+       ],
+       [
+        1239.8,
+        1007.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6d6c67",
+      "height": 2.9,
+      "overhang": 0.3,
+      "yaw": -1.571,
+      "elements": []
+     },
+     "levels": 2
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0,
+     "part": 0,
+     "side": "S"
+    }
+   ],
+   "dormers": [
+    {
+     "side": "S",
+     "part": 1,
+     "kind": "gabled",
+     "at": [
+      1249.8,
+      1007.4
+     ],
+     "width": 2.0,
+     "height": 1.5
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1249.6,
+      1007.8
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "archway",
+     "width": 1,
+     "steps": 4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

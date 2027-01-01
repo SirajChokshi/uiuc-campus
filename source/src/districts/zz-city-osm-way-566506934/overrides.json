@@ -1,0 +1,132 @@
+{
+ "buildings": {
+  "osm:way/566506934": {
+   "height": 4.3,
+   "front": 3.1416,
+   "roof": {
+    "color": "#8a847a",
+    "parapet": 0.5,
+    "elements": [
+     {
+      "kind": "hvac",
+      "count": 8,
+      "at": [
+       -1701,
+       2087
+      ]
+     },
+     {
+      "kind": "hvac",
+      "count": 8,
+      "at": [
+       -1664,
+       2087
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#9a5446",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#4a4644",
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": null,
+    "windowWidth": 6.0,
+    "windowHeight": 1.7,
+    "bayWidth": 11.5,
+    "sillHeight": 0.95,
+    "muntins": [
+     5,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#2b2d2f",
+    "bays": null,
+    "glazing": 0.25,
+    "features": [],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "E": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "widthIsGroup": null,
+      "windowWidth": 6.0,
+      "windowHeight": 1.7,
+      "bayWidth": 11.5,
+      "sillHeight": 0.95,
+      "muntins": [
+       5,
+       1
+      ],
+      "surround": [],
+      "frameColor": "#2b2d2f",
+      "bays": 2
+     },
+     "W": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "widthIsGroup": null,
+      "windowWidth": 6.0,
+      "windowHeight": 1.7,
+      "bayWidth": 11.5,
+      "sillHeight": 0.95,
+      "muntins": [
+       5,
+       1
+      ],
+      "surround": [],
+      "frameColor": "#2b2d2f",
+      "bays": 2
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1668.5,
+      2103.1
+     ],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#2b2d2f"
+    },
+    {
+     "at": [
+      -1697.5,
+      2103.1
+     ],
+     "yaw": 3.1416,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#2b2d2f"
+    },
+    {
+     "at": [
+      -1711.2,
+      2087
+     ],
+     "yaw": 1.571,
+     "main": false,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#2b2d2f"
+    }
+   ]
+  }
+ }
+}

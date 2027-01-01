@@ -1,0 +1,50 @@
+{
+ "buildings": {
+  "osm:way/402050784": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "color": "#cfa565",
+    "trimColor": "#7e3f32",
+    "accent": null,
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "ground": {
+     "color": "#cfa565",
+     "accent": null
+    },
+    "sides": {
+     "N": {
+      "accent": null
+     },
+     "E": {
+      "material": "brick_red",
+      "color": "#8a5040"
+     },
+     "W": {
+      "material": "brick_red",
+      "color": "#8a5040"
+     }
+    }
+   },
+   "signs": [
+    {
+     "text": "A Plus",
+     "style": "wall_sign",
+     "color": "#f0f0ee",
+     "background": "#3a3c40",
+     "yaw": -3.142,
+     "width": 2.6,
+     "height": 1.1,
+     "mountHeight": 3.3,
+     "lit": true,
+     "font": "script",
+     "along": 0.24
+    }
+   ]
+  }
+ }
+}

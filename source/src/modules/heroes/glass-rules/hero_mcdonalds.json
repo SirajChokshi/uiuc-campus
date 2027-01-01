@@ -1,0 +1,9 @@
+{
+ "revisions": [2],
+ "materials": {"0/emissive_office": "far", "1/emissive_mid": "far", "2/emissive_far": "far"},
+ "far": {
+  "0/emissive_office": {"glass": [[0, 0, 0.49, 0.8]], "cols": 1, "lit": 1, "gain": 0.8},
+  "1/emissive_mid": {"glass": [[0.55, 0.54, 0.61, 0.71]], "cols": 1, "lit": 1, "gain": 0.8},
+  "2/emissive_far": {"glass": [[0.55, 0.54, 0.61, 0.71]], "cols": 1, "lit": 1, "gain": 0.8}
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/585465882": {
+   "confirmed": ["facade","height"],
+   "height": 7.9,
+   "groundFloorHeight": 4.0,
+   "roof": {"shape":"flat","material":"membrane_dark","color":"#45454a","parapet":0.3},
+   "facade": {"material":"brick_brown","color":"#6e4c40","windowStyle":"none","features":["no_cornice"],"windowWidth":null,"windowHeight":null,"bayWidth":null,"sillHeight":null,"glazing":null,"bays":null,"muntins":null,"surround":null,"trimMaterial":"brick_brown","trimColor":"#6e4c40","plinth":{"height":0},"ground":{"material":"brick_brown","color":"#6e4c40"},"sides":{"N":{"material":"brick_brown","color":"#6e4c40","windowStyle":"none","features":["no_cornice"]},"S":{"material":"brick_brown","color":"#6e4c40","windowStyle":"none","features":["no_cornice"]},"E":{"material":"brick_brown","color":"#7a5446","windowStyle":"punched","windowWidth":1.1,"windowHeight":2.0,"bayWidth":3.6,"sillHeight":0.8,"bays":3,"glazing":null,"muntins":[1,2],"surround":["sill"],"frameColor":"#3a3430","features":["cornice"],"ground":{"material":"paint","color":"#c6c4be","windowStyle":"none"}}}},
+   "parts": [
+    {"polygon":[[[-1379.08,-922.8],[-1351.4,-913.8],[-1355.6,-901.4],[-1378.98,-909.01]]],"minHeight":0,"height":7.9,"kind":"main","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#45454a","parapet":0.3,"elements":[]}},
+    {"polygon":[[[-1380.6,-923.3],[-1379.08,-922.8],[-1378.98,-909.01],[-1380.5,-909.5]]],"minHeight":0,"height":10.1,"kind":"other","levels":2,"roof":{"shape":"flat","material":"membrane_dark","color":"#45454a","parapet":0,"elements":[]},"facade":{"sides":{"E":{"material":"brick_brown","color":"#6e4c40","windowStyle":"none","features":["no_cornice"],"ground":{"material":"brick_brown","color":"#6e4c40"}}}}}
+   ],
+   "panels": [
+    {"at":[-1354.73,-903.96],"width":2.4,"side":"E","part":0,"heights":[0,3.1],"material":"stucco","color":"#c6c4be","windowStyle":"punched","windowWidth":2.0,"windowHeight":2.7,"sillHeight":0.1,"groupSize":1,"widthIsGroup":true,"bays":1,"muntins":[2,2],"surround":[],"glassColor":"#4a5056","frameColor":"#2a2a2c"}
+   ],
+   "signs": [],
+   "canopies": [
+    {"side":"E","part":0,"kind":"canopy","height":3.3,"depth":1.8,"fascia":0.4,"material":"paint","color":"#c8c8c4","undersideColor":"#d8d8d4","posts":0}
+   ]
+  }
+ }
+}

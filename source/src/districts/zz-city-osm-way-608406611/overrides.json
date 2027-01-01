@@ -1,0 +1,11 @@
+{"buildings": {"osm:way/608406611": {
+ "height": 5.3,
+ "levels": 2,
+ "floorHeight": null,
+ "groundFloorHeight": null,
+ "roof": {"height":3.0,"color":"#6e6e70"},
+ "facade": {"windowHeight":1.4,"sillHeight":0.8},
+ "gables": [
+  {"windowStyle":"punched","windowWidth":0.8,"windowHeight":1.0,"sillHeight":0.5,"muntins":[1,2],"frameColor":"#f2f0ea"}
+ ]
+}}}

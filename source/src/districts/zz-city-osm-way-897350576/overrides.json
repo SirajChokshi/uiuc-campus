@@ -1,0 +1,101 @@
+{
+ "buildings": {
+  "osm:way/897350576": {
+   "style": "american_foursquare",
+   "height": 6.0,
+   "groundFloorHeight": 3.2,
+   "absent": [
+    "hvac"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": -1.571,
+    "color": "#7a7672",
+    "overhang": 0.6,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       1281.6,
+       828.8
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#8e4e3c",
+    "trimColor": "#d8cba4",
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "glazing": null,
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 4.4,
+    "muntins": [
+     3,
+     2
+    ],
+    "frameColor": "#e6dcc4",
+    "surround": [
+     "sill"
+    ],
+    "features": []
+   },
+   "dormers": [
+    {
+     "side": "S",
+     "kind": "gabled",
+     "width": 3.6,
+     "height": 1.1,
+     "setback": 1.4,
+     "material": "siding",
+     "color": "#8a4a3c",
+     "windowStyle": "punched",
+     "windowWidth": 2.0,
+     "windowHeight": 0.8,
+     "muntins": [
+      3,
+      1
+     ],
+     "frameColor": "#e6dcc4"
+    }
+   ],
+   "gables": [
+    {
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.9
+    },
+    {
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.9
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1277.2,
+      832.9
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "confirmed": [
+    "facade.color",
+    "facade.windows",
+    "roof.height"
+   ]
+  }
+ }
+}

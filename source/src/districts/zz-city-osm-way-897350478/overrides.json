@@ -1,0 +1,35 @@
+{
+ "buildings": {
+  "osm:way/897350478": {
+   "height": 7.0,
+   "roof": {
+    "height": 3.2,
+    "color": "#6a6c6e"
+   },
+   "dormers": [
+    {
+     "side": "E",
+     "count": 3,
+     "kind": "gabled",
+     "width": 1.6
+    },
+    {
+     "side": "W",
+     "count": 2,
+     "kind": "gabled",
+     "width": 1.6
+    },
+    {
+     "side": "N",
+     "kind": "gabled",
+     "width": 1.8
+    },
+    {
+     "side": "S",
+     "kind": "gabled",
+     "width": 1.8
+    }
+   ]
+  }
+ }
+}

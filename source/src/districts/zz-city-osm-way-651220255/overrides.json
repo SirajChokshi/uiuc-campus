@@ -1,0 +1,186 @@
+{
+"buildings": {
+"osm:way/651220255": {
+"style": "commercial_vernacular",
+"parts": [
+{
+"polygon": [
+[
+[
+1487.3,
+-1031.7
+],
+[
+1518.6,
+-1032
+],
+[
+1518.8,
+-1013.8
+],
+[
+1487.5,
+-1013.5
+]
+]
+],
+"minHeight": 0,
+"height": 3.6,
+"kind": "main",
+"roof": {
+"shape": "hipped",
+"height": 1.15,
+"yaw": -1.5612,
+"material": "roof_shingle",
+"color": "#6e6057",
+"overhang": 0.6,
+"skirt": {
+"depth": 3.6,
+"height": 1.15
+},
+"deck": {
+"material": "roof_shingle",
+"color": "#6e6057"
+},
+"elements": []
+},
+"levels": 1
+},
+{
+"polygon": [
+[
+[
+1490.94,
+-1028.13
+],
+[
+1515.04,
+-1028.37
+],
+[
+1515.16,
+-1017.37
+],
+[
+1491.06,
+-1017.13
+]
+]
+],
+"minHeight": 3.6,
+"height": 4.75,
+"kind": "other",
+"roof": {
+"shape": "gabled",
+"height": 1.75,
+"yaw": -1.5612,
+"material": "roof_shingle",
+"color": "#6e6057",
+"overhang": 0.25,
+"elements": []
+},
+"levels": 1,
+"facade": {
+"material": "siding",
+"color": "#a89c88",
+"windowStyle": "none"
+}
+}
+],
+"roof": {
+"color": "#6e6057",
+"height": 1.15
+},
+"facade": {
+"material": "brick_brown",
+"color": "#9a7a5c",
+"windowStyle": "punched",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 1,
+"windowHeight": 1.5,
+"sillHeight": 1.0,
+"muntins": [
+2,
+1
+],
+"surround": [
+"sill"
+],
+"frameColor": "#e6dfcf",
+"glazing": null,
+"bayWidth": 7.5,
+"bays": 4,
+"trimMaterial": "paint",
+"trimColor": "#d9d0bd",
+"features": [
+"no_cornice",
+"no_clutter"
+],
+"plinth": {
+"height": 0.3,
+"material": "concrete",
+"color": "#9a958c"
+},
+"sides": {
+"S": {
+"material": "brick_brown",
+"color": "#9a7a5c",
+"features": []
+},
+"E": {
+"material": "brick_brown",
+"color": "#9a7a5c",
+"windowStyle": "punched",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 1,
+"windowHeight": 1.5,
+"sillHeight": 1.0,
+"muntins": [
+2,
+1
+],
+"surround": [
+"sill"
+],
+"frameColor": "#e6dfcf",
+"glazing": null,
+"bayWidth": 8,
+"bays": 2
+},
+"W": {
+"material": "brick_brown",
+"color": "#9a7a5c",
+"windowStyle": "punched",
+"windowWidth": 2.2,
+"widthIsGroup": true,
+"groupSize": 1,
+"windowHeight": 1.5,
+"sillHeight": 1.0,
+"muntins": [
+2,
+1
+],
+"surround": [
+"sill"
+],
+"frameColor": "#e6dfcf",
+"glazing": null,
+"bayWidth": 8,
+"bays": 2
+}
+}
+},
+"gables": [
+{
+"part": 1,
+"material": "siding",
+"color": "#a89c88",
+"windowStyle": "none"
+}
+],
+"dormers": []
+}
+}
+}

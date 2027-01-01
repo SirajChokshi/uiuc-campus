@@ -1,0 +1,162 @@
+{
+  "buildings": {
+    "osm:way/1302622329": {
+      "confirmed": ["facade", "roof.material"],
+      "facade": {
+        "material": "siding",
+        "color": "#a9aeb0",
+        "windowStyle": "punched",
+        "windowWidth": 0.95,
+        "windowHeight": 1.3,
+        "sillHeight": 1.25,
+        "muntins": [1, 2],
+        "frameColor": "#d4d6d4",
+        "surround": [],
+        "bayWidth": 6,
+        "bays": 2,
+        "glazing": null,
+        "trimColor": "#9ea3a5",
+        "features": ["no_sign"],
+        "plinth": {"material": "concrete", "color": "#9d9a94", "height": 0.6},
+        "sides": {
+          "N": {
+            "material": "siding",
+            "color": "#a9aeb0",
+            "windowStyle": "punched",
+            "windowWidth": 0.95,
+            "windowHeight": 1.3,
+            "sillHeight": 1.25,
+            "muntins": [1, 2],
+            "frameColor": "#d4d6d4",
+            "surround": [],
+            "accent": null,
+            "bays": null,
+            "glazing": null,
+            "features": [],
+            "bayWidth": 7
+          },
+          "S": {
+            "material": "siding",
+            "color": "#a9aeb0",
+            "windowStyle": "sparse",
+            "windowWidth": 0.95,
+            "windowHeight": 1.3,
+            "sillHeight": 1.25,
+            "muntins": [1, 2],
+            "frameColor": "#d4d6d4",
+            "surround": [],
+            "accent": null,
+            "bays": null,
+            "glazing": null,
+            "features": [],
+            "bayWidth": 14
+          },
+          "W": {
+            "material": "siding",
+            "color": "#a9aeb0",
+            "windowStyle": "sparse",
+            "windowWidth": 0.95,
+            "windowHeight": 1.3,
+            "sillHeight": 1.25,
+            "muntins": [1, 2],
+            "frameColor": "#d4d6d4",
+            "surround": [],
+            "accent": null,
+            "bays": null,
+            "glazing": null,
+            "features": [],
+            "bayWidth": 14
+          }
+        }
+      },
+      "gables": [{"part": 0, "material": "siding", "color": "#a9aeb0"}],
+      "panels": [
+        {
+          "part": 1,
+          "side": "N",
+          "material": "siding",
+          "color": "#a9aeb0",
+          "at": [1093.4, 1254.2],
+          "width": 6.2,
+          "windowStyle": "paired",
+          "windowWidth": 1.6,
+          "windowHeight": 1.3,
+          "sillHeight": 1.25,
+          "muntins": [1, 2],
+          "frameColor": "#d4d6d4",
+          "surround": [],
+          "bays": 2,
+          "widthIsGroup": true
+        },
+        {
+          "part": 1,
+          "material": "siding",
+          "color": "#a9aeb0",
+          "side": "E",
+          "at": [1096.5, 1257.25],
+          "width": 6.1,
+          "windowStyle": "punched",
+          "windowWidth": 0.95,
+          "windowHeight": 1.3,
+          "sillHeight": 1.25,
+          "muntins": [1, 2],
+          "frameColor": "#d4d6d4",
+          "surround": [],
+          "bays": 2
+        }
+      ],
+      "entrances": [
+        {
+          "at": [1097.1, 1266.5],
+          "yaw": -1.571,
+          "main": true,
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.2,
+          "door": "metal",
+          "doorColor": "#d9dad6"
+        },
+        {
+          "at": [1032.5, 1267.9],
+          "yaw": 1.571,
+          "kind": "service",
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.1,
+          "door": "metal",
+          "doorColor": "#d9dad6"
+        },
+        {
+          "at": [1088.6, 1272.1],
+          "yaw": -3.142,
+          "kind": "service",
+          "treatment": "flush",
+          "width": 1,
+          "height": 2.1,
+          "door": "metal",
+          "doorColor": "#d9dad6"
+        },
+        {
+          "at": [1068.9, 1259.8],
+          "yaw": 0,
+          "kind": "loading",
+          "treatment": "flush",
+          "width": 2.6,
+          "height": 2.7,
+          "door": "overhead",
+          "doorColor": "#ebe9e2"
+        },
+        {
+          "at": [1084.1, 1259.8],
+          "yaw": 0,
+          "kind": "loading",
+          "treatment": "flush",
+          "width": 2.6,
+          "height": 2.7,
+          "door": "overhead",
+          "doorColor": "#ebe9e2"
+        }
+      ]
+    }
+  }
+}

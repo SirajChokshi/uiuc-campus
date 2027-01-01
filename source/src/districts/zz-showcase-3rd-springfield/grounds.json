@@ -1,0 +1,42 @@
+{
+ "building": "curide:springfield-third-nw",
+ "plants": [
+  {"kind": "airy", "at": [-772.595, -582.043], "y": 1.66, "width": 1.5, "height": 2.9, "tone": "green"},
+  {"ring": [[-780.997, -582.386], [-769.697, -582.463], [-769.691, -581.563], [-780.991, -581.486]], "mix": "grasses", "y": 1.66, "height": 0.5, "density": 0.5, "rim": 0.15, "mulch": "dark"},
+  {"kind": "fern", "at": [-768.874, -582.018], "width": 0.63, "height": 0.5, "tone": "dark", "raise": 0.05},
+  {"kind": "fern", "at": [-767.972, -581.624], "width": 0.73, "height": 0.5, "tone": "dark", "raise": 0.05},
+  {"kind": "airy", "at": [-764.275, -582.099], "y": 1.66, "width": 1.3, "height": 2.5, "tone": "light"},
+  {"ring": [[-767.077, -582.48], [-755.778, -582.556], [-755.772, -581.656], [-767.071, -581.58]], "mix": "prairie", "y": 1.66, "height": 0.45, "density": 0.5, "rim": 0.15, "mulch": "dark"},
+  {"kind": "airy", "at": [-746.755, -582.217], "y": 1.66, "width": 1.6, "height": 3.1, "tone": "green"},
+  {"ring": [[-753.158, -582.574], [-741.858, -582.65], [-741.852, -581.75], [-753.152, -581.674]], "mix": "grasses", "y": 1.66, "height": 0.55, "density": 0.5, "rim": 0.15, "mulch": "dark"},
+  {"kind": "grass", "at": [-741.132, -581.705], "width": 0.83, "height": 0.52, "tone": "gold", "raise": 0.05},
+  {"kind": "fountain", "at": [-740.636, -582.308], "width": 0.7, "height": 0.5, "tone": "blue", "raise": 0.05},
+  {"kind": "fern", "at": [-739.933, -581.913], "width": 0.8, "height": 0.5, "tone": "dark", "raise": 0.05},
+  {"kind": "airy", "at": [-737.235, -582.281], "y": 1.66, "width": 1.4, "height": 2.7, "tone": "dark"},
+  {"ring": [[-739.238, -582.668], [-727.938, -582.744], [-727.932, -581.844], [-739.232, -581.768]], "mix": "mixed", "y": 1.66, "height": 0.45, "density": 0.5, "rim": 0.15, "mulch": "dark"},
+  {"kind": "fountain", "at": [-726.414, -582.104], "width": 0.71, "height": 0.5, "tone": "blue", "raise": 0.05},
+  {"kind": "fountain", "at": [-727.111, -581.699], "width": 0.84, "height": 0.56, "tone": "light", "raise": 0.05},
+  {"kind": "feather_reed", "at": [-754.454, -582.015], "width": 0.61, "height": 1.21, "tone": "green", "raise": 0.05},
+  {"kind": "fountain", "at": [-725.491, -581.63], "width": 0.83, "height": 0.55, "tone": "light", "raise": 0.05},
+  {"kind": "daylily", "at": [-719.6, -581.57], "width": 0.69, "height": 0.5, "tone": "yellow", "raise": 0.05},
+  {"kind": "grass", "at": [-717.7, -581.55], "width": 0.79, "height": 0.5, "tone": "gold", "raise": 0.05},
+  {"kind": "perennial", "at": [-713.8, -581.568], "width": 0.77, "height": 0.5, "tone": "purple", "raise": 0.05},
+  {"kind": "fern", "at": [-712.6, -581.578], "width": 0.76, "height": 0.5, "tone": "dark", "raise": 0.05},
+  {"kind": "fern", "at": [-711.4, -581.686], "width": 0.7, "height": 0.5, "tone": "green", "raise": 0.05},
+  {"kind": "grass", "at": [-785.693, -581.805], "width": 0.69, "height": 0.5, "tone": "gold"},
+  {"kind": "grass", "at": [-784.889, -581.21], "width": 0.76, "height": 0.5, "tone": "gold"},
+  {"kind": "fern", "at": [-784.094, -581.916], "width": 0.65, "height": 0.5, "tone": "green"},
+  {"kind": "fountain", "at": [-782.791, -581.524], "width": 0.7, "height": 0.5, "tone": "light"}
+ ],
+ "trees": [{"id": "t22", "at": [-771.8, -580.7]}, {"id": "t21332", "at": [-776.3, -605]}, {"id": "t16130", "at": [-746.2, -612.9]}],
+ "clear": [{"walls": ["S", "E", "W"], "depth": 4}, {"walls": ["N"], "depth": 8}],
+ "remove": [{"kind": "bin", "at": [-741, -581.9]}],
+ "cover": [
+  {"surface": "asphalt", "ring": [[-711.2, -603.0], [-790.8, -603.0], [-790.8, -614.3], [-711.2, -614.3]]},
+  {"surface": "concrete", "ring": [[-717.6, -603.0], [-781.8, -603.0], [-781.8, -604.7], [-717.6, -604.7]]},
+  {"surface": "concrete", "ring": [[-786.1, -603.8], [-786.1, -584.8], [-790.8, -584.8], [-790.8, -603.8]]},
+  {"surface": "mulch", "ring": [[-786.401, -583.0], [-717.05, -583.467], [-717.04, -581.29], [-786.384, -580.411]]},
+  {"surface": "mulch", "ring": [[-714.35, -583.486], [-710.003, -583.515], [-709.989, -581.411], [-714.34, -581.354]]},
+  {"surface": "concrete", "ring": [[-712.4, -583.0], [-712.4, -596.3], [-709.9, -596.3], [-709.9, -583.0]]}
+ ]
+}

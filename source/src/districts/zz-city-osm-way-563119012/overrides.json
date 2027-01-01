@@ -1,0 +1,41 @@
+{
+ "buildings": {
+  "osm:way/563119012": {
+   "entrances": [
+    {
+     "at": [
+      -1226.5,
+      1646.3
+     ],
+     "yaw": 3.138,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#6d6a60"
+    },
+    {
+     "at": [
+      -1205.6,
+      1645.9
+     ],
+     "yaw": 3.138,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.2,
+     "door": "overhead",
+     "doorColor": "#c9c6bd"
+    }
+   ],
+   "facade": {
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": []
+   }
+  }
+ }
+}

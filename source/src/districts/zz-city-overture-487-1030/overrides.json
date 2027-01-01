@@ -1,0 +1,52 @@
+{
+  "buildings": {
+    "overture:-487_-1030": {
+      "kind": "other",
+      "height": 4.9,
+      "floorHeight": 4.0,
+      "front": 0,
+      "parts": [
+        {
+          "polygon": [[[-488.5, -1027.0], [-479.7, -1027.1], [-479.8, -1032.9], [-488.55, -1032.85]]],
+          "minHeight": 0,
+          "height": 4.9,
+          "kind": "main",
+          "levels": 1,
+          "roof": {
+            "shape": "flat",
+            "material": "membrane_white",
+            "color": "#d4d3cf",
+            "parapet": 0.3,
+            "overhang": 0,
+            "elements": [{"kind": "hvac", "count": 1, "at": [-482.5, -1030.5]}]
+          }
+        }
+      ],
+      "roof": {"shape": "flat", "material": "membrane_white", "color": "#d4d3cf", "parapet": 0.3, "overhang": 0},
+      "facade": {
+        "material": "split_face_block",
+        "color": "#9a8c7c",
+        "trimMaterial": "metal_panel",
+        "trimColor": "#2e2f31",
+        "windowStyle": "none",
+        "features": ["no_cornice", "no_sign"],
+        "plinth": {"height": 0}
+      },
+      "entrances": [
+        {
+          "at": [-484.2, -1033.3],
+          "yaw": 0,
+          "kind": "service",
+          "main": true,
+          "treatment": "flush",
+          "width": 1.0,
+          "height": 2.2,
+          "steps": 0,
+          "door": "metal",
+          "doorColor": "#4a4a48"
+        }
+      ],
+      "absent": ["signage"]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "hero": "hero_illini_union",
+ "revision": "2026-12-29T08:41:00Z",
+ "level": 2,
+ "file": "modules/farshells/hero_illini_union@2026-12-29T08-41-00Z.bin",
+ "bytes": 316882,
+ "print": {
+  "tris": 5162,
+  "box": [
+   -46.45,
+   -5.5,
+   -60.4,
+   50.35,
+   39.7,
+   62.38
+  ],
+  "area": 32859.5
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_illini_union model (2026-12-29T08:41:00Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "buildings": {
+  "osm:way/1553404879": {
+   "facade": {
+    "color": "#d9cda3",
+    "trimColor": "#5a3a30",
+    "muntins": [
+     2,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.2
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1341.8,
+      2094.4
+     ],
+     "yaw": 0.006,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      -1343.2,
+      2109.9
+     ],
+     "yaw": -3.138,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#ebe9e2"
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "N",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#5a3a30",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

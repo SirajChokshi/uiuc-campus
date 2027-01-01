@@ -1,0 +1,9 @@
+{
+ "buildings": {
+  "osm:way/904628530": {
+   "confirmed": ["roof"],
+   "height": 3.7,
+   "roof": {"shape":"gabled","height":2.2,"material":"roof_shingle","color":"#8e9296","overhang":0.6,"yaw":-1.571}
+  }
+ }
+}

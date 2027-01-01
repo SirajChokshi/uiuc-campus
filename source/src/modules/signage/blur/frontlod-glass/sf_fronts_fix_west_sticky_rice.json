@@ -1,0 +1,46 @@
+[
+  {
+    "note": "Blurred room picture with half-drawn blinds painted on the four upper windows of the first Sticky Rice front.",
+    "pin": [
+      "1d1d52684dd04296"
+    ],
+    "verified": [
+      "df46d20e7c1ad8e5804a94aa421eb4dafebc52e35e623f3d33199cf736249da2"
+    ],
+    "rules": [
+      {
+        "lod": [
+          0,
+          1
+        ],
+        "material": "emissive_lamp",
+        "uv": [
+          [
+            0.33,
+            0,
+            0.9,
+            0.35
+          ]
+        ]
+      },
+      {
+        "lod": 2,
+        "material": "emissive_sign",
+        "uv": [
+          [
+            0.32,
+            0,
+            0.91,
+            0.21
+          ]
+        ],
+        "bars": 2
+      }
+    ]
+  },
+  {
+    "note": "Revisions r4 and later leave these windows open for the engine glass.",
+    "follow": true,
+    "rules": []
+  }
+]

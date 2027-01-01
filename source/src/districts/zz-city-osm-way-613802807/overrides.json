@@ -1,0 +1,61 @@
+{
+ "buildings": {
+  "osm:way/613802807": {
+   "confirmed": [
+    "facade"
+   ],
+   "roof": {
+    "material": "membrane_white",
+    "color": "#d6d6d2",
+    "parapet": 0.4
+   },
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "color": "#9a4a3c",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ]
+   },
+   "panels": [
+    {
+     "at": [
+      -1239.95,
+      -1034.1
+     ],
+     "span": [
+      0.1025,
+      0.8975
+     ],
+     "heights": [
+      5.35,
+      8.3
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.05,
+     "widthIsGroup": true,
+     "windowHeight": 2.6,
+     "sillHeight": 0.2,
+     "bays": 3,
+     "surround": [],
+     "muntins": [
+      1,
+      2
+     ],
+     "frameColor": "#26272a",
+     "recessDepth": 0.18
+    }
+   ]
+  }
+ }
+}

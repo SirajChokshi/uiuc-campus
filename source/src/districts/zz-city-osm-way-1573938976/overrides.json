@@ -1,0 +1,12 @@
+{
+  "buildings": {
+    "osm:way/1573938976": {
+      "confirmed": ["roof", "entrances"],
+      "front": 1.571,
+      "roof": {"material": "standing_seam_metal", "color": "#b9bbbd", "height": 1.1, "overhang": 0.3},
+      "entrances": [
+        {"at":[697.8,-1602.0],"yaw":1.571,"kind":"garage","treatment":"flush","width":4.8,"height":2.1,"door":"overhead","main":true}
+      ]
+    }
+  }
+}

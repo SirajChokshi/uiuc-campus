@@ -1,0 +1,99 @@
+{
+ "buildings": {
+  "osm:way/897350459": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 5.9,
+   "groundFloorHeight": 3.1,
+   "columns": null,
+   "style": "american_foursquare",
+   "roof": {
+    "shape": "hipped",
+    "height": 2.0,
+    "yaw": -1.5708,
+    "color": "#70443a",
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": false,
+    "windowWidth": 0.8,
+    "windowHeight": 1.35,
+    "sillHeight": 1.0,
+    "bayWidth": 4.8,
+    "bays": 2,
+    "muntins": [
+     1,
+     2
+    ],
+    "glazing": null,
+    "features": [
+     "porch"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1469.1,
+        543.3
+       ],
+       [
+        1479.2,
+        543.3
+       ],
+       [
+        1479.2,
+        553.5
+       ],
+       [
+        1469.1,
+        553.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.0,
+      "material": "roof_shingle",
+      "color": "#70443a",
+      "overhang": 0.6,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1476.5,
+         545.8
+        ]
+       }
+      ],
+      "yaw": -1.5708
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1479.7,
+      549.9
+     ],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "height": 2.05,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

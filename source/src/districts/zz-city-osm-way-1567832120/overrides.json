@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/1567832120": {
+   "confirmed": ["facade"],
+   "height": 6.4,
+   "roof": {"overhang":1.0,"height":1.5},
+   "floorHeight": null,
+   "facade": {"material":"brick_orange","color":"#ff821c","windowStyle":"punched","windowWidth":1.0,"windowHeight":1.4,"bayWidth":4.2,"sillHeight":1.4,"muntins":[1,2],"plinth":{"height":0},"bays":null,"glazing":null,"trimColor":"#f6ecd2","sides":{"E":{"material":"brick_orange","color":"#ff821c","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.55,"bayWidth":5.0,"sillHeight":1.25,"glazing":null},"S":{"material":"brick_orange","color":"#ff821c","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.55,"bayWidth":5.0,"sillHeight":1.25,"glazing":null},"W":{"material":"brick_orange","color":"#ff821c","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.55,"bayWidth":5.0,"sillHeight":1.25,"glazing":null}},"features":["chimney","canopy","no_clutter"]},
+   "panels": [
+    {"side":"N","windowStyle":"none"},
+    {"side":"E","windowStyle":"none"}
+   ],
+   "entrances": [
+    {"at":[1543.4,242],"yaw":-1.558,"main":true,"treatment":"canopy","width":1,"steps":3,"inferred":true,"height":2.1,"canopy":null}
+   ]
+  }
+ }
+}

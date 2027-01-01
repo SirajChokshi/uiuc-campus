@@ -1,0 +1,20 @@
+{"buildings": {"osm:way/856838416": {
+  "kind": "utility",
+  "height": 4.0,
+  "confirmed": ["facade", "roof", "height"],
+  "roof": {"shape": "flat", "material": "membrane_dark", "color": "#4b4d50", "parapet": 0.3},
+  "facade": {"material": "brick_red", "color": "#a8604c", "trimMaterial": "paint", "trimColor": "#3a3a3c", "windowStyle": "none", "windowWidth": null, "windowHeight": null, "bayWidth": null, "sillHeight": null, "bays": null, "muntins": null, "glazing": null, "surround": null, "plinth": {"height": 0}, "features": ["no_clutter", "no_sign"], "sides": {"NE": null, "SE": null, "SW": null}},
+  "panels": [
+   {"side": "SW", "at": [136.188, 1163.821], "width": 0.8, "heights": [0.75, 2.25], "windowStyle": "punched", "bays": 1, "windowWidth": 0.65, "windowHeight": 1.4, "sillHeight": 0.05, "muntins": [1, 1], "surround": ["sill"], "recessDepth": 0.2, "frameColor": "#2a2c2e", "glassColor": "#2c3238", "trimMaterial": "cast_stone", "trimColor": "#cfc8ba"},
+   {"side": "SW", "at": [137.52, 1165.19], "width": 0.8, "heights": [0.75, 2.25], "windowStyle": "punched", "bays": 1, "windowWidth": 0.65, "windowHeight": 1.4, "sillHeight": 0.05, "muntins": [1, 1], "surround": ["sill"], "recessDepth": 0.2, "frameColor": "#2a2c2e", "glassColor": "#2c3238", "trimMaterial": "cast_stone", "trimColor": "#cfc8ba"},
+   {"side": "SW", "at": [135.5, 1160.3], "width": 0.9, "heights": [1.5, 2.1], "depth": 0.03, "material": "paint", "color": "#3d4045", "windowStyle": "none"},
+   {"side": "SE", "at": [146.2, 1164.2], "width": 1.4, "heights": [1.7, 2.3], "depth": 0.03, "material": "paint", "color": "#3d4045", "windowStyle": "none"}
+  ],
+  "bands": [
+   {"side": "all", "heights": [0.7, 2.25, 3.0], "thickness": 0.07, "depth": 0, "material": "brick_deep_red", "color": "#6e3d31"}
+  ],
+  "entrances": [
+   {"at": [135.2, 1161.6], "yaw": 0.79, "main": true, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#23262b"},
+   {"at": [136.7, 1154.3], "yaw": 0.77, "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "doorColor": "#23262b"}
+  ]
+}}}

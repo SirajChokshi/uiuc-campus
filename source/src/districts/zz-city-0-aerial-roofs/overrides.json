@@ -1,0 +1,304 @@
+{
+ "buildings": {
+  "osm:way/904617893": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1636.63,
+       2142.36
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1636.5,
+       2138.96
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1636.38,
+       2135.56
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1633.98,
+       2137.32
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1634.11,
+       2140.72
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       1634.24,
+       2144.12
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/1547804684": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       787.79,
+       -1213.49
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       787.76,
+       -1216.89
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/1383781496": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       -598.88,
+       -1372.27
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       -598.91,
+       -1375.67
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/1396473696": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       -721.42,
+       -1325.76
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       -721.42,
+       -1329.16
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/897350410": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       1040.12,
+       237.41
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/1355563996": {
+   "roof": {
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [
+       56.75,
+       -1278.07
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       60.15,
+       -1278.12
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       63.55,
+       -1278.17
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       38.18,
+       -1279.95
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       41.58,
+       -1279.95
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       44.98,
+       -1279.95
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       38.18,
+       -1282.95
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       41.58,
+       -1282.95
+      ]
+     },
+     {
+      "kind": "solar",
+      "at": [
+       44.98,
+       -1282.95
+      ]
+     }
+    ]
+   }
+  },
+  "osm:way/569512645": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/1355896484": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/620401464": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/609564433": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/138383888": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/597408610": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/620916024": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/651220081": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "overture:-1331_320": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/651220248": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/651220136": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/856938911": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/651220090": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/651220167": {
+   "absent": [
+    "hvac"
+   ]
+  },
+  "osm:way/556546620": {
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#484a4c"
+   }
+  },
+  "osm:way/613892710": {
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#52575a"
+   }
+  },
+  "osm:way/613546679": {
+   "roof": {
+    "material": "membrane_dark",
+    "color": "#4b4f52"
+   }
+  },
+  "osm:way/1104445099": {
+   "roof": {
+    "material": "roof_membrane",
+    "color": "#75736e"
+   }
+  },
+  "osm:way/651220118": {
+   "roof": {
+    "material": "membrane_white",
+    "color": "#dddfdc"
+   }
+  },
+  "osm:way/614481844": {
+   "roof": {
+    "material": "membrane_white",
+    "color": "#dddfde"
+   }
+  }
+ }
+}

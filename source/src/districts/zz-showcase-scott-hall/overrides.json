@@ -1,0 +1,516 @@
+{
+ "buildings": {
+  "osm:relation/1954674": {
+   "confirmed": [
+    "facade",
+    "facade.windows",
+    "roof",
+    "parts",
+    "floorHeight",
+    "front"
+   ],
+   "floorHeight": 2.85,
+   "groundFloorHeight": 2.85,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#4a4a4c",
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "corrugated",
+    "color": "#d3d6d5",
+    "trimMaterial": "paint",
+    "trimColor": "#e2e3df",
+    "windowStyle": "ribbon",
+    "windowWidth": 3.54,
+    "windowHeight": 1.6,
+    "bayWidth": 3.66,
+    "sillHeight": 1.45,
+    "glazing": null,
+    "frameColor": "#e2e3df",
+    "glassColor": "#3a434a",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -775.568,
+        581.874
+       ],
+       [
+        -775.568,
+        589.56
+       ],
+       [
+        -773.811,
+        589.56
+       ],
+       [
+        -773.811,
+        593.22
+       ],
+       [
+        -774.799,
+        593.22
+       ],
+       [
+        -774.799,
+        615.18
+       ],
+       [
+        -773.811,
+        615.18
+       ],
+       [
+        -773.811,
+        618.84
+       ],
+       [
+        -775.568,
+        618.84
+       ],
+       [
+        -775.568,
+        626.526
+       ],
+       [
+        -839.032,
+        626.526
+       ],
+       [
+        -839.032,
+        618.84
+       ],
+       [
+        -840.789,
+        618.84
+       ],
+       [
+        -840.789,
+        615.18
+       ],
+       [
+        -839.801,
+        615.18
+       ],
+       [
+        -839.801,
+        593.22
+       ],
+       [
+        -840.789,
+        593.22
+       ],
+       [
+        -840.789,
+        589.56
+       ],
+       [
+        -839.032,
+        589.56
+       ],
+       [
+        -839.032,
+        581.874
+       ]
+      ],
+      [
+       [
+        -826.698,
+        593.952
+       ],
+       [
+        -787.902,
+        593.952
+       ],
+       [
+        -787.902,
+        614.448
+       ],
+       [
+        -826.698,
+        614.448
+       ]
+      ]
+     ],
+     "minHeight": 2.8,
+     "height": 11.6,
+     "kind": "main",
+     "levels": 3,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -776.19,
+        582.574
+       ],
+       [
+        -776.19,
+        581.874
+       ],
+       [
+        -775.568,
+        581.874
+       ],
+       [
+        -775.568,
+        589.56
+       ],
+       [
+        -773.811,
+        589.56
+       ],
+       [
+        -773.811,
+        593.22
+       ],
+       [
+        -780.033,
+        593.22
+       ],
+       [
+        -780.033,
+        598.344
+       ],
+       [
+        -787.902,
+        598.344
+       ],
+       [
+        -787.902,
+        593.952
+       ],
+       [
+        -826.698,
+        593.952
+       ],
+       [
+        -826.698,
+        598.344
+       ],
+       [
+        -834.567,
+        598.344
+       ],
+       [
+        -834.567,
+        593.22
+       ],
+       [
+        -840.789,
+        593.22
+       ],
+       [
+        -840.789,
+        589.56
+       ],
+       [
+        -839.032,
+        589.56
+       ],
+       [
+        -839.032,
+        581.874
+       ],
+       [
+        -838.41,
+        581.874
+       ],
+       [
+        -838.41,
+        582.574
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "none",
+      "glazing": 0,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -812.79,
+        626.526
+       ],
+       [
+        -839.032,
+        626.526
+       ],
+       [
+        -839.032,
+        618.84
+       ],
+       [
+        -840.789,
+        618.84
+       ],
+       [
+        -840.789,
+        615.18
+       ],
+       [
+        -834.567,
+        615.18
+       ],
+       [
+        -834.567,
+        610.056
+       ],
+       [
+        -826.698,
+        610.056
+       ],
+       [
+        -826.698,
+        614.448
+       ],
+       [
+        -812.79,
+        614.448
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "none",
+      "glazing": 0,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -801.81,
+        614.448
+       ],
+       [
+        -787.902,
+        614.448
+       ],
+       [
+        -787.902,
+        610.056
+       ],
+       [
+        -780.033,
+        610.056
+       ],
+       [
+        -780.033,
+        615.18
+       ],
+       [
+        -773.811,
+        615.18
+       ],
+       [
+        -773.811,
+        618.84
+       ],
+       [
+        -775.568,
+        618.84
+       ],
+       [
+        -775.568,
+        626.526
+       ],
+       [
+        -801.81,
+        626.526
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4a4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#c2683f",
+      "trimMaterial": "paint",
+      "trimColor": "#e2e3df",
+      "windowStyle": "none",
+      "glazing": 0,
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -781.863,
+      598.344
+     ],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "main": true,
+     "name": "East breezeway, north door"
+    },
+    {
+     "at": [
+      -781.863,
+      610.056
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "East breezeway, south door"
+    },
+    {
+     "at": [
+      -832.737,
+      610.056
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "West breezeway, south door"
+    },
+    {
+     "at": [
+      -832.737,
+      598.344
+     ],
+     "yaw": 3.1416,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "West breezeway, north door"
+    },
+    {
+     "at": [
+      -812.79,
+      620.56
+     ],
+     "yaw": -1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "South passage door"
+    },
+    {
+     "at": [
+      -801.81,
+      620.56
+     ],
+     "yaw": 1.5708,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "glass",
+     "doorColor": "#b9bcbc",
+     "steps": 0,
+     "name": "South passage door"
+    },
+    {
+     "at": [
+      -785.34,
+      582.574
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#6d7174",
+     "steps": 0,
+     "kind": "service",
+     "name": "Receiving room doors"
+    }
+   ],
+   "columns": [],
+   "signs": [],
+   "absent": [
+    "columns",
+    "signage",
+    "hvac",
+    "towers",
+    "chimney"
+   ]
+  }
+ }
+}

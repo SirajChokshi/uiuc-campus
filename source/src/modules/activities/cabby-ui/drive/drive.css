@@ -1,0 +1,313 @@
+
+.cb-stage.cbd-stage {
+  --cbd-brand: var(--cb-brand, #a8e63a);
+  --cbd-on-brand: var(--cb-on-brand, #10140a);
+  --cbd-accent: var(--cb-accent-ink, #4c7a00);
+  --cbd-star: var(--cb-star, #f5a300);
+  --cbd-good: #1f8f45;
+  --cbd-warn: #b85c00;
+  --cbd-bad: #d92d20;
+  --cbd-well: var(--ph-fill3);
+  --cbd-float: 0 6px 20px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+[data-look='dark'] .cb-stage.cbd-stage { --cbd-good: #4cd97b; --cbd-warn: #ffb340; --cbd-bad: #ff6961; }
+
+
+.ph-keys .cb-app .cbd-stage :is(.cbd-btn, .cbd-standing).ph-focus { box-shadow: 0 0 0 6px var(--cb-halo); }
+.ph-keys .cb-app .cbd-stage :is(.cbd-carcard, .cbd-spot, .cbd-bill).ph-focus { outline-offset: -2px; }
+.ph-keys .cb-app .cbd-stage .cbd-go.ph-focus { outline: 3px solid var(--cbd-brand); outline-offset: 7px; box-shadow: 0 0 0 7px rgba(10, 12, 16, 0.7), 0 0 0 12px rgba(10, 12, 16, 0.4); }
+
+
+.cbd-grow { flex: 1; min-width: 0; }
+.cbd-clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cbd-clamp2, .cbd-clamp3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.cbd-clamp3 { -webkit-line-clamp: 3; }
+.cbd-title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.2; }
+.cbd-name { font-size: 15px; font-weight: 650; line-height: 1.25; }
+.cbd-sub { font-size: 13px; color: var(--ph-label2); line-height: 1.3; }
+.cbd-bad { color: var(--cbd-bad); font-weight: 550; }
+.cbd-warn { color: var(--cbd-warn); font-weight: 550; }
+.cbd-eyebrow { font-size: 13px; font-weight: 600; color: var(--ph-label2); }
+.cbd-eyebrow.cbd-warn { color: var(--cbd-warn); }
+.cbd-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ph-label3); }
+.cbd-stage .cbd-chev { width: 13px; height: 13px; stroke-width: 2.8; color: var(--ph-label3); }
+
+
+.cbd-stage .cb-stage-top > .cbd-top { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; pointer-events: none; }
+.cbd-top [data-tap] { pointer-events: auto; }
+.cbd-side { display: flex; justify-content: flex-end; min-width: 0; }
+.cbd-pill { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 19px 0 15px; border-radius: 20px; background: #0d0d0f; color: #fff; box-shadow: var(--cbd-float); transition: transform 0.2s var(--ph-spring); }
+.cbd-pill:active { transform: scale(0.96); }
+.cbd-pill-sum { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cbd-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #6b6b70; }
+.cbd-pill-on .cbd-pill-dot { background: var(--cbd-brand); box-shadow: 0 0 8px var(--cbd-brand); }
+.cbd-streak { display: flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px 0 10px; border-radius: 17px; background: #0d0d0f; color: #fff; font-size: 15px; font-weight: 700; box-shadow: var(--cbd-float); }
+.cbd-streak .ph-glyph { color: #ff9f0a; fill: #ff9f0a; }
+
+
+.cbd-stage > .cb-stage-sheet { gap: 0; padding: 7px 0 0; overflow: hidden; bottom: calc(var(--cbd-under, 0px) + 8px); max-height: min(calc((100% - var(--cbd-under, 0px)) * 0.8), calc(100% - var(--cbd-under, 0px) - var(--ph-top) - 60px)); }
+.ph-page.ph-full:not(:has(> .ph-tabbar)) .cbd-stage > .cb-stage-sheet { bottom: calc(var(--ph-bottom) + 2px); }
+.cbd-stage > .cb-stage-sheet > .cb-grabber { height: 4px; margin: 0 auto; }
+.cbd-stage .cb-stage-sheet > .cbd-sheet { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.cbd-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding: 8px 14px 12px; }
+.cbd-body::-webkit-scrollbar { display: none; }
+.cbd-body > * { flex: none; min-width: 0; }
+.cbd-body:last-child { padding-bottom: 14px; }
+.cbd-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 0 14px 14px; }
+.cbd-row { display: flex; gap: 8px; align-items: stretch; }
+.cbd-row > .cbd-btn { flex: 1 1 0; min-width: 0; }
+.cbd-row > .cbd-fit, .cbd-row > .cbd-btn-sq { flex: 0 0 auto; }
+.cbd-row-tight { gap: 6px; }
+.cbd-row-tight > .cbd-btn { flex: 1 1 auto; padding: 0 10px; }
+
+
+.cbd-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 16px; border-radius: 16px; font-size: 16px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; user-select: none; transition: transform 0.2s var(--ph-spring), filter 0.15s; }
+.cbd-btn:active { transform: scale(0.97); }
+.cbd-btn .ph-glyph { width: 1.1em; height: 1.1em; }
+.cbd-btn-label { overflow: hidden; text-overflow: ellipsis; }
+.cbd-btn-small { min-height: 40px; border-radius: 14px; font-size: 14px; font-weight: 600; padding: 0 12px; gap: 6px; }
+.cbd-btn-sq { width: 46px; padding: 0; }
+.cbd-btn-main { background: var(--ph-ink); color: var(--ph-bg); }
+.cbd-btn-brand { background: var(--cbd-brand); color: var(--cbd-on-brand); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(0, 0, 0, 0.12); }
+.cbd-btn-soft { background: var(--ph-fill2); color: var(--ph-label); }
+.cbd-btn-danger { background: color-mix(in srgb, var(--ph-red) 12%, transparent); color: var(--cbd-bad); }
+.cbd-btn:hover { filter: brightness(0.96); }
+[data-look='dark'] .cbd-btn:hover { filter: brightness(1.12); }
+
+
+.cbd-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; height: 22px; padding: 0 8px 0 7px; border-radius: 11px; background: var(--ph-fill2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cbd-chip > span { overflow: hidden; text-overflow: ellipsis; }
+.cbd-chip .ph-glyph { width: 12px; height: 12px; stroke-width: 2.4; }
+.cbd-chip-c { background: color-mix(in srgb, var(--cbd-c) 14%, transparent); color: color-mix(in srgb, var(--cbd-c) 72%, var(--ph-label)); }
+.cbd-chip-c .ph-glyph { color: var(--cbd-c); }
+[data-look='dark'] .cbd-chip-c { background: color-mix(in srgb, var(--cbd-c) 20%, transparent); color: color-mix(in srgb, var(--cbd-c) 65%, #fff); }
+.cbd-tier { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 7px; border-radius: 12px; background: var(--cbd-c); color: #fff; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.cbd-tier-standard { background: var(--ph-ink); color: var(--ph-bg); }
+.cbd-tier .ph-glyph { width: 13px; height: 13px; }
+.cbd-surge { height: 24px; border-radius: 12px; background: color-mix(in srgb, #ff7a1a 16%, transparent); color: var(--cbd-warn); font-weight: 700; }
+.cbd-surge .ph-glyph { color: #ff7a1a; }
+.cbd-face { flex: none; display: flex; }
+.cbd-rate { flex: none; display: inline-flex; align-items: center; }
+.cbd-party { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--ph-label2); }
+.cbd-stars { display: inline-flex; gap: 1px; color: var(--ph-fill); flex: none; }
+.cbd-stars .cbd-on { color: var(--cbd-star); }
+.cbd-stars-s { font-size: 12px; gap: 0; }
+.cbd-stars-l { font-size: 16px; }
+.cbd-car { --cbd-paint: var(--ph-gray); flex: none; display: grid; place-items: center; padding: 6px 5px 4px; border-radius: 12px; background: radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--cbd-paint) 24%, transparent), transparent); }
+.cbd-bar { height: 5px; border-radius: 3px; background: var(--ph-fill2); overflow: hidden; }
+.cbd-bar-fill { height: 100%; border-radius: 3px; background: var(--ph-green); transform-origin: left; transform: scaleX(var(--cbd-v, 0)); transition: transform 0.4s var(--ph-ease), background 0.3s; }
+.cbd-bar[data-grade='fair'] .cbd-bar-fill { background: var(--ph-orange); }
+.cbd-bar[data-grade='poor'] .cbd-bar-fill { background: var(--ph-red); }
+.cbd-figs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; }
+.cbd-fig { min-width: 0; padding: 0 4px; }
+.cbd-fig + .cbd-fig { box-shadow: -0.5px 0 0 var(--ph-sep); }
+.cbd-stage .cbd-fig .cb-figure { gap: 0; }
+.cbd-stage .cbd-fig .cb-figure-v { font-size: 20px; line-height: 24px; }
+.cbd-stage .cbd-fig .cb-figure-l { font-size: 12px; line-height: 15px; }
+
+
+.cbd-dock { position: absolute; z-index: 2; left: 0; right: 0; bottom: 260px; display: flex; justify-content: center; pointer-events: none; }
+.cbd-go { position: relative; width: 78px; height: 78px; border-radius: 50%; pointer-events: auto; transition: transform 0.2s var(--ph-spring); }
+.cbd-go:hover { transform: scale(1.05); }
+.cbd-go:active { transform: scale(0.94); }
+.cbd-go-core { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; font-size: 25px; font-weight: 800; letter-spacing: 0.01em; color: var(--cbd-on-brand);
+  background: radial-gradient(120% 120% at 35% 20%, color-mix(in srgb, var(--cbd-brand) 70%, #fff), var(--cbd-brand) 55%, color-mix(in srgb, var(--cbd-brand) 85%, #000));
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95), 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 36px color-mix(in srgb, var(--cbd-brand) 45%, transparent); }
+[data-look='dark'] .cbd-go-core { box-shadow: 0 0 0 4px #1c1c1e, 0 0 0 5px rgba(255, 255, 255, 0.25), 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 40px color-mix(in srgb, var(--cbd-brand) 40%, transparent); }
+.cbd-go-ring { position: absolute; inset: -4px; border-radius: 50%; border: 3px solid var(--cbd-brand); opacity: 0; animation: cbd-ring 2.2s ease-out infinite; }
+@keyframes cbd-ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.55); opacity: 0; } }
+
+.cbd-head { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.cbd-head .cbd-sub { margin-top: 1px; }
+.cbd-standing { flex: none; display: flex; border-radius: 999px; }
+.cbd-stage .cbd-standing .cb-rating { padding: 6px 12px 6px 10px; font-size: 15px; background: var(--ph-fill2); }
+.cbd-stage .cbd-standing .cb-rating .ph-glyph { width: 14px; height: 14px; }
+.cbd-alert { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; background: color-mix(in srgb, var(--ph-red) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ph-red) 25%, transparent); }
+.cbd-alert .ph-glyph { color: var(--cbd-bad); width: 18px; height: 18px; }
+.cbd-alert b { color: var(--cbd-bad); font-weight: 650; }
+.cbd-carcard { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; border-radius: 18px; background: var(--cbd-well); transition: transform 0.2s var(--ph-spring); }
+.cbd-carcard:active { transform: scale(0.98); }
+.cbd-carcard-off .cbd-car { filter: grayscale(0.8); opacity: 0.55; }
+.cbd-car-none { width: 56px; height: 44px; font-size: 24px; color: var(--ph-label2); }
+.cbd-tiers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cbd-minitier { padding: 0 6px; border-radius: 6px; font-size: 11px; line-height: 17px; font-weight: 650; background: color-mix(in srgb, var(--cbd-c) 13%, transparent); color: color-mix(in srgb, var(--cbd-c) 78%, var(--ph-label)); }
+[data-look='dark'] .cbd-minitier { background: color-mix(in srgb, var(--cbd-c) 24%, transparent); color: color-mix(in srgb, var(--cbd-c) 60%, #fff); }
+.cbd-empty { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--cbd-well); }
+.cbd-empty .cbd-name { overflow-wrap: anywhere; margin-bottom: 2px; }
+.cbd-empty-art { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--cbd-brand); color: var(--cbd-on-brand); font-size: 22px; }
+.cbd-spots { display: flex; flex-direction: column; gap: 5px; }
+.cbd-spot { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 34px; padding: 4px 11px 4px 5px; border-radius: 12px; background: color-mix(in srgb, var(--cbd-heat) 9%, var(--cbd-well)); }
+.cbd-spot-heat { flex: none; display: inline-flex; align-items: center; gap: 1px; height: 24px; padding: 0 7px 0 5px; border-radius: 8px; background: var(--cbd-heat); color: #fff; font-size: 12.5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cbd-spot-heat .ph-glyph { width: 11px; height: 11px; }
+.cbd-spot-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cbd-spot-lead { font-weight: 500; color: var(--ph-label2); }
+.cbd-spot-far { flex: none; font-size: 12.5px; color: var(--ph-label2); font-variant-numeric: tabular-nums; }
+.cbd-steps { display: flex; justify-content: space-between; padding: 0 4px; }
+.cbd-step { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ph-label2); }
+.cbd-step .ph-glyph { width: 14px; height: 14px; color: var(--cbd-accent); }
+
+
+.cbd-toCar .cbd-title { padding: 0 2px; }
+.cbd-walk { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 14px; border-radius: 18px; background: linear-gradient(120deg, color-mix(in srgb, var(--cbd-brand) 20%, var(--ph-cell)), var(--cbd-well) 80%); }
+.cbd-walk .cbd-car { background: none; }
+.cbd-big { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cbd-walk .cbd-sub { font-weight: 500; }
+.cbd-walk-name { margin-top: 4px; font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+
+
+.cbd-finding-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.cbd-finding { gap: 3px; }
+.cbd-dots { display: flex; gap: 3px; align-self: flex-end; margin: 0 0 5px 2px; }
+.cbd-dots > div { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: cbd-blink 1.2s ease-in-out infinite; }
+.cbd-dots > div:nth-child(2) { animation-delay: 0.2s; }
+.cbd-dots > div:nth-child(3) { animation-delay: 0.4s; }
+@keyframes cbd-blink { 0%, 80%, 100% { opacity: 0.2; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+.cbd-sweep { position: relative; height: 3px; margin: -2px 2px 2px; border-radius: 2px; background: var(--ph-fill2); overflow: hidden; }
+.cbd-sweep > div { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 2px; background: var(--cbd-accent); animation: cbd-sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes cbd-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+
+.cbd-offer .cbd-body { gap: 10px; }
+.cbd-offer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.cbd-fare-line { display: flex; align-items: center; gap: 9px; flex: none; }
+.cbd-fare { font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cbd-fare-long { font-size: 30px; }
+.cbd-tip { display: flex; flex-direction: column; line-height: 1.1; white-space: nowrap; }
+.cbd-tip b { font-size: 15px; font-weight: 750; color: var(--cbd-good); font-variant-numeric: tabular-nums; }
+.cbd-tip span { font-size: 12px; font-weight: 500; color: var(--ph-label2); }
+.cbd-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.cbd-rider { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 0.5px solid var(--ph-sep); border-bottom: 0.5px solid var(--ph-sep); }
+.cbd-rider-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cbd-rider-about { margin-top: 3px; font-size: 12.5px; line-height: 17px; color: var(--ph-label2); overflow-wrap: anywhere; }
+.cbd-rider-about .cbd-chip { height: 19px; margin-right: 5px; vertical-align: top; margin-top: -1px; font-size: 11.5px; padding: 0 7px 0 6px; }
+.cbd-legs { padding: 1px 2px 0 3px; }
+.cbd-stage .cbd-legs .cb-legs { --cb-dot: 13px; }
+.cbd-stage .cbd-legs .cb-leg { gap: 11px; padding: 0 0 9px; }
+.cbd-stage .cbd-legs .cb-leg:last-child { padding-bottom: 0; }
+.cbd-stage .cbd-legs .cb-leg-dot { margin-top: 3px; }
+.cbd-stage .cbd-legs .cb-leg-dot::after { inset: 4px; }
+.cbd-stage .cbd-legs .cb-leg:not(:last-child)::after { left: 6.5px; top: 20px; bottom: 1px; }
+.cbd-stage .cbd-legs .cb-leg-text { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.cbd-stage .cbd-legs .cb-leg-text .ph-t-headline { min-width: 0; font-size: 14.5px; line-height: 19px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cbd-stage .cbd-legs .cb-leg-text .ph-t-footnote { flex: none; margin: 0; font-size: 13px; font-weight: 550; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cbd-stage .cbd-legs .cbd-leg-long .cb-leg-text { display: block; }
+.cbd-stage .cbd-legs .cbd-leg-long .cb-leg-text .ph-t-headline { -webkit-line-clamp: 3; }
+.cbd-stage .cbd-legs .cb-leg-via .ph-t-footnote { color: var(--cbd-good); font-weight: 650; }
+.cbd-accept { --cbd-go: var(--cbd-brand); min-height: 48px; gap: 9px; font-size: 17px; font-weight: 750; overflow: hidden; isolation: isolate; background: color-mix(in srgb, var(--cbd-go) 60%, #fff); }
+[data-look='dark'] .cbd-accept { background: color-mix(in srgb, var(--cbd-go) 70%, #1c1c1e); }
+.cbd-accept.cbd-urgent { --cbd-go: #ffb340; }
+.cbd-accept-fill { position: absolute; inset: 0; z-index: -1; background: var(--cbd-go); transform-origin: left; transform: scaleX(var(--cbd-v, 1)); }
+.cbd-clock { position: relative; flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
+.cbd-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: rgba(16, 20, 10, 0.18); stroke-width: 4.5; }
+.cbd-clock .cbd-clock-arc { stroke: var(--cbd-on-brand); stroke-linecap: round; }
+.cbd-clock-n { font-size: 12.5px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cbd-urgent .cbd-clock-n { animation: cbd-beat 1s ease-in-out infinite; }
+@keyframes cbd-beat { 50% { transform: scale(1.2); } }
+
+
+.cbd-trip-head { display: flex; flex-direction: column; padding: 0 2px; }
+.cbd-trip-top { display: flex; align-items: center; gap: 10px; }
+.cbd-trip-sum { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cbd-eta-line { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.cbd-eta { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; color: var(--cbd-good); font-variant-numeric: tabular-nums; }
+.cbd-eta-dist { font-size: 14.5px; font-weight: 600; color: var(--ph-label2); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.cbd-dest { font-size: 15px; font-weight: 600; line-height: 1.28; }
+.cbd-track { position: relative; height: 4px; margin: 11px 5px 4px; border-radius: 2px; background: var(--ph-fill2); }
+.cbd-track-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--cbd-v, 0) * 100%); border-radius: 2px; background: var(--ph-ink); transition: width 0.4s linear; }
+.cbd-track-car { position: absolute; top: 50%; left: calc(var(--cbd-v, 0) * 100%); z-index: 1; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--cbd-brand); border: 3px solid var(--ph-ink); box-shadow: 0 0 0 2px var(--ph-cell); transition: left 0.4s linear; }
+.cbd-track-end { position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--ph-ink); box-shadow: 0 0 0 2px var(--ph-cell); }
+.cbd-track-end-sq { border-radius: 2.5px; }
+.cbd-track-done .cbd-track-fill { background: var(--ph-green); }
+.cbd-track-done .cbd-track-car { background: var(--ph-green); border-color: var(--ph-green); }
+.cbd-via { display: flex; align-items: center; gap: 7px; margin-top: 8px; padding: 6px 10px; border-radius: 11px; font-size: 12.5px; font-weight: 500; line-height: 1.25; background: color-mix(in srgb, var(--ph-orange) 14%, transparent); }
+.cbd-via .ph-glyph { color: var(--cbd-warn); width: 14px; height: 14px; }
+.cbd-via b { flex: none; color: var(--cbd-good); }
+.cbd-via-done { background: color-mix(in srgb, var(--ph-green) 14%, transparent); }
+.cbd-via-done .ph-glyph { color: var(--cbd-good); }
+.cbd-pass { display: flex; flex-direction: column; gap: 9px; }
+.cbd-talk { display: flex; align-items: flex-end; gap: 8px; }
+.cbd-bubble { flex: 0 1 auto; min-width: 0; min-height: 34px; display: flex; align-items: center; padding: 7px 12px; border-radius: 17px 17px 17px 5px; background: var(--ph-bubble); font-size: 14px; line-height: 1.3; transform-origin: 0 100%; }
+.cbd-bubble-long { font-size: 13px; line-height: 1.27; }
+.cbd-bubble-text { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
+.cbd-bubble-quiet { background: none; box-shadow: inset 0 0 0 1px var(--ph-sep); color: var(--ph-label2); font-size: 13px; }
+.cbd-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 14px; padding: 0 2px; }
+.cbd-gauge { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cbd-gauge .cbd-bar { flex: 1; }
+.cbd-gauge-name { flex: none; max-width: 60%; font-size: 12px; font-weight: 600; color: var(--ph-label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+.cbd-done { display: flex; align-items: flex-end; gap: 8px; padding: 0 2px; }
+.cbd-done-eyebrow { display: flex; align-items: center; gap: 4px; color: var(--cbd-good); }
+.cbd-done-plain { color: var(--ph-label2); }
+.cbd-done-eyebrow .ph-glyph { stroke-width: 3; width: 14px; height: 14px; }
+.cbd-total { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cbd-done-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; padding-bottom: 5px; }
+.cbd-review { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.cbd-quote { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.cbd-by { font-size: 13px; font-weight: 500; color: var(--ph-label2); white-space: nowrap; }
+.cbd-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.cbd-badge { height: 24px; border-radius: 12px; }
+.cbd-bill { display: flex; align-items: center; padding: 8px 12px 8px 2px; border-radius: 16px; background: var(--cbd-well); }
+.cbd-lines-row { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.cbd-line { text-align: center; font-size: 12px; color: var(--ph-label2); min-width: 0; }
+.cbd-line + .cbd-line { box-shadow: -0.5px 0 0 var(--ph-sep); }
+.cbd-line-v { font-size: 16px; font-weight: 700; color: var(--ph-label); font-variant-numeric: tabular-nums; }
+.cbd-line-tip .cbd-line-v { color: var(--cbd-accent); }
+.cbd-line-bonus .cbd-line-v { color: var(--ph-purple); }
+
+
+.cbd-over { position: absolute; inset: 0; overflow: hidden; }
+.cbd-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cbd-approach, .cbd-approach-under { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cbd-approach-under { stroke: rgba(0, 0, 0, 0.45); stroke-width: 6; }
+.cbd-approach { stroke: #fff; stroke-width: 3; stroke-dasharray: 0.5 6.5; }
+.cbd-marks { position: absolute; inset: 0; }
+.cbd-mark, .cbd-me { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.cbd-stop-dot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--cbd-brand); border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.cbd-stop-dot::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; background: var(--cbd-on-brand); }
+.cbd-stop-dropoff .cbd-stop-dot { background: #fff; border-color: #fff; border-radius: 5px; }
+.cbd-stop-dropoff .cbd-stop-dot::after { inset: 3px; border-radius: 1.5px; background: #0d0d0f; }
+.cbd-stop-via .cbd-stop-dot { background: #ffb020; transform: scale(0.85); }
+.cbd-mark-label { position: absolute; top: 0; left: 0; padding: 3px 8px; border-radius: 8px; background: rgba(13, 13, 15, 0.9); color: #fff; font-size: 11.5px; font-weight: 600; line-height: 15px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.cbd-zone-tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; padding: 3px 8px 3px 6px; border-radius: 11px; background: var(--cbd-heat); color: #fff; font-size: 12.5px; font-weight: 750; white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 3px 8px rgba(0, 0, 0, 0.4); }
+.cbd-over[data-phase='searching'] .cbd-zone-tag { animation: cbd-glow 2s ease-in-out infinite; }
+@keyframes cbd-glow { 50% { transform: translate(-50%, -50%) scale(1.1); } }
+.cbd-zone-tag .ph-glyph { width: 12px; height: 12px; }
+.cbd-carmark-dot { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--cbd-brand); color: var(--cbd-on-brand); border: 2.5px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); font-size: 14px; }
+.cbd-puck { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #0d0d0f; color: var(--cbd-brand); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55); }
+.cbd-puck svg { width: 15px; height: 15px; transform: rotate(var(--cbd-yaw, 0rad)); }
+.cbd-walking .cbd-puck { left: -9px; top: -9px; width: 18px; height: 18px; background: #0a84ff; border-width: 3px; box-shadow: 0 0 0 7px rgba(10, 132, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.cbd-walking .cbd-puck svg { display: none; }
+.cbd-radar { display: none; }
+.cbd-over[data-phase='searching'] .cbd-radar { display: block; }
+.cbd-radar > div { position: absolute; left: -80px; top: -80px; width: 160px; height: 160px; border-radius: 50%; border: 2.5px solid var(--cbd-brand); background: radial-gradient(circle, color-mix(in srgb, var(--cbd-brand) 8%, transparent) 30%, color-mix(in srgb, var(--cbd-brand) 40%, transparent)); animation: cbd-radar 2.7s linear infinite; opacity: 0; }
+.cbd-radar > div:nth-child(2) { animation-delay: -0.9s; }
+.cbd-radar > div:nth-child(3) { animation-delay: -1.8s; }
+@keyframes cbd-radar { 0% { transform: scale(0.15); opacity: 1; } 60% { opacity: 0.6; } 100% { transform: scale(1.15); opacity: 0; } }
+
+
+[data-look='light'] .cbd-stage .cbd-approach-under { stroke: #fff; }
+[data-look='light'] .cbd-stage .cbd-approach { stroke: #3a3a3f; }
+[data-look='light'] .cbd-stage .cbd-stop-dot { border-color: #fff; box-shadow: 0 0 0 1.5px #1d2a08, 0 2px 5px rgba(0, 0, 0, 0.3); }
+[data-look='light'] .cbd-stage .cbd-stop-dropoff .cbd-stop-dot { background: #15171a; border-color: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 2px 5px rgba(0, 0, 0, 0.35); }
+[data-look='light'] .cbd-stage .cbd-stop-dropoff .cbd-stop-dot::after { background: #fff; }
+[data-look='light'] .cbd-stage .cbd-stop-via .cbd-stop-dot { box-shadow: 0 0 0 1.5px #8a5300, 0 2px 5px rgba(0, 0, 0, 0.3); }
+[data-look='light'] .cbd-stage .cbd-mark-label { background: rgba(255, 255, 255, 0.96); color: #15171a; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.2); }
+[data-look='light'] .cbd-stage :is(.cbd-puck, .cbd-carmark-dot) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.3); }
+[data-look='light'] .cbd-stage .cbd-walking .cbd-puck { box-shadow: 0 0 0 7px rgba(10, 132, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.35); }
+[data-look='light'] .cbd-stage .cbd-radar > div { border-color: #5fae0a; background: radial-gradient(circle, rgba(95, 174, 10, 0.06) 30%, rgba(95, 174, 10, 0.3)); }
+[data-look='light'] .cbd-stage .cbd-go-core { box-shadow: 0 0 0 4px #fff, 0 0 0 5px rgba(40, 70, 0, 0.25), 0 8px 22px rgba(0, 0, 0, 0.28); }
+[data-look='light'] .cbd-stage .cbd-go-ring { border-color: #5fae0a; }
+.ph-keys[data-look='light'] .cb-app .cbd-stage .cbd-go.ph-focus, [data-look='light'] .ph-keys .cb-app .cbd-stage .cbd-go.ph-focus { outline-color: #15171a; box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.8); }
+[data-look='light'] .cbd-stage :is(.cbd-pill, .cbd-streak) { --cbd-float: 0 4px 14px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.2); }
+
+
+.cbd-radar > div { opacity: 0.75; transform: scale(0.45); }
+.cbd-radar > div:nth-child(2) { opacity: 0.45; transform: scale(0.75); }
+.cbd-radar > div:nth-child(3) { opacity: 0.22; transform: scale(1.05); }
+.cbd-sweep > div { transform: translateX(75%); }
+.cbd-dots > div:nth-child(2) { opacity: 0.6; }
+.cbd-dots > div:nth-child(3) { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) {
+  .cbd-stage *, .cbd-stage *::before, .cbd-stage *::after { animation: none !important; transition: none !important; }
+}

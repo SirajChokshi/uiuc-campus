@@ -1,0 +1,1 @@
+{"buildings":{"osm:way/904618250":{"roof":{"color":"#5c5d60"},"entrances":[{"at":[1601.75,1821.7],"yaw":-3.142,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"},{"at":[1611.25,1821.7],"yaw":-3.142,"kind":"garage","treatment":"flush","width":4.9,"inferred":true,"height":2.1,"door":"overhead"}],"facade":{"accent":null}}}}

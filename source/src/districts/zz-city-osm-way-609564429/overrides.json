@@ -1,0 +1,58 @@
+{
+ "buildings": {
+  "osm:way/609564429": {
+   "confirmed": [
+    "roof",
+    "entrances"
+   ],
+   "front": 1.571,
+   "roof": {
+    "color": "#766c62"
+   },
+   "facade": {
+    "sides": {
+     "W": null,
+     "S": {
+      "material": "brick_tan",
+      "color": "#b99a74",
+      "windowStyle": "sparse",
+      "windowWidth": 1.1,
+      "windowHeight": 1,
+      "bayWidth": 4.5,
+      "sillHeight": 1.1,
+      "glazing": 0.08,
+      "frameColor": "#f1efe9"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      17.2,
+      -1445.6
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.2,
+     "door": "wood"
+    },
+    {
+     "at": [
+      15.3,
+      -1452.8
+     ],
+     "yaw": 1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.1,
+     "door": "overhead",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,150 @@
+{
+ "buildings": {
+  "osm:way/904620278": {
+   "height": 3.2,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.8,
+    "material": "roof_shingle",
+    "overhang": 0.45,
+    "yaw": 0,
+    "color": "#706458"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1219.0,
+        987.2
+       ],
+       [
+        1231.7,
+        987.2
+       ],
+       [
+        1231.7,
+        999.2
+       ],
+       [
+        1219.0,
+        999.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#706458",
+      "height": 1.8,
+      "overhang": 0.5,
+      "yaw": 0,
+      "elements": [],
+      "skirt": {
+       "depth": 3.8,
+       "height": 1.6
+      },
+      "deck": {
+       "material": "glass",
+       "color": "#4a5560"
+      }
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1223.1,
+        990.95
+       ],
+       [
+        1227.6,
+        990.95
+       ],
+       [
+        1227.6,
+        995.45
+       ],
+       [
+        1223.1,
+        995.45
+       ]
+      ]
+     ],
+     "minHeight": 4.8,
+     "height": 5.2,
+     "kind": "other",
+     "roof": {
+      "shape": "pyramidal",
+      "material": "glass",
+      "color": "#56636e",
+      "height": 0.35,
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "glass",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1228.6,
+        999.2
+       ],
+       [
+        1232.9,
+        999.2
+       ],
+       [
+        1232.9,
+        1007.9
+       ],
+       [
+        1228.6,
+        1007.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.9,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#4a4c4e",
+      "elements": [],
+      "parapet": 0.15
+     },
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1226.6,
+      999.7
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "canopy",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood",
+     "canopy": {
+      "width": 1.8,
+      "depth": 0.9,
+      "fascia": 0.2
+     }
+    }
+   ]
+  }
+ }
+}

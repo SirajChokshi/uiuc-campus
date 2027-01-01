@@ -1,0 +1,45 @@
+{
+ "buildings": {
+  "osm:way/904628616": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 4.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.1,
+    "yaw": 0,
+    "overhang": 0.6
+   },
+   "facade": {
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 1.7,
+    "windowHeight": 1.4,
+    "muntins": [1, 2],
+    "glazing": null,
+    "bayWidth": 4
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "bays": 1,
+     "windowWidth": 1.8,
+     "windowHeight": 1.4,
+     "sillHeight": 0.3,
+     "muntins": [1, 2]
+    }
+   ],
+   "parapets": [
+    {
+     "side": "W",
+     "at": [1088.9, -158.5],
+     "width": 4.6,
+     "kind": "gable",
+     "rise": 3.0
+    }
+   ]
+  }
+ }
+}

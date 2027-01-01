@@ -1,0 +1,86 @@
+{
+ "buildings": {
+  "osm:way/897350481": {
+   "height": 6.3,
+   "levels": 2,
+   "style": "residential_vernacular",
+   "roof": {
+    "shape": "hipped",
+    "height": 2.5,
+    "material": "roof_shingle",
+    "color": "#8a9090",
+    "overhang": 0.5,
+    "variant": null,
+    "yaw": 0,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [
+       1031,
+       548
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.7,
+    "bayWidth": 3.0,
+    "sillHeight": 0.85,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f4f2ec",
+    "frameColor": "#f6f5f0",
+    "features": [],
+    "plinth": {
+     "material": "brick_brown",
+     "color": "#6e5a4c",
+     "height": 0.5
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1034.7,
+      536.9
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#34404a"
+    },
+    {
+     "at": [
+      1031.1,
+      536.9
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#34404a"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

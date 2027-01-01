@@ -1,0 +1,139 @@
+{
+ "buildings": {
+  "osm:way/904620276": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "style": "contemporary",
+   "height": 6.3,
+   "levels": 2,
+   "floorHeight": 3.15,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#d9d9d5",
+    "parapet": 0.3,
+    "elements": []
+   },
+   "absent": [
+    "hvac",
+    "chimney",
+    "columns"
+   ],
+   "facade": {
+    "material": "siding",
+    "color": "#9aa7b0",
+    "trimMaterial": "paint",
+    "trimColor": "#e4e4e0",
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.5,
+    "bayWidth": 3.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     1,
+     1
+    ],
+    "surround": [],
+    "frameColor": "#e4e4e0",
+    "features": [
+     "no_porch",
+     "no_cornice"
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1255.9,
+        900.4
+       ],
+       [
+        1267.8,
+        900.4
+       ],
+       [
+        1267.8,
+        910.3
+       ],
+       [
+        1255.9,
+        910.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.3,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d9d9d5",
+      "parapet": 0.3,
+      "elements": []
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1254.5,
+        909.7
+       ],
+       [
+        1259.2,
+        909.7
+       ],
+       [
+        1259.2,
+        912.5
+       ],
+       [
+        1261.6,
+        912.5
+       ],
+       [
+        1261.6,
+        920
+       ],
+       [
+        1254.5,
+        920
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d9d9d5",
+      "parapet": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "columns": [],
+   "entrances": [
+    {
+     "at": [
+      1260.2,
+      920.5
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 1,
+     "height": 2.2,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

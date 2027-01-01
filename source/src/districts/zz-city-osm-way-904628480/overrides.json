@@ -1,0 +1,139 @@
+{
+ "buildings": {
+  "osm:way/904628480": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 6.0,
+   "groundFloorHeight": 3.2,
+   "columns": null,
+   "style": "residential_vernacular",
+   "roof": {
+    "shape": "gabled",
+    "height": 2.3,
+    "yaw": -1.5708,
+    "color": "#62544a"
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 1.0,
+    "windowHeight": 1.35,
+    "sillHeight": 1.0,
+    "bayWidth": 3.0,
+    "bays": 3,
+    "muntins": [
+     2,
+     2
+    ],
+    "glazing": null,
+    "features": [
+     "porch"
+    ],
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1407.6,
+        183.9
+       ],
+       [
+        1420.0,
+        183.9
+       ],
+       [
+        1420.0,
+        195.6
+       ],
+       [
+        1407.6,
+        195.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "material": "roof_shingle",
+      "color": "#62544a",
+      "overhang": 0.45,
+      "elements": [],
+      "yaw": -1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1409.3,
+        189.5
+       ],
+       [
+        1417.7,
+        189.5
+       ],
+       [
+        1417.7,
+        197.8
+       ],
+       [
+        1409.3,
+        197.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.1,
+      "material": "roof_shingle",
+      "color": "#62544a",
+      "overhang": 0.45,
+      "elements": [],
+      "yaw": 0
+     },
+     "facade": {
+      "bays": 3,
+      "bayWidth": 2.7
+     }
+    }
+   ],
+   "gables": [
+    {
+     "part": 1,
+     "side": "S",
+     "windowStyle": "round",
+     "windowWidth": 0.8,
+     "windowHeight": 0.8
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1413.5,
+      198.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 1,
+     "height": 2.05,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

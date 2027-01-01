@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/904629584": {
+   "confirmed": ["roof", "height"],
+   "style": "residential_vernacular",
+   "height": 4.8,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {"shape": "gabled", "yaw": 0, "height": 5.3, "material": "roof_shingle", "color": "#5a5c5e", "overhang": 0.4, "elements": []},
+   "facade": {"material": "brick_red", "color": "#74493a", "trimMaterial": "paint", "trimColor": "#e6dcc0", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.4, "bayWidth": 3.2, "sillHeight": 0.8, "glazing": null, "bays": null, "groupSize": null, "widthIsGroup": null, "muntins": [2, 2], "surround": ["sill", "lintel"], "frameColor": "#f2f0ea", "features": ["no_porch"], "sides": null},
+   "parts": [
+    {"kind": "main", "polygon": [[[823.4, -240.4], [834.6, -240.4], [834.6, -231.0], [823.4, -231.0]]], "minHeight": 0, "height": 4.8, "levels": 2, "roof": {"shape": "gabled", "yaw": 0, "height": 5.3, "material": "roof_shingle", "color": "#5a5c5e", "overhang": 0.4, "elements": []}},
+    {"kind": "wing", "polygon": [[[822.6, -236.0], [829.0, -236.0], [829.0, -231.0], [822.6, -231.0]]], "minHeight": 0, "height": 6.6, "levels": 2, "roof": {"shape": "gabled", "yaw": 1.5708, "height": 2.5, "material": "roof_shingle", "color": "#5a5c5e", "overhang": 0.4, "elements": []}},
+    {"kind": "addition", "polygon": [[[834.6, -238.4], [836.6, -238.4], [836.6, -233.0], [834.6, -233.0]]], "minHeight": 0, "height": 3.2, "levels": 1, "roof": {"shape": "skillion", "slopeYaw": -1.5708, "height": 1.2, "material": "roof_shingle", "color": "#5a5c5e", "overhang": 0.3, "elements": []}},
+    {"kind": "chimney", "polygon": [[[830.6, -240.6], [831.6, -240.6], [831.6, -239.6], [830.6, -239.6]]], "minHeight": 0, "height": 9.6, "levels": 1, "roof": {"shape": "flat"}, "facade": {"material": "brick_red", "color": "#6a4234", "windowStyle": "none"}}
+   ],
+   "gables": [{"part": 0, "side": "N", "windowStyle": "paired", "windowWidth": 1.5, "windowHeight": 1.4, "sillHeight": 0.8, "muntins": [2, 2]}, {"part": 0, "side": "S", "windowStyle": "paired", "windowWidth": 1.5, "windowHeight": 1.4, "sillHeight": 0.8, "muntins": [2, 2]}, {"part": 1, "side": "W", "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 1.1, "sillHeight": 0.3, "muntins": [2, 2]}],
+   "entrances": [{"at": [823.4, -238.0], "yaw": 1.5708, "main": true, "treatment": "stoop", "width": 1.0, "height": 2.1, "steps": 3, "door": "wood", "inferred": true}]
+  }
+ }
+}

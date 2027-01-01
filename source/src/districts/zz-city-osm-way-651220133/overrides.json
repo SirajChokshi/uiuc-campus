@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/651220133": {
+   "confirmed": [
+    "height",
+    "facade.color"
+   ],
+   "height": 4.0,
+   "roof": {
+    "parapet": 0.2
+   },
+   "facade": {
+    "material": "brick_tan",
+    "color": "#c4b296",
+    "windowStyle": "punched",
+    "windowWidth": 1.8,
+    "windowHeight": 1.4,
+    "bayWidth": 3.6,
+    "sillHeight": 0.95,
+    "glazing": 0.18,
+    "surround": [
+     "sill"
+    ],
+    "muntins": [2, 1],
+    "frameColor": "#3a302a",
+    "features": [
+     "no_cornice"
+    ],
+    "trimMaterial": "paint",
+    "trimColor": "#6e4a40",
+    "plinth": {
+     "height": 0.3,
+     "material": "concrete",
+     "color": "#968c7d"
+    }
+   },
+   "entrances": [
+    {
+     "at": [901.5, -777.6],
+     "yaw": 3.134,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#3a302a"
+    }
+   ]
+  }
+ }
+}

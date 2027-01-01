@@ -1,0 +1,5 @@
+{
+ "revisions": [3],
+ "materials": {"emissive_far_glow": "far"},
+ "far": {"2/emissive_far_glow": {"mixed": [[0, 0, 1, 0.44]], "cols": 4}}
+}

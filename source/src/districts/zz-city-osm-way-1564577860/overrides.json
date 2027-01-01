@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "osm:way/1564577860": {
+   "height": 6.0,
+   "floorHeight": 3.0,
+   "columns": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.1,
+    "yaw": 0,
+    "material": "roof_shingle",
+    "color": "#4c4e52",
+    "overhang": 0.45
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": false,
+    "windowWidth": 0.95,
+    "windowHeight": 1.45,
+    "sillHeight": 0.95,
+    "bayWidth": 2.7,
+    "bays": 3,
+    "muntins": [
+     1,
+     2
+    ],
+    "glazing": null,
+    "features": [
+     "no_porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      1311.9,
+      58.05
+     ],
+     "yaw": -1.559,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "buildings": {
+  "osm:way/897350639": {
+   "height": 5.7,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.2,
+    "material": "roof_shingle",
+    "color": "#806c5a",
+    "overhang": 0.6,
+    "variant": "cross_gabled",
+    "yaw": 0
+   },
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

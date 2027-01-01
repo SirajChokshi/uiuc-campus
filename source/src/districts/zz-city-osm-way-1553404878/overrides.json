@@ -1,0 +1,140 @@
+{
+ "buildings": {
+  "osm:way/1553404878": {
+   "entrances": [
+    {
+     "at": [
+      -1341.3,
+      2086
+     ],
+     "yaw": -3.128,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [
+      -1342.8,
+      2062
+     ],
+     "yaw": 1.584,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.2,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#dcdcd8",
+     "main": false
+    },
+    {
+     "at": [
+      -1342.8,
+      2070
+     ],
+     "yaw": 1.584,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.2,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#dcdcd8",
+     "main": false
+    },
+    {
+     "at": [
+      -1342.8,
+      2078
+     ],
+     "yaw": 1.584,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.2,
+     "height": 4.3,
+     "door": "overhead",
+     "doorColor": "#dcdcd8",
+     "main": false
+    }
+   ],
+   "facade": {
+    "surround": [],
+    "muntins": [
+     2,
+     1
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#a9a59c",
+     "height": 0.3
+    }
+   },
+   "panels": [
+    {
+     "side": "N",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "N",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "S",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 0,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "along": 1,
+     "width": 0.22,
+     "material": "metal_panel",
+     "color": "#6d6a60",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

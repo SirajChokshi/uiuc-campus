@@ -1,0 +1,247 @@
+{
+ "buildings": {
+  "osm:way/406516962": {
+   "height": 4.2,
+   "roof": {
+    "parapet": 0.4,
+    "color": "#d2d2cc"
+   },
+   "facade": {
+    "material": "rough_stone",
+    "color": "#c4a77c",
+    "trimMaterial": "brick_charcoal",
+    "trimColor": "#232427",
+    "accent": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "muntins": null,
+    "glazing": null,
+    "sillHeight": null,
+    "features": [
+     "no_porch",
+     "no_sign"
+    ],
+    "surround": [],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "material": "rough_stone",
+      "color": "#c4a77c",
+      "windowStyle": "punched",
+      "windowWidth": 1.4,
+      "windowHeight": 1.3,
+      "bayWidth": 5,
+      "sillHeight": 1.6,
+      "muntins": [
+       3,
+       2
+      ],
+      "frameColor": "#232427",
+      "surround": [
+       "sill"
+      ]
+     },
+     "E": {
+      "material": "rough_stone",
+      "color": "#c4a77c",
+      "windowStyle": "none",
+      "windowWidth": 1.4,
+      "windowHeight": 1.3,
+      "bayWidth": 5,
+      "sillHeight": 1.6,
+      "muntins": [
+       3,
+       2
+      ],
+      "frameColor": "#232427",
+      "surround": [
+       "sill"
+      ]
+     },
+     "W": {
+      "material": "rough_stone",
+      "color": "#c4a77c",
+      "windowStyle": "punched",
+      "windowWidth": 1.4,
+      "windowHeight": 1.3,
+      "bayWidth": 5,
+      "sillHeight": 1.6,
+      "muntins": [
+       3,
+       2
+      ],
+      "frameColor": "#232427",
+      "surround": [
+       "sill"
+      ]
+     }
+    }
+   },
+   "panels": [
+    {
+     "at": [
+      1452.2,
+      298.3
+     ],
+     "width": 3.0,
+     "heights": [
+      0,
+      4.2
+     ],
+     "material": "rough_stone",
+     "color": "#c4a77c",
+     "windowStyle": "none",
+     "side": "W"
+    },
+    {
+     "at": [
+      1460.6,
+      296.2
+     ],
+     "width": 7.2,
+     "heights": [
+      0,
+      4.2
+     ],
+     "material": "rough_stone",
+     "color": "#c4a77c",
+     "windowStyle": "none",
+     "side": "E"
+    },
+    {
+     "at": [
+      1453.05,
+      299.8
+     ],
+     "side": "S",
+     "width": 1.7,
+     "heights": [
+      1.6,
+      2.95
+     ],
+     "windowStyle": "curtain",
+     "bayWidth": 0.567,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#232427",
+     "trimColor": "#232427",
+     "surround": []
+    },
+    {
+     "at": [
+      1459.75,
+      299.8
+     ],
+     "side": "S",
+     "width": 1.7,
+     "heights": [
+      1.6,
+      2.95
+     ],
+     "windowStyle": "curtain",
+     "bayWidth": 0.567,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#232427",
+     "trimColor": "#232427",
+     "surround": []
+    },
+    {
+     "at": [
+      1452.2,
+      299.2
+     ],
+     "side": "W",
+     "width": 1.2,
+     "heights": [
+      1.6,
+      2.95
+     ],
+     "windowStyle": "curtain",
+     "bayWidth": 0.6,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#232427",
+     "trimColor": "#232427",
+     "surround": []
+    },
+    {
+     "at": [
+      1460.6,
+      299.2
+     ],
+     "side": "E",
+     "width": 1.2,
+     "heights": [
+      1.6,
+      2.95
+     ],
+     "windowStyle": "curtain",
+     "bayWidth": 0.6,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#232427",
+     "trimColor": "#232427",
+     "surround": []
+    },
+    {
+     "at": [
+      1460.6,
+      291.0
+     ],
+     "width": 1.6,
+     "heights": [
+      1.45,
+      3.05
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.3,
+     "windowHeight": 1.3,
+     "sillHeight": 0.15,
+     "bays": 1,
+     "side": "E",
+     "muntins": [
+      2,
+      2
+     ],
+     "frameColor": "#232427",
+     "surround": [
+      "sill"
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1456.4,
+      300.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#5d8a62"
+    }
+   ],
+   "confirmed": [
+    "facade.color",
+    "facade.windows"
+   ]
+  }
+ }
+}

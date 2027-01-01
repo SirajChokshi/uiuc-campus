@@ -1,0 +1,95 @@
+{
+ "buildings": {
+  "new:fsi-smoke-training-prop": {
+   "kind": "utility",
+   "height": 6.0,
+   "parts": [
+    {
+     "polygon": [
+      [[-1568.5, 2462.2], [-1554.5, 2462.2], [-1554.5, 2466], [-1568.5, 2466]]
+     ],
+     "minHeight": 0,
+     "height": 5.2,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_metal",
+      "color": "#d8d3c4",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "corrugated",
+      "color": "#9c9a94",
+      "features": [
+       "no_clutter",
+       "no_sign"
+      ]
+     },
+     "kind": "wing",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [[-1567, 2466], [-1554.5, 2466], [-1554.5, 2470.8], [-1567, 2470.8]]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.9,
+      "yaw": 1.571,
+      "material": "roof_metal",
+      "color": "#9a9ea2",
+      "ridge": 0.62,
+      "slopeYaw": 0
+     },
+     "facade": {
+      "material": "corrugated",
+      "color": "#9c9a94",
+      "features": [
+       "no_clutter",
+       "no_sign"
+      ]
+     },
+     "kind": "main",
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1554, 2465.8],
+     "yaw": -1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.2,
+     "inferred": true,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#5d6266"
+    }
+   ],
+   "absent": [
+    "signage"
+   ],
+   "facade": {
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "bands": [
+    {
+     "side": "all",
+     "height": 2.55,
+     "thickness": 0.15,
+     "depth": 0.05,
+     "material": "steel",
+     "color": "#6f6e6a"
+    }
+   ]
+  }
+ }
+}

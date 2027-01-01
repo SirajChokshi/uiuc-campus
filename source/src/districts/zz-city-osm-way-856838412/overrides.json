@@ -1,0 +1,55 @@
+{
+ "buildings": {
+  "osm:way/856838412": {
+   "confirmed": ["facade"],
+   "facade": {
+    "material": "brick_brown",
+    "color": "#8a5a44",
+    "features": ["no_sign"]
+   },
+   "panels": [
+    {
+     "side": "NE",
+     "along": 0.5,
+     "width": 15.8,
+     "heights": [4.2, 5.8],
+     "material": "spandrel_ribbed",
+     "color": "#2f3134",
+     "windowStyle": "none"
+    },
+    {
+     "side": "NE",
+     "along": 0.5,
+     "width": 15.8,
+     "heights": [2.3, 4.2],
+     "depth": -2.6,
+     "material": "paint",
+     "color": "#6a665f",
+     "windowStyle": "none"
+    }
+   ],
+   "signs": [],
+   "entrances": [
+    {
+     "at": [-252, 1225.8],
+     "yaw": -2.344,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#4a3b33"
+    },
+    {
+     "at": [-265.1, 1213.4],
+     "yaw": 0.785,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal",
+     "doorColor": "#4a3b33"
+    }
+   ]
+  }
+ }
+}

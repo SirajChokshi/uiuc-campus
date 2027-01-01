@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/851375730": {
+   "height": 2.9,
+   "levels": 1,
+   "floorHeight": 2.9,
+   "groundFloorHeight": 2.9,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.8,
+    "yaw": 0,
+    "color": "#6c7072",
+    "material": "roof_shingle",
+    "parapet": 0
+   },
+   "facade": {
+    "windowHeight": 1.25,
+    "sillHeight": 0.95
+   }
+  }
+ }
+}

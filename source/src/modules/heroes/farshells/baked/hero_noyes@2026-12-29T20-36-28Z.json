@@ -1,0 +1,23 @@
+{
+ "hero": "hero_noyes",
+ "revision": "2026-12-29T20:36:28Z",
+ "level": 2,
+ "file": "modules/farshells/hero_noyes@2026-12-29T20-36-28Z.bin",
+ "bytes": 204953,
+ "print": {
+  "tris": 4361,
+  "box": [
+   -33.84,
+   -3.4,
+   -36.05,
+   32.3,
+   27,
+   36.05
+  ],
+  "area": 19673.8
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_noyes model (2026-12-29T20:36:28Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

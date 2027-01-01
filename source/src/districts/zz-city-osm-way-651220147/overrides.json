@@ -1,0 +1,16 @@
+{"buildings": {"osm:way/651220147": {
+  "parts": null,
+  "height": 4.4,
+  "levels": 1,
+  "floorHeight": 4.4,
+  "groundFloorHeight": 4.4,
+  "roof": {"shape":"gabled","height":3.8,"yaw":0.0,"material":"roof_shingle","color":"#5a5552","overhang":0.4,"parapet":null},
+  "dormers": [
+   {"side":"W","kind":"shed","width":5.0,"height":1.7,"setback":0.6,"windowStyle":"punched","bays":2,"windowWidth":0.9,"windowHeight":1.2},
+   {"side":"E","kind":"shed","width":5.0,"height":1.7,"setback":0.6,"windowStyle":"punched","bays":2,"windowWidth":0.9,"windowHeight":1.2}
+  ],
+  "facade": {"features":["porch"]},
+  "gables": [
+   {"windowStyle":"punched","windowWidth":0.9,"windowHeight":1.2}
+  ]
+}}}

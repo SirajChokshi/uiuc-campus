@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/1564791556": {
+   "confirmed": ["roof"],
+   "front": 3.142,
+   "roof": {"shape":"hipped","height":1.0,"material":"roof_shingle","color":"#74777a","overhang":0.3,"yaw":0},
+   "facade": {"sides":{"S":null,"W":{"windowStyle":"sparse","windowWidth":0.8,"windowHeight":0.9,"bayWidth":5,"sillHeight":1.2,"muntins":[1,2]}}},
+   "entrances": [
+    {"at":[1630.9,185.4],"yaw":3.142,"kind":"garage","treatment":"flush","width":2.6,"inferred":true,"height":2.1,"door":"overhead","main":true}
+   ]
+  }
+ }
+}

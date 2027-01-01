@@ -1,0 +1,70 @@
+{
+ "buildings": {
+  "osm:way/138260157": {
+   "confirmed": ["facade","parts","roof"],
+   "roof": {"parapet": 0},
+   "facade": {
+    "material": "concrete_aggregate",
+    "color": "#a68f72",
+    "trimMaterial": "concrete_aggregate",
+    "trimColor": "#a68f72",
+    "windowStyle": "none",
+    "frameColor": "#4a3a2e",
+    "glassColor": "#3a332c",
+    "features": ["no_cornice","no_clutter","no_sign"],
+    "plinth": {"height": 0},
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "recessDepth": null,
+    "ground": null,
+    "sides": null,
+    "surround": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[567.6,1550.2],[568.3,1626.3],[498.2,1626.9],[497.2,1550.7]]
+     ],
+     "minHeight": 0,
+     "height": 14.2,
+     "kind": "main",
+     "levels": 3,
+     "roof": {"shape": "flat", "material": "built_up_gravel", "color": "#8f887c", "parapet": 0, "elements": []}
+    },
+    {
+     "polygon": [
+      [[498.2,1626.9],[568.3,1626.3],[568.5,1650.4],[544.3,1677.3],[499,1677.8]]
+     ],
+     "minHeight": 0,
+     "height": 10.2,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {"shape": "flat", "material": "roof_membrane", "color": "#b5b0a6", "parapet": 0, "elements": []}
+    }
+   ],
+   "panels": [
+    {"side": "E", "at": [568.17,1612.3], "width": 7.6, "part": 0, "heights": [0,3.0], "depth": -0.8, "doors": true, "windowStyle": "ribbon", "windowWidth": 1.52, "bayWidth": 1.52, "windowHeight": 2.75, "sillHeight": 0.1, "muntins": [1,1], "surround": [], "frameColor": "#4a3a2e", "glassColor": "#3a332c"},
+    {"side": "S", "at": [522.6,1677.54], "width": 6.4, "part": 1, "heights": [0,3.0], "depth": -1.6, "doors": true, "windowStyle": "ribbon", "windowWidth": 1.6, "bayWidth": 1.6, "windowHeight": 2.75, "sillHeight": 0.1, "muntins": [1,1], "surround": [], "frameColor": "#4a3a2e", "glassColor": "#3a332c"}
+   ],
+   "bands": [],
+   "signs": [],
+   "entrances": [
+    {"at": [522.6,1678], "yaw": -3.131, "main": true, "name": "South entrance", "treatment": "flush", "width": 5, "steps": 0, "height": 2.7, "door": "glass", "doorColor": "#4a3a2e"},
+    {"at": [568.7,1614.2], "yaw": -1.562, "name": "East entrance", "treatment": "recessed", "width": 3.6, "height": 2.7, "door": "glass", "doorColor": "#4a3a2e", "steps": 0},
+    {"at": [556.1,1664.9], "yaw": -2.303, "name": "Southeast entrance", "treatment": "flush", "width": 1.2, "height": 2.3, "door": "glass", "doorColor": "#4a3a2e", "steps": 0},
+    {"at": [560.2,1549.8], "yaw": 0.007, "treatment": "flush"},
+    {"at": [496.8,1560.2], "yaw": 1.584, "kind": "service", "treatment": "flush"},
+    {"at": [497,1577], "yaw": 1.584, "kind": "service", "treatment": "flush"},
+    {"at": [497.3,1593.9], "yaw": 1.584, "kind": "service", "treatment": "flush"},
+    {"at": [497.5,1611.4], "yaw": 1.584, "kind": "service", "treatment": "flush"},
+    {"at": [497.8,1634.2], "yaw": 1.587, "kind": "service", "treatment": "flush"},
+    {"at": [498.5,1675.3], "yaw": 1.587, "kind": "service", "treatment": "flush"}
+   ]
+  }
+ }
+}

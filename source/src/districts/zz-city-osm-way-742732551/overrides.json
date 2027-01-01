@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/742732551": {
+   "confirmed": ["roof", "levels", "height"],
+   "style": "contemporary",
+   "curved": true,
+   "height": 5.2,
+   "levels": 2,
+   "floorHeight": null,
+   "front": -1.5708,
+   "roof": {"shape": "pyramidal", "variant": "conical", "height": 3.0, "yaw": null, "material": "roof_shingle", "color": "#7a766f", "overhang": 0.4},
+   "facade": {"material": "siding", "color": "#a89880", "trimMaterial": "paint", "trimColor": "#f0eee8", "windowStyle": "punched", "windowWidth": 1.1, "windowHeight": 1.4, "bayWidth": 3.6, "sillHeight": 0.8, "glazing": null, "bays": null, "groupSize": null, "widthIsGroup": null, "muntins": [1, 2], "surround": ["casing"], "frameColor": "#f2f0ea", "features": ["no_porch", "no_cornice"], "sides": null},
+   "entrances": [{"at": [782.3, -235.0], "yaw": -1.4, "main": true, "treatment": "canopy", "width": 1.0, "height": 2.1, "steps": 2, "door": "wood", "inferred": true, "canopy": {"width": 2.4, "depth": 1.3, "color": "#6d6a66", "posts": 2, "postColor": "#f0eee8"}}]
+  }
+ }
+}

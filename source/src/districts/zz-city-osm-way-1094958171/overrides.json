@@ -1,0 +1,9 @@
+{
+ "buildings": {
+  "osm:way/1094958171": {
+   "roof": {"color": "#66686a"},
+   "facade": {"surround": ["sill"], "muntins": [2, 1], "accent": null, "sides": {"N": {"surround": ["sill"], "muntins": [2, 1], "features": ["no_cornice"]}, "E": {"surround": ["sill"], "muntins": [2, 1], "features": ["no_cornice"]}, "S": {"surround": ["sill"], "muntins": [2, 1], "windowStyle": "punched", "bayWidth": 5, "features": ["no_cornice"]}}, "features": ["no_cornice"]},
+   "entrances": [{"at": [-1571.5, 1969.5], "yaw": 3.027, "main": true, "treatment": "canopy", "width": 1.6, "height": 2.2, "steps": 0, "door": "glass", "canopy": {"width": 2.6, "depth": 1.2, "color": "#4a4c4e"}}, {"at": [-1576.4, 1953.1], "yaw": 1.456, "treatment": "canopy", "width": 1.8, "inferred": true, "height": 2.1, "door": "glass"}]
+  }
+ }
+}

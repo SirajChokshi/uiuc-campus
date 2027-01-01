@@ -1,0 +1,23 @@
+{
+ "hero": "hero_tower_at_third",
+ "revision": "2026-12-29T07:09:04Z",
+ "level": 2,
+ "file": "modules/farshells/hero_tower_at_third@2026-12-29T07-09-04Z.bin",
+ "bytes": 142326,
+ "print": {
+  "tris": 348,
+  "box": [
+   -25.88,
+   -3.5,
+   -21.59,
+   18.19,
+   79,
+   16.98
+  ],
+  "area": 9549.2
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_tower_at_third model (2026-12-29T07:09:04Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

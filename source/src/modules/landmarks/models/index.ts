@@ -1,0 +1,20 @@
+import type { Model } from '../site.ts';
+import illiniUnion from './illini_union.ts';
+import foellinger from './foellinger.ts';
+import altgeld from './altgeld.ts';
+import almaMater from './alma_mater.ts';
+import memorialStadium from './memorial_stadium.ts';
+import stateFarmCenter from './state_farm_center.ts';
+import grainger from './grainger.ts';
+import mainLibrary from './main_library.ts';
+import morrowPlots from './morrow_plots.ts';
+import krannert from './krannert.ts';
+import beckman from './beckman.ts';
+import mcfarland from './mcfarland.ts';
+import observatory from './observatory.ts';
+import armory from './armory.ts';
+import engineeringHall from './engineering_hall.ts';
+import harker from './harker.ts';
+import lincoln from './lincoln.ts';
+
+export const MODELS: Model[] = [illiniUnion, foellinger, altgeld, almaMater, memorialStadium, stateFarmCenter, grainger, mainLibrary, morrowPlots, krannert, beckman, mcfarland, observatory, armory, engineeringHall, harker, lincoln];

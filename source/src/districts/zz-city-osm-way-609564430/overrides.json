@@ -1,0 +1,52 @@
+{
+ "buildings": {
+  "osm:way/609564430": {
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "color": "#4e5255",
+    "variant": "half_hipped"
+   },
+   "entrances": [
+    {
+     "at": [
+      -35.8,
+      -1434.1
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.2,
+     "door": "wood"
+    },
+    {
+     "at": [
+      -42.95,
+      -1438.9
+     ],
+     "yaw": -3.142,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.1,
+     "door": "overhead",
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "side": "S",
+     "at": [
+      -42.95,
+      -1439.4
+     ],
+     "width": 4.9,
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

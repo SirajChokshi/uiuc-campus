@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "osm:way/402050787": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "accent": null,
+    "features": [
+     "no_cornice",
+     "no_sign"
+    ],
+    "color": "#a65c48",
+    "plinth": {
+     "height": 0
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      1478.2,
+      -566.4
+     ],
+     "yaw": 2.729,
+     "main": true,
+     "name": "Prillaman & Moore",
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.25,
+     "steps": 0,
+     "door": "glazed_wood",
+     "doorColor": "#5b4a3c"
+    }
+   ],
+   "panels": [
+    {
+     "yaw": 2.729,
+     "along": 0.5,
+     "width": 3.0,
+     "heights": [
+      0,
+      3.75
+     ],
+     "depth": -1.1,
+     "doors": true,
+     "material": "paint",
+     "color": "#cfc6b6",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

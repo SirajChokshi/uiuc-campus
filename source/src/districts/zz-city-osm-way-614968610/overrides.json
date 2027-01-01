@@ -1,0 +1,25 @@
+{"buildings": {
+  "osm:way/614968610": {
+   "confirmed": ["facade"],
+   "height": 9.0,
+   "roof": {"material":"membrane_dark","color":"#35353a","parapet":0.3,"elements":[{"kind":"skylight","at":[-1032.6,-890.6]}]},
+   "facade": {"material":"brick_red","color":"#7a443b","trimMaterial":"cast_stone","trimColor":"#cfc4b0","features":["no_cornice"],"plinth":{"height":0},"windowStyle":"none","windowWidth":null,"windowHeight":null,"bayWidth":null,"glazing":null,"ground":{"material":"brick_red","color":"#7a443b"},"sides":{"W":{"material":"brick_tan","color":"#a08270","windowStyle":"none","features":["no_cornice","no_clutter"],"ground":null,"trimMaterial":"metal_panel","trimColor":"#4a4440"},"S":{"material":"brick_red","color":"#8f6455","windowStyle":"none","features":["no_cornice","no_clutter"],"ground":null,"trimMaterial":"metal_panel","trimColor":"#4a4440"},"E":{"material":"brick_tan","color":"#a08270","windowStyle":"none","features":["no_cornice","no_clutter"],"ground":null}}},
+   "panels": [
+    {"side":"N","span":[0.1554,0.3259],"heights":[5.65,7.75],"windowWidth":1.0,"windowHeight":1.9,"sillHeight":0.1,"muntins":[1,2],"surround":["sill","lintel"],"frameColor":"#d9d4c8","recessDepth":0.15,"material":"brick_red","color":"#7a443b","windowStyle":"punched","bays":1},
+    {"side":"N","span":[0.4152,0.5857],"heights":[5.65,7.75],"windowWidth":1.0,"windowHeight":1.9,"sillHeight":0.1,"muntins":[1,2],"surround":["sill","lintel"],"frameColor":"#d9d4c8","recessDepth":0.15,"material":"brick_red","color":"#7a443b","windowStyle":"punched","bays":1},
+    {"side":"N","span":[0.6751,0.8456],"heights":[5.65,7.75],"windowWidth":1.0,"windowHeight":1.9,"sillHeight":0.1,"muntins":[1,2],"surround":["sill","lintel"],"frameColor":"#d9d4c8","recessDepth":0.15,"material":"brick_red","color":"#7a443b","windowStyle":"punched","bays":1},
+    {"side":"W","span":[0.0,0.0192],"heights":[0,9.0],"windowStyle":"none","material":"brick_red","color":"#7a443b"},
+    {"side":"W","span":[0.0192,0.6762],"heights":[0,4.4],"windowStyle":"none","material":"brick_tan","color":"#8f8078"},
+    {"side":"W","span":[0.6762,0.9067],"heights":[0,4.4],"windowStyle":"none","material":"painted_brick","color":"#b5b3ae"},
+    {"side":"W","span":[0.8068,0.8837],"heights":[4.4,9.0],"windowStyle":"none","material":"stucco","color":"#8f8c88"},
+    {"side":"W","span":[0.8837,1.0],"heights":[4.4,9.0],"windowStyle":"none","material":"brick_red","color":"#8f6455"},
+    {"side":"W","span":[0.9067,1.0],"heights":[0,4.4],"windowStyle":"none","material":"brick_red","color":"#8f6455"}
+   ],
+   "bands": [
+    {"side":"N","thickness":0.22,"depth":0.07,"material":"cast_stone","color":"#cfc4b0","heights":[5.25,8.2]}
+   ],
+   "parapets": [
+    {"side":"N","span":[0.0,1.0],"kind":"raised","rise":0.7,"trimColor":"#4a4440","material":"brick_red","color":"#7a443b"}
+   ]
+  }
+}}

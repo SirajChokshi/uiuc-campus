@@ -1,0 +1,99 @@
+{
+ "buildings": {
+  "osm:way/897350629": {
+   "confirmed": ["facade", "roof"],
+   "height": 7.0,
+   "levels": 2,
+   "floorHeight": null,
+   "groundFloorHeight": 3.8,
+   "absent": ["hvac"],
+   "roof": {
+    "height": 2.3,
+    "yaw": 0,
+    "overhang": 0.6,
+    "color": "#6e625a"
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#94543f",
+    "trimColor": "#f0eee8",
+    "frameColor": "#f0eee8",
+    "glazing": null,
+    "features": ["no_clutter"],
+    "surround": ["shutters", "sill"],
+    "shutterColor": "#4a4d52",
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a968e",
+     "height": 0.5
+    },
+    "sides": {
+     "E": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "parts": [
+    {
+     "polygon": [[[785.2,466.3],[794.8,466.3],[794.8,477.5],[785.2,477.5]]],
+     "minHeight": 0,
+     "height": 7.0,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6e625a",
+      "elements": [],
+      "height": 2.3,
+      "overhang": 0.6,
+      "yaw": 0
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[782.4,466.6],[785.6,466.6],[785.6,470.8],[782.4,470.8]]],
+     "minHeight": 0,
+     "height": 3.4,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_shingle",
+      "color": "#6e625a",
+      "elements": [],
+      "parapet": 0
+     },
+     "levels": 1,
+     "facade": {
+      "surround": ["sill"]
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [785.2, 473.0],
+     "kind": "shed",
+     "width": 5.6,
+     "height": 1.5,
+     "material": "siding",
+     "color": "#8a7a70"
+    }
+   ],
+   "balconies": [],
+   "entrances": [
+    {
+     "at": [794.8, 471.9],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "steps": 5,
+     "main": true,
+     "door": "glazed_wood",
+     "doorColor": "#2c2e30"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "buildings": {
+  "osm:way/904620214": {
+   "height": 6.0,
+   "floorHeight": 2.9,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.1,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       733.5,
+       1010.5
+      ]
+     }
+    ],
+    "color": "#4a4b4e",
+    "overhang": 0.45,
+    "variant": null
+   },
+   "dormers": [
+    {
+     "side": "N",
+     "kind": "shed",
+     "width": 5.5,
+     "height": 1.7,
+     "windowStyle": "grouped",
+     "windowWidth": 3.6,
+     "windowHeight": 1.1
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

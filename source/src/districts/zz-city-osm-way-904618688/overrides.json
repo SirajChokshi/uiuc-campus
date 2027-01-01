@@ -1,0 +1,151 @@
+{
+ "buildings": {
+  "osm:way/904618688": {
+   "style": "residential_vernacular",
+   "height": 4.0,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 3.0,
+    "material": "roof_shingle",
+    "color": "#8e8f8c",
+    "overhang": 0.4,
+    "yaw": 1.5708
+   },
+   "facade": {
+    "glazing": null,
+    "windowStyle": "punched",
+    "groupSize": null,
+    "widthIsGroup": null,
+    "windowWidth": 0.95,
+    "windowHeight": 1.5,
+    "bayWidth": 3.3,
+    "sillHeight": 1.2,
+    "muntins": [1, 2],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "frameColor": "#f0eee8",
+    "trimColor": "#f0eee8",
+    "bays": null,
+    "features": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [1531.2, 996.1],
+       [1541.1, 996.1],
+       [1541.1, 1002.6],
+       [1531.2, 1002.6]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "material": "roof_shingle",
+      "color": "#8e8f8c",
+      "overhang": 0.4,
+      "elements": [],
+      "yaw": 1.5708
+     }
+    },
+    {
+     "polygon": [
+      [
+       [1531.2, 994.2],
+       [1534.4, 994.2],
+       [1534.4, 996.1],
+       [1531.2, 996.1]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.6,
+      "material": "roof_shingle",
+      "color": "#8e8f8c",
+      "overhang": 0.25,
+      "slopeYaw": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [1537.6, 1002.6],
+     "kind": "shed",
+     "width": 5.8,
+     "height": 1.9,
+     "setback": 0.2,
+     "windowStyle": "paired",
+     "bays": 2,
+     "windowWidth": 1.6,
+     "windowHeight": 1.2,
+     "muntins": [1, 2]
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [1537.4, 996.1],
+     "kind": "shed",
+     "width": 6.0,
+     "height": 1.9,
+     "setback": 0.2,
+     "windowStyle": "paired",
+     "bays": 2,
+     "windowWidth": 1.6,
+     "windowHeight": 1.2,
+     "muntins": [1, 2]
+    }
+   ],
+   "gables": [
+    {
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.2,
+     "sillHeight": 0.3,
+     "muntins": [1, 2],
+     "part": 0
+    },
+    {
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.2,
+     "sillHeight": 0.3,
+     "muntins": [1, 2],
+     "part": 0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [1535.6, 1002.6],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

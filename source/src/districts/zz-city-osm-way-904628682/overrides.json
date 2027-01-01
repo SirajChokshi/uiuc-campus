@@ -1,0 +1,163 @@
+{
+ "buildings": {
+  "osm:way/904628682": {
+   "style": "residential_vernacular",
+   "height": 5.0,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.5,
+    "yaw": 0,
+    "color": "#45444a",
+    "overhang": 0.4
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.7,
+    "bayWidth": 3.0,
+    "sillHeight": 1.2,
+    "muntins": [
+     1,
+     2
+    ],
+    "surround": [
+     "casing"
+    ],
+    "features": [
+     "no_porch"
+    ],
+    "top": {
+     "sillHeight": 1.1,
+     "windowHeight": 1.35
+    },
+    "sides": {
+     "N": {
+      "bays": 3,
+      "bayWidth": 2.9
+     }
+    }
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1176.6,
+        -74.0
+       ],
+       [
+        1186.4,
+        -74.0
+       ],
+       [
+        1186.4,
+        -60.1
+       ],
+       [
+        1176.6,
+        -60.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.5,
+      "material": "roof_shingle",
+      "overhang": 0.4,
+      "yaw": 0,
+      "color": "#45444a",
+      "elements": []
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1183.0,
+        -69.6
+       ],
+       [
+        1186.4,
+        -69.6
+       ],
+       [
+        1186.4,
+        -63.6
+       ],
+       [
+        1183.0,
+        -63.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "color": "#45444a",
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1181.5,
+      -74.5
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": null,
+   "gables": [],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "W",
+     "kind": "gabled",
+     "along": 0.22,
+     "width": 3.4,
+     "height": 1.8,
+     "setback": 0.9,
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.2
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "kind": "gabled",
+     "along": 0.69,
+     "width": 3.4,
+     "height": 1.8,
+     "setback": 0.9,
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.2
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ],
+   "floorHeight": null
+  }
+ }
+}

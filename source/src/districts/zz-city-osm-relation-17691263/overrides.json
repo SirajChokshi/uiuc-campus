@@ -1,0 +1,99 @@
+{
+ "buildings": {
+  "osm:relation/17691263": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "height",
+    "roof"
+   ],
+   "height": 13.4,
+   "levels": 5,
+   "groundFloorHeight": 2.4,
+   "floorHeight": 2.75,
+   "absent": [
+    "hvac"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "concrete",
+    "color": "#9a958c",
+    "eaves": null,
+    "parapet": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#cdb79c",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5d5c62",
+    "plinth": {
+     "height": 0
+    },
+    "ground": {
+     "material": "split_face_block",
+     "color": "#c8c0b2",
+     "windowStyle": "none",
+     "floors": 1
+    }
+   },
+   "panels": [
+    {
+     "side": "S",
+     "at": [
+      464.95,
+      -687.35
+     ],
+     "width": 8.8,
+     "heights": [
+      0,
+      2.08
+     ],
+     "depth": -6,
+     "doors": true,
+     "material": "concrete",
+     "color": "#3a3938",
+     "windowStyle": "none"
+    }
+   ],
+   "balconies": [],
+   "openings": [],
+   "entrances": [
+    {
+     "at": [
+      462.0,
+      -687.34
+     ],
+     "yaw": -3.139,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.3,
+     "height": 2.1,
+     "door": "glass",
+     "steps": 0
+    },
+    {
+     "at": [
+      466.6,
+      -687.34
+     ],
+     "yaw": -3.139,
+     "main": false,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 5.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#1c1c1c",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{"buildings": {"osm:way/613881399": {
+  "facade": {"windowWidth": 1.25, "windowHeight": 2.0, "sillHeight": 1.05, "surround": [], "muntins": [3, 4], "features": ["no_sign", "no_cornice", "no_clutter"], "sides": {"E": {"windowWidth": 1.25, "windowHeight": 2.0, "sillHeight": 1.05, "surround": [], "muntins": [3, 4]}, "S": {"windowWidth": 1.25, "windowHeight": 2.0, "sillHeight": 1.05, "surround": [], "muntins": [3, 4]}, "W": {"windowWidth": 1.25, "windowHeight": 2.0, "sillHeight": 1.05, "surround": [], "muntins": [3, 4]}}},
+  "panels": [
+    {"side": "N", "bayRange": [3, 3], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "N", "bayRange": [5, 5], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "E", "bayRange": [3, 3], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "E", "bayRange": [5, 5], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "W", "bayRange": [1, 1], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "W", "bayRange": [3, 3], "storeys": [2, 5], "material": "stucco", "color": "#e6dc9c", "windowStyle": "punched", "bays": 1, "windowWidth": 1.9, "windowHeight": 2.6, "sillHeight": 0.45, "muntins": [1, 1], "surround": [], "frameColor": "#f4f4f0", "glassColor": "#3b444b"},
+    {"side": "N", "span": [0.4497, 0.5503], "heights": [0, 3.55], "depth": -1.6, "doors": true, "material": "stucco", "color": "#e2d9a6", "windowStyle": "none"},
+    {"side": "W", "span": [0.3945, 0.7064], "heights": [0, 3.45], "depth": -2.5, "doors": true, "material": "concrete", "color": "#6f6c66", "windowStyle": "none"}
+  ],
+  "balconies": [],
+  "bands": [],
+  "entrances": [
+    {"at": [-1330.6, -1500.3], "yaw": -0.003, "main": true, "treatment": "flush", "width": 1.8, "steps": 0, "inferred": true, "height": 2.6, "door": "glass", "doorColor": "#2a2b2d"},
+    {"at": [-1347, -1487.9], "yaw": 1.571, "kind": "garage", "treatment": "flush", "width": 6.5, "steps": 0, "inferred": true, "height": 2.8, "doorColor": "#1c1b1a"}
+  ]
+}}}

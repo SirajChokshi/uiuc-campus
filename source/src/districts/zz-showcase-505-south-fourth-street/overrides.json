@@ -1,0 +1,80 @@
+{
+ "buildings": {
+  "osm:way/522707696": {
+   "confirmed": [
+    "facade",
+    "facade.color",
+    "facade.windows",
+    "floorHeight",
+    "roof.color",
+    "roof.material",
+    "style",
+    "entrances"
+   ],
+   "absent": [
+    "hvac",
+    "chimney",
+    "signage",
+    "towers"
+   ],
+   "balconies": [],
+   "height": 8.6,
+   "levels": 3,
+   "floorHeight": 2.8,
+   "facade": {
+    "material": "brick_wirecut",
+    "color": "#a07a5e",
+    "trimMaterial": "paint",
+    "trimColor": "#5a4a44",
+    "windowStyle": "none",
+    "frameColor": "#3a302a",
+    "glassColor": "#3e4a52",
+    "features": [
+     "no_sign",
+     "no_porch",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "surround": null,
+    "accent": null,
+    "sides": null,
+    "weathering": 0.4
+   },
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#cfcfcb",
+    "parapet": 0.4,
+    "elements": []
+   },
+   "entrances": [
+    {
+     "at": [
+      -582.1,
+      -512.55
+     ],
+     "yaw": 0.033,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.15,
+     "door": "glass",
+     "doorColor": "#6a5a4c",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

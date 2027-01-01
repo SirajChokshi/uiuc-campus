@@ -1,0 +1,64 @@
+{
+ "buildings": {
+  "osm:way/138383882": {
+   "kind": "utility",
+   "confirmed": [
+    "facade",
+    "roof",
+    "entrances"
+   ],
+   "height": 3.0,
+   "levels": 1,
+   "floorHeight": 3.0,
+   "front": 1.571,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.3,
+    "yaw": 1.5708,
+    "material": "concrete",
+    "color": "#a39a88",
+    "overhang": 0.6,
+    "elements": []
+   },
+   "facade": {
+    "material": "concrete_block",
+    "color": "#9a958c",
+    "windowStyle": "none",
+    "bays": null,
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "muntins": null,
+    "surround": null,
+    "frameColor": null,
+    "glassColor": null,
+    "trimMaterial": "concrete",
+    "trimColor": "#6f6b64",
+    "features": [
+     "no_clutter",
+     "no_sign",
+     "no_cornice",
+     "no_porch"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1491.0, 2452.6],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#3a3633",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

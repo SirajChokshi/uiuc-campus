@@ -1,0 +1,32 @@
+{
+ "buildings": {
+  "osm:way/897350528": {
+   "height": 3.6,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.2,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#4c4b48",
+    "overhang": 0.25,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     }
+    ],
+    "variant": "cross_gabled"
+   },
+   "gables": [
+    {
+     "side": "S",
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.2
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "hero": "hero_everitt",
+ "revision": "2026-12-29T19:54:45Z",
+ "level": 2,
+ "file": "modules/farshells/hero_everitt@2026-12-29T19-54-45Z.bin",
+ "bytes": 191339,
+ "print": {
+  "tris": 1750,
+  "box": [
+   -34.65,
+   -2.07,
+   -27.4,
+   35.08,
+   23,
+   31.1
+  ],
+  "area": 14390.2
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_everitt model (2026-12-29T19:54:45Z) of the game's asset library, whose credits list its parts"
+ }
+}

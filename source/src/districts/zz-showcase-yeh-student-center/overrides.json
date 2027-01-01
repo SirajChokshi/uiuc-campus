@@ -1,0 +1,12 @@
+{
+  "buildings": {
+    "osm:way/552131065": {
+      "confirmed": ["facade"],
+      "facade": { "material": "brick_flemish_flecked", "color": "#a65a44", "weathering": 0.1, "trimMaterial": "metal_panel", "trimColor": "#a3a8ac" },
+      "roof": { "color": "#66733f" },
+      "signs": [],
+      "panels": [],
+      "gables": []
+    }
+  }
+}

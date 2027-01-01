@@ -1,0 +1,23 @@
+{
+ "hero": "hero_arc",
+ "revision": "2026-12-29T15:49:24Z",
+ "level": 2,
+ "file": "modules/farshells/hero_arc@2026-12-29T15-49-24Z.bin",
+ "bytes": 227095,
+ "print": {
+  "tris": 3832,
+  "box": [
+   -104.27,
+   -6,
+   -64.41,
+   105.93,
+   18.65,
+   60.88
+  ],
+  "area": 47122.8
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_arc model (2026-12-29T15:49:24Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

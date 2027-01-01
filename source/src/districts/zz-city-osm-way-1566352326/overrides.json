@@ -1,0 +1,53 @@
+{
+ "buildings": {
+  "osm:way/1566352326": {
+   "height": 6.6,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.7,
+    "material": "roof_shingle",
+    "color": "#845a48",
+    "overhang": 0.6,
+    "variant": null,
+    "yaw": 0,
+    "elements": []
+   },
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.9,
+    "bayWidth": 3.0,
+    "sillHeight": 0.8,
+    "muntins": [
+     2,
+     3
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f0eadb",
+    "frameColor": "#f5f2ea",
+    "features": [
+     "porch"
+    ]
+   },
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.2,
+     "windowHeight": 0.7,
+     "sillHeight": 0.2
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

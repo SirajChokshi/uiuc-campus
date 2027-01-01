@@ -1,0 +1,184 @@
+{
+ "buildings": {
+  "osm:way/897350728": {
+   "height": 6.5,
+   "levels": 2,
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#62564c",
+    "overhang": 0.35,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     }
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        897.9,
+        717.6
+       ],
+       [
+        910.5,
+        717.6
+       ],
+       [
+        910.5,
+        726.1
+       ],
+       [
+        897.9,
+        726.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#62564c",
+      "overhang": 0.35,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         899.0,
+         722.4
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        897.9,
+        711.6
+       ],
+       [
+        906.7,
+        711.6
+       ],
+       [
+        906.7,
+        717.6
+       ],
+       [
+        897.9,
+        717.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#62564c",
+      "overhang": 0.35,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        906.7,
+        715.3
+       ],
+       [
+        910.5,
+        715.3
+       ],
+       [
+        910.5,
+        717.6
+       ],
+       [
+        906.7,
+        717.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#6a6a6a",
+      "parapet": 0,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        904.5,
+        706.2
+       ],
+       [
+        915.0,
+        706.2
+       ],
+       [
+        915.0,
+        715.3
+       ],
+       [
+        906.7,
+        715.3
+       ],
+       [
+        906.7,
+        711.6
+       ],
+       [
+        904.5,
+        711.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.4,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#6c6e70",
+      "overhang": 0.35,
+      "elements": []
+     },
+     "facade": {
+      "features": []
+     }
+    }
+   ]
+  }
+ }
+}

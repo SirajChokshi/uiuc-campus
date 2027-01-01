@@ -1,0 +1,9 @@
+{
+  "buildings": {
+    "osm:way/562917803": {
+      "columns": [
+        { "kind": "porch_posts", "part": 2, "at": [-436.7, -209], "yaw": -1.571, "count": 2, "spacing": 5.6, "diameter": 0.24 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,284 @@
+{
+ "buildings": {
+  "osm:way/207763577": {
+   "confirmed": [
+    "facade",
+    "floorHeight",
+    "groundFloorHeight"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#6a6b6c",
+    "parapet": 0
+   },
+   "facade": {
+    "weathering": 0.4,
+    "material": "composite_panel",
+    "color": "#e4e4e1",
+    "trimMaterial": "composite_panel",
+    "trimColor": "#e8e8e5",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "muntins": null,
+    "surround": null,
+    "ground": null,
+    "sides": null,
+    "features": [
+     "no_clutter",
+     "no_sign",
+     "no_cornice"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      -597.85,
+      -295.90
+     ],
+     "yaw": 0.013,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.08,
+     "height": 2.45,
+     "door": "glass",
+     "doorColor": "#c4c8cb"
+    }
+   ],
+   "panels": [],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -628.8,
+        -295.2
+       ],
+       [
+        -589.8,
+        -295.7
+       ],
+       [
+        -589.5,
+        -255.9
+       ],
+       [
+        -628.5,
+        -255.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 22.5,
+     "kind": "podium",
+     "levels": 7,
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#b9b5ad",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e4e3df",
+      "trimMaterial": "spandrel_ribbed",
+      "trimColor": "#e4e3df",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -626.5,
+        -293.0
+       ],
+       [
+        -608.5,
+        -293.0
+       ],
+       [
+        -608.5,
+        -265.0
+       ],
+       [
+        -626.5,
+        -265.0
+       ]
+      ]
+     ],
+     "minHeight": 22.5,
+     "height": 76.3,
+     "kind": "tower",
+     "levels": 18,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6a6b6c",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e4e4e1",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#e4e4e1",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -602.5,
+        -294.3
+       ],
+       [
+        -590.0,
+        -294.3
+       ],
+       [
+        -590.0,
+        -263.8
+       ],
+       [
+        -602.5,
+        -263.8
+       ]
+      ]
+     ],
+     "minHeight": 22.5,
+     "height": 76.3,
+     "kind": "tower",
+     "levels": 18,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6a6b6c",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e4e4e1",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#e4e4e1",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -608.5,
+        -281.5
+       ],
+       [
+        -602.5,
+        -281.5
+       ],
+       [
+        -602.5,
+        -275.5
+       ],
+       [
+        -608.5,
+        -275.5
+       ]
+      ]
+     ],
+     "minHeight": 22.5,
+     "height": 84.7,
+     "kind": "connector",
+     "levels": 18,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6a6b6c",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#cfd0cf",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#cfd0cf",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -626.0,
+        -281.0
+       ],
+       [
+        -618.5,
+        -281.0
+       ],
+       [
+        -618.5,
+        -266.5
+       ],
+       [
+        -626.0,
+        -266.5
+       ]
+      ]
+     ],
+     "minHeight": 76.3,
+     "height": 79.6,
+     "kind": "penthouse",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#6a6b6c",
+      "parapet": 0
+     },
+     "facade": {
+      "material": "composite_panel",
+      "color": "#e4e4e1",
+      "trimMaterial": "brick_charcoal",
+      "trimColor": "#e4e4e1",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter",
+       "no_sign",
+       "no_cornice"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "309-green": {
+   "detail": {
+    "mount": "hidden"
+   }
+  }
+ }
+}

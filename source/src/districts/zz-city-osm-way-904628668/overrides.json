@@ -1,0 +1,116 @@
+{
+ "buildings": {
+  "osm:way/904628668": {
+   "height": 6.6,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "variant": null,
+    "height": 3.2,
+    "color": "#5c5a60"
+   },
+   "facade": {
+    "bays": null,
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [[[729.4,136.0],[744.6,136.0],[744.6,145.4],[729.4,145.4]]],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5c5a60",
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [744.0, 139.6]
+       }
+      ],
+      "height": 3.2,
+      "overhang": 0.45,
+      "yaw": -1.571
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[731.8,134.4],[737.0,134.4],[737.0,140.7],[731.8,140.7]]],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5c5a60",
+      "elements": [],
+      "height": 2.5,
+      "overhang": 0.45,
+      "yaw": 0
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[738.6,134.2],[744.6,134.2],[744.6,147.6],[738.6,147.6]]],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5c5a60",
+      "elements": [],
+      "height": 2.6,
+      "overhang": 0.45,
+      "yaw": 0
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[730.4,145.4],[738.6,145.4],[738.6,149.6],[730.4,149.6]]],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "addition",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#5c5a60",
+      "elements": [],
+      "height": 0.5,
+      "overhang": 0.3
+     },
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [734.4, 134.4],
+     "yaw": 0,
+     "treatment": "porch",
+     "width": 1,
+     "height": 2.1,
+     "steps": 4,
+     "main": true,
+     "inferred": true,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 0,
+     "kind": "porch_posts",
+     "count": 2,
+     "order": "tuscan",
+     "height": 2.5,
+     "diameter": 0.25,
+     "spacing": 3.6,
+     "depth": 2.0,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": false
+    }
+   ]
+  }
+ }
+}

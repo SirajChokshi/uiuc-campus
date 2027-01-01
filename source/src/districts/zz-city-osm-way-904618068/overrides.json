@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/904618068": {
+   "height": 3.1,
+   "roof": {
+    "parapet": 0,
+    "eaves": {"depth": 0.8, "thickness": 0.3, "material": "wood", "color": "#5a4a3c", "undersideColor": "#cfc8b8"}
+   },
+   "facade": {"windowWidth": 2.6, "windowHeight": 1.5, "sillHeight": 0.8, "bays": 2, "glazing": null, "frameColor": "#4a4038", "trimColor": "#5a4a3c"},
+   "entrances": [
+    {"at": [1594.5, 1647.8], "yaw": -1.571, "main": true, "treatment": "stoop", "width": 1, "steps": 2, "height": 2.1, "door": "wood"},
+    {"kind": "garage", "treatment": "flush", "width": 2.7, "height": 2.1, "door": "overhead", "at": [1589.9, 1642.6], "yaw": -1.571}
+   ]
+  }
+ }
+}

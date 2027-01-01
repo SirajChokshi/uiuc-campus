@@ -1,0 +1,159 @@
+{
+ "buildings": {
+  "osm:way/904620330": {
+   "height": 3.6,
+   "levels": 1,
+   "floorHeight": null,
+   "style": "cape_cod",
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        731.9,
+        870.9
+       ],
+       [
+        747.4,
+        870.9
+       ],
+       [
+        747.4,
+        879.7
+       ],
+       [
+        731.9,
+        879.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.8,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#464543",
+      "overhang": 0.25,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        732.2,
+        870.6
+       ],
+       [
+        738.2,
+        870.6
+       ],
+       [
+        738.2,
+        875.3
+       ],
+       [
+        732.2,
+        875.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 4.1,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#464543",
+      "overhang": 0.25,
+      "elements": []
+     }
+    }
+   ],
+   "dormers": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      740.8,
+      870.9
+     ],
+     "kind": "gabled",
+     "width": 1.7,
+     "height": 1.6
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      744.6,
+      870.9
+     ],
+     "kind": "gabled",
+     "width": 1.7,
+     "height": 1.6
+    }
+   ],
+   "gables": [
+    {
+     "part": 1,
+     "side": "N",
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.3
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing",
+     "shutters"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f0ea",
+    "shutterColor": "#2f3a34",
+    "features": [
+     "chimney"
+    ],
+    "glazing": null
+   },
+   "entrances": [
+    {
+     "at": [
+      742.7,
+      870.4
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "columns": []
+  }
+ }
+}

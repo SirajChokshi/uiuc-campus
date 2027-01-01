@@ -1,0 +1,148 @@
+{
+ "buildings": {
+  "osm:way/897350652": {
+   "height": 4.6,
+   "style": "cape_cod",
+   "roof": {
+    "shape": "gabled",
+    "variant": null,
+    "height": 3.6,
+    "yaw": -1.571,
+    "color": "#6a6862",
+    "overhang": 0.35,
+    "elements": []
+   },
+   "facade": {
+    "trimColor": "#f4f0e6",
+    "frameColor": "#f4f0e6",
+    "glazing": 0.14,
+    "windowStyle": "punched",
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "sillHeight": 1.0,
+    "muntins": [
+     3,
+     4
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1188.7,
+        712.0
+       ],
+       [
+        1201.2,
+        712.0
+       ],
+       [
+        1201.2,
+        720.8
+       ],
+       [
+        1188.7,
+        720.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.6,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6862",
+      "height": 3.6,
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1191.5,
+         715.5
+        ]
+       }
+      ]
+     },
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [
+       [
+        1182.2,
+        709.6
+       ],
+       [
+        1188.7,
+        709.6
+       ],
+       [
+        1188.7,
+        715.4
+       ],
+       [
+        1182.2,
+        715.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6a6862",
+      "height": 2.5,
+      "overhang": 0.4,
+      "yaw": -1.571,
+      "elements": []
+     },
+     "levels": 1
+    }
+   ],
+   "dormers": [
+    {
+     "side": "S",
+     "part": 0,
+     "kind": "gabled",
+     "count": 2,
+     "span": [
+      0.1,
+      0.9
+     ],
+     "width": 1.8,
+     "height": 1.6
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.0
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1195.5,
+      721.3
+     ],
+     "yaw": -3.126,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 4,
+     "inferred": true,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

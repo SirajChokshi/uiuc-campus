@@ -1,0 +1,322 @@
+{
+ "buildings": {
+  "osm:way/138260137": {
+   "confirmed": [
+    "facade",
+    "roof",
+    "height",
+    "levels",
+    "parts"
+   ],
+   "height": 3.7,
+   "levels": 1,
+   "floorHeight": 3.7,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.6,
+    "overhang": 1.3,
+    "color": "#8f8e92",
+    "material": "standing_seam_metal"
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#d2bb98",
+    "sides": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "muntins": null,
+    "glazing": null,
+    "trimColor": "#8f8e92",
+    "plinth": {
+     "material": "paint",
+     "color": "#cbb89c",
+     "height": 0
+    },
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        350.8,
+        1794.1
+       ],
+       [
+        388.2,
+        1794
+       ],
+       [
+        388.2,
+        1788.1
+       ],
+       [
+        414.8,
+        1788
+       ],
+       [
+        414.8,
+        1814.3
+       ],
+       [
+        388.7,
+        1814.3
+       ],
+       [
+        388.7,
+        1808.5
+       ],
+       [
+        350.9,
+        1808.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.7,
+     "kind": "podium",
+     "levels": 1,
+     "facade": {
+      "material": "stucco",
+      "color": "#d2bb98"
+     },
+     "roof": {
+      "shape": "hipped",
+      "height": 1.6,
+      "yaw": 1.571,
+      "material": "standing_seam_metal",
+      "color": "#8f8e92",
+      "overhang": 1.3,
+      "skirt": {
+       "depth": 6.2,
+       "height": 1.6
+      },
+      "deck": {
+       "material": "standing_seam_metal",
+       "color": "#8f8e92"
+      },
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        394.6,
+        1794.0
+       ],
+       [
+        410.6,
+        1794.0
+       ],
+       [
+        410.6,
+        1809.8
+       ],
+       [
+        394.6,
+        1809.8
+       ]
+      ]
+     ],
+     "minHeight": 3.6,
+     "height": 4.8,
+     "kind": "main",
+     "levels": 1,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8f8e92",
+      "windowStyle": "none",
+      "glazing": 0,
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "mansard",
+      "height": 4.5,
+      "yaw": -1.571,
+      "material": "standing_seam_metal",
+      "color": "#8f8e92",
+      "overhang": 0,
+      "skirt": {
+       "depth": 1.2,
+       "height": 4.5
+      },
+      "deck": {
+       "material": "membrane_dark",
+       "color": "#4f4e4d"
+      },
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        351.9,
+        1797.4
+       ],
+       [
+        391.8,
+        1797.4
+       ],
+       [
+        391.8,
+        1806.6
+       ],
+       [
+        351.9,
+        1806.6
+       ]
+      ]
+     ],
+     "minHeight": 3.6,
+     "height": 4.0,
+     "kind": "wing",
+     "levels": 1,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8f8e92",
+      "windowStyle": "none",
+      "glazing": 0,
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "mansard",
+      "height": 3.9,
+      "yaw": -1.571,
+      "material": "standing_seam_metal",
+      "color": "#8f8e92",
+      "overhang": 0,
+      "skirt": {
+       "depth": 1.1,
+       "height": 3.9
+      },
+      "deck": {
+       "material": "membrane_dark",
+       "color": "#4f4e4d"
+      },
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        389.5,
+        1798.9
+       ],
+       [
+        397,
+        1798.9
+       ],
+       [
+        397,
+        1805.1
+       ],
+       [
+        389.5,
+        1805.1
+       ]
+      ]
+     ],
+     "minHeight": 3.6,
+     "height": 4.2,
+     "kind": "connector",
+     "levels": 1,
+     "facade": {
+      "material": "corrugated",
+      "color": "#8f8e92",
+      "windowStyle": "none",
+      "glazing": 0,
+      "plinth": {
+       "height": 0
+      }
+     },
+     "roof": {
+      "shape": "mansard",
+      "height": 3.6,
+      "yaw": -1.571,
+      "material": "standing_seam_metal",
+      "color": "#8f8e92",
+      "overhang": 0,
+      "skirt": {
+       "depth": 0.8,
+       "height": 3.6
+      },
+      "deck": {
+       "material": "membrane_dark",
+       "color": "#4f4e4d"
+      },
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      384.4,
+      1793.5
+     ],
+     "yaw": 0.003,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.15,
+     "doorColor": "#3a302c",
+     "door": "metal",
+     "steps": 0
+    },
+    {
+     "at": [
+      415.3,
+      1795.9
+     ],
+     "yaw": -1.571,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.15,
+     "doorColor": "#3a302c",
+     "door": "metal",
+     "steps": 0
+    },
+    {
+     "at": [
+      415.3,
+      1806.55
+     ],
+     "yaw": -1.571,
+     "kind": "service",
+     "treatment": "stoop",
+     "width": 1,
+     "height": 2.15,
+     "door": "metal",
+     "doorColor": "#3a302c",
+     "steps": 2
+    },
+    {
+     "at": [
+      350.4,
+      1802.2
+     ],
+     "yaw": 1.578,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.15,
+     "doorColor": "#3a302c",
+     "door": "metal",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

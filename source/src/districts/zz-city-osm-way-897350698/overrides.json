@@ -1,0 +1,32 @@
+{
+ "buildings": {
+  "osm:way/897350698": {
+   "confirmed": [
+    "roof"
+   ],
+   "roof": {
+    "shape": "hipped",
+    "height": 3.3,
+    "color": "#4a4b4f",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1
+     },
+     {
+      "kind": "dormer",
+      "count": 1
+     },
+     {
+      "kind": "solar",
+      "at": [
+       951.5,
+       592
+      ],
+      "count": 6
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,542 @@
+{
+ "buildings": {
+  "osm:way/742693635": {
+   "confirmed": [
+    "facade",
+    "parts"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -332,
+        -332
+       ],
+       [
+        -304.8,
+        -332
+       ],
+       [
+        -304.8,
+        -319.8
+       ],
+       [
+        -332,
+        -319.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#9c5440",
+      "windowStyle": "none",
+      "ground": {
+       "material": "brick_blend",
+       "color": "#8e4c3b",
+       "windowStyle": "storefront",
+       "windowWidth": 3.6,
+       "windowHeight": 3,
+       "bayWidth": 5.2,
+       "sillHeight": 0.4,
+       "glazing": 0.55,
+       "bays": 5,
+       "muntins": [
+        1,
+        1
+       ],
+       "frameColor": "#30343a",
+       "glassColor": "#3a4650",
+       "floors": 1
+      },
+      "sides": {
+       "W": {
+        "material": "brick_blend",
+        "color": "#9c5440",
+        "windowStyle": "none",
+        "ground": {
+         "material": "brick_blend",
+         "color": "#9c5440",
+         "windowStyle": "none"
+        },
+        "features": [
+         "cornice"
+        ]
+       },
+       "E": {
+        "material": "brick_blend",
+        "color": "#9c5440",
+        "windowStyle": "none",
+        "ground": {
+         "material": "brick_blend",
+         "color": "#9c5440",
+         "windowStyle": "none"
+        },
+        "features": [
+         "cornice"
+        ]
+       }
+      }
+     },
+     "kind": "main",
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        -327.3,
+        -369
+       ],
+       [
+        -315.1,
+        -369
+       ],
+       [
+        -315.1,
+        -365.8
+       ],
+       [
+        -305.1,
+        -365.8
+       ],
+       [
+        -305.1,
+        -332
+       ],
+       [
+        -327.3,
+        -332
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "levels": 1,
+     "kind": "podium",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#a85a3c",
+      "trimMaterial": "cast_stone",
+      "trimColor": "#d6ccb6",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "brick_blend",
+       "color": "#a85a3c",
+       "windowStyle": "none"
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -332,
+        -365
+       ],
+       [
+        -327.3,
+        -365
+       ],
+       [
+        -327.3,
+        -332
+       ],
+       [
+        -332,
+        -332
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "levels": 1,
+     "kind": "podium",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#a85a3c",
+      "trimMaterial": "cast_stone",
+      "trimColor": "#d6ccb6",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "brick_blend",
+       "color": "#a85a3c",
+       "windowStyle": "none"
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -332,
+        -319.8
+       ],
+       [
+        -325.4,
+        -319.8
+       ],
+       [
+        -325.4,
+        -321.2
+       ],
+       [
+        -311.4,
+        -321.2
+       ],
+       [
+        -311.4,
+        -319.8
+       ],
+       [
+        -304.8,
+        -319.8
+       ],
+       [
+        -304.8,
+        -332
+       ],
+       [
+        -332,
+        -332
+       ]
+      ]
+     ],
+     "minHeight": 9.5,
+     "height": 24.3,
+     "levels": 4,
+     "kind": "main",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#a85a3c",
+      "trimMaterial": "cast_stone",
+      "trimColor": "#d6ccb6",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -326.0,
+        -332
+       ],
+       [
+        -306.7,
+        -332
+       ],
+       [
+        -306.7,
+        -354
+       ],
+       [
+        -305.1,
+        -354
+       ],
+       [
+        -305.1,
+        -369
+       ],
+       [
+        -320.6,
+        -369
+       ],
+       [
+        -320.6,
+        -367.6
+       ],
+       [
+        -327.3,
+        -367.6
+       ],
+       [
+        -327.3,
+        -350
+       ],
+       [
+        -326.0,
+        -350
+       ]
+      ]
+     ],
+     "minHeight": 6.2,
+     "height": 24.3,
+     "levels": 5,
+     "kind": "wing",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#a85a3c",
+      "trimMaterial": "cast_stone",
+      "trimColor": "#d6ccb6",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        -315.1,
+        -369
+       ],
+       [
+        -305.1,
+        -369
+       ],
+       [
+        -305.1,
+        -365.8
+       ],
+       [
+        -315.1,
+        -365.8
+       ]
+      ]
+     ],
+     "minHeight": 4.15,
+     "height": 6.2,
+     "levels": 1,
+     "kind": "podium",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#d6d8d8",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#a85a3c",
+      "trimMaterial": "cast_stone",
+      "trimColor": "#d6ccb6",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    }
+   ],
+   "panels": [],
+   "bands": [],
+   "signs": [
+    {
+     "text": "Ebisu",
+     "style": "channel_letters",
+     "color": "#ece4d6",
+     "background": "#1b1a1a",
+     "yaw": -3.142,
+     "width": 1.4,
+     "height": 0.45,
+     "mountHeight": 4.4,
+     "lit": true,
+     "font": "sans",
+     "at": [
+      -326.9,
+      -319.8
+     ]
+    },
+    {
+     "text": "Ebisu",
+     "style": "blade",
+     "background": "#8c2a22",
+     "yaw": -3.142,
+     "width": 0.8,
+     "height": 0.8,
+     "mountHeight": 3.3,
+     "lit": true,
+     "font": "sans"
+    },
+    {
+     "text": "TownePlace Suites",
+     "style": "wall_sign",
+     "color": "#ece8df",
+     "background": "#6b3f33",
+     "yaw": -3.142,
+     "width": 3.3,
+     "height": 0.26,
+     "mountHeight": 4.4,
+     "lit": true,
+     "font": "sans",
+     "at": [
+      -306.9,
+      -319.8
+     ]
+    },
+    {
+     "text": "Caffe Bene",
+     "style": "channel_letters",
+     "color": "#f1e6cf",
+     "background": "#5a3a26",
+     "yaw": -3.142,
+     "width": 2.8,
+     "height": 0.45,
+     "mountHeight": 4.4,
+     "lit": true,
+     "font": "serif",
+     "at": [
+      -315.4,
+      -319.8
+     ]
+    },
+    {
+     "text": "Caffe Bene",
+     "style": "blade",
+     "background": "#4a2f20",
+     "yaw": -3.142,
+     "width": 0.8,
+     "height": 0.8,
+     "mountHeight": 3.3,
+     "lit": true,
+     "font": "serif"
+    }
+   ],
+   "absent": [
+    "chimney",
+    "hvac"
+   ],
+   "facade": {
+    "material": "brick_blend",
+    "weathering": 0.6,
+    "ground": {
+     "material": "brick_blend"
+    },
+    "sides": {
+     "N": {
+      "material": "brick_blend",
+      "ground": {
+       "material": "brick_blend"
+      }
+     },
+     "E": {
+      "material": "brick_blend",
+      "ground": {
+       "material": "brick_blend"
+      }
+     },
+     "W": {
+      "material": "brick_blend",
+      "ground": {
+       "material": "brick_blend"
+      }
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -306.9,
+      -319.3
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "name": "TownePlace Suites",
+     "treatment": "canopy",
+     "width": 1.9,
+     "height": 2.3,
+     "door": "glass",
+     "canopy": {
+      "color": "#2a2a2c",
+      "depth": 2.2,
+      "width": 4.2
+     }
+    },
+    {
+     "at": [
+      -315.4,
+      -319.3
+     ],
+     "yaw": -3.142,
+     "name": "Caffe Bene",
+     "kind": "storefront",
+     "treatment": "awning",
+     "width": 1.9,
+     "height": 2.3,
+     "door": "glass",
+     "canopy": {
+      "color": "#2a2a2c"
+     }
+    },
+    {
+     "at": [
+      -329.4,
+      -319.3
+     ],
+     "yaw": -3.142,
+     "name": "Ebisu Life Store",
+     "kind": "storefront",
+     "treatment": "flush",
+     "width": 1.9,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -318.1,
+      -368.4
+     ],
+     "yaw": 0,
+     "name": "TownePlace Suites",
+     "treatment": "flush",
+     "width": 1.4,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#b4b8ba",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

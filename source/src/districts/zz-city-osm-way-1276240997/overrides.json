@@ -1,0 +1,184 @@
+{
+ "buildings": {
+  "osm:way/1276240997": {
+   "roof": {
+    "shape": "mansard",
+    "height": 2.6,
+    "yaw": -3.142,
+    "material": "roof_shingle",
+    "color": "#7a5a50",
+    "overhang": 0.45,
+    "skirt": {
+     "depth": 1.0,
+     "height": 2.6
+    },
+    "deck": {
+     "material": "membrane_white",
+     "color": "#d9d8d3"
+    },
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#d49c74",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.45,
+    "bayWidth": 3.3,
+    "sillHeight": 0.75,
+    "muntins": [
+     1,
+     2
+    ],
+    "frameColor": "#f0eee8",
+    "surround": [],
+    "spandrelColor": null,
+    "bays": 7,
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5a4038",
+    "features": [
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "ground": null,
+    "sides": {
+     "N": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 6,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     },
+     "S": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 6,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     },
+     "E": {
+      "material": "brick_blend",
+      "color": "#d49c74",
+      "windowStyle": "punched",
+      "windowWidth": 0.9,
+      "windowHeight": 1.45,
+      "bayWidth": 3.8,
+      "sillHeight": 0.75,
+      "muntins": [
+       1,
+       2
+      ],
+      "frameColor": "#f0eee8",
+      "surround": [],
+      "spandrelColor": null,
+      "bays": null,
+      "ground": null
+     }
+    }
+   },
+   "dormers": [],
+   "panels": [
+    {
+     "side": "W",
+     "at": [
+      1540.3,
+      184.0
+     ],
+     "width": 2.6,
+     "windowStyle": "none"
+    }
+   ],
+   "confirmed": [
+    "facade.color",
+    "facade.windows",
+    "roof.color"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1540.2,
+        171.8
+       ],
+       [
+        1554.8,
+        171.8
+       ],
+       [
+        1554.9,
+        196.1
+       ],
+       [
+        1540.4,
+        196.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.4,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "mansard",
+      "height": 2.6,
+      "yaw": -3.142,
+      "material": "roof_shingle",
+      "color": "#7a5a50",
+      "overhang": 0.45,
+      "skirt": {
+       "depth": 1.0,
+       "height": 2.6
+      },
+      "deck": {
+       "material": "membrane_white",
+       "color": "#d9d8d3"
+      },
+      "elements": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1539.6,
+      184.3
+     ],
+     "yaw": 1.563,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.1,
+     "door": "glass",
+     "doorColor": "#a88a50"
+    }
+   ]
+  }
+ }
+}

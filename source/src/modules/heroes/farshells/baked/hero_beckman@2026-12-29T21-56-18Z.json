@@ -1,0 +1,23 @@
+{
+ "hero": "hero_beckman",
+ "revision": "2026-12-29T21:56:18Z",
+ "level": 2,
+ "file": "modules/farshells/hero_beckman@2026-12-29T21-56-18Z.bin",
+ "bytes": 174354,
+ "print": {
+  "tris": 1657,
+  "box": [
+   -74.04,
+   -3,
+   -39.2,
+   101.15,
+   37.8,
+   57.98
+  ],
+  "area": 28440.6
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_beckman model (2026-12-29T21:56:18Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

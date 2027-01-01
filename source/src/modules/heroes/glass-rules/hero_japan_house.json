@@ -1,0 +1,5 @@
+{
+ "materials": {"window_glass": "far", "window_far": "keep"},
+ "far": {"0/window_glass": {"glass": [[0.5, 0, 1, 0.5], [0.125, 0.5, 1, 1]]},
+  "1/window_glass": {"glass": [[0.5, 0, 1, 0.5], [0.125, 0.5, 1, 1]]}}
+}

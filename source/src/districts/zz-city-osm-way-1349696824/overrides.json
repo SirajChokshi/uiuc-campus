@@ -1,0 +1,15 @@
+{
+ "buildings": {
+  "osm:way/1349696824": {
+   "style": "ranch",
+   "height": 3.2,
+   "floorHeight": 3.2,
+   "groundFloorHeight": 3.2,
+   "roof": {"height":1.8,"color":"#444444"},
+   "facade": {"sillHeight":1.1,"windowHeight":1.35,"bays":3,"bayWidth":3.3,"sides":{"E":{"bays":2,"bayWidth":4.4},"W":{"bays":2,"bayWidth":4.4}}},
+   "entrances": [
+    {"at":[520.95,-1218.5],"yaw":-0.262,"main":true,"treatment":"stoop","width":0.95,"height":2.1,"steps":2,"door":"wood","doorColor":"#6b3a2e"}
+   ]
+  }
+ }
+}

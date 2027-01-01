@@ -1,0 +1,128 @@
+{
+ "buildings": {
+  "osm:way/651220221": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "height": 3.5,
+   "floorHeight": 3.5,
+   "groundFloorHeight": 3.5,
+   "facade": {
+    "material": "brick_red",
+    "color": "#9c624b",
+    "trimMaterial": "paint",
+    "trimColor": "#55595d",
+    "windowStyle": "punched",
+    "windowWidth": 4.6,
+    "windowHeight": 1.4,
+    "bayWidth": 5.6,
+    "sillHeight": 1.4,
+    "muntins": [
+     4,
+     1
+    ],
+    "frameColor": "#2f2b29",
+    "glassColor": "#2e353a",
+    "surround": [],
+    "recessDepth": 0.32,
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "glazing": null,
+    "sides": {
+     "E": null,
+     "S": {
+      "material": "brick_red",
+      "color": "#9c624b",
+      "trimMaterial": "paint",
+      "trimColor": "#55595d",
+      "plinth": {
+       "height": 0
+      },
+      "glazing": null,
+      "windowStyle": "sparse",
+      "windowWidth": 3.0,
+      "windowHeight": 1.25,
+      "bayWidth": 10,
+      "sillHeight": 1.35,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#2f2b29",
+      "glassColor": "#2e353a",
+      "surround": [],
+      "recessDepth": 0.28
+     },
+     "W": {
+      "material": "painted_brick",
+      "color": "#cfc8b8",
+      "trimMaterial": "paint",
+      "trimColor": "#55595d",
+      "windowStyle": "none",
+      "plinth": {
+       "height": 0
+      },
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_clutter"
+      ]
+     }
+    }
+   },
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_white",
+    "color": "#d7dadd",
+    "parapet": 0,
+    "skirt": {
+     "depth": 0.8,
+     "height": 1.7,
+     "material": "standing_seam_metal",
+     "color": "#6c7277"
+    },
+    "elements": []
+   },
+   "canopies": [],
+   "bands": [
+    {
+     "side": "N",
+     "height": 3.15,
+     "thickness": 0.25,
+     "depth": 0.35,
+     "material": "paint",
+     "color": "#e9e6df"
+    },
+    {
+     "side": "E",
+     "height": 3.15,
+     "thickness": 0.25,
+     "depth": 0.35,
+     "material": "paint",
+     "color": "#e9e6df"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      954.3,
+      -969.5
+     ],
+     "yaw": 3.12,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "door": "glass"
+    }
+   ]
+  }
+ }
+}

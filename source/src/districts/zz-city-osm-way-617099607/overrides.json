@@ -1,0 +1,200 @@
+{
+ "buildings": {
+  "osm:way/617099607": {
+   "parts": [
+    {
+     "polygon": [
+      [[-1586.7, 1544.6], [-1574.9, 1544.6], [-1574.9, 1549.4], [-1586.7, 1549.4]]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#8c877e",
+      "parapet": 0.3,
+      "elements": [
+       {
+        "kind": "hvac",
+        "count": 1,
+        "at": [-1583.5, 1547.0]
+       }
+      ]
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7e4c3a",
+      "windowStyle": "none"
+     },
+     "kind": "main",
+     "levels": 1
+    },
+    {
+     "polygon": [
+      [[-1585.6, 1531.6], [-1578.2, 1531.6], [-1578.2, 1544.6], [-1585.6, 1544.6]]
+     ],
+     "minHeight": 0,
+     "height": 5.5,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#8c877e",
+      "parapet": 0.3,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7e4c3a",
+      "windowStyle": "none"
+     },
+     "kind": "wing",
+     "levels": 1
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1577.7, 1537.2],
+     "yaw": -1.571,
+     "main": true,
+     "name": "Bay exit",
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "steps": 0,
+     "height": 3.6,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1577.7, 1533.95],
+     "yaw": -1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "steps": 0,
+     "height": 3.6,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1586.1, 1537.2],
+     "yaw": 1.571,
+     "name": "Bay entry",
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "steps": 0,
+     "height": 3.6,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1586.1, 1533.95],
+     "yaw": 1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 2.6,
+     "steps": 0,
+     "height": 3.6,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1577.7, 1540.6],
+     "yaw": -1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "steps": 0,
+     "height": 3.4,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1586.1, 1540.6],
+     "yaw": 1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "steps": 0,
+     "height": 3.4,
+     "door": "overhead",
+     "doorColor": "#e6e6e2"
+    },
+    {
+     "at": [-1577.7, 1543.3],
+     "yaw": -1.571,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#d6d4cc"
+    },
+    {
+     "at": [-1586.1, 1543.3],
+     "yaw": 1.571,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#d6d4cc"
+    }
+   ],
+   "roof": {
+    "parapet": 0
+   },
+   "facade": {
+    "color": "#7e4c3a",
+    "trimColor": "#bdb6aa",
+    "sides": null,
+    "features": ["no_clutter"],
+    "plinth": {
+     "height": 0
+    },
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "surround": null,
+    "windowStyle": "none"
+   },
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "at": [-1576.2, 1544.6],
+     "width": 1.2,
+     "heights": [1.0, 2.5000000000000004],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.95,
+     "windowHeight": 1.3,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2a2624"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [-1576.2, 1544.6],
+     "width": 1.2,
+     "heights": [3.3, 4.699999999999999],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 0.95,
+     "windowHeight": 1.2,
+     "muntins": [1, 1],
+     "surround": [],
+     "frameColor": "#2a2624"
+    }
+   ]
+  }
+ }
+}

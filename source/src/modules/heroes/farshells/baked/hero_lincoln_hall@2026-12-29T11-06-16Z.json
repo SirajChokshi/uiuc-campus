@@ -1,0 +1,23 @@
+{
+ "hero": "hero_lincoln_hall",
+ "revision": "2026-12-29T11:06:16Z",
+ "level": 2,
+ "file": "modules/farshells/hero_lincoln_hall@2026-12-29T11-06-16Z.bin",
+ "bytes": 175686,
+ "print": {
+  "tris": 3834,
+  "box": [
+   -35.36,
+   -3.6,
+   -37.36,
+   35.03,
+   20.22,
+   37.35
+  ],
+  "area": 23475.9
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_lincoln_hall model (2026-12-29T11:06:16Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

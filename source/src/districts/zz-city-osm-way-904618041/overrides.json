@@ -1,0 +1,54 @@
+{
+ "buildings": {
+  "osm:way/904618041": {
+   "height": 2.8,
+   "roof": {"shape": "hipped", "material": "roof_shingle", "overhang": 0.5, "height": 1.8, "yaw": 0, "color": "#9a9c9b", "elements": []},
+   "parts": [
+    {
+     "polygon": [
+      [[1527.8,1429.0],[1537.4,1429.0],[1537.4,1445.3],[1527.8,1445.3]]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "overhang": 0.5,
+      "height": 1.8,
+      "yaw": 0,
+      "color": "#9a9c9b",
+      "elements": [
+       {"kind": "chimney", "count": 1, "at": [1533.3,1438]}
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [[1537.4,1442.8],[1546.8,1442.8],[1546.8,1452.4],[1537.4,1452.4]]
+     ],
+     "minHeight": 0,
+     "height": 2.8,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {"shape": "hipped", "material": "roof_shingle", "overhang": 0.5, "height": 1.8, "yaw": 0, "color": "#9a9c9b", "elements": []}
+    },
+    {
+     "polygon": [
+      [[1537.4,1437.6],[1542.0,1437.6],[1542.0,1442.8],[1537.4,1442.8]]
+     ],
+     "minHeight": 0,
+     "height": 2.7,
+     "kind": "connector",
+     "levels": 1,
+     "roof": {"shape": "flat", "material": "membrane_dark", "overhang": 0.5, "color": "#3f4144", "elements": [], "parapet": 0}
+    }
+   ],
+   "entrances": [
+    {"at": [1527.8,1442.5], "yaw": 1.571, "treatment": "stoop", "width": 1, "height": 2.1, "door": "wood", "steps": 2, "main": true},
+    {"at": [1537.4,1448.9], "yaw": 1.571, "kind": "garage", "treatment": "flush", "width": 4.9, "height": 2.1, "door": "overhead"}
+   ]
+  }
+ }
+}

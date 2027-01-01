@@ -1,0 +1,161 @@
+{
+ "buildings": {
+  "osm:way/904628727": {
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1344.5,
+        -116.8
+       ],
+       [
+        1354.5,
+        -116.8
+       ],
+       [
+        1354.5,
+        -110.6
+       ],
+       [
+        1344.5,
+        -110.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#4a3b37",
+      "overhang": 0.45,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1345.0,
+        -113.7
+       ],
+       [
+        1350.6,
+        -113.7
+       ],
+       [
+        1350.6,
+        -106.4
+       ],
+       [
+        1345.0,
+        -106.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.1,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#4a3b37",
+      "overhang": 0.45,
+      "elements": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1350.6,
+        -116.4
+       ],
+       [
+        1358.7,
+        -116.4
+       ],
+       [
+        1358.7,
+        -107.4
+       ],
+       [
+        1350.6,
+        -107.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 2.9,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "hipped",
+      "height": 1.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#4f4d4c",
+      "overhang": 0.3,
+      "elements": []
+     }
+    }
+   ],
+   "gables": [
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.2,
+     "sillHeight": 0.25,
+     "bays": 1,
+     "part": 0
+    },
+    {
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 1.2,
+     "sillHeight": 0.25,
+     "bays": 1,
+     "part": 1
+    }
+   ],
+   "columns": [
+    {
+     "yaw": -3.142,
+     "kind": "porch_posts",
+     "count": 3,
+     "order": "square",
+     "height": 2.6,
+     "diameter": 0.2,
+     "spacing": 2.6,
+     "along": 0.5,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": false,
+     "depth": 2.0
+    }
+   ],
+   "height": 4.2,
+   "levels": 1,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#4a3b37",
+    "overhang": 0.45
+   },
+   "facade": {
+    "bays": null
+   },
+   "floorHeight": null
+  }
+ }
+}

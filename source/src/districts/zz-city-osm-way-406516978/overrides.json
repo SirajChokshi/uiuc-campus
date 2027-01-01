@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "osm:way/406516978": {
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "height": 5.9,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#5a5c5e",
+    "overhang": 0.35,
+    "height": 3.6,
+    "yaw": 0,
+    "elements": []
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [1279.3, -210.3],
+       [1288.3, -210.4],
+       [1288.5, -196],
+       [1279.5, -195.9]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#5a5c5e",
+      "overhang": 0.35,
+      "height": 3.6,
+      "yaw": 0,
+      "elements": []
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [1288.5, -196.3],
+       [1291.3, -196.3],
+       [1291.2, -204.5],
+       [1288.38, -204.5]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#55585a",
+      "parapet": 0,
+      "eaves": {
+       "depth": 0.3,
+       "thickness": 0.25,
+       "color": "#66788c"
+      }
+     }
+    }
+   ],
+   "facade": {
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "bays": null,
+    "muntins": null,
+    "glazing": null,
+    "sillHeight": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "surround": [],
+    "material": "wood_shingle",
+    "color": "#8a9db2",
+    "trimColor": "#66788c",
+    "trimMaterial": "paint",
+    "features": [
+     "no_porch",
+     "no_cornice"
+    ],
+    "sides": null,
+    "plinth": {
+     "material": "concrete",
+     "color": "#8a8780",
+     "height": 0.35
+    }
+   },
+   "columns": [],
+   "absent": [
+    "columns",
+    "chimney"
+   ],
+   "entrances": [
+    {
+     "at": [1281.3, -195.4],
+     "yaw": -3.13,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#f0eee8"
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

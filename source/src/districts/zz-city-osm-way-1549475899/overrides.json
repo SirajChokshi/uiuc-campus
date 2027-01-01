@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/1549475899": {
+   "height": 10.6,
+   "levels": 3,
+   "floorHeight": 3.0,
+   "roof": {"color": "#6f5e54", "parapet": 0.3, "elements": []},
+   "facade": {"material": "siding", "color": "#74604f", "windowStyle": "punched", "windowWidth": 1.7, "windowHeight": 2.1, "sillHeight": 0.1, "bays": null, "bayWidth": 6.8, "glazing": null, "muntins": [2, 1], "surround": [], "features": ["no_sign", "no_cornice"], "plinth": {"height": 0}, "trimColor": "#6a564a", "frameColor": "#3a302a", "sides": {"N": {"material": "siding", "color": "#74604f", "windowStyle": "none"}, "S": {"material": "siding", "color": "#74604f", "windowStyle": "punched", "windowWidth": 1.2, "windowHeight": 1.1, "bayWidth": 6.8, "sillHeight": 1.0, "frameColor": "#3a302a", "surround": []}, "E": {"material": "siding", "color": "#74604f", "windowStyle": "none"}, "W": {"material": "siding", "color": "#74604f", "windowStyle": "none"}}},
+   "entrances": [{"at": [845.1, -413.3], "yaw": -3.128, "treatment": "flush", "width": 1.7, "height": 2.1, "steps": 0, "door": "glass", "doorColor": "#3a302a", "main": true}],
+   "balconies": []
+  }
+ }
+}

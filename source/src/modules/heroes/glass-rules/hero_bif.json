@@ -1,0 +1,19 @@
+{
+ "revisions": ["2026-12-29T06:51:32Z"],
+ "materials": {"window_atrium": "far", "emissive_far": "far"},
+ "far": {
+  "0/window_atrium": {"glass": [[0, 0, 1, 1]], "cell": [2, 1.21], "frame": 0.06},
+  "1/window_atrium": {"glass": [[0, 0, 1, 1]], "cell": [2, 1.21], "frame": 0.08},
+  "2/emissive_far": {"glass": [[0, 0, 1, 1]], "cell": [2, 1.21], "frame": 0.08, "lit": 1}
+ },
+ "variants": [
+  {
+   "revisions": ["2026-12-29T07:44:42Z"],
+   "materials": {"1/emissive_atrium": "far", "emissive_far": "far"},
+   "far": {
+    "1/emissive_atrium": {"glass": [[0, 0, 1, 1]], "cell": [2, 1.21], "frame": 0.08, "lit": 1},
+    "2/emissive_far": {"glass": [[0, 0, 1, 1]], "cell": [2, 1.21], "frame": 0.08, "lit": 1}
+   }
+  }
+ ]
+}

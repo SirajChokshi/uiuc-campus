@@ -1,0 +1,37 @@
+{
+  "buildings": {
+    "osm:way/1507843178": {
+      "kind": "other",
+      "height": 4.1,
+      "floorHeight": 4.1,
+      "roof": {"shape": "gabled", "height": 1.5, "yaw": 2.382, "material": "roof_shingle", "color": "#7f7d78", "overhang": 0, "elements": []},
+      "parts": [
+        {
+          "polygon": [[[-378.53, -1115.59], [-375.49, -1112.7], [-379.09, -1108.94], [-382.13, -1111.84]]],
+          "minHeight": 3.74,
+          "height": 4.1,
+          "kind": "main",
+          "levels": 1,
+          "roof": {"shape": "gabled", "height": 1.5, "yaw": 2.382, "material": "roof_shingle", "color": "#7f7d78", "overhang": 0, "elements": []}
+        }
+      ],
+      "facade": {"material": "paint", "color": "#e9e7e1", "trimMaterial": "paint", "trimColor": "#ecebe6", "windowStyle": "none", "features": ["no_cornice", "no_sign"]},
+      "entrances": [],
+      "columns": [
+        {
+          "kind": "piers",
+          "count": 2,
+          "order": "square",
+          "diameter": 0.46,
+          "spacing": 3.3,
+          "height": 3.74,
+          "material": "brick_red",
+          "color": "#a8604a",
+          "yaw": 2.382,
+          "at": [-380.4, -1110.61]
+        }
+      ],
+      "absent": ["towers", "signage", "hvac"]
+    }
+  }
+}

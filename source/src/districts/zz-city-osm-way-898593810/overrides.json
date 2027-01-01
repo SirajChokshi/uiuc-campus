@@ -1,0 +1,18 @@
+{
+ "buildings": {
+  "osm:way/898593810": {
+   "height": 5.2,
+   "roof": {
+    "shape": "gabled",
+    "variant": "cross_gabled",
+    "yaw": 0,
+    "height": 2.7,
+    "color": "#7d7c7a",
+    "overhang": 0.4
+   },
+   "confirmed": [
+    "roof"
+   ]
+  }
+ }
+}

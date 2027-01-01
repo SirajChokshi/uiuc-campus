@@ -1,0 +1,66 @@
+{
+ "buildings": {
+  "osm:way/1094958168": {
+   "roof": {
+    "overhang": 0,
+    "color": "#6c6d6e"
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#eeeeea",
+    "trimMaterial": "paint",
+    "trimColor": "#eeeeea",
+    "features": [
+     "no_cornice",
+     "no_clutter"
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "surround": [],
+    "sides": {
+     "N": {
+      "material": "paint",
+      "color": "#eeeeea",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "frameColor": null,
+      "glassColor": null
+     },
+     "E": {
+      "material": "paint",
+      "color": "#eeeeea",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "frameColor": null,
+      "glassColor": null
+     },
+     "S": {
+      "material": "paint",
+      "color": "#eeeeea",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "frameColor": null,
+      "glassColor": null
+     }
+    }
+   },
+   "confirmed": [
+    "facade",
+    "roof"
+   ]
+  }
+ }
+}

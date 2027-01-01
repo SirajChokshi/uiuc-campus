@@ -1,0 +1,11 @@
+{"buildings": {"osm:way/618856575": {
+  "height": 3.8,
+  "levels": 1,
+  "floorHeight": 3.8,
+  "groundFloorHeight": 3.8,
+  "roof": {"shape":"hipped","height":2.8,"yaw":1.5708,"material":"roof_shingle","color":"#4a4d4b","overhang":0.45},
+  "parts": [
+   {"kind":"main","polygon":[[[-1652.8,-70.3],[-1652.6,-80.7],[-1641.428,-80.548],[-1641.552,-70.148]]],"minHeight":0,"height":3.8,"levels":1,"roof":{"shape":"hipped","height":2.8,"yaw":1.5708,"material":"roof_shingle","color":"#4a4d4b","overhang":0.45}},
+   {"kind":"wing","polygon":[[[-1641.552,-70.148],[-1641.4627,-77.636],[-1637.928,-77.588],[-1638.0,-70.1]]],"minHeight":0,"height":2.9,"levels":1,"roof":{"shape":"hipped","height":1.2,"yaw":1.5708,"material":"roof_shingle","color":"#4a4d4b","overhang":0.3}}
+  ]
+}}}

@@ -1,0 +1,49 @@
+{
+ "buildings": {
+  "osm:way/614573906": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 5.6,
+   "floorHeight": null,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.7,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "color": "#5e6262",
+    "overhang": 0.5,
+    "parapet": null,
+    "skirt": {
+     "depth": 2.6,
+     "height": 1.7
+    },
+    "deck": {
+     "material": "roof_shingle",
+     "color": "#5e6262"
+    }
+   },
+   "facade": {
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "sillHeight": 0.8,
+    "bayWidth": 3.0,
+    "bays": 3,
+    "muntins": [1, 2],
+    "glazing": 0.18
+   },
+   "entrances": [
+    {
+     "at": [-1544.7, -659.6],
+     "yaw": -1.549,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

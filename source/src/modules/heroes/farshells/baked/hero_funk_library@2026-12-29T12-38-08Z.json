@@ -1,0 +1,23 @@
+{
+ "hero": "hero_funk_library",
+ "revision": "2026-12-29T12:38:08Z",
+ "level": 2,
+ "file": "modules/farshells/hero_funk_library@2026-12-29T12-38-08Z.bin",
+ "bytes": 151392,
+ "print": {
+  "tris": 2256,
+  "box": [
+   -20.58,
+   -3,
+   -20.58,
+   37.39,
+   35.4,
+   23.62
+  ],
+  "area": 6987.2
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_funk_library model (2026-12-29T12:38:08Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

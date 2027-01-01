@@ -1,0 +1,84 @@
+{
+ "buildings": {
+  "osm:way/897350709": {
+   "height": 6.6,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "height": 2.4,
+    "color": "#3e3d43",
+    "elements": []
+   },
+   "facade": {
+    "windowsAboveCover": true
+   },
+   "parts": [
+    {
+     "polygon": [[[768.0,137.0],[777.8,137.0],[777.8,146.0],[768.0,146.0]]],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#3e3d43",
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [768.6, 139.6]
+       }
+      ],
+      "height": 2.4,
+      "overhang": 0.45,
+      "yaw": -1.571
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [[[769.0,141.5],[775.0,141.5],[775.0,149.6],[769.0,149.6]]],
+     "minHeight": 0,
+     "height": 6.4,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#3e3d43",
+      "elements": [],
+      "height": 1.6,
+      "overhang": 0.4,
+      "yaw": 0
+     },
+     "levels": 2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [772.9, 137.0],
+     "yaw": 0,
+     "treatment": "porch",
+     "width": 1,
+     "height": 2.1,
+     "steps": 4,
+     "main": true,
+     "inferred": true,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 0,
+     "kind": "porch_posts",
+     "count": 4,
+     "order": "square",
+     "height": 2.5,
+     "diameter": 0.2,
+     "spacing": 2.9,
+     "depth": 2.6,
+     "material": "wood",
+     "color": "#f1efe9",
+     "pediment": false
+    }
+   ]
+  }
+ }
+}

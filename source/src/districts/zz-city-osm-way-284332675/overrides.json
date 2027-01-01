@@ -1,0 +1,124 @@
+{
+ "buildings": {
+  "osm:way/284332675": {
+   "height": 7.2,
+   "levels": 2,
+   "floorHeight": 3.6,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.2,
+    "material": "roof_shingle",
+    "color": "#4e4644",
+    "overhang": 0.7
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -449.2,
+        -1082.4
+       ],
+       [
+        -430.5,
+        -1082.6
+       ],
+       [
+        -430,
+        -1054
+       ],
+       [
+        -449.1,
+        -1053.7
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.2,
+     "levels": 2,
+     "roof": {
+      "shape": "hipped",
+      "height": 2.2,
+      "material": "roof_shingle",
+      "color": "#4e4644",
+      "overhang": 0.7,
+      "skirt": {
+       "depth": 3.6,
+       "height": 2.2
+      },
+      "deck": {
+       "material": "membrane_dark",
+       "color": "#3e3a39"
+      },
+      "elements": []
+     }
+    },
+    {
+     "kind": "penthouse",
+     "polygon": [
+      [
+       [
+        -441.6,
+        -1058
+       ],
+       [
+        -437.6,
+        -1058
+       ],
+       [
+        -437.6,
+        -1078
+       ],
+       [
+        -441.6,
+        -1078
+       ]
+      ]
+     ],
+     "minHeight": 9.0,
+     "height": 10.4,
+     "roof": {
+      "shape": "flat",
+      "parapet": 0,
+      "overhang": 0,
+      "material": "membrane_dark",
+      "color": "#45413f"
+     },
+     "facade": {
+      "material": "siding",
+      "color": "#6a625c",
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "facade": {
+    "trimMaterial": "paint",
+    "trimColor": "#e6e0d2",
+    "features": [
+     "no_cornice"
+    ],
+    "surround": [],
+    "muntins": [
+     1,
+     1
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      -440.3,
+      -1083
+     ],
+     "yaw": 0.011,
+     "main": true,
+     "treatment": "canopy",
+     "width": 2,
+     "height": 2.3,
+     "door": "glass",
+     "steps": 2
+    }
+   ]
+  }
+ }
+}

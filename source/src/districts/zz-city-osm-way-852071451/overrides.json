@@ -1,0 +1,80 @@
+{
+ "buildings": {
+  "osm:way/852071451": {
+   "confirmed": ["facade"],
+   "absent": ["signage"],
+   "facade": {
+    "material": "brick_red",
+    "color": "#c9664a",
+    "trimMaterial": "brick_red",
+    "trimColor": "#a8553c",
+    "features": ["no_sign", "no_clutter"],
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": null,
+    "surround": null,
+    "plinth": {"material": "brick_red", "color": "#a8553c", "height": 0.45},
+    "sides": null
+   },
+   "parts": [
+    {
+     "polygon": [[[-38.8, 1816.8], [-30, 1816.8], [-30, 1829.8], [-38.8, 1829.8]]],
+     "minHeight": 0,
+     "height": 7,
+     "roof": {"shape": "flat", "material": "built_up_gravel", "color": "#9c9d9a", "parapet": 0.38},
+     "facade": {"material": "brick_red", "color": "#c9664a", "windowStyle": "none"},
+     "kind": "wing",
+     "levels": 2
+    },
+    {
+     "polygon": [[[-30, 1816.6], [-13.5, 1816.6], [-13.5, 1829.6], [-30, 1829.6]]],
+     "minHeight": 0,
+     "height": 9.8,
+     "roof": {"shape": "flat", "material": "built_up_gravel", "color": "#9c9d9a", "parapet": 0.38},
+     "facade": {"material": "brick_red", "color": "#c9664a", "windowStyle": "none"},
+     "kind": "main",
+     "levels": 3
+    },
+    {
+     "polygon": [[[-13.5, 1816.5], [-4.4, 1816.5], [-4.4, 1829.4], [-13.5, 1829.4]]],
+     "minHeight": 0,
+     "height": 7,
+     "roof": {"shape": "flat", "material": "built_up_gravel", "color": "#9c9d9a", "parapet": 0.38},
+     "facade": {"material": "brick_red", "color": "#c9664a", "windowStyle": "none"},
+     "kind": "wing",
+     "levels": 2
+    }
+   ],
+   "bands": [],
+   "panels": [
+    {
+     "part": 0,
+     "side": "S",
+     "at": [-34.4, 1829.8],
+     "width": 3.4,
+     "bays": 1,
+     "windowStyle": "punched",
+     "groupSize": 1,
+     "widthIsGroup": true,
+     "windowWidth": 2.8,
+     "windowHeight": 2.0,
+     "sillHeight": 1.0,
+     "muntins": [2, 4],
+     "surround": [],
+     "frameColor": "#d4d8d2",
+     "glassColor": "#46525a"
+    }
+   ],
+   "entrances": [
+    {"at": [-20.8, 1816.1], "yaw": 0, "main": true, "treatment": "flush", "width": 1.8, "height": 2.4, "door": "glazed_wood", "doorColor": "#5a4a40"},
+    {"at": [-21, 1830.1], "yaw": -3.142, "treatment": "flush", "width": 1.6, "height": 2.4, "door": "glazed_wood", "doorColor": "#5a4a40"}
+   ]
+  }
+ }
+}

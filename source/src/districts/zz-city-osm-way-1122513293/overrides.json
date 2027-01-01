@@ -1,0 +1,9 @@
+{"buildings": {"osm:way/1122513293": {
+  "confirmed": ["roof.color"],
+  "roof": {"color":"#3c3d40"},
+  "facade": {"material":"brick_red","color":"#8e4434","accent":null,"features":["no_cornice"],"trimColor":"#dcd8cc","sides":{"S":{"material":"brick_red","color":"#8e4434","windowStyle":"none","features":["no_cornice"]},"W":{"material":"brick_red","color":"#8e4434","windowStyle":"none","features":["no_cornice"]},"N":{"material":"brick_red","color":"#8e4434","windowStyle":"none","features":["no_cornice"]}}},
+  "panels": [
+   {"at":[-1286.3,-933.3],"yaw":1.277,"span":[0.1002,0.4786],"heights":[0.9,3.7],"windowStyle":"punched","windowWidth":0.9,"windowHeight":2.5,"sillHeight":0.1,"bays":2,"surround":["sill"],"muntins":[1,2],"frameColor":"#2e2a28","trimColor":"#dcd8cc","recessDepth":0.15,"material":"brick_red","color":"#8e4434"},
+   {"at":[-1280.5,-926.6],"yaw":2.816,"span":[0.0463,0.9537],"heights":[0.9,3.7],"windowStyle":"punched","windowWidth":0.9,"windowHeight":2.5,"sillHeight":0.1,"bays":4,"surround":["sill"],"muntins":[1,2],"frameColor":"#2e2a28","trimColor":"#dcd8cc","recessDepth":0.15,"material":"brick_red","color":"#8e4434"}
+  ]
+}}}

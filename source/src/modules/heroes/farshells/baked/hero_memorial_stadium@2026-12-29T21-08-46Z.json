@@ -1,0 +1,23 @@
+{
+ "hero": "hero_memorial_stadium",
+ "revision": "2026-12-29T21:08:46Z",
+ "level": 2,
+ "file": "modules/farshells/hero_memorial_stadium@2026-12-29T21-08-46Z.bin",
+ "bytes": 400538,
+ "print": {
+  "tris": 5698,
+  "box": [
+   -108.56,
+   -3,
+   -104.5,
+   105.59,
+   50.82,
+   113.25
+  ],
+  "area": 145379
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_memorial_stadium model (2026-12-29T21:08:46Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "interior": "int_virginia_theater",
+ "hero": "hero_virginia_theater",
+ "origin": [-1564,6.56,-1055],
+ "level": 0,
+ "windows": [
+  {"at":[-1561.1,8.02,-1073.15],"yaw":-0.0004,"width":7.06,"height":2.41,"depth":0.3}
+ ],
+ "clear": {"min":[-1566.6,6.4,-1073.3],"max":[-1555.6,12.3,-1059.0]},
+ "glass": ["clear_glass"],
+ "standIn": ["emissive_lobby"],
+ "look": {"day":0.8,"night":0.85}
+}

@@ -1,0 +1,54 @@
+{
+  "buildings": {
+    "osm:way/1352342883": {
+      "front": -3.142,
+      "parts": [
+        {
+          "polygon": [[[237.5, -1232.5], [250.3, -1232.5], [250.3, -1223.8], [237.5, -1223.8]]],
+          "minHeight": 0,
+          "height": 3.3,
+          "kind": "main",
+          "levels": 1,
+          "roof": {"shape": "gabled", "height": 3.1, "yaw": 1.571, "material": "roof_shingle", "color": "#80827f", "overhang": 0.4, "elements": []}
+        },
+        {
+          "polygon": [[[237.1, -1236.9], [245.0, -1236.9], [245.0, -1228.2], [237.1, -1228.2]]],
+          "minHeight": 0,
+          "height": 3.3,
+          "kind": "wing",
+          "levels": 1,
+          "roof": {"shape": "gabled", "height": 2.8, "yaw": 0, "material": "roof_shingle", "color": "#80827f", "overhang": 0.4, "elements": []}
+        },
+        {
+          "polygon": [[[237.8, -1223.8], [242.5, -1223.8], [242.5, -1222.0], [237.8, -1222.0]]],
+          "minHeight": 0,
+          "height": 3.1,
+          "kind": "addition",
+          "levels": 1,
+          "roof": {"shape": "skillion", "height": 0.5, "yaw": 0, "material": "roof_shingle", "color": "#80827f", "overhang": 0.4, "elements": [], "slopeYaw": 3.142}
+        }
+      ],
+      "entrances": [{"at": [244.6, -1223.3], "yaw": -3.142, "main": true, "treatment": "porch", "width": 1, "steps": 3, "inferred": true, "height": 2.2, "door": "wood"}],
+      "columns": [{"yaw": -3.142, "kind": "porch_posts", "count": 2, "order": "square", "height": 2.6, "diameter": 0.25, "material": "wood", "color": "#f1efe9"}],
+      "facade": {
+        "features": ["porch"],
+        "bays": 2,
+        "sides": {
+          "S": null,
+          "E": {
+            "material": "siding",
+            "color": "#e9e6dd",
+            "windowStyle": "irregular",
+            "windowWidth": 0.85,
+            "windowHeight": 1.55,
+            "bayWidth": 4,
+            "sillHeight": 0.8,
+            "glazing": 0.11,
+            "muntins": [1, 2],
+            "frameColor": "#f1efe9"
+          }
+        }
+      }
+    }
+  }
+}

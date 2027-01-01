@@ -1,0 +1,210 @@
+{
+ "buildings": {
+  "osm:way/402081524": {
+   "height": 5.6,
+   "levels": 2,
+   "floorHeight": 2.8,
+   "confirmed": [
+    "facade",
+    "parts",
+    "entrances",
+    "roof"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#45443f",
+    "parapet": 0.05,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_blend",
+    "color": "#b8745a",
+    "windowStyle": "none",
+    "plinth": {
+     "height": 0
+    },
+    "trimMaterial": "metal_panel",
+    "trimColor": "#2a2826",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "bays": null,
+    "sillHeight": null,
+    "glazing": null,
+    "sides": null,
+    "surround": [],
+    "features": [
+     "no_sign",
+     "no_porch",
+     "no_cornice",
+     "no_clutter"
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1362.2,
+        540.6
+       ],
+       [
+        1370.5,
+        540.6
+       ],
+       [
+        1370.5,
+        553.1
+       ],
+       [
+        1362.2,
+        553.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#45443f",
+      "parapet": 0.05,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#b8745a",
+      "windowStyle": "none",
+      "plinth": {
+       "height": 0
+      }
+     }
+    },
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1364.2,
+        537.4
+       ],
+       [
+        1368.5,
+        537.4
+       ],
+       [
+        1368.5,
+        540.8
+       ],
+       [
+        1364.2,
+        540.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#45443f",
+      "parapet": 0.05,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_blend",
+      "color": "#b8745a",
+      "windowStyle": "none",
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1363.7,
+      540.6
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "flush",
+     "width": 0.9,
+     "height": 2.3,
+     "door": "glass",
+     "doorColor": "#1c1d1e",
+     "steps": 0
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "S",
+     "span": [
+      0.08,
+      0.92
+     ],
+     "heights": [
+      0,
+      5.6
+     ],
+     "depth": -1.2,
+     "windowStyle": "none",
+     "material": "brick_blend",
+     "color": "#b8745a"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      1368.85,
+      540.6
+     ],
+     "width": 0.7,
+     "heights": [
+      0,
+      5.5
+     ],
+     "depth": -0.3,
+     "doors": true,
+     "windowStyle": "none",
+     "material": "metal_panel",
+     "color": "#1c1d1e"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [
+      1363.7,
+      540.6
+     ],
+     "width": 1.0,
+     "heights": [
+      0,
+      5.5
+     ],
+     "depth": -0.3,
+     "doors": true,
+     "windowStyle": "none",
+     "material": "metal_panel",
+     "color": "#1c1d1e"
+    }
+   ],
+   "bands": [
+    {
+     "height": 5.54,
+     "thickness": 0.07,
+     "depth": 0.02,
+     "material": "metal_panel",
+     "color": "#2a2826"
+    }
+   ],
+   "signs": []
+  }
+ }
+}

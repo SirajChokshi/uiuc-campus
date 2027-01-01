@@ -1,0 +1,15 @@
+{"buildings": {"osm:way/897350594": {
+    "height": 6.8,
+    "levels": 2,
+    "floorHeight": null,
+    "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#3a3a3e", "overhang": 0.45, "height": 3.2, "yaw": 1.571, "elements": null, "variant": null},
+    "parts": [
+      {"polygon": [[[781, 279.8], [791, 279.8], [791, 289.1], [781, 289.1]]], "minHeight": 0, "height": 6.8, "kind": "main", "levels": 2, "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#3a3a3e", "overhang": 0.45, "height": 3.2, "yaw": 1.571, "elements": [{"kind": "chimney", "count": 1}]}}
+    ],
+    "entrances": [
+      {"at": [791, 283], "yaw": -1.571, "main": true, "treatment": "porch", "width": 1, "steps": 4, "height": 2.1, "door": "wood"}
+    ],
+    "gables": [
+      {"side": "E", "part": 0, "windowStyle": "paired", "windowWidth": 1.5, "windowHeight": 1.2, "sillHeight": 0.5, "muntins": [1, 2]}
+    ]
+  }}}

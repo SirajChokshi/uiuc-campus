@@ -1,0 +1,106 @@
+{
+ "buildings": {
+  "osm:way/904620195": {
+   "height": 6.6,
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        796.1,
+        1004.2
+       ],
+       [
+        811.9,
+        1004.2
+       ],
+       [
+        811.9,
+        1013.1
+       ],
+       [
+        796.1,
+        1013.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#6e6962",
+      "overhang": 0.4,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        800.7,
+        1000.6
+       ],
+       [
+        811.9,
+        1000.6
+       ],
+       [
+        811.9,
+        1008.6
+       ],
+       [
+        800.7,
+        1008.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.6,
+     "levels": 2,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "color": "#6e6962",
+      "overhang": 0.4,
+      "elements": []
+     }
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.1,
+    "windowHeight": 1.7,
+    "bayWidth": 3.6,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f2f0ea",
+    "trimMaterial": "wood",
+    "trimColor": "#f2f0ea",
+    "features": [
+     "chimney",
+     "porch"
+    ],
+    "glazing": null
+   }
+  }
+ }
+}

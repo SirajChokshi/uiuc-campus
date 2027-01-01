@@ -1,0 +1,156 @@
+{
+ "buildings": {
+  "osm:way/1462197219": {
+   "height": 5.5,
+   "floorHeight": null
+  },
+  "osm:way/1374550520": {
+   "height": 5.3,
+   "floorHeight": null
+  },
+  "osm:way/1530708976": {
+   "height": 4.9,
+   "floorHeight": null
+  },
+  "osm:way/1547942873": {
+   "height": 4.4,
+   "floorHeight": null
+  },
+  "osm:way/1502972313": {
+   "height": 2.7,
+   "floorHeight": null,
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "roof": {
+    "shape": "pyramidal",
+    "height": 1.0,
+    "material": "roof_shingle",
+    "color": "#857a70"
+   },
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "at": [
+      574.25,
+      -1125.7
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    },
+    {
+     "kind": "porch_posts",
+     "at": [
+      574.25,
+      -1121.8
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    }
+   ]
+  },
+  "osm:way/1502972314": {
+   "height": 2.7,
+   "floorHeight": null,
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "roof": {
+    "shape": "pyramidal",
+    "height": 1.0,
+    "material": "roof_shingle",
+    "color": "#857a70"
+   },
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "at": [
+      586.15,
+      -1112.5
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    },
+    {
+     "kind": "porch_posts",
+     "at": [
+      586.15,
+      -1108.6
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    }
+   ]
+  },
+  "osm:way/1502972315": {
+   "height": 2.7,
+   "floorHeight": null,
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "roof": {
+    "shape": "pyramidal",
+    "height": 1.0,
+    "material": "roof_shingle",
+    "color": "#857a70"
+   },
+   "columns": [
+    {
+     "kind": "porch_posts",
+     "at": [
+      597.85,
+      -1125.8
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    },
+    {
+     "kind": "porch_posts",
+     "at": [
+      597.85,
+      -1121.9
+     ],
+     "yaw": 0,
+     "count": 2,
+     "spacing": 3.9,
+     "order": "square",
+     "diameter": 0.22,
+     "material": "wood",
+     "color": "#a98a68"
+    }
+   ]
+  },
+  "osm:way/1502972316": {
+   "height": 3.2,
+   "floorHeight": null
+  }
+ }
+}

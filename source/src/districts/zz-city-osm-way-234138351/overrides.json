@@ -1,0 +1,36 @@
+{"buildings": {"osm:way/234138351": {
+  "confirmed": ["facade"],
+  "facade": {"material": "stucco", "color": "#d2c09c", "trimColor": "#d2c09c", "surround": [], "trimMaterial": "stucco", "plinth": {"material": "concrete", "color": "#a8a294", "height": 0.3}, "features": ["no_sign"], "sides": {"N": {"material": "stucco", "color": "#d2c09c", "trimColor": "#d2c09c", "surround": []}, "E": {"material": "stucco", "color": "#d2c09c", "trimColor": "#d2c09c", "surround": []}, "W": {"material": "stucco", "color": "#d2c09c", "trimColor": "#d2c09c", "surround": []}, "SE": {"material": "brick_red", "color": "#8c5444", "trimColor": "#1f2430", "windowStyle": "none", "plinth": {"height": 0}}}},
+  "entrances": [
+   {"at": [-984.2, 2308.8], "yaw": -2.356, "main": true, "treatment": "storefront", "width": 2, "height": 2.3, "door": "glass", "doorColor": "#1f2430"},
+   {"at": [-1007.2, 2283], "yaw": 1.58, "treatment": "flush", "width": 1.8, "height": 2.2, "door": "glass"},
+   {"at": [-1016.7, 2300.9], "yaw": 1.564, "treatment": "flush", "width": 1, "height": 2.2, "door": "glass"},
+   {"at": [-982.9, 2266.5], "yaw": -0.018, "treatment": "flush", "width": 1, "height": 2.2, "door": "glass"}
+  ],
+  "columns": [
+   {"yaw": -2.356, "kind": "porch_posts", "count": 2, "order": "plain_round", "height": 3.4, "diameter": 0.7, "spacing": 5.2, "material": "stucco", "color": "#d2c09c", "at": [-982.08, 2310.92]}
+  ],
+  "panels": [
+   {"side": "S", "at": [-972.2, 2289.7], "width": 18, "heights": [0, 3.15], "material": "brick_red", "color": "#8c5444"},
+   {"side": "E", "at": [-963.15, 2278.55], "width": 22.3, "heights": [0, 3.15], "material": "brick_red", "color": "#8c5444"},
+   {"side": "N", "at": [-985, 2267], "width": 43.8, "heights": [0, 3.15], "material": "brick_red", "color": "#8c5444"},
+   {"side": "W", "at": [-1006.8, 2277.1], "width": 21, "heights": [0, 3.15], "material": "brick_red", "color": "#8c5444"},
+   {"side": "S", "at": [-1002.15, 2309.6], "width": 19.7, "heights": [0, 3.15], "material": "stucco", "color": "#d2c09c", "windowStyle": "none"},
+   {"side": "S", "at": [-1008.3, 2309.66], "width": 4.2, "heights": [0.1, 2.9], "material": "stucco", "color": "#d2c09c", "windowStyle": "ribbon", "bays": 3, "windowHeight": 2.74, "sillHeight": 0.03, "muntins": [1, 1], "surround": [], "frameColor": "#1f2430"},
+   {"side": "S", "at": [-998.6, 2309.56], "width": 7.2, "heights": [0.8, 2.9], "material": "stucco", "color": "#d2c09c", "windowStyle": "ribbon", "bays": 6, "windowHeight": 2.04, "sillHeight": 0.03, "muntins": [1, 1], "surround": [], "frameColor": "#1f2430"},
+   {"side": "SW", "at": [-1014.1, 2305.9], "width": 8.68, "heights": [0, 3.15], "material": "stucco", "color": "#d2c09c", "windowStyle": "none"},
+   {"side": "SW", "at": [-1014.1, 2305.9], "width": 6.6, "heights": [1.2, 2.8], "material": "stucco", "color": "#d2c09c", "windowStyle": "ribbon", "bays": 6, "windowHeight": 1.54, "sillHeight": 0.03, "muntins": [1, 1], "surround": [], "frameColor": "#1f2430"},
+   {"side": "E", "at": [-981.35, 2297.55], "width": 15.7, "heights": [0, 3.15], "material": "stucco", "color": "#d2c09c", "windowStyle": "none"},
+   {"side": "E", "at": [-981.33185, 2296.6], "width": 7.8, "heights": [0.8, 2.9], "material": "stucco", "color": "#d2c09c", "windowStyle": "ribbon", "bays": 6, "windowHeight": 2.04, "sillHeight": 0.03, "muntins": [1, 1], "surround": [], "frameColor": "#1f2430"},
+   {"side": "S", "at": [-990.05, 2311.35], "width": 4.91, "heights": [0, 5.9], "material": "brick_red", "color": "#8c5444", "windowStyle": "none"},
+   {"side": "W", "at": [-992.4, 2310.35], "width": 1.71, "heights": [0, 5.9], "material": "brick_red", "color": "#8c5444", "windowStyle": "none"},
+   {"side": "E", "at": [-981.47134, 2303.9], "width": 3.0, "heights": [0, 5.9], "material": "brick_red", "color": "#8c5444", "windowStyle": "none"}
+  ],
+  "canopies": [
+   {"side": "SE", "at": [-984.55, 2308.45], "width": 7.0, "height": 3.3, "depth": 4.4, "fascia": 1.5, "material": "stucco", "color": "#d2c09c", "posts": 0}
+  ],
+  "bands": [
+   {"height": 3.15, "thickness": 0.55, "depth": 0.08, "material": "paint", "color": "#222e52"},
+   {"height": 4.8, "thickness": 0.06, "depth": 0.02, "material": "paint", "color": "#b3a283"}
+  ]
+}}}

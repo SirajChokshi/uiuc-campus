@@ -1,0 +1,164 @@
+{
+ "buildings": {
+  "osm:way/613892709": {
+   "confirmed": [
+    "facade",
+    "height"
+   ],
+   "height": 10.6,
+   "groundFloorHeight": 4.0,
+   "facade": {
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "W": {
+      "windowStyle": "none",
+      "bays": null
+     },
+     "N": {
+      "plinth": {
+       "height": 0
+      },
+      "surround": [
+       "sill"
+      ],
+      "sillHeight": 0.8,
+      "windowHeight": 1.6,
+      "ground": {
+       "windowStyle": "punched",
+       "windowWidth": 1.0,
+       "windowHeight": 1.6,
+       "sillHeight": 1.8,
+       "surround": [
+        "sill"
+       ],
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#f0eee8"
+      }
+     },
+     "E": {
+      "plinth": {
+       "height": 0
+      },
+      "surround": [
+       "sill"
+      ],
+      "sillHeight": 0.8,
+      "windowHeight": 1.6,
+      "ground": {
+       "windowStyle": "punched",
+       "windowWidth": 1.0,
+       "windowHeight": 1.6,
+       "sillHeight": 1.8,
+       "surround": [
+        "sill"
+       ],
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#f0eee8"
+      }
+     },
+     "S": {
+      "plinth": {
+       "height": 0
+      },
+      "surround": [
+       "sill"
+      ],
+      "sillHeight": 0.8,
+      "windowHeight": 1.6,
+      "ground": {
+       "windowStyle": "punched",
+       "windowWidth": 1.0,
+       "windowHeight": 1.6,
+       "sillHeight": 1.8,
+       "surround": [
+        "sill"
+       ],
+       "muntins": [
+        1,
+        2
+       ],
+       "frameColor": "#f0eee8"
+      }
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1664.2,
+      -1258.9
+     ],
+     "yaw": 1.565,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.7,
+     "steps": 1,
+     "inferred": true,
+     "height": 2.4,
+     "door": "glazed_wood",
+     "doorColor": "#6b4630"
+    }
+   ],
+   "panels": [],
+   "canopies": [],
+   "bands": [
+    {
+     "side": "N",
+     "height": 1.55,
+     "thickness": 0.15,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "N",
+     "height": 10.5,
+     "thickness": 0.2,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "E",
+     "height": 1.55,
+     "thickness": 0.15,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "E",
+     "height": 10.5,
+     "thickness": 0.2,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "S",
+     "height": 1.55,
+     "thickness": 0.15,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    },
+    {
+     "side": "S",
+     "height": 10.5,
+     "thickness": 0.2,
+     "depth": 0.05,
+     "material": "cast_stone",
+     "color": "#cfc6b4"
+    }
+   ]
+  }
+ }
+}

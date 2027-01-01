@@ -1,0 +1,47 @@
+{
+ "buildings": {
+  "osm:way/614573875": {
+   "confirmed": ["roof", "entrances"],
+   "front": 3.142,
+   "roof": {
+    "color": "#838482"
+   },
+   "facade": {
+    "color": "#d6c6a5",
+    "trimMaterial": "paint",
+    "trimColor": "#e6e1d6",
+    "plinth": {
+     "height": 0.2
+    }
+   },
+   "entrances": [
+    {
+     "at": [-1639.05, -827.1],
+     "yaw": 3.142,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.0,
+     "height": 2.3,
+     "door": "overhead",
+     "doorColor": "#e6e1d6",
+     "main": true
+    }
+   ],
+   "panels": [
+    {
+     "at": [-1636.15, -830.85],
+     "width": 1.2,
+     "heights": [1.2, 2.2],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.0,
+     "windowHeight": 0.9,
+     "sillHeight": 0.05,
+     "muntins": [2, 2],
+     "surround": ["casing", "sill"],
+     "frameColor": "#f0eee8"
+    }
+   ]
+  }
+ }
+}

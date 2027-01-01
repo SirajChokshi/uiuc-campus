@@ -1,0 +1,69 @@
+{
+ "building": "osm:way/265508795",
+ "trees": [
+  {
+   "id": "t20819",
+   "at": [
+    -205.5,
+    -265.6
+   ]
+  },
+  {
+   "id": "t21664",
+   "at": [
+    -217.6,
+    -267
+   ]
+  }
+ ],
+ "clear": [
+  {
+   "walls": [
+    "S"
+   ],
+   "depth": 2,
+   "what": [
+    "plants",
+    "gas_meter",
+    "gas_bank",
+    "electric_meter",
+    "meter_bank",
+    "power_box",
+    "condenser",
+    "split_ac",
+    "dumpster"
+   ]
+  }
+ ],
+ "cover": [
+  {
+   "surface": "asphalt",
+   "ring": [
+    [
+     -215.2,
+     -269.6
+    ],
+    [
+     -201.9,
+     -270.1
+    ],
+    [
+     -202.0,
+     -262.1
+    ],
+    [
+     -207.8,
+     -261.9
+    ],
+    [
+     -207.7,
+     -257.6
+    ],
+    [
+     -215.2,
+     -257.4
+    ]
+   ]
+  }
+ ]
+}

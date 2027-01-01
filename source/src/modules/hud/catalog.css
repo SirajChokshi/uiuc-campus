@@ -1,0 +1,4 @@
+
+.gc .gc-phone .gc-row.gc-shelf { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+.gc .gc-phone .gc-shelf .gc-chip { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
+.gc .gc-phone .gc-shelf .gc-row-trail::after { content: '›'; margin-left: 10px; opacity: 0.6; }

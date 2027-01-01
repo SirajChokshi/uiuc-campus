@@ -1,0 +1,19 @@
+{
+ "revisions": ["2026-12-29T08:54:26Z", "2026-12-29T09:51:28Z", "2026-12-29T10:20:30Z"],
+ "materials": {"emissive_halls": "far", "window_far": "far"},
+ "far": {
+  "0/emissive_halls": {"glass": [[0, 0, 1, 1]], "keep": [[0.93, 0.48, 0.95, 0.55]], "cell": [6, 12], "lit": 1, "even": true},
+  "1/emissive_halls": {"glass": [[0, 0, 1, 1]], "keep": [[0.93, 0.48, 0.95, 0.55]], "cell": [6, 12], "lit": 1, "even": true},
+  "2/window_far": {"glass": [[0, 0, 1, 1]], "cell": [2.4, 4.8], "even": true, "frame": 0.1, "lit": 1}
+ },
+ "variants": [
+  {
+   "revisions": ["2026-12-29T05:25:40Z"],
+   "materials": {"0/emissive_hall_glass": "far", "window_far": "far"},
+   "far": {
+    "0/emissive_hall_glass": {"glass": [[0, 0, 1, 1]], "keep": [[0.53, 0.93, 0.56, 0.96]], "cell": [6, 12], "lit": 1, "even": true},
+    "2/window_far": {"glass": [[0, 0, 1, 1]], "cell": [2.4, 4.8], "even": true, "frame": 0.1, "lit": 1}
+   }
+  }
+ ]
+}

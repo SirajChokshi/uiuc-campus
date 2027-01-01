@@ -1,0 +1,19 @@
+{"buildings": {"osm:way/904629379": {
+ "parapets": [],
+ "bayWindows": [],
+ "bands": [],
+ "height": 4.2,
+ "facade": {"color":"#dccfc2","trimColor":"#dccfc2","frameColor":"#e8e4da","features":["no_porch","no_cornice"],"bays":null,"sides":{"N":{"color":"#dccfc2","frameColor":"#e8e4da"},"S":{"color":"#dccfc2","frameColor":"#e8e4da"},"W":{"color":"#dccfc2","frameColor":"#e8e4da"}}},
+ "parts": [
+  {"polygon":[[[1045.1,-483.8],[1053.4,-483.8],[1053.4,-473.5],[1045.1,-473.5]]],"minHeight":0,"height":4.2,"levels":1,"kind":"main","facade":{"material":"stucco","color":"#dccfc2","trimMaterial":"paint","trimColor":"#dccfc2","windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"bayWidth":4.5,"sillHeight":1.3,"muntins":[1,2],"surround":["sill"],"frameColor":"#e8e4da","features":["no_porch","no_cornice"],"sides":{"N":{"material":"stucco","color":"#dccfc2","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.3,"bayWidth":3.8,"sillHeight":1.3,"glazing":0.12,"muntins":[1,2],"frameColor":"#e8e4da","features":["no_porch","no_cornice"]},"S":{"material":"stucco","color":"#dccfc2","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.3,"bayWidth":3.8,"sillHeight":1.3,"glazing":0.12,"muntins":[1,2],"frameColor":"#e8e4da","features":["no_porch","no_cornice"]},"W":{"material":"stucco","color":"#dccfc2","windowStyle":"punched","windowWidth":0.8,"windowHeight":1.3,"bayWidth":3.8,"sillHeight":1.3,"glazing":0.12,"muntins":[1,2],"frameColor":"#e8e4da","features":["no_porch","no_cornice"]},"E":{"material":"stucco","color":"#dccfc2","windowStyle":"none","features":["no_porch","no_cornice"]}},"plinth":{"height":0}},"roof":{"shape":"flat","material":"membrane_white","color":"#d4d4d0","parapet":0,"elements":[]}},
+  {"polygon":[[[1053.4,-476.4],[1054.8,-476.4],[1054.8,-473.5],[1053.4,-473.5]]],"minHeight":0,"height":4.2,"levels":1,"kind":"addition","facade":{"material":"stucco","color":"#dccfc2","trimMaterial":"paint","trimColor":"#dccfc2","windowStyle":"punched","windowWidth":0.9,"windowHeight":1.4,"bayWidth":4.5,"sillHeight":1.3,"muntins":[1,2],"surround":["sill"],"frameColor":"#e8e4da","features":["no_porch","no_cornice"],"sides":{"S":{"material":"stucco","color":"#dccfc2","windowStyle":"none"}},"plinth":{"height":0}},"roof":{"shape":"flat","material":"membrane_white","color":"#d4d4d0","parapet":0,"elements":[]}}
+ ],
+ "entrances": [
+  {"at":[1053.9,-477.1],"yaw":-1.571,"main":true,"treatment":"recessed","width":1,"steps":3,"inferred":true,"height":2.1,"door":"wood","doorColor":"#3a3633"}
+ ],
+ "panels": [
+  {"part":1,"side":"E","at":[1054.8,-474.95],"width":2.4,"heights":[1.3,3.2],"material":"stucco","color":"#dccfc2","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":2.1,"windowHeight":1.7,"sillHeight":0.1,"muntins":[2,1],"surround":["sill"],"frameColor":"#e8e4da","glassColor":"#3a4248"},
+  {"part":0,"side":"E","at":[1053.4,-479.4],"width":1.8,"heights":[1.2,2.8],"material":"stucco","color":"#dccfc2","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":1.5,"windowHeight":1.4,"sillHeight":0.1,"muntins":[2,2],"surround":["sill"],"frameColor":"#e8e4da","glassColor":"#3a4248"},
+  {"part":0,"side":"E","at":[1053.4,-482.4],"width":1.1,"heights":[1.2,2.8],"material":"stucco","color":"#dccfc2","windowStyle":"punched","bays":1,"groupSize":1,"widthIsGroup":true,"windowWidth":0.8,"windowHeight":1.4,"sillHeight":0.1,"muntins":[1,2],"surround":["sill"],"frameColor":"#e8e4da","glassColor":"#3a4248"}
+ ]
+}}}

@@ -1,0 +1,37 @@
+{
+ "buildings": {
+  "osm:way/274712213": {
+   "entrances": [
+    {
+     "at": [
+      -652.13,
+      360.3
+     ],
+     "yaw": 3.142,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1.15,
+     "height": 2.2,
+     "door": "wood",
+     "doorColor": "#9c3438",
+     "steps": 4,
+     "ramp": true
+    },
+    {
+     "at": [
+      -638.5,
+      354.1
+     ],
+     "yaw": -1.571,
+     "treatment": "stoop",
+     "width": 1.1,
+     "height": 2.2,
+     "door": "wood",
+     "doorColor": "#9c3438",
+     "steps": 4,
+     "inferred": true
+    }
+   ]
+  }
+ }
+}

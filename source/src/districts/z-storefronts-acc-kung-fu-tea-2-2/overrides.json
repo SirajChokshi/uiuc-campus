@@ -1,0 +1,83 @@
+{
+ "businesses": {
+  "kung-fu-tea-2": {
+   "detail": {
+    "exactBays": {
+     "openings": "s0.75 g1.8 g2 g0.6 d1.2 s0.6",
+     "kick": 0.3,
+     "head": 2.85,
+     "doorH": 2.2,
+     "awningLift": 0.6,
+     "transoms": [
+      2,
+      2,
+      1
+     ],
+     "transomFill": "#eee8e4",
+     "transomMark": "#c8505a",
+     "handle": "left",
+     "arch": true,
+     "signX": 2.7,
+     "posters": [
+      [
+       {
+        "text": "Mango Green Tea",
+        "bg": "#3f8fc8",
+        "ink": "#ffffff",
+        "accent": "#f2d45a",
+        "design": 0,
+        "cups": [
+         "#6f9a3a",
+         "#f0a030",
+         "#e8604a",
+         "#e8c48a"
+        ]
+       }
+      ],
+      [
+       {
+        "text": "Hello Urbana!",
+        "bg": "#c8203a",
+        "ink": "#ffffff",
+        "accent": "#f2d45a",
+        "design": 1,
+        "cups": [
+         "#f2d45a",
+         "#e8d8b8",
+         "#8ec6e6",
+         "#eaa0b4"
+        ]
+       }
+      ],
+      [
+       {
+        "text": "Honey Oolong Tea",
+        "bg": "#b3202e",
+        "ink": "#ffffff",
+        "accent": "#f0a030",
+        "design": 0
+       },
+       {
+        "text": "Kung Fu Milk Tea",
+        "bg": "#f4f0ea",
+        "ink": "#b3202e",
+        "accent": "#8a5a3a",
+        "design": 0
+       }
+      ]
+     ],
+     "suite": "Suite D"
+    },
+    "frame": "#5e1f22",
+    "signW": 3.6,
+    "art": "kung-fu-tea-urbana",
+    "runs": null,
+    "skipFixtures": [
+     "sf_sixth_st_kung_fu_tea_gregory",
+     "awning",
+     "prop_front_awning_dome"
+    ]
+   }
+  }
+ }
+}

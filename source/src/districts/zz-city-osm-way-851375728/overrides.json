@@ -1,0 +1,39 @@
+{
+ "buildings": {
+  "osm:way/851375728": {
+   "height": 2.9,
+   "levels": 1,
+   "floorHeight": 2.9,
+   "groundFloorHeight": 2.9,
+   "front": 3.1416,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.4,
+    "yaw": 1.5708,
+    "color": "#8e9090",
+    "material": "roof_shingle",
+    "parapet": 0
+   },
+   "facade": {
+    "windowHeight": 1.25,
+    "sillHeight": 0.95,
+    "bays": 5
+   },
+   "entrances": [
+    {
+     "at": [
+      -1583.6,
+      828.0
+     ],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

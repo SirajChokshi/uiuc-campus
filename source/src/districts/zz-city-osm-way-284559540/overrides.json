@@ -1,0 +1,44 @@
+{
+ "buildings": {
+  "osm:way/284559540": {
+   "entrances": [
+    {
+     "at": [-1321.6, -1389.8],
+     "yaw": -3.142,
+     "name": "Planted",
+     "kind": "storefront",
+     "treatment": "flush",
+     "width": 2.2,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.4,
+     "door": "glass",
+     "main": true
+    },
+    {
+     "at": [-1340.6, -1389.8],
+     "yaw": -3.142,
+     "name": "Complete Care Pharmacy",
+     "kind": "storefront",
+     "treatment": "recessed",
+     "width": 1,
+     "steps": 0,
+     "inferred": true,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [-1322.6, -1429.45],
+     "yaw": -1.571,
+     "name": "Residents entrance",
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.3,
+     "steps": 0,
+     "door": "glass",
+     "doorColor": "#8c8a84"
+    }
+   ]
+  }
+ }
+}

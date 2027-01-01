@@ -1,0 +1,5 @@
+{
+ "revisions": [5],
+ "materials": {"2/emissive_always_far": "far"},
+ "far": {"2/emissive_always_far": {"glass": [[0, -1, 4, 0]], "lit": 1, "gain": 0.8}}
+}

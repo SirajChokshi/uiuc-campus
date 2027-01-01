@@ -1,0 +1,272 @@
+{
+ "buildings": {
+  "osm:way/618856550": {
+   "confirmed": [
+    "roof",
+    "facade"
+   ],
+   "style": "midcentury_apartment",
+   "roof": {
+    "shape": "gabled",
+    "material": "roof_shingle",
+    "color": "#6b6862",
+    "overhang": 0.45,
+    "height": 1.2,
+    "yaw": -0.013,
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_red",
+    "color": "#74493a",
+    "trimColor": "#b9b3a8",
+    "windowStyle": "punched",
+    "windowWidth": 0.9,
+    "windowHeight": 1.6,
+    "bayWidth": 4.4,
+    "sillHeight": 0.75,
+    "bays": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "muntins": [
+     1,
+     2
+    ],
+    "glazing": 0.16,
+    "surround": [],
+    "frameColor": "#d6d3cb",
+    "features": [
+     "no_cornice",
+     "no_sign"
+    ],
+    "plinth": {
+     "height": 0
+    }
+   },
+   "balconies": [],
+   "absent": [
+    "hvac"
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        -1581.2,
+        -0.5
+       ],
+       [
+        -1580.96,
+        -30.549
+       ],
+       [
+        -1576.31,
+        -30.512
+       ],
+       [
+        -1576.328,
+        -28.262
+       ],
+       [
+        -1568.778,
+        -28.202
+       ],
+       [
+        -1568.805,
+        -24.802
+       ],
+       [
+        -1567.205,
+        -24.789
+       ],
+       [
+        -1567.23,
+        -21.689
+       ],
+       [
+        -1568.83,
+        -21.702
+       ],
+       [
+        -1568.867,
+        -17.102
+       ],
+       [
+        -1566.867,
+        -17.086
+       ],
+       [
+        -1566.887,
+        -14.586
+       ],
+       [
+        -1568.887,
+        -14.602
+       ],
+       [
+        -1568.983,
+        -2.602
+       ],
+       [
+        -1576.533,
+        -2.663
+       ],
+       [
+        -1576.55,
+        -0.463
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 9.4,
+     "kind": "main",
+     "levels": 3,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#6b6862",
+      "overhang": 0.45,
+      "height": 1.2,
+      "yaw": -0.013,
+      "elements": []
+     }
+    }
+   ],
+   "panels": [
+    {
+     "at": [
+      -1568.935,
+      -8.602
+     ],
+     "width": 12.0,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1568.97,
+      -4.202
+     ],
+     "width": 1.8,
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.6,
+     "sillHeight": 0.75,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#d6d3cb"
+    },
+    {
+     "at": [
+      -1566.877,
+      -15.836
+     ],
+     "width": 2.5,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1567.218,
+      -23.239
+     ],
+     "width": 3.1,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1567.218,
+      -23.239
+     ],
+     "width": 1.8,
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.6,
+     "sillHeight": 0.75,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#d6d3cb"
+    },
+    {
+     "at": [
+      -1568.792,
+      -26.502
+     ],
+     "width": 3.4,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1568.792,
+      -26.502
+     ],
+     "width": 1.8,
+     "bays": 1,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.6,
+     "sillHeight": 0.75,
+     "muntins": [
+      1,
+      2
+     ],
+     "surround": [],
+     "frameColor": "#d6d3cb"
+    },
+    {
+     "at": [
+      -1567.887,
+      -14.594
+     ],
+     "width": 2.0,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1567.867,
+      -17.094
+     ],
+     "width": 2.0,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1568.03,
+      -21.695
+     ],
+     "width": 1.6,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1568.005,
+      -24.795
+     ],
+     "width": 1.6,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1576.541,
+      -1.563
+     ],
+     "width": 2.2,
+     "windowStyle": "none"
+    },
+    {
+     "at": [
+      -1576.319,
+      -29.387
+     ],
+     "width": 2.25,
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

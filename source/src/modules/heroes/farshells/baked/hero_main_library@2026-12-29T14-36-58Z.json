@@ -1,0 +1,23 @@
+{
+ "hero": "hero_main_library",
+ "revision": "2026-12-29T14:36:58Z",
+ "level": 2,
+ "file": "modules/farshells/hero_main_library@2026-12-29T14-36-58Z.bin",
+ "bytes": 277409,
+ "print": {
+  "tris": 1652,
+  "box": [
+   -62.7,
+   -4.5,
+   -48.64,
+   67.97,
+   30.4,
+   48.7
+  ],
+  "area": 38084.4
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_main_library model (2026-12-29T14:36:58Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

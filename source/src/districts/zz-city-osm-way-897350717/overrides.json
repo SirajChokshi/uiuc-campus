@@ -1,0 +1,150 @@
+{
+ "buildings": {
+  "osm:way/897350717": {
+   "height": 5.9,
+   "levels": 2,
+   "roof": {
+    "shape": "hipped",
+    "height": 2.4,
+    "material": "roof_shingle",
+    "color": "#56606a",
+    "overhang": 0.45,
+    "variant": null,
+    "yaw": 1.571,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1104.4,
+        503.2
+       ],
+       [
+        1104.4,
+        493.9
+       ],
+       [
+        1115.8,
+        493.9
+       ],
+       [
+        1115.8,
+        503.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.9,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "height": 2.4,
+      "material": "roof_shingle",
+      "color": "#56606a",
+      "overhang": 0.45,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1108.0,
+         498.5
+        ]
+       }
+      ]
+     },
+     "levels": 2,
+     "facade": {
+      "sides": {
+       "S": {
+        "bays": 3,
+        "top": {
+         "sillHeight": 1.05,
+         "windowHeight": 1.45
+        }
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1115.8,
+        503.2
+       ],
+       [
+        1115.8,
+        493.9
+       ],
+       [
+        1119,
+        493.9
+       ],
+       [
+        1119,
+        503.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.3,
+     "kind": "addition",
+     "roof": {
+      "shape": "hipped",
+      "height": 0.9,
+      "material": "roof_shingle",
+      "color": "#56606a",
+      "overhang": 0.3,
+      "yaw": 0
+     },
+     "levels": 1
+    }
+   ],
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.2,
+    "windowHeight": 1.55,
+    "bayWidth": 3.6,
+    "sillHeight": 0.85,
+    "muntins": [
+     3,
+     4
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "color": "#bcc6cc",
+    "trimColor": "#f2f2ee",
+    "frameColor": "#f4f4f0",
+    "features": []
+   },
+   "entrances": [
+    {
+     "at": [
+      1110.1,
+      503.7
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#e8e8e4"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null
+  }
+ }
+}

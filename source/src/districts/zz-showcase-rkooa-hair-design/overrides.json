@@ -1,0 +1,7 @@
+{
+  "buildings": {
+    "osm:way/304025086": {
+      "entrances": [{ "at": [-388.5, -318.6], "yaw": -3.142, "main": true, "name": "Rkooa Hair Design", "treatment": "flush", "width": 1, "height": 2.3, "door": "glass" }]
+    }
+  }
+}

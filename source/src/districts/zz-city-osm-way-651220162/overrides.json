@@ -1,0 +1,121 @@
+{
+ "buildings": {
+  "osm:way/651220162": {
+   "height": 3.8,
+   "roof": {
+    "color": "#44474a"
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        979.2,
+        -674.1
+       ],
+       [
+        973.81,
+        -649.69
+       ],
+       [
+        985.11,
+        -647.19
+       ],
+       [
+        990.5,
+        -671.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.8,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 3.3,
+      "yaw": -1.788,
+      "material": "roof_shingle",
+      "color": "#44474a",
+      "overhang": 0.4
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        974.93,
+        -654.56
+       ],
+       [
+        971.85,
+        -640.59
+       ],
+       [
+        983.05,
+        -638.12
+       ],
+       [
+        986.13,
+        -652.09
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.5,
+     "kind": "wing",
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.7,
+      "yaw": 2.924,
+      "material": "roof_shingle",
+      "color": "#44474a",
+      "overhang": 0.4
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      975.8,
+      -661.1
+     ],
+     "yaw": 1.353,
+     "main": true,
+     "treatment": "canopy",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#2c4434"
+    },
+    {
+     "at": [
+      972.7,
+      -647.2
+     ],
+     "yaw": 1.353,
+     "treatment": "canopy",
+     "width": 1,
+     "steps": 2,
+     "inferred": true,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#2c4434"
+    }
+   ],
+   "gables": [
+    {
+     "part": 0,
+     "side": "W",
+     "windowStyle": "paired",
+     "windowWidth": 1.6,
+     "windowHeight": 1.1,
+     "sillHeight": 0.6
+    }
+   ]
+  }
+ }
+}

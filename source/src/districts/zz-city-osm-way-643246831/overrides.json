@@ -1,0 +1,185 @@
+{
+ "buildings": {
+  "osm:way/643246831": {
+   "confirmed": [
+    "facade",
+    "levels",
+    "front"
+   ],
+   "height": 4.0,
+   "levels": 1,
+   "roof": {
+    "shape": "flat",
+    "material": "concrete",
+    "color": "#b4b1aa",
+    "parapet": 1.1
+   },
+   "facade": {
+    "material": "concrete",
+    "color": "#c6c2ba",
+    "trimMaterial": "concrete",
+    "trimColor": "#c6c2ba",
+    "accent": null,
+    "windowStyle": "ribbon",
+    "windowWidth": 10,
+    "windowHeight": 1.2,
+    "sillHeight": 1.5,
+    "bayWidth": 11.5,
+    "glazing": null,
+    "frameColor": "#c6c2ba",
+    "glassColor": "#26282a",
+    "features": [
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1106.59,
+        -897.81
+       ],
+       [
+        1215.51,
+        -891.52
+       ],
+       [
+        1217.64,
+        -928.46
+       ],
+       [
+        1108.72,
+        -934.75
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.0,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#b4b1aa",
+      "parapet": 1.1
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1099.9,
+        -898.2
+       ],
+       [
+        1106.59,
+        -897.81
+       ],
+       [
+        1107.28,
+        -909.69
+       ],
+       [
+        1100.59,
+        -910.08
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 13.0,
+     "kind": "stair_tower",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#c8c6c0",
+      "parapet": 0.4
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#d6a083",
+      "trimMaterial": "concrete",
+      "trimColor": "#c6c2ba",
+      "windowStyle": "none",
+      "features": []
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1215.55,
+        -892.32
+       ],
+       [
+        1218.85,
+        -892.13
+       ],
+       [
+        1219.26,
+        -899.22
+       ],
+       [
+        1215.96,
+        -899.41
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.2,
+     "kind": "stair_tower",
+     "roof": {
+      "shape": "flat",
+      "material": "concrete",
+      "color": "#c8c6c0",
+      "parapet": 0.4
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#d6a083",
+      "trimMaterial": "concrete",
+      "trimColor": "#c6c2ba",
+      "windowStyle": "none",
+      "features": []
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1217.49,
+      -925.77
+     ],
+     "yaw": -1.628,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.4,
+     "height": 2.2,
+     "door": "glass"
+    },
+    {
+     "at": [
+      1217.1,
+      -919.08
+     ],
+     "yaw": -1.628,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 6.5,
+     "height": 2.6
+    },
+    {
+     "at": [
+      1216.23,
+      -904.1
+     ],
+     "yaw": -1.628,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 6.5,
+     "height": 2.6
+    }
+   ]
+  }
+ }
+}

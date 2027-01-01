@@ -1,0 +1,155 @@
+{
+ "buildings": {
+  "osm:way/897350731": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "height": 6.2,
+   "floorHeight": 3.1,
+   "groundFloorHeight": 3.3,
+   "columns": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.4,
+    "yaw": 0,
+    "color": "#5c4a40"
+   },
+   "facade": {
+    "sillHeight": 1.0,
+    "windowHeight": 1.4,
+    "sides": {
+     "N": {
+      "bays": 2
+     },
+     "S": {
+      "bays": 2
+     }
+    }
+   },
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 0.8,
+     "windowHeight": 0.8
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1469.3,
+        247.5
+       ],
+       [
+        1478.6,
+        247.5
+       ],
+       [
+        1478.6,
+        257.1
+       ],
+       [
+        1469.3,
+        257.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.4,
+      "material": "roof_shingle",
+      "color": "#5c4a40",
+      "overhang": 0.5,
+      "elements": [
+       {
+        "kind": "solar",
+        "at": [
+         1471.2,
+         251.6
+        ]
+       },
+       {
+        "kind": "solar",
+        "at": [
+         1471.2,
+         254.9
+        ]
+       },
+       {
+        "kind": "chimney",
+        "at": [
+         1476.6,
+         255.6
+        ]
+       }
+      ],
+      "yaw": 0
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1466.6,
+        250.0
+       ],
+       [
+        1469.3,
+        250.0
+       ],
+       [
+        1469.3,
+        256.6
+       ],
+       [
+        1466.6,
+        256.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "height": 0.6,
+      "material": "roof_shingle",
+      "color": "#5c4a40",
+      "overhang": 0.3,
+      "elements": [],
+      "slopeYaw": 1.5708
+     },
+     "facade": {
+      "windowStyle": "punched",
+      "groupSize": 1,
+      "bays": 2,
+      "bayWidth": 3,
+      "sillHeight": 0.9
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1479.1,
+      254.3
+     ],
+     "yaw": -1.5708,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 2,
+     "height": 2.05,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

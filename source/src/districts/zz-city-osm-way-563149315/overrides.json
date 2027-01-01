@@ -1,0 +1,198 @@
+{
+ "buildings": {
+  "osm:way/563149315": {
+   "confirmed": ["facade"],
+   "kind": "utility",
+   "height": 7.3,
+   "floorHeight": null,
+   "levels": 1,
+   "roof": {
+    "shape": "flat",
+    "material": "roof_membrane",
+    "color": "#a9a9a8",
+    "parapet": 0,
+    "overhang": 0,
+    "elements": []
+   },
+   "facade": {
+    "material": "paint",
+    "color": "#a8987c",
+    "trimMaterial": "paint",
+    "trimColor": "#a8987c",
+    "windowStyle": "none",
+    "features": ["no_cornice", "no_clutter", "no_sign"]
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[-1289.3, 1160.5], [-1272.3, 1160.2], [-1272, 1185.5], [-1289, 1185.7]]
+     ],
+     "minHeight": 5.0,
+     "height": 7.1,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#a9a9a8",
+      "parapet": 0.25,
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "paint",
+      "color": "#a8987c",
+      "trimMaterial": "paint",
+      "trimColor": "#a8987c",
+      "windowStyle": "none",
+      "features": ["no_cornice", "no_clutter", "no_sign"]
+     }
+    },
+    {
+     "polygon": [
+      [[-1288.6, 1161.0], [-1272.9, 1161.0], [-1272.9, 1167.0], [-1288.6, 1167.0]]
+     ],
+     "minHeight": 0,
+     "height": 5.0,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#a9a9a8",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7a4a3a",
+      "windowStyle": "none",
+      "trimColor": "#4a3a32",
+      "plinth": {
+       "height": 0
+      }
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-1289.1, 1164.0],
+     "yaw": 1.571,
+     "main": true,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.4,
+     "door": "overhead",
+     "doorColor": "#3a3632"
+    },
+    {
+     "at": [-1272.4, 1164.0],
+     "yaw": -1.571,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 3.6,
+     "height": 3.4,
+     "door": "overhead",
+     "doorColor": "#3a3632"
+    }
+   ],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "order": "plain_round",
+     "at": [-1288.4, 1173.0],
+     "yaw": 1.571,
+     "count": 2,
+     "spacing": 6.5,
+     "height": 4.9,
+     "diameter": 0.7,
+     "material": "concrete",
+     "color": "#a9a8a4"
+    },
+    {
+     "kind": "pilotis",
+     "order": "plain_round",
+     "at": [-1273, 1173.0],
+     "yaw": -1.571,
+     "count": 2,
+     "spacing": 6.5,
+     "height": 4.9,
+     "diameter": 0.7,
+     "material": "concrete",
+     "color": "#a9a8a4"
+    },
+    {
+     "kind": "pilotis",
+     "order": "plain_round",
+     "at": [-1280.6, 1185.0],
+     "yaw": 3.1416,
+     "count": 2,
+     "spacing": 15.4,
+     "height": 4.9,
+     "diameter": 0.7,
+     "material": "concrete",
+     "color": "#a9a8a4"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "W",
+     "at": [-1289.2, 1167.6],
+     "width": 9.6,
+     "heights": [5.55, 6.75],
+     "depth": -0.12,
+     "material": "paint",
+     "color": "#9a8a70",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "W",
+     "at": [-1289.2, 1178.6],
+     "width": 9.6,
+     "heights": [5.55, 6.75],
+     "depth": -0.12,
+     "material": "paint",
+     "color": "#9a8a70",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "E",
+     "at": [-1272.15, 1167.4],
+     "width": 9.6,
+     "heights": [5.55, 6.75],
+     "depth": -0.12,
+     "material": "paint",
+     "color": "#9a8a70",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "E",
+     "at": [-1272.15, 1178.4],
+     "width": 9.6,
+     "heights": [5.55, 6.75],
+     "depth": -0.12,
+     "material": "paint",
+     "color": "#9a8a70",
+     "windowStyle": "none"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "at": [-1280.8, 1160.35],
+     "width": 13.5,
+     "heights": [5.55, 6.75],
+     "depth": -0.12,
+     "material": "paint",
+     "color": "#9a8a70",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

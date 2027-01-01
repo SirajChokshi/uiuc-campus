@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/904629373": {
+ "height": 9.5,
+ "levels": 3,
+ "floorHeight": null,
+ "groundFloorHeight": null,
+ "style": "residential_vernacular",
+ "entrances": [
+  {"at":[1001.9,-482.6],"yaw":-3.142,"main":true,"treatment":"stoop","width":1,"steps":2,"inferred":true,"height":2.1,"door":"wood"}
+ ],
+ "roof": {"shape":"hipped","height":3.0,"yaw":1.571,"color":"#5a5652","overhang":0.6,"elements":[]},
+ "facade": {"features":["no_porch"],"trimColor":"#e6e2d8","windowStyle":"paired","glazing":null,"groupSize":2,"widthIsGroup":true,"windowWidth":1.8,"windowHeight":1.4,"bayWidth":4.2,"sillHeight":0.9,"muntins":[1,2]}
+}}}

@@ -1,0 +1,129 @@
+{
+ "buildings": {
+  "osm:way/904620332": {
+   "facade": {
+    "windowsAboveCover": true,
+    "windowStyle": "punched",
+    "windowWidth": 1.5,
+    "windowHeight": 1.2,
+    "bayWidth": 4.2,
+    "muntins": [
+     1,
+     2
+    ],
+    "glazing": null
+   },
+   "height": 3.0,
+   "levels": 1,
+   "floorHeight": null,
+   "roof": {
+    "shape": "skillion",
+    "height": 3.0,
+    "yaw": -1.571,
+    "color": "#7a6a60",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1234.1,
+        866.8
+       ],
+       [
+        1250.2,
+        866.8
+       ],
+       [
+        1250.2,
+        874.6
+       ],
+       [
+        1234.1,
+        874.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.0,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "height": 3.0,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#7a6a60",
+      "overhang": 0.4,
+      "slopeYaw": 0,
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         1243.3,
+         873.2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        1234.1,
+        874.6
+       ],
+       [
+        1250.2,
+        874.6
+       ],
+       [
+        1250.2,
+        880.6
+       ],
+       [
+        1234.1,
+        880.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "kind": "main",
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "height": 2.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "color": "#7a6a60",
+      "overhang": 0.4,
+      "slopeYaw": -3.142,
+      "elements": []
+     }
+    }
+   ],
+   "confirmed": [
+    "roof.height"
+   ],
+   "entrances": [
+    {
+     "at": [
+      1240.5,
+      866.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "hero": "hero_illinois_terminal",
+ "revision": "2026-12-29T07:39:22Z",
+ "level": 2,
+ "file": "modules/farshells/hero_illinois_terminal@2026-12-29T07-39-22Z.bin",
+ "bytes": 191325,
+ "print": {
+  "tris": 3977,
+  "box": [
+   -22.93,
+   -2.8,
+   -32.05,
+   22.71,
+   27.5,
+   35.44
+  ],
+  "area": 12040
+ },
+ "license": {
+  "license": "CC0-1.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_illinois_terminal model (2026-12-29T07:39:22Z) of the game's asset library, whose credits list its parts"
+ }
+}

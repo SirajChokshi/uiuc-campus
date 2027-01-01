@@ -1,0 +1,16 @@
+{
+  "buildings": {
+    "osm:way/546424245": {
+      "entrances": [
+        {"at": [-1395.4, 46.5], "yaw": -1.571, "main": true, "name": "The Upper Bout", "kind": "storefront", "treatment": "awning", "width": 1.9, "steps": 0, "height": 2.4, "door": "glass", "canopy": {"color": "#2a2a2c"}},
+        {"at": [-1414.6, 67.8], "yaw": -3.142, "name": "Vape Vault", "kind": "storefront", "treatment": "awning", "width": 1.8, "steps": 0, "height": 2.3, "door": "glass", "ramp": true, "canopy": {"color": "#46332a", "width": 4}},
+        {"at": [-1453, 39.5], "yaw": 1.571, "name": "Titan Games", "kind": "storefront", "width": 1.9, "steps": 0, "height": 2.2, "door": "glass", "doorColor": "#2a2a2c"}
+      ],
+      "signs": [
+        {"text": "UPPER BOUT", "style": "window", "color": "#eeeeea", "background": "#2b2a2a", "yaw": -1.571, "width": 0.7, "height": 1, "mountHeight": 0.9, "font": "condensed"},
+        {"text": "TITAN GAMES", "style": "wall_sign", "color": "#ffffff", "background": "#5a5680", "yaw": 1.571, "width": 3.8, "height": 1, "mountHeight": 2.7},
+        {"text": "Vape Vault", "style": "window", "color": "#f0eef4", "background": "#6f6a8a", "yaw": -3.142, "width": 1.7, "height": 2.1, "mountHeight": 0.1, "font": "script", "at": [-1414.5, 67.3]}
+      ]
+    }
+  }
+}

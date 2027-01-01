@@ -1,0 +1,50 @@
+{
+ "buildings": {
+  "overture:334_872": {
+   "height": 3.3,
+   "floorHeight": 3.1,
+   "roof": {
+    "shape": "flat",
+    "material": "concrete",
+    "color": "#b0b1ad",
+    "parapet": 0,
+    "eaves": {
+     "depth": 0.15,
+     "thickness": 0.25,
+     "material": "concrete",
+     "color": "#a8a296"
+    }
+   },
+   "facade": {
+    "material": "precast_concrete",
+    "color": "#b3a893",
+    "features": [
+     "no_clutter",
+     "no_sign"
+    ],
+    "plinth": {
+     "material": "concrete",
+     "color": "#9a968e",
+     "height": 0.25
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      334.1,
+      876.3
+     ],
+     "yaw": -3.117,
+     "main": true,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#8d8a80",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

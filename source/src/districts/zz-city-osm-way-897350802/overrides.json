@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/897350802": {
+   "style": "residential_vernacular",
+   "height": 6.0,
+   "roof": {
+    "variant": null,
+    "shape": "gabled",
+    "height": 2.9,
+    "material": "roof_shingle",
+    "color": "#6c6c6c",
+    "overhang": 0.45,
+    "elements": [
+     {
+      "kind": "solar",
+      "at": [1324.35, 241.0]
+     }
+    ],
+    "yaw": 1.5708
+   }
+  }
+ }
+}

@@ -1,0 +1,948 @@
+{
+ "remove": [
+  "osm:way/1446788061"
+ ],
+ "buildings": {
+  "osm:way/899305029": {
+   "panels": [],
+   "facade": {
+    "weathering": 0.1,
+    "material": "cast_stone_smooth",
+    "color": "#f0ebe0",
+    "sides": {
+     "E": {
+      "material": "brick_wirecut",
+      "color": "#96503e"
+     }
+    }
+   },
+   "name": "ISR Dining Center",
+   "entrances": [
+    {
+     "at": [
+      498.4,
+      -221.5
+     ],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 6,
+     "height": 2.2,
+     "door": "glass",
+     "name": "ISR south lobby",
+     "steps": 0,
+     "doorColor": "#ebe9e2"
+    },
+    {
+     "at": [
+      481.5,
+      -241.9
+     ],
+     "yaw": 1.571,
+     "name": "Accessible side door",
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass"
+    },
+    {
+     "at": [
+      445.5,
+      -309
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [
+      486.3,
+      -316.11
+     ],
+     "yaw": 0,
+     "name": "Green Street entrance",
+     "treatment": "flush",
+     "width": 3.2,
+     "height": 2.6,
+     "door": "glass",
+     "doorColor": "#c9cdcf"
+    },
+    {
+     "at": [
+      455.4,
+      -243.9
+     ],
+     "yaw": -3.142,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [
+      445.5,
+      -262.4
+     ],
+     "yaw": 1.571,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [
+      437.2,
+      -272.8
+     ],
+     "yaw": -3.142,
+     "treatment": "flush"
+    },
+    {
+     "at": [
+      431.9,
+      -272.8
+     ],
+     "yaw": -3.142,
+     "treatment": "flush"
+    },
+    {
+     "at": [
+      425.6,
+      -309.2
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.2,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [
+      440.1,
+      -305.4
+     ],
+     "yaw": -1.571
+    },
+    {
+     "at": [
+      506.5,
+      -294.9
+     ],
+     "yaw": -1.571
+    }
+   ],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        481.4,
+        -246.8
+       ],
+       [
+        481.62,
+        -231.1
+       ],
+       [
+        492.5,
+        -231.1
+       ],
+       [
+        492.5,
+        -244.477
+       ],
+       [
+        506.27,
+        -244.45
+       ],
+       [
+        505.58,
+        -316.3
+       ],
+       [
+        445.17,
+        -315.7
+       ],
+       [
+        445.3,
+        -305.5
+       ],
+       [
+        439.45,
+        -305.4
+       ],
+       [
+        439.45,
+        -276.9
+       ],
+       [
+        445.6,
+        -276.9
+       ],
+       [
+        445.88,
+        -246.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 8.3,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e6e4",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "sides": {
+       "N": {
+        "material": "glass",
+        "color": "#8d9a9c",
+        "frameColor": "#c9cdcf",
+        "windowStyle": "curtain",
+        "windowWidth": 1.1,
+        "windowHeight": 3.9,
+        "bayWidth": 1.1,
+        "sillHeight": 0.1,
+        "muntins": [
+         1,
+         2
+        ]
+       },
+       "S": {
+        "material": "glass",
+        "color": "#8d9a9c",
+        "frameColor": "#c9cdcf",
+        "windowStyle": "curtain",
+        "windowWidth": 1.5,
+        "windowHeight": 3.7,
+        "bayWidth": 1.5,
+        "sillHeight": 0.2
+       },
+       "W": {
+        "material": "glass",
+        "color": "#8d9a9c",
+        "frameColor": "#c9cdcf",
+        "windowStyle": "curtain",
+        "windowWidth": 1.5,
+        "windowHeight": 3.7,
+        "bayWidth": 1.5,
+        "sillHeight": 0.2
+       }
+      }
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        439.45,
+        -276.9
+       ],
+       [
+        445.6,
+        -276.9
+       ],
+       [
+        445.9,
+        -244.3
+       ],
+       [
+        455.4,
+        -244.2
+       ],
+       [
+        481.4,
+        -244.5
+       ],
+       [
+        481.62,
+        -231.1
+       ],
+       [
+        492.5,
+        -231.1
+       ],
+       [
+        492.5,
+        -244.477
+       ],
+       [
+        506.27,
+        -244.45
+       ],
+       [
+        505.5,
+        -321.1
+       ],
+       [
+        445.1,
+        -320.5
+       ],
+       [
+        445.3,
+        -305.5
+       ],
+       [
+        439.45,
+        -305.4
+       ]
+      ]
+     ],
+     "minHeight": 8.3,
+     "height": 8.9,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e2e6e4",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#ecebe6"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        439.4,
+        -305.4
+       ],
+       [
+        439.4,
+        -308.9
+       ],
+       [
+        424,
+        -308.8
+       ],
+       [
+        424.3,
+        -273.4
+       ],
+       [
+        439.45,
+        -273.5
+       ],
+       [
+        439.45,
+        -305.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.5,
+     "kind": "wing",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#b9bfb5"
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#7e4a3c",
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ]
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        492.5,
+        -244.477
+       ],
+       [
+        492.5,
+        -225.612
+       ],
+       [
+        491.6,
+        -225.6
+       ],
+       [
+        491.7,
+        -221.1
+       ],
+       [
+        506.5,
+        -221.2
+       ],
+       [
+        506.27,
+        -244.45
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 7.1,
+     "kind": "connector",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#8a8a88"
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#9a5444",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#eeeeea",
+      "frameColor": "#e6e6e2",
+      "windowStyle": "punched",
+      "windowWidth": 2.6,
+      "windowHeight": 2.8,
+      "bayWidth": 4.4,
+      "sillHeight": 0.4
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        450.5,
+        -315.4
+       ],
+       [
+        455,
+        -315.4
+       ],
+       [
+        455,
+        -305.7
+       ],
+       [
+        450.5,
+        -305.7
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        458.3,
+        -315.6
+       ],
+       [
+        476,
+        -315.6
+       ],
+       [
+        476,
+        -306.9
+       ],
+       [
+        458.3,
+        -306.9
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        489.2,
+        -316.3
+       ],
+       [
+        497.9,
+        -316.3
+       ],
+       [
+        497.9,
+        -310.8
+       ],
+       [
+        496.1,
+        -310.6
+       ],
+       [
+        496.2,
+        -307.5
+       ],
+       [
+        498.1,
+        -307.4
+       ],
+       [
+        498.3,
+        -294.1
+       ],
+       [
+        489.6,
+        -293.9
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        450.6,
+        -300.2
+       ],
+       [
+        455,
+        -300.2
+       ],
+       [
+        455,
+        -291.3
+       ],
+       [
+        450.6,
+        -291.3
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        458.3,
+        -302.6
+       ],
+       [
+        473.5,
+        -302.8
+       ],
+       [
+        473.7,
+        -300.6
+       ],
+       [
+        476.2,
+        -300.6
+       ],
+       [
+        476.5,
+        -286.2
+       ],
+       [
+        458.4,
+        -286.1
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        465.7,
+        -282.5
+       ],
+       [
+        476.7,
+        -282.6
+       ],
+       [
+        476.8,
+        -275.6
+       ],
+       [
+        471.3,
+        -275.5
+       ],
+       [
+        471.2,
+        -273
+       ],
+       [
+        465.7,
+        -272.9
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        451,
+        -275.8
+       ],
+       [
+        456.6,
+        -275.8
+       ],
+       [
+        456.6,
+        -271.2
+       ],
+       [
+        451,
+        -271.2
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        460.5,
+        -272.3
+       ],
+       [
+        476.8,
+        -272.4
+       ],
+       [
+        476.9,
+        -256.9
+       ],
+       [
+        473.5,
+        -256.8
+       ],
+       [
+        473.3,
+        -258.5
+       ],
+       [
+        471.9,
+        -258.5
+       ],
+       [
+        471.7,
+        -263.4
+       ],
+       [
+        454.6,
+        -263.2
+       ],
+       [
+        454.6,
+        -266.6
+       ],
+       [
+        458.6,
+        -266.7
+       ],
+       [
+        458.6,
+        -270.6
+       ],
+       [
+        460.4,
+        -270.8
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        451.2,
+        -258.9
+       ],
+       [
+        455.8,
+        -258.9
+       ],
+       [
+        455.9,
+        -255.9
+       ],
+       [
+        459.3,
+        -256
+       ],
+       [
+        459.3,
+        -258.7
+       ],
+       [
+        467.8,
+        -258.9
+       ],
+       [
+        468.3,
+        -257.8
+       ],
+       [
+        469.6,
+        -257.8
+       ],
+       [
+        469.7,
+        -258.9
+       ],
+       [
+        471.3,
+        -258.9
+       ],
+       [
+        471.3,
+        -252.6
+       ],
+       [
+        451.3,
+        -252.3
+       ]
+      ]
+     ],
+     "minHeight": 8.9,
+     "height": 9.22,
+     "kind": "other",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "green_roof",
+      "color": "#6f7d4c",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "windowStyle": "none",
+      "features": [
+       "no_clutter"
+      ],
+      "material": "metal_panel",
+      "color": "#cfcfca"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        483.947,
+        -231.1
+       ],
+       [
+        484.1,
+        -225.5
+       ],
+       [
+        491.6,
+        -225.6
+       ],
+       [
+        492.5,
+        -225.612
+       ],
+       [
+        492.5,
+        -231.1
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.6,
+     "kind": "connector",
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "color": "#8a8a88"
+     },
+     "facade": {
+      "material": "brick_red",
+      "color": "#9a5444",
+      "trimMaterial": "metal_panel",
+      "trimColor": "#eeeeea",
+      "frameColor": "#e6e6e2",
+      "windowStyle": "punched",
+      "windowWidth": 2.6,
+      "windowHeight": 2.8,
+      "bayWidth": 4.4,
+      "sillHeight": 0.4
+     }
+    }
+   ],
+   "columns": [
+    {
+     "kind": "colonnade",
+     "order": "square",
+     "part": 1,
+     "at": [
+      475.3,
+      -319.9
+     ],
+     "yaw": 0.01,
+     "count": 6,
+     "height": 8.3,
+     "diameter": 1.1,
+     "spacing": 11,
+     "material": "composite_panel",
+     "color": "#d3c8b4"
+    }
+   ]
+  }
+ }
+}

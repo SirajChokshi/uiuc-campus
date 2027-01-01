@@ -1,0 +1,38 @@
+{
+ "buildings": {
+  "osm:way/1094957496": {
+   "parts": [
+    {"kind": "main", "polygon": [[[-1633, 2539.2], [-1631.1, 2521.6], [-1629.7, 2521.7], [-1629.2, 2516.5], [-1625.68, 2516.91], [-1626.45, 2523.87], [-1621.48, 2524.45], [-1620.72, 2517.49], [-1617.2, 2517.9], [-1620.3, 2546], [-1632.3, 2544.7], [-1631.7, 2539.4]]], "minHeight": 0, "height": 4.8, "levels": 1, "roof": {"shape": "flat", "material": "built_up_gravel", "color": "#4a4a4c", "parapet": 0.3}},
+    {
+     "kind": "pavilion",
+     "polygon": [[[-1625.68, 2516.91], [-1620.72, 2517.49], [-1621.48, 2524.45], [-1626.45, 2523.87]]],
+     "minHeight": 0,
+     "height": 5.0,
+     "levels": 1,
+     "roof": {"shape": "gabled", "height": 2.6, "yaw": 0, "material": "standing_seam_metal", "color": "#a9abaa", "overhang": 0.15, "elements": []},
+     "facade": {"material": "stucco", "color": "#ddd5c8", "windowStyle": "none", "features": [], "sides": {"N": {"material": "stucco", "color": "#ddd5c8", "windowStyle": "curtain", "muntins": [1, 1], "surround": [], "frameColor": "#a8302e", "glassColor": "#3b4650", "windowWidth": null, "bayWidth": 2.5, "windowHeight": 4.7, "sillHeight": 0.2, "glazing": 0.9}}, "plinth": {"height": 0}}
+    },
+    {
+     "kind": "other",
+     "polygon": [[[-1631.76, 2527.88], [-1627.49, 2528.38], [-1627.99, 2532.95], [-1632.26, 2532.45]]],
+     "minHeight": 4.8,
+     "height": 5.8,
+     "levels": 1,
+     "roof": {"shape": "gabled", "height": 2.2, "yaw": -1.571, "material": "standing_seam_metal", "color": "#a9abaa", "overhang": 0.15, "elements": []},
+     "facade": {"material": "stucco", "color": "#ddd5c8", "windowStyle": "none", "features": [], "sides": {"N": {"windowStyle": "none", "windowHeight": null, "windowWidth": null}, "S": {"windowStyle": "none", "windowHeight": null, "windowWidth": null}, "E": {"windowStyle": "none", "windowHeight": null, "windowWidth": null}, "W": {"windowStyle": "none", "windowHeight": null, "windowWidth": null}}}
+    }
+   ],
+   "facade": {"plinth": {"material": "paint", "color": "#c9b8a8", "height": 0.6}, "sides": {"N": {"windowStyle": "punched", "bays": null, "windowWidth": 2.3, "windowHeight": 2.1, "bayWidth": 3.5, "sillHeight": 0.7, "muntins": [3, 3], "surround": [], "frameColor": "#a8302e", "glazing": 0.3}}, "trimMaterial": "stucco", "trimColor": "#d2cabc", "awningColor": "#b83a40"},
+   "gables": [{"material": "stucco", "color": "#ddd5c8"}, {"part": 1, "side": "N", "material": "glass", "frameColor": "#a8302e", "bayWidth": 1.2, "glassColor": "#3b4650", "muntins": [1, 1]}, {"part": 2, "side": "W", "material": "glass", "frameColor": "#a8302e", "glassColor": "#3b4650", "muntins": [1, 1]}],
+   "bands": [
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "side": "E"},
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "side": "S"},
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "at": [-1627.41, 2516.71], "width": 3.6},
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "at": [-1618.97, 2517.69], "width": 3.6},
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "at": [-1629.48, 2519.08]},
+    {"part": 0, "height": 3.4, "thickness": 0.6, "depth": 0.04, "material": "paint", "color": "#a8302e", "at": [-1632.0, 2541.95]}
+   ],
+   "panels": []
+  }
+ }
+}

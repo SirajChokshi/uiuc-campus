@@ -1,0 +1,96 @@
+{
+ "buildings": {
+  "osm:way/904629594": {
+   "confirmed": [
+    "roof",
+    "parts"
+   ],
+   "style": "residential_vernacular",
+   "height": 6.2,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 4.0,
+    "material": "roof_shingle",
+    "color": "#73665a",
+    "overhang": 0.4,
+    "elements": [],
+    "yaw": 1.5708
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [891.0,-319.8],
+       [900.8,-319.8],
+       [900.8,-312.2],
+       [891.0,-312.2]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "material": "roof_shingle",
+      "color": "#73665a",
+      "overhang": 0.4,
+      "elements": [],
+      "yaw": 1.5708
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [891.0,-323.6],
+       [898.6,-323.6],
+       [898.6,-316.0],
+       [891.0,-316.0]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "height": 4.0,
+      "material": "roof_shingle",
+      "color": "#73665a",
+      "overhang": 0.4,
+      "elements": [],
+      "yaw": 0
+     }
+    }
+   ],
+   "facade": {
+    "features": [
+     "porch"
+    ],
+    "muntins": [1,2]
+   },
+   "gables": [
+    {
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [895.7,-324.0],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1.0,
+     "height": 2.1,
+     "door": "wood",
+     "steps": 3
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "buildings": {
+  "osm:way/245340115": {
+   "confirmed": ["roof.color"],
+   "height": 4.0,
+   "roof": {
+    "parapet": 0.15,
+    "color": "#d1d4d2",
+    "elements": [
+     { "kind": "hvac", "count": 1, "at": [-946.5, -855.5] }
+    ]
+   },
+   "facade": {
+    "color": "#8a4a38",
+    "features": ["no_cornice"],
+    "plinth": { "height": 0 },
+    "sides": {
+     "E": { "color": "#8a4a38", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.4, "bayWidth": 5.5, "sillHeight": 0.9, "glazing": 0.07, "bays": 2, "muntins": [1, 2], "surround": ["sill"], "frameColor": "#4a4f52" }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/1080606061": {
+  "confirmed": ["facade"],
+  "roof": {"shape":"flat","material":"roof_metal","color":"#caccd1","parapet":0,"elements":[]},
+  "facade": {"material":"metal_panel","color":"#d9d8d2","trimColor":"#d9d8d2"},
+  "parts": [
+   {"polygon":[[[-1227.3,-872.2],[-1207.8,-881.8],[-1203.6,-894.3],[-1197.8,-892.4],[-1199.9,-886.1],[-1191.8,-890.5],[-1190.4,-894.8],[-1185.6,-893.3],[-1187.6,-886.9],[-1225.4,-868.3]]],"minHeight":3.9,"height":4.22,"kind":"main","levels":1,"roof":{"shape":"flat","material":"roof_metal","color":"#caccd1","parapet":0,"elements":[]}}
+  ],
+  "columns": [
+   {"kind":"colonnade","order":"square","diameter":0.3,"material":"metal_panel","color":"#d9d8d2","part":0,"at":[-1208.154,-879.684],"yaw":-2.684,"count":8,"spacing":5.4},
+   {"kind":"colonnade","order":"square","diameter":0.3,"material":"metal_panel","color":"#d9d8d2","part":0,"at":[-1202.189,-889.079],"yaw":1.247,"count":1}
+  ]
+}}}

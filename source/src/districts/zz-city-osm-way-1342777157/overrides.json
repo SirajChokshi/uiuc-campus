@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/1342777157": {
+   "confirmed": ["facade","levels","style"],
+   "panels": [
+    {"side":"S","material":"spandrel_ribbed","color":"#c9c1ae","windowStyle":"none"},
+    {"side":"E","at":[593.05,-1372.0],"width":14,"material":"spandrel_ribbed","color":"#c9c1ae","windowStyle":"none"}
+   ],
+   "kind": "commercial",
+   "style": "utilitarian",
+   "levels": 1,
+   "height": 4.9,
+   "roof": {"shape":"gabled","height":2.1,"yaw":0,"material":"roof_shingle","color":"#6a5650","overhang":0.35},
+   "facade": {"material":"spandrel_ribbed","color":"#c9c1ae","windowStyle":"sparse","windowWidth":1.5,"windowHeight":1.2,"sillHeight":1.5,"muntins":[2,1],"frameColor":"#ece9e1","surround":[],"bayWidth":8,"glazing":null,"groupSize":null,"widthIsGroup":null,"bays":null,"ground":null,"trimMaterial":"paint","trimColor":"#5a463e","features":["no_sign"],"plinth":{"material":"concrete_block","color":"#9a948a","height":1.0},"sides":{"N":{"windowStyle":"punched","windowWidth":1.5,"windowHeight":1.2,"sillHeight":1.5,"muntins":[2,1],"frameColor":"#ece9e1","surround":[],"bayWidth":4.2,"bays":3}}},
+   "entrances": [
+    {"at":[586.8,-1379.5],"yaw":0.008,"main":true,"treatment":"canopy","width":1.1,"height":2.2,"steps":0,"door":"glass","doorColor":"#4a403a","canopy":{"width":2.2,"depth":1.0,"fascia":0.2,"material":"paint","color":"#5a463e"}},
+    {"at":[593.03,-1375.3],"yaw":-1.563,"kind":"garage","door":"overhead","width":3.6,"height":3.6,"doorColor":"#e2ded4"},
+    {"at":[593.08,-1368.6],"yaw":-1.563,"kind":"garage","door":"overhead","width":3.6,"height":3.6,"doorColor":"#e2ded4"}
+   ]
+  }
+ }
+}

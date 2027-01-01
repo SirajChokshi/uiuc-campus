@@ -1,0 +1,121 @@
+{
+ "buildings": {
+  "osm:way/856938895": {
+   "confirmed": [
+    "roof"
+   ],
+   "facade": {
+    "color": "#dcdcd6",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5f6468",
+    "plinth": {
+     "material": "corrugated",
+     "color": "#7d8286",
+     "height": 1.0
+    },
+    "features": [
+     "no_sign"
+    ]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [-421.5, 1505.9],
+       [-388.3, 1505.9],
+       [-388.3, 1524.5],
+       [-421.5, 1524.5]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.8,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": -1.571,
+      "material": "roof_metal",
+      "color": "#dcdcd8",
+      "overhang": 0.25
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [-434.9, 1505.9],
+       [-421.5, 1505.9],
+       [-421.5, 1524.5],
+       [-434.9, 1524.5]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.8,
+     "levels": 1,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.2,
+      "yaw": -1.571,
+      "material": "roof_metal",
+      "color": "#a3a9ad",
+      "overhang": 0.25
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-429.9, 1525],
+     "yaw": -3.142,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.2,
+     "door": "metal"
+    },
+    {
+     "at": [-416, 1524.5],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.8,
+     "height": 4.0,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#a9aeb0"
+    },
+    {
+     "at": [-405, 1524.5],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.8,
+     "height": 4.0,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#a9aeb0"
+    },
+    {
+     "at": [-394, 1524.5],
+     "yaw": 3.1416,
+     "kind": "garage",
+     "treatment": "flush",
+     "width": 4.8,
+     "height": 4.0,
+     "steps": 0,
+     "door": "overhead",
+     "doorColor": "#a9aeb0"
+    }
+   ],
+   "bands": [
+    {
+     "height": 4.5,
+     "thickness": 0.3,
+     "depth": 0.04,
+     "material": "metal_panel",
+     "color": "#5f6468"
+    }
+   ]
+  }
+ }
+}

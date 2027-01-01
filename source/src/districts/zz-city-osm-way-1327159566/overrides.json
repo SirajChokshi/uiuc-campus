@@ -1,0 +1,40 @@
+{
+ "buildings": {
+  "osm:way/1327159566": {
+   "confirmed": ["roof", "height"],
+   "height": 3.3,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.7,
+    "yaw": 1.5708,
+    "material": "roof_shingle",
+    "color": "#74777a",
+    "overhang": 0.4,
+    "elements": [
+     {
+      "kind": "chimney",
+      "at": [690.5, -1509.3]
+     }
+    ]
+   },
+   "facade": {
+    "plinth": {
+     "material": "concrete",
+     "color": "#9c9890",
+     "height": 0.5
+    }
+   },
+   "gables": [
+    {
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.0,
+     "bays": 1,
+     "muntins": [1, 2],
+     "frameColor": "#f2f0ea"
+    }
+   ]
+  }
+ }
+}

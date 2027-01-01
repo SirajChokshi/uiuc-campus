@@ -1,0 +1,39 @@
+{
+  "buildings": {
+    "osm:way/174718442": {
+      "confirmed": ["facade"],
+      "roof": {"overhang": 1.0, "color": "#9a9b9a"},
+      "facade": {
+        "material": "wood_slat",
+        "color": "#7f7d62",
+        "trimMaterial": "paint",
+        "trimColor": "#4a4c4e",
+        "windowStyle": "none",
+        "features": ["no_porch", "no_clutter"],
+        "sides": null,
+        "bays": null,
+        "spandrelColor": null,
+        "glazing": null,
+        "windowWidth": null,
+        "windowHeight": null,
+        "bayWidth": null,
+        "sillHeight": null,
+        "plinth": {"height": 0}
+      },
+      "balconies": [],
+      "entrances": [
+        {
+          "at": [1243.3, 1951],
+          "yaw": 2.142,
+          "main": true,
+          "treatment": "stoop",
+          "width": 1.0,
+          "inferred": true,
+          "height": 2.1,
+          "door": "glass",
+          "steps": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+ "buildings": {
+  "osm:way/593415992": {
+   "roof": {
+    "color": "#5c605f"
+   },
+   "parapets": [
+    {
+     "side": "N",
+     "kind": "gable",
+     "width": 4.0,
+     "rise": 1.8
+    }
+   ]
+  }
+ }
+}

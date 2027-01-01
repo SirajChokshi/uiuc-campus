@@ -1,0 +1,16 @@
+{
+ "buildings": {
+  "osm:way/275612318": {
+   "confirmed": ["facade", "roof"],
+   "groundFloorHeight": null,
+   "floorHeight": 2.8,
+   "roof": {"shape": "flat", "parapet": 0, "eaves": {"depth": 0.8, "thickness": 0.85, "material": "siding", "color": "#454143", "undersideColor": "#2c2a2b"}},
+   "facade": {"color": "#e6e3dc", "trimMaterial": "paint", "trimColor": "#454143", "windowStyle": "punched", "windowWidth": 2.7, "windowHeight": 1.4, "bayWidth": 4.3, "sillHeight": 1.0, "glazing": null, "muntins": [1, 1], "surround": [], "spandrelColor": null, "frameColor": "#cfc8b8", "features": ["no_cornice", "no_clutter"], "plinth": {"height": 0}, "slabBand": {"thickness": 0}},
+   "entrances": [
+    {"at": [1183.3, -706.2], "yaw": 1.648, "main": true, "treatment": "canopy", "width": 1, "height": 2.1, "door": "glass", "canopy": {"color": "#3a3739", "undersideColor": "#2e2c2d", "material": "paint", "posts": 0, "width": 1.8, "depth": 1.1, "fascia": 0.25}},
+    {"at": [1211.9, -690.2], "yaw": 3.134, "treatment": "canopy", "width": 1, "height": 2.1, "door": "glass", "canopy": {"color": "#3a3739", "undersideColor": "#2e2c2d", "material": "paint", "posts": 0, "width": 1.8, "depth": 1.1, "fascia": 0.25}},
+    {"at": [1205.5, -773.1], "yaw": 0.039, "treatment": "canopy", "width": 1, "height": 2.1, "door": "glass", "canopy": {"color": "#3a3739", "undersideColor": "#2e2c2d", "material": "paint", "posts": 0, "width": 1.8, "depth": 1.1, "fascia": 0.25}}
+   ]
+  }
+ }
+}

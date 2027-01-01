@@ -1,0 +1,14 @@
+{
+  "buildings": {
+    "osm:way/1355299701": {
+      "yearBuilt": 1904,
+      "style": "residential_vernacular",
+      "confirmed": ["roof", "entrances"],
+      "roof": {"color": "#4b4e51", "elements": [{"kind": "chimney", "at": [80.8, -1398.6]}]},
+      "facade": {"windowWidth": 0.95, "windowHeight": 1.55, "sillHeight": 0.9, "bays": 3, "bayWidth": 3.1, "muntins": [1, 2], "features": [], "surround": ["casing"], "sides": {"E": {"material": "siding", "color": "#b7b9b5", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.45, "bayWidth": 4.5, "sillHeight": 0.95, "glazing": 0.08, "frameColor": "#f1efe9", "muntins": [1, 2]}, "S": {"material": "siding", "color": "#b7b9b5", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.45, "bayWidth": 4.5, "sillHeight": 0.95, "glazing": 0.08, "frameColor": "#f1efe9", "muntins": [1, 2]}, "W": {"material": "siding", "color": "#b7b9b5", "windowStyle": "punched", "windowWidth": 0.9, "windowHeight": 1.45, "bayWidth": 4.5, "sillHeight": 0.95, "glazing": 0.08, "frameColor": "#f1efe9", "muntins": [1, 2]}}},
+      "entrances": [
+        {"at": [79.6, -1403], "yaw": 0.01, "main": true, "treatment": "stoop", "width": 1, "steps": 2, "height": 2.2, "door": "wood"}
+      ]
+    }
+  }
+}

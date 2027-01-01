@@ -1,0 +1,109 @@
+{
+ "buildings": {
+  "osm:way/593415970": {
+   "height": 3.0,
+   "levels": 1,
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "color": "#6e574f",
+    "height": 1.5,
+    "yaw": -1.571,
+    "overhang": 0.5
+   },
+   "style": "ranch",
+   "facade": {
+    "windowStyle": "punched",
+    "windowWidth": 1.5,
+    "windowHeight": 1.25,
+    "sillHeight": 1.05,
+    "bayWidth": 3.6,
+    "bays": null,
+    "muntins": [
+     2,
+     1
+    ],
+    "features": [
+     "no_porch"
+    ],
+    "sides": {
+     "N": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1630.4,
+      93.2
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1.0,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#6e2420",
+     "main": true
+    }
+   ],
+   "panels": [
+    {
+     "side": "N",
+     "at": [
+      -1633.8,
+      93.2
+     ],
+     "width": 2.5,
+     "heights": [
+      0.75,
+      2.6
+     ],
+     "windowStyle": "paired",
+     "windowWidth": 2.0,
+     "windowHeight": 1.25,
+     "bays": 1,
+     "sillHeight": 0.3,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [
+      "sill",
+      "casing"
+     ],
+     "frameColor": "#f2f1ec",
+     "groupSize": 2,
+     "widthIsGroup": true
+    },
+    {
+     "side": "N",
+     "at": [
+      -1627.8,
+      93.2
+     ],
+     "width": 2.0,
+     "heights": [
+      0.75,
+      2.6
+     ],
+     "windowStyle": "punched",
+     "windowWidth": 1.5,
+     "windowHeight": 1.25,
+     "bays": 1,
+     "sillHeight": 0.3,
+     "muntins": [
+      2,
+      1
+     ],
+     "surround": [
+      "sill",
+      "casing"
+     ],
+     "frameColor": "#f2f1ec"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "interior": "int_gregory_hall",
+ "hero": "hero_gregory_hall",
+ "origin": [-77,6.8,201],
+ "level": 0,
+ "windows": [
+  {"at":[-110.2,8.12,211.05],"yaw":1.5708,"width":2.44,"height":4.19,"depth":0.15},
+  {"at":[-42.8,8.12,211.05],"yaw":-1.5708,"width":2.44,"height":4.19,"depth":0.15}
+ ],
+ "clear": [{"min":[-110.4,5.8,207.6],"max":[-101.7,10.8,214.5]},{"min":[-58,5.8,207.6],"max":[-42.6,10.8,214.5]}],
+ "glass": ["glass_clear"],
+ "standIn": ["emissive_always_halls","emissive_shr_windows_lobby"],
+ "look": {"day":2.0,"dayTint":[1.05,1,0.94],"night":1.35,"tint":[1.22,0.98,0.72]},
+ "large": {"far":45,"glow":0.7}
+}

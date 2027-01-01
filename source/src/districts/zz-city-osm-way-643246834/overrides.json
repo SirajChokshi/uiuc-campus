@@ -1,0 +1,117 @@
+{
+ "buildings": {
+  "osm:way/643246834": {
+   "confirmed": [
+    "facade"
+   ],
+   "facade": {
+    "material": "stucco",
+    "color": "#e0d5bf",
+    "trimMaterial": "stucco",
+    "trimColor": "#e0d5bf",
+    "windowStyle": "punched",
+    "windowWidth": 5.0,
+    "windowHeight": 1.75,
+    "bayWidth": 5.4,
+    "bays": 6,
+    "sillHeight": 1.2,
+    "glazing": null,
+    "muntins": [
+     3,
+     1
+    ],
+    "frameColor": "#26272a",
+    "glassColor": "#7c858a",
+    "surround": [],
+    "recessDepth": 0.2,
+    "features": [
+     "no_cornice",
+     "no_sign",
+     "no_clutter"
+    ],
+    "accent": null,
+    "sides": null
+   },
+   "roof": {
+    "parapet": 0
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        1031.43,
+        -973.2
+       ],
+       [
+        1028.44,
+        -973.2
+       ],
+       [
+        1024.3,
+        -1007.2
+       ],
+       [
+        1027.81,
+        -1007.2
+       ]
+      ]
+     ],
+     "minHeight": 6.8,
+     "height": 10.5,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#e4e1d4",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "stucco",
+      "color": "#e0d5bf",
+      "trimMaterial": "stucco",
+      "trimColor": "#e0d5bf",
+      "windowStyle": "punched",
+      "windowWidth": 5.0,
+      "windowHeight": 1.75,
+      "bayWidth": 5.4,
+      "bays": 6,
+      "sillHeight": 1.2,
+      "muntins": [
+       3,
+       1
+      ],
+      "frameColor": "#26272a",
+      "glassColor": "#7c858a",
+      "surround": [],
+      "recessDepth": 0.2,
+      "features": [
+       "no_cornice",
+       "no_sign",
+       "no_clutter"
+      ]
+     },
+     "kind": "connector",
+     "levels": 1
+    }
+   ],
+   "panels": [],
+   "columns": [
+    {
+     "kind": "pilotis",
+     "order": "square",
+     "at": [
+      1029.3,
+      -979.5
+     ],
+     "yaw": 1.69,
+     "count": 1,
+     "diameter": 0.8,
+     "height": 6.8,
+     "material": "stucco",
+     "color": "#e0d5bf"
+    }
+   ]
+  }
+ }
+}

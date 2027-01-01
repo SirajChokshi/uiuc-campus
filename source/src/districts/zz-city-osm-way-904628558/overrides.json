@@ -1,0 +1,77 @@
+{
+ "buildings": {
+  "osm:way/904628558": {
+   "style": "american_foursquare",
+   "height": 6.6,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "height": 3.6,
+    "color": "#6a6662",
+    "overhang": 0.7
+   },
+   "facade": {
+    "material": "stucco",
+    "color": "#d6cba8",
+    "trimColor": "#eeeae0",
+    "frameColor": "#f0eee8",
+    "windowStyle": "paired",
+    "groupSize": 2,
+    "widthIsGroup": true,
+    "windowWidth": 1.7,
+    "windowHeight": 1.5,
+    "bayWidth": 4.2,
+    "muntins": [1, 2],
+    "surround": ["shutters"],
+    "shutterColor": "#3e4a40",
+    "features": []
+   },
+   "parts": [
+    {
+     "polygon": [[[743.4,83.0],[753.2,83.0],[753.2,92.6],[743.4,92.6]]],
+     "minHeight": 0,
+     "height": 6.6,
+     "kind": "main",
+     "roof": {
+      "shape": "hipped",
+      "material": "roof_shingle",
+      "color": "#6a6662",
+      "elements": [],
+      "height": 3.6,
+      "overhang": 0.7,
+      "yaw": 0
+     },
+     "levels": 2
+    }
+   ],
+   "entrances": [
+    {
+     "at": [747.0, 92.6],
+     "yaw": 3.142,
+     "treatment": "porch",
+     "width": 1,
+     "height": 2.1,
+     "steps": 4,
+     "main": true,
+     "inferred": true,
+     "door": "wood"
+    }
+   ],
+   "columns": [
+    {
+     "yaw": 3.142,
+     "kind": "porch_posts",
+     "count": 4,
+     "order": "square",
+     "height": 2.4,
+     "diameter": 0.2,
+     "spacing": 2.2,
+     "depth": 2.4,
+     "material": "wood",
+     "color": "#eeeae0",
+     "pediment": false
+    }
+   ]
+  }
+ }
+}

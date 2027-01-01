@@ -1,0 +1,277 @@
+{
+ "buildings": {
+  "osm:way/593415958": {
+   "height": 5.2,
+   "roof": {
+    "color": "#34363a",
+    "parapet": 0.3,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [
+       -1407.5,
+       157.5
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -1404,
+       160.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#d6965c",
+    "features": [
+     "no_porch",
+     "no_clutter"
+    ],
+    "surround": [
+     "sill"
+    ],
+    "windowWidth": 1.05,
+    "windowHeight": 1.8,
+    "bayWidth": 6,
+    "bays": null,
+    "plinth": {
+     "material": "split_face_block",
+     "color": "#b2a68c",
+     "height": 1.0
+    },
+    "sides": {
+     "W": {
+      "windowStyle": "none",
+      "plinth": {
+       "material": "split_face_block",
+       "color": "#b2a68c",
+       "height": 0
+      }
+     },
+     "E": {
+      "color": "#d07c66",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "bays": null,
+      "plinth": {
+       "material": "split_face_block",
+       "color": "#b3a48e",
+       "height": 0
+      }
+     }
+    }
+   },
+   "entrances": [
+    {
+     "at": [
+      -1414.9,
+      159
+     ],
+     "yaw": 1.58,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "height": 2.4,
+     "door": "glass",
+     "ramp": false,
+     "doorColor": "#cfc6b4"
+    },
+    {
+     "at": [
+      -1394.4,
+      157.6
+     ],
+     "yaw": -1.561,
+     "treatment": "recessed",
+     "width": 1.6,
+     "steps": 2,
+     "height": 2.8,
+     "door": "glass"
+    }
+   ],
+   "panels": [
+    {
+     "side": "W",
+     "at": [
+      -1414.57,
+      142.7
+     ],
+     "width": 3.8,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.05,
+     "windowHeight": 1.9,
+     "sillHeight": 1.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1414.52,
+      147.95
+     ],
+     "width": 2.4,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.05,
+     "windowHeight": 1.9,
+     "sillHeight": 1.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1414.48,
+      152.72
+     ],
+     "width": 4.16,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.05,
+     "windowHeight": 1.9,
+     "sillHeight": 1.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "W",
+     "at": [
+      -1414.34,
+      168.26
+     ],
+     "width": 7.52,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.05,
+     "windowHeight": 1.9,
+     "sillHeight": 1.15,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "E",
+     "at": [
+      -1395,
+      145.9
+     ],
+     "width": 3.6,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.1,
+     "windowHeight": 1.9,
+     "sillHeight": 1.35,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "E",
+     "at": [
+      -1395,
+      150.0
+     ],
+     "width": 2.2,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.1,
+     "windowHeight": 1.9,
+     "sillHeight": 1.35,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    },
+    {
+     "side": "E",
+     "at": [
+      -1395,
+      153.6
+     ],
+     "width": 3.6,
+     "heights": [
+      0,
+      6.0
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.1,
+     "windowHeight": 1.9,
+     "sillHeight": 1.35,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#4a4648"
+    }
+   ],
+   "signs": [
+    {
+     "text": "Promise Healthcare-Neil",
+     "style": "wall_sign",
+     "color": "#1f4e9c",
+     "background": "#ffffff",
+     "yaw": -1.571,
+     "width": 2.6,
+     "height": 1,
+     "mountHeight": 3.3,
+     "lit": false,
+     "font": "sans"
+    }
+   ]
+  }
+ }
+}

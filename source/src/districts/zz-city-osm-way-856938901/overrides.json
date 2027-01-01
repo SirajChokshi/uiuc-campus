@@ -1,0 +1,52 @@
+{
+ "buildings": {
+  "osm:way/856938901": {
+   "height": 2.9,
+   "confirmed": [
+    "height",
+    "roof"
+   ],
+   "roof": {
+    "shape": "gabled",
+    "height": 3.3,
+    "yaw": 0,
+    "ridge": 0.62,
+    "slopeYaw": -1.5708,
+    "material": "roof_shingle",
+    "color": "#6a6763",
+    "overhang": 0.3
+   },
+   "facade": {
+    "material": "painted_brick",
+    "color": "#e4e2dc",
+    "trimMaterial": "paint",
+    "trimColor": "#f0efea",
+    "features": [
+     "no_sign"
+    ],
+    "windowStyle": "sparse",
+    "windowWidth": 1.0,
+    "windowHeight": 1.0,
+    "bayWidth": 5,
+    "sillHeight": 1.1,
+    "surround": [
+     "casing"
+    ],
+    "frameColor": "#f0efea"
+   },
+   "entrances": [
+    {
+     "at": [-204.2, 1493.2],
+     "yaw": 1.571,
+     "kind": "gate",
+     "treatment": "flush",
+     "width": 2.4,
+     "height": 2.4,
+     "door": "wood",
+     "main": true,
+     "doorColor": "#4a4540"
+    }
+   ]
+  }
+ }
+}

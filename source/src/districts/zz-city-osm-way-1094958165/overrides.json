@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/1094958165": {
+   "roof": {
+    "color": "#8c8e92"
+   },
+   "facade": {
+    "sides": {
+     "N": {
+      "frameColor": "#f0efe9",
+      "sillHeight": 0.8
+     },
+     "E": {
+      "frameColor": "#f0efe9",
+      "sillHeight": 0.8
+     },
+     "S": {
+      "frameColor": "#f0efe9",
+      "sillHeight": 0.8
+     }
+    }
+   }
+  }
+ }
+}

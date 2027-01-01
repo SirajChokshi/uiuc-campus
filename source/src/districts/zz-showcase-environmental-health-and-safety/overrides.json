@@ -1,0 +1,111 @@
+{
+ "buildings": {
+  "osm:way/274712210": {
+   "facade": {
+    "weathering": 0.6,
+    "material": "siding_grooved",
+    "color": "#74797c",
+    "sides": null,
+    "windowStyle": "none"
+   },
+   "entrances": [
+    {
+     "at": [
+      539.7,
+      -501.7
+     ],
+     "yaw": -3.138,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.9,
+     "height": 2.4,
+     "door": "glass",
+     "doorColor": "#efefeb",
+     "steps": 0
+    },
+    {
+     "at": [
+      524.9,
+      -512.2
+     ],
+     "yaw": 0.006,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.4,
+     "door": "glass",
+     "doorColor": "#efefeb",
+     "steps": 0
+    }
+   ],
+   "panels": [],
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        517.3,
+        -512.2
+       ],
+       [
+        548.5,
+        -512.2
+       ],
+       [
+        548.5,
+        -502.2
+       ],
+       [
+        517.3,
+        -502.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "roof": {
+      "shape": "gabled",
+      "height": 2.3,
+      "yaw": 1.571,
+      "material": "roof_shingle",
+      "color": "#6e6a6a"
+     },
+     "kind": "main",
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        526.5,
+        -514.3
+       ],
+       [
+        538.5,
+        -514.3
+       ],
+       [
+        538.5,
+        -512.2
+       ],
+       [
+        526.5,
+        -512.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3,
+     "roof": {
+      "shape": "skillion",
+      "slopeYaw": 0,
+      "height": 1.05,
+      "material": "roof_shingle",
+      "color": "#6e6a6a"
+     },
+     "kind": "addition",
+     "levels": 1
+    }
+   ]
+  }
+ }
+}

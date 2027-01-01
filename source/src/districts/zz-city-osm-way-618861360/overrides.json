@@ -1,0 +1,55 @@
+{
+ "buildings": {
+  "osm:way/618861360": {
+   "height": 5.4,
+   "levels": 2,
+   "style": "residential_vernacular",
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "color": "#9a9c9c",
+    "height": 2.2,
+    "yaw": 0,
+    "overhang": 0.45
+   },
+   "facade": {
+    "windowWidth": 0.95,
+    "windowHeight": 1.4,
+    "sillHeight": 0.85,
+    "bayWidth": 3.4,
+    "muntins": [
+     1,
+     2
+    ],
+    "features": [
+     "porch"
+    ]
+   },
+   "entrances": [
+    {
+     "at": [
+      -1546.6,
+      61.55
+     ],
+     "yaw": 3.1416,
+     "treatment": "porch",
+     "width": 1.0,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood",
+     "doorColor": "#e8e6e0",
+     "main": true
+    }
+   ],
+   "parapets": [
+    {
+     "side": "S",
+     "kind": "gable",
+     "width": 5.0,
+     "rise": 1.7,
+     "window": true
+    }
+   ]
+  }
+ }
+}

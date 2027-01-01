@@ -1,0 +1,14 @@
+{
+ "interior": "int_krannert",
+ "hero": "hero_krannert",
+ "origin": [380,6.2,-58],
+ "level": 0,
+ "windows": [
+  {"at":[353.63,7.77,-117.85],"yaw":0,"width":16.4,"height":3.2,"depth":0.3}
+ ],
+ "clear": [
+  {"min":[345.2,6,-117.9],"max":[362.1,9.6,-113.5]}
+ ],
+ "look": {"day":1.8,"night":2.9,"tint":[1.22,0.97,0.72],"contrast":0.9},
+ "large": {"glow":0.7,"far":30,"levels":[]}
+}

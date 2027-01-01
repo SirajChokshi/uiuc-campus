@@ -1,0 +1,105 @@
+{
+ "buildings": {
+  "osm:way/851375726": {
+   "height": 2.8,
+   "levels": 1,
+   "floorHeight": 2.8,
+   "groundFloorHeight": 2.8,
+   "roof": {
+    "height": 2.1,
+    "color": "#8c8e8e",
+    "overhang": 0.5
+   },
+   "facade": {
+    "material": "brick_brown",
+    "color": "#a8806a",
+    "shutterColor": "#2f3330",
+    "windowHeight": 1.3,
+    "sillHeight": 0.95,
+    "sides": {
+     "S": {
+      "windowStyle": "none"
+     }
+    }
+   },
+   "panels": [
+    {
+     "side": "S",
+     "along": 0.085,
+     "width": 2.2,
+     "heights": [
+      0,
+      2.8
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.15,
+     "windowHeight": 1.3,
+     "sillHeight": 0.95,
+     "surround": [
+      "sill",
+      "shutters"
+     ],
+     "shutterColor": "#2f3330"
+    },
+    {
+     "side": "S",
+     "along": 0.39,
+     "width": 2.2,
+     "heights": [
+      0,
+      2.8
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.15,
+     "windowHeight": 1.3,
+     "sillHeight": 0.95,
+     "surround": [
+      "sill",
+      "shutters"
+     ],
+     "shutterColor": "#2f3330"
+    },
+    {
+     "side": "S",
+     "along": 0.59,
+     "width": 2.2,
+     "heights": [
+      0,
+      2.8
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.15,
+     "windowHeight": 1.3,
+     "sillHeight": 0.95,
+     "surround": [
+      "sill",
+      "shutters"
+     ],
+     "shutterColor": "#2f3330"
+    },
+    {
+     "side": "S",
+     "along": 0.915,
+     "width": 2.2,
+     "heights": [
+      0,
+      2.8
+     ],
+     "windowStyle": "punched",
+     "bays": 1,
+     "windowWidth": 1.15,
+     "windowHeight": 1.3,
+     "sillHeight": 0.95,
+     "surround": [
+      "sill",
+      "shutters"
+     ],
+     "shutterColor": "#2f3330"
+    }
+   ]
+  }
+ }
+}

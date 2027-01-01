@@ -1,0 +1,9 @@
+{
+ "buildings": {
+  "osm:way/904618263": {
+   "confirmed": ["roof.shape"],
+   "roof": {"shape": "hipped"},
+   "facade": {"accent": null}
+  }
+ }
+}

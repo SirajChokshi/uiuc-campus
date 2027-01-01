@@ -1,0 +1,60 @@
+{
+ "buildings": {
+  "osm:way/904628691": {
+   "confirmed": [
+    "roof"
+   ],
+   "height": 3.2,
+   "columns": null,
+   "style": "ranch",
+   "roof": {
+    "shape": "gabled",
+    "height": 1.9,
+    "yaw": 0,
+    "color": "#625e57"
+   },
+   "facade": {
+    "features": [
+     "no_porch"
+    ],
+    "bays": 5,
+    "bayWidth": 3.0,
+    "windowWidth": 1.4,
+    "windowHeight": 1.3
+   },
+   "gables": [
+    {
+     "windowStyle": "none"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1266.0,
+      11.8
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood"
+    },
+    {
+     "at": [
+      1272.0,
+      11.8
+     ],
+     "yaw": 0,
+     "main": false,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 1,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ]
+  }
+ }
+}

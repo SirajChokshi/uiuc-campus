@@ -1,0 +1,23 @@
+{
+ "hero": "hero_henry_admin",
+ "revision": "2026-12-29T16:11:57Z",
+ "level": 2,
+ "file": "modules/farshells/hero_henry_admin@2026-12-29T16-11-57Z.bin",
+ "bytes": 197996,
+ "print": {
+  "tris": 3487,
+  "box": [
+   -41.38,
+   -4,
+   -31.03,
+   43.42,
+   19.69,
+   33.04
+  ],
+  "area": 14231.9
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_henry_admin model (2026-12-29T16:11:57Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

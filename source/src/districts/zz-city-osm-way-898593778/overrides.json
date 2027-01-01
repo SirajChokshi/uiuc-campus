@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/898593778": {
+   "front": 1.571,
+   "entrances": [
+    {
+     "at": [
+      -1541.7,
+      719.5
+     ],
+     "yaw": 1.571,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 2,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "bays": 5
+   }
+  }
+ }
+}

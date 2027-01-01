@@ -1,0 +1,196 @@
+{
+ "buildings": {
+  "osm:way/546353377": {
+   "confirmed": ["height", "facade"],
+   "height": 5.0,
+   "floorHeight": 5.0,
+   "roof": {
+    "parapet": 0.4,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [-589.5, -960.5]
+     },
+     {
+      "kind": "hvac",
+      "at": [-580, -957.5]
+     },
+     {
+      "kind": "hvac",
+      "at": [-589.5, -953.5]
+     },
+     {
+      "kind": "hvac",
+      "at": [-589.5, -945.5]
+     },
+     {
+      "kind": "hvac",
+      "at": [-577.5, -945.5]
+     }
+    ]
+   },
+   "facade": {
+    "color": "#505356",
+    "plinth": {
+     "height": 0
+    },
+    "trimColor": "#4a4c4e",
+    "sides": {
+     "N": {
+      "trimColor": "#b8232a"
+     }
+    }
+   },
+   "bands": [
+    {
+     "side": "E",
+     "height": 3.75,
+     "thickness": 1.65,
+     "depth": 0.04,
+     "material": "metal_panel",
+     "color": "#a81f27"
+    },
+    {
+     "side": "E",
+     "height": 3.63,
+     "thickness": 0.12,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "E",
+     "height": 3.33,
+     "thickness": 0.3,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#a81f27"
+    },
+    {
+     "side": "E",
+     "height": 3.25,
+     "thickness": 0.08,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "S",
+     "height": 3.75,
+     "thickness": 1.65,
+     "depth": 0.04,
+     "material": "metal_panel",
+     "color": "#a81f27"
+    },
+    {
+     "side": "S",
+     "height": 3.63,
+     "thickness": 0.12,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "S",
+     "height": 3.33,
+     "thickness": 0.3,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#a81f27"
+    },
+    {
+     "side": "S",
+     "height": 3.25,
+     "thickness": 0.08,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "W",
+     "height": 3.75,
+     "thickness": 1.65,
+     "depth": 0.04,
+     "material": "metal_panel",
+     "color": "#a81f27"
+    },
+    {
+     "side": "W",
+     "height": 3.63,
+     "thickness": 0.12,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "W",
+     "height": 3.33,
+     "thickness": 0.3,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#a81f27"
+    },
+    {
+     "side": "W",
+     "height": 3.25,
+     "thickness": 0.08,
+     "depth": 0.02,
+     "material": "paint",
+     "color": "#e8e6e0"
+    },
+    {
+     "side": "N",
+     "height": 4.7,
+     "thickness": 1.3,
+     "depth": 0,
+     "material": "metal_panel",
+     "color": "#b8232a"
+    }
+   ],
+   "parapets": [
+    {
+     "side": "N",
+     "span": [0, 1],
+     "kind": "raised",
+     "rise": 0.6,
+     "material": "metal_panel",
+     "color": "#a81f27",
+     "trimColor": "#4a4c4e"
+    },
+    {
+     "side": "SW",
+     "span": [0, 1],
+     "kind": "raised",
+     "rise": 0.6,
+     "material": "metal_panel",
+     "color": "#a81f27",
+     "trimColor": "#4a4c4e"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [-597.05, -964.65],
+     "yaw": 2.41,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.8,
+     "steps": 0,
+     "inferred": false,
+     "height": 2.3,
+     "door": "glass"
+    },
+    {
+     "at": [-575.5, -931.92],
+     "yaw": 3.1416,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.3,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#55585b"
+    }
+   ]
+  }
+ }
+}

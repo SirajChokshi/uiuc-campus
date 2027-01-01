@@ -1,0 +1,131 @@
+{
+  "buildings": {
+    "osm:way/1312435598": {
+      "entrances": [
+        {"at": [556.55, -1085.3], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633", "main": true},
+        {"at": [551.83, -1086.94], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [566, -1082], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [542.39, -1090.24], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [575.44, -1078.71], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [532.95, -1093.53], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [584.88, -1075.41], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [523.51, -1096.83], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [594.32, -1072.11], "yaw": -0.336, "treatment": "stoop", "width": 1.8, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#3a3633"}
+      ],
+      "columns": null,
+      "facade": {"features": ["belt"]}
+    },
+    "osm:way/1312435599": {
+      "entrances": [
+        {"at": [470.3, -1114.97], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633", "main": true},
+        {"at": [479.33, -1111.77], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [464.27, -1117.1], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [485.36, -1109.64], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [458.25, -1119.24], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [491.38, -1107.5], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [452.23, -1121.37], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [497.41, -1105.37], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [446.2, -1123.5], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [503.43, -1103.24], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [440.18, -1125.64], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"},
+        {"at": [509.45, -1101.1], "yaw": -0.34, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#3a3633"}
+      ],
+      "columns": null,
+      "facade": {"features": []}
+    },
+    "osm:way/1312435608": {
+      "entrances": [
+        {"at": [513.71, -1142.67], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36", "main": true},
+        {"at": [515.83, -1148.7], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [511.58, -1136.63], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [517.96, -1154.74], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [509.46, -1130.59], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [520.08, -1160.78], "yaw": -1.909, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"}
+      ],
+      "columns": null,
+      "facade": {"features": []}
+    },
+    "osm:way/1312435606": {
+      "entrances": [
+        {"at": [467.15, -1165.53], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36", "main": true},
+        {"at": [465, -1159.5], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [469.31, -1171.56], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [462.85, -1153.48], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [471.46, -1177.59], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [460.7, -1147.45], "yaw": 1.228, "treatment": "stoop", "width": 1.2, "steps": 2, "inferred": true, "height": 2.2, "door": "wood", "doorColor": "#6b4a36"}
+      ],
+      "columns": null,
+      "facade": {"features": []}
+    },
+    "osm:way/1312435607": {
+      "entrances": [
+        {"at": [536.58, -1119.17], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36", "main": true},
+        {"at": [531.39, -1120.98], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [541.77, -1117.36], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [526.2, -1122.8], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [546.97, -1115.55], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [521, -1124.61], "yaw": 2.806, "treatment": "flush", "width": 1.2, "steps": 2, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"}
+      ]
+    },
+    "osm:way/1312435594": {
+      "entrances": [
+        {"at": [644.26, -1127.01], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36", "main": true},
+        {"at": [644.34, -1121.51], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [644.41, -1116.01], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [644.49, -1110.51], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [644.56, -1105.01], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"},
+        {"at": [644.64, -1099.51], "yaw": -1.557, "treatment": "flush", "width": 1.6, "steps": 3, "height": 2.1, "door": "wood", "doorColor": "#6b4a36"}
+      ]
+    },
+    "osm:way/1549475898": {
+      "entrances": [
+        {"at": [840.3, -396.55], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass", "main": true},
+        {"at": [846.81, -396.65], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass"},
+        {"at": [833.38, -396.45], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass"},
+        {"at": [853.73, -396.75], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass"},
+        {"at": [826.46, -396.35], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass"},
+        {"at": [860.65, -396.85], "yaw": -3.127, "treatment": "flush", "width": 1.7, "steps": 0, "height": 2.1, "door": "glass"}
+      ]
+    },
+    "osm:way/618536004": {
+      "entrances": [
+        {"at": [-1633.24, -228.7], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf", "main": true},
+        {"at": [-1624.24, -228.6], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1637.74, -228.75], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1619.75, -228.55], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1642.24, -228.79], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1615.25, -228.51], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1646.74, -228.84], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"},
+        {"at": [-1610.75, -228.46], "yaw": -0.011, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#d9d6cf"}
+      ]
+    },
+    "osm:way/651220145": {
+      "entrances": [
+        {"at": [1049.05, -815], "yaw": -1.574, "treatment": "flush", "width": 1, "steps": 0, "inferred": true, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "main": true},
+        {"at": [1049.03, -810.5], "yaw": -1.574, "treatment": "flush", "width": 1, "steps": 0, "inferred": true, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1049.07, -819.5], "yaw": -1.574, "treatment": "flush", "width": 1, "steps": 0, "inferred": true, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1049.08, -824], "yaw": -1.574, "treatment": "flush", "width": 1, "steps": 0, "inferred": true, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1049.1, -828.5], "yaw": -1.574, "treatment": "flush", "width": 1, "steps": 0, "inferred": true, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"}
+      ]
+    },
+    "osm:way/651220161": {
+      "entrances": [
+        {"at": [1096.27, -831.98], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush", "main": true},
+        {"at": [1097.97, -831.97], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush"},
+        {"at": [1090.57, -832.02], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush"},
+        {"at": [1088.88, -832.03], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush"},
+        {"at": [1103.66, -831.93], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush"},
+        {"at": [1105.36, -831.92], "yaw": -0.007, "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2", "treatment": "flush"},
+        {"at": [1080, -832.1], "yaw": -0.007, "kind": "service", "treatment": "recessed", "width": 1, "steps": 0, "height": 2, "door": "wood", "doorColor": "#ebe9e2"}
+      ]
+    },
+    "osm:way/174717485": {
+      "entrances": [
+        {"at": [1218.4, 1113.9], "yaw": 2.436, "main": true, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1223.8, 1118.5], "yaw": 2.436, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1226.9, 1121.1], "yaw": 2.436, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"},
+        {"at": [1232.1, 1125.5], "yaw": 2.436, "treatment": "flush", "width": 1, "steps": 0, "height": 2.1, "door": "wood", "doorColor": "#ebe9e2"}
+      ]
+    }
+  }
+}

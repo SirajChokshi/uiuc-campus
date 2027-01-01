@@ -1,0 +1,138 @@
+{
+ "buildings": {
+  "osm:way/904617875": {
+   "confirmed": [
+    "facade",
+    "roof"
+   ],
+   "height": 2.9,
+   "roof": {
+    "shape": "hipped",
+    "material": "roof_shingle",
+    "overhang": 1.1,
+    "height": 2.1,
+    "yaw": -1.571,
+    "color": "#8f8780",
+    "elements": []
+   },
+   "facade": {
+    "material": "brick_tan",
+    "color": "#cbb796",
+    "trimColor": "#b8a88c",
+    "windowStyle": "ribbon",
+    "windowWidth": 4.5,
+    "windowHeight": 1.1,
+    "bayWidth": 7.5,
+    "sillHeight": 1.35,
+    "glazing": null,
+    "frameColor": "#b5ab98",
+    "features": [],
+    "muntins": [
+     1,
+     1
+    ],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "windowStyle": "none"
+     },
+     "W": {
+      "windowStyle": "ribbon",
+      "windowWidth": 3.0,
+      "windowHeight": 0.7,
+      "bayWidth": 7,
+      "sillHeight": 1.75,
+      "muntins": [
+       1,
+       1
+      ],
+      "surround": []
+     }
+    },
+    "surround": []
+   },
+   "panels": [
+    {
+     "side": "N",
+     "at": [
+      1536.95,
+      1394.8
+     ],
+     "width": 12.5,
+     "heights": [
+      1.0,
+      2.85
+     ],
+     "windowStyle": "punched",
+     "bays": 7,
+     "windowWidth": 1.66,
+     "windowHeight": 1.6,
+     "sillHeight": 0.1,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#b5ab98",
+     "surround": [],
+     "glassColor": "#1c2224"
+    },
+    {
+     "side": "N",
+     "at": [
+      1529.4,
+      1394.8
+     ],
+     "width": 2.2,
+     "depth": -0.8,
+     "doors": true,
+     "windowStyle": "none",
+     "material": "brick_tan",
+     "color": "#b09c7c"
+    },
+    {
+     "side": "N",
+     "at": [
+      1524.2,
+      1394.8
+     ],
+     "width": 4.8,
+     "heights": [
+      1.9,
+      2.85
+     ],
+     "windowStyle": "punched",
+     "bays": 3,
+     "windowWidth": 1.45,
+     "windowHeight": 0.65,
+     "sillHeight": 0.1,
+     "muntins": [
+      1,
+      1
+     ],
+     "frameColor": "#b5ab98",
+     "surround": [],
+     "glassColor": "#1c2224"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1529.4,
+      1394.8
+     ],
+     "yaw": 0,
+     "treatment": "flush",
+     "width": 1,
+     "height": 2.1,
+     "door": "wood",
+     "steps": 0,
+     "main": true,
+     "doorColor": "#4e3a2c"
+    }
+   ],
+   "floorHeight": null
+  }
+ }
+}

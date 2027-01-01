@@ -1,0 +1,8 @@
+[
+  { "name": "pole-closeup", "at": [-853.5, 1.7, -1100.5], "look": [-849.3, 6.2, -1110.7] },
+  { "name": "service-drop", "at": [546.5, 1.8, -1315.5], "look": [541, 3.8, -1312] },
+  { "name": "transmission", "at": [-1490, 1.7, 1822], "look": [-1510, 13, 1773] },
+  { "name": "transformer", "at": [-1443, 1.8, 2199], "look": [-1422, 3.4, 2185] },
+  { "name": "griffith-substation", "at": [-1520, 35, 2238], "look": [-1450, 0, 2188] },
+  { "name": "windsor-night", "at": [218, 6, 2634], "look": [252, 3, 2605], "time": 22 }
+]

@@ -1,0 +1,92 @@
+{
+ "buildings": {
+  "osm:way/335827970": {
+   "roof": {
+    "color": "#a3a4a2",
+    "parapet": 0.1,
+    "elements": []
+   },
+   "absent": [
+    "hvac",
+    "chimney"
+   ],
+   "panels": [],
+   "bands": [],
+   "signs": [],
+   "facade": {
+    "material": "split_face_block",
+    "color": "#6c6d6e",
+    "trimMaterial": "paint",
+    "trimColor": "#6f6b66",
+    "windowStyle": "none",
+    "features": [
+     "storefront",
+     "no_cornice",
+     "no_clutter",
+     "no_sign"
+    ],
+    "sides": null,
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.35
+   },
+   "entrances": [
+    {
+     "at": [
+      -1419.12,
+      -334.2
+     ],
+     "yaw": -1.558,
+     "main": true,
+     "treatment": "flush",
+     "width": 1,
+     "steps": 0,
+     "height": 2.2,
+     "door": "glass"
+    },
+    {
+     "at": [
+      -1419.2,
+      -339.4
+     ],
+     "yaw": -1.558,
+     "kind": "service",
+     "treatment": "flush",
+     "width": 1,
+     "steps": 0,
+     "height": 2.1,
+     "door": "metal",
+     "doorColor": "#3a3633"
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "dunkin-2": {
+   "detail": {
+    "feats": [
+     "plain",
+     "full_height"
+    ],
+    "board": false,
+    "posters": false,
+    "neon": false,
+    "wall": "paint",
+    "wallColor": "#6c6d6e",
+    "base": "#6c6d6e",
+    "band": "#b8360e",
+    "bandMaterial": "paint",
+    "frame": "#b9bfbf",
+    "openings": "g2.624 s0.700 g3.000 s0.700 g1.110 d s1.099",
+    "front": [
+     -1419.507,
+     -325.2,
+     -1419.641,
+     -335.95
+    ],
+    "exact": true
+   }
+  }
+ }
+}

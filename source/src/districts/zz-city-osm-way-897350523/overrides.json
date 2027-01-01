@@ -1,0 +1,146 @@
+{
+ "buildings": {
+  "osm:way/897350523": {
+   "height": 5.8,
+   "levels": 2,
+   "floorHeight": null,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.0,
+    "yaw": 1.571,
+    "color": "#484346",
+    "variant": null
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        1164.2,
+        191.1
+       ],
+       [
+        1173.7,
+        191.1
+       ],
+       [
+        1173.7,
+        200.6
+       ],
+       [
+        1164.2,
+        200.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 5.8,
+     "levels": 2,
+     "roof": {
+      "shape": "gabled",
+      "material": "roof_shingle",
+      "color": "#484346",
+      "overhang": 0.45,
+      "height": 3.0,
+      "yaw": 1.571,
+      "elements": []
+     },
+     "facade": {
+      "bays": 3
+     }
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [
+       [
+        1161.5,
+        192.1
+       ],
+       [
+        1164.5,
+        192.1
+       ],
+       [
+        1164.5,
+        198.5
+       ],
+       [
+        1161.5,
+        198.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.3,
+     "levels": 1,
+     "roof": {
+      "shape": "skillion",
+      "material": "roof_shingle",
+      "color": "#484346",
+      "overhang": 0.45,
+      "height": 0.7,
+      "yaw": 0,
+      "slopeYaw": 1.571,
+      "elements": []
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        1170.1,
+        188.9
+       ],
+       [
+        1173.6,
+        188.9
+       ],
+       [
+        1173.6,
+        191.5
+       ],
+       [
+        1170.1,
+        191.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.3,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#5a5a5a",
+      "elements": [],
+      "parapet": 0.1
+     }
+    }
+   ],
+   "columns": null,
+   "entrances": [
+    {
+     "at": [
+      1168.95,
+      201.1
+     ],
+     "yaw": 3.1416,
+     "main": true,
+     "treatment": "stoop",
+     "width": 1,
+     "steps": 3,
+     "height": 2.1,
+     "door": "wood"
+    }
+   ],
+   "facade": {
+    "features": [
+     "shutters"
+    ]
+   }
+  }
+ }
+}

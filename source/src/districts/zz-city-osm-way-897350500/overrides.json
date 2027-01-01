@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/897350500": {
+   "confirmed": ["facade"],
+   "facade": {"features": ["shutters"]},
+   "entrances": [
+    {"at": [1149.3, 777.4], "yaw": 0, "main": true, "treatment": "stoop", "width": 1, "steps": 4, "inferred": true, "height": 2.1, "door": "wood"}
+   ],
+   "roof": {"height": 2.3}
+  }
+ }
+}

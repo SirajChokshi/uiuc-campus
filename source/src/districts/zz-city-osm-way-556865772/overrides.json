@@ -1,0 +1,258 @@
+{
+ "buildings": {
+  "osm:way/556865772": {
+   "confirmed": [
+    "levels",
+    "facade",
+    "entrances"
+   ],
+   "yearBuilt": 1985,
+   "units": 31,
+   "front": 1.58,
+   "height": 11,
+   "levels": 4,
+   "groundFloorHeight": null,
+   "floorHeight": 2.75,
+   "roof": {
+    "shape": "hipped",
+    "height": 1.9,
+    "color": "#6a6b6c",
+    "overhang": 1.0
+   },
+   "facade": {
+    "material": "siding",
+    "color": "#c4b496",
+    "trimColor": "#b3a385",
+    "windowStyle": "none",
+    "groupSize": null,
+    "widthIsGroup": null,
+    "glazing": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "sillHeight": null,
+    "bayWidth": null,
+    "bays": null,
+    "muntins": null,
+    "frameColor": null,
+    "surround": [],
+    "features": [
+     "no_sign"
+    ],
+    "slabBand": {
+     "thickness": 0
+    },
+    "plinth": {
+     "height": 2.1,
+     "material": "brick_brown",
+     "color": "#7d5c48"
+    },
+    "ground": {
+     "material": "siding",
+     "color": "#c4b496",
+     "floors": 1,
+     "windowStyle": "none",
+     "groupSize": null,
+     "widthIsGroup": null,
+     "glazing": null,
+     "windowWidth": null,
+     "windowHeight": null,
+     "sillHeight": null,
+     "bayWidth": null,
+     "bays": null,
+     "muntins": null,
+     "frameColor": null,
+     "surround": []
+    },
+    "sides": {
+     "S": {
+      "material": "siding",
+      "color": "#c4b496",
+      "trimColor": "#b3a385",
+      "windowStyle": "none",
+      "groupSize": null,
+      "widthIsGroup": null,
+      "glazing": null,
+      "windowWidth": null,
+      "windowHeight": null,
+      "sillHeight": null,
+      "bayWidth": null,
+      "bays": null,
+      "muntins": null,
+      "frameColor": null,
+      "surround": [],
+      "features": [],
+      "plinth": {
+       "height": 0
+      },
+      "ground": {
+       "material": "brick_brown",
+       "color": "#7d5c48",
+       "windowStyle": "none",
+       "floors": 1
+      }
+     }
+    }
+   },
+   "balconies": [],
+   "panels": [
+    {
+     "windowStyle": "punched",
+     "bays": 2,
+     "width": 14.0,
+     "windowWidth": 2.6,
+     "windowHeight": 2.3,
+     "sillHeight": 0.1,
+     "muntins": [
+      4,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#2f2b28",
+     "material": "siding",
+     "color": "#c4b496",
+     "side": "S",
+     "along": 0.5,
+     "storeys": [
+      2,
+      4
+     ]
+    },
+    {
+     "windowStyle": "punched",
+     "bays": 2,
+     "width": 11.6,
+     "windowWidth": 2.6,
+     "windowHeight": 2.3,
+     "sillHeight": 0.1,
+     "muntins": [
+      4,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#2f2b28",
+     "material": "siding",
+     "color": "#c4b496",
+     "side": "N",
+     "along": 0.504,
+     "storeys": [
+      1,
+      4
+     ]
+    },
+    {
+     "windowStyle": "punched",
+     "bays": 2,
+     "width": 16.6,
+     "windowWidth": 2.6,
+     "windowHeight": 2.3,
+     "sillHeight": 0.1,
+     "muntins": [
+      4,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#2f2b28",
+     "material": "siding",
+     "color": "#c4b496",
+     "side": "E",
+     "along": 0.5,
+     "storeys": [
+      1,
+      4
+     ]
+    },
+    {
+     "windowStyle": "punched",
+     "bays": 1,
+     "width": 3.4,
+     "windowWidth": 2.6,
+     "windowHeight": 2.3,
+     "sillHeight": 0.1,
+     "muntins": [
+      4,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#2f2b28",
+     "material": "siding",
+     "color": "#c4b496",
+     "side": "W",
+     "along": 0.1845,
+     "storeys": [
+      1,
+      4
+     ]
+    },
+    {
+     "windowStyle": "punched",
+     "bays": 1,
+     "width": 3.4,
+     "windowWidth": 2.6,
+     "windowHeight": 2.3,
+     "sillHeight": 0.1,
+     "muntins": [
+      4,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#2f2b28",
+     "material": "siding",
+     "color": "#c4b496",
+     "side": "W",
+     "along": 0.7738,
+     "storeys": [
+      1,
+      4
+     ]
+    }
+   ],
+   "openings": [
+    {
+     "side": "S",
+     "kind": "tuck_under",
+     "span": [
+      0.05,
+      0.95
+     ],
+     "depth": 6,
+     "height": 2.4,
+     "posts": 0,
+     "postColor": "#7d5c48"
+    }
+   ],
+   "columns": [
+    {
+     "at": [
+      580.7,
+      -558.1
+     ],
+     "yaw": -3.13,
+     "kind": "pilotis",
+     "order": "square",
+     "count": 3,
+     "spacing": 5.67,
+     "height": 2.4,
+     "diameter": 0.45,
+     "material": "brick_brown",
+     "color": "#7d5c48"
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      567.5,
+      -567.25
+     ],
+     "yaw": 1.58,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.6,
+     "height": 2.15,
+     "door": "glass",
+     "doorColor": "#2f2b28",
+     "steps": 0
+    }
+   ]
+  }
+ }
+}

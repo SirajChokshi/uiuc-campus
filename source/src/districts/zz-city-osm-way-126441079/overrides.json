@@ -1,0 +1,92 @@
+{
+ "buildings": {
+  "osm:way/126441079": {
+   "confirmed": ["facade", "entrances"],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#636164",
+    "parapet": 0,
+    "overhang": 0,
+    "elements": [],
+    "eaves": {"depth": 0}
+   },
+   "parts": [
+    {
+     "polygon": [
+      [[1314.4, 1719.0], [1314.416, 1714.925], [1311.916, 1714.915], [1311.934, 1710.115], [1314.434, 1710.125], [1314.466, 1701.975], [1311.966, 1701.965], [1311.984, 1697.165], [1314.484, 1697.175], [1314.5, 1693.1], [1302.1, 1693.052], [1302.0, 1718.952]]
+     ],
+     "minHeight": 0,
+     "height": 5.48,
+     "kind": "main",
+     "levels": 2,
+     "roof": {
+      "shape": "flat",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": [],
+      "eaves": {"depth": 0}
+     }
+    },
+    {
+     "polygon": [
+      [[1314.4, 1719.0], [1314.5, 1693.1], [1302.1, 1693.052], [1302.0, 1718.952]]
+     ],
+     "minHeight": 5.48,
+     "height": 5.8,
+     "kind": "other",
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#636164",
+      "parapet": 0,
+      "overhang": 0,
+      "elements": [],
+      "eaves": {"depth": 0}
+     },
+     "facade": {"material": "paint", "color": "#eeeeea", "windowStyle": "none"}
+    }
+   ],
+   "facade": {
+    "material": "brick_red",
+    "color": "#84483a",
+    "trimMaterial": "paint",
+    "trimColor": "#eeeeea",
+    "accent": null,
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": null,
+    "bays": null,
+    "muntins": null,
+    "surround": [],
+    "frameColor": "#eeeeea",
+    "features": ["no_sign", "no_cornice", "no_clutter"],
+    "plinth": {"material": "concrete", "color": "#a8a49b", "height": 0.2},
+    "sides": {"N": null, "S": null, "W": null}
+   },
+   "entrances": [
+    {"at": [1313.483, 1710.421], "yaw": 3.1377, "treatment": "flush", "width": 0.92, "height": 2.05, "door": "wood", "doorColor": "#8a5a36", "steps": 1, "main": true},
+    {"at": [1313.533, 1697.471], "yaw": 3.1377, "treatment": "flush", "width": 0.92, "height": 2.05, "door": "wood", "doorColor": "#8a5a36", "steps": 1}
+   ],
+   "panels": [
+    {"at": [1314.408, 1716.947], "part": 0, "width": 3.205, "heights": [0.28, 5.48], "material": "paint", "color": "#4f6c86", "windowStyle": "ribbon", "windowHeight": 1.46, "sillHeight": 1.09, "bayWidth": 1.603, "frameColor": "#eeeeea", "glassColor": "#3a4650", "muntins": [2, 1], "surround": [], "recessDepth": 0.1},
+    {"at": [1314.45, 1706.05], "part": 0, "width": 7.31, "heights": [0.28, 5.48], "material": "paint", "color": "#4f6c86", "windowStyle": "ribbon", "windowHeight": 1.46, "sillHeight": 1.09, "bayWidth": 1.828, "frameColor": "#eeeeea", "glassColor": "#3a4650", "muntins": [2, 1], "surround": [], "recessDepth": 0.1},
+    {"at": [1314.492, 1695.153], "part": 0, "width": 3.205, "heights": [0.28, 5.48], "material": "paint", "color": "#4f6c86", "windowStyle": "ribbon", "windowHeight": 1.46, "sillHeight": 1.09, "bayWidth": 1.603, "frameColor": "#eeeeea", "glassColor": "#3a4650", "muntins": [2, 1], "surround": [], "recessDepth": 0.1},
+    {"at": [1302.043, 1707.815], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.029, 1711.441], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.016, 1714.679], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.012, 1715.909], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.093, 1694.865], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.079, 1698.491], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.066, 1701.729], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1},
+    {"at": [1302.062, 1702.959], "part": 0, "width": 1.15, "heights": [0.28, 5.48], "material": "paint", "color": "#9a9d93", "windowStyle": "punched", "groupSize": 1, "widthIsGroup": true, "windowWidth": 1.0, "windowHeight": 1.66, "sillHeight": 0.83, "bays": 1, "bayWidth": 1.15, "muntins": [1, 2], "surround": [], "frameColor": "#eeeeea", "recessDepth": 0.1}
+   ],
+   "balconies": []
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "buildings": {
+  "osm:way/402050783": {
+   "kind": "mixed_use",
+   "confirmed": [
+    "kind",
+    "facade"
+   ],
+   "facade": {
+    "color": "#b0664a",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "surround": [
+     "sill"
+    ],
+    "frameColor": "#26282a",
+    "ground": {
+     "color": "#b0664a"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "buildings": {
+  "osm:way/1094958167": {
+   "kind": "utility",
+   "roof": {
+    "color": "#7d6a5e"
+   },
+   "confirmed": [
+    "roof.color"
+   ]
+  }
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "buildings": {
+  "osm:way/904620250": {
+   "height": 4.2,
+   "levels": 1,
+   "floorHeight": 3.0,
+   "roof": {
+    "shape": "gabled",
+    "height": 3.4,
+    "yaw": -1.571,
+    "material": "roof_shingle",
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [
+       716.5,
+       1010.8
+      ]
+     }
+    ],
+    "color": "#6d5a55",
+    "variant": null
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        706.2,
+        1007.5
+       ],
+       [
+        719.5,
+        1007.5
+       ],
+       [
+        719.5,
+        1013.5
+       ],
+       [
+        706.2,
+        1013.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 4.2,
+     "levels": 1,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.4,
+      "yaw": -1.571,
+      "material": "roof_shingle",
+      "elements": [
+       {
+        "kind": "chimney",
+        "count": 1,
+        "at": [
+         716.5,
+         1010.8
+        ]
+       }
+      ],
+      "color": "#6d5a55"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        713.5,
+        1004.0
+       ],
+       [
+        719.5,
+        1004.0
+       ],
+       [
+        719.5,
+        1007.5
+       ],
+       [
+        713.5,
+        1007.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "levels": 1,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 3.8,
+      "yaw": 0,
+      "material": "roof_shingle",
+      "elements": [],
+      "color": "#6d5a55"
+     }
+    },
+    {
+     "polygon": [
+      [
+       [
+        706.2,
+        1002.3
+       ],
+       [
+        713.5,
+        1002.3
+       ],
+       [
+        713.5,
+        1007.5
+       ],
+       [
+        706.2,
+        1007.5
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "levels": 1,
+     "kind": "addition",
+     "roof": {
+      "shape": "flat",
+      "material": "roof_membrane",
+      "parapet": 0.1,
+      "elements": [],
+      "color": "#4a4a4c"
+     },
+     "facade": {
+      "features": []
+     }
+    }
+   ],
+   "gables": [
+    {
+     "side": "E",
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.2,
+     "part": 0
+    },
+    {
+     "side": "W",
+     "windowStyle": "punched",
+     "windowWidth": 1.0,
+     "windowHeight": 1.2,
+     "part": 0
+    }
+   ],
+   "confirmed": [
+    "roof",
+    "height"
+   ]
+  }
+ }
+}

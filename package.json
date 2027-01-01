@@ -1,0 +1,11 @@
+{
+  "name": "uiuc-campus",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node deploy/build.mjs",
+    "release": "node deploy/release.mjs",
+    "release:hosted": "node deploy/release.mjs --hosted"
+  }
+}

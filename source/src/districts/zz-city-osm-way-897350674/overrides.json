@@ -1,0 +1,208 @@
+{
+ "buildings": {
+  "osm:way/897350674": {
+   "height": 6.0,
+   "levels": 2,
+   "roof": {
+    "shape": "gabled",
+    "height": 2.8,
+    "material": "roof_shingle",
+    "color": "#76504a",
+    "overhang": 0.6,
+    "variant": null,
+    "yaw": 1.571,
+    "elements": []
+   },
+   "parts": [
+    {
+     "polygon": [
+      [
+       [
+        993.5,
+        548.0
+       ],
+       [
+        993.5,
+        540.8
+       ],
+       [
+        1004.2,
+        540.8
+       ],
+       [
+        1004.2,
+        548.0
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "main",
+     "roof": {
+      "shape": "gabled",
+      "height": 2.8,
+      "material": "roof_shingle",
+      "color": "#76504a",
+      "overhang": 0.6,
+      "yaw": 1.571,
+      "elements": [
+       {
+        "kind": "chimney",
+        "at": [
+         1002.8,
+         543.5
+        ]
+       }
+      ]
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        993.5,
+        552.9
+       ],
+       [
+        993.5,
+        548.0
+       ],
+       [
+        998.5,
+        548.0
+       ],
+       [
+        998.5,
+        552.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.0,
+     "kind": "wing",
+     "roof": {
+      "shape": "gabled",
+      "height": 1.8,
+      "material": "roof_shingle",
+      "color": "#76504a",
+      "overhang": 0.4,
+      "yaw": 0
+     },
+     "levels": 2
+    },
+    {
+     "polygon": [
+      [
+       [
+        998.5,
+        552.4
+       ],
+       [
+        998.5,
+        548.0
+       ],
+       [
+        1004.2,
+        548.0
+       ],
+       [
+        1004.2,
+        552.4
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "roof": {
+      "shape": "skillion",
+      "height": 0.7,
+      "material": "roof_shingle",
+      "color": "#76504a",
+      "overhang": 0.3,
+      "slopeYaw": 3.142
+     },
+     "levels": 1
+    }
+   ],
+   "facade": {
+    "windowStyle": "paired",
+    "windowWidth": 0.8,
+    "windowHeight": 1.45,
+    "bayWidth": 3.8,
+    "sillHeight": 0.9,
+    "muntins": [
+     3,
+     2
+    ],
+    "surround": [
+     "casing",
+     "sill"
+    ],
+    "glazing": null,
+    "groupSize": null,
+    "widthIsGroup": false,
+    "trimColor": "#f2ede2",
+    "frameColor": "#f0eee8",
+    "features": [],
+    "plinth": {
+     "material": "brick_brown",
+     "color": "#6e5446",
+     "height": 0.5
+    }
+   },
+   "gables": [
+    {
+     "part": 0,
+     "windowStyle": "paired",
+     "windowWidth": 1.4,
+     "windowHeight": 1.1,
+     "sillHeight": 0.3,
+     "muntins": [
+      3,
+      2
+     ]
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      1001.1,
+      540.3
+     ],
+     "yaw": 0,
+     "main": true,
+     "treatment": "porch",
+     "width": 1,
+     "steps": 4,
+     "height": 2.1,
+     "door": "glazed_wood",
+     "doorColor": "#6a3a28"
+    }
+   ],
+   "confirmed": [
+    "roof"
+   ],
+   "floorHeight": null,
+   "panels": [
+    {
+     "part": 0,
+     "side": "S",
+     "heights": [
+      4.1,
+      5.7
+     ],
+     "windowStyle": "punched",
+     "bays": 2,
+     "windowWidth": 1.0,
+     "windowHeight": 1.2,
+     "span": [
+      0.5,
+      0.95
+     ]
+    }
+   ]
+  }
+ }
+}

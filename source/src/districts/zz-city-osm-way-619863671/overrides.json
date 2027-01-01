@@ -1,0 +1,85 @@
+{
+ "buildings": {
+  "osm:way/619863671": {
+   "confirmed": ["facade"],
+   "facade": {
+    "accent": null,
+    "material": "paint",
+    "color": "#2c66c0",
+    "windowStyle": "none",
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "bays": null,
+    "muntins": null,
+    "features": ["no_cornice"],
+    "plinth": {
+     "height": 0
+    },
+    "sides": {
+     "N": {
+      "accent": null,
+      "material": "paint",
+      "color": "#2c66c0"
+     },
+     "E": {
+      "accent": null,
+      "material": "paint",
+      "color": "#2c66c0"
+     },
+     "W": {
+      "accent": null,
+      "material": "paint",
+      "color": "#2c66c0",
+      "windowStyle": "none",
+      "windowWidth": null,
+      "windowHeight": null,
+      "bayWidth": null,
+      "sillHeight": null,
+      "glazing": null,
+      "bays": null,
+      "muntins": null
+     }
+    }
+   },
+   "bands": [
+    {
+     "height": 4.15,
+     "thickness": 0.25,
+     "depth": 0.03,
+     "material": "metal_panel",
+     "color": "#f1f2f2"
+    }
+   ],
+   "panels": [
+    {
+     "side": "S",
+     "heights": [2.63, 4.4],
+     "material": "paint",
+     "color": "#f1f2f2",
+     "windowStyle": "none"
+    },
+    {
+     "side": "W",
+     "at": [-521.37, -1001.3],
+     "width": 9.8,
+     "heights": [2.63, 4.4],
+     "material": "paint",
+     "color": "#f1f2f2",
+     "windowStyle": "none"
+    },
+    {
+     "side": "E",
+     "at": [-503.65, -1001.5],
+     "width": 9.8,
+     "heights": [2.63, 4.4],
+     "material": "paint",
+     "color": "#f1f2f2",
+     "windowStyle": "none"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{"buildings": {"osm:way/1127856718": {
+  "height": 8.5,
+  "confirmed": ["roof", "facade", "parts", "height"],
+  "roof": {"shape": "round", "height": 5, "yaw": 0, "material": "standing_seam_metal", "color": "#d6d9da"},
+  "facade": {"material": "corrugated", "color": "#8a8883", "trimMaterial": "paint", "trimColor": "#96948f", "windowStyle": "none", "features": ["no_clutter", "no_sign"], "plinth": {"material": "concrete", "color": "#9c988f", "height": 0.4}},
+  "parts": [
+   {"polygon": [[[77.5, 1097], [113, 1096.8], [113.2, 1132.3], [77.8, 1132.6]]], "minHeight": 0, "height": 8.5, "levels": 1, "kind": "main", "roof": {"shape": "round", "height": 5, "yaw": 0, "material": "standing_seam_metal", "color": "#d6d9da"}, "facade": {"windowStyle": "none", "features": ["no_clutter", "no_sign"]}},
+   {"polygon": [[[92, 1091], [107, 1091], [107, 1096.834], [92, 1096.918]]], "minHeight": 0, "height": 4.4, "levels": 1, "kind": "pavilion", "roof": {"shape": "flat", "material": "membrane_dark", "color": "#55585b", "parapet": 0.3}, "facade": {"material": "brick_red", "color": "#9a5644", "windowStyle": "none", "trimMaterial": "cast_stone", "trimColor": "#d6cdbb", "plinth": {"height": 0}, "features": ["no_clutter", "no_sign"]}},
+   {"polygon": [[[107, 1090], [111, 1090], [111, 1096.811], [107, 1096.834]]], "minHeight": 0, "height": 4.0, "levels": 1, "kind": "connector", "roof": {"shape": "flat", "material": "roof_membrane", "color": "#9a9c9c", "parapet": 0.2}, "facade": {"windowStyle": "none", "features": ["no_clutter", "no_sign"]}}
+  ],
+  "panels": [
+   {"part": 1, "side": "W", "along": 0.5, "width": 4.4, "heights": [0, 3.2], "bays": 4, "windowHeight": 3.1, "sillHeight": 0.05, "material": "glass", "color": "#3f5560", "windowStyle": "ribbon", "muntins": [1, 1], "surround": [], "frameColor": "#3b3f42", "glassColor": "#3f5560"}
+  ],
+  "bands": [
+   {"part": 1, "side": "all", "height": 3.5, "thickness": 0.25, "depth": 0.04, "material": "cast_stone", "color": "#d6cdbb"},
+   {"part": 1, "side": "all", "height": 4.5, "thickness": 0.2, "depth": 0.06, "material": "cast_stone", "color": "#d6cdbb"}
+  ],
+  "gables": [
+   {"material": "translucent_panel", "color": "#9c9fa1"}
+  ],
+  "entrances": [
+   {"at": [91.6, 1094], "yaw": 1.571, "main": true, "treatment": "canopy", "width": 2.0, "height": 2.4, "door": "glass", "doorColor": "#3b3f42", "steps": 0, "canopy": {"width": 4.8, "depth": 2.2, "fascia": 0.35, "color": "#5d6165", "material": "metal_panel"}},
+   {"at": [77.3, 1118.8], "yaw": 1.58, "kind": "garage", "treatment": "flush", "width": 4.0, "height": 3.4, "door": "overhead", "doorColor": "#55585b"},
+   {"at": [82.5, 1133], "yaw": 3.14, "treatment": "flush", "width": 1.0, "height": 2.2, "door": "metal", "doorColor": "#6d6e6e"},
+   {"at": [113.6, 1104], "yaw": -1.571, "treatment": "flush", "width": 1.8, "height": 2.2, "door": "metal", "doorColor": "#6d6e6e"}
+  ],
+  "signs": []
+}}}

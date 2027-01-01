@@ -1,0 +1,16 @@
+{
+  "buildings": {
+    "osm:way/613802803": {"signs": [], "facade": {"features": ["storefront", "cornice"]}}
+  },
+  "businesses": {
+    "fleurish": {
+      "detail": {
+        "wrap": [0, 5],
+        "h": 5,
+        "openings": "g3 d",
+        "base": "#2a2a2e",
+        "extraSigns": [{"text": "FLOWERS", "signY": 4.05, "signW": 1.6, "signH": 0.65, "backing": false, "type": "painted"}]
+      }
+    }
+  }
+}

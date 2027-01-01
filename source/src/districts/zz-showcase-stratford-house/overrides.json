@@ -1,0 +1,9 @@
+{
+ "buildings": {
+  "osm:way/562404768": {
+   "entrances": [
+    {"at": [-601.4, -76.2], "yaw": -3.117, "main": true, "treatment": "porch", "width": 1.1, "steps": 0, "height": 2.4, "door": "wood"}
+   ]
+  }
+ }
+}

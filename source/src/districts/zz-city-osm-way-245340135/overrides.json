@@ -1,0 +1,22 @@
+{
+ "buildings": {
+  "osm:way/245340135": {
+   "facade": {
+    "plinth": { "height": 0 },
+    "sides": {
+     "E": { "windowStyle": "sparse", "windowWidth": 1.2, "windowHeight": 0.9, "bayWidth": 9, "sillHeight": 2.0, "glazing": 0.05, "muntins": [2, 1], "material": "stucco", "color": "#eef0f1", "surround": ["sill"] },
+     "N": { "windowStyle": "sparse", "windowWidth": 1.2, "windowHeight": 0.9, "bayWidth": 9, "sillHeight": 2.0, "glazing": 0.05, "muntins": [2, 1], "material": "stucco", "color": "#eef0f1", "surround": ["sill"] },
+     "W": { "material": "stucco", "color": "#eef0f1", "surround": ["sill"] }
+    },
+    "material": "stucco",
+    "color": "#eef0f1",
+    "surround": ["sill"],
+    "trimColor": "#e6e6e3"
+   },
+   "panels": [
+    { "at": [-944.4, -783.6], "windowStyle": "none" }
+   ],
+   "style": "strip_commercial"
+  }
+ }
+}

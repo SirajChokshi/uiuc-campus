@@ -1,0 +1,87 @@
+{
+ "buildings": {
+  "osm:way/904628607": {
+   "height": 6.4,
+   "floorHeight": 3.2,
+   "roof": {"variant": null, "height": 3.8},
+   "facade": {
+    "windowStyle": "punched",
+    "groupSize": 1,
+    "widthIsGroup": true,
+    "windowWidth": 1.0,
+    "windowHeight": 1.5,
+    "bayWidth": 3.4,
+    "sillHeight": 1.0,
+    "muntins": [3, 4],
+    "surround": ["sill", "casing"],
+    "bays": null,
+    "glazing": null,
+    "ground": null,
+    "top": null,
+    "sides": null,
+    "features": ["no_porch"]
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [[823.1, 26.0], [837.5, 26.0], [837.5, 36.0], [823.1, 36.0]]
+     ],
+     "minHeight": 0,
+     "height": 6.4,
+     "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#6a6466", "elements": [], "height": 3.8, "yaw": -1.571, "overhang": 0.4},
+     "levels": 2
+    },
+    {
+     "kind": "wing",
+     "polygon": [
+      [[826.8, 36.0], [832.6, 36.0], [832.6, 37.8], [826.8, 37.8]]
+     ],
+     "minHeight": 0,
+     "height": 6.2,
+     "roof": {"shape": "gabled", "material": "roof_shingle", "color": "#6a6466", "elements": [], "height": 2.2, "yaw": 0, "overhang": 0.3},
+     "levels": 2
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [[823.1, 36.0], [826.8, 36.0], [826.8, 40.7], [823.1, 40.7]]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "roof": {"shape": "hipped", "material": "roof_shingle", "color": "#6a6466", "elements": [], "height": 0.6, "overhang": 0.3},
+     "levels": 1
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [[832.6, 36.0], [838.7, 36.0], [838.7, 42.9], [832.6, 42.9]]
+     ],
+     "minHeight": 0,
+     "height": 3.6,
+     "roof": {"shape": "hipped", "material": "roof_shingle", "color": "#6a6466", "elements": [], "height": 0.6, "overhang": 0.3},
+     "levels": 1
+    },
+    {
+     "kind": "chimney",
+     "polygon": [
+      [[822.8, 30.3], [823.6, 30.3], [823.6, 31.7], [822.8, 31.7]]
+     ],
+     "minHeight": 0,
+     "height": 11.2,
+     "roof": {"shape": "flat"},
+     "facade": {"material": "brick_red", "color": "#8f4f3c"}
+    }
+   ],
+   "gables": [
+    {"part": 0, "windowStyle": "punched", "windowWidth": 0.8, "windowHeight": 1.0, "sillHeight": 0.6}
+   ],
+   "entrances": [
+    {"at": [830.3, 26.0], "yaw": 0, "main": true, "treatment": "porch", "width": 1.0, "steps": 3, "height": 2.1, "door": "wood"}
+   ],
+   "columns": [
+    {"kind": "porch_posts", "count": 2, "spacing": 2.6, "depth": 1.5, "diameter": 0.2, "order": "square", "material": "wood", "color": "#efe9dc", "pediment": true}
+   ]
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "buildings": {
+  "osm:way/614573878": {
+   "kind": "residential",
+   "confirmed": ["kind", "roof"],
+   "roof": {
+    "shape": "hipped",
+    "height": 3.0,
+    "overhang": 0.5,
+    "elements": [
+     {
+      "kind": "chimney",
+      "count": 1,
+      "at": [-1651, -843]
+     }
+    ]
+   },
+   "facade": {
+    "surround": ["casing", "sill"],
+    "windowHeight": 1.7,
+    "plinth": {
+     "material": "brick_brown",
+     "color": "#7a6252",
+     "height": 0.6
+    }
+   },
+   "gables": [
+    {
+     "side": "W",
+     "along": 0.3,
+     "width": 5.0,
+     "windowStyle": "paired",
+     "windowWidth": 1.5,
+     "windowHeight": 0.9,
+     "sillHeight": 0.3,
+     "muntins": [1, 1]
+    },
+    {
+     "side": "E",
+     "along": 0.75,
+     "width": 4.5,
+     "windowStyle": "punched",
+     "windowWidth": 0.9,
+     "windowHeight": 1.0,
+     "sillHeight": 0.3,
+     "muntins": [1, 2]
+    }
+   ]
+  }
+ }
+}

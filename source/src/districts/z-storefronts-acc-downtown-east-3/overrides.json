@@ -1,0 +1,5 @@
+{
+  "businesses": {
+    "gold-nugget-coins": {"detail": {"openings": "w3.2 s0.8 w2.6 s0.5 d", "wallColor": "#d2ae66", "base": "#d2ae66", "awning": "none"}}
+  }
+}

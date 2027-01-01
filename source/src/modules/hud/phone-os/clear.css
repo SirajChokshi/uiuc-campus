@@ -1,0 +1,7 @@
+
+[data-clear-twin] { display: none !important; }
+[data-clear-yield] { visibility: hidden !important; }
+[data-clear-yield] * { visibility: hidden !important; }
+.gc .ph-foot[data-clear-off] { visibility: hidden !important; }
+.gc .gc-sub[data-clear-moved] { max-width: var(--clear-w); translate: var(--clear-x) 0; }
+.gc .gc-menu-toasts[data-clear-moved] { width: var(--clear-w); left: var(--clear-x); }

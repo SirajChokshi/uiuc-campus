@@ -1,0 +1,23 @@
+{
+ "hero": "hero_lclb",
+ "revision": "2026-12-29T10:36:44Z",
+ "level": 2,
+ "file": "modules/farshells/hero_lclb@2026-12-29T10-36-44Z.bin",
+ "bytes": 135574,
+ "print": {
+  "tris": 1387,
+  "box": [
+   -38.14,
+   -3.85,
+   -32.92,
+   43.54,
+   20.3,
+   29.49
+  ],
+  "area": 14685.8
+ },
+ "license": {
+  "license": "CC-BY-4.0",
+  "source": "Baked by tools/farshells/bake.mjs from the hero_lclb model (2026-12-29T10:36:44Z) of the game's asset library, whose credits list its parts; includes CC BY parts by Amazon.com"
+ }
+}

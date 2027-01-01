@@ -1,0 +1,12 @@
+{
+ "buildings": {
+  "osm:way/616176654": {
+   "roof": {"color": "#7a6e66"},
+   "facade": {"color": "#7d6d5c", "trimColor": "#5a4c40", "windowWidth": 1.5, "windowHeight": 1.1, "bayWidth": 4.6, "sillHeight": 1.1, "glazing": null, "muntins": [2, 1], "surround": [], "frameColor": "#a8977f", "features": ["no_sign", "no_cornice"], "plinth": {"height": 0.3, "material": "concrete", "color": "#8a857c"}, "sides": {"W": {"windowStyle": "none"}, "E": {"windowStyle": "none"}}},
+   "entrances": [{"at": [822.0, -294.6], "yaw": 0.02, "main": true, "treatment": "flush", "width": 1.0, "height": 2.1, "steps": 0, "door": "wood", "doorColor": "#4a3a2c"}],
+   "panels": [{"side": "N", "at": [833.0, -294.37], "width": 24.5, "heights": [0, 6.2], "material": "siding", "color": "#6e5f50", "windowStyle": "none"}],
+   "balconies": [],
+   "confirmed": ["facade"]
+  }
+ }
+}

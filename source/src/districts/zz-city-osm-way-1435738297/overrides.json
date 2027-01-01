@@ -1,0 +1,36 @@
+{
+  "buildings": {
+    "osm:way/1435738297": {
+      "height": 4.7,
+      "roof": {"parapet": 1.0, "elements": []},
+      "facade": {"color": "#a8685a", "features": ["no_cornice"], "sides": {"E": {"color": "#9a6456", "trimMaterial": "cast_stone", "trimColor": "#b8b2a6"}}},
+      "entrances": [
+        {
+          "at": [-975.8, -1063.5],
+          "yaw": 1.593,
+          "kind": "storefront",
+          "treatment": "flush",
+          "width": 1,
+          "steps": 0,
+          "inferred": true,
+          "height": 2.2,
+          "door": "glass",
+          "doorColor": "#96352c",
+          "main": true
+        },
+        {
+          "at": [-953.2, -1065.2],
+          "yaw": -1.571,
+          "kind": "service",
+          "treatment": "flush",
+          "width": 1.0,
+          "height": 2.1,
+          "steps": 0,
+          "door": "metal",
+          "doorColor": "#5a5652"
+        }
+      ],
+      "confirmed": ["height", "facade.color"]
+    }
+  }
+}

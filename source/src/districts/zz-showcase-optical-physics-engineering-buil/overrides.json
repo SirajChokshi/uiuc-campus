@@ -1,0 +1,72 @@
+{
+ "buildings": {
+  "osm:way/562609204": {
+   "height": 5.8,
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3a3c40",
+    "parapet": 0.25,
+    "elements": []
+   },
+   "facade": {
+    "material": "cast_stone_smooth",
+    "color": "#e6e4de",
+    "trimMaterial": "concrete",
+    "trimColor": "#a9a8a3",
+    "plinth": {
+     "height": 0
+    },
+    "features": [
+     "no_sign",
+     "no_cornice",
+     "no_clutter"
+    ],
+    "weathering": 0.1
+   },
+   "entrances": [
+    {
+     "at": [
+      -188.6,
+      -436.3
+     ],
+     "yaw": 0.01,
+     "main": true,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "ramp": false,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#c9c6bd"
+    },
+    {
+     "at": [
+      -208.1,
+      -418.4
+     ],
+     "yaw": 1.58,
+     "treatment": "flush",
+     "width": 1.8,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#c9c6bd"
+    },
+    {
+     "at": [
+      -208.2,
+      -433.6
+     ],
+     "yaw": 1.58,
+     "treatment": "flush",
+     "width": 1.1,
+     "height": 2.2,
+     "steps": 0,
+     "door": "metal",
+     "doorColor": "#c9c6bd"
+    }
+   ]
+  }
+ }
+}

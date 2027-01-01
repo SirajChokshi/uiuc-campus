@@ -1,0 +1,25 @@
+{"buildings": {"osm:way/651220145": {
+  "confirmed": ["facade","levels"],
+  "facade": {"color":"#d6cdbb","features":[],"surround":["shutters"],"bays":null,"plinth":{"height":0.3},"sides":{"N":{"material":"siding","color":"#d8cfbd","accent":null,"windowStyle":"none"},"S":{"material":"siding","color":"#d8cfbd","accent":null,"windowStyle":"none"},"E":{"windowStyle":"none","surround":[],"bays":null}},"trimColor":"#f6f5f0","shutterColor":"#2f2c2a"},
+  "entrances": [
+   {"at":[1046.8956,-828.5],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"},
+   {"at":[1046.8774,-823.1],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"},
+   {"at":[1046.8726,-821.7],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"},
+   {"at":[1046.8544,-816.3],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee","main":true},
+   {"at":[1046.8497,-814.9],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"},
+   {"at":[1046.8314,-809.5],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"},
+   {"at":[1046.8267,-808.1],"yaw":-1.574,"treatment":"flush","width":0.95,"height":2.05,"steps":0,"door":"wood","doorColor":"#f4f3ee"}
+  ],
+  "gables": [],
+  "balconies": [
+   {"kind":"gallery","side":"E","storeys":[2,2],"depth":1.7,"rail":"none","railColor":"#33373a","material":"paint","color":"#b9b5ab"},
+   {"kind":"stair","side":"E","along":0}
+  ],
+  "height": 5.5,
+  "floorHeight": 2.75,
+  "roof": {"shape":"gabled","height":2.4,"yaw":0.0,"material":"roof_shingle","color":"#6e645c","overhang":0.45},
+  "parts": [
+   {"kind":"main","polygon":[[[1046.8,-800.212],[1046.9,-829.8],[1034.5,-829.8],[1034.3,-800.3]]],"minHeight":0,"height":5.5,"levels":2}
+  ],
+  "columns": []
+}}}

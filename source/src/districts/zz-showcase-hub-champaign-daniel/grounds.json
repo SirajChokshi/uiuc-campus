@@ -1,0 +1,7 @@
+{
+  "building": "osm:way/900185290",
+  "frontage": "concrete",
+  "clear": [
+    { "walls": ["S", "W"], "what": ["plants", "clutter"] }
+  ]
+}

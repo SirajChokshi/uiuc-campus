@@ -1,0 +1,200 @@
+{
+ "buildings": {
+  "osm:relation/19072544": {
+   "height": 6.9,
+   "floorHeight": 6.9,
+   "groundFloorHeight": 6.9,
+   "roof": {
+    "shape": "gabled",
+    "height": 1.3,
+    "yaw": 1.571,
+    "material": "standing_seam_metal",
+    "color": "#c9cbcc",
+    "overhang": 0
+   },
+   "facade": {
+    "material": "metal_panel_ribbed_steel",
+    "color": "#b0b3b4",
+    "windowStyle": "none",
+    "trimMaterial": "metal_panel",
+    "trimColor": "#5a5755",
+    "features": [
+     "no_sign"
+    ],
+    "sides": null,
+    "plinth": {
+     "height": 0
+    },
+    "weathering": 0.6
+   },
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -1340.2,
+        -394.9
+       ],
+       [
+        -1310.8,
+        -395.3
+       ],
+       [
+        -1310.9,
+        -418.1
+       ],
+       [
+        -1340.4,
+        -418.3
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.9,
+     "roof": {
+      "shape": "gabled",
+      "height": 1.3,
+      "yaw": 1.571,
+      "material": "standing_seam_metal",
+      "color": "#c9cbcc",
+      "overhang": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel_ribbed_steel",
+      "color": "#b0b3b4",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "kind": "connector",
+     "polygon": [
+      [
+       [
+        -1334.0,
+        -394.984
+       ],
+       [
+        -1318.9,
+        -395.19
+       ],
+       [
+        -1318.8,
+        -392.7
+       ],
+       [
+        -1333.9,
+        -392.8
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.5,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dedfdd",
+      "parapet": 0,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel_ribbed_steel",
+      "color": "#b0b3b4",
+      "windowStyle": "none"
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        -1340.7,
+        -378.8
+       ],
+       [
+        -1340.5,
+        -392.9
+       ],
+       [
+        -1333.9,
+        -392.8
+       ],
+       [
+        -1318.8,
+        -392.7
+       ],
+       [
+        -1314.8,
+        -392.7
+       ],
+       [
+        -1314.9,
+        -378.6
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 3.7,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_white",
+      "color": "#dedfdd",
+      "parapet": 0.35,
+      "elements": []
+     },
+     "facade": {
+      "material": "metal_panel_ribbed_steel",
+      "color": "#b0b3b4",
+      "windowStyle": "none"
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -1314.4,
+      -385.65
+     ],
+     "yaw": -1.578,
+     "main": true,
+     "treatment": "flush",
+     "door": "glass",
+     "doorColor": "#2b2c2e",
+     "width": 1.9,
+     "height": 2.3,
+     "steps": 0
+    }
+   ],
+   "panels": []
+  }
+ },
+ "businesses": {
+  "the-city-center": {
+   "detail": {
+    "fg": "#8c2236",
+    "accent": "#8c2236",
+    "outline": "#2e0a12",
+    "font": "classic",
+    "typed": true,
+    "signW": 3.9,
+    "signH": 2.2,
+    "signY": 4.45,
+    "runs": [
+     {
+      "text": "THE ",
+      "scale": 0.5
+     },
+     {
+      "text": "CITY\n"
+     },
+     {
+      "text": "CENTER"
+     }
+    ]
+   }
+  }
+ }
+}

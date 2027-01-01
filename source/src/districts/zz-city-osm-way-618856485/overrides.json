@@ -1,0 +1,12 @@
+{"buildings": {"osm:way/618856485": {
+  "height": 7.2,
+  "roof": {"shape":"hipped","height":4.0,"yaw":0.0,"material":"roof_shingle","color":"#6a6c6a","elements":[{"kind":"chimney","at":[-1620.5,-142]}]},
+  "dormers": [
+   {"side":"N","kind":"gabled","width":3.0,"height":1.5,"setback":1.0},
+   {"side":"E","kind":"gabled","width":3.0,"height":1.5,"setback":1.0},
+   {"side":"W","kind":"gabled","width":3.0,"height":1.5,"setback":1.0}
+  ],
+  "entrances": [
+   {"at":[-1623,-152.4],"yaw":0,"main":true,"treatment":"porch","width":1,"steps":3,"height":2.1,"door":"wood"}
+  ]
+}}}

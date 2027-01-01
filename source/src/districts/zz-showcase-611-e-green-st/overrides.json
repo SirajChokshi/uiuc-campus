@@ -1,0 +1,368 @@
+{
+ "buildings": {
+  "osm:way/265508797": {
+   "confirmed": [
+    "facade",
+    "roof.material"
+   ],
+   "roof": {
+    "shape": "flat",
+    "material": "membrane_dark",
+    "color": "#3a3b3f",
+    "parapet": 0.3,
+    "elements": [
+     {
+      "kind": "hvac",
+      "at": [
+       -225.3,
+       -296.0
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -220.3,
+       -296.0
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -220.0,
+       -286.0
+      ]
+     },
+     {
+      "kind": "hvac",
+      "at": [
+       -217.4,
+       -280.5
+      ]
+     }
+    ]
+   },
+   "facade": {
+    "material": "brick_common_bond",
+    "color": "#a87462",
+    "trimMaterial": "limestone",
+    "trimColor": "#77736c",
+    "weathering": 0.6,
+    "windowStyle": "none",
+    "frameColor": "#1f2023",
+    "glassColor": "#4a5c6c",
+    "features": [
+     "storefront",
+     "no_cornice"
+    ],
+    "ground": {
+     "material": "brick_common_bond",
+     "color": "#a87462",
+     "windowStyle": "storefront",
+     "floors": 1
+    },
+    "sides": {
+     "E": {
+      "material": "brick_smooth",
+      "color": "#a8624a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "brick_smooth",
+       "color": "#a8624a",
+       "windowStyle": "none"
+      }
+     },
+     "S": {
+      "material": "brick_smooth",
+      "color": "#a8624a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "brick_smooth",
+       "color": "#a8624a",
+       "windowStyle": "none"
+      }
+     },
+     "W": {
+      "material": "painted_brick",
+      "color": "#d8a088",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ]
+     }
+    }
+   },
+   "parapets": [
+    {
+     "part": 0,
+     "side": "N",
+     "kind": "raised",
+     "span": [
+      0.28737,
+      0.80698
+     ],
+     "rise": 0.35,
+     "trimColor": "#f6e8cc"
+    }
+   ],
+   "panels": [
+    {
+     "part": 0,
+     "side": "N",
+     "span": [
+      0.19289,
+      0.3346
+     ],
+     "heights": [
+      4.6,
+      7.8
+     ],
+     "depth": -0.2,
+     "material": "paint",
+     "color": "#d8cfc0",
+     "windowStyle": "ribbon",
+     "bayWidth": 0.9,
+     "windowHeight": 3.2,
+     "sillHeight": 0,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#1f2023",
+     "glassColor": "#4a5c6c"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "span": [
+      0.42121,
+      0.67314
+     ],
+     "heights": [
+      4.6,
+      7.8
+     ],
+     "depth": -0.2,
+     "material": "paint",
+     "color": "#d8cfc0",
+     "windowStyle": "ribbon",
+     "bayWidth": 1.067,
+     "windowHeight": 3.2,
+     "sillHeight": 0,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#1f2023",
+     "glassColor": "#4a5c6c"
+    },
+    {
+     "part": 0,
+     "side": "N",
+     "span": [
+      0.75975,
+      0.90146
+     ],
+     "heights": [
+      4.6,
+      7.8
+     ],
+     "depth": -0.2,
+     "material": "paint",
+     "color": "#d8cfc0",
+     "windowStyle": "ribbon",
+     "bayWidth": 0.9,
+     "windowHeight": 3.2,
+     "sillHeight": 0,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#1f2023",
+     "glassColor": "#4a5c6c"
+    },
+    {
+     "part": 0,
+     "side": "S",
+     "span": [
+      0.565,
+      0.775
+     ],
+     "heights": [
+      6.85,
+      8.0
+     ],
+     "depth": -0.15,
+     "material": "brick_smooth",
+     "color": "#a8624a",
+     "windowStyle": "ribbon",
+     "bayWidth": 0.68,
+     "windowHeight": 1.15,
+     "sillHeight": 0,
+     "muntins": [
+      1,
+      1
+     ],
+     "surround": [],
+     "frameColor": "#1f2023",
+     "glassColor": "#4a5c6c"
+    }
+   ],
+   "parts": [
+    {
+     "kind": "main",
+     "polygon": [
+      [
+       [
+        -228.6,
+        -300.7
+       ],
+       [
+        -215.9,
+        -300.9
+       ],
+       [
+        -215.323,
+        -275.083
+       ],
+       [
+        -221.2,
+        -275.0
+       ],
+       [
+        -228.3,
+        -274.9
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 10.6,
+     "levels": 3,
+     "roof": {
+      "shape": "flat",
+      "material": "membrane_dark",
+      "color": "#3a3b3f",
+      "parapet": 0.3,
+      "elements": [
+       {
+        "kind": "hvac",
+        "at": [
+         -225.3,
+         -296.0
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         -220.3,
+         -296.0
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         -220.0,
+         -286.0
+        ]
+       },
+       {
+        "kind": "hvac",
+        "at": [
+         -217.4,
+         -280.5
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "kind": "addition",
+     "polygon": [
+      [
+       [
+        -221.2,
+        -275.0
+       ],
+       [
+        -215.323,
+        -275.083
+       ],
+       [
+        -215.2,
+        -269.6
+       ],
+       [
+        -221.2,
+        -269.2
+       ]
+      ]
+     ],
+     "minHeight": 0,
+     "height": 6.4,
+     "levels": 1,
+     "roof": {
+      "shape": "flat",
+      "material": "built_up_gravel",
+      "color": "#8a6f5c",
+      "parapet": 0.2,
+      "elements": []
+     },
+     "facade": {
+      "material": "brick_smooth",
+      "color": "#a8624a",
+      "windowStyle": "none",
+      "features": [
+       "no_cornice",
+       "no_clutter"
+      ],
+      "ground": {
+       "material": "brick_smooth",
+       "color": "#a8624a",
+       "windowStyle": "none"
+      },
+      "plinth": {
+       "material": "cast_stone_smooth",
+       "color": "#8f8e8a",
+       "height": 1.9
+      }
+     }
+    }
+   ]
+  }
+ },
+ "businesses": {
+  "thai-fusion-2": {
+   "detail": {
+    "wall": "paint",
+    "wallColor": "#cfc0a6",
+    "base": "#cfc0a6"
+   }
+  },
+  "ygf-malatang": {
+   "detail": {
+    "wall": "paint",
+    "wallColor": "#cfc4b2",
+    "base": "#cfc4b2",
+    "runs": [
+     {
+      "text": "YANGGUOFU "
+     },
+     {
+      "text": "楊國福"
+     }
+    ]
+   }
+  }
+ }
+}

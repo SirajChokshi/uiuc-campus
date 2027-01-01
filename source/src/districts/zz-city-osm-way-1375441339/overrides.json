@@ -1,0 +1,74 @@
+{
+ "buildings": {
+  "osm:way/1375441339": {
+   "confirmed": ["facade", "style", "roof", "entrances"],
+   "style": "craftsman",
+   "height": 5.55,
+   "levels": 2,
+   "groundFloorHeight": 3.3,
+   "floorHeight": 2.2,
+   "roof": {"shape": "gabled", "height": 2.65, "yaw": -1.5708, "material": "roof_shingle", "color": "#7c6b6b", "overhang": 0.6},
+   "facade": {
+    "material": "wood_shingle",
+    "color": "#73686a",
+    "trimColor": "#f0efea",
+    "windowStyle": "none",
+    "features": ["no_porch", "no_clutter"],
+    "bays": null,
+    "windowWidth": null,
+    "windowHeight": null,
+    "bayWidth": null,
+    "sillHeight": null,
+    "glazing": null,
+    "muntins": null,
+    "plinth": {"material": "stucco", "color": "#cfcabb", "height": 0},
+    "ground": {"material": "stucco", "color": "#d6d2c2", "windowStyle": "none", "floors": 1}
+   },
+   "parts": [
+    {
+     "polygon": [[[298.35, 1455.65], [306.5, 1455.65], [306.5, 1465.8], [298.35, 1465.8]]],
+     "minHeight": 0,
+     "height": 5.55,
+     "kind": "main",
+     "levels": 2,
+     "roof": {"shape": "gabled", "height": 2.65, "yaw": -1.5708, "material": "roof_shingle", "color": "#7c6b6b", "overhang": 0.6, "elements": []}
+    },
+    {
+     "polygon": [[[298.6, 1465.8], [303.0, 1465.8], [303.0, 1468.0], [298.6, 1468.0]]],
+     "minHeight": 0,
+     "height": 3.2,
+     "kind": "addition",
+     "levels": 1,
+     "roof": {"shape": "hipped", "height": 0.9, "material": "roof_shingle", "color": "#7c6b6b", "overhang": 0.3, "elements": []},
+     "facade": {
+      "material": "paint",
+      "color": "#e8e6de",
+      "windowStyle": "none",
+      "trimColor": "#f0efea",
+      "features": ["no_porch", "no_clutter"],
+      "plinth": {"height": 0, "material": "stucco", "color": "#b9b6ac"}
+     }
+    }
+   ],
+   "entrances": [
+    {
+     "at": [305.5, 1455.25],
+     "yaw": 0,
+     "treatment": "flush",
+     "main": true,
+     "width": 1.0,
+     "height": 2.1,
+     "steps": 2,
+     "door": "wood",
+     "doorColor": "#f0efea"
+    },
+    {"at": [299.6, 1468.4], "yaw": 3.1416, "treatment": "flush", "width": 0.95, "height": 2.05, "steps": 3, "door": "wood", "doorColor": "#f0efea"},
+    {"at": [297.9, 1460.6], "yaw": 1.5708, "treatment": "flush", "width": 0.95, "height": 2.15, "steps": 0, "door": "wood", "doorColor": "#f0efea"}
+   ],
+   "dormers": [],
+   "panels": [],
+   "gables": [],
+   "bayWindows": []
+  }
+ }
+}
