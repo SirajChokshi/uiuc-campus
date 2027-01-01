@@ -50,7 +50,7 @@ class Details {
   private ev: { t: GPUTexture; v: GPUTextureView } | null = null;
   private wallK = 1;
   tune = { through: THROUGH, mirror: 1, exact: false, least: 0.3, most: 5, night: 0.06, tone: 1 };
-  private lifted: Any = null;
+  private lifted: WeakRef<object> | null = null;
 
   constructor(ctx: Ctx, dev: GPUDevice) {
     this.ctx = ctx; this.env = ctx.services.env; this.exposer = new Exposer(ctx);
@@ -161,7 +161,7 @@ class Details {
     X[18] = Math.max(0, Math.min(1, env.night ?? 0)); X[19] = this.tune.through;
     const t = this.tune;
     X[28] = t.mirror; X[29] = t.exact ? 1 : 0; X[30] = t.least; X[31] = Math.max(1, t.most);
-    X[26] = this.lifted === f.view ? 0 : 1;
+    X[26] = this.lifted?.deref() === f.view ? 0 : 1;
     if (engine && r4[0] < r4[2] && this.E?.app?.preset?.name !== 'low') this.glazing?.want(r4);
     this.now = { f, rows, box, glass, panes, counting, lift: engine, mapped, tone: T };
   }
@@ -232,7 +232,7 @@ class Details {
       if (tex) { if (this.z?.t !== tex) this.z = { t: tex, v: tex.createView() }; depth = this.z.v; if (n.box) stats.backed++; }
     }
     if (n.glass) stats.glazed++;
-    if (n.lift) this.lifted = f.view;
+    if (n.lift) this.lifted = new WeakRef(f.view);
     this.P!.over(p, depth, n.glass, n.lift);
   }
 

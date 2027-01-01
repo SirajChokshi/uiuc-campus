@@ -4,6 +4,7 @@ import { taken } from './boot-early.js';
 import { serveWorkers } from './boot-hub.js';
 import { withBoot } from './boot-side.js';
 import { PLUGINS } from './ultra/list.js';
+import { dropScene } from './mpold.js';
 import { fillScene } from './scale-boot.js';
 
 const names = (s) => String(s ?? '').split(/[+.,\s]/).filter(Boolean);
@@ -36,6 +37,7 @@ export function bootFor(base, Q, device) {
       ready = first.then((r) => (r.ok ? r.clone().json() : null)).then(async (w) => {
         world = w; index = w && await bootIndex(w, base, Q, plain);
         if (index) B = bootStart({ index, base, world, layers, Q, device, get: raw, tally, opening: offer?.() ?? null });
+        index = world = null;
       }).catch(() => {});
       return first.then(async (r) => { await ready; return r; });
     }
@@ -93,7 +95,11 @@ export function bootStart({ index, base, world, layers, Q, device, get, tally = 
     opening, built, layout: index.layout, held: Q.get('boot') === 'hold',
     get: data.get,
     filled: (app) => app.opening?.filled?.then(() => { if (!O) app.opening = null; }),
-    join: (app, loader) => { delete scene.parts; delete scene.deps; return withBoot(app, app.bootSide, loader); },
+    join: (app, loader) => {
+      delete scene.parts; delete scene.deps;
+      if (app.embedded && !app.glLoad) { dropScene(scene); layers.length = 0; index = world = null; }
+      return withBoot(app, app.bootSide, loader);
+    },
     stats: data.stats,
     attach(app) {
       app.opening = O; app.bootStart = self; begin();

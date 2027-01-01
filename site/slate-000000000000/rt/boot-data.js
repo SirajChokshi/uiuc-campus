@@ -3,6 +3,7 @@
 // only. The plugins reading them are unchanged: the top mips are written into the same textures afterwards.
 import { chainSizes } from './boot-bc7.js';
 import { headOf, taken } from './boot-early.js';
+import { slimIndex } from './mpold.js';
 
 const pipe = async (b, T) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
 export const inflate = (b) => pipe(b, new DecompressionStream('deflate-raw'));
@@ -36,6 +37,7 @@ export async function readIndex(base, file, get) {
  */
 export function bootData({ base, index, get, device, coarse, wanted = () => true }) {
   const root = new URL(base).href, stats = { served: 0, ahead: 0, arrays: 0, filled: 0, missed: 0 };
+  index = slimIndex(index);
   const body = async (p, init) => new Uint8Array(await (await get(p, init)).arrayBuffer());
   const pack = body('boot/files.bin', headOf(index.head)).catch(() => null);
   async function range(p, lo, hi) {
@@ -61,7 +63,7 @@ export function bootData({ base, index, get, device, coarse, wanted = () => true
   function watch() {
     if (watching++ || undo) return;
     const q = device.queue, own = Object.getOwnPropertyDescriptor(q, 'writeTexture'), orig = q.writeTexture;
-    const taken = new Map();
+    let taken = new Map();
     let on = true;
     const mine = function (dst, data, lay, size) {
       if (!on) return orig.call(q, dst, data, lay, size);
@@ -89,7 +91,7 @@ export function bootData({ base, index, get, device, coarse, wanted = () => true
     };
     q.writeTexture = mine;
     undo = () => {
-      on = false; undo = null;
+      on = false; undo = null; taken = new Map();
       // A wrapper put on top of this one, as r-tod does, stays; this one then only passes writes on.
       if (q.writeTexture !== mine) return;
       if (own) Object.defineProperty(q, 'writeTexture', own); else delete q.writeTexture;

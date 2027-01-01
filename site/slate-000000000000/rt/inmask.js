@@ -10,7 +10,7 @@
 //
 // The kernels are built on first need and stand in for the renderer's own only on such frames.
 import { counters, G, NB } from './render-cull.js';
-import { HEAD } from './geopack-codec.js';
+import { READERS } from './mxvpack-wgsl.js';
 import { cullWGSL as faster } from './gc/core-cull.js';
 
 /** Spare counters: indices of dropped clusters, and of cut triangles. */
@@ -150,20 +150,7 @@ export function cullPatch(src) {
   return swap(s, 'emit(c, inst, select(3u + pass_, 2u, pass_ == 2u), p);', 'if (imDrop(c, p, e)) { continue; }\n    emit(c, inst, select(3u + pass_, 2u, pass_ == 2u), p);');
 }
 
-const PACKED = /* wgsl */`
-fn bits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u); let j = at + ${HEAD}u + (b >> 5u); let s = b & 31u;
-  let x = (vw[j] >> s) | ((vw[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn stride(at: u32) -> u32 { return (vw[at] >> 21u) & 511u; }
-fn word(at: u32, b: u32, f: u32) -> f32 { let d = vw[at + f]; return bitcast<f32>(vw[at + f + 8u] + (bits(at, b, d) << ((d >> 16u) & 31u))); }
-fn vert(at: u32, i: u32) -> vec3f { let b = i * stride(at); return vec3f(word(at, b, 0u), word(at, b, 1u), word(at, b, 2u)); }
-fn matOf(at: u32, i: u32) -> u32 {
-  let d = vw[at + 7u]; let base = vw[at + 15u]; let x = bits(at, i * stride(at), d);
-  if ((d & 0x80000000u) != 0u) { return vw[at + base + x] & 0xffffu; }
-  return (base + (x << ((d >> 16u) & 31u))) & 0xffffu;
-}`;
+const PACKED = `${READERS}\nfn matOf(at: u32, i: u32) -> u32 { return gpMat(at, i); }`;
 const PLAIN = `fn vert(at: u32, i: u32) -> vec3f { let o = (at + i) * 8u; return bitcast<vec3f>(vec3u(vw[o], vw[o + 1u], vw[o + 2u])); }
 fn matOf(at: u32, i: u32) -> u32 { return vw[(at + i) * 8u + 7u] & 0xffffu; }`;
 

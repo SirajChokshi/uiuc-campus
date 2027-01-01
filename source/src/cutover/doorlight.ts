@@ -180,7 +180,7 @@ class Core {
       return;
     }
     this.drop();
-    this.sides.clear(); this.A.spec = null as Any; this.A.body = null; this.A.holds = undefined;
+    this.F = null; this.sides.clear(); this.A.spec = null as Any; this.A.body = null; this.A.holds = undefined;
     this.link.stop(); this.linked = false;
     this.mixer.free(); this.relief.free();
     if (this.meter) { this.meter.over = null; this.meter.free(); }

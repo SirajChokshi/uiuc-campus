@@ -3,6 +3,7 @@ import { assetUrl } from '../core/load.ts';
 import { patientFetch } from '../core/net.ts';
 import { along } from '../core/pack-along.ts';
 import { bringAlong, type Common, type Known } from './boot-along.ts';
+import { DETAIL, holdDetail } from './mpold-hold.ts';
 import { shipped } from './ship-data.ts';
 
 interface Table { files: Record<string, [number, number, 1?] | 0>; ranged: Record<string, [number, number]>; common?: Common }
@@ -21,8 +22,9 @@ async function fetchRange(url: string, lo: number, hi: number, get: (u: string, 
   return part;
 }
 
-function blocks(url: string, size: number, all: boolean) {
+function blocks(url: string, size: number, all: boolean, once = false) {
   const B = all && size <= WHOLE ? size : BLOCK, held = new Map<number, Promise<ArrayBuffer>>();
+  if (once && B === size) holdDetail(() => { const n = held.size * B; held.clear(); return n; });
   const fetchRun = (lo: number, hi: number) => fetchRange(url, lo, hi);
   return async (lo: number, hi: number) => {
     const a = Math.floor(lo / B), z = Math.floor((hi - 1) / B), parts: Promise<ArrayBuffer>[] = [];
@@ -79,7 +81,7 @@ function serve(table: Table, inner: typeof fetch, PACK = OWN): typeof fetch {
   const root = new URL(assetUrl('') || './', location.href);
   const at = (f: string) => new URL(f, root).pathname;
   const known = new Map(Object.keys(table.files).map((f) => [at(f), f]));
-  const spans = new Map(Object.entries(table.ranged).map(([f, [size, all]]) => [at(f), { size, read: blocks(new URL(f, root).href, size, !!all) }]));
+  const spans = new Map(Object.entries(table.ranged).map(([f, [size, all]]) => [at(f), { size, read: blocks(new URL(f, root).href, size, !!all, !!all && f === DETAIL) }]));
   const early = new Map<string, Promise<ArrayBuffer>>();
 
   const whole = async (f: string) => {

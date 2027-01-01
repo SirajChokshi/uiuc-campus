@@ -169,5 +169,13 @@ export class Passes {
     e.end();
   }
 
-  free() { this.made.clear(); this.street = null; }
+  free() {
+    this.made.clear(); this.street = null;
+    const least = XFLOATS * 4 + 16;
+    if (this.buf.size <= least) return;
+    const old = this.buf;
+    this.buf = this.dev.createBuffer({ label: 'doorview', size: least, usage: STORAGE | COPY });
+    this.X.fill(0); this.idle = true;
+    this.moved(); old.destroy();
+  }
 }

@@ -12,6 +12,7 @@ import * as ystreet from './ystreet.js';
 import { lazyStamps } from './wroad-stamps.js';
 import { xgasOn } from './xgas.js';
 import { settleAprons } from './xgas-apron.js';
+import { halfWidths, settleBanks } from './curb-bank.js';
 
 const inflate = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 const RANK = [5, 6, 4, 3, 2, 2, 3, 6, 9, 0, 5];
@@ -59,7 +60,7 @@ function extend(src, P, S, app, d) {
 
 export default async (ctx) => {
   const d = ctx.device;
-  if (!d.features.has('texture-compression-bc')) { console.warn('road: needs BC textures'); return null; }
+  if (!d.features.has('texture-compression-bc')) { ctx.app?.banksEarly?.end(); console.warn('road: needs BC textures'); return null; }
   const sj = ctx.get('lean.json').then((r) => r.json()), pj = ctx.get('plan.json').then((r) => r.json());
   const [S, P, scans, plan, field] = await Promise.all([
     sj, pj,
@@ -97,6 +98,7 @@ export default async (ctx) => {
   const fld = ext.tex ?? d.createTexture({ label: 'road.field', size: [F.w, F.h, 2], format: 'rgba8unorm', usage: 6 });
   if (!ext.tex) d.queue.writeTexture({ texture: fld }, field, { bytesPerRow: F.w * 4, rowsPerImage: F.h }, [F.w, F.h, 2]);
   const buf = d.createBuffer({ label: 'road.plan', size: data.byteLength, usage: 0x88 });
+  const half = halfWidths(rows, P, gridOf(P, rows));
   d.queue.writeBuffer(buf, 0, data);
   ext.start?.(buf);
   M?.share(buf);
@@ -104,6 +106,7 @@ export default async (ctx) => {
   const texMB = Math.round((sent + (ext.bytes ?? field.byteLength)) / 1e6);
   const smp = d.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: M?.aniso ?? 4 });
   const aprons = xgasOn(ctx.Q) ? settleAprons(ctx.app) : null;
+  const banks = settleBanks(ctx.app, half);
   const arr = { texture: { viewDimension: '2d-array' } }, gi = false;
   return C.wrap({
     bindings: [
@@ -115,6 +118,6 @@ export default async (ctx) => {
     wgsl: (M?.wgsl ?? ((c) => c))(roadWGSL(S, P, C, X, gi ? { ...LOOK, ...LOOK_GI } : LOOK), C, X),
     hooks: { surface: M ? 'return matRoadSurface(s);' : 'return roadSurface(s);', direct: 'return roadDirect(s, n, V, E, base);', ...(gi && { ambient: 'return roadAmbient(s, base);' }) },
     ...(M && { vertex: M.vertex }),
-    stats: () => ({ ...(aprons && { aprons: { ...aprons, ms: +aprons.ms.toFixed(1) } }), stamps: P.stamps, texMB, tier: C.is('high') ? 'high' : 'low' }),
+    stats: () => ({ ...(aprons && { aprons: { ...aprons, ms: +aprons.ms.toFixed(1) } }), ...(banks && { banks: { ...banks, ms: +banks.ms.toFixed(1) } }), stamps: P.stamps, texMB, tier: C.is('high') ? 'high' : 'low' }),
   });
 };

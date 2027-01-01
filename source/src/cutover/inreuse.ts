@@ -131,6 +131,8 @@ export class Reuse {
         begin(h);
         if (self.sweeping) self.swept = cover.sweep(h, ahead);
       };
+      const free = I.mask.free;
+      if (typeof free === 'function') I.mask.free = () => { cover.free(); free.call(I.mask); };
       void cover.ready;
     }
     I.opaque = function (h: Any) { self.raw = h.color; return opaque.call(I, h); };
@@ -140,7 +142,7 @@ export class Reuse {
 
   get ease() { return this.plan.look; }
 
-  drop() { this.cover?.forget(); this.plan.drop(); this.kept = null; this.groups.clear(); this.bound = []; this.cars.clear(); }
+  drop() { this.cover?.forget(); this.plan.drop(); this.kept = null; this.groups.clear(); this.bound = []; this.cars.clear(); this.desc = this.raw = null; this.key = []; this.pitBuf?.destroy(); this.pitBuf = this.pitOf = null; }
 
   private count(why: Why | string) { this.stats.why[why] = (this.stats.why[why] ?? 0) + 1; }
 

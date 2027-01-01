@@ -3,6 +3,7 @@ import { regrouped } from './gc/wcrown-geo.js';
 import { buildChain } from './load-tex.js';
 import { splitPiece } from './load-split.js';
 import { prepack, units } from './geopack-codec.js';
+import { crownOnce } from './mqapack.js';
 import { codecs } from './load-codec.js';
 import { measure, reachOf } from './roam-demand.js';
 import { trim } from './mips-plan.js';
@@ -22,7 +23,7 @@ async function inflate(bytes, raw) {
 }
 
 const seen = new Uint8Array(65536);
-const decodePiece = piece; piece = (j) => (j.wcrown ? decodePiece(j).then((o) => regrouped(o, j)) : decodePiece(j));
+const decodePiece = piece; piece = (j) => (j.wcrown ? decodePiece({ ...j, geopack: false }).then((o) => crownOnce(o, j, usage, regrouped)) : decodePiece(j));
 const coded = codecs(), tables = [];
 function usage(parts) {
   const g = [0, 0, 0, 0];

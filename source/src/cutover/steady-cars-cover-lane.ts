@@ -11,14 +11,16 @@ export const lane: Lane = {
     const view = (ctx.services.vehicles as Any)?.view;
     if (!view?.own || !view.arriving || ctx.config.capture || new URLSearchParams(location.search).get('steadycars') === '0') return;
     const cover = new Cover<Part[], Batch, Car>({
-      sets: view.sets, make: (p, l, bend) => view.set(p, l, bend), drawn: glazed, pace: () => pacingOf(ctx.renderer),
+      sets: view.sets, make: (p, l, bend) => view.set(p, l, bend), drawn: glazed, pace: () => pacingOf(ctx.renderer), levels: view.own.levels, here: view.own.here,
     });
     cut.notes.steadyCarsCover = cover.stats;
+    view.own.shared = true;
     let mine: Car | null = null;
     const draw = view.draw, level = view.arriving.level, submit = view.own.submit;
-    view.draw = function (cars: Car[], own: Car | null, dt: number) { mine = own; cover.begin(); return draw.call(this, cars, own, dt); };
+    view.draw = function (cars: Car[], own: Car | null, dt: number) { mine = own ?? (ctx.services.player?.vehicle as Car | null | undefined) ?? null; cover.begin(); return draw.call(this, cars, own, dt); };
     view.arriving.level = function (v: Car, l: number) {
       const due = level.call(this, v, l);
+      if (v === mine && !this.runs.has(v)) return due;
       if (v === mine || this.runs.has(v) || (v as Any).popFade) { cover.note(v, due); return due; }
       return cover.pick(v, due);
     };

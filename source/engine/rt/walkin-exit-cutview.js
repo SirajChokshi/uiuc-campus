@@ -7,6 +7,7 @@
 
 import { counters, G, NB } from './render-cull.js';
 import { packBlock } from './geopack-codec.js';
+import { isPacked } from './mxvpack-wgsl.js';
 
 const GROUPS = 256, NONE = 0xffffffff;
 const SLOT = 4, WAYS = 4;
@@ -314,7 +315,7 @@ export function spares(api) {
 }
 
 export function withPorch(carve, app, L, vert, now, plain = {}) {
-  const d = app.device, packed = vert.includes('fn bits');
+  const d = app.device, packed = isPacked(vert);
   const stats = { clusters: 0, tris: 0, instances: 0, trimmed: false, runs: 0, spared: 0, changes: 0, worst: 0, tested: false, error: '' };
   let P = null, started = false, ready = false, ubuf = null, cells = null, list = null, group = null, seen = [];
   let V = null, got = null, job = null, X = null, H = null, held = new Set(), dirty = false, moved = false, count = 0, U = null, shield = null, spare = [];

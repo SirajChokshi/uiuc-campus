@@ -93,13 +93,13 @@ export function bucket({ endpoint, name, id, secret, session }) {
     return { status: r.status, headers: r.headers, text };
   });
   return {
-    /** Map of key to { size, etag }. */
+    /** Map of key to { size, etag, at }. */
     async list() {
       const out = new Map();
       let next;
       do {
         const { text } = await send('GET', '', { query: { 'list-type': '2', 'max-keys': '1000', ...(next ? { 'continuation-token': next } : {}) } });
-        for (const [, c] of text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) out.set(unxml(xml(c, 'Key')), { size: Number(xml(c, 'Size')), etag: unxml(xml(c, 'ETag') ?? '').replace(/"/g, '') });
+        for (const [, c] of text.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) out.set(unxml(xml(c, 'Key')), { size: Number(xml(c, 'Size')), etag: unxml(xml(c, 'ETag') ?? '').replace(/"/g, ''), at: Date.parse(xml(c, 'LastModified') ?? '') });
         next = xml(text, 'IsTruncated') === 'true' ? unxml(xml(text, 'NextContinuationToken') ?? '') : '';
         if (next === '' && xml(text, 'IsTruncated') === 'true') throw new Error('listing ended early');
       } while (next);

@@ -7,6 +7,7 @@ import { createShade, FRAME_WGSL, SHADE_WGSL } from './shade.js';
 import { createCarve } from './inlight.js';
 import { createShatter } from './shatter.js';
 import { readPiece, CLASSES } from './format.js';
+import { earlyBanks } from './ultra/curb-bank.js';
 import { estimate as roamEstimate, shareArenas } from './roam.js';
 import { roamBanks, roamPool } from './roam-pool.js';
 import { planSignals, createSignals } from './signals.js';
@@ -15,6 +16,7 @@ import { ileaf } from './gc/ileaf.js';
 import { steadyTreesBush } from './steady-trees-bush.js';
 import { Arena, Ranges, bounds } from './render-alloc.js';
 import { Textures, arrayCap } from './render-tex.js';
+import { latefadeTex } from './steady-latefade-tex.js';
 import { wcrown } from './gc/wcrown.js';
 import { createGlazing } from './doorview.js';
 import { Banks } from './render-banks.js';
@@ -87,6 +89,7 @@ export async function createRenderer(app) {
   const covOff = !coverOn() || app.Q?.get?.('steadycover') === '0';
   if (!covOff) coverFadeEarly(app);
   const shared = app.hideable ? hiding(app) : null;
+  const lfTex = latefadeTex(app);
   const S = await createShade(app);
   lapAt = app.lap?.('shade', lapAt);
   const X = S.engine ?? null;
@@ -101,7 +104,7 @@ export async function createRenderer(app) {
   const U = GPUBufferUsage;
 
   const cap = (n, min, stride) => [Math.min(Math.floor(maxBuf / stride), Math.max(min, Math.ceil(n * 1.1))), Math.floor(maxBuf / stride)];
-  const gp = createGeopack(app), fixed = app.roam && { verts: app.roam.first[0], idx: app.roam.first[1], clusters: app.roam.first[2] };
+  const gp = createGeopack(app), fixed = app.roam && { verts: gp ? gp.first(app.roam.first[0]) : app.roam.first[0], idx: app.roam.first[1], clusters: app.roam.first[2] };
   const gpRoom = (k, c) => (fixed ? [Math.min(fixed[k], c[1]), c[1]] : gp ? gp.size(k, c) : c);
   const verts = new Arena(d, 'verts', 32, ...gpRoom('verts', cap(est.verts, 1 << 16, 32)));
   const idx = new Arena(d, 'index', 4, ...gpRoom('idx', cap(est.idx / 2, 1 << 16, 4)));
@@ -177,6 +180,7 @@ export async function createRenderer(app) {
   const room = app.roam ? null : hitchRoom(app, est, Textures);
   const tex = banks > 1 ? new Banks(d, topts, banks, nMat) : new Textures(d, topts);
   const multi = banks > 1;
+  lfTex?.attach(tex);
   if (X && multi) tex.casters = true;
   if (!multi) room?.pool(tex);
   if (app.roam) app.roam.pool = multi ? roamBanks(tex, app.roam.tex) : roamPool(tex, app.roam.tex, app.roam.most);
@@ -265,7 +269,7 @@ export async function createRenderer(app) {
 
   const handles = new Map();
   const WATCHED = 2;
-  let nextH = 1, dropped = 0, resTris = 0, resInst = 0, resExpand = 0, resShown = 0, resBlend = 0;
+  let reuse = 0, nextH = 1, dropped = 0, resTris = 0, resInst = 0, resExpand = 0, resShown = 0, resBlend = 0;
   const bb = new Float64Array(6);
   const models = new Map();
   let modelsDirty = false, changed = false, gapOn = false, covOn = false;
@@ -320,7 +324,7 @@ export async function createRenderer(app) {
     if (verts.version + idx.version + cls.version !== seen) { seen = verts.version + idx.version + cls.version; dirty = true; }
     if (!G) verts.write(va, buf, V.off, V.bytes);
 
-    const h = { id: nextH++, used, va, nV, ia, nW, ca, nC, inst: 0, nI: 0, tris: 0, model: -1, expand: 0, shown: 0, blend: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] };
+    const h = { id: reuse || nextH++, used, va, nV, ia, nW, ca, nC, inst: 0, nI: 0, tris: 0, model: -1, expand: 0, shown: 0, blend: 0, lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] };
     const packed = new Uint16Array(G ? 0 : nW * 2);
     if (!G) for (let i = 0; i < I.count; i++) packed[i] = si[i];
     const cb = scr(nC * 64), cu32 = new Uint32Array(cb, 0, nC * 16), cf = new Float32Array(cb, 0, nC * 16), cmix = new Uint8Array(nC);
@@ -501,7 +505,28 @@ export async function createRenderer(app) {
     free(h) { clearRange(cls.buf, h.ca * 64, h.nC * 64); cls.release(h.ca, h.nC); modelsDirty = true; },
     moved(m) { gap.modelMoved(m); modelsDirty = true; },
   }) : null;
-  function addPiece(piece, { matBase = 0, modelBase = 0, tagged = null, first = 0, cell, stand = false, fine, coarse } = {}) {
+  const curbBanks = earlyBanks(app, (id, piece, o, was) => {
+    if (!handles.has(id)) return false;
+    const hook = app.xgasPiece;
+    app.xgasPiece = null;
+    try {
+      dropPiece(id);
+      reuse = id;
+      if (addPiece(piece, o) != null) return true;
+      addPiece(was, o);
+      return false;
+    } finally { reuse = 0; app.xgasPiece = hook; changed = true; }
+  });
+  function addPiece(piece, o = {}) {
+    if (!reuse && app.banksEarly) {
+      if (piece instanceof ArrayBuffer) piece = readPiece(piece);
+      const kept = curbBanks.before(piece, o.matBase ?? 0), id = addOne(piece, o);
+      if (kept && id != null) curbBanks.added(id, kept, o);
+      return id;
+    }
+    return addOne(piece, o);
+  }
+  function addOne(piece, { matBase = 0, modelBase = 0, tagged = null, first = 0, cell, stand = false, fine, coarse } = {}) {
     if (piece instanceof ArrayBuffer) piece = readPiece(piece);
     const nI = piece.inst.count;
     const at = instR.alloc(nI);
@@ -567,6 +592,8 @@ export async function createRenderer(app) {
     const h = handles.get(id);
     if (!h) return;
     handles.delete(id); changed ||= WATCHED;
+    curbBanks.dropped(id);
+    if (h.late) late.delete(h);
     gap?.dropped(id);
     shatter?.drop(h);
     if (h.cov) { gap.modelDropped(id, h.model); bare?.gone(h.model, id); } else bare?.drop(id);
@@ -781,6 +808,7 @@ export async function createRenderer(app) {
 
   function frame(enc, f, target, actors) {
     tex.flush();
+    lfTex?.frame(f);
     issued = 0;
     if (bare?.flush(models)) modelsDirty = true;
     if (modelsDirty) syncModels();
@@ -995,7 +1023,7 @@ export async function createRenderer(app) {
     addPiece, addModel, dropPiece, setMaterials, hide: H,
     textureSlot: (c, format) => tex.slot(c, format),
     uploadTexture: (c, l, data) => tex.upload(c, l, data),
-    dropTexture: (c, l) => tex.drop(c, l),
+    dropTexture: (c, l) => { lfTex?.forget(c, l); tex.drop(c, l); },
     frame, stats, compiled: X?.wgeo?.ready ? Promise.all([settled, X.wgeo.ready]).then(([c]) => c) : settled, counts: st,
   };
   sig?.attach(R, (m) => models.has(m));

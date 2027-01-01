@@ -23,7 +23,7 @@ export class Doors {
   private maker: Maker;
   private q: Queue;
   private roomy = new WeakMap<object, boolean>();
-  private room: { load: Any; hero: Any; todo: Any[]; built: number } | null = null;
+  private room: { load: Any; hero: Any; todo: Any[]; built: number; waits?: Set<Any> } | null = null;
   toward: Any | null = null;
   get hero(): Any | null { return this.toward ?? this.door?.hero ?? null; }
   private next = 0;
@@ -73,11 +73,20 @@ export class Doors {
     this.door = door;
     this.q.kind = this.kind;
     const load = hero?.loaded;
+    this.prune();
     if (load?.group && this.room?.load !== load) this.open(load, hero);
     this.expects = !!door?.hero?.loading && !door.hero.spec.parts;
   }
 
   private aim: unknown;
+
+  prune() {
+    const R = this.room;
+    if (!R || R.hero.loaded === R.load) return;
+    this.room = null;
+    const waits = R.waits;
+    if (waits?.size) this.maker.drop?.((o: Any) => waits.has(o) || under(o, R.load.group));
+  }
 
   private open(load: Any, hero: Any) {
     const root: THREE.Object3D = load.group, todo: Any[] = [], cam = this.ctx.camera, e = cam.position;
@@ -96,15 +105,16 @@ export class Doors {
   }
 
   tick() {
+    this.prune();
     const R = this.room, now = performance.now();
     if (!R || !R.todo.length || now < this.next || !this.maker.ready) return;
-    if (R.hero.loaded !== R.load) { this.room = null; return; }
     this.maker.sliced(NEXT, 'authored', (one) => {
       while (R.todo.length) {
         const m = R.todo.pop();
         if (!under(m, R.load.group) || !drawable(m, this.ctx.camera)) continue;
         one(m);
-        if (this.maker.pending) { R.todo.push(m); break; }
+        if (this.maker.pending) { R.todo.push(m); (R.waits ??= new Set()).add(m); break; }
+        R.waits?.delete(m);
         if (this.maker.built) { R.built++; this.stats.built++; if (R.built >= MOST) R.todo = []; break; }
         if (performance.now() - now > 3) break;
       }

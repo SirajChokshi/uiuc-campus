@@ -48,7 +48,7 @@ if (hooked) P.build = dispatch;
 const stageable = (N: Any, b: Any) => hooked && !!b?.flowNodes && !!b.context && typeof N._createNodeBuilderState === 'function' &&
   ['prebuild', 'setBuildStage', 'setShaderStage', 'flowNode', 'flowNodeFromShaderStage', 'buildCode', 'buildUpdateNodes'].every((k) => typeof b[k] === 'function');
 
-interface Half { b: Any; it: Generator<void, void, void>; ms: number; at: number }
+interface Half { b: Any; it: Generator<void, void, void>; ms: number; at: number; o: Any }
 
 export class Slices {
   readonly stats = { built: 0, ms: 0, worst: 0, turns: 0, dropped: 0 };
@@ -63,6 +63,7 @@ export class Slices {
   private rest = 0;
   private gave = false;
   private live: () => boolean;
+  private sweep: ReturnType<typeof setTimeout> | undefined;
 
   constructor(nodes: Any, now = () => performance.now(), live = () => (globalThis as Any).game?.ready === true && !covered()) { this.N = nodes; this.now = now; this.live = live; }
 
@@ -70,6 +71,19 @@ export class Slices {
     const f = this.N.nodeFrame?.frameId ?? 0, t = this.now();
     if (f !== this.frame || t - this.since > 100) { this.frame = f; this.since = t; this.used = 0; this.gave = false; }
     return this.used < SLICE && t >= this.rest;
+  }
+
+  drop(gone: (o: Any) => boolean) { for (const [k, x] of this.halves) if (gone(x.o)) { this.halves.delete(k); this.stats.dropped++; } }
+
+  private later() {
+    if (this.sweep !== undefined || !this.halves.size) return;
+    this.sweep = setTimeout(() => {
+      this.sweep = undefined;
+      const t = this.now();
+      for (const [k, x] of this.halves) if (t - x.at > STALE) { this.halves.delete(k); this.stats.dropped++; }
+      this.later();
+    }, STALE + 1);
+    (this.sweep as { unref?(): void }).unref?.();
   }
 
   private run(h: Half) {
@@ -95,7 +109,7 @@ export class Slices {
         const b = N._createNodeBuilder(ro, ro.material);
         if (!stageable(N, b)) return 'whole';
         this.restarts.set(o, n + 1);
-        h = { b, it: pieces(b), ms: 0, at: t0 };
+        h = { b, it: pieces(b), ms: 0, at: t0, o };
         this.halves.set(key, h);
       } catch { return 'whole'; }
     } else if (!this.room()) return 'wait';
@@ -121,7 +135,7 @@ export class Slices {
       return 'whole';
     }
     this.charge(h, t0);
-    if (!done) return 'wait';
+    if (!done) { this.later(); return 'wait'; }
     this.spent = h.ms;
     return 'done';
   }

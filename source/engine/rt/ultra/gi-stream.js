@@ -1,5 +1,7 @@
 
 import { plugOf, reachOf, work, rangeOf, urlOf, wrap } from './plug.js';
+import { giShown } from '../hillclimb/mips-gi-show.js';
+import { dropStrays } from './gi-stray.js';
 
 const DIR = 'ultra/gi/';
 const RETRY = [3000, 30000];
@@ -82,13 +84,9 @@ export async function openWindow(app, M, relief) {
       const inside = (i, j) => i >= wi && j >= wj && i < wi + K && j < wj + K;
       const ready = (i, j) => !has(i, j) || slots.get(wrap(i, K) + wrap(j, K) * K) === key(i, j);
 
+      const shown = giShown(K, ready);
       const publish = () => {
-        let a = wi, b = wj, c = wi + K, d = wj + K;
-        const row = (j) => { for (let i = a; i < c; i++) if (!ready(i, j)) return false; return true; };
-        const col = (i) => { for (let j = b; j < d; j++) if (!ready(i, j)) return false; return true; };
-        for (let guard = 0; guard < 4 * K && a < c && b < d; guard++) {
-          if (!row(b)) b++; else if (!row(d - 1)) d--; else if (!col(a)) a++; else if (!col(c - 1)) c--; else break;
-        }
+        const [a, b, c, d] = shown.rect(wi, wj);
         const x0 = t0.x0 + a * size, z0 = t0.z0 + b * size;
         const x1 = t0.x0 + Math.min(c * n, t0.n[0]) * t0.step - t0.step, z1 = t0.z0 + Math.min(d * n, t0.n[2]) * t0.step - t0.step;
         u.set([x0, z0, x1, z1], win.at);
@@ -122,7 +120,7 @@ export async function openWindow(app, M, relief) {
           if (!inside(i, j) || (ready(i, j) && !was) || cache.has(k)) continue;
           cache.set(k, 1); flying++;
           const vol = rangeOf(app, DIR, T, k);
-          (vol && !(was && was.at > performance.now()) ? work(app, 'gi', { vol, wall: rangeOf(app, DIR, t0.wall, k), relief: rangeOf(app, DIR, relief, k), n, ny }).then((r) => { lost.delete(k); return land(i, j, r); }, (e) => {
+          (vol && !(was && was.at > performance.now()) ? work(app, 'gi', { vol, wall: rangeOf(app, DIR, t0.wall, k), relief: rangeOf(app, DIR, relief, k), n, ny }).then((r) => { lost.delete(k); dropStrays(r.wall, t0, i, j); return land(i, j, r); }, (e) => {
             P.st.failed++; console.warn('gi tile', k, e.message);
             const wait = was ? Math.min(RETRY[1], was.wait * 2) : RETRY[0];
             lost.set(k, { i, j, wait, at: performance.now() + wait });
@@ -134,6 +132,7 @@ export async function openWindow(app, M, relief) {
       P.add({
         name: 'gi',
         update(x, z) {
+          shown.at((x - t0.x0) / size, (z - t0.z0) / size);
           const fit = (v, o, N) => Math.max(0, Math.min(Math.max(0, N - K), Math.round((v - o) / size - K / 2)));
           let i = fit(x, t0.x0, T.nx), j = fit(z, t0.z0, T.nz);
           const off = (v, o, w) => Math.abs((v - o) / size - (w + K / 2));

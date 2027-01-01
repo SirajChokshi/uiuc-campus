@@ -26,7 +26,7 @@ export class Side {
   follow(): Seen | null {
     const S: Any = this.ctx.services, st = S.interiors?.inside ?? null, v = doorway(), gone: Set<string> | undefined = G.__inside?.hidden;
     const shell = !!S.env?.host?.state?.shell, n = gone?.size ?? 0;
-    if (!st && !v && !this.now) return null;
+    if (!st && !v && !this.now) { if (this.key.length) this.key = []; this.ahead = null; return null; }
     const k = this.key;
     if (k[0] === st && k[1] === v && k[2] === n && k[3] === shell && k[4] === st?.level) return this.now;
     this.key = [st, v, n, shell, st?.level];

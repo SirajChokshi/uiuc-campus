@@ -247,6 +247,8 @@ export class Inbind {
     };
   })(this);
 
+  prune() { this.doors?.prune(); }
+
   private left() { this.look = 0; this.resting = this.P.stage >= 4 && this.P.calm < 0 ? 0 : -1; }
 
   private report() {

@@ -1,30 +1,12 @@
-// Smaller resident geometry: vertices packed losslessly per cluster (geopack-codec.js) and 8-bit indices.
+// Smaller resident geometry: vertices packed losslessly per cluster (mxvpack.js) and 8-bit indices.
 // The vertex shader restores the original 32 bytes bit for bit. ?geopack=0 keeps the plain layout.
-import { HEAD, WIDE, layout, units } from './geopack-codec.js';
+import { WIDE, layout, units } from './geopack-codec.js';
+import { DECODE } from './mxvpack-wgsl.js';
+import { SHARE } from './mxvpack.js';
 import { forecast } from './geopack-plan.js';
 
 const DECL = 'var<storage, read> slVerts: array<SlV>;';
 const FETCH = /slVerts\[e\.a\.x \+ \(vi & 1023u\)\]/g;
-
-const field = (f) => `${[3, 6, 7].includes(f) ? 'gpDict' : 'gpPlain'}(at, b, gpWords[at + ${f}u], gpWords[at + ${f + 8}u])`;
-const DECODE = /* wgsl */`var<storage, read> gpWords: array<u32>;
-fn gpBits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u);
-  let j = at + ${HEAD}u + (b >> 5u);
-  let s = b & 31u;
-  let x = (gpWords[j] >> s) | ((gpWords[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn gpPlain(at: u32, b: u32, d: u32, base: u32) -> u32 { return base + (gpBits(at, b, d) << ((d >> 16u) & 31u)); }
-fn gpDict(at: u32, b: u32, d: u32, base: u32) -> u32 {
-  let x = gpBits(at, b, d);
-  if ((d & 0x80000000u) != 0u) { return gpWords[at + base + x]; }
-  return base + (x << ((d >> 16u) & 31u));
-}
-fn gpVert(at: u32, i: u32) -> SlV {
-  let b = i * ((gpWords[at] >> 21u) & 511u);
-  return SlV(vec4u(${[0, 1, 2, 3].map(field).join(', ')}), vec4u(${[4, 5, 6, 7].map(field).join(', ')}));
-}`;
 
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error(`geopack: anchor missing: ${a}`); return s.replace(a, () => b); };
 
@@ -52,8 +34,16 @@ const SPLITS = 1.3; // ufast and texture banks split some clusters
 export function createGeopack(app) {
   if (app.Q?.get('geopack') === '0') return null;
   // Totals over every upload so far; `late` counts vertices packed on the main thread.
-  const info = (app.geopack = { pieces: 0, rawMB: 0, packedMB: 0, late: 0 });
+  const info = (app.geopack = { pieces: 0, rawMB: 0, packedMB: 0, late: 0, freed: 0, freedAll: 0 });
   let raw = 0, packed = 0;
+  // `freed` counts bytes that resident vertices take less than under the earlier packing, `freedAll` over all uploads.
+  const held = new Map();
+  let arena = null;
+  const follow = (A) => {
+    arena = A;
+    const release = A.release;
+    A.release = function (at, n) { const s = held.get(at); if (s !== undefined) { held.delete(at); info.freed -= s; } return release.call(this, at, n); };
+  };
 
   const Q = app.Q ?? new URLSearchParams(), num = (k, v) => (Q.has(k) && Q.get(k) !== '' ? +Q.get(k) : v);
   const path = app.world?.path ?? [], lead = num('lead', 4);
@@ -65,9 +55,11 @@ export function createGeopack(app) {
 
   return {
     draw: geopackDraw, cull: geopackCull,
+    /** Starting size of a roaming vertex arena sized for the earlier packing. */
+    first: (n) => Math.max(Math.min(n, 1 << 16), Math.ceil(n * SHARE)),
     /** Arguments for `new Arena`: the route's packed peak with some spare, or a share of the plain estimate. */
     size(name, [n, max]) {
-      if (!room) return [name === 'clusters' ? n : Math.ceil(n * (name === 'verts' ? 0.6 : 0.5)), max];
+      if (!room) return [name === 'clusters' ? n : Math.ceil(n * (name === 'verts' ? 0.6 * SHARE : 0.5)), max];
       return [Math.min(max, Math.max(name === 'clusters' ? 4096 : 1 << 16, Math.ceil(room[name]))), max];
     },
     /** Plans one upload. nV counts 32-byte units and nW 4-byte words, as the renderer's arenas do. */
@@ -79,6 +71,8 @@ export function createGeopack(app) {
         nV: units(g), nW: g.idx.length,
         write(verts, va, idx, ia, rec) {
           verts.write(va, g.words); idx.write(ia, g.idx);
+          const s = (pre?.saved ?? 0) || 0;
+          if (s) { if (arena !== verts) follow(verts); held.set(va, s); info.freed += s; info.freedAll += s; }
           for (let i = 0; i < g.rec.length / 2; i++) {
             const f = g.rec[i * 2];
             rec[i * 16 + 4] = ((ia * 4 + (f & 0x7fffffff)) | (f & WIDE)) >>> 0;

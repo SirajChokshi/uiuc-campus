@@ -2,13 +2,21 @@ import { read, reach } from '../ultra/ufast-wgsl.js';
 import { span, get, edit, swap } from './core-wgsl.js';
 
 export const MOVES = 64, SWAYS = 128, WINDY = 256, FLAGGED = 512, ANY = MOVES | SWAYS | WINDY | FLAGGED;
-const timed = (v) => /\btime\b|\buMvShift\b/.test(`${v.wgsl ?? ''}\n${v.body ?? ''}`);
+const TIME = /\btime\b|\buMvShift\b/, known = new WeakMap();
+function timed(v) {
+  const w = v.wgsl, b = v.body, k = known.get(v);
+  if (k && k.w === w && k.b === b) return k.t;
+  const t = TIME.test(`${w ?? ''}`) || TIME.test(`${b ?? ''}`);
+  if ((w == null || typeof w === 'string') && (b == null || typeof b === 'string')) known.set(v, { w, b, t });
+  return t;
+}
+const NONE = [];
 const hooked = (v, f, fl) => (v.families?.length ? v.families.includes(f) : !!v.all || (fl & 128) !== 0);
 
 export function moves(cfg, f, fl) {
   let k = 0;
   if (cfg.wind && (fl & 64 || (cfg.wind.all && f === 3))) k |= ANY;
-  for (const v of cfg.vertex ?? []) if (hooked(v, f, fl)) k |= MOVES | (timed(v) ? SWAYS : 0) | (v.families?.length || v.all ? 0 : FLAGGED);
+  for (const v of cfg.vertex ?? NONE) if (hooked(v, f, fl)) k |= MOVES | (!(k & SWAYS) && timed(v) ? SWAYS : 0) | (v.families?.length || v.all ? 0 : FLAGGED);
   return k;
 }
 

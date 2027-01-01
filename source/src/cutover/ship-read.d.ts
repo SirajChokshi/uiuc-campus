@@ -15,6 +15,7 @@ export function fault(why: string): Error;
 export function pinOf(doc?: Document): ShipPin | null;
 export function report(message: string): void;
 export function openShipped(o: { base: string; lib: string; packs: PackIndex | undefined; pin: ShipPin; onFault?: (m: string) => void; get?: (url: string, init?: RequestInit) => Promise<Response> }): Promise<Shipped>;
+export function openLean(o: Parameters<typeof openShipped>[0]): Promise<Shipped>;
 export const WORKERS: string[];
 export function handOver(takes: (href: string) => boolean, G?: unknown, S?: Shipped): void;
 export function holdFor(base: string, opening: Promise<Shipped | null>): Promise<Shipped>;

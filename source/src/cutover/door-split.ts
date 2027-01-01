@@ -183,6 +183,8 @@ export class Splitter {
       g: group(this.dev, this.P.cover, [...src, mid.createView(), K.zv]), same: group(this.dev, this.P.cover, [...src, K.zv, K.zv]) });
   }
 
+  get bytes() { const K = this.K; return K ? K.own.length * K.w * K.h * 4 : 0; }
+
   free() {
     this.covered = null;
     for (const x of this.K?.own ?? []) x.destroy();

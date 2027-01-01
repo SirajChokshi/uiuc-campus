@@ -44,9 +44,9 @@ export class Beside implements Peer {
     const host = this.host, be = r.backend, q = this.q, run = host.run, make = be.createRenderPipeline;
     if (typeof run !== 'function' || typeof make !== 'function' || !q.takes) return;
     let root: unknown = null;
-    const roots = new WeakMap<object, unknown>(), pipe = this.b.pipe;
+    const roots = new WeakMap<object, WeakRef<object>>(), pipe = this.b.pipe;
     if (typeof pipe === 'function') this.b.pipe = function (p: Any, haste: Any, owner: Any) {
-      const of = owner && roots.get(owner);
+      const of = owner && roots.get(owner)?.deref();
       if (of) q.meant(p, of);
       return pipe.apply(this, arguments);
     };
@@ -57,10 +57,10 @@ export class Beside implements Peer {
     };
     host.run = function (of: Any, o: Any) {
       const R = run.apply(this, arguments);
-      if (R && o?.indoors && typeof R.step === 'function') {
-        const step = R.step;
-        roots.set(R, of);
-        R.step = function () { root = of; try { return step.apply(this, arguments); } finally { root = null; } };
+      if (R && of && o?.indoors && typeof R.step === 'function') {
+        const step = R.step, at = new WeakRef(of);
+        roots.set(R, at);
+        R.step = function () { root = at.deref() ?? null; try { return step.apply(this, arguments); } finally { root = null; } };
       }
       return R;
     };

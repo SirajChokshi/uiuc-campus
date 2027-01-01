@@ -43,8 +43,9 @@ export async function glassShops(make, ctx) {
   const G = Object.create(ctx.G);
   G.upload = (label, w, h, format, data, ...rest) => {
     if (label !== 'shops-rows') return ctx.G.upload(label, w, h, format, data, ...rest);
-    T = glassTable(ctx.Q, data, h, V, F);
-    return ctx.G.upload(label, w, T.lines, format, T.table, ...rest);
+    const t = glassTable(ctx.Q, data, h, V, F);
+    T = { frames: t.frames };
+    return ctx.G.upload(label, w, t.lines, format, t.table, ...rest);
   };
   made = null;
   const p = await make(Object.assign(Object.create(ctx), { G }));

@@ -11,6 +11,7 @@ import { atlas } from '../modules/vehicles/decals.ts';
 import { HURT, laid } from '../modules/vehicles/drive-shader/gate.ts';
 import { wetU, type Parts, type Skin } from '../modules/vehicles/material.ts';
 import { unpack } from '../modules/vehicles/popin/cars-dither.ts';
+import { markDither } from '../modules/vehicles/popin/cars-fade.ts';
 import { sheenModel } from '../modules/vehicles/popin/parked-sheen.ts';
 import { farModel } from '../modules/vehicles/r-daycar-paint3.ts';
 import { noteRecipe, recipeOf } from '../modules/vehicles/stall-ahead.ts';
@@ -52,6 +53,9 @@ class EitherLight extends THREE.PhysicalLightingModel {
     for (const k of ['dfg', 'multiScatteringCompensation', 'totalScatteringDielectric']) for (const m of [this.a, this.b]) if (m) m[k] = me[k];
     for (const v of [T.normalView, T.normalWorld, T.positionViewDirection]) vec3(v).toVar();
     T.getRoughness({ roughness: float(0.05) }).toVar();
+
+    const R = builder.context.reflectedLight;
+    R.indirectDiffuse.toStack(); R.indirectSpecular.toStack(); builder.context.radiance.toStack();
     this.shine = vec3(0).toVar(); this.keep = float(1).toVar(); this.coat = float(0).toVar(); this.smooth = float(0).toVar();
     const take = (m: N) => { m.indirect(builder); if (m.shine) { this.shine.assign(m.shine); this.keep.assign(m.keep); } };
     If(this.on, () => { take(this.a); this.coat.assign(this.a.coat); this.smooth.assign(this.a.smooth); })
@@ -78,7 +82,7 @@ function graph(P: Parts, physical: boolean): Graph {
   const car = K.x, skinned = F4.y, isCar = F4.x.greaterThan(0.5), isSkin = skinned.greaterThan(0.5), rides = car.oneMinus();
 
   const t: N = T.reference('material._ldMap', 'texture', null).sample(T.uv());
-  const cut = unpack(P.look), look: N = vec3(P.look.xy, pick(F4.z.greaterThan(0), cut.look.z, P.look.z));
+  const cut = unpack(P.look), look: N = cut.look;
 
   const ch = pick(car.greaterThan(0.5), channelOf(surf.w), surf.w);
   const carried: N = T.varying(vec4(inp.tint.xyz, P.glowOf(ch, inp.lamp.x, any.cabin.mul(rides))));
@@ -110,7 +114,7 @@ function graph(P: Parts, physical: boolean): Graph {
   }, used);
 
   const color = mix(hurt.color, vec3(0.03), burnt.mul(0.8));
-  const alpha = pick(F4.z.greaterThan(0), cut.keep.mul(t.a), float(1));
+  const alpha = pick(F4.z.greaterThan(0), cut.keep.mul(t.a), cut.keep);
   const lamps = albedo.max(col.mul(0.6));
   const glowOut = pick(any.cabin.greaterThan(0.5), cabinLit(glow, lamps, albedo, surf.w), pick(isSkin, lamps, albedo).mul(glow));
   const plainAo = physical ? hurt.ao : pick(any.hasAo.greaterThan(0.5), hurt.ao, float(1));
@@ -120,7 +124,7 @@ function graph(P: Parts, physical: boolean): Graph {
     colorNode: vec4(pick(isCar, L.colorNode.rgb, color), alpha), roughnessNode: pick(isCar, L.roughnessNode, hurt.rough), metalnessNode: hurt.metal,
     aoNode: pick(isCar, L.aoNode, plainAo), emissiveNode: pick(isCar, L.emissiveNode, glowOut),
     ...(physical && { clearcoatNode: hurt.coat, clearcoatRoughnessNode: pick(isCar, L.clearcoatRoughnessNode, hurt.gloss) }),
-    alphaTestNode: F4.z,
+    alphaTestNode: max(F4.z, 0),
   };
   const layer: N | null = glossy ? hurt.coat : null;
   const coatNormal = physical ? T.normalize(vec3(pick(isCar, any.normal, T.normalView)).add(d.bend)) : null;
@@ -148,6 +152,7 @@ export function sharedSolid(owner: object, parts: () => Parts, physical: boolean
   dress(m, skin ?? { map, orm: null, normal: null, ao: false, alphaTest: 0, double: false });
   if (car) m._skinHas.z = 0;
   m._ldMap = map;
+  markDither(m);
   m._ldKind = new THREE.Vector4(+car, +!!skin, cut ? skin!.alphaTest : -1, 0);
   if (skin) {
     m.map = skin.map;

@@ -8,16 +8,22 @@ const mix = (h) => {
 	return h ^ h >>> 16 | 0;
 };
 /** src/core/pack-slots.ts `checksum`. */
+const PIECE = 16384, piece$1 = new Int32Array(PIECE), pieceBytes = new Uint8Array(piece$1.buffer);
 function checksum(u) {
-	const len = u.byteLength, n = len >>> 2, w = u.byteOffset & 3 ? new Int32Array(u.slice(0, n * 4).buffer) : new Int32Array(u.buffer, u.byteOffset, n);
+	const len = u.byteLength, n = len >>> 2, whole = n & -4, off = u.byteOffset & 3, step = off ? PIECE : whole || 4;
+	const w = off ? piece$1 : new Int32Array(u.buffer, u.byteOffset, n);
 	let a = 625341585 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
-	for (; i + 3 < n; i += 4) {
-		a = Math.imul(rotl(a + Math.imul(w[i], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		c = Math.imul(rotl(c + Math.imul(w[i + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		d = Math.imul(rotl(d + Math.imul(w[i + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		e = Math.imul(rotl(e + Math.imul(w[i + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+	for (; i < whole; i += step) {
+		const m = Math.min(step, whole - i);
+		if (off) pieceBytes.set(new Uint8Array(u.buffer, u.byteOffset + i * 4, m * 4));
+		for (let k = 0; k < m; k += 4) {
+			a = Math.imul(rotl(a + Math.imul(w[k], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			c = Math.imul(rotl(c + Math.imul(w[k + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			d = Math.imul(rotl(d + Math.imul(w[k + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			e = Math.imul(rotl(e + Math.imul(w[k + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		}
 	}
-	for (; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
+	for (i = whole; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
 	for (let k = n * 4; k < len; k++) c = Math.imul(rotl(c + Math.imul(u[k], 374761393) | 0, 11), 0x9e3779b1);
 	const x = mix(rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18) | 0), y = mix(Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x | 0);
 	let s = "";
@@ -46,6 +52,19 @@ const fault = (why) => Object.assign(/* @__PURE__ */ new Error(`shipped scenery:
 	final: true,
 	shipped: true
 });
+/** Gives back memory nobody reads any more. */
+const free = (x) => {
+	const b = x.buffer ?? x;
+	if (b.byteLength && b.transfer) try {
+		b.transfer(0);
+	} catch {}
+};
+/** A Response holding `b`, which is the caller's alone. */
+const reply = (b, init) => {
+	const r = new Response(b, init);
+	free(b);
+	return r;
+};
 const inflate$1 = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
 const plain = async (u, codec, size) => {
 	if (!codec) return u;
@@ -92,6 +111,7 @@ async function checked(get, url, lo, hi, list, stats) {
 	const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
 	let b = await range(get, url, lo, hi - lo, false, stats);
 	if (!bad(b)) return b;
+	free(b);
 	b = await range(get, url, lo, hi - lo, true, stats);
 	const x = bad(b);
 	if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
@@ -129,6 +149,7 @@ function store(urls, get, stats, wait = 0, slot = gate(stats)) {
 				c[5]
 			]), stats));
 			const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
+			if (r.m.every(({ c }) => c[4])) free(b);
 			r.m.forEach((q, i) => {
 				flying.delete(q.k);
 				q.ok(out[i]);
@@ -195,26 +216,263 @@ const mounted = (root) => {
 	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
 };
 const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
-/** A reader over a table `openShipped` made. */
-function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
-	const { root, urls, addrs, files, libs, outside } = table, slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
-	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
-	const address = addrs.map((_, i) => direct + i);
-	let back = null, held = 0;
-	const kept = /* @__PURE__ */ new Map();
-	const id = (s) => `${s[1]}:${s[2]}`;
-	const find = (spans, lo) => {
-		let a = 0, b = spans.length;
+const CELL = 7, ROW$1 = 4, SUMLEN = 10;
+/** Whole numbers below 2^31 take four bytes; anything else takes eight. */
+const column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
+const usual = (s) => typeof s === "string" && s.length === SUMLEN;
+/** Checksums side by side in one string; unusual ones apart. */
+function sumsOf(list) {
+	const odd = {}, parts = new Array(list.length);
+	for (let i = 0; i < list.length; i++) if (usual(list[i])) parts[i] = list[i];
+	else {
+		parts[i] = " ".repeat(SUMLEN);
+		odd[i] = list[i];
+	}
+	return {
+		text: parts.join(""),
+		odd
+	};
+}
+const sumAt = (S, i) => Object.hasOwn(S.odd, i) ? S.odd[i] : S.text.slice(i * SUMLEN, (i + 1) * SUMLEN);
+/** `table` as `openShipped` builds it, in columns. */
+function flatten({ root, urls, addrs, files, libs, outside }) {
+	const names = Object.keys(files), keys = Object.keys(libs), codecs = [], codecOf = /* @__PURE__ */ new Map();
+	const size = [], first = [0], cells = [], sums = [], lsize = [], lfirst = [0], rows = [], lsums = [];
+	for (const f of names) {
+		const [n, spans] = files[f];
+		size.push(n);
+		for (const s of spans) {
+			let c = codecOf.get(s[5]);
+			if (c === void 0) codecOf.set(s[5], c = codecs.push(s[5]) - 1);
+			cells.push(s[0], s[1], s[2], s[3], s[4], c, s[7]);
+			sums.push(s[6]);
+		}
+		first.push(sums.length);
+	}
+	for (const k of keys) {
+		const [n, list] = libs[k];
+		lsize.push(n);
+		for (const r of list) {
+			rows.push(r[0], r[1], r[2], r[3]);
+			lsums.push(r[4]);
+		}
+		lfirst.push(lsums.length);
+	}
+	return {
+		root,
+		urls,
+		addrs,
+		outside,
+		flat: {
+			names,
+			size: column(size),
+			first: Int32Array.from(first),
+			cells: column(cells),
+			sums: sumsOf(sums),
+			codecs,
+			keys,
+			lsize: column(lsize),
+			lfirst: Int32Array.from(lfirst),
+			rows: column(rows),
+			lsums: sumsOf(lsums)
+		}
+	};
+}
+/** Reads a flattened table. */
+function view(F) {
+	const { names, size, first, cells: C, sums, codecs, keys, lsize, lfirst, rows: L, lsums } = F;
+	const at = /* @__PURE__ */ new Map(), lat = /* @__PURE__ */ new Map();
+	names.forEach((f, i) => at.set(f, i));
+	keys.forEach((k, i) => lat.set(k, i));
+	const cell = (i) => {
+		const o = i * CELL;
+		return [
+			C[o],
+			C[o + 1],
+			C[o + 2],
+			C[o + 3],
+			C[o + 4],
+			codecs[C[o + 5]],
+			sumAt(sums, i),
+			C[o + 6]
+		];
+	};
+	const row = (i) => {
+		const o = i * ROW$1;
+		return [
+			L[o],
+			L[o + 1],
+			L[o + 2],
+			L[o + 3],
+			sumAt(lsums, i)
+		];
+	};
+	const list = (a, b, of) => {
+		const out = [];
+		for (let i = a; i < b; i++) out.push(of(i));
+		return out;
+	};
+	/** The first cell of file `k` that ends past `lo`. */
+	const find = (k, lo) => {
+		let a = first[k], b = first[k + 1];
 		while (a < b) {
-			const m = a + b >> 1;
-			if (spans[m][0] + spans[m][4] <= lo) a = m + 1;
+			const m = a + b >> 1, o = m * CELL;
+			if (C[o] + C[o + 4] <= lo) a = m + 1;
 			else b = m;
 		}
 		return a;
 	};
+	return {
+		has: (f) => at.has(f),
+		size: (f) => size[at.get(f)],
+		/** Cells of `f` that reach into [lo, hi). */
+		span(f, lo, hi) {
+			const k = at.get(f), out = [];
+			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
+			return out;
+		},
+		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
+		place(f, off, len) {
+			const k = at.get(f);
+			if (k === void 0 || !(len > 0)) return null;
+			const i = find(k, off), o = i * CELL;
+			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
+			return [C[o + 6], C[o + 2] + off - C[o]];
+		},
+		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
+		plain(file, lib) {
+			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
+			for (let o = 0; o < L.length; o += ROW$1) lib(L[o + 2], L[o + 3], L[o + 1]);
+		},
+		lib(key) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			return k === void 0 ? null : [lsize[k], list(lfirst[k], lfirst[k + 1], row)];
+		},
+		/** [length, address, offset] of a recorded library range, or null. */
+		libRange(key, inner, len) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			if (k === void 0) return null;
+			const n = len > 0 ? len : lsize[k] - inner;
+			for (let i = lfirst[k], e = lfirst[k + 1]; i < e; i++) {
+				const o = i * ROW$1;
+				if (L[o] === inner && L[o + 1] === n) return [
+					n,
+					L[o + 2],
+					L[o + 3]
+				];
+			}
+			return null;
+		},
+		file: (k) => [size[k], list(first[k], first[k + 1], cell)],
+		/**
+		* Per address, the plain cells and library ranges behind it in stored order: [at, len, sum, what, path, off].
+		* The first claim on a stored range wins.
+		*/
+		back(n) {
+			const by = Array.from({ length: n }, () => []), total = first[names.length];
+			const owner = new Int32Array(total + lfirst[keys.length]);
+			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW$1 + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW$1 + 1];
+			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
+				owner[i] = k;
+				by[C[i * CELL + 6]].push(i);
+			}
+			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
+				owner[total + i] = k;
+				by[L[i * ROW$1 + 2]].push(total + i);
+			}
+			return by.map((l) => {
+				l.sort((p, q) => A(p) - A(q) || N(p) - N(q));
+				const ids = [];
+				for (let i = 0; i < l.length; i++) if (!i || A(l[i]) !== A(l[i - 1]) || N(l[i]) !== N(l[i - 1])) ids.push(l[i]);
+				const m = ids.length, K = C instanceof Int32Array && L instanceof Int32Array && ids.every((j) => (A(j) + N(j) | 0) === A(j) + N(j)) ? Int32Array : Float64Array;
+				const from = new K(m), len = new K(m), reach = new K(m), who = Int32Array.from(ids);
+				let far = 0;
+				for (let i = 0; i < m; i++) {
+					from[i] = A(ids[i]);
+					len[i] = N(ids[i]);
+					reach[i] = far = Math.max(far, from[i] + len[i]);
+				}
+				return {
+					length: m,
+					from,
+					len,
+					reach,
+					lib: (i) => who[i] >= total && !!keys[owner[who[i]]],
+					file: (i) => who[i] < total,
+					get(i) {
+						const j = who[i];
+						return j < total ? [
+							from[i],
+							len[i],
+							sumAt(sums, j),
+							"",
+							names[owner[j]],
+							C[j * CELL]
+						] : [
+							from[i],
+							len[i],
+							sumAt(lsums, j - total),
+							keys[owner[j]],
+							null,
+							0
+						];
+					}
+				};
+			});
+		}
+	};
+}
+/** The plain shape of a flattened table, built only for whoever looks inside. */
+function shown(T, V) {
+	const F = T.flat, files = {}, seen = /* @__PURE__ */ new Map();
+	const file = (k) => {
+		let e = seen.get(k);
+		if (!e) seen.set(k, e = V.file(k));
+		return e;
+	};
+	F.names.forEach((f, k) => Object.defineProperty(files, f, {
+		enumerable: true,
+		configurable: true,
+		get: () => file(k)
+	}));
+	const out = {
+		root: T.root,
+		urls: T.urls,
+		addrs: T.addrs,
+		files,
+		outside: T.outside
+	};
+	let libs = null;
+	const all = () => {
+		const l = {};
+		for (const k of F.keys) Object.defineProperty(l, k, {
+			enumerable: true,
+			configurable: true,
+			get: () => V.lib(k)
+		});
+		return l;
+	};
+	Object.defineProperty(out, "libs", {
+		enumerable: true,
+		configurable: true,
+		get: () => libs ??= all()
+	});
+	Object.defineProperty(out, "plain", { value: V.plain });
+	return out;
+}
+/** The flattened table behind each reader and each plain view of it. */
+const packed = /* @__PURE__ */ new WeakMap();
+/** A reader over a table `openShipped` made, plain or flattened. */
+function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
+	const T = table.flat ? table : packed.get(table) ?? flatten(table);
+	const { root, urls, addrs, outside } = T, V = view(T.flat), slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
+	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
+	const address = addrs.map((_, i) => direct + i);
+	let back = null, held = 0, plainTable = null;
+	const kept = /* @__PURE__ */ new Map();
+	const id = (s) => `${s[1]}:${s[2]}`;
 	async function bytes(f, lo, hi) {
-		const spans = files[f][1], want = [];
-		for (let i = find(spans, lo); i < spans.length && spans[i][0] < hi; i++) want.push(spans[i]);
+		const want = V.span(f, lo, hi);
 		const got = /* @__PURE__ */ new Map(), need = [];
 		for (const s of want) {
 			const k = id(s);
@@ -227,7 +485,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
 			out.set(c.subarray(from - s[0], to - s[0]), from - lo);
 			if (to - from < s[4] && !kept.has(id(s))) {
-				kept.set(id(s), c.slice());
+				kept.set(id(s), c.byteLength === c.buffer.byteLength ? c : c.slice());
 				held += c.length;
 				for (const [k, v] of kept) {
 					if (held <= KEEP) break;
@@ -251,48 +509,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 	* Reads at that address are checked like any other.
 	*/
 	function place(url, off, len) {
-		const f = name(url), e = f !== null && Object.hasOwn(files, f) ? files[f] : null, s = e && len > 0 ? e[1][find(e[1], off)] : null;
-		if (!s || s[5] || off < s[0] || off + len > s[0] + s[4]) return null;
-		return [address[s[7]], s[2] + off - s[0]];
+		const f = name(url), q = f !== null ? V.place(f, off, len) : null;
+		return q && [address[q[0]], q[1]];
 	}
 	/** [address, offset, length] of a library range the bake recorded. */
 	function lib(key, inner = 0, len) {
-		const e = Object.hasOwn(libs, key) ? libs[key] : null, n = len > 0 ? len : e ? e[0] - inner : 0;
-		const r = e?.[1].find((x) => x[0] === inner && x[1] === n);
+		const r = V.libRange(key, inner, len);
 		if (!r) throw fault(`library range ${key}@${inner}+${len ?? "rest"} is not one this bake recorded`);
 		return [
-			address[r[2]],
-			r[3],
-			n
+			address[r[1]],
+			r[2],
+			r[0]
 		];
 	}
 	const number = (url) => typeof url === "string" && url.startsWith(direct) ? +url.slice(direct.length) : -1;
-	function index() {
-		if (back) return back;
-		const by = addrs.map(() => /* @__PURE__ */ new Map());
-		for (const [f, [, spans]] of Object.entries(files)) for (const s of spans) if (!s[5] && !by[s[7]].has(`${s[2]}:${s[3]}`)) by[s[7]].set(`${s[2]}:${s[3]}`, [
-			s[2],
-			s[3],
-			s[6],
-			"",
-			f,
-			s[0]
-		]);
-		for (const key in libs) for (const [, len, a, at, sum] of libs[key][1]) if (!by[a].has(`${at}:${len}`)) by[a].set(`${at}:${len}`, [
-			at,
-			len,
-			sum,
-			key,
-			null,
-			0
-		]);
-		return back = by.map((m) => {
-			const l = [...m.values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-			let reach = 0;
-			l.reach = l.map((x) => reach = Math.max(reach, x[0] + x[1]));
-			return l;
-		});
-	}
+	const index = () => back ??= V.back(addrs.length);
 	const under = (l, at) => {
 		let a = 0, b = l.length;
 		while (a < b) {
@@ -306,8 +537,12 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 	function origin(url, at) {
 		const a = number(url);
 		if (a < 0) return null;
-		const l = index()[a] ?? [];
-		for (let i = under(l, at); i < l.length && l[i][0] <= at; i++) if (l[i][4] !== null && at < l[i][0] + l[i][1]) return [l[i][4], l[i][5] + at - l[i][0]];
+		const l = index()[a];
+		if (!l) return null;
+		for (let i = under(l, at); i < l.length && l.from[i] <= at; i++) if (l.file(i) && at < l.from[i] + l.len[i]) {
+			const x = l.get(i);
+			return [x[4], x[5] + at - x[0]];
+		}
 		return null;
 	}
 	/** One span a caller planned is one download, widened to whole cells so that each can be checked. Only spans past MOST are split. */
@@ -316,18 +551,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		if (!l) throw fault(`no address ${a}`);
 		const list = [];
 		let from = lo, to = hi;
-		for (let i = under(l, lo); i < l.length && l[i][0] < hi; i++) {
-			const x = l[i];
-			if (x[0] + x[1] <= lo) continue;
-			if (x[3] && (x[0] < lo || x[0] + x[1] > hi)) continue;
-			list.push(x);
-			from = Math.min(from, x[0]);
-			to = Math.max(to, x[0] + x[1]);
+		for (let i = under(l, lo); i < l.length && l.from[i] < hi; i++) {
+			const x0 = l.from[i], x1 = x0 + l.len[i];
+			if (x1 <= lo) continue;
+			if ((x0 < lo || x1 > hi) && l.lib(i)) continue;
+			list.push(l.get(i));
+			from = Math.min(from, x0);
+			to = Math.max(to, x1);
 		}
 		const url = urls[addrs[a][0]];
 		if (to - from <= MOST$3 || list.length < 2) {
 			const b = await slot(() => checked(get, url, from, to, list, stats));
-			return b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
+			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+			free(b);
+			return out;
 		}
 		const runs = [];
 		let g = null;
@@ -343,6 +581,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		await Promise.all(runs.map(async (r) => {
 			const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
 			out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
+			free(b);
 		}));
 		return out.buffer;
 	}
@@ -352,21 +591,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			const m = rangeOf(input, init);
 			if (!m || !m[2]) return new Response(null, { status: 400 });
 			const lo = +m[1], hi = +m[2] + 1;
-			return new Response(await placed(a, lo, hi), {
+			return reply(await placed(a, lo, hi), {
 				status: 206,
 				headers: { "content-length": String(hi - lo) }
 			});
 		}
 		const f = name(input);
 		if (f === null || far.has(f) && !rangeOf(input, init)) return get(input, init);
-		if (!Object.hasOwn(files, f)) return new Response(null, { status: 404 });
-		const size = files[f][0];
+		if (!V.has(f)) return new Response(null, { status: 404 });
+		const size = V.size(f);
 		const type = {
 			"content-type": TYPES[f.slice(f.lastIndexOf(".") + 1)] ?? "application/octet-stream",
 			"accept-ranges": "bytes"
 		};
 		const m = rangeOf(input, init);
-		if (!m) return new Response(await bytes(f, 0, size), {
+		if (!m) return reply(await bytes(f, 0, size), {
 			status: 200,
 			headers: {
 				...type,
@@ -375,7 +614,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		});
 		const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
 		if (lo >= hi) return new Response(null, { status: 416 });
-		return new Response(await bytes(f, lo, hi), {
+		return reply(await bytes(f, lo, hi), {
 			status: 206,
 			headers: {
 				...type,
@@ -396,7 +635,10 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		return api;
 	}
 	const api = {
-		table,
+		get table() {
+			if (!plainTable) packed.set(plainTable = shown(T, V), T);
+			return plainTable;
+		},
 		fetch,
 		bytes,
 		install,
@@ -410,9 +652,10 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 				return told(e);
 			}
 		},
-		has: (f) => Object.hasOwn(files, f),
+		has: (f) => V.has(f),
 		apart: (url) => addrs[number(url)]?.[1] === 1
 	};
+	packed.set(api, T);
 	return api;
 }
 /** Records the first fault of a page and announces it. */
@@ -432,7 +675,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 		return;
 	}
 	const all = G.__shippedWorkers = [takes];
-	const here = G.location?.href ?? S.table.root;
+	const here = G.location?.href ?? S.table.root, table = packed.get(S) ?? S.table;
 	G.Worker = new Proxy(G.Worker, { construct(C, args, to) {
 		const w = Reflect.construct(C, args, to);
 		const href = hrefOf(String(args[0]), here);
@@ -443,7 +686,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 					report(e.data.shipFault, G);
 				}
 			});
-			w.postMessage({ shipped: S.table });
+			w.postMessage({ shipped: table });
 		}
 		return w;
 	} });
@@ -582,121 +825,361 @@ function bounds(vf, si, first, n, base, out) {
 	out[4] = Math.min(255, Math.ceil(ex * k)) | Math.min(255, Math.ceil(ey * k)) << 8 | Math.min(255, Math.ceil(ez * k)) << 16;
 	return out;
 }
-const PAL = 0x80000000;
-const DICT = [
-	false,
-	false,
-	false,
+const NEW = 0x40000000, PAL = 0x80000000, BOTH = 0xc0000000;
+const FLOAT = [
+	true,
+	true,
 	true,
 	false,
-	false,
 	true,
-	true
+	true,
+	false,
+	false
 ];
-const ROOM = (n) => 16 + n * 8 + 4;
 const width = (x) => 32 - Math.clz32(x);
 const low = (x) => x ? 31 - Math.clz32(x & -x) : 0;
-const col = /* @__PURE__ */ new Uint32Array(1024), codes = /* @__PURE__ */ new Uint32Array(8192), table = /* @__PURE__ */ new Uint32Array(768);
-const keys = /* @__PURE__ */ new Uint32Array(2048), slot = /* @__PURE__ */ new Int16Array(2048), stamp = /* @__PURE__ */ new Uint32Array(2048);
+const words = (bits) => bits + 31 >> 5;
+const N = 1024;
+const col = new Uint32Array(N), colf = new Float32Array(col.buffer), alt = new Uint32Array(N);
+const codes = new Uint32Array(8 * N), pick2 = new Uint16Array(N);
+const keys = /* @__PURE__ */ new Uint32Array(2048), slot = /* @__PURE__ */ new Uint32Array(2048);
 const desc = /* @__PURE__ */ new Uint32Array(8), bases = /* @__PURE__ */ new Uint32Array(8);
-let gen$1 = 0;
-/** Distinct values of `col` into `table`, their indices into `codes`. Returns the count, or 0 past `most`. */
-function distinct(n, most, t, c) {
-	if (++gen$1 === 0xffffffff) {
-		stamp.fill(0);
-		gen$1 = 1;
+const pal$1 = new Uint32Array(8 * N), pal2 = new Uint32Array(N), palN = /* @__PURE__ */ new Int32Array(8), palW = /* @__PURE__ */ new Int32Array(8), palHead = /* @__PURE__ */ new Uint32Array(8);
+const fu = /* @__PURE__ */ new Float32Array(1), uu = new Uint32Array(fu.buffer);
+let gen$1 = 0, bits = 0;
+const POW = Float64Array.from({ length: 256 }, (_, i) => 2 ** (i - 128));
+/** Distinct values of `a` into `T` from `t`, their indices into `c`. Returns the count, or 0 past `most`. */
+function distinct(a, n, most, T, t, c, o) {
+	if (most < 2) return 0;
+	if ((gen$1 += 1024) > 0xfffff000) {
+		slot.fill(0);
+		gen$1 = 1024;
 	}
-	let k = 0, last = col[0] ^ 1, at = 0;
+	const g = gen$1;
+	let k = 0, last = (a[0] ^ 1) >>> 0, at = 0;
 	for (let i = 0; i < n; i++) {
-		const v = col[i];
+		const v = a[i];
 		if (v !== last) {
 			let h = Math.imul(v, 0x9e3779b1) >>> 21;
 			for (;;) {
-				if (stamp[h] !== gen$1) {
+				const e = slot[h];
+				if (e < g) {
 					if (k === most) return 0;
-					stamp[h] = gen$1;
 					keys[h] = v;
-					slot[h] = k;
-					table[t + k++] = v;
+					slot[h] = g + k;
+					T[t + k] = v;
+					at = k++;
 					break;
 				}
-				if (keys[h] === v) break;
+				if (keys[h] === v) {
+					at = e - g;
+					break;
+				}
 				h = h + 1 & 2047;
 			}
-			at = slot[h];
 			last = v;
 		}
-		codes[c + i] = at;
+		c[o + i] = at;
 	}
 	return k;
 }
+/** Most palette entries of `each` bits that can beat `cost` bits. */
+const afford = (cost, each, n) => Math.min(n - 1, 511, Math.floor((cost - 2 * n) / each));
+function put$1(out, o, b, v, w) {
+	const j = o + (b >>> 5), s = b & 31;
+	out[j] |= v << s;
+	if (s + w > 32) out[j + 1] |= v >>> 32 - s;
+}
+const NONE = 999;
+let gLo = 0, gHi = 0;
+/** Exponent of the coarsest binary grid that holds the column exactly; `gLo` and `gHi` bound the column on it. */
+function gridOf(n, U, o) {
+	let e = NONE, lo = colf[0], hi = lo;
+	for (let i = 0; i < n; i++) {
+		const v = U[o + i], m = v & 0x7fffffff;
+		if (m === 0) {
+			if (v !== 0) return NONE;
+		} else {
+			const x = m >>> 23;
+			if (x === 0 || x === 255) return NONE;
+			const l = m | 8388608, g = x - 119 - Math.clz32(l & -l);
+			if (g < e) e = g;
+		}
+		uu[0] = v;
+		const f = fu[0];
+		if (f < lo) lo = f;
+		else if (f > hi) hi = f;
+	}
+	if (e < -60 || e > 60) return NONE;
+	const inv = POW[128 - e];
+	gLo = lo * inv;
+	gHi = hi * inv;
+	if (gLo < -8388608 || gHi > 8388607) return NONE;
+	return e;
+}
+function set(f, w, d, base, pn = 0, pw = 32, head = 0) {
+	desc[f] = bits | w << 8 | d;
+	bases[f] = base;
+	palN[f] = pn;
+	palW[f] = pw;
+	palHead[f] = head;
+	bits += w;
+}
+/** Tries a palette of whole words. */
+function whole$1(f, n, cost) {
+	const k = distinct(col, n, afford(cost, 32, n), pal$1, f * N, codes, f * N);
+	if (!k || width(k - 1) * n + 32 * k >= cost) return false;
+	set(f, width(k - 1), PAL, 0, k);
+	return true;
+}
+function floatField(f, n, w) {
+	const c = f * N, all = distinct(col, n, afford(w * n, 1, n), pal$1, c, codes, c);
+	const e = all ? gridOf(all, pal$1, c) : gridOf(n, col, 0);
+	if (e === NONE) {
+		if (!all || all > afford(w * n, 32, n) || width(all - 1) * n + 32 * all >= w * n) return false;
+		set(f, width(all - 1), PAL, 0, all);
+		return true;
+	}
+	const a = gLo, gw = width(gHi - a), g = (a & 0xffffff | e + 127 << 24) >>> 0, inv = POW[128 - e];
+	const cost = Math.min(gw, w) * n;
+	const k = all && all <= afford(cost - 32, gw, n) ? all : 0;
+	if (k && width(k - 1) * n + 32 * (1 + words(k * gw)) < cost) {
+		for (let i = 0; i < k; i++) {
+			uu[0] = pal$1[c + i];
+			pal$1[c + i] = fu[0] * inv - a;
+		}
+		set(f, width(k - 1), BOTH, gw << 16, k, gw, g);
+		return true;
+	}
+	if (gw >= w) return false;
+	if (all) {
+		for (let i = 0; i < all; i++) {
+			uu[0] = pal$1[c + i];
+			pal$1[c + i] = fu[0] * inv - a;
+		}
+		for (let i = c; i < c + n; i++) codes[i] = pal$1[codes[i] + c];
+	} else for (let i = 0; i < n; i++) codes[c + i] = colf[i] * inv - a;
+	set(f, gw, NEW, g);
+	return true;
+}
+function halves$1(n, w) {
+	const f = 3, c = f * N, flip = 0x80008000;
+	let o = 0;
+	for (let i = 0; i < n; i++) o |= col[i];
+	const s = low((o | o >>> 16) & 65535);
+	let x0 = 65536, x1 = 0, y0 = 65536, y1 = 0;
+	for (let i = 0; i < n; i++) {
+		const v = col[i] ^ flip, x = (v & 65535) >>> s, y = v >>> 16 + s;
+		if (x < x0) x0 = x;
+		if (x > x1) x1 = x;
+		if (y < y0) y0 = y;
+		if (y > y1) y1 = y;
+	}
+	const wx = width(x1 - x0), lw = wx + width(y1 - y0);
+	if (whole$1(f, n, Math.min(w, lw) * n)) return true;
+	if (lw >= w) return false;
+	for (let i = 0; i < n; i++) {
+		const v = col[i] ^ flip;
+		codes[c + i] = ((v & 65535) >>> s) - x0 | (v >>> 16 + s) - y0 << wx;
+	}
+	set(f, lw, NEW | wx << 14 | s << 19, (x0 << s | y0 << 16 + s) ^ flip);
+	return true;
+}
+function colours(n, w) {
+	const f = 6, c = f * N;
+	let r0 = 255, r1 = 0, g0 = 255, g1 = 0, b0 = 255, b1 = 0, a0 = 255, a1 = 0;
+	for (let i = 0; i < n; i++) {
+		const v = col[i], r = v & 255, g = v >>> 8 & 255, b = v >>> 16 & 255, a = v >>> 24;
+		if (r < r0) r0 = r;
+		if (r > r1) r1 = r;
+		if (g < g0) g0 = g;
+		if (g > g1) g1 = g;
+		if (b < b0) b0 = b;
+		if (b > b1) b1 = b;
+		if (a < a0) a0 = a;
+		if (a > a1) a1 = a;
+		alt[i] = v & 0xffffff;
+	}
+	const wr = width(r1 - r0), wg = width(g1 - g0), wb = width(b1 - b0), wa = width(a1 - a0), lw = wr + wg + wb + wa;
+	let cost = Math.min(w, lw) * n, k = distinct(col, n, afford(cost, 32, n), pal$1, c, codes, c);
+	if (k && width(k - 1) * n + 32 * k < cost) cost = width(k - 1) * n + 32 * k;
+	else k = 0;
+	if (wa && wr + wg + wb) {
+		const k2 = distinct(alt, n, afford(cost - wa * n, 24, n), pal2, 0, pick2, 0), iw = width(k2 - 1);
+		if (k2 && (iw + wa) * n + 32 * words(k2 * 24) < cost) {
+			for (let i = 0; i < k2; i++) pal$1[c + i] = pal2[i];
+			for (let i = 0; i < n; i++) codes[c + i] = pick2[i] | (col[i] >>> 24) - a0 << iw;
+			set(f, iw + wa, BOTH | wa << 14, a0 << 24, k2, 24);
+			return true;
+		}
+	}
+	if (k) {
+		set(f, width(k - 1), PAL, 0, k);
+		return true;
+	}
+	if (lw >= w) return false;
+	const sb = wr + wg, sa = sb + wb;
+	for (let i = 0; i < n; i++) {
+		const v = col[i];
+		codes[c + i] = (v & 255) - r0 | (v >>> 8 & 255) - g0 << wr | (v >>> 16 & 255) - b0 << sb | (v >>> 24) - a0 << sa;
+	}
+	set(f, lw, NEW | wr << 14 | wg << 18 | wb << 22 | wa << 26, r0 | g0 << 8 | b0 << 16 | a0 << 24);
+	return true;
+}
+/** Most words a block of `n` vertices can take. */
+const room = (n) => 16 + n * 8 + 16;
+function field(src, first, n, f) {
+	const v0 = src[first * 8 + f];
+	let lo = v0, hi = v0, diff = 0;
+	col[0] = v0;
+	for (let i = 1, p = first * 8 + 8 + f; i < n; i++, p += 8) {
+		const v = col[i] = src[p];
+		if (v < lo) lo = v;
+		else if (v > hi) hi = v;
+		diff |= v ^ v0;
+	}
+	if (diff === 0) {
+		set(f, 0, 0, v0);
+		return;
+	}
+	let sh = low(diff), w = width(hi - lo >>> sh), base = lo;
+	if (w === 32) {
+		base = 0;
+		sh = 0;
+	}
+	if (FLOAT[f] ? floatField(f, n, w) : f === 6 ? colours(n, w) : f === 3 ? halves$1(n, w) : whole$1(f, n, w * n)) return;
+	for (let i = 0, c = f * N; i < n; i++) codes[c + i] = col[i] - base >>> sh;
+	set(f, w, sh << 16, base);
+}
+function emit(out, o, off, w, c, n) {
+	for (let i = 0, b = off; i < n; i++, b += bits) {
+		const v = codes[c + i], j = o + (b >>> 5), s = b & 31;
+		out[j] |= v << s;
+		if (s + w > 32) out[j + 1] |= v >>> 32 - s;
+	}
+}
 /** Packs vertices [first, first + n) of `src` at word `at` of `out`, which must be zero there. Returns words used. */
 function packBlock(src, first, n, out, at) {
-	let bits = 0, pal = 0;
+	bits = 0;
+	for (let f = 0; f < 8; f++) field(src, first, n, f);
+	const o = at + 16;
+	let end = o + words(bits * n);
+	for (let f = 0; f < 8; f++) {
+		const D = desc[f], off = D & 255, w = D >>> 8 & 63, c = f * N, k = palN[f];
+		out[at + f] = D;
+		out[at + 8 + f] = k ? bases[f] | end - at : bases[f];
+		if (w) emit(out, o, off, w, c, n);
+		if (!k) continue;
+		if (FLOAT[f] && D & 0x40000000) out[end++] = palHead[f];
+		const pw = palW[f];
+		if (pw === 32) for (let i = 0; i < k; i++) out[end + i] = pal$1[c + i];
+		else for (let i = 0; i < k; i++) put$1(out, end, i * pw, pal$1[c + i], pw);
+		end += words(k * pw);
+	}
+	out[at] |= bits << 21;
+	return end - at;
+}
+const seen$2 = /* @__PURE__ */ new Int16Array(2048), mark = /* @__PURE__ */ new Uint32Array(2048);
+let turn = 0;
+/** Vertices left by the last `weld`, and where each source vertex went. */
+const welded = new Uint32Array(N * 8), weldMap = new Uint16Array(N);
+/** Gathers the distinct vertices among [first, first + n) of `src` in order of first use. Returns how many. */
+function weld(src, first, n) {
+	if (++turn === 0xffffffff) {
+		mark.fill(0);
+		turn = 1;
+	}
+	const g = turn;
+	let k = 0;
+	for (let i = 0, s = first * 8; i < n; i++, s += 8) {
+		const x = src[s], y = src[s + 1], z = src[s + 2];
+		let h = Math.imul(Math.imul(x ^ Math.imul(y, 0x85ebca6b), 0x9e3779b1) ^ z ^ src[s + 3], 0x9e3779b1) >>> 21;
+		for (;;) {
+			if (mark[h] !== g) {
+				mark[h] = g;
+				seen$2[h] = i;
+				if (k !== i) for (let j = 0; j < 8; j++) welded[k * 8 + j] = src[s + j];
+				weldMap[i] = k++;
+				break;
+			}
+			const o = (first + seen$2[h]) * 8;
+			if (src[o] === x && src[o + 1] === y && src[o + 2] === z) {
+				let j = 3;
+				while (j < 8 && src[o + j] === src[s + j]) j++;
+				if (j === 8) {
+					if (k === i) welded.set(src.subarray(first * 8, s));
+					weldMap[i] = weldMap[seen$2[h]];
+					break;
+				}
+			}
+			h = h + 1 & 2047;
+		}
+	}
+	return k;
+}
+let counted = 0;
+/**
+* Words the earlier packing would have taken beyond `used` for this block, scaled up from the blocks measured.
+* That packing knew plain offsets, and palettes of whole words for fields 3, 6 and 7.
+*/
+function saved(src, first, n, used) {
+	if (counted++ % 8) return 0;
+	let b = 0, p = 0;
 	for (let f = 0; f < 8; f++) {
 		const v0 = src[first * 8 + f];
 		let lo = v0, hi = v0, diff = 0;
-		for (let i = 0, p = first * 8 + f; i < n; i++, p += 8) {
-			const v = col[i] = src[p];
+		for (let i = 0, s = first * 8 + f; i < n; i++, s += 8) {
+			const v = col[i] = src[s];
 			if (v < lo) lo = v;
 			else if (v > hi) hi = v;
 			diff |= v ^ v0;
 		}
-		let sh = low(diff), w = width(hi - lo >>> sh), base = lo, flag = 0;
-		const c = f * 1024;
-		if (w === 32) {
-			base = 0;
-			sh = 0;
-		}
-		let k = 0;
-		if (w && DICT[f]) {
-			const most = Math.min(255, Math.floor(w * n / 32));
-			k = most > 1 ? distinct(n, most, pal, c) : 0;
+		let w = width(hi - lo >>> low(diff));
+		if (w && (f === 3 || f > 5)) {
+			const k = distinct(col, n, Math.min(255, Math.floor(w * n / 32)), pal$1, 0, codes, 0);
 			if (k && width(k - 1) * n + 32 * k < w * n) {
 				w = width(k - 1);
-				sh = 0;
-				base = pal;
-				flag = PAL;
-				pal += k;
-			} else k = 0;
+				p += k;
+			}
 		}
-		if (!k && w) for (let i = 0; i < n; i++) codes[c + i] = col[i] - base >>> sh;
-		desc[f] = bits | w << 8 | sh << 16 | flag;
-		bases[f] = base;
-		bits += w;
+		b += w;
 	}
-	const o = at + 16, end = o + (bits * n + 31 >> 5);
-	for (let f = 0; f < 8; f++) {
-		const D = desc[f], off = D & 255, w = D >>> 8 & 63, c = f * 1024;
-		out[at + f] = D;
-		out[at + 8 + f] = D & PAL ? end - at + bases[f] : bases[f];
-		if (!w) continue;
-		for (let i = 0, b = off; i < n; i++, b += bits) {
-			const v = codes[c + i], j = o + (b >>> 5), s = b & 31;
-			out[j] |= v << s;
-			if (s + w > 32) out[j + 1] |= v >>> 32 - s;
-		}
-	}
-	out[at] |= bits << 21;
-	for (let i = 0; i < pal; i++) out[end + i] = table[i];
-	return end - at + pal;
+	return (16 + words(b * n) + p - used) * 8;
 }
+// geopack-codec.js
+/** Words `prepack` lays out in, copied out before the next piece. */
+let pool = null, pooled = 0;
 /** A growing, zeroed run of words. */
 var Words = class {
-	constructor(n, from) {
-		this.a = from ?? new Uint32Array(n);
+	constructor(n, from, reuse) {
+		if (reuse) {
+			if (!pool || pool.length < n) pool = new Uint32Array(Math.max(n, 65536));
+			else pool.fill(0, 0, pooled);
+			pooled = 0;
+		}
+		this.a = reuse ? pool : from ?? new Uint32Array(n);
 		this.n = from?.length ?? 0;
 		this.full = !!from;
+		this.reuse = reuse;
+		this.saved = 0;
+	}
+	/** Packs a block and notes what that saves. `was` holds its `m` vertices before welding. */
+	add(src, first, n, was = src, w0 = first, m = n) {
+		const at = this.put(src, first, n);
+		if (this.reuse) this.saved += saved(was, w0, m, this.n - at);
+		return at;
 	}
 	put(src, first, n) {
-		if (this.full || this.n + ROOM(n) > this.a.length) {
-			const g = new Uint32Array(this.a.length * 2 + ROOM(n));
+		if (this.full || this.n + room(n) > this.a.length) {
+			const g = new Uint32Array(this.a.length * 2 + room(n));
 			g.set(this.a.subarray(0, this.n));
 			this.a = g;
 			this.full = false;
+			if (this.reuse) pool = g;
 		}
 		const at = this.n;
 		this.n += packBlock(src, first, n, this.a, at);
+		if (this.reuse) pooled = Math.min(this.a.length, this.n + 2);
 		return at;
 	}
 };
@@ -720,12 +1203,15 @@ const views = (p) => [
 	new Uint32Array(p.buf, p.cluster.off, p.cluster.count * 12)
 ];
 const WIDE = 0x80000000;
+const WELDED = 0x80000000;
 /**
 * Lays out one upload: vertex words, index words and, per cluster record in the renderer's order,
 * [byte offset of its indices (WIDE set for 16-bit ones), word offset of its block].
-* dir lists the shared blocks as [base, count, offset]; `pre` is an earlier layout of the same vertices.
+* dir lists the shared blocks as [base, count, offset], with WELDED set in the count of a block that held repeated
+* vertices. Where those went is worked out again when a layout is reused, which costs less than keeping it.
+* `pre` is an earlier layout of the same vertices.
 */
-function layout$1(p, pre) {
+function layout$1(p, pre, reuse = false) {
 	const [src, I, C] = views(p), nv = p.vert.count, R = records(I, C, nv), nr = R.length / R5;
 	const span = /* @__PURE__ */ new Map();
 	let total = 0, bytes = 0;
@@ -745,19 +1231,29 @@ function layout$1(p, pre) {
 	if (pre && shared) {
 		W = new Words(0, pre.words);
 		for (let k = 0; k < pre.dir.length; k += 3) at.set(pre.dir[k], k);
-	} else W = new Words((shared ? total : 0) * 5 + span.size * 16 + 9e3);
-	const dir = new Uint32Array(span.size * 3), block = /* @__PURE__ */ new Map();
+	} else W = new Words((shared ? total : 0) * 4 + span.size * 16 + 9e3, null, reuse);
+	const dir = new Uint32Array(span.size * 3), block = /* @__PURE__ */ new Map(), maps = /* @__PURE__ */ new Map();
 	let k = 0;
 	for (const [b, n] of span) {
-		const h = at.get(b);
-		let o;
-		if (h !== void 0 && pre.dir[h + 1] >= n) o = pre.dir[h + 2];
-		else {
-			o = W.put(src, b, n);
+		const h = at.get(b), had = h === void 0 ? 0 : pre.dir[h + 1] & 0x7fffffff;
+		let o, map = null;
+		if (h !== void 0 && had >= n) {
+			o = pre.dir[h + 2];
+			if (pre.dir[h + 1] >= WELDED) {
+				weld(src, b, had);
+				map = weldMap.slice(0, had);
+			}
+		} else {
+			const u = weld(src, b, n);
+			if (u < n) {
+				o = W.add(welded, 0, u, src, b, n);
+				map = weldMap.slice(0, n);
+			} else o = W.add(src, b, n);
 			fresh += n;
 		}
+		if (map) maps.set(b, map);
 		dir[k++] = b;
-		dir[k++] = n;
+		dir[k++] = (Math.max(n, had) | (map ? WELDED : 0)) >>> 0;
 		dir[k++] = o;
 		block.set(b, o);
 	}
@@ -786,9 +1282,25 @@ function layout$1(p, pre) {
 			top = map.size - 1;
 			list = own.l;
 			l0 = 0;
-			rec[q + 1] = W.put(own.v, 0, map.size);
+			rec[q + 1] = W.add(own.v, 0, map.size);
 			fresh += map.size;
-		} else rec[q + 1] = block.get(b);
+		} else {
+			rec[q + 1] = block.get(b);
+			const map = maps.get(b);
+			if (map) {
+				own ??= {
+					v: /* @__PURE__ */ new Uint32Array(3072),
+					l: /* @__PURE__ */ new Uint32Array(384)
+				};
+				top = 0;
+				for (let i = 0; i < n; i++) {
+					const l = own.l[i] = map[I[f + i]];
+					if (l > top) top = l;
+				}
+				list = own.l;
+				l0 = 0;
+			}
+		}
 		if (top > 255) {
 			o = o + 1 & -2;
 			rec[q] = (o | WIDE) >>> 0;
@@ -805,7 +1317,8 @@ function layout$1(p, pre) {
 		idx: idx.subarray(0, o + 3 >> 2),
 		rec,
 		dir,
-		fresh
+		fresh,
+		saved: W.saved * 4
 	};
 }
 /** Lays out freshly decoded pieces off the main thread and adds the result to the transfer list. */
@@ -813,13 +1326,14 @@ function prepack(parts, move) {
 	for (const p of parts) {
 		if (!p.cluster.count) continue;
 		try {
-			const g = layout$1(p);
+			const g = layout$1(p, null, true);
 			p.geopack = {
 				words: g.words.slice(),
 				idx: g.idx.slice(),
 				rec: g.rec,
 				dir: g.dir,
-				fresh: 0
+				fresh: 0,
+				saved: g.saved
 			};
 			for (const a of [
 				p.geopack.words,
@@ -829,6 +1343,7 @@ function prepack(parts, move) {
 			]) move.push(a.buffer);
 		} catch {}
 	}
+	if (pool?.length > 1 << 18) pool = null;
 	return move;
 }
 /** 32-byte units a layout takes, with two spare words because the shader reads one past the last. */
@@ -1660,6 +2175,15 @@ function splitPiece$1(p, most) {
 			inst: last ? bytes.subarray(p.inst.off, p.inst.off + p.inst.bytes) : void 0
 		})));
 	}
+	return out;
+}
+// mqapack.js
+/** `r` and `move` of a model decoded without packing. `usage` measures laid-out parts. */
+function crownOnce([r, move], j, usage, regroup = regrouped) {
+	const out = regroup([r, move], j), [o, list] = out;
+	if (!j.geopack) return out;
+	if (!o.parts[0].geopack) prepack(o.parts, list);
+	if (o.g) o.g = usage(o.parts);
 	return out;
 }
 // \0boot-dyn
@@ -3735,7 +4259,10 @@ async function inflate(bytes, raw) {
 }
 const seen = /* @__PURE__ */ new Uint8Array(65536);
 const decodePiece = piece;
-piece = (j) => j.wcrown ? decodePiece(j).then((o) => regrouped(o, j)) : decodePiece(j);
+piece = (j) => j.wcrown ? decodePiece({
+	...j,
+	geopack: false
+}).then((o) => crownOnce(o, j, usage, regrouped)) : decodePiece(j);
 /** Compression is read from the bytes, since the flag differs between versions of the baker. */
 const coded = codecs(), tables = [];
 /** Arena use of decoded parts: [verts, idx, clusters, insts]. */

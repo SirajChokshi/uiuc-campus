@@ -127,7 +127,7 @@ function* read(S: Scratch, o: THREE.Mesh, g: THREE.BufferGeometry, floor: number
 
 const run = <V>(g: Generator<void, V>): V => { for (;;) { const r = g.next(); if (r.done) return r.value; } };
 
-function shellOf(list: { t: Float32Array; two: boolean }[], box: Float64Array): Shell {
+function shellOf(list: { t: Float32Array; two: boolean }[], box: Float64Array, own = false): Shell {
   const patches: Patch[] = [];
   let tris = 0;
   for (const two of [false, true]) {
@@ -136,7 +136,11 @@ function shellOf(list: { t: Float32Array; two: boolean }[], box: Float64Array): 
     if (!n) continue;
     const t = new Float32Array(n);
     let o = 0;
-    for (const p of list) if (p.two === two) { t.set(p.t, o); o += p.t.length; }
+    for (const p of list) if (p.two === two) {
+      t.set(p.t, o);
+      if (own && p.t.length) p.t = t.subarray(o, o + p.t.length);
+      o += p.t.length;
+    }
     patches.push({ t, box, two }); tris += n / 9;
   }
   return { patches, box, tris, tight: true };
@@ -155,8 +159,15 @@ export class Gathered {
 
   constructor(pieces: Piece[], floor: number, box: Float64Array) {
     this.pieces = pieces; this.floor = floor;
-    this.shell = this.now = shellOf(pieces, box);
+    this.shell = this.now = shellOf(pieces, box, true);
     this.sig = pieces.map((p) => p.g); this.vs = pieces.map((p) => p.v);
+  }
+
+  rest() {
+    if (this.now === this.shell) return;
+    this.now = this.shell;
+    this.sig = this.pieces.map((p) => p.g); this.vs = this.pieces.map((p) => p.v);
+    this.cut = new WeakMap();
   }
 
   current(): Shell {

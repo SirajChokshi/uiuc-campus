@@ -13,7 +13,7 @@ export interface FadeBackend { count: number; frame: number; release(o: Fading):
 
 interface Run extends Held {
   root: THREE.Object3D; meshes: Fading[]; unlit: Fading[]; t: number; span: number; done: () => void;
-  waited: number; late: number; born: number; seen: number; whole: boolean; plain: boolean; halved: boolean;
+  waited: number; late: number; born: number; seen: number; whole: boolean; plain: boolean; halved: boolean; back: boolean;
 }
 
 const sphere = new THREE.Sphere(), one = new THREE.Sphere(), view = new THREE.Frustum(), vp = new THREE.Matrix4(), eye = new THREE.Vector3();
@@ -73,7 +73,7 @@ export class Fades {
     for (const m of meshes) if (m._fade) this.end(m._fade as Run);
     const r: Run = {
       root, meshes, unlit: [], t: 0, span, done, arriving, covers: o.covers, waiting: true, code: fadeCode(0, arriving),
-      waited: 0, late: 0, born: gpu.frame, seen: -1, whole: true, plain: true, halved: !!o.keepShadows,
+      waited: 0, late: 0, born: gpu.frame, seen: -1, whole: true, plain: true, halved: !!o.keepShadows, back: false,
       saw: (ready, plain) => {
         if (r.seen !== gpu.frame) { r.seen = gpu.frame; r.whole = r.plain = true; }
         if (!ready) r.whole = false;
@@ -84,6 +84,16 @@ export class Fades {
     if (!r.halved && arriving) this.unlight(r);
     this.of.set(root, r);
     this.stats.started++;
+  }
+
+  turn(o: THREE.Object3D, arriving: boolean, opts: FadeOptions = {}) {
+    const r = this.of.get(o);
+    if (!r) return false;
+    r.done = () => { try { opts.done?.(); } catch (e) { console.error('[portsight]', e); } };
+    r.back = arriving !== r.arriving;
+    r.span = (opts.seconds ?? 0.5) * this.slow;
+    if (r.back && r.waiting) this.end(r);
+    return true;
   }
 
   finish(o: THREE.Object3D) { const r = this.of.get(o); if (r) this.end(r); }
@@ -111,8 +121,8 @@ export class Fades {
         }
         r.waiting = false;
       }
-      r.t += dt / r.span;
-      if (r.t >= 1) { this.end(r); continue; }
+      r.t += (r.back ? -dt : dt) / r.span;
+      if (r.back ? r.t <= 0 : r.t >= 1) { this.end(r); continue; }
       r.code = fadeCode(r.t, r.arriving);
       if (!r.halved && r.t >= 0.5) { r.halved = true; if (r.arriving) this.relight(r); else this.unlight(r); }
     }

@@ -81,16 +81,19 @@ export function spansFor(S: Any, shells: Building[]): Span[] | null {
 const masked = () => !!cut.notes.doorgen?.cleared && (globalThis as Any).__doorgen?.cleared?.on !== false;
 
 const recent = new Map<Space, CutVolume>();
+const once = new WeakMap<Space, CutVolume>();
 
 export function volumeFor(spans: Span[]): Volume | null | undefined {
   const plan = (spans as Planned).plan, E = engine();
   if (!plan || !E || !ctx) return undefined;
   const t0 = performance.now(), T = table(E.app), geo = ctx.geo;
-  let V = recent.get(plan);
+  let V = recent.get(plan) ?? once.get(plan);
   if (V) recent.delete(plan);
   else { V = volumeOf(plan, (x, z) => geo.height(x, z), T.kinds, T.cuts, (b) => E.hiding.keptBoxes(b), !masked()); stats.made++; }
-  recent.set(plan, V);
-  if (recent.size > 3) recent.delete(recent.keys().next().value!);
+  if (plan.authored) {
+    recent.set(plan, V);
+    if (recent.size > 3) recent.delete(recent.keys().next().value!);
+  } else once.set(plan, V);
   Object.assign(stats, { ms: +(performance.now() - t0).toFixed(1), id: plan.id, rooms: plan.cells.length, held: plan.held.length, ground: plan.ground.length });
   return V;
 }

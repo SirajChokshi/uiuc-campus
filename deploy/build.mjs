@@ -11,6 +11,8 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 export const MAX_FILE = 25 * 1024 * 1024, MAX_FILES = 20000;
 const PART = 20 * 1024 * 1024;
+/** A larger manifest ships gzipped under its own name, and the page unpacks it. */
+export const PLAIN = 20 * 1024 * 1024;
 const FOREVER = 'public, max-age=31536000, immutable';
 
 function walk(dir, pre = '') {
@@ -66,9 +68,16 @@ export function build({ dir = root, out = path.join(dir, 'dist'), base } = {}) {
 
   const layout = JSON.parse(read('layout.json')), site = path.join(dir, 'site');
   const url = assetBase(base ?? (process.env.ASSET_BASE || config.assetBase));
-  const shim = read('shim.js').trim().replace('__DIR__', () => JSON.stringify(`/${layout.library}/`)).replace('__BASE__', () => JSON.stringify(url.href));
+  let shim = read('shim.js').trim().replace('__DIR__', () => JSON.stringify(`/${layout.library}/`)).replace('__BASE__', () => JSON.stringify(url.href));
   const loader = read('loader.js');
   const files = walk(site), body = new Map(files.map((f) => [f, fs.readFileSync(path.join(site, f))]));
+  const packed = [];
+  const list = `${layout.library}/manifest.json`, plain = body.get(list);
+  if (plain && plain.length > PLAIN) {
+    body.set(list, zlib.gzipSync(plain, { level: 9 }));
+    packed.push([list]);
+    shim += `\n${read('unzip.js').trim().replace('__AT__', () => JSON.stringify(`/${list}`)).replace('__SIZE__', () => String(plain.length))}`;
+  }
   const text = (f) => { if (!body.has(f)) throw new Error(`${f} is missing`); return body.get(f).toString('utf8'); };
   const set = (f, s) => body.set(f, Buffer.from(s));
 
@@ -105,7 +114,6 @@ export function build({ dir = root, out = path.join(dir, 'dist'), base } = {}) {
   html = `${html.slice(0, at)}\n    <script>${shim}</script>${html.slice(at)}`;
   set('index.html', html);
 
-  const packed = [];
   for (const [f, mark] of Object.entries(layout.packed)) {
     const z = zlib.gzipSync(text(f).replaceAll(`${mark}/assets/`, `${mark}/${scripts}/`), { level: 9 });
     const stem = f.replace(/\.js$/, ''), parts = [];

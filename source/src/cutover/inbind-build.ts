@@ -34,6 +34,8 @@ export class Maker {
     try { return this.within(order, kind, f, other); } finally { this.slicing = false; }
   }
 
+  drop(gone: (o: Any) => boolean) { this.slices?.drop(gone); }
+
   get ready() { return !!this.ahead.view && !this.r._precompilationState && !this.r._isDeviceLost; }
 
   within<T>(order: number, kind: string | undefined, f: (one: (m: Any, order?: number) => Any[]) => T, other?: Any): T {

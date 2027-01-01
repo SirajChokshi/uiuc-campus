@@ -9,6 +9,7 @@ import { redefine, edit, prune, squash, privs, text, flat, body } from './lean-w
 import { hasFinal, lawnReads } from './lean-core.js';
 import { pick, unwrap } from './lean-shape.js';
 import { CALL, PAST, TAKE, movers } from './core-vert.js';
+import { positionOf } from '../mxvpack-wgsl.js';
 
 /** Set when blades whose sun lookup is seated on the lawn (rt/ultra/wturf2.js) are taken. */
 export const WTURF_SEAT = 1;
@@ -158,6 +159,14 @@ export const ARG = { rest: 0, draw: 8, group: 16, bin: 20, count: 24, words: 32 
 const XFORM = 'let a = bitcast<vec4f>(slTab[o]); let b = bitcast<vec4f>(slTab[o + 1u]); let d = bitcast<vec4f>(slTab[o + 2u]);';
 const WIND = 'let gust = 0.6 + 0.4 * sin(t * 0.7 - dot(root.xz, dir.xz) * 0.08) * sin(t * 0.23 + seed); let sway = (gust + 0.35 * sin(t * 1.9 + seed)) * w * amp; let flutter = sin(t * 7.0 + ph + seed) * w * amp * uE.wind2.x * 0.25; return (dir * sway + v.n * flutter + vec3f(0.0, -0.15 * sway, 0.0)) * (uE.wind.z * fadeK);';
 
+/** Where blades read their vertices. `get(i)` is the fetch of vertex `i`. */
+export function bladePosition(M, get) {
+  if (M.fns.has('gpVert') && M.fns.has('gpPlain')) {
+    return { posFn: need(positionOf('wtPos', M.fns.get('gpVert').text), 'packed vertices have another shape'), pos: (i) => `wtPos(e.a.x, ${i} & 1023u)` };
+  }
+  return { posFn: '', pos: (i) => `bitcast<vec3f>(${get(i)}.a.xyz)` };
+}
+
 /**
  * o: { cap, motion, windy, sway }
  * Returns { compute, draw, stride } with `stride` the vec4u each lit blade takes.
@@ -170,13 +179,7 @@ export function shaders(L, o) {
   need(vs.includes(XFORM) && vs.includes('n = normalize(vec3f(dot(ca, n), dot(cb, n), dot(cc, n)) * sg);') && vs.includes(`o.clip = ${clip('p')};`)
     && vs.includes('col = vec4f(col.rgb * slLin(unpack4x8unorm(slTab[o + 3u].y).rgb), col.a);') && vs.includes('let m = e.a.z + (v.b.w & 0xffffu);'), 'slVs has another shape');
   const get = (i) => fetch.replace('vi & 1023u', `(${i} & 1023u)`);
-  let pos = (i) => `bitcast<vec3f>(${get(i)}.a.xyz)`;
-  let posFn = '';
-  if (M.fns.has('gpVert') && M.fns.has('gpPlain')) {
-    posFn = `fn wtPos(at: u32, i: u32) -> vec3f { let b = i * ((gpWords[at] >> 21u) & 511u); return bitcast<vec3f>(vec3u(${[0, 1, 2].map((f) => `gpPlain(at, b, gpWords[at + ${f}u], gpWords[at + ${f + 8}u])`).join(', ')})); }`;
-    need(M.fns.get('gpVert').text.includes('let b = i * ((gpWords[at] >> 21u) & 511u);') && M.fns.get('gpVert').text.includes('gpPlain(at, b, gpWords[at + 2u], gpWords[at + 10u])'), 'packed vertices have another shape');
-    pos = (i) => `wtPos(e.a.x, ${i} & 1023u)`;
-  }
+  const { posFn, pos } = bladePosition(M, get);
 
   // What displaces blades: the engine's wind alone.
   let wind = false, model = 0;

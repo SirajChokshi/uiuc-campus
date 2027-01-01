@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import type { Pacing } from '../core/pipelines.ts';
 import { INSTANCE } from '../modules/vehicles/batch.ts';
+import { DrawnLevels, MISSED, type DrawnRecord } from '../modules/vehicles/popin/drawn-level.ts';
 import type { Drawn } from '../modules/vehicles/popin/gaps-own.ts';
 
 export const PATIENCE = 240;
@@ -13,6 +14,8 @@ export interface CoverHost<P, B, V> {
   make(p: P, l: number, bend: boolean): B[];
   drawn(v: V, p: P): P;
   pace(): Pacing | undefined;
+  levels?: DrawnLevels<P>;
+  here?(p: P): boolean;
 }
 
 const plainBefore = THREE.Object3D.prototype.onBeforeRender, plainAfter = THREE.Object3D.prototype.onAfterRender;
@@ -21,25 +24,23 @@ const quiet = new WeakMap<THREE.Object3D, number>();
 function hush(this: THREE.Object3D) { const m = this as THREE.InstancedMesh; quiet.set(m, m.count); m.count = 0; }
 function speak(this: THREE.Object3D) { (this as THREE.InstancedMesh).count = quiet.get(this) ?? 0; }
 
-interface Last<P> { l: number; parts: P; at: number; held: boolean }
 interface Wait { born: number; met: number; asked: number; over: boolean }
 
 export class Cover<P, B extends Drawn, V extends Body<P>> {
   readonly stats = { held: 0, frames: 0, gaveUp: 0 };
   private host: CoverHost<P, B, V>;
-  private last = new WeakMap<V, Last<P>>();
+  private levels: DrawnLevels<P>;
   private waits = new WeakMap<B[], Wait>();
   private done = new WeakMap<B[], THREE.InstancedMesh[]>();
   private next = new Map<B[], V>();
   private used = new Set<B[]>();
   private hushed: THREE.InstancedMesh[] = [];
-  private frame = 0;
   private pace: Pacing | undefined;
 
-  constructor(host: CoverHost<P, B, V>) { this.host = host; }
+  constructor(host: CoverHost<P, B, V>) { this.host = host; this.levels = host.levels ?? new DrawnLevels<P>(); }
 
   begin() {
-    this.frame++;
+    if (!this.host.levels) this.levels.begin();
     this.pace = this.host.pace();
     for (const m of this.hushed) if (m.onBeforeRender === hush) { m.onBeforeRender = plainBefore; m.onAfterRender = plainAfter; delete m.userData.noOcclude; }
     this.hushed.length = 0;
@@ -49,11 +50,12 @@ export class Cover<P, B extends Drawn, V extends Body<P>> {
   pick(v: V, l: number) {
     const pace = this.pace, lods = v.model.lods, parts = lods[l];
     if (!pace?.pacing) return l;
-    const was = this.last.get(v);
+    const was = this.levels.of(v);
     const shown = this.host.drawn(v, parts), had = this.host.sets.get(shown);
     if (had && this.done.has(had) && this.ready(had, pace)) { this.used.add(had); return this.drew(v, l, was); }
-    if (was && was.parts === parts && was.at === this.frame - 1) return this.drew(v, l, was);
     const set = had ?? this.host.make(shown, l, !!v.trailer);
+    if (shown !== parts) this.inherit(set, parts, pace);
+    if (was && was.parts === parts) { this.used.add(set); return this.drew(v, l, was); }
     if (this.ready(set, pace)) { this.used.add(set); return this.drew(v, l, was); }
     const cover = this.cover(v, l, was, pace);
     if (cover < 0) return this.drew(v, l, was);
@@ -73,12 +75,15 @@ export class Cover<P, B extends Drawn, V extends Body<P>> {
     return this.drew(v, cover, was, true);
   }
 
-  note(v: V, l: number) { this.drew(v, l, this.last.get(v)); }
+  note(v: V, l: number) { this.drew(v, l, this.levels.of(v)); }
 
-  private drew(v: V, l: number, was: Last<P> | undefined, held = false) {
-    const parts = v.model.lods[l];
-    if (was) { was.l = l; was.parts = parts; was.at = this.frame; was.held = held; } else this.last.set(v, { l, parts, at: this.frame, held });
-    return l;
+  private drew(v: V, l: number, _was: DrawnRecord<P> | undefined, held = false) {
+    return this.levels.note(v, l, this.host.drawn(v, v.model.lods[l]), held);
+  }
+
+  private inherit(set: B[], parts: P, pace: Pacing) {
+    const from = this.host.sets.get(parts);
+    if (from && this.ready(from, pace)) this.levels.readier.inherit(set, from, pace);
   }
 
   private ready(set: B[], pace: Pacing) {
@@ -97,16 +102,18 @@ export class Cover<P, B extends Drawn, V extends Body<P>> {
     }
   }
 
-  private cover(v: V, l: number, was: Last<P> | undefined, pace: Pacing) {
+  private cover(v: V, l: number, was: DrawnRecord<P> | undefined, pace: Pacing) {
     const lods = v.model.lods, parts = lods[l];
     const can = (k: number) => {
-      if (lods[k] === parts) return false;
-      const set = this.host.sets.get(this.host.drawn(v, lods[k]));
-      if (!set || !this.ready(set, pace)) return false;
+      if (lods[k] === parts || this.host.here?.(lods[k]) === false) return false;
+      const shown = this.host.drawn(v, lods[k]), set = this.host.sets.get(shown) ?? (shown !== lods[k] && this.host.sets.has(lods[k]) ? this.host.make(shown, k, !!v.trailer) : undefined);
+      if (!set) return false;
+      if (shown !== lods[k]) this.inherit(set, lods[k], pace);
+      if (!this.ready(set, pace)) return false;
       this.used.add(set);
       return true;
     };
-    if (was && was.at === this.frame - 1 && lods[was.l] === was.parts && can(was.l)) return was.l;
+    if (was && (was.l > l || this.levels.frame - was.at <= MISSED) && can(was.l)) return was.l;
     for (let k = l + 1; k < lods.length; k++) if (can(k)) return k;
     if (l === 2 && can(1)) return 1;
     return -1;

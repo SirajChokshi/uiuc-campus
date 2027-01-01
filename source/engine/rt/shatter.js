@@ -6,6 +6,7 @@
 
 import { FAMILY } from './format.js';
 import { HEAD, WIDE } from './geopack-codec.js';
+import { unpackVertexPositions } from './mxvpack.js';
 
 const NONE = 0xffffffff;
 export const LEAST = 12, MOST = 12000;
@@ -49,18 +50,7 @@ export function decode(rec, I, i0, V, v0, packed) {
       for (let i = 0; i <= m; i++) { pos[o + i * 3] = vf[at + i * 8]; pos[o + i * 3 + 1] = vf[at + i * 8 + 1]; pos[o + i * 3 + 2] = vf[at + i * 8 + 2]; }
       continue;
     }
-    if (at + HEAD > vw.length) return null;
-    const stride = (vw[at] >>> 21) & 511;
-    if (at + HEAD + ((stride * (m + 1) + 31) >> 5) > vw.length) return null;
-    for (let k = 0; k < 3; k++) {
-      const D = vw[at + k], off = D & 255, w = (D >>> 8) & 63, sh = (D >>> 16) & 31, base = vw[at + 8 + k];
-      for (let i = 0; i <= m; i++) {
-        const bit = i * stride + off, j = at + HEAD + (bit >>> 5), s = bit & 31;
-        let x = (vw[j] >>> s) | (s ? vw[j + 1] << (32 - s) : 0);
-        if (w < 32) x &= (1 << w) - 1;
-        pw[o + i * 3 + k] = D >= 0x80000000 ? vw[at + base + x] : base + (x << sh);
-      }
-    }
+    if (!unpackVertexPositions(vw, at, m + 1, pw, o)) return null;
   }
   const from = new Uint32Array(n);
   for (let c = 0; c < n; c++) {

@@ -64,6 +64,21 @@ const freshen = (load: Any, on: boolean) => {
   if (pool?.shares) { for (const s of pool.shares) if (s.light) s.light.fresh = on; } else if (load.light) load.light.fresh = on;
 };
 
+const lookup = <T>(m: WeakMap<object, T>, o: object): T => { for (let q = o; q; q = Object.getPrototypeOf(q)) { const v = m.get(q); if (v) return v; } return m.get(o)!; };
+const stands = new WeakMap<object, { h: Any; here: Any }>();
+const STAND: PropertyDescriptor = { get(this: object) { const s = lookup(stands, this); return standing(s.h, s.here, () => s.h.grade ?? null); }, enumerable: true, configurable: true };
+const winged = new WeakMap<object, { load: Any; lamps: LampSpec[]; moves: unknown; lit: () => LampSpec[] }>();
+const LAMPS: PropertyDescriptor = { get(this: object) { const w = lookup(winged, this); if (w.moves !== w.load.parts.moves) { w.moves = w.load.parts.moves; w.lamps = w.lit(); } return w.lamps; }, enumerable: true, configurable: true };
+const fills = new WeakMap<object, { o: Any; more: Any; given: Record<string, unknown> }>();
+const filled = new Map<string, PropertyDescriptor>();
+const fillOf = (k: string) => {
+  let d = filled.get(k);
+  if (!d) filled.set(k, (d = { get(this: object) { const f = lookup(fills, this); return f.o[k] ?? f.given[k]; }, enumerable: true }));
+  return d;
+};
+const fromMore = (k: string): PropertyDescriptor => ({ get(this: object) { return lookup(fills, this).more[k]; }, enumerable: true });
+const GRADE = fromMore('heroGrade'), AMBIENT = fromMore('ambient'), LEAK = fromMore('leak');
+
 export function placeOf(ctx: Ctx, h: Any, at?: V3, level?: number): (Occupy & { hero: Any; settle(): void }) | null {
   const load = h?.got, s = h?.spec, I: Any = ctx.services.interiors;
   if (!load || !s?.levels?.length) return null;
@@ -89,11 +104,11 @@ export function placeOf(ctx: Ctx, h: Any, at?: V3, level?: number): (Occupy & { 
   const amb = new THREE.Vector3(), walls = new Map<number, Walls>();
   let wait = 0, first = true;
   const lit = () => [...by(s.lamps ?? []).slice(0, 400), ...by(s.afterDark?.lamps ?? []).filter((q) => !q.when || (q.when === 'night') === night).slice(0, 200)];
-  let lamps = lit(), moves = load.parts?.moves;
+  const lamps = lit(), moves = load.parts?.moves;
 
   const out: Occupy & { hero: Any; settle(): void } = {
     hero: h, inside, floor: { level: l.level, floorY: l.y, height, rooms: [], group }, at: spot,
-    get heroGrade() { return standing(h, here, () => h.grade ?? null); },
+    heroGrade: null,
     authoredSurvey: surveyOf(I, h, inside),
     lamps,
     ambient: null, leak: load.baked ? 0 : 1,
@@ -124,10 +139,12 @@ export function placeOf(ctx: Ctx, h: Any, at?: V3, level?: number): (Occupy & { 
     },
     settle: () => { if (h.got === load) { freshen(load, false); first = false; wait = 0; } },
   };
-  if (load.parts?.winged) Object.defineProperty(out, 'lamps', { enumerable: true, get: () => {
-    if (moves !== load.parts.moves) { moves = load.parts.moves; lamps = lit(); }
-    return lamps;
-  } });
+  stands.set(out, { h, here });
+  Object.defineProperty(out, 'heroGrade', STAND);
+  if (load.parts?.winged) {
+    winged.set(out, { load, lamps, moves, lit });
+    Object.defineProperty(out, 'lamps', LAMPS);
+  }
   return out;
 }
 
@@ -140,15 +157,17 @@ export function complete(ctx: Ctx, o: Occupy, at?: V3, roots: unknown[] = []): O
   const more = h && placeOf(ctx, h, o.at ?? at, o.floor?.level ?? o.inside?.level);
   if (!more) return o;
   const out: Any = Object.create(o);
-  const fill = (k: string, v: unknown) => { if (v !== undefined) Object.defineProperty(out, k, { get: () => (o as Any)[k] ?? v, enumerable: true }); };
+  const given: Record<string, unknown> = {};
+  fills.set(out, { o, more, given });
+  const fill = (k: string, v: unknown) => { if (v !== undefined) { given[k] = v; Object.defineProperty(out, k, fillOf(k)); } };
   if (survey === undefined) fill('authoredSurvey', more.authoredSurvey);
-  if (grade === undefined) Object.defineProperty(out, 'heroGrade', { get: () => more.heroGrade, enumerable: true });
+  if (grade === undefined) Object.defineProperty(out, 'heroGrade', GRADE);
   for (const k of ['at', 'lamps', 'clear', 'within'] as const) fill(k, more[k]);
   fill('settle', more.settle);
   if (o.ambient === undefined && o.leak === undefined && !o.follow) {
     fill('follow', more.follow);
-    Object.defineProperty(out, 'ambient', { get: () => more.ambient, enumerable: true });
-    Object.defineProperty(out, 'leak', { get: () => more.leak, enumerable: true });
+    Object.defineProperty(out, 'ambient', AMBIENT);
+    Object.defineProperty(out, 'leak', LEAK);
   }
   return out;
 }

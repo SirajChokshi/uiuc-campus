@@ -93,7 +93,7 @@ function spansOf(list,{ gap, most = 1e400, least = 16 * __bcl.K, span = 6 << 20,
 	return out;
 }
 return [order,spansOf];`,2,[0],"K");
-var __bc1=__bcu("first2-key",25,()=>[],{get text$1(){return text$1},get flagsOf(){return flagsOf},get NONE$15(){return NONE$15}},"__bck",`function surveyKey(L){
+var __bc1=__bcu("first2-key",25,()=>[],{get text$1(){return text$1},get flagsOf(){return flagsOf},get NONE$18(){return NONE$18}},"__bck",`function surveyKey(L){
 	let h = 0x811c9dc5;
 	const mix = (v) => {
 		h = Math.imul(h ^ (v | 0), 16777619) >>> 0;
@@ -111,8 +111,8 @@ var __bc1=__bcu("first2-key",25,()=>[],{get text$1(){return text$1},get flagsOf(
 		mix(typeof f === "number" ? f : f.length * 31 + f.charCodeAt(0));
 		mix((0,__bcl.flagsOf)(m?.flags ?? 0));
 	}
-	for (const c of L.cells ?? []) piece(c ?? __bcl.NONE$15);
-	for (const m of L.models ?? []) for (const l of m?.levels ?? []) piece(l ?? __bcl.NONE$15);
+	for (const c of L.cells ?? []) piece(c ?? __bcl.NONE$18);
+	for (const m of L.models ?? []) for (const l of m?.levels ?? []) piece(l ?? __bcl.NONE$18);
 	return h.toString(16);
 }
 function contentKey(L){
@@ -132,13 +132,13 @@ function contentKey(L){
 		mix(p.clusters);
 		mix(p.insts);
 	};
-	for (const c of L.cells ?? []) piece(c ?? __bcl.NONE$15);
-	for (const m of L.models ?? []) for (const l of m?.levels ?? []) piece(l ?? __bcl.NONE$15);
+	for (const c of L.cells ?? []) piece(c ?? __bcl.NONE$18);
+	for (const m of L.models ?? []) for (const l of m?.levels ?? []) piece(l ?? __bcl.NONE$18);
 	return "c" + h.toString(16);
 }
 const libOf$1=(e)=>{return (Array.isArray(e?.lib) && e.lib[0] ? \`lib:\${e.lib[0]}:\${e.lib[1] ?? 0}:\${e.len}\` : null
 )};
-return [surveyKey,contentKey,libOf$1];`,3,[1],"text$1,flagsOf,NONE$15");
+return [surveyKey,contentKey,libOf$1];`,3,[1],"text$1,flagsOf,NONE$18");
 var __bc2=__bcu("gc/core-cull",9,()=>[cullWGSL$4],{get CHANGED(){return CHANGED},get PASSES(){return PASSES}},"__bck,cullWGSL$4",`function cut$1(src,head){
 	const a = src.indexOf(head);
 	if (a < 0) throw new Error(\`cull: no \${head}\`);
@@ -244,12 +244,12 @@ function cullSwap(d,on,note,built,both){
 	}
 }
 return [cut$1,calls,cullSwap];`,3,[2],"CHANGED,PASSES");
-var __bc3=__bcu("gc/core-lean",13,()=>[read$1,reach$3],{get get(){return get},get reads(){return reads},get edit(){return edit},get vary(){return vary},get swap$11(){return swap$11}},"__bck,read$1,reach$3",`function narrow(src){
+var __bc3=__bcu("gc/core-lean",13,()=>[read$1,reach$3],{get get$1(){return get$1},get reads(){return reads},get edit(){return edit},get vary(){return vary},get swap$11(){return swap$11}},"__bck,read$1,reach$3",`function narrow(src){
 	const M = read$1(src);
 	let below = "";
 	for (const n of reach$3(M, ["lnFs"])) if (n !== "lnFs") below += M.fns.get(n).text + "\\n";
 	if (/\\b(Surf|UMat)\\s*\\(/.test(below)) return src;
-	let fs = (0,__bcl.get)(src, "lnFs"), vs = (0,__bcl.get)(src, "lnVs"), s = src;
+	let fs = (0,__bcl.get$1)(src, "lnFs"), vs = (0,__bcl.get$1)(src, "lnVs"), s = src;
 	const own = fs.includes("uM.ok = true;");
 	const need = (surf, mat) => surf && (0,__bcl.reads)(below, surf) || own && mat && (0,__bcl.reads)(below, mat);
 	const ID = "q.id = vec4u(mk.w, o.id.y, md.w, md.z);";
@@ -327,10 +327,10 @@ const drop=(s,name)=>{return ((0,__bcl.vary)(s, (d) => d.replace(new RegExp(\`, 
 )};
 const retype=(s,name,was,now)=>{return ((0,__bcl.vary)(s, (d) => (0,__bcl.swap$11)(d, \`\${name}: \${was}\`, \`\${name}: \${now}\`))
 )};
-return [narrow,drop,retype];`,3,[3,4],"get,reads,edit,vary,swap$11");
-var __bc4=__bcu("gc/core-vert",9,()=>[span$3,read$1,reach$3],{get get(){return get},get WIND$2(){return WIND$2},get HOOK(){return HOOK},get SETUP(){return SETUP},get swap$11(){return swap$11}},"__bck,span$3,read$1,reach$3",`function movers(src){
+return [narrow,drop,retype];`,3,[3,4],"get$1,reads,edit,vary,swap$11");
+var __bc4=__bcu("gc/core-vert",9,()=>[span$3,read$1,reach$3],{get get$1(){return get$1},get WIND$2(){return WIND$2},get HOOK(){return HOOK},get SETUP(){return SETUP},get swap$11(){return swap$11}},"__bck,span$3,read$1,reach$3",`function movers(src){
 	if (!span$3(src, "uMove")) return null;
-	const b = (0,__bcl.get)(src, "uMove"), end = b.lastIndexOf("return r;");
+	const b = (0,__bcl.get$1)(src, "uMove"), end = b.lastIndexOf("return r;");
 	if (end < 0 || b.slice(end + 9).trim()) return null;
 	const w = __bcl.WIND$2.exec(b), hooks = [...b.matchAll(__bcl.HOOK)].map((h) => ({
 		all: h[0],
@@ -367,7 +367,7 @@ function idsWGSL(src){
 	for (const f of own.reverse()) s = s.slice(0, f.body + 1) + s.slice(f.body + 1, f.end).replace(set, "o.gcId = m | (v.b.w & 0xffff0000u);").replace(/\\bo\\.id\\.([xyzw])\\b/g, (_, c) => R[c]) + s.slice(f.end);
 	return (0,__bcl.swap$11)(s, decl, "@location(4) @interpolate(flat) gcId: u32,");
 }
-return [movers,unmoved,idsWGSL];`,3,[3,5],"get,WIND$2,HOOK,SETUP,swap$11");
+return [movers,unmoved,idsWGSL];`,3,[3,5],"get$1,WIND$2,HOOK,SETUP,swap$11");
 var __bc5=__bcu("gc/core-wgsl",12,()=>[],{get slotsOf(){return slotsOf},get RANGE$1(){return RANGE$1},get USE$2(){return USE$2},get UNLIT(){return UNLIT}},"__bck",`function span$3(src,name){
 	const m = new RegExp(\`\\\\bfn\\\\s+\${name}\\\\s*\\\\(\`).exec(src);
 	if (!m) return null;
@@ -380,10 +380,10 @@ var __bc5=__bcu("gc/core-wgsl",12,()=>[],{get slotsOf(){return slotsOf},get RANG
 	}
 	return [a + 1, i - 1];
 }
-function texWGSL(src,{ need = 63 } = {}){
+function texWGSL$1(src,{ need = 63 } = {}){
 	const slots = (0,__bcl.slotsOf)(src);
 	if (!slots || slots > 32) throw new Error("core: texture arrays");
-	const old = get(src, "slTex");
+	const old = get$1(src, "slTex");
 	if (!/log2\\(max\\(max\\(lx, ly\\), 1e-6\\)\\)/.test(old) || !/clamp\\(select\\(big, lo, small < lo\\), lo, hi\\)/.test(old)) throw new Error("core: slTex has another shape");
 	let s = src;
 	s = edit(s, "slTex", () => \`\${__bcl.RANGE$1}
@@ -460,7 +460,7 @@ const swap$11=(s,a,b)=>{
 		if (!s.includes(a)) throw new Error(\`core: anchor missing: \${a.slice(0, 70)}\`);
 		return s.replace(a, () => b);
 	};
-const get=(src,name)=>{
+const get$1=(src,name)=>{
 		const r = span$3(src, name);
 		if (!r) throw new Error(\`core: no \${name}\`);
 		return src.slice(r[0], r[1]);
@@ -470,7 +470,7 @@ const edit=(src,name,f)=>{
 		if (!r) throw new Error(\`core: no \${name}\`);
 		return src.slice(0, r[0]) + f(src.slice(r[0], r[1])) + src.slice(r[1]);
 	};
-return [span$3,texWGSL,swap$11,get,edit];`,5,[3],"slotsOf,RANGE$1,USE$2,UNLIT");
+return [span$3,texWGSL$1,swap$11,get$1,edit];`,5,[3],"slotsOf,RANGE$1,USE$2,UNLIT");
 var __bc6=__bcu("gc/lean-build",41,()=>[logic,idle,chain$5,read$1,edit$1,specialize,rewrite$1,forClass,skipBase,surveyLawn,survey,reach$3,privs,lawn,core$4,leanSun,leanAir,redefine,prune,unfit],{get AT$5(){return AT$5},get C4(){return C4},get squash$1(){return squash$1},get TRIMS(){return TRIMS},get isLawn(){return isLawn},get hasFinal(){return hasFinal},get PACK(){return PACK},get texFn(){return texFn},get repack(){return repack}},"__bck,logic,idle,chain$5,read$1,edit$1,specialize,rewrite$1,forClass,skipBase,surveyLawn,survey,reach$3,privs,lawn,core$4,leanSun,leanAir,redefine,prune,unfit",`function freeze(src,U,gi,used = /* @__PURE__ */ new Set()){
 	const word = new Map([...src.matchAll(/fn (rCostW\\d+)\\(\\) -> u32 \\{\\s*return u32\\(shU\\.cost\\[(\\d+)\\]\\[(\\d)\\]\\);\\s*\\}/g)].map((m) => [m[1], __bcl.AT$5.cost + +m[2] * 4 + +m[3]]));
 	const bit = (at, b) => {
@@ -733,7 +733,7 @@ struct LnO { \${vary.join(", ")} };
 	};
 }
 return [freeze,settle$1,walkOnly,trim$2,build$3];`,5,[6,7,8,9,10],"AT$5,C4,squash$1,TRIMS,isLawn,hasFinal,PACK,texFn,repack");
-var __bc7=__bcu("gc/lean-core",16,()=>[lawnExit,checkLight,terms$1,direct,response,plainLoop,chain$5,idle,privs,sunOf,leanAmb,leanRefl,liteHook,text$2],{get MIXED(){return MIXED},get LAWN(){return LAWN},get KNOWN$3(){return KNOWN$3},get cutoff$1(){return cutoff$1},get squash$1(){return squash$1},get bounce(){return bounce},get lawnCol(){return lawnCol},get HEAD$13(){return HEAD$13},get names$12(){return names$12},get BUILTIN(){return BUILTIN},get body$5(){return body$5},get flat$1(){return flat$1},get FINAL(){return FINAL}},"__bck,lawnExit,checkLight,terms$1,direct,response,plainLoop,chain$5,idle,privs,sunOf,leanAmb,leanRefl,liteHook,text$2",`function survey(M,mixed = false){
+var __bc7=__bcu("gc/lean-core",16,()=>[lawnExit,checkLight,terms$1,direct,response,plainLoop,chain$5,idle,privs,sunOf,leanAmb,leanRefl,liteHook,text$2],{get MIXED(){return MIXED},get LAWN(){return LAWN},get KNOWN$3(){return KNOWN$3},get cutoff$1(){return cutoff$1},get squash$1(){return squash$1},get bounce(){return bounce},get lawnCol(){return lawnCol},get HEAD$14(){return HEAD$14},get names$12(){return names$12},get BUILTIN(){return BUILTIN},get body$5(){return body$5},get flat$1(){return flat$1},get FINAL(){return FINAL}},"__bck,lawnExit,checkLight,terms$1,direct,response,plainLoop,chain$5,idle,privs,sunOf,leanAmb,leanRefl,liteHook,text$2",`function survey(M,mixed = false){
 	let S = statements(M), exit = null;
 	if (mixed) {
 		const i = S.findIndex((x) => __bcl.MIXED.test(x.t) && __bcl.LAWN.test(__bcl.MIXED.exec(x.t)[1]));
@@ -998,7 +998,7 @@ function core$4(M,S,o){
 		code: \`\${extra}
 fn lnEval(s: Surf, px: vec2f) -> ShOut {
   let fam = s.family & 255u;
-  \${__bcl.HEAD$13}
+  \${__bcl.HEAD$14}
   let n = normalize(s.n);
   let alb = max(s.albedo, vec3f(0.0));
   \${o.emis ? \`if (max(alb.r, max(alb.g, alb.b)) <= 0.0 && max(s.emis.r, max(s.emis.g, s.emis.b)) > 0.0) { return ShOut(\${air("s.emis")}, shMatte(SH_UNLIT, 0.0)); }\` : ""}
@@ -1057,7 +1057,7 @@ const hasFinal=(M)=>{return (__bcl.FINAL.test((M.fns.get("uLight") ?? M.fns.get(
 )};
 const isTrace=(M,h)=>{return (/\\breflRadiance\\(/.test(M.fns.get(h.f).text)
 )};
-return [survey,core$4,lawnReads,statements,hasFinal,isTrace];`,6,[9,8,11,12],"MIXED,LAWN,KNOWN$3,cutoff$1,squash$1,bounce,lawnCol,HEAD$13,names$12,BUILTIN,body$5,flat$1,FINAL");
+return [survey,core$4,lawnReads,statements,hasFinal,isTrace];`,6,[9,8,11,12],"MIXED,LAWN,KNOWN$3,cutoff$1,squash$1,bounce,lawnCol,HEAD$14,names$12,BUILTIN,body$5,flat$1,FINAL");
 var __bc8=__bcu("gc/lean-env",8,()=>[reach$3,read$1],{get TOD(){return TOD},get BARE(){return BARE}},"__bck,reach$3,read$1",`function wrapped(M,name){
 	const t = M.fns.get(name)?.text ?? "", m = __bcl.TOD.exec(t);
 	if (m) return M.fns.has(m[2]) && M.fns.has(m[1]) ? {
@@ -1407,7 +1407,7 @@ function terms$1(S,only = false){
 	return { rough };
 }
 return [response,terms$1];`,2,[11,12],"HELPERS,need$1,same$1,T$5,RESOLVE,F90,DIFFUSE,DIRECT,LOBES,FIXED$1,LAWN_READS");
-var __bc11=__bcu("gc/lean-refl",45,()=>[layout$4,relit],{get OWN$1(){return OWN$1},get OWN_ARGS(){return OWN_ARGS},get fl$26(){return fl$26},get STEPS$5(){return STEPS$5},get squash$1(){return squash$1},get NUM$1(){return NUM$1}},"__bck,layout$4,relit",`function own(M){
+var __bc11=__bcu("gc/lean-refl",45,()=>[layout$4,relit],{get OWN$1(){return OWN$1},get OWN_ARGS(){return OWN_ARGS},get fl$26(){return fl$26},get STEPS$6(){return STEPS$6},get squash$1(){return squash$1},get NUM$1(){return NUM$1}},"__bck,layout$4,relit",`function own(M){
 	const g = M.fns.get(__bcl.OWN$1);
 	if (!g || g.ret !== "vec3f" || g.params.map((p) => p.type.replace(/\\s/g, "")).join() !== __bcl.OWN_ARGS) return null;
 	return \`fn lnRelit(c: vec4f, layer: i32, at: vec2f, q: vec3f, n: vec3f, leafy: bool) -> vec3f { return \${__bcl.OWN$1}(c, layer, at, q, n, leafy); }\`;
@@ -1458,10 +1458,10 @@ fn lnLook(p: vec3f, R: vec3f, rough: f32, cover: f32) -> vec3f {
   var acc = vec4f(0.0); var t0 = 0.0; var i = 0; var taps = 0;
   loop {
     var hit = 0u; var t = tg; var hn = vec3f(0.0, 1.0, 0.0); var at = vec2f(0.0);
-    while (hit == 0u && i < \${__bcl.STEPS$5} && taps < 2 && s >= 0 && t0 < tg) {
+    while (hit == 0u && i < \${__bcl.STEPS$6} && taps < 2 && s >= 0 && t0 < tg) {
       let t1 = min(min(tn.x, tn.y), tg);
       let g = bitcast<f32>(reflB[ci]) - p.y; let o = p.xz - vec2f(c) * REFL_C;
-      if (R.y > 0.0 && R.y * t0 - g > \${f.high}) { i = \${__bcl.STEPS$5}; break; }
+      if (R.y > 0.0 && R.y * t0 - g > \${f.high}) { i = \${__bcl.STEPS$6}; break; }
       for (var k = 0; k < probes; k++) {
         let ax = ax0 ^ k; let w = ci + 1 + dir[ax] * 3; let w0 = reflB[w];
         if (w0 == 0u) { continue; }
@@ -1678,10 +1678,10 @@ fn lnLook(p: vec3f, R: vec3f, rough: f32, cover: f32) -> vec3f {
   var acc = vec4f(0.0); var t0 = 0.0; var i = 0; var taps = 0; var after = -1.0;
   loop {
     var hit = 0u; var t = tg; var hn = vec3f(0.0, 1.0, 0.0); var uv = vec2f(0.0); var size = vec2f(\${f.gn}); var gain = 1.0; var slant = 1.0;
-    while (hit == 0u && i < \${__bcl.STEPS$5} && taps < 3 && s >= 0 && t0 < tg) {
+    while (hit == 0u && i < \${__bcl.STEPS$6} && taps < 3 && s >= 0 && t0 < tg) {
       let t1 = min(min(tn.x, tn.y), tg);
       let g = bitcast<f32>(reflB[ci]) - p.y; let o = p.xz - vec2f(c) * REFL_C;
-      if (R.y > 0.0 && R.y * t0 - g > \${f.high}) { i = \${__bcl.STEPS$5}; break; }
+      if (R.y > 0.0 && R.y * t0 - g > \${f.high}) { i = \${__bcl.STEPS$6}; break; }
       for (var k = 0; k < probes; k++) {
         let ax = ax0 ^ k; let w = ci + 1 + dir[ax] * 3; let w0 = reflB[w];
         if (w0 == 0u) { continue; }
@@ -1748,7 +1748,7 @@ fn lnLook(p: vec3f, R: vec3f, rough: f32, cover: f32) -> vec3f {
 }
 \`;
 }
-return [own,gridLook,gridLook2];`,3,[15,8],"OWN$1,OWN_ARGS,fl$26,STEPS$5,squash$1,NUM$1");
+return [own,gridLook,gridLook2];`,3,[15,8],"OWN$1,OWN_ARGS,fl$26,STEPS$6,squash$1,NUM$1");
 var __bc12=__bcu("gc/lean-shape",5,()=>[],{get made(){return made},get NUM(){return NUM}},"__bck",`function numbers(text,like){
 	if (!text) return null;
 	let re = __bcl.made.get(like);
@@ -2871,7 +2871,7 @@ var __bc22=__bcu("scale-boot",5,()=>[wants,spansOf,fetchSpan],{get MERGE(){retur
 	};
 }
 return [regions];`,1,[0],"MERGE,inflate$1");
-var __bc23=__bcu("shade-env",14,()=>[],{get K$9(){return K$9}},"__bck",`function noise$1(n){
+var __bc23=__bcu("shade-env",14,()=>[],{get K$10(){return K$10}},"__bck",`function noise$1(n){
 	let s = 12345;
 	const rnd = () => (s = s * 1664525 + 0x3c6ef35f >>> 0) / 4294967296;
 	const d = new Uint8Array(n * n * 4), acc = new Float32Array(n * n);
@@ -3006,9 +3006,9 @@ function harmonics(env,ground,skyline,sun){
 	]), N = 6e3;
 	for (let i = 0; i < N; i++) {
 		const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963, x = r * Math.cos(a), z = r * Math.sin(a);
-		const u = Math.sqrt(Math.acos(Math.max(-1, Math.min(1, (x * ax + z * az) / (r || 1)))) / Math.PI) * (__bcl.K$9.W - 1);
-		const v = Math.sqrt(Math.asin(Math.max(0, y)) / (Math.PI / 2)) * (__bcl.K$9.H - 1);
-		const o = (Math.round(v) * __bcl.K$9.W + Math.round(u)) * 3, lo = 1 - sm(-.04, .16, y), g = sm(-.6, 0, y);
+		const u = Math.sqrt(Math.acos(Math.max(-1, Math.min(1, (x * ax + z * az) / (r || 1)))) / Math.PI) * (__bcl.K$10.W - 1);
+		const v = Math.sqrt(Math.asin(Math.max(0, y)) / (Math.PI / 2)) * (__bcl.K$10.H - 1);
+		const o = (Math.round(v) * __bcl.K$10.W + Math.round(u)) * 3, lo = 1 - sm(-.04, .16, y), g = sm(-.6, 0, y);
 		const b = [
 			.282095,
 			.488603 * y,
@@ -3048,7 +3048,7 @@ function harmonics(env,ground,skyline,sun){
 	];
 	return sh.map((s, k) => s.map((v) => v * A[k] * C[k]));
 }
-return [noise$1,mipped,streetMap,harmonics];`,4,[24],"K$9");
+return [noise$1,mipped,streetMap,harmonics];`,4,[24],"K$10");
 var __bc24=__bcu("shade-gpu",10,()=>[],{get f32(){return f32},get u32(){return u32},get U$4(){return U$4},get BPP(){return BPP},get FULLSCREEN(){return FULLSCREEN}},"__bck",`function toHalf(v){
 	__bcl.f32[0] = v;
 	const x = __bcl.u32[0], s = x >>> 16 & 32768, e = (x >>> 23 & 255) - 112;
@@ -3291,7 +3291,7 @@ function kinds(layers){
 	};
 }
 return [kindOf,kinds];`,2,[0],"NONE$2,HEDGE,BED,SHRUB,LOW");
-var __bc27=__bcu("stall-wgsl",13,()=>[],{get used(){return used},set used(v){used=v},get timer(){return timer},set timer(v){timer=v},get IDLE$6(){return IDLE$6},get bodies(){return bodies},get heads(){return heads},get held$6(){return held$6},set held$6(v){held$6=v},get MOST$15(){return MOST$15}},"__bck",`function touch(){
+var __bc27=__bcu("stall-wgsl",13,()=>[],{get used(){return used},set used(v){used=v},get timer(){return timer},set timer(v){timer=v},get IDLE$6(){return IDLE$6},get bodies(){return bodies},get heads(){return heads},get held$6(){return held$6},set held$6(v){held$6=v},get MOST$16(){return MOST$16}},"__bck",`function touch(){
 	__bck.used = Date.now();
 	if (__bck.timer) return;
 	const check = () => {
@@ -3312,7 +3312,7 @@ var __bc27=__bcu("stall-wgsl",13,()=>[],{get used(){return used},set used(v){use
 function scan$1(text){
 	let s = __bcl.bodies.get(text);
 	if (s) return s;
-	if (__bck.held$6 > __bcl.MOST$15) {
+	if (__bck.held$6 > __bcl.MOST$16) {
 		__bcl.bodies.clear();
 		__bck.held$6 = 0;
 	}
@@ -3346,7 +3346,7 @@ function closing(t,at,open,shut){
 	}
 	return -1;
 }
-return [touch,scan$1,once,closing];`,4,[26],"IDLE$6,bodies,heads,MOST$15");
+return [touch,scan$1,once,closing];`,4,[26],"IDLE$6,bodies,heads,MOST$16");
 var __bc28=__bcu("steady-cover-index",57,()=>[grid],{get SHADE$1(){return SHADE$1},get PART(){return PART},get WORDS$1(){return WORDS$1}},"__bck,grid",`function readTier(t){
 	const r = wordRank(t);
 	if (r >= 0) return {
@@ -3882,7 +3882,7 @@ var __bc36=__bcu("ultra/engine-gbuf",6,()=>[],{get SLOTS$11(){return SLOTS$11}},
 	};
 }
 return [layout$6];`,1,[33],"SLOTS$11");
-var __bc37=__bcu("ultra/first2-plan",33,()=>[contentKey,surveyKey,standIn$1,expect,specializer],{get KNOWN$5(){return KNOWN$5},get hangqueueOn(){return hangqueueOn},get PEAK(){return PEAK},get famOf$10(){return famOf$10},get GROW(){return GROW},get SHADE$2(){return SHADE$2},get PER$2(){return PER$2},get TOTAL(){return TOTAL},get LEAST$2(){return LEAST$2}},"__bck,contentKey,surveyKey,standIn$1,expect,specializer",`function survey$1(layers,wide){
+var __bc37=__bcu("ultra/first2-plan",33,()=>[contentKey,surveyKey,standIn$1,expect,specializer],{get KNOWN$5(){return KNOWN$5},get hangqueueOn(){return hangqueueOn},get PEAK(){return PEAK},get famOf$10(){return famOf$10},get GROW$1(){return GROW$1},get SHADE$2(){return SHADE$2},get PER$2(){return PER$2},get TOTAL(){return TOTAL},get LEAST$2(){return LEAST$2}},"__bck,contentKey,surveyKey,standIn$1,expect,specializer",`function survey$1(layers,wide){
 	const S = {
 		o: /* @__PURE__ */ new Set(),
 		c: /* @__PURE__ */ new Set(),
@@ -3969,7 +3969,7 @@ function join$3(sets,spec,budget,ok = () => true){
 		let t = 0;
 		for (const p of [...a.parts, ...b.parts]) {
 			const x = Math.max(0, u / p.size - 1);
-			if (p.w > .01 && x > __bcl.GROW) return 1e400;
+			if (p.w > .01 && x > __bcl.GROW$1) return 1e400;
 			t += __bcl.SHADE$2 * p.w * x;
 		}
 		return Math.max(0, t - a.paid - b.paid);
@@ -4062,7 +4062,7 @@ const union=(a,b)=>{
 		for (const [k, v] of b.sz) if (!a.sz.has(k)) u += v;
 		return u;
 	};
-return [survey$1,weigh,join$3,arrange,union];`,5,[34,35,36],"KNOWN$5,hangqueueOn,PEAK,famOf$10,GROW,SHADE$2,PER$2,TOTAL,LEAST$2");
+return [survey$1,weigh,join$3,arrange,union];`,5,[34,35,36],"KNOWN$5,hangqueueOn,PEAK,famOf$10,GROW$1,SHADE$2,PER$2,TOTAL,LEAST$2");
 var __bc38=__bcu("ultra/hangkernels",6,()=>[contentKey,likely],{get KNOWN$4(){return KNOWN$4},get KINDS$4(){return KINDS$4},get kindOf$5(){return kindOf$5},get FAMILY$4(){return FAMILY$4}},"__bck,contentKey,likely",`function each(text,f){
 	const p = text ? text.split(".") : [];
 	for (let i = 0, next = 0; i + 1 < p.length; i += 2) {
@@ -4156,7 +4156,7 @@ var __bc40=__bcu("ultra/plug",5,()=>[work],{get urlOf(){return urlOf}},"__bck,wo
 	return bytes;
 }
 return [webpLayers];`,1,[39],"urlOf");
-var __bc41=__bcu("ultra/r-daygrade-look",22,()=>[],{get MAGIC(){return MAGIC},get NONE$16(){return NONE$16},get LEAD$2(){return LEAD$2},get Q(){return Q},get MINOR(){return MINOR}},"__bck",`const merge=(a,b)=>{
+var __bc41=__bcu("ultra/r-daygrade-look",22,()=>[],{get MAGIC(){return MAGIC},get NONE$19(){return NONE$19},get LEAD$2(){return LEAD$2},get Q(){return Q},get MINOR(){return MINOR}},"__bck",`const merge=(a,b)=>{
 		const o = { ...a };
 		for (const k in b) o[k] = b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) ? merge(a[k] ?? {}, b[k]) : b[k];
 		return o;
@@ -4171,13 +4171,13 @@ function expand$1(buf){
 	for (let l = 0, k = 0; l < nl; l++) {
 		const h = L.subarray(l * 8, l * 8 + 8), o = l * 4 * 4;
 		for (let ax = 0; ax < 2; ax++) {
-			const q = new Array(8).fill(__bcl.NONE$16), n = h[6 + ax], x = [];
+			const q = new Array(8).fill(__bcl.NONE$19), n = h[6 + ax], x = [];
 			let less = 0;
 			for (let i = 0; i < n; i++) {
 				const w = B[k++], at = ((w >> 1) - 1e3) / 1e3;
 				x.push(at);
 				less += w & 1;
-				q[i] = Math.max(0, Math.min(__bcl.NONE$16 - 1, Math.round((at + __bcl.LEAD$2) / __bcl.Q))) + (w & 1) * __bcl.MINOR;
+				q[i] = Math.max(0, Math.min(__bcl.NONE$19 - 1, Math.round((at + __bcl.LEAD$2) / __bcl.Q))) + (w & 1) * __bcl.MINOR;
 			}
 			lay[o + 12 + ax] = n > 1 ? Math.max(.1, (x[n - 1] - x[0]) / (n - 1)) : n ? 6 : 1e4;
 			lay[o + 14 + ax] = n ? less / n : 0;
@@ -4243,7 +4243,7 @@ const cellHash=(x,y,z,mask)=>{return ((Math.imul(x, 73856093) ^ Math.imul(y, 193
 )};
 const pair$1=(a,b)=>{return (a + b * 4096
 )};
-return [merge,expand$1,cellHash,pair$1];`,4,[40],"MAGIC,NONE$16,LEAD$2,Q,MINOR");
+return [merge,expand$1,cellHash,pair$1];`,4,[40],"MAGIC,NONE$19,LEAD$2,Q,MINOR");
 var __bc42=__bcu("ultra/r-env-model",28,()=>[],{get DAY$1(){return DAY$1},get LON(){return LON},get UTC(){return UTC},get RAD(){return RAD},get LAT(){return LAT},get AIR$1(){return AIR$1},get clamp01$3(){return clamp01$3},get chroma(){return chroma},get GLOW$2(){return GLOW$2},get SKY_LEVEL(){return SKY_LEVEL},get SUN_LEVEL(){return SUN_LEVEL},get NIGHT_Z(){return NIGHT_Z},get NIGHT_H(){return NIGHT_H},get CITY$2(){return CITY$2},get MOON(){return MOON},get FILL_LEVEL(){return FILL_LEVEL},get HOME(){return HOME},get put(){return put},get lum$9(){return lum$9},get REF$2(){return REF$2},get kKey(){return kKey},get kSky(){return kSky},get kSeen(){return kSeen}},"__bck",`function solar(hour){
 	const g = 2 * Math.PI / 365 * (__bcl.DAY$1 - 1 + (hour - 12) / 24);
 	const eq = 229.18 * (75e-6 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
@@ -4566,7 +4566,7 @@ const tableRows=()=>{return (Float32Array.from(__bcl.CLASSES$1.flatMap((c) => [
 	]))
 )};
 return [fitAlbedo,C$1,tableRows];`,3,[45],"classOf$1,lum$6,clamp$6,CLASSES$1");
-var __bc46=__bcu("ultra/r-mat-over",20,()=>[],{get SLOTS$5(){return SLOTS$5},get PIECE(){return PIECE}},"__bck",`function applyOverlay(app,over,dir){
+var __bc46=__bcu("ultra/r-mat-over",20,()=>[],{get SLOTS$5(){return SLOTS$5},get PIECE$1(){return PIECE$1}},"__bck",`function applyOverlay(app,over,dir){
 	let changed = 0;
 	for (const name of over.baked ?? []) if ((app.layers ?? []).some((l) => l.name === name)) changed++;
 	for (const [name, O] of Object.entries(over.layers ?? {})) {
@@ -4604,7 +4604,7 @@ var __bc46=__bcu("ultra/r-mat-over",20,()=>[],{get SLOTS$5(){return SLOTS$5},get
 		}
 		const piece = (p, e) => {
 			if (!p) return;
-			for (const k of __bcl.PIECE) if (e[k] !== void 0) p[k] = e[k];
+			for (const k of __bcl.PIECE$1) if (e[k] !== void 0) p[k] = e[k];
 			p.src = at(e.src);
 			if (L.codec || p.codec || e.codec) p.codec = e.codec ?? null;
 		};
@@ -4617,7 +4617,7 @@ var __bc46=__bcu("ultra/r-mat-over",20,()=>[],{get SLOTS$5(){return SLOTS$5},get
 	}
 	return changed;
 }
-return [applyOverlay];`,1,[46],"SLOTS$5,PIECE");
+return [applyOverlay];`,1,[46],"SLOTS$5,PIECE$1");
 var __bc47=__bcu("ultra/r-mat-road-shade",8,()=>[],{get ROWS$1(){return ROWS$1},get COLS(){return COLS}},"__bck",`function slabs(){
 	let seed = 4571;
 	const R = () => {
@@ -5036,7 +5036,7 @@ var __bc55=__bcu("ultra/r-night-open",7,()=>[],0,"__bck",`function decode$2(plan
 	return F;
 }
 return [decode$2];`,1);
-var __bc56=__bcu("ultra/r-night-windows-data",92,()=>[spans$2,nearest$1,alike$1,guess$2],{get MOST$10(){return MOST$10},get HOURS(){return HOURS},get num$4(){return num$4},get WHEN(){return WHEN},get SRC(){return SRC},get BIT$1(){return BIT$1},get hash$4(){return hash$4},get MODE(){return MODE},get packedFurn(){return packedFurn},get ROOM$1(){return ROOM$1},get smooth$15(){return smooth$15},get CURVE$1(){return CURVE$1},get FAMILY(){return FAMILY}},"__bck,spans$2,nearest$1,alike$1,guess$2",`function built(L){
+var __bc56=__bcu("ultra/r-night-windows-data",92,()=>[spans$2,nearest$1,alike$1,guess$2],{get MOST$11(){return MOST$11},get HOURS(){return HOURS},get num$4(){return num$4},get WHEN(){return WHEN},get SRC(){return SRC},get BIT$1(){return BIT$1},get hash$4(){return hash$4},get MODE(){return MODE},get packedFurn(){return packedFurn},get ROOM(){return ROOM},get smooth$15(){return smooth$15},get CURVE$1(){return CURVE$1},get FAMILY(){return FAMILY}},"__bck,spans$2,nearest$1,alike$1,guess$2",`function built(L){
 	if (/furn|road|tree|detail|ground|prop/i.test(L.name ?? "")) return false;
 	return /shop|sign|hero|facade|bldg|build|landmark/i.test(L.name ?? "") || !!L.bldg || (L.materials ?? []).some((m) => m.family === 97 || m.family === 98 || m.family === 100 || m.family === 33 || m.family === "facade");
 }
@@ -5052,14 +5052,14 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 	let nMat = 0;
 	for (const L of layers) nMat += L.materials?.length ?? 0;
 	let dropped = 0;
-	nMat = Math.min(nMat, __bcl.MOST$10.materials);
+	nMat = Math.min(nMat, __bcl.MOST$11.materials);
 	const schedules = /* @__PURE__ */ new Map();
 	const schedule = (list) => {
 		const key = JSON.stringify(list);
 		let i = schedules.get(key);
 		if (i === void 0) {
 			const S = spans$2(list);
-			if (hours.length < __bcl.MOST$10.hours) i = hours.push(S);
+			if (hours.length < __bcl.MOST$11.hours) i = hours.push(S);
 			else {
 				dropped++;
 				i = nearest$1(hours, S);
@@ -5104,7 +5104,7 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 				const key = JSON.stringify(r);
 				let at = seen.get(key);
 				if (at === void 0) {
-					if (recs.length >= __bcl.MOST$10.records) {
+					if (recs.length >= __bcl.MOST$11.records) {
 						dropped++;
 						at = alike$1(recs, r);
 					} else at = recs.push(r);
@@ -5142,7 +5142,7 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 				let when = __bcl.WHEN[e.when] ?? (furn ? __bcl.WHEN.linear : __bcl.WHEN.hero);
 				const back = Array.isArray(e.back) && e.back.length >= 3 ? [...rgb(e.back), (0,__bcl.num$4)(e.back[3], 1)] : null;
 				const fl = e.flicker === true ? 1 + (0,__bcl.hash$4)(base + i) * 10 : (0,__bcl.num$4)(e.flicker, 0);
-				const c = slot$2(m, "color"), t = slot$2(m, "emissive");
+				const c = slot$1(m, "color"), t = slot$1(m, "emissive");
 				const want = Number.isInteger(e.tex) && e.tex >= 0 && e.tex < (L.textures?.length ?? 0) || typeof e.tex?.src === "string" || Array.isArray(e.tex?.lib) ? e.tex : -1;
 				const free = t < 0 && (!carries(m) || f >= 161 && f <= 163) && peak$1(m) <= 0 && !((m.flags ?? 0) & 4) && !deckOpening(m);
 				const src0 = typeof want === "object" ? want.src : L.textures?.[want]?.src;
@@ -5192,7 +5192,7 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 							src = __bcl.SRC.albedo;
 							col = col.map((v) => v / top * Math.min(top, 1));
 							if (/flat|upper|_up_|apart|office|resid/i.test(m.name ?? "")) bits |= __bcl.BIT$1.flats;
-						} else if (top > .5 && slot$2(m, "normal") >= 0) {
+						} else if (top > .5 && slot$1(m, "normal") >= 0) {
 							lostMasks++;
 							col = null;
 						}
@@ -5358,7 +5358,7 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 			const off = Math.max(0, Math.floor((0,__bcl.num$4)(F.roomBase, 0)));
 			F.rooms.forEach((row, j) => {
 				if (!row || typeof row !== "object") return;
-				if (off + j >= __bcl.MOST$10.rooms) {
+				if (off + j >= __bcl.MOST$11.rooms) {
 					dropped++;
 					return;
 				}
@@ -5382,13 +5382,13 @@ function build$2(layers,files,{ fallback = true, K = {}, compact = false } = {})
 				let w = 0;
 				if (tint) {
 					const l = Math.max(.2126 * tint[0] + .7152 * tint[1] + .0722 * tint[2], .1);
-					w = byte(tint[0] / l / 2) | byte(tint[1] / l / 2) << 8 | byte(tint[2] / l / 2) << 16 | __bcl.ROOM$1.tint << 24;
+					w = byte(tint[0] / l / 2) | byte(tint[1] / l / 2) << 8 | byte(tint[2] / l / 2) << 16 | __bcl.ROOM.tint << 24;
 				}
 				rooms[off + j] = [
 					th,
 					k,
 					h,
-					(w | (fixed >= 2 ? __bcl.ROOM$1.always : fixed > 0 ? __bcl.ROOM$1.fixed : 0) << 24) >>> 0
+					(w | (fixed >= 2 ? __bcl.ROOM.always : fixed > 0 ? __bcl.ROOM.fixed : 0) << 24) >>> 0
 				];
 			});
 		}
@@ -5562,7 +5562,7 @@ const rgb=(v)=>{return (Array.isArray(v) && v.length >= 3 ? [
 )};
 const peak$1=(m)=>{return (m.emissive ? Math.max(m.emissive[0], m.emissive[1], m.emissive[2]) : 0
 )};
-const slot$2=(m,k)=>{
+const slot$1=(m,k)=>{
 		const t = m.tex?.[k];
 		return t !== void 0 && t !== null && t >= 0 ? t : -1;
 	};
@@ -5578,7 +5578,7 @@ const byte=(v)=>{return (Math.max(0, Math.min(255, Math.round(v * 255)))
 )};
 const pack11=(v,top)=>{return (v < 0 ? 0 : 1 + Math.round(Math.min(v, top) / top * 2046)
 )};
-return [built,build$2,drive,attach$1,load$3,famOf$3,rgb,peak$1,slot$2,carries,deckOpening,takes$2,byte,pack11];`,14,[54,55],"MOST$10,HOURS,num$4,WHEN,SRC,BIT$1,hash$4,MODE,packedFurn,ROOM$1,smooth$15,CURVE$1,FAMILY");
+return [built,build$2,drive,attach$1,load$3,famOf$3,rgb,peak$1,slot$1,carries,deckOpening,takes$2,byte,pack11];`,14,[54,55],"MOST$11,HOURS,num$4,WHEN,SRC,BIT$1,hash$4,MODE,packedFurn,ROOM,smooth$15,CURVE$1,FAMILY");
 var __bc57=__bcu("ultra/r-refl",10,()=>[],{get FULL$3(){return FULL$3},get SIG$1(){return SIG$1},get TAKEN$2(){return TAKEN$2}},"__bck",`function body$4(code,name){
 	const at = code.search(new RegExp(\`\\\\bfn \${name}\\\\(\`));
 	if (at < 0) return null;
@@ -6115,13 +6115,13 @@ function chain$4(M,f){
 function sink(M,f,p,E){
 	const ast = parseBody(M, f);
 	if (!ast) return null;
-	if (!has$3(f.text, p)) return {
+	if (!has$4(f.text, p)) return {
 		body: f.text,
 		saved: "all"
 	};
 	const reads = /* @__PURE__ */ new Set();
 	for (const g of below(M, E)) for (const v of M.privs.keys()) if (g.ids.has(v)) reads.add(v);
-	for (const v of M.privs.keys()) if (has$3(E, v)) reads.add(v);
+	for (const v of M.privs.keys()) if (has$4(E, v)) reads.add(v);
 	const disturbs = (t) => {
 		for (const w of fxOf(M, t)) if (w === "*" || reads.has(w)) return true;
 		for (const v of reads) if (new RegExp(\`(?<![.\\\\w])\${v}\\\\s*(\\\\.\\\\w+)*\\\\s*[-+*/]?=(?!=)\`).test(t)) return true;
@@ -6132,7 +6132,7 @@ function sink(M,f,p,E){
 	const now = \`let \${p} = \${E};\\n\`;
 	for (; i < list.length; i++) {
 		const s = list[i], t = (0,__bcl.text)(M, s);
-		if (!has$3(t, p)) {
+		if (!has$4(t, p)) {
 			if (disturbs(t)) break;
 			head += t;
 			if (s.k === "if" && /\\breturn\\b/.test(t)) skipped = true;
@@ -6142,23 +6142,23 @@ function sink(M,f,p,E){
 			};
 			continue;
 		}
-		if (s.k === "if" && !s.no && !has$3((0,__bcl.str)(M, s.c), p) && (0,__bcl.ends)(s.yes)) {
+		if (s.k === "if" && !s.no && !has$4((0,__bcl.str)(M, s.c), p) && (0,__bcl.ends)(s.yes)) {
 			const inner = s.yes.list.map((q) => (0,__bcl.text)(M, q)).join("");
 			head += \`if \${(0,__bcl.str)(M, s.c)} {\\n\${now}\${inner}}\\n\`;
 			skipped = true;
 			continue;
 		}
-		if (s.k === "if" && s.no && !has$3((0,__bcl.str)(M, s.c), p) && (0,__bcl.ends)(s.yes) && (0,__bcl.ends)(s.no)) {
+		if (s.k === "if" && s.no && !has$4((0,__bcl.str)(M, s.c), p) && (0,__bcl.ends)(s.yes) && (0,__bcl.ends)(s.no)) {
 			const a = s.yes.list.map((q) => (0,__bcl.text)(M, q)).join(""), b = s.no.list.map((q) => (0,__bcl.text)(M, q)).join("");
-			if (has$3(a, p) !== has$3(b, p)) return {
-				body: \`\${head}if \${(0,__bcl.str)(M, s.c)} {\\n\${has$3(a, p) ? now : ""}\${a}} else {\\n\${has$3(b, p) ? now : ""}\${b}}\\n\`,
+			if (has$4(a, p) !== has$4(b, p)) return {
+				body: \`\${head}if \${(0,__bcl.str)(M, s.c)} {\\n\${has$4(a, p) ? now : ""}\${a}} else {\\n\${has$4(b, p) ? now : ""}\${b}}\\n\`,
 				saved: "some"
 			};
 		}
 		break;
 	}
 	const rest = list.slice(i).map((q) => (0,__bcl.text)(M, q)).join("");
-	if (!has$3(rest, p)) return {
+	if (!has$4(rest, p)) return {
 		body: head + rest,
 		saved: "some"
 	};
@@ -6178,12 +6178,12 @@ function skipBase(src){
 			if (!M.privs.has(a) || i === c.args.length - 1) return;
 			if (!ch.some((h) => {
 				const T = target$1(M, h.f, h.args);
-				return T.args.some((x, j) => has$3(x, c.f.params[i].name) && has$3(T.f.text, T.f.params[j].name));
+				return T.args.some((x, j) => has$4(x, c.f.params[i].name) && has$4(T.f.text, T.f.params[j].name));
 			})) t = t.replace(new RegExp(\`\\\\b\${a}\\\\b\`, "g"), "_");
 		});
 		return t;
 	};
-	const unread = new Set([...M.privs.keys()].filter((v) => ![...M.fns.values()].some((f) => f.ids.has(v) && has$3(idle(f).replace(new RegExp(\`(?<![.\\\\w])\${v}\\\\s*=(?!=)\`, "g"), ""), v))));
+	const unread = new Set([...M.privs.keys()].filter((v) => ![...M.fns.values()].some((f) => f.ids.has(v) && has$4(idle(f).replace(new RegExp(\`(?<![.\\\\w])\${v}\\\\s*=(?!=)\`, "g"), ""), v))));
 	const quiet = (fx) => [...fx].every((w) => unread.has(w));
 	const harmless = (x) => quiet(fxOf(M, x));
 	const chains = /* @__PURE__ */ new Map();
@@ -6200,7 +6200,7 @@ function skipBase(src){
 		let from = 0;
 		live.forEach((h, i) => {
 			const T = target$1(M, h.f, h.args), k = T.args.lastIndexOf("r");
-			if (k >= 0 && !has$3(T.f.text, T.f.params[k].name) && live.slice(0, i).every((g) => quiet(effects(M, g.f.name)))) from = i;
+			if (k >= 0 && !has$4(T.f.text, T.f.params[k].name) && live.slice(0, i).every((g) => quiet(effects(M, g.f.name)))) from = i;
 		});
 		chains.set(f.name, {
 			f,
@@ -6216,7 +6216,7 @@ function skipBase(src){
 		const dm = new RegExp(\`\\\\bvar\\\\s+\${v}\\\\s*=\\\\s*([^;]+);\`).exec(t.slice(0, st));
 		if (!dm) return null;
 		const init = dm[1].trim(), between = t.slice(dm.index + dm[0].length, st);
-		if (has$3(between, v) || has$3(init, v) || args.slice(0, -1).some((x) => has$3(x, v))) return null;
+		if (has$4(between, v) || has$4(init, v) || args.slice(0, -1).some((x) => has$4(x, v))) return null;
 		if (weight(M, init) <= 200 || !harmless(init) || __bcl.DERIV.test(init) || below(M, init).some((g) => __bcl.DERIV.test(g.text))) return null;
 		let d = 0;
 		for (const ch of between) if (ch === "{") d++;
@@ -6237,7 +6237,7 @@ function skipBase(src){
 		}
 		const h = C.live[0], ha = h.args.slice(0, -1).map((x) => subst(x, map)), T = target$1(M, h.f, [...ha, "__ufE"]);
 		const k = T.args.indexOf("__ufE");
-		if (k < 0 || T.args.filter((x) => has$3(x, "__ufE")).length !== 1) return null;
+		if (k < 0 || T.args.filter((x) => has$4(x, "__ufE")).length !== 1) return null;
 		const need = needs$2(M, T.f, T.f.params[k].name);
 		if (!need) return null;
 		const id = \`ufNeeds\${n++}\`;
@@ -6279,7 +6279,7 @@ function skipBase(src){
 					const whole = new RegExp(\`^\\\\s*return\\\\s+\${m[1]}\\\\s*\\\\(\`).test(t) && /^\\s*;\\s*$/.test(t.slice(b + 1));
 					const h = C.live[0], T = target$1(M, h.f, [...h.args.slice(0, -1).map((x) => subst(x, map)), "__ufE"]);
 					const k = T.args.indexOf("__ufE");
-					if (whole && k >= 0 && T.args.filter((x) => has$3(x, "__ufE")).length === 1) {
+					if (whole && k >= 0 && T.args.filter((x) => has$4(x, "__ufE")).length === 1) {
 						const id = \`ufLazy\${n}\`, p = T.f.params[k].name;
 						const wp = F.params.map((q, j) => ({
 							...q,
@@ -6324,7 +6324,7 @@ function skipBase(src){
 		saved
 	};
 }
-const has$3=(t,n)=>{return (new RegExp(\`(?<![.\\\\w])\${n}\\\\b\`).test(t)
+const has$4=(t,n)=>{return (new RegExp(\`(?<![.\\\\w])\${n}\\\\b\`).test(t)
 )};
 const callsIn=(M,t)=>{return ([...t.matchAll(/\\b([A-Za-z_]\\w*)\\s*\\(/g)].map((m) => m[1]).filter((n) => M.fns.has(n))
 )};
@@ -6339,7 +6339,7 @@ const weight=(M,t)=>{return (below(M, t).reduce((s, f) => s + f.text.length, t.l
 )};
 const subst=(t,map)=>{return (t.replace(/(?<![.\\w])([A-Za-z_]\\w*)\\b(?!\\s*\\()/g, (n) => map.has(n) ? map.get(n) : n)
 )};
-return [close$4,sole,target$1,chain$4,sink,skipBase,has$3,callsIn,fxOf,below,weight,subst];`,12,[61,16],"flat,text,ends,str,DERIV,assigns,zero");
+return [close$4,sole,target$1,chain$4,sink,skipBase,has$4,callsIn,fxOf,below,weight,subst];`,12,[61,16],"flat,text,ends,str,DERIV,assigns,zero");
 var __bc68=__bcu("ultra/ufast-plan",31,()=>[changed,specialize,reach$3],{get ROOTS$2(){return ROOTS$2},get swap$14(){return swap$14},get argWords(){return argWords},get FAMILY$4(){return FAMILY$4}},"__bck,changed,specialize,reach$3",`function census(layers){
 	const out = /* @__PURE__ */ new Map();
 	for (const L of layers ?? []) {
@@ -7428,7 +7428,7 @@ const join$4=(x,y)=>{
 const same$3=(a,b)=>{return (!!a && !!b && JSON.stringify(a) === JSON.stringify(b)
 )};
 return [tokens,match,split$3,read$1,reach$3,parseBody,parseExpr,num$6,initial,breaks,pure,effects,changed,specialize,rewrite$1,blank$1,paramsOf,str,exprOf,U$3,B$1,join$4,same$3];`,23,[16],"SURF$7,CMP,ARI,WRAP$1,TOK,ASSIGN,PREC,writes$1,tagFams,CAP$2");
-var __bc70=__bcu("ultra/wcrop",8,()=>[],{get isPlant(){return isPlant},get SOIL(){return SOIL}},"__bck",`function markCrops(app){
+var __bc70=__bcu("ultra/wcrop",8,()=>[],{get isPlant(){return isPlant},get SOIL$1(){return SOIL$1}},"__bck",`function markCrops(app){
 	const L = app.world?.district && app.layers?.find((l) => l.name === "u-trees");
 	if (!L?.cells || !L.materials) return null;
 	const tex = /* @__PURE__ */ new Set();
@@ -7449,14 +7449,14 @@ var __bc70=__bcu("ultra/wcrop",8,()=>[],{get isPlant(){return isPlant},get SOIL(
 		count++;
 	});
 	if (!count) return null;
-	const soil = app.layers.some((l) => l.materials?.some((m) => (m?.family === "ground" || m?.family === 2) && m.param === __bcl.SOIL));
+	const soil = app.layers.some((l) => l.materials?.some((m) => (m?.family === "ground" || m?.family === 2) && m.param === __bcl.SOIL$1));
 	return {
 		count,
 		reach: reach || 144,
 		soil
 	};
 }
-return [markCrops];`,1,[63],"isPlant,SOIL");
+return [markCrops];`,1,[63],"isPlant,SOIL$1");
 var __bc71=__bcu("ultra/wpave",14,()=>[],{get WALK$2(){return WALK$2},get GROUNDS(){return GROUNDS}},"__bck",`function blur(src,w,h,r){
 	let a = src;
 	const pass = (from, n, lines, step, stride) => {
@@ -7639,7 +7639,7 @@ var __bc74=__bcu("ultra/wtrunk",9,()=>[],{get FAMILY$4(){return FAMILY$4}},"__bc
 const leafy=(m)=>{return ((typeof m?.family === "number" ? m.family : __bcl.FAMILY$4[m?.family ?? "standard"]) === __bcl.FAMILY$4.foliage
 )};
 return [kits,leafy];`,2,[21],"FAMILY$4");
-var __bc75=__bcu("ultra/wwoods",5,()=>[],{get isWoods(){return isWoods},get layerSig(){return layerSig},get MARK$2(){return MARK$2}},"__bck",`function markWoods(layers,plan){
+var __bc75=__bcu("ultra/wwoods",5,()=>[],{get isWoods(){return isWoods},get layerSig(){return layerSig},get MARK$3(){return MARK$3}},"__bck",`function markWoods(layers,plan){
 	let count = 0;
 	for (const L of layers ?? []) {
 		const M = L.materials ?? [];
@@ -7648,7 +7648,7 @@ var __bc75=__bcu("ultra/wwoods",5,()=>[],{get isWoods(){return isWoods},get laye
 		for (let i = 0; i < M.length; i++) if (isWoods(M[i])) {
 			M[i] = {
 				...M[i],
-				param: (M[i].param | __bcl.MARK$2) >>> 0
+				param: (M[i].param | __bcl.MARK$3) >>> 0
 			};
 			count++;
 		}
@@ -7660,7 +7660,7 @@ var __bc75=__bcu("ultra/wwoods",5,()=>[],{get isWoods(){return isWoods},get laye
 }
 const isWoods=(m)=>{return (!!m && m.name === "ground.woods" && (m.family === "ground" || m.family === 2) && ((m.param ?? 0) & 255) === 5
 )};
-return [markWoods,isWoods];`,2,[22,66],"layerSig,MARK$2");
+return [markWoods,isWoods];`,2,[22,66],"layerSig,MARK$3");
 var __bc76=__bcu("ultra/xcrack",16,()=>[],{get TUNE$1(){return TUNE$1},get LEVELS$5(){return LEVELS$5},get SHIFT$2(){return SHIFT$2}},"__bck",`function grade$1(rows,P,grid,share = null){
 	const D = P.droad;
 	if (!D || D.rows !== 6 || !grid || grid.length < D.gw * D.gh) return false;
@@ -8138,7 +8138,7 @@ const same=(a,b)=>{return (a === b || Math.abs(a - b) <= 1e-9 * Math.max(1, Math
 const lit3=(text,was,now)=>{return (vec(now) && now.some((v, i) => !same(v, was[i])) ? (0,__bcl.v3$4)(now) : text
 )};
 return [follow$1,set,followWater,followLeaf,followLight,vec,same,lit3];`,8,[73],"num$3,kept,KIND$4,WATER,GREENS,CROWN$1,lit$1,WARM$1,LOWER,fl$1,CROSSED,tone,v3$4");
-var __bc82=__bcu("ultra/yreed",11,()=>[],{get isReed(){return isReed},get layerSig(){return layerSig},get MARK$6(){return MARK$6},get FLAGS(){return FLAGS},get SPECIES$1(){return SPECIES$1},get v3$15(){return v3$15},get hash$5(){return hash$5},get GLOW$4(){return GLOW$4},get TINT$1(){return TINT$1}},"__bck",`function markReeds(app){
+var __bc82=__bcu("ultra/yreed",11,()=>[],{get isReed(){return isReed},get layerSig(){return layerSig},get MARK$7(){return MARK$7},get FLAGS(){return FLAGS},get SPECIES$1(){return SPECIES$1},get v3$15(){return v3$15},get hash$5(){return hash$5},get GLOW$4(){return GLOW$4},get TINT$1(){return TINT$1}},"__bck",`function markReeds(app){
 	let count = 0, reach = 0;
 	const kinds = [];
 	for (const L of app?.layers ?? []) {
@@ -8148,7 +8148,7 @@ var __bc82=__bcu("ultra/yreed",11,()=>[],{get isReed(){return isReed},get layerS
 		for (let i = 0; i < M.length; i++) if (isReed(M[i])) {
 			M[i] = {
 				...M[i],
-				param: __bcl.MARK$6,
+				param: __bcl.MARK$7,
 				flags: (M[i].flags | __bcl.FLAGS) >>> 0
 			};
 			count++;
@@ -8240,7 +8240,7 @@ fn yreedVert(v: UVert) -> UVert {
   return o;
 }
 \`,
-		body: \`  if (v.param != \${__bcl.MARK$6}u || !v.inst) { return v; }\\n  return yreedVert(v);\`
+		body: \`  if (v.param != \${__bcl.MARK$7}u || !v.inst) { return v; }\\n  return yreedVert(v);\`
 	};
 }
 const f$20=(v)=>{return (Number.isInteger(v) ? v.toFixed(1) : String(+v.toFixed(5))
@@ -8252,7 +8252,7 @@ const isReed=(m)=>{return (!!m && m.name === "shore.plant" && (m.family ?? "stan
 		1
 	]).every((c) => Math.abs(c - 1) < .001)
 )};
-return [markReeds,reedVertex,f$20,isReed];`,4,[22,74],"layerSig,MARK$6,FLAGS,SPECIES$1,v3$15,hash$5,GLOW$4,TINT$1");
+return [markReeds,reedVertex,f$20,isReed];`,4,[22,74],"layerSig,MARK$7,FLAGS,SPECIES$1,v3$15,hash$5,GLOW$4,TINT$1");
 var __bc83=__bcu("ultra/ystreet",8,()=>[],{get TUNE(){return TUNE},get LEVELS$4(){return LEVELS$4},get SHIFT$1(){return SHIFT$1},get WIDE$2(){return WIDE$2}},"__bck",`function grade(rows,P,grid,share){
 	const D = P.droad;
 	if (!D || D.rows !== 6 || !grid || !share) return false;
@@ -8555,9 +8555,9 @@ function giving(api, { known, pieces, live, G, apply, flush }) {
 	});
 }
 // shade-calib.js
-var K$9, SKY_TABLE, DFG_TABLE;
+var K$10, SKY_TABLE, DFG_TABLE;
 var init_shade_calib = __esmMin((() => {
-	K$9 = {
+	K$10 = {
 		"sun": [
 			-.7149293100986324,
 			.4956903835037209,
@@ -8692,13 +8692,13 @@ const KINDS$8 = [
 	"lamp",
 	"other"
 ];
-const MAX = 32, HEAD$19 = 9, SIZE$3 = 64, CELL$6 = .75;
+const MAX = 32, HEAD$20 = 9, SIZE$3 = 64, CELL$7 = .75;
 const clamp$7 = (x) => Math.min(1, Math.max(0, x));
 const smooth$22 = (a, b, x) => {
 	const t = clamp$7((x - a) / (b - a));
 	return t * t * (3 - 2 * t);
 };
-const put$2 = (o, v) => {
+const put$3 = (o, v) => {
 	o[0] = v[0];
 	o[1] = v[1];
 	o[2] = v[2];
@@ -8875,14 +8875,14 @@ function make$4(app) {
 	const shelter = {
 		live: false,
 		size: SIZE$3,
-		cell: CELL$6,
+		cell: CELL$7,
 		x0: 0,
 		z0: 0,
 		ceil: (/* @__PURE__ */ new Float32Array(4096)).fill(-1e4),
 		rev: 0,
 		covers(x, y, z) {
 			if (!this.live) return false;
-			const i = Math.floor((x - this.x0) / CELL$6), j = Math.floor((z - this.z0) / CELL$6);
+			const i = Math.floor((x - this.x0) / CELL$7), j = Math.floor((z - this.z0) / CELL$7);
 			return i >= 0 && j >= 0 && i < SIZE$3 && j < SIZE$3 && y < this.ceil[j * SIZE$3 + i];
 		}
 	};
@@ -8953,10 +8953,10 @@ function make$4(app) {
 		lampMax: MAX,
 		ref: {
 			time: REST$2,
-			sun: unit$4(app.frame?.sun ?? K$9.sun),
-			light: [...E.light ?? K$9.light],
-			ambient: [...E.ambient ?? K$9.ambient],
-			fog: [...E.fog ?? K$9.fog],
+			sun: unit$4(app.frame?.sun ?? K$10.sun),
+			light: [...E.light ?? K$10.light],
+			ambient: [...E.ambient ?? K$10.ambient],
+			fog: [...E.fog ?? K$10.fog],
 			game: gameLight()
 		},
 		movers: {
@@ -9068,7 +9068,7 @@ function make$4(app) {
 				if (o.night === void 0) L.night = smooth$22(.1, -.12, L.sun[1]);
 				if (!o.game?.keyDir) {
 					const k = L.sun[1] > -.06 ? L.sun : L.moon;
-					put$2(L.game.keyDir, unit$4([
+					put$3(L.game.keyDir, unit$4([
 						k[0],
 						Math.max(k[1], .12),
 						k[2]
@@ -9135,18 +9135,18 @@ function make$4(app) {
 			y: [...csm.Y],
 			frame: Array.from(app.frame.sun)
 		};
-		put$2(L.ref.sun, base.sun);
-		put$2(L.ref.light, base.light);
-		put$2(L.ref.ambient, base.amb);
-		put$2(L.ref.fog, X.L.fog);
+		put$3(L.ref.sun, base.sun);
+		put$3(L.ref.light, base.light);
+		put$3(L.ref.ambient, base.amb);
+		put$3(L.ref.fog, X.L.fog);
 		X.shared.envlink = L;
 		return true;
 	}
 	function turn(z, x, y, f, redraw) {
-		put$2(X.L.sun, z);
-		put$2(X.csm.Z, z);
-		put$2(X.csm.X, x);
-		put$2(X.csm.Y, y);
+		put$3(X.L.sun, z);
+		put$3(X.csm.Z, z);
+		put$3(X.csm.X, x);
+		put$3(X.csm.Y, y);
 		app.frame.sun.set(f);
 		if (redraw) X.csm.dirty = true;
 	}
@@ -9225,13 +9225,13 @@ function make$4(app) {
 		const n = L.lamps.count;
 		v(8, n, 0, 0, 0);
 		for (let i = 0; i < n; i++) {
-			const l = L.lamps.list[i], o = HEAD$19 + i * 4;
+			const l = L.lamps.list[i], o = HEAD$20 + i * 4;
 			v3(o, l.pos, l.range);
 			v3(o + 1, l.color, l.decay);
 			v3(o + 2, l.dir, l.cone);
 			v(o + 3, Math.max(0, KINDS$8.indexOf(l.kind)), l.level, l.soft, l.own ? 1 : 0);
 		}
-		app.device.queue.writeBuffer(block.buffer, 0, D, 0, (HEAD$19 + n * 4) * 4);
+		app.device.queue.writeBuffer(block.buffer, 0, D, 0, (HEAD$20 + n * 4) * 4);
 	}
 	L.bind = bind;
 	return L;
@@ -9811,7 +9811,7 @@ function guardTwins(d, codeOf, info) {
 			if (S) solid.push(S);
 		} else if (e === "ufEq" && desc.vertex?.module === desc.fragment.module) {
 			const C = read(desc), S = C && solid.find((S) => C.fams.every((f) => S.fams.includes(f)));
-			if (S && S.fams.length > C.fams.length && S.size() > GROW$3 * C.size()) {
+			if (S && S.fams.length > C.fams.length && S.size() > GROW$4 * C.size()) {
 				info.untwinned++;
 				const module = d.createShaderModule({
 					label: desc.label ?? "",
@@ -9833,9 +9833,9 @@ function guardTwins(d, codeOf, info) {
 		return make.call(this, desc);
 	};
 }
-var GROW$3, TAG$7;
+var GROW$4, TAG$7;
 var init_first4_twin = __esmMin((() => {
-	GROW$3 = 1.08, TAG$7 = /\/\/fams:([\d,]+);/;
+	GROW$4 = 1.08, TAG$7 = /\/\/fams:([\d,]+);/;
 }));
 // dboot-warm.js
 /** Returns { can(desc), bind([[pipe, desc], ...]) -> Promise, free() }. */
@@ -9978,7 +9978,7 @@ function encoderGate(dev = null, Channel = globalThis.BroadcastChannel) {
 			G.paying(COSTLY, new Promise((ok) => {
 				end = ok;
 			}));
-			for (const t = performance.now() + YIELD; busy && performance.now() < t;) await sleep$1(10);
+			for (const t = performance.now() + YIELD$1; busy && performance.now() < t;) await sleep$1(10);
 			return end;
 		},
 		/** `done` settles when the first use of `w` characters just submitted is paid. Returns `done`. */
@@ -10015,7 +10015,7 @@ function encoderGate(dev = null, Channel = globalThis.BroadcastChannel) {
 * Each goes out once the work queued ahead is done, and while it is outstanding the game draws no further frames
 * behind it. Between two of them at least one frame is drawn.
 */
-function oneLane(dev, { clear = CLEAR$2, pause = PAUSE, game = () => globalThis.game } = {}) {
+function oneLane(dev, { clear = CLEAR$2, pause = PAUSE$1, game = () => globalThis.game } = {}) {
 	let tail = Promise.resolve(), taken = 0, solo = 0, still = 0, drawn = 0, owed = -1, hooked = null;
 	const idle = () => {
 		try {
@@ -10055,7 +10055,7 @@ function oneLane(dev, { clear = CLEAR$2, pause = PAUSE, game = () => globalThis.
 						for (const end = performance.now() + 100; drawn === owed && performance.now() < end;) await sleep$1(4);
 						still = performance.now();
 					}
-					if (alone) await within$6(idle(), clear);
+					if (alone) await within$7(idle(), clear);
 					return await send();
 				} finally {
 					if (live) {
@@ -10129,7 +10129,7 @@ function lateGuard(app, K, { weight, warmer, gate = encoderGate(app.device.real 
 					const t = performance.now();
 					let got;
 					try {
-						got = await within$6(pay(x.w, () => W.bind([[x.p, x.desc]]), COSTLY_LATE).then(() => true, () => false), L.stuck);
+						got = await within$7(pay(x.w, () => W.bind([[x.p, x.desc]]), COSTLY_LATE).then(() => true, () => false), L.stuck);
 					} catch {
 						got = false;
 					}
@@ -10175,7 +10175,7 @@ function lateGuard(app, K, { weight, warmer, gate = encoderGate(app.device.real 
 			if (!I || off) return send();
 			const w = weight(I);
 			if (w < 4e4 || settled.has(p)) return send();
-			return lane.run(() => settled.has(p) ? null : within$6(pay(w, send, COSTLY), L.stuck)).then(() => {
+			return lane.run(() => settled.has(p) ? null : within$7(pay(w, send, COSTLY), L.stuck)).then(() => {
 				settled.add(p);
 			});
 		},
@@ -10255,7 +10255,7 @@ function lateGuard(app, K, { weight, warmer, gate = encoderGate(app.device.real 
 					await more?.();
 				} while (!off && (coming.size || running));
 			})().catch(() => {});
-			await within$6(all, L.drain);
+			await within$7(all, L.drain);
 			info.drainMs += Math.round(performance.now() - t);
 		}
 	};
@@ -10272,7 +10272,7 @@ function lateGuard(app, K, { weight, warmer, gate = encoderGate(app.device.real 
 	});
 	return G;
 }
-var STUCK, COSTLY, COSTLY_LATE, YIELD, CLEAR$2, PAUSE, DRAIN$1, REST$1, REST_MOST, page, guardOn, sleep$1, within$6, LATE$2, holdable, CUT$5, MAXG$1, sourceOf$1;
+var STUCK, COSTLY, COSTLY_LATE, YIELD$1, CLEAR$2, PAUSE$1, DRAIN$1, REST$1, REST_MOST, page, guardOn, sleep$1, within$7, LATE$2, holdable, CUT$5, MAXG$1, sourceOf$1;
 var init_stall_late = __esmMin((() => {
 	/** Longest one first use is waited for, in ms. Past it the GPU is taken for stuck and nothing more is held. */
 	STUCK = 1e4;
@@ -10281,11 +10281,11 @@ var init_stall_late = __esmMin((() => {
 	/** The same once the engine has loaded, when frames and uploads already fill the queue. */
 	COSTLY_LATE = 4e4;
 	/** Longest a costly first use waits for the texture encoder's running batch. */
-	YIELD = 1e3;
+	YIELD$1 = 1e3;
 	/** Longest a heavy first use waits for the work queued ahead of it. */
 	CLEAR$2 = 2e3;
 	/** Longest the game's frames wait behind one heavy first use. */
-	PAUSE = 6e3;
+	PAUSE$1 = 6e3;
 	/** Longest the game waits before it reports ready for what is still compiling or being paid. */
 	DRAIN$1 = 2e4;
 	/** Rest after a costly first use, as a share of its cost and at most, so that frames and the encoder get through. */
@@ -10293,7 +10293,7 @@ var init_stall_late = __esmMin((() => {
 	page = () => globalThis.location ? new URLSearchParams(globalThis.location.search) : null;
 	guardOn = (Q) => Q?.get("guard") !== "0" && page()?.get("guard") !== "0";
 	sleep$1 = (ms) => new Promise((r) => setTimeout(r, ms));
-	within$6 = (p, ms) => {
+	within$7 = (p, ms) => {
 		let t;
 		return Promise.race([p, new Promise((r) => {
 			t = setTimeout(() => r(LATE$2), ms);
@@ -11010,6 +11010,16 @@ function readPiece(buf) {
 	}
 	return p;
 }
+function octEncode(x, y, z) {
+	const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1;
+	let u = x / s, v = y / s;
+	if (z < 0) {
+		const a = (1 - Math.abs(v)) * (u < 0 ? -1 : 1), b = (1 - Math.abs(u)) * (v < 0 ? -1 : 1);
+		u = a;
+		v = b;
+	}
+	return (Math.round(u * 32767) & 65535 | (Math.round(v * 32767) & 65535) << 16) >>> 0;
+}
 var MAGIC$2, SEC, STRIDE$7, FLAG$1, FAMILY$4, CLASSES$3, NO_TEX, classOf$2, texRef;
 var init_format = __esmMin((() => {
 	MAGIC$2 = 827608147;
@@ -11442,7 +11452,7 @@ var<private> cfCast: bool = true;
 const SECS$2 = .45;
 /** Extra triangles that dithering handovers may draw together. */
 const BUDGET$1 = 15e4;
-const MOST$17 = 2048, NONE$19 = 0xffffffff, JUMP$6 = 60;
+const MOST$18 = 2048, NONE$22 = 0xffffffff, JUMP$6 = 60;
 const famOf$13 = (f) => typeof f === "number" ? f & 255 : FAMILY$4[f ?? "standard"] ?? 0;
 const coverFadeOn = (search = globalThis.location?.search ?? "") => new URLSearchParams(search).get("steadycoverfade") !== "0" && new URLSearchParams(search).get("steadycover") !== "0";
 /** Whether a sphere is inside the four side planes of `m`, with room for a quick turn. */
@@ -11536,7 +11546,7 @@ function coverFadeSetup(app, E) {
 		const draw0 = E.draw;
 		E.draw = (shade, src, L) => {
 			const spare = (L.inst - L.mat) / 4 - fams.length, at = (spare * 3 >> 2) + 8;
-			room = Math.min(MOST$17, (spare - at - 4) * 4 - 2 - 256);
+			room = Math.min(MOST$18, (spare - at - 4) * 4 - 2 - 256);
 			if (room >= 256) row = L.mat + (fams.length + at) * 4;
 			return draw0(shade, src, L);
 		};
@@ -11740,7 +11750,7 @@ function coverFade(app, R) {
 			const seen = /* @__PURE__ */ new Set();
 			for (let j = 0; j < i.length; j += 2) for (let k = i[j]; k < i[j + 1]; k++) {
 				const m = iu?.[k * 16 + 12];
-				if (m === void 0 || m === NONE$19) continue;
+				if (m === void 0 || m === NONE$22) continue;
 				const M = G.models.get(m);
 				if (!M) {
 					need.late = true;
@@ -11855,7 +11865,7 @@ function coverFade(app, R) {
 			}
 			if (ou) for (let j = 0; j < e.i.length; j += 2) for (let k = e.i[j]; k < e.i[j + 1]; k++) {
 				const t = k * 16, m = ou[t + 12];
-				if (m === NONE$19 || isI?.[k]) continue;
+				if (m === NONE$22 || isI?.[k]) continue;
 				const a = io[t + 14], b = io[t + 15], d = Math.hypot(io[t + 3] - f.eye[0], io[t + 11] - f.eye[2]) * lod;
 				if (!(b > a) || d < a || d >= b) continue;
 				const M = G.models.get(m);
@@ -12753,7 +12763,7 @@ function streetMap(a0,a1){return (__bc23.h=1,__bc23.c[2])(a0,a1)}
 /** Cosine-convolved irradiance / pi of the environment, as nine spherical harmonics. */
 function harmonics(a0,a1,a2,a3){return (__bc23.h=1,__bc23.c[3])(a0,a1,a2,a3)}
 function buildEnv(G, L) {
-	const d = G.d, raw = unbase64(SKY_TABLE), n = K$9.W * K$9.H;
+	const d = G.d, raw = unbase64(SKY_TABLE), n = K$10.W * K$10.H;
 	const tab = new Uint16Array(n * 8), env = new Float32Array(n * 3);
 	for (let i = 0; i < n * 2; i++) {
 		for (let c = 0; c < 3; c++) {
@@ -12766,9 +12776,9 @@ function buildEnv(G, L) {
 		}
 		tab[i * 4 + 3] = 15360;
 	}
-	const sky = G.upload("sky", K$9.W, K$9.H * 2, "rgba16float", tab);
+	const sky = G.upload("sky", K$10.W, K$10.H * 2, "rgba16float", tab);
 	const dfg = G.upload("dfg", 16, 16, "rg16float", unbase64(DFG_TABLE));
-	const ground = K$9.ground.map((v, c) => v * L.ambK[c]), skyline = K$9.skyline.map((v, c) => v * L.ambK[c]);
+	const ground = K$10.ground.map((v, c) => v * L.ambK[c]), skyline = K$10.skyline.map((v, c) => v * L.ambK[c]);
 	const sh = harmonics(env, ground, skyline, L.sun);
 	const nz = mipped(G, "noise", 256, 256, noise$1(256));
 	const head = decl(["t:skyT", "s:lin"]) + skyWGSL$1(L.sun, L.fog, L.fogSun);
@@ -12862,7 +12872,7 @@ const SUN = ${v3$16(sun)};
 const SUNAZ = normalize(${v3$16(sun)}.xz);
 const FOG = ${v3$16(fog)};
 const FOGSUN = ${v3$16(fogSun)};
-const DENSITY = ${fl$28(K$9.density)};
+const DENSITY = ${fl$28(K$10.density)};
 fn lum(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 fn fogTint(d: vec3f) -> vec3f {
   let c = saturate(dot(d, SUN)); let c2 = c * c; let c4 = c2 * c2; let c8 = c4 * c4; let c16 = c8 * c8;
@@ -12872,7 +12882,7 @@ fn skyUV(d: vec3f) -> vec2f {
   let hz = normalize(d.xz + vec2f(1e-5, 0.0));
   let az = sqrt(acos(clamp(dot(hz, SUNAZ), -1.0, 1.0)) / 3.14159265);
   let el = sqrt(asin(saturate(d.y)) / 1.5707963);
-  return vec2f((az * ${fl$28(K$9.W - 1)} + 0.5) / ${fl$28(K$9.W)}, (el * ${fl$28(K$9.H - 1)} + 0.5) / ${fl$28(K$9.H * 2)});
+  return vec2f((az * ${fl$28(K$10.W - 1)} + 0.5) / ${fl$28(K$10.W)}, (el * ${fl$28(K$10.H - 1)} + 0.5) / ${fl$28(K$10.H * 2)});
 }
 fn air(d: vec3f) -> vec3f {
   let c = textureSampleLevel(skyT, lin, skyUV(d), 0.0).rgb;
@@ -13599,8 +13609,8 @@ fn shPath(h: f32, dh: f32, len: f32, H: f32) -> f32 {
 }
 /** Share of light that crosses the air between the eye and a point v away. */
 fn shThrough(v: vec3f, dist: f32) -> f32 {
-  let len = dist * dist / (dist + ${fl$28(K$9.air.onset)}); let up = shU.eye.y - shU.sun.w;
-  return exp(-(${fl$28(K$9.air.ext)} * shPath(up, v.y, len, ${fl$28(K$9.air.height)}) + ${fl$28(K$9.air.low)} * shPath(up, v.y, len, ${fl$28(K$9.air.lowHeight)})));
+  let len = dist * dist / (dist + ${fl$28(K$10.air.onset)}); let up = shU.eye.y - shU.sun.w;
+  return exp(-(${fl$28(K$10.air.ext)} * shPath(up, v.y, len, ${fl$28(K$10.air.height)}) + ${fl$28(K$10.air.low)} * shPath(up, v.y, len, ${fl$28(K$10.air.lowHeight)})));
 }
 `;
 	SHADOW = `
@@ -13687,7 +13697,7 @@ fn shShadow(pos: vec3f, nrm: vec3f, depth: f32, px: vec2f, leaf: bool) -> f32 {
   return sum;
 }
 `;
-	G$4 = K$9.gi;
+	G$4 = K$10.gi;
 	LIGHT$1 = `
 fn shIrr(n: vec3f) -> vec3f {
   let r = shU.sh[0].rgb + shU.sh[1].rgb * n.y + shU.sh[2].rgb * n.z + shU.sh[3].rgb * n.x
@@ -14097,7 +14107,7 @@ fn clouds(d: vec3f, a: vec3f) -> vec4f {
   let col = saturate((s.r * 0.7 + s.g * 0.3 - ((1.0 - cov) * 1.05 + 0.03)) / 0.4);
   let s2 = textureSampleLevel(noiseT, rep, p + SUNAZ * 0.03, lod).r;
   let lit = exp(-max(s2 - s.r + 0.15, 0.0) * 6.0);
-  let c = ${v3$16(K$9.cloudAmb)} * 1.1 + ${v3$16(K$9.cloudSun)} * (lit * 0.7 + 0.2);
+  let c = ${v3$16(K$10.cloudAmb)} * 1.1 + ${v3$16(K$10.cloudSun)} * (lit * 0.7 + 0.2);
   let al = saturate(col * 3.0) * smoothstep(0.0, 0.05, d.y);
   return vec4f(mix(a, mix(c, a, exp(d.y * -9.0) * 0.7), al), 1.0 - al);
 }`) + `
@@ -14703,7 +14713,7 @@ init_shade_screen();
 init_shade_calib();
 init_shade_common();
 init_shade_gpu();
-const g = K$9.grade, GREY$2 = Math.log2(.18);
+const g = K$10.grade, GREY$2 = Math.log2(.18);
 const FS$6 = "@fragment fn fs(i: FsIn)";
 const H$2 = COMMON$6 + `
 const GREY = ${fl$28(GREY$2)}; const PRIOR = ${fl$28(g.prior)}; const BASE = ${fl$28(g.base)};
@@ -15175,7 +15185,7 @@ function plugOf(app) {
 	return P;
 }
 function workers() {
-	if (pool) return pool;
+	if (pool$1) return pool$1;
 	const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2)), all = [];
 	let id = 0;
 	const wait = /* @__PURE__ */ new Map();
@@ -15200,7 +15210,7 @@ function workers() {
 		};
 		all.push(w);
 	}
-	return pool = (op, arg) => new Promise((ok, no) => {
+	return pool$1 = (op, arg) => new Promise((ok, no) => {
 		const w = all.reduce((a, b) => b.n < a.n ? b : a);
 		w.n++;
 		wait.set(++id, {
@@ -15300,7 +15310,7 @@ function grid$3(app, o) {
 * A table read by the lighting shader: a uniform block while it fits, a storage buffer beyond.
 * Returns { binding, buf }.
 */
-function table$5(device, label, name, data, type = "vec4f") {
+function table$4(device, label, name, data, type = "vec4f") {
 	const big = data.byteLength > 65536;
 	const buf = device.createBuffer({
 		label,
@@ -15395,11 +15405,11 @@ function chunks(app, o) {
 		})
 	});
 }
-var district, reachOf$2, pool, urlOf, rangeOf$1, sideFor, wrap$7;
+var district, reachOf$2, pool$1, urlOf, rangeOf$1, sideFor, wrap$7;
 var init_plug = __esmMin((() => {
 	district = (app) => !!app.world?.district;
 	reachOf$2 = (app, d) => +(app.Q?.get("plugwin") ?? 0) || d;
-	pool = null;
+	pool$1 = null;
 	urlOf = (app, dir, f) => new URL(f, new URL(dir, app.base)).href;
 	/** A range of a tile index as the worker takes it. */
 	rangeOf$1 = (app, dir, T, key) => {
@@ -15914,9 +15924,9 @@ function pack$3(W, list, wgsl, sideCode = null) {
 	const cand = [];
 	for (const e of W.roomy ? [] : texs) {
 		const m = /^texture_2d(_array)?<f32>$/.exec(e.decl.split(":")[1].trim()), v = W.views.get(e.res);
-		if (!m || !v || KIND$14[v.t.format] === void 0 || v.desc.baseMipLevel || v.desc.baseArrayLayer || v.desc.mipLevelCount || v.desc.arrayLayerCount) continue;
+		if (!m || !v || KIND$15[v.t.format] === void 0 || v.desc.baseMipLevel || v.desc.baseArrayLayer || v.desc.mipLevelCount || v.desc.arrayLayerCount) continue;
 		if (LIVE$6.has(e.res)) continue;
-		const t = v.t, k = KIND$14[t.format];
+		const t = v.t, k = KIND$15[t.format];
 		let words = 0;
 		for (let l = 0; l < t.mipLevelCount; l++) words += Math.max(1, t.width >> l) * Math.max(1, t.height >> l) * t.depthOrArrayLayers * WORDS$4[k];
 		const P = {
@@ -15964,7 +15974,7 @@ function pack$3(W, list, wgsl, sideCode = null) {
 		if (over > 0 && !(+W.Q.get("pack") > 1)) console.warn(`merge-pack: ${over} textures over the device's limit could not be moved`);
 		return [...set];
 	};
-	const main = choose(idle, ROOM$2), side = split ? choose(away, 1) : main;
+	const main = choose(idle, ROOM$1), side = split ? choose(away, 1) : main;
 	if (!all.length && !split) return null;
 	const buf = all.length ? d.createBuffer({
 		label: "merge-pack",
@@ -16061,7 +16071,7 @@ function forward$1(src, list) {
 	}
 	return src;
 }
-var SCENERY$2, HOT, LIVE$6, ROOM$2, KIND$14, WORDS$4, LIB$1, DECL$4;
+var SCENERY$2, HOT, LIVE$6, ROOM$1, KIND$15, WORDS$4, LIB$1, DECL$4;
 var init_merge_pack = __esmMin((() => {
 	init_wpack_follow();
 	/** Plugins whose hooks touch only their own scenery families. Others may say so with `scenery: true`. */
@@ -16075,8 +16085,8 @@ var init_merge_pack = __esmMin((() => {
 	HOT = /* @__PURE__ */ new Set(["shDfgT", "shAirT"]);
 	/** Views that stay textures although the packer could move them. */
 	LIVE$6 = /* @__PURE__ */ new WeakSet();
-	ROOM$2 = 4;
-	KIND$14 = {
+	ROOM$1 = 4;
+	KIND$15 = {
 		r8unorm: 0,
 		rg8unorm: 0,
 		rgba8unorm: 0,
@@ -16284,7 +16294,7 @@ async function open$2(app, g) {
 				if (!flying) for (const f of waiters.splice(0)) f();
 			}
 		};
-		for (let k = 0; k < MOST$16 && runs.length; k++) next();
+		for (let k = 0; k < MOST$17 && runs.length; k++) next();
 		fill();
 	}
 	const far = (p, x, y) => W < M.w && Math.abs(fit(x, W, M.w) - p[0]) > slack || H < M.h && Math.abs(fit(y, H, M.h) - p[1]) > slack;
@@ -16350,13 +16360,13 @@ async function open$2(app, g) {
 		}
 	};
 }
-var GAP$6, MOST$16, RETRY$1, blank$2;
+var GAP$6, MOST$17, RETRY$1, blank$2;
 var init_gi_wshade = __esmMin((() => {
 	init_plug();
 	init_merge_pack();
 	init_gi_wshade_codec();
 	GAP$6 = 16384;
-	MOST$16 = 4;
+	MOST$17 = 4;
 	RETRY$1 = 3e3;
 	blank$2 = (r) => new Uint32Array(r[2] * r[3] * 5 * 2);
 }));
@@ -16792,7 +16802,7 @@ var init_instreet_pass = __esmMin((() => {
 // instreet-region.js
 function regionCode(label, code) {
 	if (!FS$5.test(code) || new RegExp(`@binding\\(${SLOT$7}\\)`).test(code)) throw new Error("unknown pass");
-	return HEAD$16 + KINDS$7[label](code);
+	return HEAD$17 + KINDS$7[label](code);
 }
 /** Pixels a point 10 m ahead moved between two view-projections. */
 function travel(now, was, v, eye, w, h) {
@@ -16826,7 +16836,7 @@ function region(S, W) {
 	const near = d.createSampler({});
 	const grow = W.raw.module({
 		label: "instreet-grow",
-		code: GROW$2
+		code: GROW$3
 	});
 	const finds = /* @__PURE__ */ new Map();
 	const find = (T) => {
@@ -16991,7 +17001,7 @@ function region(S, W) {
 		}
 	};
 }
-var SLOT$7, REACH$8, FIND$2, GROW$2, HEAD$16, FS$5, after, KINDS$7, tileOf, reachOf$1;
+var SLOT$7, REACH$8, FIND$2, GROW$3, HEAD$17, FS$5, after, KINDS$7, tileOf, reachOf$1;
 var init_instreet_region = __esmMin((() => {
 	init_instreet_pass();
 	SLOT$7 = 15;
@@ -17023,7 +17033,7 @@ const T = ${T}u;
   workgroupBarrier();
   if (k == 0u) { seen[w.y * grid.x + w.x] = atomicLoad(&any_); }
 }`;
-	GROW$2 = `
+	GROW$3 = `
 @group(0) @binding(0) var<storage, read> seen: array<u32>;
 @group(0) @binding(1) var<storage, read_write> open: array<u32>;
 @group(0) @binding(2) var<uniform> grid: vec4u;
@@ -17035,7 +17045,7 @@ const T = ${T}u;
   open[g.y * grid.x + g.x] = v;
 }`;
 	/** Header: tiles across and down, full pixels per tile. The tiles follow at the next bindable offset. */
-	HEAD$16 = `
+	HEAD$17 = `
 struct IsGrid { n: vec4u, pad: array<vec4u, 15>, t: array<u32> };
 @group(0) @binding(${SLOT$7}) var<storage, read> isGrid: IsGrid;
 fn isShut(px: vec2u) -> bool { let c = min(px / isGrid.n.z, isGrid.n.xy - 1u); return isGrid.t[c.y * isGrid.n.x + c.x] == 0u; }
@@ -20148,7 +20158,7 @@ var init_actors_cull = __esmMin((() => {
 }));
 // ultra/motion.js
 function tail(drawn, cap) {
-	const h = drawn * REC$7, link = h + HEAD$15, map = link + drawn, old = map + 2 * cap;
+	const h = drawn * REC$7, link = h + HEAD$16, map = link + drawn, old = map + 2 * cap;
 	return {
 		h,
 		link,
@@ -20180,7 +20190,7 @@ function cullPatch$6(src, L) {
 }
 function drawPatch$1(src, L) {
 	const mat = (o) => `mat4x4f(acD[${o}u], acD[${o + 1}u], acD[${o + 2}u], acD[${o + 3}u])`;
-	let s = free$1(src, "AcO");
+	let s = free$2(src, "AcO");
 	s = swap$22(s, "o.id = vec3u(mat, rec, v.b.y);", `o.id = vec3u(mat, rec, v.b.y);
   o.uMvA = (${mat(L.h)} * vec4f(o.pos, 1.0)).xyw;
   o.uMvB = vec3f(0.0);
@@ -20196,7 +20206,7 @@ function sceneryPatch(src) {
 	const call = "let mv = uMove(e, v, m, p, n, col, false);";
 	if (!src.includes(call)) return src;
 	let s = swap$22(src, "struct UEng { wind: vec4f, wind2: vec4f, misc: vec4f };", "struct UEng { wind: vec4f, wind2: vec4f, misc: vec4f, now: mat4x4f, was: mat4x4f, mv: vec4f };");
-	s = free$1(s, "SlO");
+	s = free$2(s, "SlO");
 	s = swap$22(s, "r.time = uE.misc.x;", "r.time = uE.misc.x + uMvShift;");
 	s = swap$22(s, "fn uMove(", "var<private> uMvShift: f32;\nfn uMove(");
 	s = swap$22(s, call, `${call}
@@ -20397,7 +20407,7 @@ function createMotion(app, ctx, plugs) {
 	};
 	return M;
 }
-var FORMAT$1, CLEAR$1, swap$22, ENTRY$1, SHARED$1, VARY, free$1, HEAD$15, DEBUG;
+var FORMAT$1, CLEAR$1, swap$22, ENTRY$1, SHARED$1, VARY, free$2, HEAD$16, DEBUG;
 var init_motion = __esmMin((() => {
 	init_actors_cull();
 	FORMAT$1 = "rg16float";
@@ -20423,13 +20433,13 @@ fn uMotionOf(a: vec3f, b: vec3f) -> vec2f {
 }
 `;
 	VARY = (k) => `@location(${k}) uMvA: vec3f,\n  @location(${k + 1}) uMvB: vec3f,\n`;
-	free$1 = (src, name) => {
+	free$2 = (src, name) => {
 		const m = new RegExp(`struct ${name} \\{([^}]*)\\}`).exec(src);
 		if (!m) throw new Error(`motion: no ${name}`);
 		const k = 1 + Math.max(...[...m[1].matchAll(/@location\((\d+)\)/g)].map((x) => +x[1]));
 		return src.replace(m[0], m[0].replace(/\}$/, `  ${VARY(k)}}`));
 	};
-	HEAD$15 = 12;
+	HEAD$16 = 12;
 	DEBUG = (gain) => `
 @group(0) @binding(0) var t: texture_2d<f32>;
 @group(0) @binding(1) var mv: texture_2d<f32>;
@@ -20468,7 +20478,7 @@ function arrange$1(slots, formats, bytes, count) {
 	};
 	for (let k = 1; k <= Math.min(4, slots.length); k++) {
 		const keep = slots.slice(0, slots.length - k), held = slots.slice(slots.length - k);
-		if (!held.every((i) => KIND$12[formats[i]])) break;
+		if (!held.every((i) => KIND$13[formats[i]])) break;
 		const [format, type] = WORDS$3[k === 3 ? 4 : k];
 		const live = [
 			...keep.map((i) => formats[i]),
@@ -20489,7 +20499,7 @@ function arrange$1(slots, formats, bytes, count) {
 }
 /** Declarations replacing struct UOut and fn uOut. */
 function outWGSL(P, formats) {
-	const words = P.held.map((i) => `uPack${KIND$12[formats[i]]}(uG${i})`);
+	const words = P.held.map((i) => `uPack${KIND$13[formats[i]]}(uG${i})`);
 	while (P.type === "vec4u" && words.length < 4) words.push("0u");
 	const packed = words.length === 1 ? words[0] : `${P.type}(${words.join(", ")})`;
 	return `${PACK$2}struct UOut { @location(0) c: vec4f, ${members([
@@ -20509,7 +20519,7 @@ function unpackWGSL(P, formats) {
 struct O { ${P.held.map((i, k) => `@location(${k}) o${k}: vec4f`).join(", ")} };
 @fragment fn fs(i: FsIn) -> O {
   let w = textureLoad(pk, vec2i(i.pos.xy), 0);
-  return O(${P.held.map((f, k) => `uUnpack${KIND$12[formats[f]]}(w.${"xyzw"[k]})`).join(", ")});
+  return O(${P.held.map((f, k) => `uUnpack${KIND$13[formats[f]]}(w.${"xyzw"[k]})`).join(", ")});
 }`;
 }
 function probeWGSL(P, formats) {
@@ -20612,7 +20622,7 @@ async function fit(L, without, { device: d, G, Q }) {
 		})
 	};
 }
-var COLOR, MOTION, COST, WORDS$3, PACK$2, UNPACK, KIND$12, members, build$4, idle$1;
+var COLOR, MOTION, COST, WORDS$3, PACK$2, UNPACK, KIND$13, members, build$4, idle$1;
 var init_motion2 = __esmMin((() => {
 	init_shade_gpu();
 	COLOR = "rgba16float", MOTION = "rg16float";
@@ -20641,7 +20651,7 @@ fn uPack10(v: vec4f) -> u32 {
 fn uUnpack8(w: u32) -> vec4f { return unpack4x8unorm(w); }
 fn uUnpack10(w: u32) -> vec4f { return vec4f(vec4u(w & 1023u, (w >> 10u) & 1023u, (w >> 20u) & 1023u, w >> 30u)) / vec4f(1023.0, 1023.0, 1023.0, 3.0); }
 `;
-	KIND$12 = {
+	KIND$13 = {
 		rgba8unorm: "8",
 		rgb10a2unorm: "10"
 	};
@@ -21168,28 +21178,28 @@ function flowResolve(src, up2 = null) {
 	src = src.replace(FAMILY$3, `// Frames of history kept on moving water, whose ripples move with no motion vector.
 var<private> rtaaWet: bool;
 const RTAA_WET = 4.0;
-${FAMILY$3}  rtaaWet = g.ok && g.family == 2u && abs(g.rough * 255.0 - ${STEP$3}.0) < 0.5;
+${FAMILY$3}  rtaaWet = g.ok && g.family == 2u && abs(g.rough * 255.0 - ${STEP$4}.0) < 0.5;
 `);
 	if (up2 && !("wetLen" in (up2.tune ?? {}))) return src.replace(TUNE$22, `${TUNE$22}    if (rtaaWet) { age = min(age, RTAA_WET - 1.0); }\n`);
 	return src.replace(PAST$2, `${PAST$2}  if (rtaaU.opt.z > 0.5 && cls == RTAA_WORLD && rtaaWet) { age = min(age, RTAA_WET - 1.0); }\n`);
 }
-var STEP$3, SITE$1, FAMILY$3, TUNE$22, PAST$2, canMark, markFlow;
+var STEP$4, SITE$2, FAMILY$3, TUNE$22, PAST$2, canMark, markFlow;
 var init_wflow2_taa = __esmMin((() => {
 	/** The reserved step, of 255. Close to the 0.1 that lighting gives water. */
-	STEP$3 = 25;
-	SITE$1 = "  uG0 = vec4f(uOct(normalize(s.n)), saturate(s.rough), f32(min(s.family & 255u, 254u) + 1u) / 255.0);";
+	STEP$4 = 25;
+	SITE$2 = "  uG0 = vec4f(uOct(normalize(s.n)), saturate(s.rough), f32(min(s.family & 255u, 254u) + 1u) / 255.0);";
 	FAMILY$3 = "fn rtaaFamily(p: vec2i) -> u32 {\n  let g = uGbuf(textureLoad(rtaaGbuf, rtaaAt(p), 0), vec4f(0.0), vec4f(0.0));\n";
 	TUNE$22 = "  if (rtaaU.opt.z > 0.5 && cls == RTAA_WORLD) {\n";
 	PAST$2 = "  let ext = dev * gam;\n";
 	/** Whether the lighting code can carry the mark. */
-	canMark = (code) => code.includes(SITE$1);
+	canMark = (code) => code.includes(SITE$2);
 	/** Marks pixels for which the WGSL condition `moves` over `s` holds. */
-	markFlow = (code, moves) => code.replace(SITE$1, `${SITE$1}
+	markFlow = (code, moves) => code.replace(SITE$2, `${SITE$2}
   if ((s.family & 255u) == 2u) { uG0.z = wflowMark(s, uG0.z); }`) + `
 fn wflowMark(s: Surf, r: f32) -> f32 {
-  if (${moves}) { return ${STEP$3}.0 / 255.0; }
+  if (${moves}) { return ${STEP$4}.0 / 255.0; }
   // A margin of a step either side, since targets may round either way.
-  return select(r, ${STEP$3 + 2}.0 / 255.0, abs(r * 255.0 - ${STEP$3}.0) < 1.5);
+  return select(r, ${STEP$4 + 2}.0 / 255.0, abs(r * 255.0 - ${STEP$4}.0) < 1.5);
 }
 `;
 }));
@@ -21236,7 +21246,7 @@ fn wflowTilt(s: Surf, dist: f32, gust: vec2f, still: f32) -> vec2f {
   let soft = max(1.0, 0.05 / max(foot, 1e-3));
   let gx = m.px.xz * soft; let gy = m.py.xz * soft;
   let k = (s.param >> 8u) & 255u;
-  let marked = (s.param & ${MARK$7}u) != 0u;
+  let marked = (s.param & ${MARK$8}u) != 0u;
   var flow = vec2f(0.0); var gain = 1.0; var authored = false;
   if (marked) { flow = s.uv / m.scale; gain = s.ao * 4.0; authored = (s.extra & 1u) != 0u; }
   let speed = length(flow);
@@ -21324,7 +21334,7 @@ function installFlow(app, ctx, plugs, C, { own, low, pond = false }) {
 fn wflowSurface(s: Surf) -> Surf {
   var o = s;
   let m = uMat();
-  let marked = (s.param & ${MARK$7}u) != 0u;
+  let marked = (s.param & ${MARK$8}u) != 0u;
   let rel = shU.eye.xyz - s.pos; let dist = length(rel); let V = rel / max(dist, 1e-3);
   ${own ? `var gust = wlandGust;
   if (!(wlandIsWater(s) && ${C.on("water")})) { gust = wflowGust(s.pos.xz); }` : "let gust = wflowGust(s.pos.xz);"}
@@ -21380,7 +21390,7 @@ ${col}`);
 	});
 	return true;
 }
-var FLOW$1, MARK$7, CYCLE$1, PERIOD$1, CLOCK, WIND$4, BODY$2, layer, NORMAL;
+var FLOW$1, MARK$8, CYCLE$1, PERIOD$1, CLOCK, WIND$4, BODY$2, layer, NORMAL;
 var init_wflow = __esmMin((() => {
 	init_shade_gpu();
 	init_shade_common();
@@ -21390,7 +21400,7 @@ var init_wflow = __esmMin((() => {
 		run: 1.3,
 		foam: 1
 	};
-	MARK$7 = 262144;
+	MARK$8 = 262144;
 	CYCLE$1 = 3.6, PERIOD$1 = CYCLE$1 * 256;
 	CLOCK = AT$5.sh + 32 + 3;
 	WIND$4 = [Math.SQRT1_2, -Math.SQRT1_2];
@@ -21465,7 +21475,7 @@ function bodyFrame(ctx, enc, ubuf) {
 /** The trace with sky seen on screen at its own level. */
 function bodyTrace(src) {
 	if (!now$1) return src;
-	return src.replace(/(seen = sat\(c, [^;]* \* )(\(1\.0 - turf \* [\d.]+\));/, (_, a, b) => `${a}${b} * mix(1.0, ${pick$7("1.0", K$8("scene"))}, day);`).replace(/(out \+= vec4f\(sat\(c, mix\(1\.0, )([\d.]+)(, day\)\) \* mix\(1\.0, [\d.]+ \* )([\d.]+)(, day\))/, (_, a, rich, b, seen, c) => `${a}${pick$7(rich, fl$28(rich * BODY$1.seenRich))}${b}${pick$7(seen, K$8("seen"))}${c}`);
+	return src.replace(/(seen = sat\(c, [^;]* \* )(\(1\.0 - turf \* [\d.]+\));/, (_, a, b) => `${a}${b} * mix(1.0, ${pick$7("1.0", K$9("scene"))}, day);`).replace(/(out \+= vec4f\(sat\(c, mix\(1\.0, )([\d.]+)(, day\)\) \* mix\(1\.0, [\d.]+ \* )([\d.]+)(, day\))/, (_, a, rich, b, seen, c) => `${a}${pick$7(rich, fl$28(rich * BODY$1.seenRich))}${b}${pick$7(seen, K$9("seen"))}${c}`);
 }
 /**
 * Rewrites what pondPatch returned. The sky from beyond the screen is corrected once per water pixel, where the
@@ -21491,7 +21501,7 @@ function bodyPatch(r) {
   if (!${now$1.on}) { return c; }
 ${ease}  let y = abs(R.y);
   var m = wlandSat(c, ${fl$28(BODY$1.rich / .8)}) * (mix(${fl$28(BODY$1.low * g)}, ${fl$28(BODY$1.high * g)}, smoothstep(0.05, 0.3, y)) / mix(2.5, 1.0, smoothstep(0.2, 0.7, y)) * ease);
-  m /= 1.0 + max(shLum(m) - ${K$8("knee")}, 0.0) / ${fl$28(BODY$1.knee * 2)};
+  m /= 1.0 + max(shLum(m) - ${K$9("knee")}, 0.0) / ${fl$28(BODY$1.knee * 2)};
   // Scenery the grid found is darker than sky and keeps its level.
   return mix(c, m, wlandDay() * smoothstep(0.12, 0.4, shLum(c)));
 }
@@ -21507,15 +21517,15 @@ function bodyLight(src) {
 	if (!now$1) return src;
 	const sun = /let lit = mix\(s\.albedo, (.+?) \* body \* \(ease \* ([\d.]+)\), day\);/;
 	if (!sun.test(src)) return src;
-	return src.replace(/(let F = min\(wlandFresnel\(seen\) \* )(mix\(([\d.]+), ([\d.]+), smoothstep\(([\d.]+), ([\d.]+), dist\)\))/, (_, a, was) => `${a}mix(${was}, mix(${K$8("far")}, ${K$8("near")}, smoothstep(${K$8("flat")}, ${K$8("steep")}, V.y)), select(0.0, day, ${now$1.on}))`).replace(sun, (_, c, was) => `var sc = ${c};
+	return src.replace(/(let F = min\(wlandFresnel\(seen\) \* )(mix\(([\d.]+), ([\d.]+), smoothstep\(([\d.]+), ([\d.]+), dist\)\))/, (_, a, was) => `${a}mix(${was}, mix(${K$9("far")}, ${K$9("near")}, smoothstep(${K$9("flat")}, ${K$9("steep")}, V.y)), select(0.0, day, ${now$1.on}))`).replace(sun, (_, c, was) => `var sc = ${c};
   if (${now$1.on}) {
     // Sunlight spreads through the column. Under trees, where little sky light arrives, flecks fade.
-    let open = mix(${K$8("closed")}, 1.0, smoothstep(0.3, 0.7, shLum(irr) / max(shLum(shU.amb.rgb) * SH_PI, 1e-3)));
-    sc = wlandSat(sc, ${K$8("calm")}) * (min(1.0, ${K$8("most")} / max(shLum(sc), 1e-4)) * ${K$8("sun")} * open / ${was});
+    let open = mix(${K$9("closed")}, 1.0, smoothstep(0.3, 0.7, shLum(irr) / max(shLum(shU.amb.rgb) * SH_PI, 1e-3)));
+    sc = wlandSat(sc, ${K$9("calm")}) * (min(1.0, ${K$9("most")} / max(shLum(sc), 1e-4)) * ${K$9("sun")} * open / ${was});
   }
-  let lit = mix(s.albedo, sc * body * (ease * ${was}), day);`).replace(/(let fill = wlandSat\(irr, [\d.]+\) \* mix\([\d.]+, )([\d.]+)/, (_, a, was) => a + pick$7(was, K$8("fill")));
+  let lit = mix(s.albedo, sc * body * (ease * ${was}), day);`).replace(/(let fill = wlandSat\(irr, [\d.]+\) \* mix\([\d.]+, )([\d.]+)/, (_, a, was) => a + pick$7(was, K$9("fill")));
 }
-var BODY$1, ADAPT$1, EV_AT, EASE_AT, now$1, K$8, pick$7, EASE$1;
+var BODY$1, ADAPT$1, EV_AT, EASE_AT, now$1, K$9, pick$7, EASE$1;
 var init_gwbody = __esmMin((() => {
 	init_shade_gpu();
 	BODY$1 = {
@@ -21545,7 +21555,7 @@ var init_gwbody = __esmMin((() => {
 	};
 	EV_AT = 80, EASE_AT = 96;
 	now$1 = null;
-	K$8 = (n) => fl$28(BODY$1[n]);
+	K$9 = (n) => fl$28(BODY$1[n]);
 	pick$7 = (was, mine) => `select(${was}, ${mine}, ${now$1.on})`;
 	EASE$1 = /* @__PURE__ */ new Float32Array(4);
 }));
@@ -21599,7 +21609,7 @@ fn dayK() -> f32 { return smoothstep(0.06, 0.22, shU.sun.y) * smoothstep(0.3, 1.
     if (!isWet(g)) { return vec4f(0.0); }
   }
   let d0 = zAt(px);
-  if (d0 >= ${K$7("far")}) { return vec4f(0.0); }
+  if (d0 >= ${K$8("far")}) { return vec4f(0.0); }
   let vp = vpos(uvOf(px), d0);
   let I = normalize(vp);
   let up = dirV(vec3f(0.0, 1.0, 0.0));
@@ -21613,21 +21623,21 @@ fn dayK() -> f32 { return smoothstep(0.06, 0.22, shU.sun.y) * smoothstep(0.3, 1.
   let w1 = sin(q1.x * 2.9 + warp + ph * 1.3) + 0.7 * sin(q1.y * 4.1 - warp * 1.3 - ph * 1.7) + 0.5 * sin((q1.x + q1.y) * 6.3 + warp * 2.0 + ph * 2.1);
   let w2 = sin(q1.y * 1.7 + warp - ph * 0.9) + 0.6 * sin((q1.x - q1.y) * 3.3 + ph * 1.1);
   let gust = 0.55 + 0.45 * sin(wp.x * 0.11 + sin(wp.y * 0.07) * 2.0) * sin(wp.y * 0.13 + 1.0);
-  let amp = ${K$7("ripple")} * gust * (1.0 - 0.6 * smoothstep(10.0, 80.0, d0));
+  let amp = ${K$8("ripple")} * gust * (1.0 - 0.6 * smoothstep(10.0, 80.0, d0));
   let tilt = (along * w1 * 0.8 + across * w2 * 0.25) * amp;
   let nw = normalize(vec3f(tilt.x, 1.0, tilt.y));
   var R = reflect(Iw, nw);
   R = normalize(vec3f(R.x, max(abs(R.y), 0.01), R.z));
   let Rv = dirV(R);
   let day = dayK();
-  let fade = 1.0 - smoothstep(${fl$28(MIRROR.far * .75)}, ${K$7("far")}, d0);
+  let fade = 1.0 - smoothstep(${fl$28(MIRROR.far * .75)}, ${K$8("far")}, d0);
 
-  let len = select(${K$7("reach")}, min(${K$7("reach")}, (d0 - 0.2) / max(Rv.z, 1e-3)), Rv.z > 1e-3);
+  let len = select(${K$8("reach")}, min(${K$8("reach")}, (d0 - 0.2) / max(Rv.z, 1e-3)), Rv.z > 1e-3);
   let end = vp + Rv * max(len, 0.01);
   let a = toUV(vp); let full = toUV(end) - a;
   let room = select(a, 1.0 - a, full > vec2f(0.0));
   let ex = room / max(abs(full), vec2f(1e-6));
-  let cl = saturate(min((room.x + ${K$7("side")}) / max(abs(full.x), 1e-6), ex.y));
+  let cl = saturate(min((room.x + ${K$8("side")}) / max(abs(full.x), 1e-6), ex.y));
   let seg = full * cl;
   let w0 = 1.0 / d0; let dw = (1.0 / -end.z - w0) * cl;
   let ext = abs(seg * shU.size.xy);
@@ -21671,7 +21681,7 @@ fn dayK() -> f32 { return smoothstep(0.06, 0.22, shU.sun.y) * smoothstep(0.3, 1.
     let q0 = a + seg * hit; let q = fold(q0);
     let h1 = vpos(q, hz);
     let trav = max(length(vp * ((1.0 / (w0 + dw * hit)) / d0) - vp), length(h1 - vp));
-    let rad = clamp(${K$7("spread")} * trav / (d0 + trav) * shU.proj.y * 0.5, shU.size.w * 0.75, 0.03);
+    let rad = clamp(${K$8("spread")} * trav / (d0 + trav) * shU.proj.y * 0.5, shU.size.w * 0.75, 0.03);
     let o = vec2f(0.0, rad);
     var c = tap(q) * 0.4 + tap(q + o) * 0.3 + tap(q - o) * 0.3;
     // Low turf seen edge-on smears into a flat mat.
@@ -21695,7 +21705,7 @@ fn dayK() -> f32 { return smoothstep(0.06, 0.22, shU.sun.y) * smoothstep(0.3, 1.
     c = tame(c, mix(12.0, 3.0, day));
     seen = sat(c, mix(1.0, ${fl$28(look.rich)}, day) * (1.0 - turf * 0.4)) * (1.0 - turf * 0.55);
     let ed = min(q0, 1.0 - q0);
-    cover = (1.0 - smoothstep(${fl$28(MIRROR.side * .4)}, ${K$7("side")}, max(-q0.x, q0.x - 1.0))) * smoothstep(0.0, 0.06, ed.y);
+    cover = (1.0 - smoothstep(${fl$28(MIRROR.side * .4)}, ${K$8("side")}, max(-q0.x, q0.x - 1.0))) * smoothstep(0.0, 0.06, ed.y);
   }
   var out = vec4f(seen * cover, cover);
   if (cover < 0.98 && Rv.z < 0.0) {
@@ -21705,7 +21715,7 @@ fn dayK() -> f32 { return smoothstep(0.06, 0.22, shU.sun.y) * smoothstep(0.3, 1.
       let o = vec2f(shU.size.z, shU.size.w) * 3.0;
       let c = tame((tap(fs + o) + tap(fs - o) + tap(fs + vec2f(o.x, -o.y)) + tap(fs - vec2f(o.x, -o.y))) * 0.25, 3.0);
       let w = smoothstep(0.0, 0.15, min(fe.x, fe.y)) * (1.0 - cover);
-      out += vec4f(sat(c, mix(1.0, ${fl$28(look.skyRich)}, day)) * mix(1.0, ${fl$28(look.skyGain)} * ${K$7("sky")}, day) * w, w);
+      out += vec4f(sat(c, mix(1.0, ${fl$28(look.skyRich)}, day)) * mix(1.0, ${fl$28(look.skyGain)} * ${K$8("sky")}, day) * w, w);
     }
   }
   return out * fade;
@@ -21839,7 +21849,7 @@ function mirror(app, ctx, plugs, { isWater, look, on }) {
 		})
 	};
 }
-var MIRROR, K$7, READ_WGSL;
+var MIRROR, K$8, READ_WGSL;
 var init_wpond2_ssr = __esmMin((() => {
 	init_gwbody();
 	init_shade_gpu();
@@ -21857,7 +21867,7 @@ var init_wpond2_ssr = __esmMin((() => {
 		sky: 1.3,
 		near: 120
 	};
-	K$7 = (n) => fl$28(MIRROR[n]);
+	K$8 = (n) => fl$28(MIRROR[n]);
 	/** Read side, in the lighting shader. */
 	READ_WGSL = `
 struct Wpond2U { m: mat4x4f, k: vec4f }; // k: xy scale to the used part, zw its limit
@@ -22570,7 +22580,7 @@ function compositeHook(ctx) {
 	let user = null, bind = null, comp = null, P = null, slot = 0, list = null, group = null, targets = () => null;
 	const api = { 
 	/** Claims the composite's factor input. One plugin may hold it; others get a handle that never attaches. */
-factor({ wgsl = PLAIN$5 } = {}) {
+factor({ wgsl = PLAIN$6 } = {}) {
 		if (user) return {
 			attach: () => false,
 			use: () => false,
@@ -22657,9 +22667,9 @@ factor({ wgsl = PLAIN$5 } = {}) {
 		}
 	};
 }
-var PLAIN$5, END$1;
+var PLAIN$6, END$1;
 var init_merge_mix = __esmMin((() => {
-	PLAIN$5 = `
+	PLAIN$6 = `
 fn uFactor(px: vec2i, d: f32) -> vec3f {
   let n = vec2i(textureDimensions(uFactorT)); let full = vec2i(shU.size.xy);
   if (all(n == full)) { return textureLoad(uFactorT, px, 0).rgb; }
@@ -23027,7 +23037,7 @@ function reedPatch(code, K, low = false) {
 	const air = /return ShOut\((\w+)\(col, rel, dist, tr\), tag\);/.exec(e)?.[1];
 	const at = e.indexOf(next), amb = e.search(/(?:let|var) amb = /);
 	if (!air || !e.includes(nl) || !e.includes("E = shU.light.rgb * (nl * vis);") || amb < 0 || at < amb) return null;
-	const gate = `fam == 0u && s.param == ${MARK$6}u`;
+	const gate = `fam == 0u && s.param == ${MARK$7}u`;
 	e = e.replace(next, `  if (${gate}) { let yr = yreedLight(s, n, V, depth, E, amb.irr); return ShOut(${air}(yr.d + yr.i, rel, dist, tr), shMatte(SH_LEAF, 0.8 * yr.d.g / max(yr.d.g + yr.i.g, 1e-5))); }\n${next}`).replace(nl, `let nl = select(saturate(dot(n, L)), 1.0, ${gate});`);
 	return code.slice(0, i) + e + code.slice(j) + "\n" + reedWGSL(K, low);
 }
@@ -23037,7 +23047,7 @@ function reedCull(src, cast) {
 	if (!src.includes(site) || !src.includes(head)) return null;
 	return src.replace(head, `fn yreedCasts(p: vec3f, v: u32) -> bool { return U.views[v].lim.x <= 0.0 && distance(p.xz, U.eye.xz) < ${f$20(cast)}; }
 ${head}`).replace(site, `if (!known) { ok = casts(c.mat); known = true; }
-    if (!ok) { if (tab[T_MAT + c.mat * 4u + 3u].w != ${MARK$6}u) { break; } if (!yreedCasts(p, v)) { continue; } }`);
+    if (!ok) { if (tab[T_MAT + c.mat * 4u + 3u].w != ${MARK$7}u) { break; } if (!yreedCasts(p, v)) { continue; } }`);
 }
 /** Adds the plugin to `plugs` before the engine is configured. */
 function install$4(app, ctx, plugs) {
@@ -23085,12 +23095,12 @@ function install$4(app, ctx, plugs) {
 		stats: () => state
 	});
 }
-var MARK$6, FLAGS, REED, GLOW$4, TINT$1, SPECIES$1, f$20, v3$15, isReed, hash$5;
+var MARK$7, FLAGS, REED, GLOW$4, TINT$1, SPECIES$1, f$20, v3$15, isReed, hash$5;
 var init_yreed = __esmMin((() => {
 	init_mips();
 	init_cost();
 	/** `param` that marks the material. Baked materials of family 0 leave the top byte clear. */
-	MARK$6 = 0x5e000000;
+	MARK$7 = 0x5e000000;
 	/** The displace flag, with a mark in the bits that boot surveys ignore (first2-key.js). */
 	FLAGS = 6160512;
 	REED = {
@@ -23325,7 +23335,7 @@ var init_load_tex = __esmMin((() => {
 	};
 })), 
 // ultra/r-refl-src-grid.js
-GRID$2, N$2, SW, CPX, LOW$4, MID$2, GN, TOPQ, TURN$1, WORDS$2, CARD$1, SLOT$5;
+GRID$2, N$3, SW, CPX, LOW$5, MID$2, GN, TOPQ, TURN$1, WORDS$2, CARD$1, SLOT$5;
 var init_r_refl_src_grid = __esmMin((() => {
 	GRID$2 = {
 		rev: 2,
@@ -23342,15 +23352,15 @@ var init_r_refl_src_grid = __esmMin((() => {
 		range: 1.5,
 		reach: 3
 	};
-	N$2 = GRID$2.tile / GRID$2.cell;
+	N$3 = GRID$2.tile / GRID$2.cell;
 	SW = GRID$2.cell / GRID$2.m;
 	CPX = SW / GRID$2.cols;
-	LOW$4 = GRID$2.low / GRID$2.m;
-	MID$2 = LOW$4 + (GRID$2.mid - GRID$2.low) / (GRID$2.m * 2);
+	LOW$5 = GRID$2.low / GRID$2.m;
+	MID$2 = LOW$5 + (GRID$2.mid - GRID$2.low) / (GRID$2.m * 2);
 	MID$2 + (GRID$2.high - GRID$2.mid) / (GRID$2.m * 4);
 	GN = GRID$2.tile / GRID$2.ground;
 	TOPQ = .3, TURN$1 = .12;
-	WORDS$2 = N$2 * N$2 * 14;
+	WORDS$2 = N$3 * N$3 * 14;
 	CARD$1 = .25;
 	SLOT$5 = WORDS$2 + 2048;
 }));
@@ -23418,10 +23428,10 @@ var init_r_refl_src_pack = __esmMin((() => {
 /** Heights of one tile: ground, the top of what stands on each sample, and the top of tree crowns, in world metres. */
 function heights$1(tab) {
 	const F = new Float32Array(tab.buffer, tab.byteOffset, tab.length), n = FS$4 * FS$4;
-	const g = new Float32Array(n), top = new Float32Array(n).fill(NONE$17), leaf = new Float32Array(n).fill(NONE$17);
+	const g = new Float32Array(n), top = new Float32Array(n).fill(NONE$20), leaf = new Float32Array(n).fill(NONE$20);
 	const span = GRID$2.cell + 2 * GRID$2.reach, cols = GRID$2.cols, cw = GRID$2.cell / cols;
-	for (let c = 0; c < N$2 * N$2; c++) {
-		const a = c * 14, cx = c % N$2, cz = c / N$2 | 0, y = F[a];
+	for (let c = 0; c < N$3 * N$3; c++) {
+		const a = c * 14, cx = c % N$3, cz = c / N$3 | 0, y = F[a];
 		for (let k = 0; k < SUB * SUB; k++) g[(cz * SUB + (k / SUB | 0)) * FS$4 + cx * SUB + k % SUB] = y;
 		for (let d = 0; d < 4; d++) {
 			const w0 = tab[a + 1 + d * 3];
@@ -23458,9 +23468,9 @@ function heights$1(tab) {
 * The field over a window of win x win tiles. Tiles are { i, j, s, H }; `out` is a Uint32Array in slot order.
 * A generator that yields now and then, so that the work can be spread over frames.
 */
-function* field$1(tiles, L, win, out) {
+function* field$2(tiles, L, win, out) {
 	const W = win * FS$4, n = W * W;
-	const G = new Float32Array(n), T = new Float32Array(n).fill(NONE$17), C = new Float32Array(n).fill(NONE$17), has = new Uint8Array(n);
+	const G = new Float32Array(n), T = new Float32Array(n).fill(NONE$20), C = new Float32Array(n).fill(NONE$20), has = new Uint8Array(n);
 	let i0 = 1e400, j0 = 1e400;
 	for (const t of tiles) {
 		i0 = Math.min(i0, t.i);
@@ -23479,7 +23489,7 @@ function* field$1(tiles, L, win, out) {
 	const ax = Math.abs(dx) >= Math.abs(dz), main = ax ? dx : dz;
 	const slope = -(ax ? dz : dx) / Math.max(Math.abs(main), .001), step = FINE / Math.max(Math.abs(main), .5), drop = rise * step;
 	const pad = W + 2, lines = W + 2 * pad;
-	const le = new Float32Array(lines).fill(NONE$17), la = new Float32Array(lines), lc = new Float32Array(lines).fill(NONE$17), ld = new Float32Array(lines);
+	const le = new Float32Array(lines).fill(NONE$20), la = new Float32Array(lines), lc = new Float32Array(lines).fill(NONE$20), ld = new Float32Array(lines);
 	const E = new Float32Array(n), S = new Float32Array(n), V = new Float32Array(n);
 	for (let k = 0; k < W; k++) {
 		if (k % 16 === 15) yield;
@@ -23490,8 +23500,8 @@ function* field$1(tiles, L, win, out) {
 			la[l] += step;
 			lc[l] -= drop;
 			ld[l] += step;
-			if (la[l] > SHADE$3.reach) le[l] = NONE$17;
-			const s = SHADE$3.least + SHADE$3.soft * (le[l] > NONE$17 ? la[l] : 20), e = Math.max(le[l], g - 2 * s);
+			if (la[l] > SHADE$3.reach) le[l] = NONE$20;
+			const s = SHADE$3.least + SHADE$3.soft * (le[l] > NONE$20 ? la[l] : 20), e = Math.max(le[l], g - 2 * s);
 			const c = lc[l] - g, crown = c > 0 && c < 30 && ld[l] < SHADE$3.reach ? Math.min(1, c / 4) * (1 - ld[l] / SHADE$3.reach) : 0;
 			E[i] = e;
 			S[i] = s;
@@ -23500,7 +23510,7 @@ function* field$1(tiles, L, win, out) {
 				le[l] = T[i];
 				la[l] = 0;
 			}
-			if (C[i] > NONE$17 && (C[i] > lc[l] || lc[l] < g)) {
+			if (C[i] > NONE$20 && (C[i] > lc[l] || lc[l] < g)) {
 				lc[l] = C[i];
 				ld[l] = 0;
 			}
@@ -23564,7 +23574,7 @@ function shadeField(ctx, table, held, stream, win, sun) {
 	};
 	const start = (d) => {
 		from = [...tiles.values()];
-		job = field$1(from, d, win, out);
+		job = field$2(from, d, win, out);
 		aim = d;
 		dirty = false;
 		spent = 0;
@@ -23639,13 +23649,13 @@ function shadeField(ctx, table, held, stream, win, sun) {
 		}
 	};
 }
-var FINE, SUB, FS$4, PX, SIDE$6, DOWN$2, NONE$17, SHADE$3, SHADE_WORDS, smooth$21, fl$27, STRIDE$6, shadeWGSL$2;
+var FINE, SUB, FS$4, PX, SIDE$6, DOWN$2, NONE$20, SHADE$3, SHADE_WORDS, smooth$21, fl$27, STRIDE$6, shadeWGSL$2;
 var init_wenv2_shade = __esmMin((() => {
 	init_plug();
 	init_r_refl_src_grid();
-	FINE = 2, SUB = GRID$2.cell / FINE, FS$4 = N$2 * SUB;
+	FINE = 2, SUB = GRID$2.cell / FINE, FS$4 = N$3 * SUB;
 	PX = 4, SIDE$6 = GRID$2.tile / PX, DOWN$2 = PX / FINE;
-	NONE$17 = -1e4;
+	NONE$20 = -1e4;
 	SHADE$3 = {
 		/** Metres from a building that its shadow is followed, and the half width of the soft edge per metre of that. */
 		reach: 220,
@@ -23699,12 +23709,12 @@ function scan$1(a0){return (__bc27.h=1,__bc27.c[1])(a0)}
 function once(a0,a1){return (__bc27.h=1,__bc27.c[2])(a0,a1)}
 /** Index of the bracket closing the one at `at`, or -1. */
 function closing(a0,a1,a2,a3){return (__bc27.h=1,__bc27.c[3])(a0,a1,a2,a3)}
-var bodies, heads, held$6, timer, MOST$15, IDLE$6, used;
+var bodies, heads, held$6, timer, MOST$16, IDLE$6, used;
 var init_stall_wgsl = __esmMin((() => {
 	bodies = /* @__PURE__ */ new Map(), heads = /* @__PURE__ */ new Map();
 	held$6 = 0, timer = 0;
 	/** Characters of body text remembered at most. */
-	MOST$15 = 24e6;
+	MOST$16 = 24e6;
 	/** Forgotten this long after the last use, so that play keeps none of it. */
 	IDLE$6 = 15e3;
 	used = 0;
@@ -23977,11 +23987,11 @@ function gridLook(a0){return (__bc11.h=1,__bc11.c[1])(a0)}
 * and trees as upright cards listed per cell. Relighting keeps r-refl's sun probes.
 */
 function gridLook2(a0){return (__bc11.h=1,__bc11.c[2])(a0)}
-var NUM$1, STEPS$5, FIELD_RELIT, NIGHT$4, relightText, KNOWN_RELIT, print$1, OWN$1, OWN_ARGS;
+var NUM$1, STEPS$6, FIELD_RELIT, NIGHT$4, relightText, KNOWN_RELIT, print$1, OWN$1, OWN_ARGS;
 var init_lean_refl = __esmMin((() => {
 	init_lean_wgsl();
 	NUM$1 = "(-?[\\d.]+(?:e-?\\d+)?)";
-	STEPS$5 = 10;
+	STEPS$6 = 10;
 	/** Fingerprint of the reflRelight body that reads r-refl's field of shadows (wenv2-shade.js). */
 	FIELD_RELIT = "67c2b819";
 	NIGHT$4 = "1.0 - smoothstep(0.03, 0.25, shLum(shU.amb.rgb) / shLum(reflU.a.rgb))";
@@ -24343,8 +24353,8 @@ fn reflCell(c: vec2i) -> i32 {
   let s = reflSlot(c >> vec2u(4u));
   if (s < 0) { return -1; }
   if (reflGroundAt(s) < 0.5) { return -1; }
-  let l = c & vec2i(${N$2 - 1});
-  return s * ${Y.slot} + (l.y * ${N$2} + l.x) * ${Y.cw};
+  let l = c & vec2i(${N$3 - 1});
+  return s * ${Y.slot} + (l.y * ${N$3} + l.x) * ${Y.cw};
 }
 fn reflCover(p: vec3f) -> f32 {
   let s = reflSlot(vec2i(floor(p.xz / ${f$17(T)})));
@@ -24367,7 +24377,7 @@ fn reflDepth(w: u32, u: f32) -> f32 {
 fn reflRow(h: f32) -> f32 {
   let y = max(h + ${f$17(FT)}, 0.0);
   if (y < ${f$17(LO)}) { return y * ${f$17(1 / PX)}; }
-  return select(${f$17(MID$2)} + (y - ${f$17(GRID$2.mid)}) * ${f$17(.25 / PX)}, ${f$17(LOW$4)} + (y - ${f$17(LO)}) * ${f$17(.5 / PX)}, y < ${f$17(GRID$2.mid)});
+  return select(${f$17(MID$2)} + (y - ${f$17(GRID$2.mid)}) * ${f$17(.25 / PX)}, ${f$17(LOW$5)} + (y - ${f$17(LO)}) * ${f$17(.5 / PX)}, y < ${f$17(GRID$2.mid)});
 }
 
 /** Premultiplied radiance and coverage at texel uv inside the rectangle org..org+size of a layer. */
@@ -24807,7 +24817,7 @@ async function world(ctx, M, { on, low }) {
 			const move = (a) => {
 				if (tab[a]) tab[a] = (tab[a] & -256 | layers[tab[a] & 255]) >>> 0;
 			};
-			for (let c = 0; c < N$2 * N$2; c++) for (let q = 0; q < 4; q++) move(c * Y.cw + 1 + q * 3);
+			for (let c = 0; c < N$3 * N$3; c++) for (let q = 0; q < 4; q++) move(c * Y.cw + 1 + q * 3);
 			if (Y.cards) for (let a = WORDS$2; a < tab.length; a += 4) move(a);
 			d.queue.writeBuffer(table, s * Y.slot * 4, tab);
 			shade?.put(i, j, s, tab);
@@ -24956,7 +24966,7 @@ var init_r_refl_src_world = __esmMin((() => {
 		fresh: !isOld(M)
 	} : {
 		cw: 13,
-		slot: N$2 * N$2 * 13,
+		slot: N$3 * N$3 * 13,
 		reach: 0,
 		cards: false
 	};
@@ -25760,7 +25770,7 @@ fn dfacade2Pane(g: ReflGPane, c: vec3f) -> vec3f {
   let nl = max(dot(shU.sun.xyz, g.N), 0.0);
   var vis = 0.0;
   // The baked visibility holds for the 15:45 sun only; as the sun leaves that place the cascades take over.
-  let away = smoothstep(0.9995, 0.94, dot(shU.sun.xyz, normalize(vec3f(${K$9.sun.map(fl$25).join(", ")}))));
+  let away = smoothstep(0.9995, 0.94, dot(shU.sun.xyz, normalize(vec3f(${K$10.sun.map(fl$25).join(", ")}))));
   if (nl > 0.0) {
     let live = select(1.0, away, g.baked >= 0.0);
     vis = max(g.baked, 0.0);
@@ -26156,8 +26166,8 @@ fn rDayGlassWMirror(g: ReflGPane, rad: vec3f, R: vec3f, F: vec3f) -> vec3f {
   if (day <= 0.0 || !g.mirror) { return rad * F; }
   let keep = 1.0 - smoothstep(0.15, 0.5, g.px / max(min(g.lite.x, g.lite.y), 0.2));
   let c = rDayGlassWOpen(rad, R, day, g.pane.y * keep);
-  let v = 1.0 + (fract(g.seed * 0.618034) - 0.5) * 2.0 * ${K$6("vary")} * keep;
-  let more = mix(1.0, select(${K$6("plain")}, 1.0, g.kind == REFL_COAT), rDayGlassWDark(shLum(rad)));
+  let v = 1.0 + (fract(g.seed * 0.618034) - 0.5) * 2.0 * ${K$7("vary")} * keep;
+  let more = mix(1.0, select(${K$7("plain")}, 1.0, g.kind == REFL_COAT), rDayGlassWDark(shLum(rad)));
   return c * min(F * mix(1.0, more * v, day), vec3f(1.0));
 }
 `;
@@ -26181,14 +26191,14 @@ function farDeck(code) {
     // Coated infill mirrors its surroundings and some of the sky above them, all of it here in emission.
     let over = textureSampleLevel(shEnv, shLin, normalize(vec3f(R.x, max(R.y, 0.0) + 0.3, R.z)), 0.5).rgb;
     let hue = mix(vec3f(1.0), f0c / max(shLum(f0c), 1e-3), 0.7);
-    let wall = mix(vec3f(shLum(scene)), scene, 0.3) * ${K$6("deckGain")};
-    let glaze = (wall + mix(vec3f(shLum(over)), over, 0.8) * (${K$6("deck")} + (1.0 - block) * 0.6)) * hue * min(shLum(fres), ${K$6("deckMost")}) * (1.0 + 0.15 * pl.y);
+    let wall = mix(vec3f(shLum(scene)), scene, 0.3) * ${K$7("deckGain")};
+    let glaze = (wall + mix(vec3f(shLum(over)), over, 0.8) * (${K$7("deck")} + (1.0 - block) * 0.6)) * hue * min(shLum(fres), ${K$7("deckMost")}) * (1.0 + 0.15 * pl.y);
     let q = shLum(glaze) / 0.16;
     return ShGlass(vec3f(0.02), 0.6, passed + glaze * inverseSqrt(1.0 + q * q), 0.0, pn);
   }
 ${m}`);
 }
-var fl$23, FAR$4, K$6, common$3, farShopWGSL;
+var fl$23, FAR$4, K$7, common$3, farShopWGSL;
 var init_r_daygrade_glass_far = __esmMin((() => {
 	fl$23 = (x) => {
 		const s = String(+(+x).toPrecision(6));
@@ -26226,21 +26236,21 @@ var init_r_daygrade_glass_far = __esmMin((() => {
 		deckGain: 1,
 		deckMost: .35
 	};
-	K$6 = (n) => fl$23(FAR$4[n]);
+	K$7 = (n) => fl$23(FAR$4[n]);
 	common$3 = (p) => `
 fn ${p}Day() -> f32 { return smoothstep(0.1, 0.2, shLum(shU.amb.rgb)); }
-fn ${p}Dark(l: f32) -> f32 { return 1.0 - smoothstep(${K$6("dim")} * 0.3, ${K$6("dim")} * 2.0, l); }
+fn ${p}Dark(l: f32) -> f32 { return 1.0 - smoothstep(${K$7("dim")} * 0.3, ${K$7("dim")} * 2.0, l); }
 /** Dim mirrored radiance takes some of the sky above what it mirrors. y: -1..1 up the pane. */
 fn ${p}Open(rad: vec3f, R: vec3f, amount: f32, y: f32) -> vec3f {
   let l = shLum(rad);
   let dark = ${p}Dark(l) * amount;
   if (dark <= 0.001) { return rad; }
-  let up = normalize(vec3f(R.x, max(R.y, 0.0) + ${K$6("lean")} + 0.08 * y, R.z));
+  let up = normalize(vec3f(R.x, max(R.y, 0.0) + ${K$7("lean")} + 0.08 * y, R.z));
   let s = textureSampleLevel(shEnv, shLin, up, 0.5).rgb;
   // The scenery's own light and shade carries into the borrowed sky.
-  let shape = mix(0.45, 1.3, smoothstep(0.0, ${K$6("dim")}, l)) * (1.0 + ${K$6("grad")} * y);
-  let sky = mix(vec3f(shLum(s)), s, ${K$6("skySat")}) * shape;
-  return mix(rad, max(rad, sky), ${K$6("sky")} * dark * mix(0.5, 1.0, smoothstep(-0.15, 0.1, R.y)));
+  let shape = mix(0.45, 1.3, smoothstep(0.0, ${K$7("dim")}, l)) * (1.0 + ${K$7("grad")} * y);
+  let sky = mix(vec3f(shLum(s)), s, ${K$7("skySat")}) * shape;
+  return mix(rad, max(rad, sky), ${K$7("sky")} * dark * mix(0.5, 1.0, smoothstep(-0.15, 0.1, R.y)));
 }
 `;
 	farShopWGSL = () => common$3("rDayGlassF") + `
@@ -26255,29 +26265,29 @@ fn rDayGlassSet(near: f32, share: f32) {
   let d = rDayGlassFDay();
   // How much of the open-light gain applies: little in shade, where the balance already lifts reflections.
   let open = smoothstep(0.5, 1.0, reflShopLevel);
-  rDayGlassK = vec3f(smoothstep(${K$6("from")}, ${K$6("to")}, rDayGlassV.w) * d * share, rDayGlassPane.w * d * (1.0 - 0.6 * near), open);
+  rDayGlassK = vec3f(smoothstep(${K$7("from")}, ${K$7("to")}, rDayGlassV.w) * d * share, rDayGlassPane.w * d * (1.0 - 0.6 * near), open);
 }
-fn rDayGlassClear() -> f32 { return ${K$6("clear")}; }
+fn rDayGlassClear() -> f32 { return ${K$7("clear")}; }
 fn rDayGlassFarRad(rad: vec3f) -> vec3f {
   let a = max(rDayGlassK.x, rDayGlassK.y);
   if (a <= 0.0) { return rad; }
   return rDayGlassFOpen(rad, reflect(rDayGlassV.xyz, rDayGlassN), a, rDayGlassPane.y);
 }
-fn rDayGlassEven(e: f32) -> f32 { return mix(e, ${K$6("evenCoat")}, rDayGlassK.y); }
+fn rDayGlassEven(e: f32) -> f32 { return mix(e, ${K$7("evenCoat")}, rDayGlassK.y); }
 /** Gain on mirrored light of radiance l. */
 fn rDayGlassGain(l: f32) -> f32 {
   let dark = rDayGlassFDark(l);
-  let v = 1.0 + (rDayGlassPane.x - 0.5) * 2.0 * ${K$6("vary")} * rDayGlassPane.z * max(rDayGlassK.x, rDayGlassK.y);
-  let g = mix(mix(1.0, mix(${K$6("gainShade")}, ${K$6("gain")}, rDayGlassK.z), rDayGlassK.x), ${K$6("gainCoat")}, rDayGlassK.y);
+  let v = 1.0 + (rDayGlassPane.x - 0.5) * 2.0 * ${K$7("vary")} * rDayGlassPane.z * max(rDayGlassK.x, rDayGlassK.y);
+  let g = mix(mix(1.0, mix(${K$7("gainShade")}, ${K$7("gain")}, rDayGlassK.z), rDayGlassK.x), ${K$7("gainCoat")}, rDayGlassK.y);
   return v * mix(1.0, g, dark);
 }
-fn rDayGlassTop() -> f32 { return mix(mix(1.0, mix(1.2, ${K$6("top")}, rDayGlassK.z), rDayGlassK.x), ${K$6("topCoat")}, rDayGlassK.y); }
+fn rDayGlassTop() -> f32 { return mix(mix(1.0, mix(1.2, ${K$7("top")}, rDayGlassK.z), rDayGlassK.x), ${K$7("topCoat")}, rDayGlassK.y); }
 fn rDayGlassTint(c: vec3f) -> vec3f { return c * mix(vec3f(1.0), vec3f(0.9, 1.0, 1.1), rDayGlassK.y); }
 fn rDayGlassPass(t: f32, up: bool) -> f32 {
-  let more = select(mix(1.2, ${K$6("inside")}, rDayGlassK.z), 1.0, up);
-  return mix(t, max(t, ${K$6("keep")}) * more, rDayGlassK.x) * (1.0 - 0.4 * rDayGlassK.y);
+  let more = select(mix(1.2, ${K$7("inside")}, rDayGlassK.z), 1.0, up);
+  return mix(t, max(t, ${K$7("keep")}) * more, rDayGlassK.x) * (1.0 - 0.4 * rDayGlassK.y);
 }
-fn rDayGlassKnee(up: bool) -> f32 { return select(mix(1.0, mix(1.2, ${K$6("inside")}, rDayGlassK.z), rDayGlassK.x), 1.0, up); }
+fn rDayGlassKnee(up: bool) -> f32 { return select(mix(1.0, mix(1.2, ${K$7("inside")}, rDayGlassK.z), rDayGlassK.x), 1.0, up); }
 `;
 }));
 // ultra/r-daygrade-glass.js
@@ -27350,7 +27360,7 @@ fn toRGB(k: vec3f) -> vec3f {
 }
 fn reach(o: vec3f, l: f32) -> f32 { let d = o - l; return max(max(peak(d) / max(1.0 - l, 1e-5), -low(d) / max(l, 1e-5)), 1e-5); }
 fn tone(s: f32) -> f32 {
-  let x = saturate((s - ${fl$28(FROM$1)}) / ${fl$28(SPAN$4)}) * ${fl$28(STEPS$4 - 1)}; let i = min(u32(x), ${STEPS$4 - 2}u);
+  let x = saturate((s - ${fl$28(FROM$1)}) / ${fl$28(SPAN$4)}) * ${fl$28(STEPS$5 - 1)}; let i = min(u32(x), ${STEPS$5 - 2}u);
   return mix(curve[i], curve[i + 1u], x - f32(i));
 }
 fn show(rgb: vec3f) -> vec3f {
@@ -27387,10 +27397,10 @@ fn show(rgb: vec3f) -> vec3f {
 function camTable(G, C = CAM) {
 	const P = G.compute("rpost-cam-bake", bakeWGSL$1(C));
 	return () => {
-		const d = G.d, n = TABLE$1.n, f = camCurve(C.curve), data = new Float32Array(STEPS$4);
-		for (let i = 0; i < STEPS$4; i++) data[i] = f(FROM$1 + SPAN$4 * i / (STEPS$4 - 1));
+		const d = G.d, n = TABLE$1.n, f = camCurve(C.curve), data = new Float32Array(STEPS$5);
+		for (let i = 0; i < STEPS$5; i++) data[i] = f(FROM$1 + SPAN$4 * i / (STEPS$5 - 1));
 		const buf = d.createBuffer({
-			size: STEPS$4 * 4,
+			size: STEPS$5 * 4,
 			usage: 136
 		});
 		d.queue.writeBuffer(buf, 0, data);
@@ -27414,7 +27424,7 @@ function camTable(G, C = CAM) {
 		return view;
 	};
 }
-var CAM, TABLE$1, decode$7, STEPS$4, SPAN$4, FROM$1, dir$1, v2$8, tableLookup;
+var CAM, TABLE$1, decode$7, STEPS$5, SPAN$4, FROM$1, dir$1, v2$8, tableLookup;
 var init_r_post_cam = __esmMin((() => {
 	init_shade_gpu();
 	init_r_post_look();
@@ -27463,7 +27473,7 @@ var init_r_post_cam = __esmMin((() => {
 		v /= 255;
 		return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 	};
-	STEPS$4 = 512, SPAN$4 = 24, FROM$1 = -14;
+	STEPS$5 = 512, SPAN$4 = 24, FROM$1 = -14;
 	dir$1 = (d) => `vec2f(${fl$28(Math.cos(d * Math.PI / 180))}, ${fl$28(Math.sin(d * Math.PI / 180))})`;
 	v2$8 = (a) => `vec2f(${a.map(fl$28).join(", ")})`;
 	/** WGSL that maps exposed colour to table coordinates. */
@@ -27497,7 +27507,7 @@ fn toRGB(k: vec3f) -> vec3f {
 }
 fn reach(o: vec3f, l: f32) -> f32 { let d = o - l; return max(max(peak(d) / max(1.0 - l, 1e-5), -low(d) / max(l, 1e-5)), 1e-5); }
 fn tone(s: f32) -> f32 {
-  let x = saturate((s - ${fl$28(FROM)}) / ${fl$28(SPAN$3)}) * ${fl$28(STEPS$3 - 1)}; let i = min(u32(x), ${STEPS$3 - 2}u);
+  let x = saturate((s - ${fl$28(FROM)}) / ${fl$28(SPAN$3)}) * ${fl$28(STEPS$4 - 1)}; let i = min(u32(x), ${STEPS$4 - 2}u);
   return mix(curve[i], curve[i + 1u], x - f32(i));
 }
 fn tone1(v: f32) -> f32 { return tone(log2(max(v, 1e-7)) - ${fl$28(GREY$1)}); }
@@ -27546,10 +27556,10 @@ fn show(rgb: vec3f) -> vec3f {
 function dayTable(G, C = LOOK$17) {
 	const P = G.compute("rdaygrade-bake", bakeWGSL(C));
 	return () => {
-		const d = G.d, n = TABLE$1.n, f = camCurve(C.curve), data = new Float32Array(STEPS$3);
-		for (let i = 0; i < STEPS$3; i++) data[i] = f(FROM + SPAN$3 * i / (STEPS$3 - 1));
+		const d = G.d, n = TABLE$1.n, f = camCurve(C.curve), data = new Float32Array(STEPS$4);
+		for (let i = 0; i < STEPS$4; i++) data[i] = f(FROM + SPAN$3 * i / (STEPS$4 - 1));
 		const buf = d.createBuffer({
-			size: STEPS$3 * 4,
+			size: STEPS$4 * 4,
 			usage: 136
 		});
 		d.queue.writeBuffer(buf, 0, data);
@@ -27614,7 +27624,7 @@ function bodyShare(env, app) {
 	const wet = Math.max(0, env.rain || 0, env.snow || 0, env.storm || 0);
 	return t * t * (3 - 2 * t) * Math.max(0, 1 - wet * 5);
 }
-var LOOK$17, STEPS$3, SPAN$3, FROM, dir, v2$7, merge, active, dayChain, bodyLeafWGSL, bodyLeaf, bodyWGSL;
+var LOOK$17, STEPS$4, SPAN$3, FROM, dir, v2$7, merge, active, dayChain, bodyLeafWGSL, bodyLeaf, bodyWGSL;
 var init_r_daygrade_look = __esmMin((() => {
 	init_shade_gpu();
 	init_r_post_look();
@@ -27695,7 +27705,7 @@ var init_r_daygrade_look = __esmMin((() => {
 		sunStops: .05,
 		leafStops: -.3
 	};
-	STEPS$3 = 512, SPAN$3 = 24, FROM = -14;
+	STEPS$4 = 512, SPAN$3 = 24, FROM = -14;
 	dir = (d) => `vec2f(${fl$28(Math.cos(d * Math.PI / 180))}, ${fl$28(Math.sin(d * Math.PI / 180))})`;
 	v2$7 = (a) => `vec2f(${a.map(fl$28).join(", ")})`;
 	merge = (a0,a1)=>{return (__bc41.h=1,__bc41.c[0])(a0,a1)};
@@ -27783,19 +27793,19 @@ fn rlookBody(p: vec2i) -> f32 {
 * Indices are relative to the first row. Returns { rows, mask } or null.
 */
 function expand$1(a0){return (__bc41.h=1,__bc41.c[1])(a0)}
-var MAGIC, Q, LEAD$2, NONE$16, MINOR, cellHash, pair$1, BAR;
+var MAGIC, Q, LEAD$2, NONE$19, MINOR, cellHash, pair$1, BAR;
 var init_r_glass_frames = __esmMin((() => {
 	MAGIC = 827082578;
 	/** Bars are kept in steps of 1 cm from 0.2 m before the corner, in 11 bits; the twelfth marks a minor bar. */
-	Q = .01, LEAD$2 = .2, NONE$16 = 2047, MINOR = 2048;
-	NONE$16 * Q - 2 * LEAD$2;
+	Q = .01, LEAD$2 = .2, NONE$19 = 2047, MINOR = 2048;
+	NONE$19 * Q - 2 * LEAD$2;
 	/** The same hash as rglCell in r-glass-landmark.js. */
 	cellHash = (a0,a1,a2,a3)=>{return (__bc41.h=1,__bc41.c[2])(a0,a1,a2,a3)};
 	pair$1 = (a0,a1)=>{return (__bc41.h=1,__bc41.c[3])(a0,a1)};
 	BAR = {
 		Q,
 		LEAD: LEAD$2,
-		NONE: NONE$16,
+		NONE: NONE$19,
 		MINOR
 	};
 
@@ -27862,7 +27872,7 @@ function landmarkShops(ctx, code, F) {
     frame = max(rglCover(dm.x, bw, 0.05, fp.x), rglCover(dm.y, R.open.w - R.open.y, 0.05, fp.y));`);
 	sub(`let pw = select(1.6, 1.2, upper);
   let ph = shopsH(vec2f(floor(s.uv.x / pw), R.seed));
-  let pl = vec2f(fract(s.uv.x / pw) * 2.0 - 1.0, (s.uv.y - (R.open.y + R.open.w) * 0.5) / max(R.open.w - R.open.y, 0.5));`, `let ph = mix(vec3f(0.5), shopsH(vec2f(R.seed, 61.0)), vec3f(${K$5("lean")}, ${K$5("lean")}, 1.0));
+  let pl = vec2f(fract(s.uv.x / pw) * 2.0 - 1.0, (s.uv.y - (R.open.y + R.open.w) * 0.5) / max(R.open.w - R.open.y, 0.5));`, `let ph = mix(vec3f(0.5), shopsH(vec2f(R.seed, 61.0)), vec3f(${K$6("lean")}, ${K$6("lean")}, 1.0));
   let pl = (s.uv - (R.open.xy + R.open.zw) * 0.5) / max(R.open.zw - R.open.xy, vec2f(0.5)) * vec2f(2.0, 1.0);`);
 	sub(/var nz = vec3f\(0\.0\);\n\s*if \(high\) \{ nz = shopsTex4\([^\n]*\n/, "let nz = vec3f(0.0);\n");
 	sub(" + nz.xy * 0.006)", ")");
@@ -27895,12 +27905,12 @@ function landmarkHook(hook, code, on) {
 /** rDaySurfMirror's weight: smooth glazing on family 96 keeps its reflection. */
 function landmarkMirror(ctx, code) {
 	if (!rglassOn$1(ctx?.Q)) return code;
-	return code.replace("var w = select(0.0, 1.0, fam == 96u);", `var w = select(0.0, 1.0, fam == 96u && (rough > ${K$5("smooth")} || s.metal > 0.5));`);
+	return code.replace("var w = select(0.0, 1.0, fam == 96u);", `var w = select(0.0, 1.0, fam == 96u && (rough > ${K$6("smooth")} || s.metal > 0.5));`);
 }
 /** r-mat's guess for family 96 leaves smooth glazing as authored. */
 function landmarkMat(ctx, code) {
 	if (!rglassOn$1(ctx?.Q)) return code;
-	return code.replace("if (matSkip || !matMine(s)) { return s; }", `if (matSkip || !matMine(s) || (f == 96u && s.rough <= ${K$5("smooth")} && s.metal < 0.5)) { return s; }`);
+	return code.replace("if (matSkip || !matMine(s)) { return s; }", `if (matSkip || !matMine(s) || (f == 96u && s.rough <= ${K$6("smooth")} && s.metal < 0.5)) { return s; }`);
 }
 /**
 * r-mat's overlay files smooth glazing of family 96 under enamel or panel and roughens it. Such rows get their
@@ -27911,7 +27921,7 @@ function landmarkRows(a0,a1,a2,a3,a4,a5,a6){return (__bc44.h=1,__bc44.c[1])(a0,a
 function landmarkHero(code) {
 	return code.replace("rough = max(rough, min(0.12 + px * 6.0, 0.45));", "rough = max(rough, select(min(0.12 + px * 6.0, 0.45), 0.0, r2.w > 0.5 && s.family == 161u));");
 }
-var fl$18, LANDMARK$1, K$5, ramp$1, cover$2, frames$1;
+var fl$18, LANDMARK$1, K$6, ramp$1, cover$2, frames$1;
 var init_r_glass_landmark = __esmMin((() => {
 	init_r_glass_frames();
 	fl$18 = (a0)=>{return (__bc44.h=1,__bc44.c[2])(a0)};
@@ -27934,18 +27944,18 @@ var init_r_glass_landmark = __esmMin((() => {
 		/** Roughness below which a non-metal surface of family 96 counts as glazing. */
 		smooth: .1
 	};
-	K$5 = (k) => fl$18(LANDMARK$1[k]);
+	K$6 = (k) => fl$18(LANDMARK$1[k]);
 	ramp$1 = (k, x) => `smoothstep(${fl$18(LANDMARK$1[k][0])}, ${fl$18(LANDMARK$1[k][1])}, ${x})`;
 	cover$2 = `
 /** Half width drawn for a bar of half width hw in a pixel px wide, and the strength it keeps. */
 fn rglPen(hw: f32, px: f32) -> vec2f {
   let wide = max(hw, px * ${fl$18(LANDMARK$1.wide / 2)});
-  return vec2f(wide, mix(1.0, hw / wide, ${K$5("conserve")}));
+  return vec2f(wide, mix(1.0, hw / wide, ${K$6("conserve")}));
 }
 /** Share of a pixel px metres wide covered e metres from the centre of a bar. gap: metres to the next bar. */
 fn rglCover(e: f32, gap: f32, w: f32, px: f32) -> f32 {
   let pen = rglPen(w * 0.5, px);
-  return mix(saturate(w / gap), saturate((pen.x - e) / (px * ${K$5("soft")}) + 0.5) * pen.y, ${ramp$1("crowd", "gap / px")});
+  return mix(saturate(w / gap), saturate((pen.x - e) / (px * ${K$6("soft")}) + 0.5) * pen.y, ${ramp$1("crowd", "gap / px")});
 }
 /** Metres a pixel covers across and up an upright pane. */
 fn rglFoot(V: vec3f, N: vec3f, dist: f32) -> vec2f {
@@ -27962,13 +27972,13 @@ var<private> rglPlane: vec2f;
 fn rglBars(t: vec4f, x: f32, w: f32, px: f32, gap: f32, less: f32) -> f32 {
   let hi = floor(t / 4096.0);
   let pen = rglPen(w * 0.5, px);
-  let keep = mix(${K$5("faint")}, 1.0, ${ramp$1("thin", "gap / px")});
+  let keep = mix(${K$6("faint")}, 1.0, ${ramp$1("thin", "gap / px")});
   var c = 0.0;
   for (var i = 0; i < 2; i++) {
     let q = select(hi, t - hi * 4096.0, i == 0);
     let m = step(vec4f(${fl$18(BAR.MINOR)}), q); let b = q - m * ${fl$18(BAR.MINOR)};
     let e = abs(b * ${fl$18(BAR.Q)} - ${fl$18(BAR.LEAD)} - x) + step(vec4f(${fl$18(BAR.NONE)}), b) * 50.0;
-    let l = saturate((pen.x - e) / (px * ${K$5("soft")}) + 0.5) * (1.0 - m * (1.0 - keep));
+    let l = saturate((pen.x - e) / (px * ${K$6("soft")}) + 0.5) * (1.0 - m * (1.0 - keep));
     c = max(c, max(max(l.x, l.y), max(l.z, l.w)));
   }
   return mix(saturate(w / gap), c * pen.y, ${ramp$1("crowd", "gap / (px * (1.0 - less * (1.0 - keep)))")});
@@ -27998,7 +28008,7 @@ fn rglFind(p: vec3f, n: vec3f) {
     let s = q - vec2f(dot(V.xz, T), V.y) * (f32(m >> 16u) * 0.001 / max(abs(dot(V.xz, nn)), 0.25));
     var open = 1.0;
     for (var j = 0u; j < 2u; j++) { open *= 1.0 - rglBars(R[2u + j], s[j], w[j], px[j], R[5][j], R[5][j + 2u]); }
-    rglFrame = vec4f(min(R[4].rgb * ${K$5("gain")}, vec3f(0.85)), (1.0 - open) * on);
+    rglFrame = vec4f(min(R[4].rgb * ${K$6("gain")}, vec3f(0.85)), (1.0 - open) * on);
     rglPlane = nn * sign(side);
     return;
   }
@@ -28583,7 +28593,7 @@ function createTargets(Q, plugs, drop, passes) {
 		}
 	};
 }
-var STAGES$2, HDR, bytes$1, dim, Aliases, key$2;
+var STAGES$2, HDR, bytes$1, dim, Aliases, key$3;
 var init_targets = __esmMin((() => {
 	init_shade_gpu();
 	STAGES$2 = [
@@ -28734,7 +28744,7 @@ var init_targets = __esmMin((() => {
 					o,
 					label,
 					kind,
-					key: key$2(o),
+					key: key$3(o),
 					held: [],
 					holder: null,
 					call: -1,
@@ -28839,7 +28849,7 @@ var init_targets = __esmMin((() => {
 				w,
 				h,
 				format,
-				key: key$2({
+				key: key$3({
 					w,
 					h,
 					format
@@ -29067,7 +29077,7 @@ var init_targets = __esmMin((() => {
 				o: this.tex0("image" + this.images.length, this.w, this.h, HDR),
 				label: "image" + this.images.length,
 				kind: "spare",
-				key: key$2({
+				key: key$3({
 					w: this.w,
 					h: this.h,
 					format: HDR
@@ -29269,7 +29279,7 @@ var init_targets = __esmMin((() => {
 			};
 		}
 	};
-	key$2 = (o) => `${o.w}x${o.h}:${o.format}`;
+	key$3 = (o) => `${o.w}x${o.h}:${o.format}`;
 }));
 /** The interface in WGSL. Needs rEnv's accessors, shU and shLum. Without E every term stays at home. */
 function hoursWGSL(a0,b0=void 0,b1=void 0){return (__bc66.h=1,__bc66.c[1])(a0,b0,b1)}
@@ -29764,10 +29774,10 @@ var init_r_glass_film = __esmMin((() => {
 function surveyKey(a0){return (__bc1.h=1,__bc1.c[0])(a0)}
 /** The same, blind to where pieces are stored, so that repacking a layer keeps its survey. */
 function contentKey(a0){return (__bc1.h=1,__bc1.c[1])(a0)}
-var flagsOf, NONE$15, libOf$1, text$1;
+var flagsOf, NONE$18, libOf$1, text$1;
 var init_first2_key = __esmMin((() => {
 	flagsOf = (f) => f >>> 16 ? f & 65407 : f;
-	NONE$15 = {};
+	NONE$18 = {};
 	libOf$1 = (a0)=>{return (__bc1.h=1,__bc1.c[2])(a0)};
 	text$1 = (mix, s) => {
 		for (let i = 0; i < s.length; i++) mix(s.charCodeAt(i));
@@ -30347,8 +30357,9 @@ async function glassShops(make, ctx) {
 	const G = Object.create(ctx.G);
 	G.upload = (label, w, h, format, data, ...rest) => {
 		if (label !== "shops-rows") return ctx.G.upload(label, w, h, format, data, ...rest);
-		T = glassTable(ctx.Q, data, h, V, F);
-		return ctx.G.upload(label, w, T.lines, format, T.table, ...rest);
+		const t = glassTable(ctx.Q, data, h, V, F);
+		T = { frames: t.frames };
+		return ctx.G.upload(label, w, t.lines, format, t.table, ...rest);
 	};
 	made$1 = null;
 	const p = await make(Object.assign(Object.create(ctx), { G }));
@@ -30732,7 +30743,7 @@ fn uKeep(code: u32, px: vec2f) -> bool {`);
 /** Tree clearing for an engine configured as `o`. engine-core.js and render.js call into what this returns. */
 function trunks(app, o) {
 	const { spans, height, materials } = app.embedded && o.fade ? kits(app.layers) : { spans: [] };
-	if (!spans.length) return NONE$14;
+	if (!spans.length) return NONE$17;
 	const sw = app.switch?.("wtrunk") ?? { on: true };
 	const S = stems(height), U = /* @__PURE__ */ new Float32Array(8), was = (/* @__PURE__ */ new Float32Array(8)).fill(NaN), stem = U.subarray(4), ease = trunkEase(app);
 	const T = app.trunks = {
@@ -30803,7 +30814,7 @@ function trunks(app, o) {
 		}
 	};
 }
-var AIM$2, FARTHEST$1, SOFT$4, GIRTH, CODE$3, smooth$19, swap$17, leafy, inKit, TAKE$1, NONE$14;
+var AIM$2, FARTHEST$1, SOFT$4, GIRTH, CODE$3, smooth$19, swap$17, leafy, inKit, TAKE$1, NONE$17;
 var init_wtrunk = __esmMin((() => {
 	init_format();
 	init_render_cull();
@@ -30830,7 +30841,7 @@ var init_wtrunk = __esmMin((() => {
 	inKit = (spans) => `fn tkTree(m: u32) -> bool { return ${spans.map(([a, b]) => `(m >= ${a}u && m < ${b}u)`).join(" || ")}; }`;
 	/** Hands a fragment's place and material to the fade test. `cutShape` in ufast-plan.js lets it pass. */
 	TAKE$1 = "tkAt = vec4f(o.pos, f32(o.id.x)); ";
-	NONE$14 = {
+	NONE$17 = {
 		cull: (s) => s,
 		draw: (s) => s,
 		knobs() {},
@@ -31594,7 +31605,7 @@ function twinCuts(app, codeOf, info) {
 			let pick = null;
 			for (const S of solid) {
 				if (S.frame !== C.frame || S.desc.layout !== C.desc.layout || !C.fams.every((x) => S.fams.includes(x))) continue;
-				if (S.fams.length !== C.fams.length && live$2(S.code) - live$2(C.code) > GROW$1 * (size(S.fams) ?? 2e4)) continue;
+				if (S.fams.length !== C.fams.length && live$2(S.code) - live$2(C.code) > GROW$2 * (size(S.fams) ?? 2e4)) continue;
 				pick = S;
 				break;
 			}
@@ -31641,10 +31652,10 @@ function twinCuts(app, codeOf, info) {
 		return make.call(this, desc);
 	};
 }
-var GROW$1, TAG$5, body$3, live$2;
+var GROW$2, TAG$5, body$3, live$2;
 var init_first3_twin = __esmMin((() => {
 	init_ufast_wgsl();
-	GROW$1 = .05;
+	GROW$2 = .05;
 	TAG$5 = /\/\/fams:([\d,]+);/;
 	body$3 = (code, name) => {
 		const m = new RegExp(`@fragment\\s+fn\\s+${name}\\s*(\\((?:[^()]|\\([^()]*\\))*\\)\\s*->[^{]*)\\{([\\s\\S]*?)\\n\\}`).exec(code);
@@ -32257,19 +32268,19 @@ function needs$2(M, f, p) {
 	for (const s of flat(ast.list)) {
 		const t = text(M, s);
 		if (fxOf(M, t).size && s.k !== "if") break;
-		if (s.k === "decl" && !has$3(t, p)) {
+		if (s.k === "decl" && !has$4(t, p)) {
 			out += t;
 			continue;
 		}
 		if (s.k === "ret") {
-			if (!has$3(t, p)) {
+			if (!has$4(t, p)) {
 				out += "return false;\n";
 				decides = true;
 			}
 			break;
 		}
-		if (s.k === "if" && !s.no && ends(s.yes) && !has$3(str(M, s.c), p) && !fxOf(M, str(M, s.c)).size) {
-			const r = has$3(t, p);
+		if (s.k === "if" && !s.no && ends(s.yes) && !has$4(str(M, s.c), p) && !fxOf(M, str(M, s.c)).size) {
+			const r = has$4(t, p);
 			if (!r) decides = true;
 			out += `if ${str(M, s.c)} { return ${r}; }\n`;
 			continue;
@@ -32278,10 +32289,10 @@ function needs$2(M, f, p) {
 	}
 	return decides ? out + "return true;\n" : null;
 }
-var has$3, DERIV, callsIn, fxOf, below, weight, zero, subst, text, flat, ends, assigns;
+var has$4, DERIV, callsIn, fxOf, below, weight, zero, subst, text, flat, ends, assigns;
 var init_ufast_base = __esmMin((() => {
 	init_ufast_wgsl();
-	has$3 = (a0,a1)=>{return (__bc67.h=1,__bc67.c[6])(a0,a1)};
+	has$4 = (a0,a1)=>{return (__bc67.h=1,__bc67.c[6])(a0,a1)};
 	DERIV = /\b(dpdx|dpdy|fwidth)\w*\s*\(|\btextureSample(Bias|Compare)?\s*\(/;
 	callsIn = (a0,a1)=>{return (__bc67.h=1,__bc67.c[7])(a0,a1)};
 	fxOf = (a0,a1)=>{return (__bc67.h=1,__bc67.c[8])(a0,a1)};
@@ -32328,7 +32339,7 @@ function survey$2(piece) {
 		R[c + 1] = w;
 		const o = c * 12;
 		if ((su[o + 7] & 3) > 1) continue;
-		const f = su[o + 4], e = f + whole$2(su[o + 5]), base = su[o + 6];
+		const f = su[o + 4], e = f + whole$3(su[o + 5]), base = su[o + 6];
 		if (e > si.length) return false;
 		let prev = -1;
 		for (let i = f; i < e; i += 3) {
@@ -32399,7 +32410,7 @@ function splitBy(piece, matBase, of, passes, groups) {
 				if (nm + 2 > mixed$1.length) mixed$1 = grow$1(mixed$1, nm + 2);
 				mixed$1[nm++] = c;
 				mixed$1[nm++] = mask;
-				moreI += whole$2(su[c * 12 + 5]);
+				moreI += whole$3(su[c * 12 + 5]);
 				moreC += bitsIn(mask) - 1;
 			}
 		}
@@ -32414,13 +32425,13 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
 	const ib = (si.length + moreI) * 4, cb = su.byteLength + moreC * 48;
 	const fixed = 80 + pad(V.bytes) + pad(N.bytes), end = fixed + pad(ib) + pad(cb);
 	let out, vo = 80, io, co, no;
-	if (lend && end <= MOST$13) {
+	if (lend && end <= MOST$14) {
 		if (piece === lent && end <= shared$1.byteLength) {
 			held$5 = grow$1(held$5, su.length);
 			held$5.set(su);
 			su = held$5.subarray(0, su.length);
 		} else {
-			if (end > shared$1.byteLength) shared$1 = new ArrayBuffer(Math.min(MOST$13, pad(Math.max(end * 1.25, 1 << 20))));
+			if (end > shared$1.byteLength) shared$1 = new ArrayBuffer(Math.min(MOST$14, pad(Math.max(end * 1.25, 1 << 20))));
 			const u8 = new Uint8Array(shared$1);
 			u8.set(new Uint8Array(buf, V.off, V.bytes), vo);
 			if (N.bytes) u8.set(new Uint8Array(buf, N.off, N.bytes), vo + pad(V.bytes));
@@ -32478,7 +32489,7 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
 		}
 		if (c === nc) break;
 		from = c + 1;
-		const o = c * 12, a = R[c + 1], z = R[c + 2], stop = su[o + 4] + whole$2(su[o + 5]);
+		const o = c * 12, a = R[c + 1], z = R[c + 2], stop = su[o + 4] + whole$3(su[o + 5]);
 		for (let r = a; r < z; r += 2) size[memo$1[R[r]]] += (r + 2 < z ? R[r + 3] : stop) - R[r + 1];
 		for (let mask = mixed$1[j + 1]; mask; mask &= mask - 1) {
 			const g = 31 - Math.clz32(mask & -mask), t = k * 12;
@@ -32510,10 +32521,10 @@ function write(piece, su, R, len, nm, moreI, moreC, lend) {
 	}
 	return res;
 }
-var MOST$13, grow$1, pad, whole$2, bitsIn, now, next, nowLen, shared$1, lent, memo$1, asked$3, size, mixed$1, held$5;
+var MOST$14, grow$1, pad, whole$3, bitsIn, now, next, nowLen, shared$1, lent, memo$1, asked$3, size, mixed$1, held$5;
 var init_ufast_split = __esmMin((() => {
 	init_format();
-	MOST$13 = 16 << 20;
+	MOST$14 = 16 << 20;
 	grow$1 = (a, n) => {
 		if (n <= a.length) return a;
 		const x = new a.constructor(Math.max(n, a.length * 2));
@@ -32521,7 +32532,7 @@ var init_ufast_split = __esmMin((() => {
 		return x;
 	};
 	pad = (n) => n + 15 & -16;
-	whole$2 = (n) => n - n % 3;
+	whole$3 = (n) => n - n % 3;
 	bitsIn = (k) => {
 		k -= k >> 1 & 0x55555555;
 		k = (k & 858993459) + (k >> 2 & 858993459);
@@ -34184,7 +34195,7 @@ function join$3(a0,a1,a2,b0=void 0){return (__bc37.h=1,__bc37.c[2])(a0,a1,a2,b0)
 * a list of { at, g } where `at` indexes `groups` and g holds only the families drawn that way.
 */
 function arrange(a0,a1,a2,a3){return (__bc37.h=1,__bc37.c[3])(a0,a1,a2,a3)}
-var ROOTS$1, famOf$10, SHADE$2, PER$2, TOTAL, GROW, LEAST$2, PEAK, list, union;
+var ROOTS$1, famOf$10, SHADE$2, PER$2, TOTAL, GROW$1, LEAST$2, PEAK, list, union;
 var init_first2_plan = __esmMin((() => {
 	init_ufast_wgsl();
 	init_ufast_plan();
@@ -34197,7 +34208,7 @@ var init_first2_plan = __esmMin((() => {
 	famOf$10 = (f) => typeof f === "number" ? f & 255 : FAMILY$4[f ?? "standard"] ?? 0;
 	SHADE$2 = 5;
 	PER$2 = .06, TOTAL = .12;
-	GROW = .25;
+	GROW$1 = .25;
 	LEAST$2 = 5e-4;
 	PEAK = .1;
 	list = (s) => [...s].sort((a, b) => a - b);
@@ -34209,8 +34220,8 @@ var init_first2_plan = __esmMin((() => {
 /** `src` with slBlend drawing only `fams`, or with `rest` everything but them. */
 function only(src, fams, rest) {
 	const i = src.indexOf("@fragment fn slBlend("), j = src.indexOf(ANCHOR, i);
-	const test = `if (${rest ? "" : "!"}hqIn(${KIND$11} & 255u)) { discard; }\n  `;
-	return `${src.slice(0, i)}${within$5(fams)}${src.slice(i, j)}${test}${src.slice(j)}`;
+	const test = `if (${rest ? "" : "!"}hqIn(${KIND$12} & 255u)) { discard; }\n  `;
+	return `${src.slice(0, i)}${within$6(fams)}${src.slice(i, j)}${test}${src.slice(j)}`;
 }
 /**
 * ctx: { make, module, track, full }. `code(g, plain)` gives the source of a specialization, with `plain` without
@@ -34219,7 +34230,7 @@ function only(src, fams, rest) {
 * Returns { job, add(f), flush(), pipes() }.
 */
 function blender(desc, ctx, fams, spec, code, info, body, keep = false, fit = null) {
-	const most = narrowable(body) ? MOST$12 : 1;
+	const most = narrowable(body) ? MOST$13 : 1;
 	const made = /* @__PURE__ */ new Map();
 	const build = (src) => {
 		let p = made.get(src);
@@ -34324,13 +34335,13 @@ function blender(desc, ctx, fams, spec, code, info, body, keep = false, fit = nu
 		pipes: () => now
 	};
 }
-var KIND$11, ANCHOR, MOST$12, within$5, narrowable;
+var KIND$12, ANCHOR, MOST$13, within$6, narrowable;
 var init_hangqueue_blend = __esmMin((() => {
 	init_hangqueue_plan();
-	KIND$11 = "slTab[SL_MAT + o.id.x * 4u + 1u].w";
+	KIND$12 = "slTab[SL_MAT + o.id.x * 4u + 1u].w";
 	ANCHOR = "let s = slSurf(o, f, dx, dy, px, py);";
-	MOST$12 = 4;
-	within$5 = (fams) => {
+	MOST$13 = 4;
+	within$6 = (fams) => {
 		const w = new Array(8).fill(0);
 		for (const f of fams) w[f >> 5] = (w[f >> 5] | 1 << (f & 31)) >>> 0;
 		return `var<private> hqTab: array<u32, 8> = array<u32, 8>(${w.map((x) => `${x}u`).join(", ")});\nfn hqIn(f: u32) -> bool { return ((hqTab[f >> 5u] >> (f & 31u)) & 1u) != 0u; }\n`;
@@ -34338,7 +34349,7 @@ var init_hangqueue_blend = __esmMin((() => {
 	/** Whether `src` has the slBlend that `only` can narrow. */
 	narrowable = (src) => {
 		const i = src.indexOf("@fragment fn slBlend(");
-		return i >= 0 && src.indexOf(ANCHOR, i) > i && src.includes(KIND$11);
+		return i >= 0 && src.indexOf(ANCHOR, i) > i && src.includes(KIND$12);
 	};
 }));
 // ultra/hangkernels-known.js
@@ -34464,7 +34475,7 @@ function params(app, M, fams) {
 		const l = listOf(g);
 		note.params = l.length;
 		if (!l.length) return g;
-		if (l.length > MOST$11) {
+		if (l.length > MOST$12) {
 			drop("too many params");
 			return g;
 		}
@@ -34547,7 +34558,7 @@ function params(app, M, fams) {
 		}
 	};
 }
-var ROOTS, MOST$11, LATE$1, WRITES, famOf$9, paramOf, kindOf$5, asked$2;
+var ROOTS, MOST$12, LATE$1, WRITES, famOf$9, paramOf, kindOf$5, asked$2;
 var init_hangkernels = __esmMin((() => {
 	init_format();
 	init_first2_key();
@@ -34556,7 +34567,7 @@ var init_hangkernels = __esmMin((() => {
 	init_ufast_wgsl();
 	init_hangkernels_known();
 	ROOTS = ["surface", "light"];
-	MOST$11 = 128;
+	MOST$12 = 128;
 	LATE$1 = 2;
 	WRITES = /\.\s*param\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\+\+|--)|(?<!&)&\s*\(?\*?[\w.()]*\.\s*param\b|\bSurf\s*\(|\bvar\s+\w+\s*:\s*Surf\s*;/g;
 	famOf$9 = (a0)=>{return (__bc38.h=1,__bc38.c[2])(a0)};
@@ -35261,7 +35272,7 @@ function lawn(M, S, o) {
 	return {
 		code: `${extra}
 fn lnEval(s: Surf, px: vec2f) -> ShOut {
-  ${HEAD$13}
+  ${HEAD$14}
   let n = normalize(s.n);
   ${o.emis ? `let alb = max(s.albedo, vec3f(0.0));
   if (max(alb.r, max(alb.g, alb.b)) <= 0.0 && max(s.emis.r, max(s.emis.g, s.emis.b)) > 0.0) { return ShOut(${air("s.emis")}, shMatte(SH_UNLIT, 0.0)); }` : ""}
@@ -35277,7 +35288,7 @@ fn lnEval(s: Surf, px: vec2f) -> ShOut {
 	};
 }
 function core$4(a0,a1,a2){return (__bc7.h=1,__bc7.c[1])(a0,a1,a2)}
-var KNOWN$3, LAWN, lawnReads, BUILTIN, lawnCol, statements, FINAL, hasFinal, isLawn, MIXED, isTrace, cutoff$1, HEAD$13;
+var KNOWN$3, LAWN, lawnReads, BUILTIN, lawnCol, statements, FINAL, hasFinal, isLawn, MIXED, isTrace, cutoff$1, HEAD$14;
 var init_lean_core = __esmMin((() => {
 	init_lean_wgsl();
 	init_lean_look();
@@ -35358,7 +35369,7 @@ var init_lean_core = __esmMin((() => {
 	*      level (faces up), lite (one-tap reflections), amb (lean ambient), air, sun (lean sources or null) }
 	* Returns { code, notes }.
 	*/
-	HEAD$13 = `let rel = s.pos - shU.eye.xyz; let dist = length(rel); let V = -rel / max(dist, 1e-4);
+	HEAD$14 = `let rel = s.pos - shU.eye.xyz; let dist = length(rel); let V = -rel / max(dist, 1e-4);
   let depth = -(shU.view[0].z * s.pos.x + shU.view[1].z * s.pos.y + shU.view[2].z * s.pos.z + shU.view[3].z);`;
 
 ;__bcr[9]=1;
@@ -35369,7 +35380,7 @@ function freeze(a0,a1,a2,b0=void 0){return (__bc6.h=1,__bc6.c[0])(a0,a1,a2,b0)}
 /** Inlines parameterless predicates that became constant. */
 function settle$1(a0){return (__bc6.h=1,__bc6.c[1])(a0)}
 /** The values `freeze` relied on. */
-function stamp$2(U, gi, used) {
+function stamp$1(U, gi, used) {
 	const a = used.map((i) => U[i]);
 	if (gi) for (const i of [
 		3,
@@ -35445,11 +35456,11 @@ fn lnTex(t: u32, uv: vec2f, dx0: vec2f, dy0: vec2f) -> vec4f {
 /** `at` is the first appended counter word. */
 function cullPatch$3(src, at, banks) {
 	let s = src;
-	const total = at + words(banks);
+	const total = at + words$1(banks);
 	s = swap$12(s, "let bank = select(c.info >> 8u, 0u,", "let bank = select((c.info >> 8u) & 0xffffu, 0u,");
 	s = swap$12(s, "if (ufSlot(kind) < 9u) { let per = n / UF_G; key = ufGroup(c.mat) * per + min(u32(k * f32(per)), per - 1u); }", `if (ufSlot(kind) < 9u) {
       let wide = kind == 0u || kind == 3u; let per = n / select(UF_G, 16u, wide);
-      var g = ufGroup(c.mat); let ln = c.info >> ${SHIFT$3}u;
+      var g = ufGroup(c.mat); let ln = c.info >> ${SHIFT$4}u;
       if (wide && ln != 0u) { g = ln - 1u; }
       key = g * per + min(u32(k * f32(per)), per - 1u);
     }`);
@@ -35526,17 +35537,17 @@ function splitAlone(piece, matBase, listOf) {
 		inst: sec(piece.inst)
 	}));
 }
-var SHIFT$3, swap$12, bits$1, words, offset, shared, asked$1;
+var SHIFT$4, swap$12, bits$2, words$1, offset, shared, asked$1;
 var init_lean_route = __esmMin((() => {
 	init_format();
 	init_ufast_plan();
-	SHIFT$3 = 24;
+	SHIFT$4 = 24;
 	swap$12 = (s, a, b) => {
 		if (!s.includes(a)) throw new Error(`lean: anchor missing: ${a.slice(0, 50)}`);
 		return s.replace(a, () => b);
 	};
-	bits$1 = (list) => list + 1 << SHIFT$3;
-	words = (banks) => banks * 2 * 16 * 8;
+	bits$2 = (list) => list + 1 << SHIFT$4;
+	words$1 = (banks) => banks * 2 * 16 * 8;
 	/** Byte offset of a list's draw arguments within the appended words. */
 	offset = (bank, late, list) => ((bank * 2 + (late ? 1 : 0)) * 16 + list) * 32;
 	shared = null, asked$1 = false;
@@ -35621,11 +35632,11 @@ function needs$1(fl, has) {
 * Texture rows are resolved once per vertex into one packed word each, and maps and paths no material of the group
 * uses are left out. Every texture array stays reachable.
 */
-function texWGSL(a0,b0=void 0){return (__bc5.h=1,__bc5.c[1])(a0,b0)}
-var swap$11, get, edit, slotsOf, USE$2, UNLIT, RANGE$1;
+function texWGSL$1(a0,b0=void 0){return (__bc5.h=1,__bc5.c[1])(a0,b0)}
+var swap$11, get$1, edit, slotsOf, USE$2, UNLIT, RANGE$1;
 var init_core_wgsl = __esmMin((() => {
 	swap$11 = (a0,a1,a2)=>{return (__bc5.h=1,__bc5.c[2])(a0,a1,a2)};
-	get = (a0,a1)=>{return (__bc5.h=1,__bc5.c[3])(a0,a1)};
+	get$1 = (a0,a1)=>{return (__bc5.h=1,__bc5.c[3])(a0,a1)};
 	edit = (a0,a1,a2)=>{return (__bc5.h=1,__bc5.c[4])(a0,a1,a2)};
 	slotsOf = (src) => (src.match(/var slT\d+: texture_2d_array<f32>;/g) ?? []).length;
 	USE$2 = [
@@ -35653,11 +35664,22 @@ var init_core_wgsl = __esmMin((() => {
 ;__bcr[3]=1;
 }));
 // gc/core-vert.js
+function timed(v) {
+	const w = v.wgsl, b = v.body, k = known.get(v);
+	if (k && k.w === w && k.b === b) return k.t;
+	const t = TIME.test(`${w ?? ""}`) || TIME.test(`${b ?? ""}`);
+	if ((w == null || typeof w === "string") && (b == null || typeof b === "string")) known.set(v, {
+		w,
+		b,
+		t
+	});
+	return t;
+}
 /** Whether a material can be displaced, whether that changes with time, and what moves it: wind or a flagged hook. */
 function moves(cfg, f, fl) {
 	let k = 0;
 	if (cfg.wind && (fl & 64 || cfg.wind.all && f === 3)) k |= 960;
-	for (const v of cfg.vertex ?? []) if (hooked(v, f, fl)) k |= 64 | (timed(v) ? 128 : 0) | (v.families?.length || v.all ? 0 : 512);
+	for (const v of cfg.vertex ?? NONE$16) if (hooked(v, f, fl)) k |= 64 | (!(k & 128) && timed(v) ? 128 : 0) | (v.families?.length || v.all ? 0 : 512);
 	return k;
 }
 /** The conditions under which uMove displaces, read from its code, or null when it has another shape. */
@@ -35674,7 +35696,7 @@ function still$1(src) {
 }
 /** Drops displacement and motion that no material drawn through this module can have. */
 function vertWGSL(src, cfg, fams, need) {
-	const vs = get(src, "slVs"), U = movers(src);
+	const vs = get$1(src, "slVs"), U = movers(src);
 	if (!U) return src;
 	const motion = vs.includes(CALL$1 + PAST$1 + TAKE), call = CALL$1 + (motion ? PAST$1 : "") + TAKE;
 	if (!vs.includes(call) || !motion && /\buMvA\b/.test(src)) return src;
@@ -35717,11 +35739,12 @@ function mixed(s, entry, tests, kept, motion, calm, unmove) {
 * is always 0 there and nothing an opaque draw runs reads the fade code.
 */
 function idsWGSL(a0){return (__bc4.h=1,__bc4.c[2])(a0)}
-var timed, hooked, CALL$1, TAKE, PAST$1, WIND$2, HOOK, SETUP, test;
+var TIME, known, NONE$16, hooked, CALL$1, TAKE, PAST$1, WIND$2, HOOK, SETUP, test;
 var init_core_vert = __esmMin((() => {
 	init_ufast_wgsl();
 	init_core_wgsl();
-	timed = (v) => /\btime\b|\buMvShift\b/.test(`${v.wgsl ?? ""}\n${v.body ?? ""}`);
+	TIME = /\btime\b|\buMvShift\b/, known = /* @__PURE__ */ new WeakMap();
+	NONE$16 = [];
 	hooked = (v, f, fl) => v.families?.length ? v.families.includes(f) : !!v.all || (fl & 128) !== 0;
 	CALL$1 = "  let mv = uMove(e, v, m, p, n, col, false);", TAKE = " p = mv.pos; n = mv.n; col = mv.col;\n";
 	PAST$1 = `
@@ -35742,11 +35765,503 @@ var init_core_vert = __esmMin((() => {
 
 ;__bcr[5]=1;
 }));
+// mxvpack.js
+/** Distinct values of `a` into `T` from `t`, their indices into `c`. Returns the count, or 0 past `most`. */
+function distinct(a, n, most, T, t, c, o) {
+	if (most < 2) return 0;
+	if ((gen$1 += 1024) > 0xfffff000) {
+		slot$2.fill(0);
+		gen$1 = 1024;
+	}
+	const g = gen$1;
+	let k = 0, last = (a[0] ^ 1) >>> 0, at = 0;
+	for (let i = 0; i < n; i++) {
+		const v = a[i];
+		if (v !== last) {
+			let h = Math.imul(v, 0x9e3779b1) >>> 21;
+			for (;;) {
+				const e = slot$2[h];
+				if (e < g) {
+					if (k === most) return 0;
+					keys[h] = v;
+					slot$2[h] = g + k;
+					T[t + k] = v;
+					at = k++;
+					break;
+				}
+				if (keys[h] === v) {
+					at = e - g;
+					break;
+				}
+				h = h + 1 & 2047;
+			}
+			last = v;
+		}
+		c[o + i] = at;
+	}
+	return k;
+}
+function put$1(out, o, b, v, w) {
+	const j = o + (b >>> 5), s = b & 31;
+	out[j] |= v << s;
+	if (s + w > 32) out[j + 1] |= v >>> 32 - s;
+}
+function get(buf, o, b, w) {
+	const j = o + (b >>> 5), s = b & 31;
+	const x = buf[j] >>> s | (s ? buf[j + 1] << 32 - s : 0);
+	return (w < 32 ? x & (1 << w) - 1 : x) >>> 0;
+}
+/** Exponent of the coarsest binary grid that holds the column exactly; `gLo` and `gHi` bound the column on it. */
+function gridOf$2(n, U, o) {
+	let e = NONE$15, lo = colf[0], hi = lo;
+	for (let i = 0; i < n; i++) {
+		const v = U[o + i], m = v & 0x7fffffff;
+		if (m === 0) {
+			if (v !== 0) return NONE$15;
+		} else {
+			const x = m >>> 23;
+			if (x === 0 || x === 255) return NONE$15;
+			const l = m | 8388608, g = x - 119 - Math.clz32(l & -l);
+			if (g < e) e = g;
+		}
+		uu[0] = v;
+		const f = fu[0];
+		if (f < lo) lo = f;
+		else if (f > hi) hi = f;
+	}
+	if (e < -60 || e > 60) return NONE$15;
+	const inv = POW[128 - e];
+	gLo = lo * inv;
+	gHi = hi * inv;
+	if (gLo < -8388608 || gHi > 8388607) return NONE$15;
+	return e;
+}
+function set$1(f, w, d, base, pn = 0, pw = 32, head = 0) {
+	desc[f] = bits$1 | w << 8 | d;
+	bases[f] = base;
+	palN[f] = pn;
+	palW[f] = pw;
+	palHead[f] = head;
+	bits$1 += w;
+}
+/** Tries a palette of whole words. */
+function whole$2(f, n, cost) {
+	const k = distinct(col, n, afford(cost, 32, n), pal, f * N$2, codes, f * N$2);
+	if (!k || width(k - 1) * n + 32 * k >= cost) return false;
+	set$1(f, width(k - 1), PAL, 0, k);
+	return true;
+}
+function floatField(f, n, w) {
+	const c = f * N$2, all = distinct(col, n, afford(w * n, 1, n), pal, c, codes, c);
+	const e = all ? gridOf$2(all, pal, c) : gridOf$2(n, col, 0);
+	if (e === NONE$15) {
+		if (!all || all > afford(w * n, 32, n) || width(all - 1) * n + 32 * all >= w * n) return false;
+		set$1(f, width(all - 1), PAL, 0, all);
+		return true;
+	}
+	const a = gLo, gw = width(gHi - a), g = (a & 0xffffff | e + 127 << 24) >>> 0, inv = POW[128 - e];
+	const cost = Math.min(gw, w) * n;
+	const k = all && all <= afford(cost - 32, gw, n) ? all : 0;
+	if (k && width(k - 1) * n + 32 * (1 + words(k * gw)) < cost) {
+		for (let i = 0; i < k; i++) {
+			uu[0] = pal[c + i];
+			pal[c + i] = fu[0] * inv - a;
+		}
+		set$1(f, width(k - 1), BOTH$1, gw << 16, k, gw, g);
+		return true;
+	}
+	if (gw >= w) return false;
+	if (all) {
+		for (let i = 0; i < all; i++) {
+			uu[0] = pal[c + i];
+			pal[c + i] = fu[0] * inv - a;
+		}
+		for (let i = c; i < c + n; i++) codes[i] = pal[codes[i] + c];
+	} else for (let i = 0; i < n; i++) codes[c + i] = colf[i] * inv - a;
+	set$1(f, gw, NEW, g);
+	return true;
+}
+function halves$2(n, w) {
+	const f = 3, c = f * N$2, flip = 0x80008000;
+	let o = 0;
+	for (let i = 0; i < n; i++) o |= col[i];
+	const s = low((o | o >>> 16) & 65535);
+	let x0 = 65536, x1 = 0, y0 = 65536, y1 = 0;
+	for (let i = 0; i < n; i++) {
+		const v = col[i] ^ flip, x = (v & 65535) >>> s, y = v >>> 16 + s;
+		if (x < x0) x0 = x;
+		if (x > x1) x1 = x;
+		if (y < y0) y0 = y;
+		if (y > y1) y1 = y;
+	}
+	const wx = width(x1 - x0), lw = wx + width(y1 - y0);
+	if (whole$2(f, n, Math.min(w, lw) * n)) return true;
+	if (lw >= w) return false;
+	for (let i = 0; i < n; i++) {
+		const v = col[i] ^ flip;
+		codes[c + i] = ((v & 65535) >>> s) - x0 | (v >>> 16 + s) - y0 << wx;
+	}
+	set$1(f, lw, NEW | wx << 14 | s << 19, (x0 << s | y0 << 16 + s) ^ flip);
+	return true;
+}
+function colours$1(n, w) {
+	const f = 6, c = f * N$2;
+	let r0 = 255, r1 = 0, g0 = 255, g1 = 0, b0 = 255, b1 = 0, a0 = 255, a1 = 0;
+	for (let i = 0; i < n; i++) {
+		const v = col[i], r = v & 255, g = v >>> 8 & 255, b = v >>> 16 & 255, a = v >>> 24;
+		if (r < r0) r0 = r;
+		if (r > r1) r1 = r;
+		if (g < g0) g0 = g;
+		if (g > g1) g1 = g;
+		if (b < b0) b0 = b;
+		if (b > b1) b1 = b;
+		if (a < a0) a0 = a;
+		if (a > a1) a1 = a;
+		alt[i] = v & 0xffffff;
+	}
+	const wr = width(r1 - r0), wg = width(g1 - g0), wb = width(b1 - b0), wa = width(a1 - a0), lw = wr + wg + wb + wa;
+	let cost = Math.min(w, lw) * n, k = distinct(col, n, afford(cost, 32, n), pal, c, codes, c);
+	if (k && width(k - 1) * n + 32 * k < cost) cost = width(k - 1) * n + 32 * k;
+	else k = 0;
+	if (wa && wr + wg + wb) {
+		const k2 = distinct(alt, n, afford(cost - wa * n, 24, n), pal2, 0, pick2, 0), iw = width(k2 - 1);
+		if (k2 && (iw + wa) * n + 32 * words(k2 * 24) < cost) {
+			for (let i = 0; i < k2; i++) pal[c + i] = pal2[i];
+			for (let i = 0; i < n; i++) codes[c + i] = pick2[i] | (col[i] >>> 24) - a0 << iw;
+			set$1(f, iw + wa, BOTH$1 | wa << 14, a0 << 24, k2, 24);
+			return true;
+		}
+	}
+	if (k) {
+		set$1(f, width(k - 1), PAL, 0, k);
+		return true;
+	}
+	if (lw >= w) return false;
+	const sb = wr + wg, sa = sb + wb;
+	for (let i = 0; i < n; i++) {
+		const v = col[i];
+		codes[c + i] = (v & 255) - r0 | (v >>> 8 & 255) - g0 << wr | (v >>> 16 & 255) - b0 << sb | (v >>> 24) - a0 << sa;
+	}
+	set$1(f, lw, NEW | wr << 14 | wg << 18 | wb << 22 | wa << 26, r0 | g0 << 8 | b0 << 16 | a0 << 24);
+	return true;
+}
+function field$1(src, first, n, f) {
+	const v0 = src[first * 8 + f];
+	let lo = v0, hi = v0, diff = 0;
+	col[0] = v0;
+	for (let i = 1, p = first * 8 + 8 + f; i < n; i++, p += 8) {
+		const v = col[i] = src[p];
+		if (v < lo) lo = v;
+		else if (v > hi) hi = v;
+		diff |= v ^ v0;
+	}
+	if (diff === 0) {
+		set$1(f, 0, 0, v0);
+		return;
+	}
+	let sh = low(diff), w = width(hi - lo >>> sh), base = lo;
+	if (w === 32) {
+		base = 0;
+		sh = 0;
+	}
+	if (FLOAT[f] ? floatField(f, n, w) : f === 6 ? colours$1(n, w) : f === 3 ? halves$2(n, w) : whole$2(f, n, w * n)) return;
+	for (let i = 0, c = f * N$2; i < n; i++) codes[c + i] = col[i] - base >>> sh;
+	set$1(f, w, sh << 16, base);
+}
+function emit(out, o, off, w, c, n) {
+	for (let i = 0, b = off; i < n; i++, b += bits$1) {
+		const v = codes[c + i], j = o + (b >>> 5), s = b & 31;
+		out[j] |= v << s;
+		if (s + w > 32) out[j + 1] |= v >>> 32 - s;
+	}
+}
+/** Packs vertices [first, first + n) of `src` at word `at` of `out`, which must be zero there. Returns words used. */
+function packBlock(src, first, n, out, at) {
+	bits$1 = 0;
+	for (let f = 0; f < 8; f++) field$1(src, first, n, f);
+	const o = at + 16;
+	let end = o + words(bits$1 * n);
+	for (let f = 0; f < 8; f++) {
+		const D = desc[f], off = D & 255, w = D >>> 8 & 63, c = f * N$2, k = palN[f];
+		out[at + f] = D;
+		out[at + 8 + f] = k ? bases[f] | end - at : bases[f];
+		if (w) emit(out, o, off, w, c, n);
+		if (!k) continue;
+		if (FLOAT[f] && D & 0x40000000) out[end++] = palHead[f];
+		const pw = palW[f];
+		if (pw === 32) for (let i = 0; i < k; i++) out[end + i] = pal[c + i];
+		else for (let i = 0; i < k; i++) put$1(out, end, i * pw, pal[c + i], pw);
+		end += words(k * pw);
+	}
+	out[at] |= bits$1 << 21;
+	return end - at;
+}
+/** Field `f` of vertex `i` of the block at `at`, as the shader reads it. */
+function unpackField(buf, at, i, f) {
+	const D = buf[at + f], base = buf[at + 8 + f], w = D >>> 8 & 63, mode = D >>> 30;
+	const x = get(buf, at + 16, i * (buf[at] >>> 21 & 511) + (D & 255), w);
+	if (mode === 0) return base + (x << (D >>> 16 & 31)) >>> 0;
+	if (mode === 2) return buf[at + base + x];
+	if (FLOAT[f]) {
+		if (mode === 1) return ungrid(base, x);
+		const p = at + (base & 65535), pw = base >>> 16 & 31;
+		return ungrid(buf[p], get(buf, p + 1, x * pw, pw));
+	}
+	if (f === 6) {
+		if (mode === 3) {
+			const iw = w - (D >>> 14 & 15);
+			return (get(buf, at + (base & 65535), (x & (1 << iw) - 1) * 24, 24) | (base >>> 24) + (x >>> iw) << 24) >>> 0;
+		}
+		let v = base, s = 0;
+		for (let k = 0; k < 4; k++) {
+			const l = D >>> 14 + 4 * k & 15;
+			v += (x >>> s & (1 << l) - 1) * 2 ** (8 * k);
+			s += l;
+		}
+		return v >>> 0;
+	}
+	const wx = D >>> 14 & 31, sh = D >>> 19 & 15;
+	return ((base & 65535) + ((x & (1 << wx) - 1) << sh) & 65535 | (base >>> 16) + (x >>> wx << sh) << 16) >>> 0;
+}
+/** Whether `buf` holds the first `n` vertices of the block at `at` and the palettes their first `fields` fields use. */
+function holds$1(buf, at, n, fields = 8) {
+	if (at + 16 > buf.length) return false;
+	const stride = buf[at] >>> 21 & 511;
+	if (at + 16 + words(stride * n) > buf.length) return false;
+	for (let f = 0; f < fields; f++) {
+		const D = buf[at + f], base = buf[at + 8 + f];
+		if (!(D & 0x80000000)) continue;
+		const w = D >>> 8 & 63, mask = (1 << (D & 0x40000000 && f === 6 ? w - (D >>> 14 & 15) : w)) - 1;
+		let top = 0;
+		for (let i = 0; i < n; i++) top = Math.max(top, get(buf, at + 16, i * stride + (D & 255), w) & mask);
+		if (at + (!(D & 0x40000000) ? base + top + 1 : (base & 65535) + (f === 6 ? words((top + 1) * 24) : 1 + words((top + 1) * (base >>> 16 & 31)))) > buf.length) return false;
+	}
+	return true;
+}
+/** Positions of the first `n` vertices of the block at `at`, written from word `o` of `out`. False when `buf` lacks them. */
+function unpackVertexPositions(buf, at, n, out, o = 0) {
+	if (!holds$1(buf, at, n, 3)) return false;
+	for (let i = 0; i < n; i++) for (let f = 0; f < 3; f++) out[o + i * 3 + f] = unpackField(buf, at, i, f);
+	return true;
+}
+/** Gathers the distinct vertices among [first, first + n) of `src` in order of first use. Returns how many. */
+function weld(src, first, n) {
+	if (++turn$3 === 0xffffffff) {
+		mark$4.fill(0);
+		turn$3 = 1;
+	}
+	const g = turn$3;
+	let k = 0;
+	for (let i = 0, s = first * 8; i < n; i++, s += 8) {
+		const x = src[s], y = src[s + 1], z = src[s + 2];
+		let h = Math.imul(Math.imul(x ^ Math.imul(y, 0x85ebca6b), 0x9e3779b1) ^ z ^ src[s + 3], 0x9e3779b1) >>> 21;
+		for (;;) {
+			if (mark$4[h] !== g) {
+				mark$4[h] = g;
+				seen$1[h] = i;
+				if (k !== i) for (let j = 0; j < 8; j++) welded[k * 8 + j] = src[s + j];
+				weldMap[i] = k++;
+				break;
+			}
+			const o = (first + seen$1[h]) * 8;
+			if (src[o] === x && src[o + 1] === y && src[o + 2] === z) {
+				let j = 3;
+				while (j < 8 && src[o + j] === src[s + j]) j++;
+				if (j === 8) {
+					if (k === i) welded.set(src.subarray(first * 8, s));
+					weldMap[i] = weldMap[seen$1[h]];
+					break;
+				}
+			}
+			h = h + 1 & 2047;
+		}
+	}
+	return k;
+}
+/**
+* Words the earlier packing would have taken beyond `used` for this block, scaled up from the blocks measured.
+* That packing knew plain offsets, and palettes of whole words for fields 3, 6 and 7.
+*/
+function saved(src, first, n, used) {
+	if (counted++ % 8) return 0;
+	let b = 0, p = 0;
+	for (let f = 0; f < 8; f++) {
+		const v0 = src[first * 8 + f];
+		let lo = v0, hi = v0, diff = 0;
+		for (let i = 0, s = first * 8 + f; i < n; i++, s += 8) {
+			const v = col[i] = src[s];
+			if (v < lo) lo = v;
+			else if (v > hi) hi = v;
+			diff |= v ^ v0;
+		}
+		let w = width(hi - lo >>> low(diff));
+		if (w && (f === 3 || f > 5)) {
+			const k = distinct(col, n, Math.min(255, Math.floor(w * n / 32)), pal, 0, codes, 0);
+			if (k && width(k - 1) * n + 32 * k < w * n) {
+				w = width(k - 1);
+				p += k;
+			}
+		}
+		b += w;
+	}
+	return (16 + words(b * n) + p - used) * 8;
+}
+var NEW, PAL, BOTH$1, FLOAT, width, low, words, N$2, col, colf, alt, codes, pick2, keys, slot$2, desc, bases, pal, pal2, palN, palW, palHead, fu, uu, gen$1, bits$1, POW, afford, NONE$15, gLo, gHi, room$1, ungrid, seen$1, mark$4, turn$3, welded, weldMap, SHARE$2, counted;
+var init_mxvpack = __esmMin((() => {
+	NEW = 0x40000000, PAL = 0x80000000, BOTH$1 = 0xc0000000;
+	FLOAT = [
+		true,
+		true,
+		true,
+		false,
+		true,
+		true,
+		false,
+		false
+	];
+	width = (x) => 32 - Math.clz32(x);
+	low = (x) => x ? 31 - Math.clz32(x & -x) : 0;
+	words = (bits) => bits + 31 >> 5;
+	N$2 = 1024;
+	col = new Uint32Array(N$2), colf = new Float32Array(col.buffer), alt = new Uint32Array(N$2);
+	codes = new Uint32Array(8 * N$2), pick2 = new Uint16Array(N$2);
+	keys = /* @__PURE__ */ new Uint32Array(2048), slot$2 = /* @__PURE__ */ new Uint32Array(2048);
+	desc = /* @__PURE__ */ new Uint32Array(8), bases = /* @__PURE__ */ new Uint32Array(8);
+	pal = new Uint32Array(8 * N$2), pal2 = new Uint32Array(N$2), palN = /* @__PURE__ */ new Int32Array(8), palW = /* @__PURE__ */ new Int32Array(8), palHead = /* @__PURE__ */ new Uint32Array(8);
+	fu = /* @__PURE__ */ new Float32Array(1), uu = new Uint32Array(fu.buffer);
+	gen$1 = 0, bits$1 = 0;
+	POW = Float64Array.from({ length: 256 }, (_, i) => 2 ** (i - 128));
+	/** Most palette entries of `each` bits that can beat `cost` bits. */
+	afford = (cost, each, n) => Math.min(n - 1, 511, Math.floor((cost - 2 * n) / each));
+	NONE$15 = 999;
+	gLo = 0, gHi = 0;
+	/** Most words a block of `n` vertices can take. */
+	room$1 = (n) => 16 + n * 8 + 16;
+	ungrid = (g, x) => {
+		fu[0] = ((g << 8 >> 8) + x) * POW[(g >>> 24) + 1];
+		return uu[0];
+	};
+	seen$1 = /* @__PURE__ */ new Int16Array(2048), mark$4 = /* @__PURE__ */ new Uint32Array(2048);
+	turn$3 = 0;
+	/** Vertices left by the last `weld`, and where each source vertex went. */
+	welded = new Uint32Array(N$2 * 8), weldMap = new Uint16Array(N$2);
+	/** Share of the vertex memory of the earlier packing that this one takes, on the cautious side. */
+	SHARE$2 = .8;
+	counted = 0;
+}));
+// mxvpack-wgsl.js
+var hex, reader$3, halves$1, colours, dict, KIND$11, field, row, position, DECODE, READERS, isPacked, positionOf;
+var init_mxvpack_wgsl = __esmMin((() => {
+	init_mxvpack();
+	hex = (n) => `0x${n.toString(16)}u`;
+	/** Reads `w` bits at bit `b` past word `o` of the array `A`. */
+	reader$3 = (A) => `fn gpAt(o: u32, b: u32, w: u32) -> u32 {
+  let j = o + (b >> 5u);
+  let s = b & 31u;
+  let x = (${A}[j] >> s) | ((${A}[j + 1u] << (31u - s)) << 1u);
+  return extractBits(x, 0u, w);
+}
+fn gpBits(at: u32, b0: u32, d: u32) -> u32 { return gpAt(at + 16u, b0 + (d & 255u), (d >> 8u) & 63u); }
+fn gpPlain(at: u32, b: u32, d: u32, base: u32) -> u32 {
+  var x = gpBits(at, b, d);
+  var g = base;
+  if (d >= ${hex(PAL)}) {
+    let p = at + (base & 0xffffu);
+    if (d < ${hex(BOTH$1)}) { return ${A}[p + x]; }
+    let w = (base >> 16u) & 31u;
+    g = ${A}[p];
+    x = gpAt(p + 1u, x * w, w);
+  } else if (d < ${hex(NEW)}) {
+    return base + (x << ((d >> 16u) & 31u));
+  }
+  let q = (bitcast<i32>(g << 8u) >> 8u) + i32(x);
+  return bitcast<u32>(f32(q) * bitcast<f32>((g >> 24u) << 23u));
+}`;
+	halves$1 = `fn gpHalf(at: u32, b: u32, d: u32, base: u32) -> u32 {
+  let x = gpBits(at, b, d);
+  if (d >= ${hex(PAL)}) { return gpWords[at + base + x]; }
+  if (d < ${hex(NEW)}) { return base + (x << ((d >> 16u) & 31u)); }
+  let w = (d >> 14u) & 31u; let s = (d >> 19u) & 15u;
+  let lo = (base + (extractBits(x, 0u, w) << s)) & 0xffffu;
+  let hi = (base >> 16u) + ((x >> w) << s);
+  return lo | (hi << 16u);
+}`;
+	colours = `fn gpCol(at: u32, b: u32, d: u32, base: u32) -> u32 {
+  let x = gpBits(at, b, d);
+  if (d < ${hex(NEW)}) { return base + (x << ((d >> 16u) & 31u)); }
+  if (d >= ${hex(BOTH$1)}) {
+    let w = ((d >> 8u) & 63u) - ((d >> 14u) & 15u);
+    return gpAt(at + (base & 0xffffu), extractBits(x, 0u, w) * 24u, 24u) | (((base >> 24u) + (x >> w)) << 24u);
+  }
+  if (d >= ${hex(PAL)}) { return gpWords[at + base + x]; }
+  let r = (d >> 14u) & 15u; let g = (d >> 18u) & 15u; let l = (d >> 22u) & 15u;
+  return base + extractBits(x, 0u, r) + (extractBits(x, r, g) << 8u) + (extractBits(x, r + g, l) << 16u) + ((x >> (r + g + l)) << 24u);
+}`;
+	dict = (A) => `fn gpDict(at: u32, b: u32, d: u32, base: u32) -> u32 {
+  let x = gpBits(at, b, d);
+  if ((d & ${hex(PAL)}) != 0u) { return ${A}[at + base + x]; }
+  return base + (x << ((d >> 16u) & 31u));
+}`;
+	KIND$11 = [
+		"gpPlain",
+		"gpPlain",
+		"gpPlain",
+		"gpHalf",
+		"gpPlain",
+		"gpPlain",
+		"gpCol",
+		"gpDict"
+	];
+	field = (f, A = "gpWords") => `${KIND$11[f]}(at, b, ${A}[at + ${f}u], ${A}[at + ${f + 8}u])`;
+	row = (A) => `let b = i * ((${A}[at] >> 21u) & 511u);`;
+	position = (A) => `bitcast<vec3f>(vec3u(${[
+		0,
+		1,
+		2
+	].map((f) => field(f, A)).join(", ")}))`;
+	/** Replaces the declaration of `slVerts` in the draw shader. */
+	DECODE = `var<storage, read> gpWords: array<u32>;
+${reader$3("gpWords")}
+${halves$1}
+${colours}
+${dict("gpWords")}
+fn gpVert(at: u32, i: u32) -> SlV {
+  ${row("gpWords")}
+  return SlV(vec4u(${[
+		0,
+		1,
+		2,
+		3
+	].map((f) => field(f)).join(", ")}), vec4u(${[
+		4,
+		5,
+		6,
+		7
+	].map((f) => field(f)).join(", ")}));
+}`;
+	/** Position and material of a packed vertex for the compute passes that read the array `vw`. */
+	READERS = `
+${reader$3("vw")}
+${dict("vw")}
+fn vert(at: u32, i: u32) -> vec3f {
+  ${row("vw")}
+  return ${position("vw")};
+}
+fn gpMat(at: u32, i: u32) -> u32 {
+  ${row("vw")}
+  return ${field(7, "vw")} & 0xffffu;
+}`;
+	/** Whether `code` reads packed vertices through the decoder above. */
+	isPacked = (code) => code.includes("fn gpBits(");
+	/** `fn name(at, i) -> vec3f`, the position alone, for a pass that carries DECODE. Null when `vert` is not its gpVert. */
+	positionOf = (name, vert) => vert.includes(row("gpWords")) && vert.includes(field(2)) ? `fn ${name}(at: u32, i: u32) -> vec3f { ${row("gpWords")} return ${position("gpWords")}; }` : null;
+}));
 // gc/wturf-blade.js
 var wturf_blade_exports = /* @__PURE__ */ __exportAll({
 	ARG: () => ARG,
 	WTURF_SEAT: () => 1,
 	bindings: () => bindings,
+	bladePosition: () => bladePosition,
 	light: () => light$2,
 	shaders: () => shaders$1
 });
@@ -35758,6 +36273,17 @@ function light$2(a0,a1,a2){return (__bc17.h=1,__bc17.c[1])(a0,a1,a2)}
 function bindings(a0,a1){return (__bc17.h=1,__bc17.c[2])(a0,a1)}
 /** The module with only the functions, bindings, constants and structures `roots` reach. */
 function trim$1(a0,a1){return (__bc17.h=1,__bc17.c[3])(a0,a1)}
+/** Where blades read their vertices. `get(i)` is the fetch of vertex `i`. */
+function bladePosition(M, get) {
+	if (M.fns.has("gpVert") && M.fns.has("gpPlain")) return {
+		posFn: need(positionOf("wtPos", M.fns.get("gpVert").text), "packed vertices have another shape"),
+		pos: (i) => `wtPos(e.a.x, ${i} & 1023u)`
+	};
+	return {
+		posFn: "",
+		pos: (i) => `bitcast<vec3f>(${get(i)}.a.xyz)`
+	};
+}
 /**
 * o: { cap, motion, windy, sway }
 * Returns { compute, draw, stride } with `stride` the vec4u each lit blade takes.
@@ -35768,17 +36294,7 @@ function shaders$1(L, o) {
 	const near = vs.includes("o.clip = buClip(p);"), clip = (x) => near ? `buClip(${x})` : `V.viewProj * vec4f(${x}, 1.0)`;
 	need(vs.includes(XFORM) && vs.includes("n = normalize(vec3f(dot(ca, n), dot(cb, n), dot(cc, n)) * sg);") && vs.includes(`o.clip = ${clip("p")};`) && vs.includes("col = vec4f(col.rgb * slLin(unpack4x8unorm(slTab[o + 3u].y).rgb), col.a);") && vs.includes("let m = e.a.z + (v.b.w & 0xffffu);"), "slVs has another shape");
 	const get = (i) => fetch.replace("vi & 1023u", `(${i} & 1023u)`);
-	let pos = (i) => `bitcast<vec3f>(${get(i)}.a.xyz)`;
-	let posFn = "";
-	if (M.fns.has("gpVert") && M.fns.has("gpPlain")) {
-		posFn = `fn wtPos(at: u32, i: u32) -> vec3f { let b = i * ((gpWords[at] >> 21u) & 511u); return bitcast<vec3f>(vec3u(${[
-			0,
-			1,
-			2
-		].map((f) => `gpPlain(at, b, gpWords[at + ${f}u], gpWords[at + ${f + 8}u])`).join(", ")})); }`;
-		need(M.fns.get("gpVert").text.includes("let b = i * ((gpWords[at] >> 21u) & 511u);") && M.fns.get("gpVert").text.includes("gpPlain(at, b, gpWords[at + 2u], gpWords[at + 10u])"), "packed vertices have another shape");
-		pos = (i) => `wtPos(e.a.x, ${i} & 1023u)`;
-	}
+	const { posFn, pos } = bladePosition(M, get);
 	let wind = false, model = 0;
 	if (vs.includes(CALL$1)) {
 		const U = need(movers(L.src), "displacement has another shape");
@@ -35801,8 +36317,14 @@ function shaders$1(L, o) {
 	need(!L.wide || L.lightName === "uLight", "G-buffer has another shape");
 	const stride = slots.includes(2) ? 6 : 5;
 	const g = (i) => slots.includes(i) ? `pack4x8unorm(uG${i})` : "0u";
-	const src = redefine(L.src, { [L.lightName]: `fn ${L.lightName}(s: Surf, px: vec2f) -> vec3f { return vec3f(0.0); }` });
-	const windCode = wind ? `
+	let cs = redefine(L.src, { [L.lightName]: `fn ${L.lightName}(s: Surf, px: vec2f) -> vec3f { return vec3f(0.0); }` }) + `
+@group(1) @binding(5) var<storage, read> wtIdx: array<u32>;
+@group(1) @binding(6) var<storage, read_write> wtArg: array<atomic<u32>>;
+@group(1) @binding(7) var<storage, read_write> wtOut: array<vec4u>;
+var<workgroup> wtN: atomic<u32>;
+var<workgroup> wtBase: u32;
+var<workgroup> wtR: vec2u;
+${posFn}${wind ? `
 struct WtW { amp: f32, seed: f32, sway: f32, t: f32 };
 fn wtSeed(root: vec3f) -> f32 { return fract(sin(dot(floor(root.xz * 4.0), vec2f(12.9898, 78.233))) * 43758.5453) * 6.283; }
 fn wtSway(root: vec3f, seed: f32, t: f32) -> f32 {
@@ -35827,15 +36349,7 @@ fn wtBlow(W: WtW, p: vec3f, n: vec3f, x: u32) -> vec3f {
   let k = w * W.amp; let sway = W.sway * k;
   let flutter = sin(W.t * 7.0 + ph + W.seed) * k * uE.wind2.x * 0.25;
   return (vec3f(uE.wind.x, 0.0, uE.wind.y) * sway + n * flutter + vec3f(0.0, -0.15 * sway, 0.0)) * (uE.wind.z * fadeK);
-}` : "";
-	let cs = src + `
-@group(1) @binding(5) var<storage, read> wtIdx: array<u32>;
-@group(1) @binding(6) var<storage, read_write> wtArg: array<atomic<u32>>;
-@group(1) @binding(7) var<storage, read_write> wtOut: array<vec4u>;
-var<workgroup> wtN: atomic<u32>;
-var<workgroup> wtBase: u32;
-var<workgroup> wtR: vec2u;
-${posFn}${windCode}${sway ? WGSL$3 : ""}
+}` : ""}${sway ? WGSL$3 : ""}
 struct WtX { a: vec4f, b: vec4f, c: vec4f };
 fn wtX(e: SlE) -> WtX {
   if (e.a.y == SL_NONE) { return WtX(vec4f(1.0, 0.0, 0.0, 0.0), vec4f(0.0, 1.0, 0.0, 0.0), vec4f(0.0, 0.0, 1.0, 0.0)); }
@@ -36042,6 +36556,7 @@ var init_wturf_blade = __esmMin((() => {
 	init_lean_core();
 	init_lean_shape();
 	init_core_vert();
+	init_mxvpack_wgsl();
 	need = (v, what) => {
 		if (!v) throw new Error(what);
 		return v;
@@ -36102,9 +36617,9 @@ function watch$1(app, ctx) {
 function cullPatch$2(src, group) {
 	const bank = /let bank = select\(\(c\.info >> 8u\) & 0xffffu, 0u, ([^;]*)\);/.exec(src);
 	if (!bank) throw new Error("culling has another shape");
-	const s = swap$10(src, bank[0], `let bank = select((c.info >> 8u) & 0xffffu, 0u, (kind == 0u && (c.info & ${MARK$5}u) != 0u) || (${bank[1]}));`);
+	const s = swap$10(src, bank[0], `let bank = select((c.info >> 8u) & 0xffffu, 0u, (kind == 0u && (c.info & ${MARK$6}u) != 0u) || (${bank[1]}));`);
 	return swap$10(s, "key = g * per + min(u32(k * f32(per)), per - 1u);", `key = g * per + min(u32(k * f32(per)), per - 1u);
-      if (kind == 0u && g == ${group}u) { key = g * per + select(min(u32(k * f32(per)), per - 2u), per - 1u, (c.info & ${MARK$5}u) != 0u); }`);
+      if (kind == 0u && g == ${group}u) { key = g * per + select(min(u32(k * f32(per)), per - 2u), per - 1u, (c.info & ${MARK$6}u) != 0u); }`);
 }
 /** Called by gc-lean. Returns null when off. */
 function wturf(app, E, ctx) {
@@ -36182,7 +36697,7 @@ function wturf(app, E, ctx) {
 		/** Extra counter words for the split draw. `size` is the first word ufast owns. */
 		words(size, banks) {
 			at = size;
-			spare = argWords(banks) + words(banks);
+			spare = argWords(banks) + words$1(banks);
 			return 16;
 		},
 		cull(src, banks) {
@@ -36211,7 +36726,7 @@ function wturf(app, E, ctx) {
 			});
 		},
 		cluster(pass, mat) {
-			return routed && B && pass === 0 && B.rows.has(mat) ? MARK$5 : 0;
+			return routed && B && pass === 0 && B.rows.has(mat) ? MARK$6 : 0;
 		},
 		start() {
 			if (job || !routed || !B || !host || !R) return;
@@ -36457,7 +36972,7 @@ function wturf(app, E, ctx) {
 	E.wturf = api;
 	return api;
 }
-var NAME$1, MARK$5, famOf$8, swap$10;
+var NAME$1, MARK$6, famOf$8, swap$10;
 var init_wturf = __esmMin((() => {
 	init_format();
 	init_render_cull();
@@ -36466,7 +36981,7 @@ var init_wturf = __esmMin((() => {
 	init_wturf_blade();
 	init_ublade();
 	NAME$1 = "gc-wturf";
-	MARK$5 = 64;
+	MARK$6 = 64;
 	famOf$8 = (f) => typeof f === "number" ? f & 255 : FAMILY$4[f ?? "standard"] ?? 0;
 	swap$10 = (s, a, b) => {
 		if (!s.includes(a)) throw new Error(`culling has another shape`);
@@ -36814,7 +37329,7 @@ function lean$1(app, E, ctx) {
 				G.repack = movedLookups(ctx);
 				const M = read$1(freeze(body, ctx.U, gi, used));
 				watched = [...used];
-				was = stamp$2(ctx.U, gi, watched);
+				was = stamp$1(ctx.U, gi, watched);
 				const F = app.first2?.survey, cov = survey$1(app.layers, F ? F.get() ?? {} : void 0);
 				cyclic = !!env && reads$1(body);
 				let H = null;
@@ -36859,9 +37374,9 @@ function lean$1(app, E, ctx) {
 					K.params.add((m.param ?? 0) >>> 0);
 					K.rows.push(row);
 					if (f === 144) K.coat = K.sheen = true;
-					if (has$2(m, "emissive") || (m.emissive ?? []).some((v) => v > 0)) K.glows = true;
+					if (has$3(m, "emissive") || (m.emissive ?? []).some((v) => v > 0)) K.glows = true;
 					MAPS$1.forEach((k, i) => {
-						if (has$2(m, k)) K.maps[i] = 1;
+						if (has$3(m, k)) K.maps[i] = 1;
 					});
 					K.clamps |= fl & 8 ? 2 : 1;
 					if (fl & 128) K.moves = true;
@@ -36935,7 +37450,7 @@ function lean$1(app, E, ctx) {
 		words(size, n) {
 			at = size + argWords(n);
 			banks = n;
-			return words(n) + (WT?.words(size, n) ?? 0);
+			return words$1(n) + (WT?.words(size, n) ?? 0);
 		},
 		cull(src) {
 			if (!classes.length) return src;
@@ -37089,11 +37604,11 @@ function lean$1(app, E, ctx) {
 		cluster(pass, mat) {
 			if (!routed || !classes.length || pass !== 0) return 0;
 			const i = of[mat] ?? -1;
-			return i < 0 ? WT?.cluster(pass, mat) ?? 0 : bits$1(8 + i);
+			return i < 0 ? WT?.cluster(pass, mat) ?? 0 : bits$2(8 + i);
 		},
 		frame() {
 			if (!ready) return;
-			const now = stamp$2(ctx.U, gi, watched);
+			const now = stamp$1(ctx.U, gi, watched);
 			let same = true;
 			for (let i = 0; i < now.length; i++) if (now[i] !== was[i]) {
 				same = false;
@@ -37185,7 +37700,7 @@ function lean$1(app, E, ctx) {
 	}
 	return api;
 }
-var famOf$7, MAPS$1, has$2, MATTE$1, SATIN, ANY, cls, rough, CLASSES$2, PARTS$6, LOOKS$1;
+var famOf$7, MAPS$1, has$3, MATTE$1, SATIN, ANY, cls, rough, CLASSES$2, PARTS$6, LOOKS$1;
 var init_lean = __esmMin((() => {
 	init_format();
 	init_gatefix_lean();
@@ -37205,7 +37720,7 @@ var init_lean = __esmMin((() => {
 		"orm",
 		"emissive"
 	];
-	has$2 = (m, k) => (m.tex?.[k] ?? -1) >= 0;
+	has$3 = (m, k) => (m.tex?.[k] ?? -1) >= 0;
 	MATTE$1 = {
 		metal: false,
 		gloss: false,
@@ -37540,7 +38055,7 @@ function ufast(app, E, ctx) {
 			d.pushErrorScope("validation");
 			v.mod = mks.call(d, {
 				label: `ufast ${v.key}`,
-				code: head + (wide ? widen$2(v.code) : v.code)
+				code: head + (wide ? widen$3(v.code) : v.code)
 			});
 			d.popErrorScope();
 		}
@@ -37572,7 +38087,7 @@ function ufast(app, E, ctx) {
 			if (w === v) throw e;
 			w.mod ??= mks.call(d, {
 				label: `ufast ${w.key}`,
-				code: head + (wide ? widen$2(w.code) : w.code)
+				code: head + (wide ? widen$3(w.code) : w.code)
 			});
 			return mkp.call(d, {
 				...desc,
@@ -37986,7 +38501,7 @@ function ufast(app, E, ctx) {
 	}
 	return E;
 }
-var widen$2;
+var widen$3;
 var init_ufast = __esmMin((() => {
 	init_boot();
 	init_ufast_wgsl();
@@ -37995,7 +38510,7 @@ var init_ufast = __esmMin((() => {
 	init_first2_scene();
 	init_lean();
 	/** The same widening to the G-buffer outputs that host.js applies to the renderer's pipelines. */
-	widen$2 = (src) => src.replace(/(@fragment\s+fn\s+\w+\s*\((?:[^()]|\([^()]*\))*\)\s*->\s*)@location\(0\)\s*vec4f\s*\{([\s\S]*?)\n\}/g, (_, h, b) => `${h}UOut {${b.replace(/return\s+([^;]+);/g, "return uOut($1);")}\n}`);
+	widen$3 = (src) => src.replace(/(@fragment\s+fn\s+\w+\s*\((?:[^()]|\([^()]*\))*\)\s*->\s*)@location\(0\)\s*vec4f\s*\{([\s\S]*?)\n\}/g, (_, h, b) => `${h}UOut {${b.replace(/return\s+([^;]+);/g, "return uOut($1);")}\n}`);
 }));
 // room2.js
 var room2_exports = /* @__PURE__ */ __exportAll({
@@ -38003,14 +38518,14 @@ var room2_exports = /* @__PURE__ */ __exportAll({
 	room2: () => room2,
 	room2For: () => room2For,
 	room2Stats: () => room2Stats,
-	table: () => table$4
+	table: () => table$3
 });
 /** Called once the app exists. */
 function room2For(app) {
 	ctx = (app.Q ?? new URLSearchParams()).get("room2") === "0" ? null : app;
 }
 /** The loader's textures: one per source or shared content, at the class it keeps. Mirrors load-plan.js and mips-plan.js. */
-function table$4(layers) {
+function table$3(layers) {
 	const alias = /* @__PURE__ */ new Map(), ids = /* @__PURE__ */ new Map(), texs = [], cells = [];
 	for (const L of layers) {
 		const guess = [], dir = L.dir ?? `http://x/${L.name}/`, pack = L.pack ?? "pack.bin";
@@ -38130,7 +38645,7 @@ function room2(T, Kind, o = {}) {
 	for (const k of ["fits", "slot"]) T[k] = mine[k] = first(k);
 }
 function take$1(app, T, { big = BIG$1, side = SIDE$5 }) {
-	const Q = app.Q, t0 = performance.now(), tab = table$4(app.layers ?? []);
+	const Q = app.Q, t0 = performance.now(), tab = table$3(app.layers ?? []);
 	if (tab.texs.some((g) => g.cls < 0)) return;
 	const num = (k, d) => Q.has(k) && Q.get(k) !== "" ? +Q.get(k) : d;
 	const lead = num("lead", 4), spare = Math.max(0, num("room2spare", SPARE$3));
@@ -38393,10 +38908,10 @@ var init_preset_mem = __esmMin((() => {
 // render-tex.js
 /** Layers one array may hold: well under 1 GiB. Software GPUs keep an unpacked copy of compressed arrays too. */
 function arrayCap(edge, f, maxLayers, soft) {
-	const per = chainBytes$1(f, edge) + (soft && FMT[f][0] > 1 ? chainBytes$1("rgba8unorm", edge) : 0);
+	const per = chainBytes$2(f, edge) + (soft && FMT[f][0] > 1 ? chainBytes$2("rgba8unorm", edge) : 0);
 	return Math.max(1, Math.min(maxLayers, Math.floor((soft ? 9e8 : 96e7) / per)));
 }
-var FMT, ALIAS$1, norm, mipsOf, levelBytes, chainBytes$1, MIP_WGSL, Textures;
+var FMT, ALIAS$1, norm, mipsOf, levelBytes, chainBytes$2, MIP_WGSL, Textures;
 var init_render_tex = __esmMin((() => {
 	init_format();
 	init_room2();
@@ -38433,7 +38948,7 @@ var init_render_tex = __esmMin((() => {
 		const [b, n] = FMT[f], k = Math.ceil(e / b);
 		return k * k * n;
 	};
-	chainBytes$1 = (f, e) => {
+	chainBytes$2 = (f, e) => {
 		let s = 0;
 		for (let m = e; m >= 1; m >>= 1) s += levelBytes(f, m);
 		return s;
@@ -38633,7 +39148,7 @@ fn enc(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.0
 			}
 			const f = format ? norm(format) : c.hint;
 			if (!FMT[f]) return false;
-			if (this.usedBytes + chainBytes$1(f, c.home) > this.budget) return false;
+			if (this.usedBytes + chainBytes$2(f, c.home) > this.budget) return false;
 			if (this.room(c, f) > c.pending || this.freeSlot(c, f) >= 0) return true;
 			if (this.banked && !this.force) return false;
 			return this.room(c, format ? f : null, true) > c.pending;
@@ -38730,7 +39245,7 @@ fn enc(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.0
 			if (!a) {
 				const at = this.freeSlot(c, f);
 				if (at >= 0) {
-					const edge = c.home, per = chainBytes$1(f, edge), cap = this.capOf(edge, f);
+					const edge = c.home, per = chainBytes$2(f, edge), cap = this.capOf(edge, f);
 					const held = this.arrays.reduce((s, x) => s + (x && x.edge === edge && x.f === f ? x.cap : 0), 0);
 					const want = f !== this.main ? 0 : this.cls.reduce((s, o) => s + (o.home === edge ? o.expect : 0), 0) - held;
 					const n = Math.min(cap, Math.max(want, Math.max(2, Math.min(16, Math.floor(24e6 / per)))));
@@ -39089,7 +39604,7 @@ function narrow(a0){return (__bc3.h=1,__bc3.c[0])(a0)}
 function leanVertWGSL(src) {
 	if (!span$3(src, "lnVs") || !span$3(src, "lnFs")) return src;
 	let s = src;
-	const vs = get(s, "lnVs"), U = movers(s);
+	const vs = get$1(s, "lnVs"), U = movers(s);
 	const motion = vs.includes(CALL$1 + PAST$1 + TAKE), call = CALL$1 + (motion ? PAST$1 : "") + TAKE;
 	if (U && vs.includes(call) && (motion || !/\buMvA\b/.test(vs))) {
 		if (!U.tests.length) {
@@ -39461,7 +39976,7 @@ function core$3(app, E) {
 				trim("vert", (c) => vertWGSL(c, E.config, R.fams, k));
 				if (main && !(k & 64)) info.still++;
 			}
-			if (x & T$4) trim("tex", (c) => texWGSL(c, { need: k & 63 }));
+			if (x & T$4) trim("tex", (c) => texWGSL$1(c, { need: k & 63 }));
 			if (x & V && narrow) trim("vert", idsWGSL);
 		}
 		let m = R.mod;
@@ -40256,7 +40771,7 @@ function wgeo(app, E) {
 		return E.wgeo;
 	};
 }
-var BLEND, DEPTH, famOf$5, has$1, LEVEL$5, UP, takes$3;
+var BLEND, DEPTH, famOf$5, has$2, LEVEL$5, UP, takes$3;
 var init_wgeo = __esmMin((() => {
 	init_format();
 	init_boot();
@@ -40279,11 +40794,11 @@ var init_wgeo = __esmMin((() => {
 		depthBiasSlopeScale: -1
 	};
 	famOf$5 = (f) => typeof f === "number" ? f & 255 : FAMILY$4[f ?? "standard"] ?? 0;
-	has$1 = (m, k) => (m.tex?.[k] ?? -1) >= 0;
+	has$2 = (m, k) => (m.tex?.[k] ?? -1) >= 0;
 	LEVEL$5 = .95;
 	UP = .5;
 	/** Whether a material is a plain matte decal. */
-	takes$3 = (m) => famOf$5(m.family) === 5 && !((m.flags ?? 0) & 245) && !((m.metal ?? 0) > 0) && (m.rough ?? .8) >= .6 && !has$1(m, "normal") && !has$1(m, "orm") && !has$1(m, "emissive") && !(m.emissive ?? []).some((v) => v > 0);
+	takes$3 = (m) => famOf$5(m.family) === 5 && !((m.flags ?? 0) & 245) && !((m.metal ?? 0) > 0) && (m.rough ?? .8) >= .6 && !has$2(m, "normal") && !has$2(m, "orm") && !has$2(m, "emissive") && !(m.emissive ?? []).some((v) => v > 0);
 }));
 // ultra/engine-core.js
 /** Merges world.ultra.engine, each plugin's `engine` and `vertex`, and query overrides. */
@@ -41970,6 +42485,113 @@ var init_gi_api = __esmMin((() => {
 		}
 	};
 }));
+// hillclimb/mips-gi-show.js
+/** `K` tiles per side. `ready(i, j)`: whether that tile is uploaded. Rectangles are [i0, j0, i1, j1] in tiles. */
+function giShown(K, ready) {
+	const run = new Int32Array(K);
+	let shown = null, ex = 0, ez = 0;
+	const whole = (r) => {
+		for (let j = r[1]; j < r[3]; j++) for (let i = r[0]; i < r[2]; i++) if (!ready(i, j)) return false;
+		return true;
+	};
+	const holds = (r, i, j) => i >= r[0] && j >= r[1] && i < r[2] && j < r[3];
+	const pick = (wi, wj, keep) => {
+		let best = [
+			wi,
+			wj,
+			wi,
+			wj
+		], top = -1e400;
+		run.fill(0);
+		for (let j = wj; j < wj + K; j++) {
+			for (let i = 0; i < K; i++) run[i] = ready(wi + i, j) ? run[i] + 1 : 0;
+			for (let i = 0; i < K; i++) for (let k = i, h = run[i]; k < K && (h = Math.min(h, run[k])) > 0; k++) {
+				const i0 = wi + i, j0 = j + 1 - h, i1 = wi + k + 1, j1 = j + 1;
+				if (keep && (i0 > keep[0] || j0 > keep[1] || i1 < keep[2] || j1 < keep[3])) continue;
+				const room = Math.min(ex - i0, i1 - ex, ez - j0, j1 - ez);
+				const score = Math.round(room * 1e3) * 1e4 + h * (k - i + 1);
+				if (score > top) {
+					top = score;
+					best = [
+						i0,
+						j0,
+						i1,
+						j1
+					];
+				}
+			}
+		}
+		return best;
+	};
+	return {
+		/** Where the eye is, in tiles. */
+		at(x, z) {
+			ex = x;
+			ez = z;
+		},
+		/** The rectangle to show in the window whose corner is (wi, wj). */
+		rect(wi, wj) {
+			const win = [
+				wi,
+				wj,
+				wi + K,
+				wj + K
+			];
+			if (whole(win)) return shown = win;
+			let keep = shown && [
+				Math.max(shown[0], wi),
+				Math.max(shown[1], wj),
+				Math.min(shown[2], wi + K),
+				Math.min(shown[3], wj + K)
+			];
+			if (keep && (!area$1(keep) || !whole(keep))) keep = null;
+			const i = Math.min(wi + K - 1, Math.max(wi, Math.floor(ex))), j = Math.min(wj + K - 1, Math.max(wj, Math.floor(ez)));
+			const r = pick(wi, wj, keep);
+			return shown = keep && !holds(r, i, j) && ready(i, j) ? pick(wi, wj, null) : r;
+		}
+	};
+}
+var area$1;
+var init_mips_gi_show = __esmMin((() => {
+	area$1 = (r) => Math.max(0, r[2] - r[0]) * Math.max(0, r[3] - r[1]);
+}));
+// ultra/gi-stray.js
+/**
+* Clears lone barriers across x and z in cell (x, y, z) of `wall`, rgba8 texels of n by n cells in ny layers.
+* Returns how many. A neighbour beyond the edge is unknown and counts as carrying the wall on.
+*/
+function dropAt(wall, n, ny, x, y, z) {
+	const row = n * 4, slab = row * n;
+	if (!wall || wall.length < slab * ny || x < 0 || z < 0 || x >= n || z >= n || y < 0 || y >= ny) return 0;
+	const o = y * slab + z * row + x * 4;
+	let gone = 0;
+	for (let c = 0; c <= 2; c += 2) {
+		const w = wall[o + c];
+		if (!w) continue;
+		const same = (k) => wall[k] > 0 && Math.abs(wall[k] - w) <= 60;
+		const at = c ? x : z, s = c ? 4 : row, k = o + c;
+		if (at === 0 || at === n - 1 || same(k - s) || same(k + s)) continue;
+		if (y > 0 && same(k - slab) || y < ny - 1 && same(k + slab)) continue;
+		wall[k] = 0;
+		gone++;
+	}
+	return gone;
+}
+/** Clears the porch's lone barrier when tile (i, j) of tier `t` holds it. */
+function dropStrays(wall, t, i, j) {
+	if (!wall) return 0;
+	const n = t.tiles.n, x = (PORCH.x - t.x0) / t.step - i * n, z = (PORCH.z - t.z0) / t.step - j * n;
+	return Number.isInteger(x) && Number.isInteger(z) ? dropAt(wall, n, t.n[1], x, PORCH.y, z) : 0;
+}
+var PORCH;
+var init_gi_stray = __esmMin((() => {
+	/** The cell at the porch, by its corner in metres, and the layer it lies in. */
+	PORCH = {
+		x: -12,
+		z: -561,
+		y: 0
+	};
+}));
 // ultra/gi-stream.js
 /** Fine tile (i, j) resampled from the coarse tier, for one that could not be read. */
 function standIn(M, coarse, i, j, relief) {
@@ -42098,22 +42720,10 @@ async function openWindow(app, M, relief) {
 			const has = (i, j) => i < T.nx && j < T.nz;
 			const inside = (i, j) => i >= wi && j >= wj && i < wi + K && j < wj + K;
 			const ready = (i, j) => !has(i, j) || slots.get(wrap$7(i, K) + wrap$7(j, K) * K) === key(i, j);
-			/** Publishes the largest run of settled tiles around the middle of the window. */
+			const shown = giShown(K, ready);
+			/** Publishes the rectangle of settled tiles around the eye, keeping those already shown. */
 			const publish = () => {
-				let a = wi, b = wj, c = wi + K, d = wj + K;
-				const row = (j) => {
-					for (let i = a; i < c; i++) if (!ready(i, j)) return false;
-					return true;
-				};
-				const col = (i) => {
-					for (let j = b; j < d; j++) if (!ready(i, j)) return false;
-					return true;
-				};
-				for (let guard = 0; guard < 4 * K && a < c && b < d; guard++) if (!row(b)) b++;
-				else if (!row(d - 1)) d--;
-				else if (!col(a)) a++;
-				else if (!col(c - 1)) c--;
-				else break;
+				const [a, b, c, d] = shown.rect(wi, wj);
 				const x0 = t0.x0 + a * size, z0 = t0.z0 + b * size;
 				const x1 = t0.x0 + Math.min(c * n, t0.n[0]) * t0.step - t0.step, z1 = t0.z0 + Math.min(d * n, t0.n[2]) * t0.step - t0.step;
 				u.set([
@@ -42213,6 +42823,7 @@ async function openWindow(app, M, relief) {
 						ny
 					}).then((r) => {
 						lost.delete(k);
+						dropStrays(r.wall, t0, i, j);
 						return land(i, j, r);
 					}, (e) => {
 						P.st.failed++;
@@ -42243,6 +42854,7 @@ async function openWindow(app, M, relief) {
 			P.add({
 				name: "gi",
 				update(x, z) {
+					shown.at((x - t0.x0) / size, (z - t0.z0) / size);
 					const fit = (v, o, N) => Math.max(0, Math.min(Math.max(0, N - K), Math.round((v - o) / size - K / 2)));
 					let i = fit(x, t0.x0, T.nx), j = fit(z, t0.z0, T.nz);
 					const off = (v, o, w) => Math.abs((v - o) / size - (w + K / 2));
@@ -42285,6 +42897,8 @@ async function openWindow(app, M, relief) {
 var DIR$6, RETRY, LEVEL$4, baseAt$1;
 var init_gi_stream = __esmMin((() => {
 	init_plug();
+	init_mips_gi_show();
+	init_gi_stray();
 	DIR$6 = "ultra/gi/";
 	/** Milliseconds before a failed tile is asked for again, doubling up to the second value. */
 	RETRY = [3e3, 3e4];
@@ -43690,7 +44304,7 @@ var r_ao_exports = /* @__PURE__ */ __exportAll({
 	TUNE: () => TUNE$19,
 	default: () => r_ao_default
 });
-var TUNE$19, STEPS$2, SHORT$1, LOW_GAIN, share, r_ao_default;
+var TUNE$19, STEPS$3, SHORT$1, LOW_GAIN, share, r_ao_default;
 var init_r_ao = __esmMin((() => {
 	init_r_ao_wgsl();
 	init_r_cost();
@@ -43719,7 +44333,7 @@ var init_r_ao = __esmMin((() => {
 	};
 	/** Steps a side of the near trace. The pattern holds still also under temporal anti-aliasing: while driving that keeps
 	* too few frames, and none on people, to hide an animated or sparser trace. */
-	STEPS$2 = 4;
+	STEPS$3 = 4;
 	/** Beside `gi` the outermost step is left out. `gain` and `low` restore the level in each tier. `leaf` is the
 	* strength on leaves before that gain, since leaves trace one slice in both tiers. */
 	SHORT$1 = {
@@ -43770,7 +44384,7 @@ var init_r_ao = __esmMin((() => {
 				P.wideBlur ??= G.pass("rao-wide-blur", wideBlur(), [H]);
 			}
 			P[rk] ??= G.pass("rao-resolve", resolve$1(alone), [H]);
-			const near = G.pass("rao-near", near$1(STEPS$2, alone, cars, (v & 4) === 4, alone ? SHORT$1.take : STEPS$2), [H]);
+			const near = G.pass("rao-near", near$1(STEPS$3, alone, cars, (v & 4) === 4, alone ? SHORT$1.take : STEPS$3), [H]);
 			variants[v] = {
 				alone,
 				cars,
@@ -43843,7 +44457,7 @@ var init_r_ao = __esmMin((() => {
 				ws = wscreenAo(ctx, {
 					C,
 					debug,
-					near: (h) => near$1(STEPS$2, true, false, h, SHORT$1.take)
+					near: (h) => near$1(STEPS$3, true, false, h, SHORT$1.take)
 				});
 			},
 			resize(w, h, T) {
@@ -44106,7 +44720,7 @@ var init_r_daycar_props_gone = __esmMin((() => {
 }));
 // ultra/r-daycar-props.js
 var r_daycar_props_exports = /* @__PURE__ */ __exportAll({ default: () => r_daycar_props_default });
-var TUNE$18, ROW$5, inflate$11, wgsl$9, r_daycar_props_default;
+var TUNE$18, ROW$6, inflate$11, wgsl$9, r_daycar_props_default;
 var init_r_daycar_props = __esmMin((() => {
 	init_shade_common();
 	init_shade_gpu();
@@ -44122,7 +44736,7 @@ var init_r_daycar_props = __esmMin((() => {
 		sun: .75,
 		rise: .3
 	};
-	ROW$5 = 12;
+	ROW$6 = 12;
 	inflate$11 = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
 	wgsl$9 = (M, gbuf) => COMMON$6 + TAG$6 + gbuf + decl([
 		"u:shU:ShU",
@@ -44188,12 +44802,12 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 		}
 		const C = cost(ctx, ["decal"]);
 		const atlas = G.upload("daycar-props", M.cols * M.n, M.rows * M.n, "rg8unorm", maps);
-		const all = new Float32Array(M.count * ROW$5), dv = new DataView(recs.buffer, recs.byteOffset, recs.byteLength), tiles = /* @__PURE__ */ new Map();
+		const all = new Float32Array(M.count * ROW$6), dv = new DataView(recs.buffer, recs.byteOffset, recs.byteLength), tiles = /* @__PURE__ */ new Map();
 		for (const [key, [at, n]] of Object.entries(M.tiles)) {
 			const [ti, tj] = key.split("_").map(Number);
 			tiles.set(ti * 65536 + tj, [at, n]);
 			for (let i = at; i < at + n; i++) {
-				const o = i * 16, w = i * ROW$5, b = dv.getUint16(o + 12, true);
+				const o = i * 16, w = i * ROW$6, b = dv.getUint16(o + 12, true);
 				let ax = dv.getInt8(o + 8), az = dv.getInt8(o + 9);
 				const l = Math.hypot(ax, az) || 1;
 				ax /= l;
@@ -44213,7 +44827,7 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 				all[w + 11] = dv.getUint8(o + 15) / 255;
 			}
 		}
-		const gone = goneSpots(ctx.app, M, all, ROW$5, tiles);
+		const gone = goneSpots(ctx.app, M, all, ROW$6, tiles);
 		const P = G.pass("daycar-props", wgsl$9(M, ctx.GBUF_WGSL), [{
 			format: "rgba16float",
 			blend: {
@@ -44237,10 +44851,10 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 		const ubuf = G.uniform(16), U = /* @__PURE__ */ new Float32Array(4);
 		const sbuf = device.createBuffer({
 			label: "daycar-props",
-			size: TUNE$18.most * ROW$5 * 4,
+			size: TUNE$18.most * ROW$6 * 4,
 			usage: 136
 		});
-		const rows = new Float32Array(TUNE$18.most * ROW$5), near = /* @__PURE__ */ new Int32Array(4096), dist = /* @__PURE__ */ new Float32Array(4096), order = [];
+		const rows = new Float32Array(TUNE$18.most * ROW$6), near = /* @__PURE__ */ new Int32Array(4096), dist = /* @__PURE__ */ new Float32Array(4096), order = [];
 		const desc = {
 			label: "daycar-props",
 			colorAttachments: [{
@@ -44259,7 +44873,7 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 				if (!t) continue;
 				for (let i = t[0]; i < t[0] + t[1] && n < near.length; i++) {
 					if (gone?.has(i)) continue;
-					const w = i * ROW$5, dx = all[w] - e[0], dz = all[w + 2] - e[2], r = all[w + 3], d = Math.hypot(dx, dz);
+					const w = i * ROW$6, dx = all[w] - e[0], dz = all[w + 2] - e[2], r = all[w + 3], d = Math.hypot(dx, dz);
 					if (d - r > far) continue;
 					const along = (dx * fx + dz * fz) / fl_, side = Math.abs(dx * fz - dz * fx) / fl_;
 					if (fl_ > .3 && side * cs - along * sn > r) continue;
@@ -44274,12 +44888,12 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 				order.sort((a, b) => dist[a] - dist[b]);
 				m = most;
 				for (let i = 0; i < m; i++) {
-					const s = near[order[i]] * ROW$5;
-					for (let k = 0; k < ROW$5; k++) rows[i * ROW$5 + k] = all[s + k];
+					const s = near[order[i]] * ROW$6;
+					for (let k = 0; k < ROW$6; k++) rows[i * ROW$6 + k] = all[s + k];
 				}
 			} else for (let i = 0; i < m; i++) {
-				const s = near[i] * ROW$5;
-				for (let k = 0; k < ROW$5; k++) rows[i * ROW$5 + k] = all[s + k];
+				const s = near[i] * ROW$6;
+				for (let k = 0; k < ROW$6; k++) rows[i * ROW$6 + k] = all[s + k];
 			}
 			return m;
 		}
@@ -44313,7 +44927,7 @@ struct DaycarO { @builtin(position) pos: vec4f, @location(0) @interpolate(flat) 
 					U[1] = far;
 					device.queue.writeBuffer(ubuf, 0, U);
 				}
-				device.queue.writeBuffer(sbuf, 0, rows, 0, count * ROW$5);
+				device.queue.writeBuffer(sbuf, 0, rows, 0, count * ROW$6);
 				desc.colorAttachments[0].view = T.out;
 				const p = enc.beginRenderPass(desc);
 				p.setPipeline(P.pipe);
@@ -45309,10 +45923,10 @@ var init_r_env_sky_data = __esmMin((() => {
 /** 0..1 strength of the morning treatment for a solved state. */
 function morningWeight(S) {
 	const el = num$5(S.sunElev, 90);
-	if (S.moon || el >= LOW$3.top || el <= LOW$3.set[0]) return 0;
+	if (S.moon || el >= LOW$4.top || el <= LOW$4.set[0]) return 0;
 	const am = smooth$16(13.5, 12, num$5(S.hour, 24));
 	if (am <= 0) return 0;
-	return am * (smooth$16(.68, .48, num$5(S.cloud, .4)) * smooth$16(.72, .95, num$5(S.direct, 1)) * smooth$16(.3, .05, num$5(S.gloom)) * smooth$16(.0011, 65e-5, num$5(S.fogDensity, 5e-4)) * smooth$16(.1, 0, num$5(S.rain) + num$5(S.snow) + num$5(S.storm))) * smooth$16(LOW$3.top, LOW$3.full, el) * smooth$16(LOW$3.set[0], LOW$3.set[1], el);
+	return am * (smooth$16(.68, .48, num$5(S.cloud, .4)) * smooth$16(.72, .95, num$5(S.direct, 1)) * smooth$16(.3, .05, num$5(S.gloom)) * smooth$16(.0011, 65e-5, num$5(S.fogDensity, 5e-4)) * smooth$16(.1, 0, num$5(S.rain) + num$5(S.snow) + num$5(S.storm))) * smooth$16(LOW$4.top, LOW$4.full, el) * smooth$16(LOW$4.set[0], LOW$4.set[1], el);
 }
 /** The sunlight with the colour r-env-model solved, for the haze, which keeps that colour. */
 function solvedKey(S) {
@@ -45324,7 +45938,7 @@ function solvedKey(S) {
 /** Adjusts the solved state S in place (keyColor, groundColor) before gains are recomputed. */
 function lowLight(S, home) {
 	undo.delete(S);
-	const w = morningWeight(S) * LOW$3.sun;
+	const w = morningWeight(S) * LOW$4.sun;
 	const K = S.keyColor, l = lum$9(K), l0 = lum$9(home.key);
 	if (w <= 0 || l <= 1e-4 || l0 <= 1e-4) return;
 	const up = Math.max(.15, S.sunDir[1]) / Math.PI, u = [
@@ -45340,10 +45954,10 @@ function lowLight(S, home) {
 	}
 	undo.set(S, u);
 }
-var LOW$3, num$5, undo, back;
+var LOW$4, num$5, undo, back;
 var init_r_env_low = __esmMin((() => {
 	init_r_env_model();
-	LOW$3 = {
+	LOW$4 = {
 		/** Share of the morning sun's extra warmth (over the 15:45 sun) taken out. */
 		sun: .25,
 		/** Share of r-env-post's warm highlight tint taken out. None of it is taken looking toward the sun. */
@@ -45929,7 +46543,7 @@ async function unpack$2() {
 		data
 	};
 }
-var LEVEL$3, BLUE$1, TINT, CODE$1, LOOK$14, RELIGHT, lum$8, unit$2, OPEN$3, SOLID, blueness, sum$1, decode$6, splitWGSL;
+var LEVEL$3, BLUE$1, TINT, CODE$1, LOOK$14, RELIGHT, lum$8, unit$2, OPEN$3, SOLID$1, blueness, sum$1, decode$6, splitWGSL;
 var init_r_env_cloud = __esmMin((() => {
 	init_shade_gpu();
 	init_r_env_cloud_data();
@@ -46019,10 +46633,10 @@ var init_r_env_cloud = __esmMin((() => {
 		const l = lum$8(c);
 		return c.map((v) => v / l);
 	};
-	OPEN$3 = unit$2(CODE$1.open), SOLID = unit$2(CODE$1.solid), blueness = (c) => c[2] - c[0];
+	OPEN$3 = unit$2(CODE$1.open), SOLID$1 = unit$2(CODE$1.solid), blueness = (c) => c[2] - c[0];
 	sum$1 = (k) => `${fl$28(k[0])} + ${fl$28(k[1])} * e6 + ${fl$28(k[2])} * e2 + ${fl$28(k[3])} * cs + ${fl$28(k[4])} * g4 + ${fl$28(k[5])} * g32`;
 	decode$6 = (c) => `let cy = max(dot(${c}, vec3f(0.2126, 0.7152, 0.0722)), 1e-4);
-    let share = 1.0 - saturate(((${fl$28(blueness(OPEN$3))} - (${c}.b - ${c}.r) / cy) / ${fl$28(blueness(OPEN$3) - blueness(SOLID))} - ${fl$28(CODE$1.guard)}) / ${fl$28(1 - 2 * CODE$1.guard)});
+    let share = 1.0 - saturate(((${fl$28(blueness(OPEN$3))} - (${c}.b - ${c}.r) / cy) / ${fl$28(blueness(OPEN$3) - blueness(SOLID$1))} - ${fl$28(CODE$1.guard)}) / ${fl$28(1 - 2 * CODE$1.guard)});
     let level = clamp(cy / ${fl$28(CODE$1.unit)}, ${fl$28(CODE$1.least)}, ${fl$28(CODE$1.most)});`;
 	/** `fn daySplit(c, d, m) -> vec2f(cover, brightness)`, where `m` holds the matte's two halves at that place. */
 	splitWGSL = (M, S = LOOK$14) => M?.matte ? `fn daySplit(c: vec3f, d: vec3f, m: vec2f) -> vec2f {
@@ -46139,7 +46753,7 @@ var r_env_sky_exports = /* @__PURE__ */ __exportAll({ default: () => r_env_sky_d
 /** The packed rgb tables as rgba half floats. */
 function tables$1(){return (__bc43.h=1,__bc43.c[0])()}
 function warm$2(a0,a1){return (__bc43.h=1,__bc43.c[1])(a0,a1)}
-var CALM$2, LOOK0, DAY, GLOW$1, FADE$7, bytes, curve, SEEN, LIT, WARM$3, r_env_sky_default;
+var CALM$3, LOOK0, DAY, GLOW$1, FADE$7, bytes, curve, SEEN, LIT, WARM$3, r_env_sky_default;
 var init_r_env_sky = __esmMin((() => {
 	init__boot_dyn();
 	init_r_env_model();
@@ -46148,7 +46762,7 @@ var init_r_env_sky = __esmMin((() => {
 	init_r_env_sky_wgsl();
 	/** Mean radiance of the clear sky at 15:45, and the cloud light that matches r-sky's bake there. */
 	/** With the restrained daylight grade (r-daygrade): the same for the hours its own sky gives way. */
-	CALM$2 = {
+	CALM$3 = {
 		clear: .24,
 		lit: .8,
 		shade: .32,
@@ -46281,7 +46895,7 @@ var init_r_env_sky = __esmMin((() => {
 		}
 		const graded = !!day, LOOK = day ? {
 			...LOOK0,
-			...CALM$2
+			...CALM$3
 		} : LOOK0;
 		const tabT = G.upload("renv.tab", META$2.w, META$2.h * K.length, "rgba16float", tab);
 		let deckT;
@@ -46904,7 +47518,7 @@ var r_env_exports = /* @__PURE__ */ __exportAll({
 	ENV_WGSL: () => ENV_WGSL,
 	ROWS: () => 24,
 	default: () => r_env_default
-}), SPARE$2, v3$9, f1, ENV_WGSL, OVERRIDES, STEP$2, r_env_default;
+}), SPARE$2, v3$9, f1, ENV_WGSL, OVERRIDES, STEP$3, r_env_default;
 var init_r_env = __esmMin((() => {
 	init_shade_common();
 	init_r_env_link();
@@ -46934,7 +47548,7 @@ var init_r_env = __esmMin((() => {
 		"night",
 		"busy"
 	];
-	STEP$2 = Math.cos(.25 * Math.PI / 180);
+	STEP$3 = Math.cos(.25 * Math.PI / 180);
 	r_env_default = async (ctx) => {
 		const { Q, app, device } = ctx;
 		const ask = (k) => app.embedded && app.envlink ? null : Q.get(k);
@@ -47266,7 +47880,7 @@ var init_r_env = __esmMin((() => {
 			lent = false;
 			wasLive = E.live;
 			const d = S.keyDir;
-			if (d[0] * aimed[0] + d[1] * aimed[1] + d[2] * aimed[2] < STEP$2 || !E.live && (d[0] !== aimed[0] || d[1] !== aimed[1])) aim(d);
+			if (d[0] * aimed[0] + d[1] * aimed[1] + d[2] * aimed[2] < STEP$3 || !E.live && (d[0] !== aimed[0] || d[1] !== aimed[1])) aim(d);
 			const fl = E.live ? S.flash * lum$9(S.skyColor) * 1.2 : 0;
 			for (let i = 0; i < 3; i++) {
 				U[AT$5.light + i] = S.keyColor[i];
@@ -47335,20 +47949,20 @@ function coverWGSL(code, M, on = true) {
 fn leafDapHid(rec: u32, cw: u32, s: f32, step: f32) -> bool {
   if ((leafDapTab[rec] & 1u) == 0u) { return false; }
   let c = ((cw >> 16u) & 1u) | ((cw >> 19u) & 2u) | ((cw >> 22u) & 4u) | ((cw >> 25u) & 8u) | ((cw >> ${low - 4}u) & 48u);
-  return c != 0u && s > f32(max(c, 1u) - 1u) / ${(LEVELS$6 - 1).toFixed(1)} * (f32((cw >> 8u) & ${kept}u) * step + ${OVER$3.toFixed(1)});
+  return c != 0u && s > f32(max(c, 1u) - 1u) / ${(LEVELS$6 - 1).toFixed(1)} * (f32((cw >> 8u) & ${kept}u) * step + ${OVER$4.toFixed(1)});
 }
 `;
 	return code.replace(rim, "let c4 = leafDapRim(rec, cw);").replace(enter, on ? `${enter}\n  if (leafDapHid(rec, cw, d - front, ${M.step.toFixed(4)})) { return vec2f(0.0); }` : enter).replace(head, fns + head);
 }
-var OVER$3, LEVELS$6, PLAIN$3, STEMS, bitsOf;
+var OVER$4, LEVELS$6, PLAIN$4, STEMS, bitsOf;
 var init_ycover = __esmMin((() => {
-	OVER$3 = 8, LEVELS$6 = 63;
+	OVER$4 = 8, LEVELS$6 = 63;
 	/**
 	* Layouts of a tile record. `low` is the first of the two thickness bits lent; `stride` the words per record when
 	* more follow the cells, and `moved(tab, r, metres)` carries those along when a record's base drops.
 	* `stems` leaves the lowest thickness bit to ydapple.js, which marks trunk cells with it.
 	*/
-	PLAIN$3 = { low: 8 }, STEMS = { low: 9 };
+	PLAIN$4 = { low: 8 }, STEMS = { low: 9 };
 	bitsOf = (L) => [
 		16,
 		20,
@@ -47357,7 +47971,7 @@ var init_ycover = __esmMin((() => {
 		L.low,
 		L.low + 1
 	];
-	bitsOf(PLAIN$3), bitsOf(STEMS);
+	bitsOf(PLAIN$4), bitsOf(STEMS);
 }));
 // ultra/dtrees-stamps.js
 /** The light basis of the cascades. */
@@ -47874,14 +48488,14 @@ ${rim}  let base = bitcast<f32>(leafDapTab[rec]);
 `;
 	return soft ? coverWGSL(code, M, M.walls ?? true) : code;
 }
-var K$4, KEYS$2, f$12, v3$8, r_leaf_dapple_default;
+var K$5, KEYS$2, f$12, v3$8, r_leaf_dapple_default;
 var init_r_leaf_dapple = __esmMin((() => {
 	init_r_cost();
 	init_shade_csm();
 	init_plug();
 	init_dtrees_window();
 	init_ycover();
-	K$4 = {
+	K$5 = {
 		soft: .0028,
 		least: .004,
 		most: .05,
@@ -47890,7 +48504,7 @@ var init_r_leaf_dapple = __esmMin((() => {
 		floor: 0,
 		debug: 0
 	};
-	KEYS$2 = Object.keys(K$4);
+	KEYS$2 = Object.keys(K$5);
 	f$12 = (v) => Number.isInteger(v) ? v.toFixed(1) : String(+v.toFixed(6));
 	v3$8 = (a) => `vec3f(${a.map(f$12).join(", ")})`;
 	r_leaf_dapple_default = async (ctx) => {
@@ -47922,7 +48536,7 @@ var init_r_leaf_dapple = __esmMin((() => {
 			walls: ctx.app.switch?.("ycover").on ?? true
 		};
 		const k = {
-			...K$4,
+			...K$5,
 			...M.look ?? {}
 		}, tune = (Q.get("dapple") ?? "").includes("tune");
 		for (const kv of (Q.get("dapple") ?? "").split(",")) {
@@ -48096,7 +48710,7 @@ function cropWGSL(code, K_) {
 function soilWGSL(K_, on, reach) {
 	return `
 fn wcropSoil(s: Surf) -> Surf {
-  if (s.param != ${SOIL}u || (s.family & 255u) != 2u || !${on}) { return s; }
+  if (s.param != ${SOIL$1}u || (s.family & 255u) != 2u || !${on}) { return s; }
   let k = 1.0 - smoothstep(${f$10(reach * .7)}, ${f$10(reach)}, distance(s.pos.xz, shU.eye.xz));
   var o = s;
   shLit *= mix(1.0, ${K_("soilSun")}, k);
@@ -48105,10 +48719,10 @@ fn wcropSoil(s: Surf) -> Surf {
 }
 `;
 }
-var SOIL, CROP$1, isPlant, f$10;
+var SOIL$1, CROP$1, isPlant, f$10;
 var init_wcrop = __esmMin((() => {
 	/** Ground param of the crop soil: layer 11 + 1 in bits 8-15. */
-	SOIL = 3072;
+	SOIL$1 = 3072;
 	CROP$1 = {
 		cropGain: 1.9,
 		cropOpen: .4,
@@ -48282,7 +48896,7 @@ async function sourceOf(file) {
 		return "";
 	}
 }
-var K$3, KEYS$1, f$9, ownShadow, shadeShadow, sharedShadow, v3$7, wgsl$5, r_leaf_plants_default;
+var K$4, KEYS$1, f$9, ownShadow, shadeShadow, sharedShadow, v3$7, wgsl$5, r_leaf_plants_default;
 var init_r_leaf_plants = __esmMin((() => {
 	init_r_cost();
 	init_shade_csm();
@@ -48291,7 +48905,7 @@ var init_r_leaf_plants = __esmMin((() => {
 	init_wcrop2();
 	init_wcrop3();
 	init_xglow();
-	K$3 = {
+	K$4 = {
 		sun: .85,
 		trans: .8,
 		ext: 2.8,
@@ -48316,7 +48930,7 @@ var init_r_leaf_plants = __esmMin((() => {
 		dbg: 0
 	};
 	KEYS$1 = Object.keys({
-		...K$3,
+		...K$4,
 		...CROP$1,
 		...CROP2,
 		...CROP3,
@@ -48519,7 +49133,7 @@ fn leafPlTurf(s: Surf, n0: vec3f, V: vec3f, dist: f32, depth: f32, blade: bool, 
 		const crops = ctx.Q.get("wcrop") === "0" ? null : markCrops(ctx.app);
 		const fit = crops ? cropFit(ctx.app, ctx.Q) : {};
 		const k = {
-			...K$3,
+			...K$4,
 			...CROP$1,
 			...CROP2,
 			...CROP3,
@@ -50202,7 +50816,7 @@ var init_r_mat_hero = __esmMin((() => {
 				if (m + 1 < mips) d = halve(d, w);
 			}
 		});
-		const rows = heroTable(table), glazed = landmarkRows(P, rows, CLASSES$1.length * 8, 6, P.app?.layers, CLASSES$1, HF.kept), { binding } = table$5(device, "mat-hero-table", "matHeroU", rows);
+		const rows = heroTable(table), glazed = landmarkRows(P, rows, CLASSES$1.length * 8, 6, P.app?.layers, CLASSES$1, HF.kept), { binding } = table$4(device, "mat-hero-table", "matHeroU", rows);
 		return {
 			table: {
 				name: "matHeroU",
@@ -50576,7 +51190,7 @@ function soon(job, done) {
 			try {
 				do
 					r = job.next();
-				while (!r.done && performance.now() - t < SLICE$1);
+				while (!r.done && performance.now() - t < SLICE$2);
 			} catch {
 				r = {
 					done: true,
@@ -50610,10 +51224,10 @@ function sparse(src, w, h, per) {
 	});
 	return (x0, z0, x1, z1, out, stride, at) => read(x0, z0, x1, z1, out, stride, at);
 }
-var GAP$5, SLICE$1, sparseStats, later, reader$2, chain$2, plain$2;
+var GAP$5, SLICE$2, sparseStats, later, reader$2, chain$2, plain$2;
 var init_walkgrid_sparse = __esmMin((() => {
 	GAP$5 = 8;
-	SLICE$1 = 3;
+	SLICE$2 = 3;
 	/** Bytes of every grid held here, as given and as kept now. */
 	sparseStats = {
 		given: 0,
@@ -52119,7 +52733,7 @@ async function walk(P) {
 			tab = all.buffer;
 		}
 	}
-	const { binding, buf } = table$5(P.device, "r-mat-walk", "matWalkT", tab);
+	const { binding, buf } = table$4(P.device, "r-mat-walk", "matWalkT", tab);
 	W?.start(buf);
 	let routed = false;
 	const code = W ? walkCode(wgsl$4(P, road, T), T, LAYOUT$1.grid) : wgsl$4(P, road, T);
@@ -53121,9 +53735,9 @@ fn matFinSlats(s0: Surf, m: UMat, uv: vec2f, foot: vec2f) -> Surf {
 // ultra/r-mat-over.js
 /** dir: folder of the overlay relative to the data root, ending in '/'. Returns the number of materials changed. */
 function applyOverlay(a0,a1,a2){return (__bc46.h=1,__bc46.c[0])(a0,a1,a2)}
-var PIECE, SLOTS$5;
+var PIECE$1, SLOTS$5;
 var init_r_mat_over = __esmMin((() => {
-	PIECE = [
+	PIECE$1 = [
 		"off",
 		"len",
 		"raw",
@@ -53498,7 +54112,7 @@ fn wwoodsSurf(s: Surf) -> Surf {
   return o;
 }
 `,
-		hooks: { surface: `if ((s.family & 255u) != 2u || (s.param & ${MARK$2}u) == 0u || !${ctx.shared.mat.on}) { return s; }\nreturn wwoodsSurf(s);` },
+		hooks: { surface: `if ((s.family & 255u) != 2u || (s.param & ${MARK$3}u) == 0u || !${ctx.shared.mat.on}) { return s; }\nreturn wwoodsSurf(s);` },
 		stats: () => count
 	};
 }
@@ -53585,7 +54199,7 @@ function woodsNear(app, Q) {
 		return t * t * (3 - 2 * t);
 	};
 }
-var WOODS, MARK$2, isWoods, woodsOn, REACH$7, FADE$6, GRID$1;
+var WOODS, MARK$3, isWoods, woodsOn, REACH$7, FADE$6, GRID$1;
 var init_wwoods = __esmMin((() => {
 	init_shade_gpu();
 	init_mips();
@@ -53601,7 +54215,7 @@ var init_wwoods = __esmMin((() => {
 		]
 	};
 	/** Bit 19 of param; bits 17 and 18 are spoken for on water. */
-	MARK$2 = 524288;
+	MARK$3 = 524288;
 	/** Whether `m` is the woodland floor classed as loose ground. */
 	isWoods = (a0)=>{return (__bc75.h=1,__bc75.c[1])(a0)};
 	/** Whether the corrections for that floor apply to this data. */
@@ -53828,7 +54442,7 @@ fn matSurface(s0: Surf) -> Surf {
 			});
 		}
 		const woods = woodsPart(ctx);
-		const trail = await trailPart(ctx, woods ? MARK$2 : 0, C.low);
+		const trail = await trailPart(ctx, woods ? MARK$3 : 0, C.low);
 		if (trail) parts.push(trail);
 		if (woods) parts.push(woods);
 		const appended = () => parts.flatMap((r) => r.classes ?? []);
@@ -54209,8 +54823,8 @@ function guess$2(m, L) {
 	const f = famOf$3(m);
 	if (f !== 0 && f !== 164 || (m.flags ?? 0) & 4 || (m.color?.[3] ?? 1) < .99) return null;
 	const e = peak$1(m), signs = /sign|shopfront|storefront/i.test(L.name ?? "");
-	const c = slot$2(m, "color"), t = slot$2(m, "emissive");
-	const flat = c >= 0 && slot$2(m, "normal") < 0 && slot$2(m, "orm") < 0;
+	const c = slot$1(m, "color"), t = slot$1(m, "emissive");
+	const flat = c >= 0 && slot$1(m, "normal") < 0 && slot$1(m, "orm") < 0;
 	if (signs && flat && ((m.flags ?? 0) & 10) === 10 && Math.abs((m.rough ?? .8) - .55) < .01) return e > 0 ? {
 		mode: MODE.sign,
 		k: 1.5,
@@ -54337,7 +54951,7 @@ function mark$1(D, bytes, row, n, apart = false) {
 function attach$1(a0){return (__bc56.h=1,__bc56.c[3])(a0)}
 /** Night data of each layer: its own night.json, else the stand-in generated for it. */
 function load$3(a0,a1){return (__bc56.h=1,__bc56.c[4])(a0,a1)}
-var WHEN, MODE, SRC, BIT$1, MOST$10, ROOM$1, FAMILY, famOf$3, num$4, rgb, peak$1, slot$2, carries, packedFurn, deckOpening, takes$2, hash$4, byte, pack11, smooth$15, CURVE$1;
+var WHEN, MODE, SRC, BIT$1, MOST$11, ROOM, FAMILY, famOf$3, num$4, rgb, peak$1, slot$1, carries, packedFurn, deckOpening, takes$2, hash$4, byte, pack11, smooth$15, CURVE$1;
 var init_r_night_windows_data = __esmMin((() => {
 	init_r_night_windows_model();
 	WHEN = {
@@ -54381,13 +54995,13 @@ var init_r_night_windows_data = __esmMin((() => {
 		styled: 4096
 	};
 	/** Most the table holds, whatever the size of the map. About 1.5 MB when full. */
-	MOST$10 = {
+	MOST$11 = {
 		materials: 1 << 18,
 		records: 8191,
 		rooms: 65536,
 		hours: 1023
 	};
-	ROOM$1 = {
+	ROOM = {
 		fixed: 1,
 		tint: 2,
 		always: 4
@@ -54404,7 +55018,7 @@ var init_r_night_windows_data = __esmMin((() => {
 	num$4 = (v, d) => typeof v === "number" && Number.isFinite(v) ? v : d;
 	rgb = (a0)=>{return (__bc56.h=1,__bc56.c[6])(a0)};
 	peak$1 = (a0)=>{return (__bc56.h=1,__bc56.c[7])(a0)};
-	slot$2 = (a0,a1)=>{return (__bc56.h=1,__bc56.c[8])(a0,a1)};
+	slot$1 = (a0,a1)=>{return (__bc56.h=1,__bc56.c[8])(a0,a1)};
 	/** Families whose emissive slot holds other data. */
 	carries = (a0)=>{return (__bc56.h=1,__bc56.c[9])(a0)};
 	packedFurn = (m) => {
@@ -54492,11 +55106,11 @@ ${fades ? "var<private> rnwKeep: vec2f;  // x: share of its own emission a day-o
 function link$2(w, K, low, D) {
 	const found = [];
 	const busy = `${D.at(2)}.y`, eve = `${D.at(2)}.z`;
-	const row = has(w, "facadeRow") ? "facadeRow" : has(w, "shopsFacadeRow") ? "shopsFacadeRow" : null;
+	const row = has$1(w, "facadeRow") ? "facadeRow" : has$1(w, "shopsFacadeRow") ? "shopsFacadeRow" : null;
 	const rows = row === "shopsFacadeRow" ? /s0\.extra >= (\d+)u/.exec(w)?.[1] : /\|\| r >= (\d+)u\)/.exec(w)?.[1];
 	let S = null;
 	const base = /fn shopsRoomOf\([^)]*\)[^{]*\{\s*let at = (\d+)u \+ \w+ \* 8u;/.exec(w)?.[1];
-	if (base && has(w, "shopsTab")) {
+	if (base && has$1(w, "shopsTab")) {
 		const scale = /fn shopsPhoto\([\s\S]*?return c \* ([\d.]+);/.exec(w)?.[1];
 		S = {
 			base,
@@ -54519,7 +55133,7 @@ function link$2(w, K, low, D) {
 	const mats = D.hook ? D.fams : [];
 	const reach = (k) => fl$2(K.reach * k);
 	const walls = is(glass.filter((k) => k < 97));
-	let code = table$3(D) + (D.hook ? D.hook + signs(D, busy) : "");
+	let code = table$2(D) + (D.hook ? D.hook + signs(D, busy) : "");
 	if (S) code += `const RNW_HOURS = array<vec3f, 10>(${HOURS.map((h) => `vec3f(${h.map(fl$2).join(", ")})`).join(", ")});\n`;
 	code += `
 /** Clear glass over modelled rooms. Its daytime balance hides most of the room; after dark the room shows. */
@@ -54710,7 +55324,7 @@ fn rnwFinal(s: Surf, base: vec3f) -> vec3f {
 	const find = mats.length ? `  if ((${is(mats, "(s.family & 255u)")}) && rnOn()) { rnwFind(s); }\n` : "";
 	const fade = mats.length && D.bits & 1 << 22 ? "  if (rnwKeep.y > 0.0) { s.emis *= rnwKeep.x; }\n" : "";
 	return {
-		code: w + (has(w, "shRow") ? qfarNight(code) : code),
+		code: w + (has$1(w, "shRow") ? qfarNight(code) : code),
 		src: D.src.replace(call, find + call + fade + clear),
 		found
 	};
@@ -54732,16 +55346,16 @@ function qfarNight(code) {
           w.hs = vec2f(select(max(ww * 0.5 - cut, 0.05), w.cell.x * 0.5, cont), min(a.z, a.x) / game.y * 0.5);
         }\n`);
 }
-var has, is, table$3, signs, shopFill, photo;
+var has$1, is, table$2, signs, shopFill, photo;
 var init_r_night_windows_link = __esmMin((() => {
 	init_r_night_windows_data();
 	init_r_night_windows_wgsl();
 	init_r_night_windows_model();
 	init_r_glass_hours();
-	has = (w, fn) => new RegExp(`\\bfn ${fn}\\(`).test(w);
+	has$1 = (w, fn) => new RegExp(`\\bfn ${fn}\\(`).test(w);
 	is = (l, v = "f") => l.map((k) => `${v} == ${k}u`).join(" || ");
 	/** Reads of the table built by r-night-windows-data.js. */
-	table$3 = (D) => `
+	table$2 = (D) => `
 fn rnwRow(i: u32) -> vec4f { return bitcast<vec4f>(rnwT[i]); }
 fn rnwOpenAt(h: f32) -> f32 { if (h < 0.5) { return 1.0; } let i = u32(h) - 1u; return rnwRow(${D.hoursAt}u + (i >> 2u))[i & 3u]; }
 `;
@@ -55586,10 +56200,10 @@ function moving(app, E, Q, budget = 8, full = false) {
 			}
 		} else if (h.kind === "tail") {
 			const sent = top / 2 ** (decay - 2);
-			k *= (TAIL$1.dim + (TAIL$1.most - TAIL$1.dim) * smooth$14(4, 10, sent)) * Math.min(1, sent / 4) / top;
+			k *= (TAIL$2.dim + (TAIL$2.most - TAIL$2.dim) * smooth$14(4, 10, sent)) * Math.min(1, sent / 4) / top;
 			mode = 3;
 			range = 2.5;
-			extra = TAIL$1.deep;
+			extra = TAIL$2.deep;
 			if (heading(h)) {
 				dx = -h.fx;
 				dz = -h.fz;
@@ -55598,7 +56212,7 @@ function moving(app, E, Q, budget = 8, full = false) {
 			} else {
 				dx = 1;
 				dz = 0;
-				extra = TAIL$1.wide * .8;
+				extra = TAIL$2.wide * .8;
 			}
 			dy = 0;
 		} else {
@@ -55634,7 +56248,7 @@ function moving(app, E, Q, budget = 8, full = false) {
 		out[o + 11] = h.cone;
 		out[o + 12] = mode;
 		out[o + 13] = h.inner;
-		out[o + 14] = mode === 3 ? TAIL$1.wide : near;
+		out[o + 14] = mode === 3 ? TAIL$2.wide : near;
 		out[o + 15] = extra;
 		let x0 = x - range, x1 = x + range, z0 = z - range, z1 = z + range;
 		const beam = mode === 1 || mode === 2;
@@ -55870,7 +56484,7 @@ function testFeed(crowd) {
 		return out;
 	};
 }
-var RANK$2, KINDS$3, FULL$1, FADE$5, TUNE$14, OTHERS, duskShare, WASH, TAIL$1;
+var RANK$2, KINDS$3, FULL$1, FADE$5, TUNE$14, OTHERS, duskShare, WASH, TAIL$2;
 var init_r_night_lamps_moving = __esmMin((() => {
 	init_r_night_lamps_format();
 	/** How much farther off a light of each kind counts when choosing which to draw. */
@@ -55986,7 +56600,7 @@ var init_r_night_lamps_moving = __esmMin((() => {
 		grey: .3
 	};
 	/** Tail and brake light on the road: peak irradiance, half depth and half width in metres. */
-	TAIL$1 = {
+	TAIL$2 = {
 		dim: .15,
 		most: .35,
 		deep: .7,
@@ -56035,7 +56649,7 @@ fn rnPoolOn(alb: vec3f) -> vec3f {
 `;
 }));
 // ultra/r-night-lamps-wgsl.js
-var LOOK$8, MARK$1, DUSK, common$2, rings, POOLW, prof, surf, LOD, downWGSL, fastLoop, LOGS, faceWGSL, fillWGSL, lightWGSL, upWGSL, headWGSL$1, bulbWGSL;
+var LOOK$8, MARK$2, DUSK, common$2, rings, POOLW, prof, surf, LOD, downWGSL, fastLoop, LOGS, faceWGSL, fillWGSL, lightWGSL, upWGSL, headWGSL$1, bulbWGSL;
 var init_r_night_lamps_wgsl = __esmMin((() => {
 	init_shade_gpu();
 	init_r_night_lamps_format();
@@ -56058,7 +56672,7 @@ var init_r_night_lamps_wgsl = __esmMin((() => {
 	};
 	/** Marks foliage in the G-buffer's alpha while lamps burn, and restores the true colour of baked crowns.
 	* Fast shaders match its opening lines and its call by text. */
-	MARK$1 = (mat) => `
+	MARK$2 = (mat) => `
 fn rnLampMark(s: Surf, g: vec4f) -> vec4f {
   let fam = s.family & 255u;
   if (fam != 3u) { return g; }
@@ -56669,7 +57283,7 @@ var r_night_lamps_exports = /* @__PURE__ */ __exportAll({ part: () => part$4 });
 async function part$4(ctx, N) {
 	const { app, device, G, Q, shared } = ctx, E = N.env;
 	const got = await N.json(DIR$5 + "lamps.json");
-	const baked = !!got?.tiles?.at && got.version === 4, M = baked ? got : NONE$12;
+	const baked = !!got?.tiles?.at && got.version === 4, M = baked ? got : NONE$13;
 	const K = {
 		...LOOK$8,
 		heads: 1,
@@ -56685,7 +57299,7 @@ async function part$4(ctx, N) {
 	const W = !baked ? 1 : low ? 4 : 8, SLOTS = W * W, per = Math.max(1, Math.min(M.most?.lamps ?? 128, 512));
 	const perList = Math.ceil(Math.max(2, Math.min(M.most?.entries ?? 4096, 3072)) / 2) * 2;
 	const reach = baked ? (W / 2 - .5) * 128 - 8 : 1;
-	const head = 5 + Math.ceil(SLOTS / 4), dynAt = head + SLOTS * per * ROW$3;
+	const head = 5 + Math.ceil(SLOTS / 4), dynAt = head + SLOTS * per * ROW$4;
 	const mv = moving(app, E, Q, full ? low ? 8 : 32 : low ? 4 : 8, full);
 	const grid = SLOTS * 32 * 32, rings = grid + SLOTS * perList / 2;
 	const shade = dynAt + mv.out.length / 4;
@@ -56773,10 +57387,10 @@ async function part$4(ctx, N) {
 	const patch = (code) => {
 		if (!code.includes(site)) return code;
 		marked = true;
-		return code.replace(site, `${site} if (rnOn()) { uG1 = rnLampMark(s, uG1); }`) + MARK$1(/fn uMat\(\)/.test(code));
+		return code.replace(site, `${site} if (rnOn()) { uG1 = rnLampMark(s, uG1); }`) + MARK$2(/fn uMat\(\)/.test(code));
 	};
 	const dark = /* @__PURE__ */ new Set(), one = /* @__PURE__ */ new Float32Array(1), hiding = app.hiding;
-	const rowAt = (sl, i) => (head + (sl.s * per + i) * ROW$3) * 16;
+	const rowAt = (sl, i) => (head + (sl.s * per + i) * ROW$4) * 16;
 	const share = (key) => dark.has(key) ? 0 : hiding?.lit ? hiding.lit(key) : hiding?.gone?.(key) ? 0 : 1;
 	const isOff = (key) => share(key) <= 0;
 	const sync = (key) => {
@@ -56835,7 +57449,7 @@ async function part$4(ctx, N) {
 		z: 0,
 		seen: true
 	}));
-	const tmpL = new Float32Array(per * ROW$3 * 4), tmpC = /* @__PURE__ */ new Uint32Array(1024), tmpE = new Uint16Array(perList), tmpR = new Uint8Array(per * 64), tmpB = new Float32Array(perBulb * 8);
+	const tmpL = new Float32Array(per * ROW$4 * 4), tmpC = /* @__PURE__ */ new Uint32Array(1024), tmpE = new Uint16Array(perList), tmpR = new Uint8Array(per * 64), tmpB = new Float32Array(perBulb * 8);
 	/** Writes each lamp's colour times how far it is on, so the shading loop needs no state of its own. */
 	const light = (sl) => {
 		const T = sl.tile, R = sl.rows, k = smooth$14(0, 1, sl.fade);
@@ -56869,7 +57483,7 @@ async function part$4(ctx, N) {
 				sl.stale = true;
 			}
 			for (let i = 0; i < n; i++) {
-				const f = i * STRIDE$5, u = i * 52 + 40, o = i * ROW$3 * 4, flags = T.u[u + 2];
+				const f = i * STRIDE$5, u = i * 52 + 40, o = i * ROW$4 * 4, flags = T.u[u + 2];
 				for (let k = 0; k < 8; k++) tmpL[o + k] = T.f[f + k];
 				tmpL[o + 8] = T.u[u] / 255;
 				tmpL[o + 9] = flags & 1 ? sl.s * per + r : -1;
@@ -56943,7 +57557,7 @@ async function part$4(ctx, N) {
 			if (w) device.queue.writeBuffer(cb, (L.list * 2 + base) * 2, tmpE, 0, w + 1 & -2);
 			if (r) device.queue.writeBuffer(cb, L.rings * 4 + sl.s * per * 64, tmpR, 0, r * 64);
 		}
-		if (sl.n) device.queue.writeBuffer(lb, rowAt(sl, 0), tmpL, 0, sl.n * ROW$3 * 4);
+		if (sl.n) device.queue.writeBuffer(lb, rowAt(sl, 0), tmpL, 0, sl.n * ROW$4 * 4);
 		device.queue.writeBuffer(cb, sl.s * 32 * 32 * 4, tmpC);
 	};
 	const steady = () => !!N.ready?.on;
@@ -57648,7 +58262,7 @@ async function part$4(ctx, N) {
 		})
 	};
 }
-var DIR$5, ARRIVE$3, KEPT, STRIDE$5, ROW$3, SHAPES, shapeOf, NONE$12;
+var DIR$5, ARRIVE$3, KEPT, STRIDE$5, ROW$4, SHAPES, shapeOf, NONE$13;
 var init_r_night_lamps = __esmMin((() => {
 	init_r_night();
 	init_r_night_lamps_format();
@@ -57659,7 +58273,7 @@ var init_r_night_lamps = __esmMin((() => {
 	DIR$5 = "lamps/";
 	ARRIVE$3 = .8;
 	KEPT = 1200;
-	STRIDE$5 = 13, ROW$3 = 4;
+	STRIDE$5 = 13, ROW$4 = 4;
 	/** Pool shape of each look in the fast loop: 0 street, 1 walk, 2 flood, 3 canopy, 4 none, 5 downlight. */
 	SHAPES = [
 		0,
@@ -57672,7 +58286,7 @@ var init_r_night_lamps = __esmMin((() => {
 		4
 	];
 	shapeOf = (T, u) => T.u[u + 2] & DOWN.flag ? 5 : SHAPES[T.u[u + 1] & 7];
-	NONE$12 = {
+	NONE$13 = {
 		x0: 0,
 		z0: 0,
 		cell: 4,
@@ -61603,7 +62217,7 @@ function toward(F, sun) {
 function lowPost(E, day, o, F) {
 	const w = morningWeight(E);
 	if (w <= 0) return;
-	if (o[13] < 0) o[13] *= 1 - LOW$3.high * w * (1 - toward(F, E.sunDir));
+	if (o[13] < 0) o[13] *= 1 - LOW$4.high * w * (1 - toward(F, E.sunDir));
 }
 var init_r_env_post_low = __esmMin((() => {
 	init_r_env_model();
@@ -62985,7 +63599,7 @@ fn rskyOffset(ev: vec4f) -> f32 {
 			console.warn("r-sky: no baked sky, keeping the baseline", e?.message ?? e);
 			return null;
 		}
-		const s = Array.from(app.frame.sun ?? K$9.sun), sl = Math.hypot(...s) || 1;
+		const s = Array.from(app.frame.sun ?? K$10.sun), sl = Math.hypot(...s) || 1;
 		if ((s[0] * M.sun[0] + s[1] * M.sun[1] + s[2] * M.sun[2]) / sl < .999) {
 			console.warn("r-sky: baked for another sun, keeping the baseline");
 			sky.close();
@@ -63049,9 +63663,9 @@ fn rskyOffset(ev: vec4f) -> f32 {
 			usage: 72
 		});
 		const E = app.world.env ?? {};
-		const light = M.light.map((v, i) => v * (E.light ?? K$9.light)[i] / K$9.light[i]), amb = M.ambient.map((v, i) => v * (E.ambient ?? K$9.ambient)[i] / K$9.ambient[i]);
-		const k = light.map((v, i) => v / K$9.light[i]);
-		const disc = K$9.sunDisc.map((v, i) => v * k[i]), aureole = K$9.aureole.map((v, i) => v * k[i]);
+		const light = M.light.map((v, i) => v * (E.light ?? K$10.light)[i] / K$10.light[i]), amb = M.ambient.map((v, i) => v * (E.ambient ?? K$10.ambient)[i] / K$10.ambient[i]);
+		const k = light.map((v, i) => v / K$10.light[i]);
+		const disc = K$10.sunDisc.map((v, i) => v * k[i]), aureole = K$10.aureole.map((v, i) => v * k[i]);
 		const gain = knob(Q, "rskygain"), ext = AIR.ext * knob(Q, "rskyair"), adapt = knob(Q, "rskyadapt");
 		const swapped = /* @__PURE__ */ new Map();
 		const swapDome = (label, code) => {
@@ -63076,7 +63690,7 @@ fn rskyOffset(ev: vec4f) -> f32 {
 					0,
 					1,
 					2
-				].map((i) => (E.ambient ?? K$9.ambient)[i]);
+				].map((i) => (E.ambient ?? K$10.ambient)[i]);
 				for (let j = 0; j < 9; j++) for (let i = 0; i < 3; i++) U[AT.sh + j * 4 + i] *= amb[i] / was[i];
 				base.sky.view = skyView;
 				base.cube.view = cube;
@@ -63949,7 +64563,7 @@ function plan$1(J, s) {
 		sky,
 		key,
 		lean: H.map((h, f) => (N[f] + (EVEN[f] - N[f]) * s.even) / h),
-		low: s.moon ? 0 : ease(LOW$2.from, LOW$2.full, s.dir[1]) * (LOW$2.rest + (1 - LOW$2.rest) * ease(LOW$2.late[0], LOW$2.late[1], s.dir[1])) * (1 - sat$1(s.even)) * ease(.05, .4, lum$3(...s.key) / lum$3(...J.light)),
+		low: s.moon ? 0 : ease(LOW$3.from, LOW$3.full, s.dir[1]) * (LOW$3.rest + (1 - LOW$3.rest) * ease(LOW$3.late[0], LOW$3.late[1], s.dir[1])) * (1 - sat$1(s.even)) * ease(.05, .4, lum$3(...s.key) / lum$3(...J.light)),
 		snow: SNOW.map((v) => 1 + s.snow * v),
 		away: s.away,
 		lamps: s.lamps,
@@ -63968,7 +64582,7 @@ function outerCube(J, P, cube) {
 		const now = a[f] + (b[f] - a[f]) * P.t;
 		for (let c = 0; c < 3; c++) {
 			const e = cube[f * 3 + c], h = A[f] * C[c], s = Math.max(e - h, e * LEAST$1);
-			const r = (s * P.sky[c] * P.lean[f] * P.snow[f] * (f === 2 ? 1 - (1 - LOW$2.open) * (P.low ?? 0) : 1) + now * C[c] * P.key[c] + 1e-5) / (s + h + 1e-5);
+			const r = (s * P.sky[c] * P.lean[f] * P.snow[f] * (f === 2 ? 1 - (1 - LOW$3.open) * (P.low ?? 0) : 1) + now * C[c] * P.key[c] + 1e-5) / (s + h + 1e-5);
 			out[f * 3 + c] = e * (1 + (r - 1) * P.away) / P.level;
 		}
 	}
@@ -64097,7 +64711,7 @@ function gridOf(M, B) {
 		y: (i, j, k) => baseAt(t, x0 + i * t.step, z0 + k * t.step) + layerHeight(t.map, j)
 	};
 }
-var lum$3, LIN, ENC, enc, clamp$3, sat$1, layerHeight, dot$2, SNOW, LEAST$1, TRUST, DOME, EVEN, SIDE$3, SKY_HUE, LOW$2, ease, undelta, inflate$7, keysOf$1, Mixer, SQ, Pass;
+var lum$3, LIN, ENC, enc, clamp$3, sat$1, layerHeight, dot$2, SNOW, LEAST$1, TRUST, DOME, EVEN, SIDE$3, SKY_HUE, LOW$3, ease, undelta, inflate$7, keysOf$1, Mixer, SQ, Pass;
 var init_r_tod_gi_mix = __esmMin((() => {
 	lum$3 = (r, g, b) => .2126 * r + .7152 * g + .0722 * b;
 	LIN = Float32Array.from({ length: 256 }, (_, i) => {
@@ -64187,7 +64801,7 @@ var init_r_tod_gi_mix = __esmMin((() => {
 	* faces in the open and where little sky is seen; `from`..`full` and `late` are sines of sun elevation. Toward
 	* sunset, where nearly all ground lies in shade, `rest` of the effect is left.
 	*/
-	LOW$2 = {
+	LOW$3 = {
 		from: .42,
 		full: .22,
 		late: [.12, .2],
@@ -64347,7 +64961,7 @@ var init_r_tod_gi_mix = __esmMin((() => {
 				[H0, H1, H2] = this.skyHue[f];
 			}
 			const sn = P.snow[f], s0 = P.sky[0] * sn, s1 = P.sky[1] * sn, s2 = P.sky[2] * sn, lean = P.lean[f] - 1, down = inv / sc;
-			const low = f === 2 ? P.low ?? 0 : 0, shut = (1 - LOW$2.shut) * low, open = (1 - LOW$2.open) * low, v0 = LOW$2.seen[0] * 255, vk = 1 / ((LOW$2.seen[1] - LOW$2.seen[0]) * 255);
+			const low = f === 2 ? P.low ?? 0 : 0, shut = (1 - LOW$3.shut) * low, open = (1 - LOW$3.open) * low, v0 = LOW$3.seen[0] * 255, vk = 1 / ((LOW$3.seen[1] - LOW$3.seen[0]) * 255);
 			const k0 = P.key[0] * sn, k1 = P.key[1] * sn, k2 = P.key[2] * sn, kl = lum$3(k0, k1, k2);
 			for (let z = 0; z < B.nz; z++) {
 				let zc = 0;
@@ -64857,13 +65471,13 @@ function sizesOf(index, dir, into = /* @__PURE__ */ new Map()) {
 	for (const [off, len, f = index.file] of Object.values(index.at ?? {})) into.set(dir + f, Math.max(into.get(dir + f) ?? 0, off + len));
 	return into;
 }
-var K$2, GAP$4, PER_FILE, SPAN, JOIN, KEEP$8, PAD$2;
+var K$3, GAP$4, PER_FILE, SPAN, JOIN, KEEP$8, PAD$2;
 var init_r_tod_gi_read = __esmMin((() => {
-	K$2 = 1024;
+	K$3 = 1024;
 	/** Bytes of a gap worth bridging, spans per file in one batch, the longest span, and the extent read as one. */
-	GAP$4 = 256 * K$2, PER_FILE = 2, SPAN = 4 << 20, JOIN = 1 << 20;
+	GAP$4 = 256 * K$3, PER_FILE = 2, SPAN = 4 << 20, JOIN = 1 << 20;
 	/** Compressed bytes kept, and how far a span reaches past what was asked so that the next steps find their bytes. */
-	KEEP$8 = 6 << 20, PAD$2 = [48 * K$2, 320 * K$2];
+	KEEP$8 = 6 << 20, PAD$2 = [48 * K$3, 320 * K$3];
 }));
 // ultra/r-tod-gi-lamps.js
 async function lampLayer(file, get, R, sizes) {
@@ -65159,7 +65773,7 @@ function connect(lost) {
 }
 /** Cuts a side of n probes into nearly equal chunks of about `c`. */
 function cut(a0,a1){return (__bc60.h=1,__bc60.c[1])(a0,a1)}
-var BUDGET, CHUNK$1, FAR$1, CUBE, NEAR$4, FLIGHT, FILL$2, PATIENCE$5, SETTLE$1, DIR, ONE$1, r_tod_gi_default;
+var BUDGET, CHUNK$1, FAR$1, CUBE, NEAR$4, FLIGHT, FILL$2, PATIENCE$5, SETTLE$2, DIR, ONE$1, r_tod_gi_default;
 var init_r_tod_gi = __esmMin((() => {
 	init_r_tod_gi_mix();
 	init_r_tod_gi_stream();
@@ -65174,7 +65788,7 @@ var init_r_tod_gi = __esmMin((() => {
 	/** Metres around the eye whose light changes together after a jump; blocks in flight; ms of lamp filling a frame. */
 	NEAR$4 = 320, FLIGHT = 3, FILL$2 = 1.5;
 	/** Longest a jump waits for its near blocks, and a settle for the relighting. */
-	PATIENCE$5 = 2500, SETTLE$1 = 1e4;
+	PATIENCE$5 = 2500, SETTLE$2 = 1e4;
 	DIR = "ultra/gi/split/";
 	ONE$1 = [
 		1,
@@ -65365,7 +65979,7 @@ var init_r_tod_gi = __esmMin((() => {
 			b.hold.t = setTimeout(() => {
 				release(b);
 				kick();
-			}, SETTLE$1);
+			}, SETTLE$2);
 			b.hold.t?.unref?.();
 			added = true;
 			if (live) hand(b);
@@ -66204,11 +66818,11 @@ var init_r_tod_gi = __esmMin((() => {
 					return (async () => {
 						let t;
 						await Promise.race([load(), new Promise((ok) => {
-							t = setTimeout(ok, SETTLE$1);
+							t = setTimeout(ok, SETTLE$2);
 						})]);
 						clearTimeout(t);
 						if (!live) return;
-						await until(false, SETTLE$1);
+						await until(false, SETTLE$2);
 					})();
 				},
 				pending: () => dead ? 0 : !api.ready ? loading && !state().home ? 1 : 0 : live && (stage || waiting) ? 1 : 0,
@@ -66232,7 +66846,7 @@ var init_r_tod_gi = __esmMin((() => {
 				return rev + keys.size + R.stats.requests + (api.ready ? 1 : 0);
 			},
 			/** Relights for the light rEnv holds now, also ahead of the next frame. Resolves once the light near (x, z) is in. */
-			async opened(x, z, most = SETTLE$1) {
+			async opened(x, z, most = SETTLE$2) {
 				if (dead) return;
 				if (Number.isFinite(x + z)) eye = [x, z];
 				look();
@@ -66428,7 +67042,7 @@ function heights(recs, models) {
 		const m = models[dv.getUint16(o + 12, true)];
 		if (!m) continue;
 		const x = dv.getFloat32(o, true), y = dv.getFloat32(o + 4, true), z = dv.getFloat32(o + 8, true), sv = dv.getUint16(o + 18, true) / 4096;
-		const k = key(Math.floor(x / CELL$2), Math.floor(z / CELL$2)), top = y + (m[0] + m[2]) * sv;
+		const k = key$1(Math.floor(x / CELL$3), Math.floor(z / CELL$3)), top = y + (m[0] + m[2]) * sv;
 		const c = cells.get(k);
 		if (!c) cells.set(k, [
 			y,
@@ -66445,8 +67059,8 @@ function heights(recs, models) {
 	/** [lowest ground, highest ground, highest crown] within r of (x, z), or null without trees. */
 near(x, z, r) {
 		let lo = 1e400, hi = -1e400, top = -1e400;
-		for (let j = Math.floor((z - r) / CELL$2); j <= Math.floor((z + r) / CELL$2); j++) for (let i = Math.floor((x - r) / CELL$2); i <= Math.floor((x + r) / CELL$2); i++) {
-			const c = cells.get(key(i, j));
+		for (let j = Math.floor((z - r) / CELL$3); j <= Math.floor((z + r) / CELL$3); j++) for (let i = Math.floor((x - r) / CELL$3); i <= Math.floor((x + r) / CELL$3); i++) {
+			const c = cells.get(key$1(i, j));
 			if (!c) continue;
 			if (c[0] < lo) lo = c[0];
 			if (c[1] > hi) hi = c[1];
@@ -66521,10 +67135,10 @@ function along$2(B, u, v, d0, d1, R, pad) {
 	}
 	return 1e400;
 }
-var REC$1, CELL$2, key, depthAt;
+var REC$1, CELL$3, key$1, depthAt;
 var init_r_tod_leaf_dapple_reach = __esmMin((() => {
-	REC$1 = 20, CELL$2 = 32;
-	key = (i, j) => (i + 4096) * 8192 + (j + 4096);
+	REC$1 = 20, CELL$3 = 32;
+	key$1 = (i, j) => (i + 4096) * 8192 + (j + 4096);
 	/** Depth along the beam at which the beam through (u, v) is at height y. */
 	depthAt = (B, u, v, y) => (B.X[1] * u + B.Y[1] * v - y) / Math.max(B.Z[1], .05);
 }));
@@ -66551,7 +67165,7 @@ function slideWGSL(body, L) {
 	if (!cell.test(body) || !fade.test(body) || !body.includes(q)) return null;
 	return {
 		sig: "todH: u32, todG: u32",
-		body: body.replace(/leafDapTab\[(\d+)u\]/g, (all, i) => +i >= tail && +i < tail + 11 ? `leafDapTab[${i}u + todH]` : all).replace(q, () => `let q = (vec2f(dot(leafDapX, pos), dot(leafDapY, pos)) + vec2f(${word(14, " + todH")}, ${word(15, " + todH")}))`).replace(cell, `let slot = leafDapTab[u32($1) + todG];\n  if (slot == ${NONE$11}u) { return vec2f(0.0, -1.0); }`).replace(fade, (_, w) => `var w = ${w};\n  let lim = ${word(13, " + todH")};\n  if (lim > 0.0) { w *= 1.0 - smoothstep(lim * 0.8, lim, distance(pos, shU.eye.xyz)); }`),
+		body: body.replace(/leafDapTab\[(\d+)u\]/g, (all, i) => +i >= tail && +i < tail + 11 ? `leafDapTab[${i}u + todH]` : all).replace(q, () => `let q = (vec2f(dot(leafDapX, pos), dot(leafDapY, pos)) + vec2f(${word(14, " + todH")}, ${word(15, " + todH")}))`).replace(cell, `let slot = leafDapTab[u32($1) + todG];\n  if (slot == ${NONE$12}u) { return vec2f(0.0, -1.0); }`).replace(fade, (_, w) => `var w = ${w};\n  let lim = ${word(13, " + todH")};\n  if (lim > 0.0) { w *= 1.0 - smoothstep(lim * 0.8, lim, distance(pos, shU.eye.xyz)); }`),
 		wrap: (args) => `  let gone = ${word(11)};
   if (gone >= 1.0) { return vec2f(0.0); }
   let old = ${word(12)};
@@ -66568,10 +67182,10 @@ function slideWGSL(body, L) {
   return vec2f(rTodShade(s.x), s.y * (1.0 - gone));`
 	};
 }
-var NONE$11;
+var NONE$12;
 var init_r_tod_leaf_dapple_wgsl = __esmMin((() => {
 	/** Slot value marking a cell the outgoing map does not hold. */
-	NONE$11 = 0xffffffff;
+	NONE$12 = 0xffffffff;
 }));
 // ultra/r-tod-leaf-dapple.js
 function close$2(code, from) {
@@ -66903,13 +67517,13 @@ function following(ctx, M, reach, half, o = {}) {
 			}
 			free.push(b.slots.get(q));
 			b.slots.delete(q);
-			b.g[q] = NONE$11;
+			b.g[q] = NONE$12;
 		}
 		if (!kept) return false;
-		for (const b of shown.live.values()) for (let q = 0; q < h; q++) if (b.skip[q]) b.g[q] = NONE$11;
+		for (const b of shown.live.values()) for (let q = 0; q < h; q++) if (b.skip[q]) b.g[q] = NONE$12;
 		old = shown;
 		share = 1;
-		device.queue.writeBuffer(tab, (tail + 32) * 4, grid(old, NONE$11));
+		device.queue.writeBuffer(tab, (tail + 32) * 4, grid(old, NONE$12));
 		return true;
 	};
 	/** Replaces the shown map with `m`. */
@@ -71393,7 +72007,7 @@ async function quads(device, label, code, vs, fs, layout = "auto") {
 				entryPoint: fs,
 				targets: [{
 					format: "rgba16float",
-					blend: OVER$2
+					blend: OVER$3
 				}]
 			},
 			primitive: {
@@ -71426,8 +72040,8 @@ function overPass() {
 		depthStencilAttachment: depth
 	};
 	return (enc, T) => {
-		color.view = view$1(T.out);
-		depth.view = view$1(T.depth);
+		color.view = view$2(T.out);
+		depth.view = view$2(T.depth);
 		return enc.beginRenderPass(desc);
 	};
 }
@@ -71445,10 +72059,10 @@ function rng(seed = 1) {
 		return ((t ^ t >>> 14) >>> 0) / 4294967296;
 	};
 }
-var OVER$2, view$1, resource, HASH$1;
+var OVER$3, view$2, resource, HASH$1;
 var init_r_wet_fall_gpu = __esmMin((() => {
 	/** Premultiplied colour over the scene; the scene's alpha stays. */
-	OVER$2 = {
+	OVER$3 = {
 		color: {
 			srcFactor: "one",
 			dstFactor: "one-minus-src-alpha",
@@ -71460,8 +72074,8 @@ var init_r_wet_fall_gpu = __esmMin((() => {
 			operation: "add"
 		}
 	};
-	view$1 = (t) => t?.view ?? t;
-	resource = (r) => r && typeof r === "object" && (r instanceof GPUBuffer || typeof r.mapAsync === "function" && "size" in r) ? { buffer: r } : view$1(r);
+	view$2 = (t) => t?.view ?? t;
+	resource = (r) => r && typeof r === "object" && (r instanceof GPUBuffer || typeof r.mapAsync === "function" && "size" in r) ? { buffer: r } : view$2(r);
 	HASH$1 = `
 fn rwfHash(x: u32) -> u32 {
   var h = x * 747796405u + 2891336453u;
@@ -71592,7 +72206,7 @@ async function makeBolt(ctx, W, C) {
 		}
 	};
 	const [strip, cloud] = await Promise.all([quads(device, "r-wet-bolt", WGSL$1, "rwbVs", "rwbFs"), quads(device, "r-wet-bolt.cloud", WGSL$1, "rwbCloudVs", "rwbCloudFs")]);
-	const U = /* @__PURE__ */ new Float32Array(32), S = new Float32Array(MOST$8 * SEG);
+	const U = /* @__PURE__ */ new Float32Array(32), S = new Float32Array(MOST$9 * SEG);
 	const ubuf = device.createBuffer({
 		label: "r-wet-bolt",
 		size: U.byteLength,
@@ -71641,7 +72255,7 @@ async function makeBolt(ctx, W, C) {
 		W.flashDir[2] = z / l;
 	};
 	function seg(a, b, ga, gb, wa, wb, order, halo) {
-		if (count >= MOST$8) return;
+		if (count >= MOST$9) return;
 		const o = count++ * SEG;
 		S[o] = a[0];
 		S[o + 1] = a[1];
@@ -71838,12 +72452,12 @@ async function makeBolt(ctx, W, C) {
 		})
 	});
 }
-var MOST$8, SEG, WGSL$1;
+var MOST$9, SEG, WGSL$1;
 var init_r_wet_bolt = __esmMin((() => {
 	init_r_wet_core();
 	init_r_wet_fall_gpu();
 	init_r_wet_bolt_shape();
-	MOST$8 = 1024, SEG = 12;
+	MOST$9 = 1024, SEG = 12;
 	WGSL$1 = `
 struct RwbU { vp: mat4x4f, eye: vec4f, glow: vec4f, at: vec4f, more: vec4f };
 @group(0) @binding(0) var<uniform> rwb: RwbU;
@@ -72455,7 +73069,7 @@ async function makeFall(ctx, W, C) {
 	if (typeof shelter?.blocked === "function") curtains.blocked = (x, z) => shelter.blocked(x, z);
 	let h = 1, depth = null, t = 0, band = 0, live = false, nC = 0, nD = 0, nL = 0, veils = false, was = [0, 0], frames = 0, high = true;
 	function bind(T) {
-		depth = view$1(T.depth);
+		depth = view$2(T.depth);
 		const res = [
 			resource(ubuf),
 			depth,
@@ -72611,7 +73225,7 @@ async function makeFall(ctx, W, C) {
 		active: () => live,
 		draw(enc, f, T) {
 			if (!live) return;
-			if (view$1(T.depth) !== depth) bind(T);
+			if (view$2(T.depth) !== depth) bind(T);
 			const V = f.view, P = f.proj;
 			U.set(f.viewProj, 0);
 			put(0, f.eye[0], f.eye[1], f.eye[2], 2 / (P[5] * h));
@@ -73955,7 +74569,7 @@ function even(code) {
 	sub(/let ends = [^;]*;/, "let ends = smoothstep(2.2, 3.6, H.x);");
 	sub(/if \(F\.det && F\.wear\) \{\n(\s*let wn = floor\(wl\);[\s\S]*?)\n  \}/, (all, body) => `if (F.det && F.wear && !conc) {
     let turn = mat2x2f(0.8, 0.6, -0.6, 0.8);
-    let kw = ${K$1};
+    let kw = ${K$2};
     let T = matRoadTap(matRoadWEAR, (turn * F.c.p) * kw, turn * F.c.dx, turn * F.c.dy, F, kw);
     let mid = (fract(wl) - 0.5) * F.wp;
     let tr = saturate(1.25 - abs(abs(mid) - min(0.9, F.wp * 0.26)) * 1.5);
@@ -73968,7 +74582,7 @@ ${body}
 	sub(/ \* mix\(vec3f\(1\.0\), clamp\(tint, vec3f\(0\.7\), vec3f\(1\.3\)\), 0\.5\);/, ";");
 	return code;
 }
-var TUNE$6, f$5, K$1;
+var TUNE$6, f$5, K$2;
 var init_droad2 = __esmMin((() => {
 	TUNE$6 = {
 		age: .6,
@@ -73979,7 +74593,7 @@ var init_droad2 = __esmMin((() => {
 		world: 1.3
 	};
 	f$5 = (v) => v.toFixed(4);
-	K$1 = `matRoadKW * ${f$5(1 / TUNE$6.world)}`;
+	K$2 = `matRoadKW * ${f$5(1 / TUNE$6.world)}`;
 }));
 // ultra/droad3.js
 /** Pulls slab tones further together. Runs after droad2's calm(). */
@@ -74943,7 +75557,7 @@ function settle(p, role) {
 	const C = new Uint32Array(p.buf, p.cluster.off, nc * 12), I = new Uint32Array(p.buf, p.index.off, p.index.count);
 	const roleAt = (v) => role(u[v * 8 + 7] & 65535);
 	let any = false;
-	for (let v = 0; v < nv && !any; v++) any = roleAt(v) === OVER$1;
+	for (let v = 0; v < nv && !any; v++) any = roleAt(v) === OVER$2;
 	if (!any) return 0;
 	const R = new Uint8Array(nv), F = new Float32Array(p.buf, p.cluster.off, nc * 12);
 	for (let v = 0; v < nv; v++) R[v] = roleAt(v);
@@ -74953,7 +75567,7 @@ function settle(p, role) {
 		const b = C[c + 6];
 		for (let i = C[c + 4], e = i + C[c + 5] - 2; i < e; i += 3) {
 			const r = R[b + I[i]];
-			if (r !== NONE$10) (r === OVER$1 ? over : under).push(b + I[i], b + I[i + 1], b + I[i + 2]);
+			if (r !== NONE$11) (r === OVER$2 ? over : under).push(b + I[i], b + I[i + 1], b + I[i + 2]);
 		}
 	}
 	if (!over.length || !under.length) return 0;
@@ -75062,7 +75676,7 @@ function settle(p, role) {
 }
 /** Settles aprons in the pieces the renderer takes from now on (`app.xgasPiece`). Returns counters, or null without aprons. */
 function settleAprons(app) {
-	const has = (l) => (l.materials ?? []).some((m) => roleOf$1(m?.family, m?.param) === OVER$1);
+	const has = (l) => (l.materials ?? []).some((m) => roleOf$1(m?.family, m?.param) === OVER$2);
 	if (!(app?.layers ?? []).some(has)) return null;
 	const stats = {
 		pieces: 0,
@@ -75084,11 +75698,11 @@ function settleAprons(app) {
 		const roles = layers.get(base);
 		if (!roles) return piece;
 		if (piece instanceof ArrayBuffer) piece = readPiece(piece);
-		if (done.has(piece.buf)) return piece;
-		done.add(piece.buf);
+		if (done$1.has(piece.buf)) return piece;
+		done$1.add(piece.buf);
 		const t = performance.now();
 		try {
-			const m = settle(piece, (i) => roles[i] ?? NONE$10);
+			const m = settle(piece, (i) => roles[i] ?? NONE$11);
 			if (m) {
 				piece.geopack = void 0;
 				stats.pieces++;
@@ -75102,7 +75716,7 @@ function settleAprons(app) {
 	};
 	return stats;
 }
-var APRON, INSIDE$1, NONE$10, UNDER, OVER$1, roleOf$1, done;
+var APRON, INSIDE$1, NONE$11, UNDER, OVER$2, roleOf$1, done$1;
 var init_xgas_apron = __esmMin((() => {
 	init_format();
 	APRON = {
@@ -75133,10 +75747,476 @@ var init_xgas_apron = __esmMin((() => {
 			.5
 		]
 	];
-	NONE$10 = 0, UNDER = 1, OVER$1 = 2;
+	NONE$11 = 0, UNDER = 1, OVER$2 = 2;
 	/** What a material is to the settling. */
-	roleOf$1 = (fam, param) => fam === 17 && param === 2 ? OVER$1 : fam === 16 || fam === 17 ? UNDER : NONE$10;
+	roleOf$1 = (fam, param) => fam === 17 && param === 2 ? OVER$2 : fam === 16 || fam === 17 ? UNDER : NONE$11;
+	done$1 = /* @__PURE__ */ new WeakSet();
+}));
+// ultra/curb-bank.js
+/** What each material of a layer is to the banks. */
+function bankRoles(materials) {
+	return Uint8Array.from(materials, (m) => {
+		const n = m?.name ?? "", f = m?.family;
+		if (n === "ground.concrete") return SKIRT;
+		if (SOILS.test(n)) return SOIL;
+		if (f === 19 || f === "decal" || f === "foliage" || /^ground\.rim|^wire\./.test(n)) return NONE$10;
+		if (f === 16) return ROAD$1;
+		if (f >= 16 && f <= 18 || f === "ground") return HARD;
+		return f === "standard" ? SOLID : NONE$10;
+	});
+}
+/** Half widths of the streets beside `site`, copied out of the road plan `rows`, `P`. `grid` is the plan's lookup of
+* frame + 1 per cell. Returns (id) => half width or 0, or null. */
+function halfWidths(rows, P, grid = null, site = SITE$1) {
+	const D = P?.droad;
+	if (!D || D.rows !== 6 || rows.length < (D.frameAt + D.streets * 6) * 4) return null;
+	const at = (k) => (D.frameAt + k * 6) * 4;
+	const width = (k) => {
+		const o = at(k);
+		return rows[o + 6] > 0 && !(rows[o + 14] & 33) ? rows[o + 12] : 0;
+	};
+	const kept = /* @__PURE__ */ new Map(), keep = (k) => {
+		const w = width(k);
+		if (w > 0) kept.set(k + 2, w);
+	};
+	const F = P.field, frames = Math.max(D.frames ?? 0, D.streets);
+	if (!grid || !F || !(D.cell > 0) || grid.length < D.gw * D.gh || rows.length < (D.frameAt + frames * 6) * 4) for (let k = 0; k < D.streets; k++) keep(k);
+	else {
+		const pad = 2 * D.cell + 2, bent = /* @__PURE__ */ new Set(), of = (o) => `${rows[o + 11]}|${rows[o + 10]}|${rows[o + 9]}|${rows[o + 8]}`;
+		const i0 = Math.max(0, Math.floor((site[0] - pad - F.x0) / D.cell)), i1 = Math.min(D.gw - 1, Math.floor((site[2] + pad - F.x0) / D.cell));
+		const j0 = Math.max(0, Math.floor((site[1] - pad - F.z0) / D.cell)), j1 = Math.min(D.gh - 1, Math.floor((site[3] + pad - F.z0) / D.cell));
+		for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+			const k = grid[j * D.gw + i] - 1;
+			if (k < 0 || k >= frames) continue;
+			if (k < D.streets) keep(k);
+			else if (!(rows[at(k) + 14] & 1)) bent.add(of(at(k)));
+		}
+		const cx = (site[0] + site[2]) / 2, cz = (site[1] + site[3]) / 2, r = Math.hypot(site[2] - site[0], site[3] - site[1]) / 2 + pad;
+		for (let k = 0; k < D.streets; k++) {
+			const w = width(k);
+			if (!(w > 0) || kept.has(k + 2)) continue;
+			const o = at(k);
+			if (bent.has(of(o))) {
+				keep(k);
+				continue;
+			}
+			const l = Math.hypot(rows[o + 2], rows[o + 3]);
+			if (!(l > 1e-4)) continue;
+			const ux = rows[o + 2] / l, uz = rows[o + 3] / l, dx = cx - rows[o], dz = cz - rows[o + 1];
+			const along = (dx * ux + dz * uz) * l, across = Math.abs(dz * ux - dx * uz) * Math.abs(rows[o + 7] || 1);
+			const reach = r * Math.max(1, l, Math.abs(rows[o + 7] || 1));
+			if (across <= w + reach && along >= Math.min(rows[o + 20], rows[o + 21]) - reach && along <= Math.max(rows[o + 20], rows[o + 21]) + reach) keep(k);
+		}
+	}
+	return (id) => kept.get(id) ?? 0;
+}
+/** Whether piece `p` has a skirt inside `site`. Reads no vertex of a cluster whose bounds are elsewhere. */
+function skirtsAt(p, roles, site = SITE$1) {
+	const nv = p.vert?.count ?? 0, nc = p.cluster?.count ?? 0;
+	if (!nv || !nc) return false;
+	const f = new Float32Array(p.buf, p.vert.off, nv * 8), u = new Uint32Array(p.buf, p.vert.off, nv * 8);
+	const I = new Uint32Array(p.buf, p.index.off, p.index.count), C = new Uint32Array(p.buf, p.cluster.off, nc * 12), F = new Float32Array(p.buf, p.cluster.off, nc * 12);
+	for (let c = 0; c < nc * 12; c += 12) {
+		const r = F[c + 3];
+		if (r > 0 && (F[c] + r < site[0] || F[c] - r > site[2] || F[c + 2] + r < site[1] || F[c + 2] - r > site[3])) continue;
+		for (let i = C[c + 4], e = i + C[c + 5]; i < e; i++) {
+			const v = (C[c + 6] + I[i]) * 8;
+			if (u[v + 7] >>> 16 === BANK.tag && roles[u[v + 7] & 65535] === SKIRT && Math.abs(f[v + 5] + BANK.drop) < .002 && within$5(site, f[v], f[v + 2])) return true;
+		}
+	}
+	return false;
+}
+/** Widens the culling sphere of every cluster that holds one of `moved`. */
+function widen$1(f, I, C, F, moved) {
+	for (let c = 0; c < C.length; c += 12) {
+		let r = F[c + 3];
+		if (!(r > 0)) continue;
+		for (let i = C[c + 4], e = i + C[c + 5]; i < e; i++) {
+			const v = (C[c + 6] + I[i]) * 8;
+			if (moved.has(v)) r = Math.max(r, Math.hypot(f[v] - F[c], f[v + 1] - F[c + 1], f[v + 2] - F[c + 2]));
+		}
+		if (r > F[c + 3]) F[c + 3] = r + .01;
+	}
+}
+/** Lays the skirts of piece `p` inside `site` down in place. `half` is from halfWidths. Returns how many. */
+function layBanks(p, roles, half, site = SITE$1) {
+	const nv = p.vert?.count ?? 0, nc = p.cluster?.count ?? 0;
+	if (!nv || !nc) return 0;
+	if (!skirtsAt(p, roles, site)) return 0;
+	const f = new Float32Array(p.buf, p.vert.off, nv * 8), u = new Uint32Array(p.buf, p.vert.off, nv * 8);
+	const role = (v) => roles[u[v + 7] & 65535] ?? NONE$10;
+	const skirt = (v) => u[v + 7] >>> 16 === BANK.tag && role(v) === SKIRT;
+	const foot = (v) => Math.abs(f[v + 5] + BANK.drop) < .002, head = (v) => Math.abs(f[v + 5]) < .002;
+	const I = new Uint32Array(p.buf, p.index.off, p.index.count), C = new Uint32Array(p.buf, p.cluster.off, nc * 12), F = new Float32Array(p.buf, p.cluster.off, nc * 12);
+	const quads = /* @__PURE__ */ new Map(), cols = /* @__PURE__ */ new Map(), colOf = /* @__PURE__ */ new Map(), users = /* @__PURE__ */ new Map(), ground = [];
+	const STAYS = { soil: -1 };
+	const use = (v, q) => {
+		const w = users.get(v);
+		if (!w) users.set(v, [q]);
+		else if (!w.includes(q)) w.push(q);
+	};
+	let x0 = 1e400, z0 = 1e400, x1 = -1e400, z1 = -1e400;
+	const col = (v) => {
+		let o = colOf.get(v);
+		if (o) return o;
+		const top = foot(v) ? f[v + 1] + BANK.drop : f[v + 1], k = key(f[v], top, f[v + 2]);
+		o = cols.get(k);
+		if (!o) {
+			o = {
+				k,
+				x: f[v],
+				y: top,
+				z: f[v + 2],
+				quads: [],
+				out: 0,
+				dx: 0,
+				dz: 0,
+				low: top - BANK.drop,
+				soil: -1,
+				held: false
+			};
+			cols.set(k, o);
+		}
+		colOf.set(v, o);
+		return o;
+	};
+	const whole = (v) => foot(v) || head(v);
+	for (let c = 0; c < nc * 12; c += 12) {
+		if ((C[c + 7] & 3) !== 0 || F[c + 8] > 1) continue;
+		const b = C[c + 6];
+		for (let i = C[c + 4], e = i + C[c + 5] - 2; i < e; i += 3) {
+			const a = (b + I[i]) * 8, r = role(a);
+			if (r === NONE$10) continue;
+			const d = (b + I[i + 1]) * 8, g = (b + I[i + 2]) * 8;
+			if (r !== SKIRT || !skirt(a)) {
+				ground.push(a, d, g);
+				continue;
+			}
+			if (!(foot(a) || foot(d) || foot(g)) || !whole(a) || !whole(d) || !whole(g)) {
+				ground.push(a, d, g);
+				use(a, STAYS);
+				use(d, STAYS);
+				use(g, STAYS);
+				continue;
+			}
+			const ca = col(a), cd = col(d), cg = col(g), o = ca !== cd ? cd : cg;
+			if (o === ca || cg !== ca && cg !== o) {
+				ca.held = cd.held = cg.held = true;
+				use(a, STAYS);
+				use(d, STAYS);
+				use(g, STAYS);
+				continue;
+			}
+			const A = ca.k < o.k ? ca : o, B = A === ca ? o : ca, qk = `${A.k}|${B.k}`;
+			let q = quads.get(qk);
+			if (!q) {
+				const ux = f[d] - f[a], uy = f[d + 1] - f[a + 1], uz = f[d + 2] - f[a + 2], vx = f[g] - f[a], vy = f[g + 1] - f[a + 1];
+				const nx = uy * (f[g + 2] - f[a + 2]) - uz * vy, nz = ux * vy - uy * vx, l = Math.hypot(nx, nz) || 1;
+				q = {
+					A,
+					B,
+					nx: nx / l,
+					nz: nz / l,
+					v: [],
+					tris: 0,
+					soil: -1,
+					reach: 0
+				};
+				quads.set(qk, q);
+				for (const e of [A, B]) {
+					e.quads.push(q);
+					x0 = Math.min(x0, e.x);
+					x1 = Math.max(x1, e.x);
+					z0 = Math.min(z0, e.z);
+					z1 = Math.max(z1, e.z);
+				}
+			}
+			q.tris++;
+			for (const v of [
+				a,
+				d,
+				g
+			]) if (!q.v.includes(v)) {
+				q.v.push(v);
+				use(v, q);
+			}
+		}
+	}
+	if (!quads.size) return 0;
+	const S = BANK.cell, pad = BANK.reach * 1.5 + .5;
+	x0 -= pad;
+	z0 -= pad;
+	x1 += pad;
+	z1 += pad;
+	const gw = Math.floor((x1 - x0) / S) + 1, gh = Math.floor((z1 - z0) / S) + 1;
+	if (gw * gh > 65536) return 0;
+	const bins = new Array(gw * gh);
+	for (let i = 0; i < ground.length; i += 3) {
+		const a = ground[i], d = ground[i + 1], g = ground[i + 2];
+		const lo = Math.min(f[a], f[d], f[g]), hi = Math.max(f[a], f[d], f[g]), lz = Math.min(f[a + 2], f[d + 2], f[g + 2]), hz = Math.max(f[a + 2], f[d + 2], f[g + 2]);
+		if (hi < x0 || lo > x1 || hz < z0 || lz > z1) continue;
+		const i0 = Math.max(0, Math.floor((lo - x0) / S)), i1 = Math.min(gw - 1, Math.floor((hi - x0) / S)), j0 = Math.max(0, Math.floor((lz - z0) / S)), j1 = Math.min(gh - 1, Math.floor((hz - z0) / S));
+		for (let j = j0; j <= j1; j++) for (let q = i0; q <= i1; q++) (bins[j * gw + q] ??= []).push(a, d, g);
+	}
+	const hit = {
+		h: 0,
+		v: -1,
+		across: 0
+	};
+	/** The highest surface at (x, z) below `top`, of role `only` when given, in `hit`. False where there is none. */
+	const under = (x, z, top, only = NONE$10) => {
+		const i = Math.floor((x - x0) / S), j = Math.floor((z - z0) / S);
+		hit.v = -1;
+		hit.h = -1e400;
+		const T = i >= 0 && j >= 0 && i < gw && j < gh ? bins[j * gw + i] : null;
+		if (T) for (let t = 0; t < T.length; t += 3) {
+			const a = T[t], d = T[t + 1], g = T[t + 2];
+			if (only && role(a) !== only) continue;
+			const ux = f[d] - f[a], uz = f[d + 2] - f[a + 2], vx = f[g] - f[a], vz = f[g + 2] - f[a + 2], det = ux * vz - vx * uz;
+			if (Math.abs(det) < 1e-8) continue;
+			const px = x - f[a], pz = z - f[a + 2], s = (px * vz - vx * pz) / det, r = (ux * pz - px * uz) / det;
+			if (s < -1e-4 || r < -1e-4 || s + r > 1.0001) continue;
+			const h = f[a + 1] + s * (f[d + 1] - f[a + 1]) + r * (f[g + 1] - f[a + 1]);
+			if (h <= top && h > hit.h) {
+				hit.h = h;
+				hit.v = a;
+				hit.across = f[a + 4] + s * (f[d + 4] - f[a + 4]) + r * (f[g + 4] - f[a + 4]);
+			}
+		}
+		return hit.v >= 0;
+	};
+	/** How far soil runs out from (x, y, z) along (dx, dz), up to BANK.reach. */
+	const room = (x, y, z, dx, dz) => {
+		let far = 0;
+		for (let o = BANK.probe; o < BANK.reach + .15; o += .2) {
+			const r = Math.min(o, BANK.reach);
+			if (!under(x + dx * r, z + dz * r, y + .5) || role(hit.v) !== SOIL || y - hit.h > BANK.drop + .05 || hit.h > y + .05) break;
+			far = r;
+		}
+		return far;
+	};
+	/** Whether the builder took the ground behind this skirt for the street's own carriageway. */
+	const eased = (x, y, z, q) => {
+		if (!under(x - q.nx * BANK.curb, z - q.nz * BANK.curb, y + .1, ROAD$1) || y - hit.h > .6) return false;
+		const hw = half(u[hit.v + 7] >>> 16);
+		return hw > 0 && Math.abs(hit.across) + BANK.curb - BANK.bare < hw;
+	};
+	const laid = [];
+	for (const q of quads.values()) {
+		const x = (q.A.x + q.B.x) / 2, y = (q.A.y + q.B.y) / 2, z = (q.A.z + q.B.z) / 2;
+		if (!within$5(site, x, z) || q.tris !== 2 || q.A.held || q.B.held || !eased(x, y, z, q) || !under(x + q.nx * BANK.probe, z + q.nz * BANK.probe, y + .5) || role(hit.v) !== SOIL) continue;
+		if (y - hit.h < BANK.show || y - hit.h > BANK.drop + .02) continue;
+		const soil = hit.v, far = room(x, y, z, q.nx, q.nz);
+		if (far < BANK.least - 1e-6) continue;
+		q.soil = soil;
+		q.reach = far;
+		laid.push(q);
+	}
+	if (!laid.length) return 0;
+	for (const c of cols.values()) {
+		const mine = c.quads.filter((q) => q.soil >= 0);
+		if (!mine.length) continue;
+		c.soil = mine[0].soil;
+		if (mine.length !== 2 || c.quads.length !== 2) continue;
+		const nx = mine[0].nx + mine[1].nx, nz = mine[0].nz + mine[1].nz, l = Math.hypot(nx, nz);
+		if (l < 1) continue;
+		c.dx = nx / l;
+		c.dz = nz / l;
+		const mitre = 1 / Math.max(.7, Math.min(mine[0].nx * c.dx + mine[0].nz * c.dz, mine[1].nx * c.dx + mine[1].nz * c.dz));
+		const out = Math.min(room(c.x, c.y, c.z, c.dx, c.dz), Math.min(mine[0].reach, mine[1].reach) * mitre);
+		if (out < BANK.least - 1e-6 || !under(c.x + c.dx * out, c.z + c.dz * out, c.y + .5)) continue;
+		c.out = out;
+		c.low = Math.min(c.y, hit.h - BANK.sink);
+		c.soil = hit.v;
+	}
+	for (let again = true; again;) {
+		again = false;
+		for (const q of laid) {
+			if (q.soil < 0 || (q.A.out || q.B.out) && !q.v.some((v) => users.get(v).some((o) => o.soil < 0))) continue;
+			q.soil = -1;
+			again = true;
+			for (const e of [q.A, q.B]) {
+				e.out = 0;
+				e.low = e.y - BANK.drop;
+			}
+		}
+	}
+	let n = 0;
+	const moved = /* @__PURE__ */ new Set();
+	for (const q of laid) {
+		if (q.soil < 0) continue;
+		n++;
+		for (const v of q.v) {
+			if (role(v) !== SKIRT) continue;
+			const c = colOf.get(v);
+			if (foot(v)) {
+				f[v] = c.x + c.dx * c.out;
+				f[v + 1] = c.low;
+				f[v + 2] = c.z + c.dz * c.out;
+				moved.add(v);
+			}
+			const o = c.out ? c : q.A.out ? q.A : q.B, slope = Math.max(0, o.y - o.low) / o.out * .7, l = Math.hypot(1, slope);
+			u[v + 3] = octEncode(o.dx * slope / l, 1 / l, o.dz * slope / l);
+			f[v + 4] = f[v];
+			f[v + 5] = -f[v + 2];
+			u[v + 6] = u[c.soil + 6];
+			u[v + 7] = (u[c.soil + 7] & 65535 | BANK.soft << 16) >>> 0;
+		}
+	}
+	if (moved.size) widen$1(f, I, C, F, moved);
+	return n;
+}
+function rolesOf(app) {
+	let layers = null, based = null;
+	return (base) => {
+		const bases = app.loader?.bases ?? null;
+		if (!layers || bases !== based) {
+			layers = /* @__PURE__ */ new Map();
+			based = bases;
+			let row = 0;
+			(app.layers ?? []).forEach((l, k) => {
+				const M = l.materials ?? [];
+				if (has(l)) layers.set(bases?.[k]?.[0] ?? row, bankRoles(M));
+				row += M.length;
+			});
+		}
+		return layers.get(base);
+	};
+}
+/** Keeps the pieces with skirts at the site that arrive before settleBanks. `replace(id, piece, o, was)` draws another in
+* place of `id` under that id, or `was` where it has no room. */
+function earlyBanks(app, replace) {
+	const kept = /* @__PURE__ */ new Map(), roles = rolesOf(app);
+	let on = !app.banksSettled && (app.layers ?? []).some(has), timer = null;
+	const end = () => {
+		on = false;
+		kept.clear();
+		clearTimeout(timer);
+		if (app.banksEarly === early) app.banksEarly = null;
+	};
+	const early = {
+		/** A copy to keep, taken before the upload. */
+		before(p, base) {
+			if (!on) return null;
+			const r = roles(base);
+			try {
+				return r && skirtsAt(p, r) ? copyOf(p) : null;
+			} catch (e) {
+				console.warn("curb banks left as baked", e);
+				return null;
+			}
+		},
+		added(id, p, o) {
+			if (!on || !p) return;
+			kept.set(id, [p, o]);
+			if (!timer) {
+				timer = setTimeout(end, 12e4);
+				timer.unref?.();
+			}
+		},
+		dropped(id) {
+			if (on) kept.delete(id);
+		},
+		mend(lay) {
+			for (const [id, [p, o]] of kept) lay(p, o?.matBase ?? 0, (q, was) => replace(id, q, o, was));
+			end();
+		},
+		end
+	};
+	if (on) app.banksEarly = early;
+	return early;
+}
+/** Lays banks in the pieces the renderer takes, after `app.xgasPiece`, and in those it took before. `half` is from
+* halfWidths. Returns counters, or null. */
+function settleBanks(app, half) {
+	const early = app?.banksEarly;
+	if (!half || !(app?.layers ?? []).some(has)) {
+		early?.end();
+		return null;
+	}
+	const stats = {
+		pieces: 0,
+		banks: 0,
+		early: 0,
+		ms: 0
+	}, before = app.xgasPiece, roles = rolesOf(app);
+	const lay = (piece, r) => {
+		const t = performance.now();
+		let m = 0;
+		try {
+			m = layBanks(piece, r, half);
+			if (m) piece.geopack = void 0;
+		} catch (e) {
+			console.warn("curb banks left as baked", e);
+		}
+		stats.ms += performance.now() - t;
+		return m;
+	};
+	app.banksSettled = true;
+	app.xgasPiece = (piece, base) => {
+		if (before) piece = before(piece, base);
+		const r = roles(base);
+		if (!r) return piece;
+		if (piece instanceof ArrayBuffer) piece = readPiece(piece);
+		if (done.has(piece.buf)) return piece;
+		done.add(piece.buf);
+		const m = lay(piece, r);
+		if (m) {
+			stats.pieces++;
+			stats.banks += m;
+		}
+		return piece;
+	};
+	early?.mend((piece, base, replace) => {
+		const r = roles(base);
+		if (!r) return;
+		const was = copyOf(piece), q = before ? before(piece, base) : piece, m = lay(q, r);
+		if (!m) return;
+		done.add(q.buf);
+		if (replace(q, was)) {
+			stats.pieces++;
+			stats.early++;
+			stats.banks += m;
+		}
+	});
+	return stats;
+}
+var BANK, SITE$1, within$5, NONE$10, SKIRT, SOIL, HARD, SOLID, ROAD$1, SOILS, key, done, has, copyOf;
+var init_curb_bank = __esmMin((() => {
+	init_format();
+	BANK = {
+		drop: .3,
+		tag: 32,
+		soft: 8,
+		reach: .9,
+		least: .3,
+		show: .02,
+		sink: .015,
+		probe: .1,
+		curb: .6,
+		bare: .12,
+		cell: 4
+	};
+	/** The curb on the south side of Springfield Avenue before Grainger x1: [x0, z0, x1, z1]. */
+	SITE$1 = [
+		-17,
+		-579,
+		-7.5,
+		-576
+	];
+	within$5 = (S, x, z) => x >= S[0] && x <= S[2] && z >= S[1] && z <= S[3];
+	NONE$10 = 0, SKIRT = 1, SOIL = 2, HARD = 3, SOLID = 4, ROAD$1 = 5;
+	SOILS = /^ground\.(grass|dirt|mulch|gravel|sand|woods)$/;
+	key = (x, y, z) => `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`;
 	done = /* @__PURE__ */ new WeakSet();
+	has = (l) => {
+		const M = l.materials ?? [];
+		return M.some((m) => m?.name === "ground.concrete") && M.some((m) => m?.family === 18);
+	};
+	copyOf = (p) => ({
+		...p,
+		buf: p.buf.slice(0)
+	});
 }));
 // ultra/road.js
 var road_exports = /* @__PURE__ */ __exportAll({ default: () => road_default });
@@ -75248,6 +76328,7 @@ var init_road = __esmMin((() => {
 	init_wroad_stamps();
 	init_xgas();
 	init_xgas_apron();
+	init_curb_bank();
 	inflate$3 = async (r) => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
 	RANK$1 = [
 		5,
@@ -75278,6 +76359,7 @@ var init_road = __esmMin((() => {
 	road_default = async (ctx) => {
 		const d = ctx.device;
 		if (!d.features.has("texture-compression-bc")) {
+			ctx.app?.banksEarly?.end();
 			console.warn("road: needs BC textures");
 			return null;
 		}
@@ -75395,6 +76477,7 @@ var init_road = __esmMin((() => {
 			size: data.byteLength,
 			usage: 136
 		});
+		const half = halfWidths(rows, P, gridOf$1(P, rows));
 		d.queue.writeBuffer(buf, 0, data);
 		ext.start?.(buf);
 		M?.share(buf);
@@ -75408,7 +76491,8 @@ var init_road = __esmMin((() => {
 			addressModeV: "repeat",
 			maxAnisotropy: M?.aniso ?? 4
 		});
-		const aprons = xgasOn(ctx.Q) ? settleAprons(ctx.app) : null, arr = { texture: { viewDimension: "2d-array" } };
+		const aprons = xgasOn(ctx.Q) ? settleAprons(ctx.app) : null;
+		const banks = settleBanks(ctx.app, half), arr = { texture: { viewDimension: "2d-array" } };
 		return C.wrap({
 			bindings: [
 				[
@@ -75442,6 +76526,10 @@ var init_road = __esmMin((() => {
 				...aprons && { aprons: {
 					...aprons,
 					ms: +aprons.ms.toFixed(1)
+				} },
+				...banks && { banks: {
+					...banks,
+					ms: +banks.ms.toFixed(1)
 				} },
 				stamps: P.stamps,
 				texMB,
@@ -76393,7 +77481,7 @@ async function fromWebp(app, d, label, list, w, h, layers, mips) {
 	});
 	return t;
 }
-var PLAIN$2, TRACED, shops_default;
+var PLAIN$3, TRACED, shops_default;
 var init_shops = __esmMin((() => {
 	init_r_daygrade_surf();
 	init_cost();
@@ -76404,7 +77492,7 @@ var init_shops = __esmMin((() => {
 	init_load_tex();
 	init_plug();
 	init_shops_facade();
-	PLAIN$2 = {
+	PLAIN$3 = {
 		inside: 1,
 		upper: 1,
 		day: 1,
@@ -76480,7 +77568,7 @@ var init_shops = __esmMin((() => {
 		Q.rooms = V.rooms;
 		const bare = !ctx.shared.refl && !!ctx.shared.gi && !ctx.Q.has("shopsplain");
 		const K = {
-			...PLAIN$2,
+			...PLAIN$3,
 			...ctx.shared.gi && !ctx.Q.has("shopsplain") ? TRACED : {}
 		};
 		for (const kv of (ctx.Q.get("shopsk") ?? "").split(",")) {
@@ -83336,7 +84424,7 @@ async function createShade(app) {
 		heavy: HEAVY ? sw("heavy") : null
 	};
 	const E = app.world.env ?? {};
-	let sun = Array.from(app.frame.sun ?? K$9.sun);
+	let sun = Array.from(app.frame.sun ?? K$10.sun);
 	const sl = Math.hypot(...sun) || 1;
 	sun = sun.map((v) => v / sl);
 	if (sun[1] < .12) {
@@ -83344,16 +84432,16 @@ async function createShade(app) {
 		const l = Math.hypot(...sun);
 		sun = sun.map((v) => v / l);
 	}
-	const light = E.light ?? K$9.light, amb = E.ambient ?? K$9.ambient, fog = E.fog ?? K$9.fog;
+	const light = E.light ?? K$10.light, amb = E.ambient ?? K$10.ambient, fog = E.fog ?? K$10.fog;
 	const ratio = (a, b) => a.map((v, i) => v / b[i]);
-	const lightK = ratio(light, K$9.light), fogK = ratio(fog, K$9.fog);
+	const lightK = ratio(light, K$10.light), fogK = ratio(fog, K$10.fog);
 	const L = {
 		sun,
 		fog,
-		fogSun: K$9.fogSun.map((v, i) => v * fogK[i]),
-		ambK: ratio(amb, K$9.ambient),
-		disc: K$9.sunDisc.map((v, i) => v * lightK[i]),
-		aureole: K$9.aureole.map((v, i) => v * lightK[i]),
+		fogSun: K$10.fogSun.map((v, i) => v * fogK[i]),
+		ambK: ratio(amb, K$10.ambient),
+		disc: K$10.sunDisc.map((v, i) => v * lightK[i]),
+		aureole: K$10.aureole.map((v, i) => v * lightK[i]),
 		rayLen: 1 + .9 * smooth$1(.6, .15, sun[1])
 	};
 	const evScale = E.exposure > 0 && Math.abs(E.exposure - 1) > .15 ? E.exposure : 1;
@@ -83666,234 +84754,6 @@ async function createShade(app) {
 	app.shade = api;
 	return api;
 }
-const PAL = 0x80000000;
-const DICT = [
-	false,
-	false,
-	false,
-	true,
-	false,
-	false,
-	true,
-	true
-];
-const ROOM = (n) => 16 + n * 8 + 4;
-const width = (x) => 32 - Math.clz32(x);
-const low = (x) => x ? 31 - Math.clz32(x & -x) : 0;
-const col = /* @__PURE__ */ new Uint32Array(1024), codes = /* @__PURE__ */ new Uint32Array(8192), table$2 = /* @__PURE__ */ new Uint32Array(768);
-const keys = /* @__PURE__ */ new Uint32Array(2048), slot$1 = /* @__PURE__ */ new Int16Array(2048), stamp$1 = /* @__PURE__ */ new Uint32Array(2048);
-const desc = /* @__PURE__ */ new Uint32Array(8), bases = /* @__PURE__ */ new Uint32Array(8);
-let gen$1 = 0;
-/** Distinct values of `col` into `table`, their indices into `codes`. Returns the count, or 0 past `most`. */
-function distinct(n, most, t, c) {
-	if (++gen$1 === 0xffffffff) {
-		stamp$1.fill(0);
-		gen$1 = 1;
-	}
-	let k = 0, last = col[0] ^ 1, at = 0;
-	for (let i = 0; i < n; i++) {
-		const v = col[i];
-		if (v !== last) {
-			let h = Math.imul(v, 0x9e3779b1) >>> 21;
-			for (;;) {
-				if (stamp$1[h] !== gen$1) {
-					if (k === most) return 0;
-					stamp$1[h] = gen$1;
-					keys[h] = v;
-					slot$1[h] = k;
-					table$2[t + k++] = v;
-					break;
-				}
-				if (keys[h] === v) break;
-				h = h + 1 & 2047;
-			}
-			at = slot$1[h];
-			last = v;
-		}
-		codes[c + i] = at;
-	}
-	return k;
-}
-/** Packs vertices [first, first + n) of `src` at word `at` of `out`, which must be zero there. Returns words used. */
-function packBlock(src, first, n, out, at) {
-	let bits = 0, pal = 0;
-	for (let f = 0; f < 8; f++) {
-		const v0 = src[first * 8 + f];
-		let lo = v0, hi = v0, diff = 0;
-		for (let i = 0, p = first * 8 + f; i < n; i++, p += 8) {
-			const v = col[i] = src[p];
-			if (v < lo) lo = v;
-			else if (v > hi) hi = v;
-			diff |= v ^ v0;
-		}
-		let sh = low(diff), w = width(hi - lo >>> sh), base = lo, flag = 0;
-		const c = f * 1024;
-		if (w === 32) {
-			base = 0;
-			sh = 0;
-		}
-		let k = 0;
-		if (w && DICT[f]) {
-			const most = Math.min(255, Math.floor(w * n / 32));
-			k = most > 1 ? distinct(n, most, pal, c) : 0;
-			if (k && width(k - 1) * n + 32 * k < w * n) {
-				w = width(k - 1);
-				sh = 0;
-				base = pal;
-				flag = PAL;
-				pal += k;
-			} else k = 0;
-		}
-		if (!k && w) for (let i = 0; i < n; i++) codes[c + i] = col[i] - base >>> sh;
-		desc[f] = bits | w << 8 | sh << 16 | flag;
-		bases[f] = base;
-		bits += w;
-	}
-	const o = at + 16, end = o + (bits * n + 31 >> 5);
-	for (let f = 0; f < 8; f++) {
-		const D = desc[f], off = D & 255, w = D >>> 8 & 63, c = f * 1024;
-		out[at + f] = D;
-		out[at + 8 + f] = D & PAL ? end - at + bases[f] : bases[f];
-		if (!w) continue;
-		for (let i = 0, b = off; i < n; i++, b += bits) {
-			const v = codes[c + i], j = o + (b >>> 5), s = b & 31;
-			out[j] |= v << s;
-			if (s + w > 32) out[j + 1] |= v >>> 32 - s;
-		}
-	}
-	out[at] |= bits << 21;
-	for (let i = 0; i < pal; i++) out[end + i] = table$2[i];
-	return end - at + pal;
-}
-/** A growing, zeroed run of words. */
-var Words = class {
-	constructor(n, from) {
-		this.a = from ?? new Uint32Array(n);
-		this.n = from?.length ?? 0;
-		this.full = !!from;
-	}
-	put(src, first, n) {
-		if (this.full || this.n + ROOM(n) > this.a.length) {
-			const g = new Uint32Array(this.a.length * 2 + ROOM(n));
-			g.set(this.a.subarray(0, this.n));
-			this.a = g;
-			this.full = false;
-		}
-		const at = this.n;
-		this.n += packBlock(src, first, n, this.a, at);
-		return at;
-	}
-};
-const R5 = 5;
-/** The records the renderer makes of a piece's clusters, five numbers each: first, count, base, top, own. */
-function records(I, C, nv) {
-	const R = [];
-	for (let c = 0; c < C.length; c += 12) {
-		const f = C[c + 4], n = C[c + 5] - C[c + 5] % 3, b = C[c + 6];
-		if (!n) continue;
-		let m = 0;
-		for (let i = f; i < f + n; i++) if (I[i] > m) m = I[i];
-		if (n > 384 || m > 1023) for (let k = 0; k < n; k += 384) R.push(f + k, Math.min(384, n - k), b, 0, 1);
-		else R.push(f, n, b, m, b + m >= nv ? 1 : 0);
-	}
-	return R;
-}
-const views = (p) => [
-	new Uint32Array(p.buf, p.vert.off, p.vert.count * 8),
-	new Uint32Array(p.buf, p.index.off, p.index.count),
-	new Uint32Array(p.buf, p.cluster.off, p.cluster.count * 12)
-];
-const WIDE$1 = 0x80000000;
-/**
-* Lays out one upload: vertex words, index words and, per cluster record in the renderer's order,
-* [byte offset of its indices (WIDE set for 16-bit ones), word offset of its block].
-* dir lists the shared blocks as [base, count, offset]; `pre` is an earlier layout of the same vertices.
-*/
-function layout$1(p, pre) {
-	const [src, I, C] = views(p), nv = p.vert.count, R = records(I, C, nv), nr = R.length / R5;
-	const span = /* @__PURE__ */ new Map();
-	let total = 0, bytes = 0;
-	for (let r = 0; r < R.length; r += R5) {
-		bytes += R[r + 1] * 2 + 2;
-		if (R[r + 4]) continue;
-		const b = R[r + 2], n = R[r + 3] + 1, had = span.get(b) ?? 0;
-		if (n > had) {
-			span.set(b, n);
-			total += n - had;
-		}
-	}
-	const shared = total <= nv * 1.5 + 1024;
-	if (!shared) span.clear();
-	const at = /* @__PURE__ */ new Map();
-	let W, fresh = 0;
-	if (pre && shared) {
-		W = new Words(0, pre.words);
-		for (let k = 0; k < pre.dir.length; k += 3) at.set(pre.dir[k], k);
-	} else W = new Words((shared ? total : 0) * 5 + span.size * 16 + 9e3);
-	const dir = new Uint32Array(span.size * 3), block = /* @__PURE__ */ new Map();
-	let k = 0;
-	for (const [b, n] of span) {
-		const h = at.get(b);
-		let o;
-		if (h !== void 0 && pre.dir[h + 1] >= n) o = pre.dir[h + 2];
-		else {
-			o = W.put(src, b, n);
-			fresh += n;
-		}
-		dir[k++] = b;
-		dir[k++] = n;
-		dir[k++] = o;
-		block.set(b, o);
-	}
-	const rec = new Uint32Array(nr * 2), idx = new Uint32Array(bytes + 3 >> 2), i8 = new Uint8Array(idx.buffer), i16 = new Uint16Array(idx.buffer);
-	let o = 0, own = null;
-	for (let r = 0, q = 0; r < R.length; r += R5, q += 2) {
-		const f = R[r], n = R[r + 1], b = R[r + 2];
-		let top = R[r + 3], list = I, l0 = f;
-		if (R[r + 4] || !shared) {
-			own ??= {
-				v: /* @__PURE__ */ new Uint32Array(3072),
-				l: /* @__PURE__ */ new Uint32Array(384)
-			};
-			const map = /* @__PURE__ */ new Map();
-			for (let i = 0; i < n; i++) {
-				const x = I[f + i];
-				let l = map.get(x);
-				if (l === void 0) {
-					l = map.size;
-					map.set(x, l);
-					const s = (b + x) * 8;
-					for (let j = 0; j < 8; j++) own.v[l * 8 + j] = src[s + j] ?? 0;
-				}
-				own.l[i] = l;
-			}
-			top = map.size - 1;
-			list = own.l;
-			l0 = 0;
-			rec[q + 1] = W.put(own.v, 0, map.size);
-			fresh += map.size;
-		} else rec[q + 1] = block.get(b);
-		if (top > 255) {
-			o = o + 1 & -2;
-			rec[q] = (o | WIDE$1) >>> 0;
-			for (let i = 0; i < n; i++) i16[(o >> 1) + i] = list[l0 + i];
-			o += n * 2;
-		} else {
-			rec[q] = o;
-			for (let i = 0; i < n; i++) i8[o + i] = list[l0 + i];
-			o += n;
-		}
-	}
-	return {
-		words: W.a.subarray(0, W.n),
-		idx: idx.subarray(0, o + 3 >> 2),
-		rec,
-		dir,
-		fresh
-	};
-}
-/** 32-byte units a layout takes, with two spare words because the shader reads one past the last. */
-const units = (g) => g.words.length ? Math.ceil((g.words.length + 2) / 8) : 0;
 // peek-cut.js
 init_render_cull();
 const GROUPS$1 = 128, NB = 32, NONE$8 = 0xffffffff;
@@ -84932,14 +85792,193 @@ function withCut(api, app, L, vert, now) {
 	};
 	return api;
 }
+// geopack-codec.js
+init_mxvpack();
+/** Words `prepack` lays out in, copied out before the next piece. */
+let pool = null, pooled = 0;
+/** A growing, zeroed run of words. */
+var Words = class {
+	constructor(n, from, reuse) {
+		if (reuse) {
+			if (!pool || pool.length < n) pool = new Uint32Array(Math.max(n, 65536));
+			else pool.fill(0, 0, pooled);
+			pooled = 0;
+		}
+		this.a = reuse ? pool : from ?? new Uint32Array(n);
+		this.n = from?.length ?? 0;
+		this.full = !!from;
+		this.reuse = reuse;
+		this.saved = 0;
+	}
+	/** Packs a block and notes what that saves. `was` holds its `m` vertices before welding. */
+	add(src, first, n, was = src, w0 = first, m = n) {
+		const at = this.put(src, first, n);
+		if (this.reuse) this.saved += saved(was, w0, m, this.n - at);
+		return at;
+	}
+	put(src, first, n) {
+		if (this.full || this.n + room$1(n) > this.a.length) {
+			const g = new Uint32Array(this.a.length * 2 + room$1(n));
+			g.set(this.a.subarray(0, this.n));
+			this.a = g;
+			this.full = false;
+			if (this.reuse) pool = g;
+		}
+		const at = this.n;
+		this.n += packBlock(src, first, n, this.a, at);
+		if (this.reuse) pooled = Math.min(this.a.length, this.n + 2);
+		return at;
+	}
+};
+const R5 = 5;
+/** The records the renderer makes of a piece's clusters, five numbers each: first, count, base, top, own. */
+function records(I, C, nv) {
+	const R = [];
+	for (let c = 0; c < C.length; c += 12) {
+		const f = C[c + 4], n = C[c + 5] - C[c + 5] % 3, b = C[c + 6];
+		if (!n) continue;
+		let m = 0;
+		for (let i = f; i < f + n; i++) if (I[i] > m) m = I[i];
+		if (n > 384 || m > 1023) for (let k = 0; k < n; k += 384) R.push(f + k, Math.min(384, n - k), b, 0, 1);
+		else R.push(f, n, b, m, b + m >= nv ? 1 : 0);
+	}
+	return R;
+}
+const views = (p) => [
+	new Uint32Array(p.buf, p.vert.off, p.vert.count * 8),
+	new Uint32Array(p.buf, p.index.off, p.index.count),
+	new Uint32Array(p.buf, p.cluster.off, p.cluster.count * 12)
+];
+const WIDE$1 = 0x80000000;
+const WELDED = 0x80000000;
+/**
+* Lays out one upload: vertex words, index words and, per cluster record in the renderer's order,
+* [byte offset of its indices (WIDE set for 16-bit ones), word offset of its block].
+* dir lists the shared blocks as [base, count, offset], with WELDED set in the count of a block that held repeated
+* vertices. Where those went is worked out again when a layout is reused, which costs less than keeping it.
+* `pre` is an earlier layout of the same vertices.
+*/
+function layout$1(p, pre, reuse = false) {
+	const [src, I, C] = views(p), nv = p.vert.count, R = records(I, C, nv), nr = R.length / R5;
+	const span = /* @__PURE__ */ new Map();
+	let total = 0, bytes = 0;
+	for (let r = 0; r < R.length; r += R5) {
+		bytes += R[r + 1] * 2 + 2;
+		if (R[r + 4]) continue;
+		const b = R[r + 2], n = R[r + 3] + 1, had = span.get(b) ?? 0;
+		if (n > had) {
+			span.set(b, n);
+			total += n - had;
+		}
+	}
+	const shared = total <= nv * 1.5 + 1024;
+	if (!shared) span.clear();
+	const at = /* @__PURE__ */ new Map();
+	let W, fresh = 0;
+	if (pre && shared) {
+		W = new Words(0, pre.words);
+		for (let k = 0; k < pre.dir.length; k += 3) at.set(pre.dir[k], k);
+	} else W = new Words((shared ? total : 0) * 4 + span.size * 16 + 9e3, null, reuse);
+	const dir = new Uint32Array(span.size * 3), block = /* @__PURE__ */ new Map(), maps = /* @__PURE__ */ new Map();
+	let k = 0;
+	for (const [b, n] of span) {
+		const h = at.get(b), had = h === void 0 ? 0 : pre.dir[h + 1] & 0x7fffffff;
+		let o, map = null;
+		if (h !== void 0 && had >= n) {
+			o = pre.dir[h + 2];
+			if (pre.dir[h + 1] >= WELDED) {
+				weld(src, b, had);
+				map = weldMap.slice(0, had);
+			}
+		} else {
+			const u = weld(src, b, n);
+			if (u < n) {
+				o = W.add(welded, 0, u, src, b, n);
+				map = weldMap.slice(0, n);
+			} else o = W.add(src, b, n);
+			fresh += n;
+		}
+		if (map) maps.set(b, map);
+		dir[k++] = b;
+		dir[k++] = (Math.max(n, had) | (map ? WELDED : 0)) >>> 0;
+		dir[k++] = o;
+		block.set(b, o);
+	}
+	const rec = new Uint32Array(nr * 2), idx = new Uint32Array(bytes + 3 >> 2), i8 = new Uint8Array(idx.buffer), i16 = new Uint16Array(idx.buffer);
+	let o = 0, own = null;
+	for (let r = 0, q = 0; r < R.length; r += R5, q += 2) {
+		const f = R[r], n = R[r + 1], b = R[r + 2];
+		let top = R[r + 3], list = I, l0 = f;
+		if (R[r + 4] || !shared) {
+			own ??= {
+				v: /* @__PURE__ */ new Uint32Array(3072),
+				l: /* @__PURE__ */ new Uint32Array(384)
+			};
+			const map = /* @__PURE__ */ new Map();
+			for (let i = 0; i < n; i++) {
+				const x = I[f + i];
+				let l = map.get(x);
+				if (l === void 0) {
+					l = map.size;
+					map.set(x, l);
+					const s = (b + x) * 8;
+					for (let j = 0; j < 8; j++) own.v[l * 8 + j] = src[s + j] ?? 0;
+				}
+				own.l[i] = l;
+			}
+			top = map.size - 1;
+			list = own.l;
+			l0 = 0;
+			rec[q + 1] = W.add(own.v, 0, map.size);
+			fresh += map.size;
+		} else {
+			rec[q + 1] = block.get(b);
+			const map = maps.get(b);
+			if (map) {
+				own ??= {
+					v: /* @__PURE__ */ new Uint32Array(3072),
+					l: /* @__PURE__ */ new Uint32Array(384)
+				};
+				top = 0;
+				for (let i = 0; i < n; i++) {
+					const l = own.l[i] = map[I[f + i]];
+					if (l > top) top = l;
+				}
+				list = own.l;
+				l0 = 0;
+			}
+		}
+		if (top > 255) {
+			o = o + 1 & -2;
+			rec[q] = (o | WIDE$1) >>> 0;
+			for (let i = 0; i < n; i++) i16[(o >> 1) + i] = list[l0 + i];
+			o += n * 2;
+		} else {
+			rec[q] = o;
+			for (let i = 0; i < n; i++) i8[o + i] = list[l0 + i];
+			o += n;
+		}
+	}
+	return {
+		words: W.a.subarray(0, W.n),
+		idx: idx.subarray(0, o + 3 >> 2),
+		rec,
+		dir,
+		fresh,
+		saved: W.saved * 4
+	};
+}
+/** 32-byte units a layout takes, with two spare words because the shader reads one past the last. */
+const units = (g) => g.words.length ? Math.ceil((g.words.length + 2) / 8) : 0;
 // walkin-exit-cutview.js
 init_render_cull();
+init_mxvpack_wgsl();
 const GROUPS = 256, NONE$7 = 0xffffffff;
 /** Words per table slot (first index, vertex base, index count, 1) and slots per bucket. */
 const SLOT = 4, WAYS = 4;
 const PATIENCE$3 = 2e4;
 /** Milliseconds spent choosing in one frame unless told otherwise. */
-const SLICE = 1;
+const SLICE$1 = 1;
 /** Metres around kept clusters that screen masks leave alone. */
 const RIM = .1;
 /** Stand-in rooms behind glass, far shells and films over walls. */
@@ -85464,7 +86503,7 @@ function spares(api) {
 }
 /** Runs the kept parts beside `carve`. `vert` is WGSL reading a vertex; `plain` is what `spares` returned. */
 function withPorch(carve, app, L, vert, now, plain = {}) {
-	const d = app.device, packed = vert.includes("fn bits");
+	const d = app.device, packed = isPacked(vert);
 	const stats = {
 		clusters: 0,
 		tris: 0,
@@ -85755,7 +86794,7 @@ function withPorch(carve, app, L, vert, now, plain = {}) {
 			}
 		},
 		/** Goes on choosing, and brings in scenery that arrived since. */
-		follow(ms = SLICE) {
+		follow(ms = SLICE$1) {
 			if (moved) apply(false);
 			work(ms);
 		}
@@ -85803,15 +86842,9 @@ function withPorch(carve, app, L, vert, now, plain = {}) {
 }
 // inlight.js
 init_render_cull();
-const PACKED$1 = `
-fn bits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u); let j = at + 16u + (b >> 5u); let s = b & 31u;
-  let x = (vw[j] >> s) | ((vw[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn word(at: u32, b: u32, f: u32) -> f32 { let d = vw[at + f]; return bitcast<f32>(vw[at + f + 8u] + (bits(at, b, d) << ((d >> 16u) & 31u))); }
-fn vert(at: u32, i: u32) -> vec3f { let b = i * ((vw[at] >> 21u) & 511u); return vec3f(word(at, b, 0u), word(at, b, 1u), word(at, b, 2u)); }`;
-const PLAIN$1 = `fn vert(at: u32, i: u32) -> vec3f { let o = (at + i) * 8u; return bitcast<vec3f>(vec3u(vw[o], vw[o + 1u], vw[o + 2u])); }`;
+init_mxvpack_wgsl();
+const PACKED$1 = READERS;
+const PLAIN$2 = `fn vert(at: u32, i: u32) -> vec3f { let o = (at + i) * 8u; return bitcast<vec3f>(vec3u(vw[o], vw[o + 1u], vw[o + 2u])); }`;
 const code = (L, packed) => {
 	const { g, bin } = counters(L.banks);
 	return `
@@ -85825,7 +86858,7 @@ struct M { at: vec4f, size: vec4u };   // at: x0, z0, 1/cell; size: w, h, entrie
 @group(0) @binding(4) var<storage, read> ent: array<E>;
 @group(0) @binding(5) var<storage, read_write> dst: array<u32>;
 @group(0) @binding(6) var<storage, read> ctr: array<u32>;
-${packed ? PACKED$1 : PLAIN$1}
+${packed ? PACKED$1 : PLAIN$2}
 var<private> xa: vec4f; var<private> xb: vec4f; var<private> xc: vec4f;
 fn world(e: E, i: u32) -> vec3f {
   let p = vert(e.base, i & 1023u);
@@ -85870,7 +86903,7 @@ fn run(g: u32, groups: u32, from_: u32) {
 };
 /** `now()` gives { verts, tab, ent, idx, ctr, entries, indices }. */
 function createCarve(app, L, packed, now) {
-	const b = spares(plainCarve(app, L, packed, now)), c = withPorch(withCut(b, app, L, packed ? PACKED$1 : PLAIN$1, now), app, L, packed ? PACKED$1 : PLAIN$1, now, b);
+	const b = spares(plainCarve(app, L, packed, now)), c = withPorch(withCut(b, app, L, packed ? PACKED$1 : PLAIN$2, now), app, L, packed ? PACKED$1 : PLAIN$2, now, b);
 	return app.peek ? beside(c, app.peek.cut = createCut(app, L, packed, now)) : c;
 }
 function plainCarve(app, L, packed, now) {
@@ -86001,6 +87034,7 @@ function plainCarve(app, L, packed, now) {
 }
 // shatter.js
 init_format();
+init_mxvpack();
 const NONE$6 = 0xffffffff;
 const RUN = 384;
 /** Bytes of decoded geometry kept. */
@@ -86061,18 +87095,7 @@ function decode(rec, I, i0, V, v0, packed) {
 			}
 			continue;
 		}
-		if (at + 16 > vw.length) return null;
-		const stride = vw[at] >>> 21 & 511;
-		if (at + 16 + (stride * (m + 1) + 31 >> 5) > vw.length) return null;
-		for (let k = 0; k < 3; k++) {
-			const D = vw[at + k], off = D & 255, w = D >>> 8 & 63, sh = D >>> 16 & 31, base = vw[at + 8 + k];
-			for (let i = 0; i <= m; i++) {
-				const bit = i * stride + off, j = at + 16 + (bit >>> 5), s = bit & 31;
-				let x = vw[j] >>> s | (s ? vw[j + 1] << 32 - s : 0);
-				if (w < 32) x &= (1 << w) - 1;
-				pw[o + i * 3 + k] = D >= 0x80000000 ? vw[at + base + x] : base + (x << sh);
-			}
-		}
+		if (!unpackVertexPositions(vw, at, m + 1, pw, o)) return null;
 	}
 	const from = new Uint32Array(n);
 	for (let c = 0; c < n; c++) {
@@ -86725,7 +87748,7 @@ function homehopSide(app, L) {
 		/** Cells arriving now were put off on purpose. */
 		filling() {
 			const now = performance.now();
-			if (state()?.phase) until = now + TAIL;
+			if (state()?.phase) until = now + TAIL$1;
 			return now < until;
 		},
 		/** Whether this frame has uploaded its share of what follows. */
@@ -86734,7 +87757,7 @@ function homehopSide(app, L) {
 		settled() {
 			if (armed) {
 				armed = false;
-				until = performance.now() + TAIL;
+				until = performance.now() + TAIL$1;
 				L.send({
 					op: "homehop",
 					landed: true
@@ -86743,10 +87766,10 @@ function homehopSide(app, L) {
 		}
 	};
 }
-var TAIL, INSIDE, OUTSIDE;
+var TAIL$1, INSIDE, OUTSIDE;
 var init_homehop = __esmMin((() => {
 	/** Milliseconds after the last cell was asked for during which arrivals still count as put off. */
-	TAIL = 5e3;
+	TAIL$1 = 5e3;
 	/** Bytes and milliseconds of uploads a frame takes while the rest follows, indoors and out. */
 	INSIDE = [15e5, 1], OUTSIDE = [25e5, 1.5];
 }));
@@ -86907,14 +87930,14 @@ function spotDemand(S, x, y, z, lead, fx, fz, out, ax = 0, az = 0) {
 	out[2] = seen;
 	return out;
 }
-var OPEN$1, STRAY$2, BINS, LOW$1, PER, binOf, valOf, step, Rows, CLOSE$1, LEAD, FADE$1, LEADMAX;
+var OPEN$1, STRAY$2, BINS, LOW$2, PER, binOf, valOf, step, Rows, CLOSE$1, LEAD, FADE$1, LEADMAX;
 var init_roam_demand = __esmMin((() => {
 	OPEN$1 = 1e9;
 	/** Share of the mapped area allowed to be stretched further than the value kept. */
 	STRAY$2 = .02;
-	BINS = 96, LOW$1 = -6, PER = 8;
-	binOf = (s) => Math.max(0, Math.min(BINS - 1, Math.ceil((Math.log2(s) - LOW$1) * PER)));
-	valOf = (b) => 2 ** (b / PER + LOW$1);
+	BINS = 96, LOW$2 = -6, PER = 8;
+	binOf = (s) => Math.max(0, Math.min(BINS - 1, Math.ceil((Math.log2(s) - LOW$2) * PER)));
+	valOf = (b) => 2 ** (b / PER + LOW$2);
 	step = (d) => d <= 0 ? 0 : d >= 1e5 ? 255 : 1 + Math.round(Math.log2(d + 1) * 1.5);
 	Rows = class {
 		constructor(grid) {
@@ -86993,13 +88016,13 @@ function reachAt(c, s, base) {
 	if (c.ends === void 0) return Math.min(c.reach, c.reach / (base * s) + 16);
 	return c.ends * base >= 1e9 ? c.reach : Math.min(c.reach, c.ends / s + c.past);
 }
-var MOST$5, steps$1;
+var MOST$6, steps$1;
 var init_preset_load = __esmMin((() => {
 	init_roam_demand();
 	/** Geometry over budget may draw levels in further, but never past this scale in all. */
-	MOST$5 = 3;
+	MOST$6 = 3;
 	/** Steps the governor may take on top of the fixed scale. */
-	steps$1 = (lods, base) => lods.filter((s) => s === 1 || s * base <= MOST$5 + 1e-6);
+	steps$1 = (lods, base) => lods.filter((s) => s === 1 || s * base <= MOST$6 + 1e-6);
 }));
 // steady-cover-index.js
 /** { stem, rank } of a tier name, or null when the name says nothing about a level. */
@@ -87715,7 +88738,7 @@ var init_roam_landmarks = __esmMin((() => {
 * may come into reach, every cell not idle, and every cell an opening load may want.
 */
 function nearby(cells, active, margin) {
-	if (cells.length < FEW) return () => cells;
+	if (cells.length < FEW$1) return () => cells;
 	const n = cells.length, X = new Float64Array(n), Z = new Float64Array(n), E = new Float64Array(n);
 	cells.forEach((c, i) => {
 		X[i] = c.x;
@@ -87797,13 +88820,13 @@ function heldSet(models, texs, on) {
 		texs: () => prune(T, (t) => t.refs > 0 || t.state === 1)
 	};
 }
-var IDLE$3, AHEAD$2, DRIFT, FEW;
+var IDLE$3, AHEAD$2, DRIFT, FEW$1;
 var init_scale_index = __esmMin((() => {
 	IDLE$3 = 0;
 	/** Furthest the planner looks ahead, and how far the eye may move before the candidates are gathered again. */
 	AHEAD$2 = 400, DRIFT = 128;
 	/** Below this many cells a plain scan is as good. */
-	FEW = 2048;
+	FEW$1 = 2048;
 }));
 // exitres-plan.js
 /**
@@ -87846,7 +88869,7 @@ function finder(layers, cells) {
 	};
 }
 /** `find(keys)` gives the cells to hold. */
-function keeper(find, models) {
+function keeper$1(find, models) {
 	const K = {
 		on: false,
 		at: null,
@@ -88008,7 +89031,7 @@ function govern(H, B, cfg, opening) {
 		} else t.spots = null;
 	}
 	const kindW = (t) => t.kind === "color" ? 1 : .8;
-	const pin = keeper(finder(cfg.homehop?.layers ?? [], cells), models, texs), there = [
+	const pin = keeper$1(finder(cfg.homehop?.layers ?? [], cells), models, texs), there = [
 		0,
 		0,
 		0
@@ -88365,7 +89388,7 @@ function govern(H, B, cfg, opening) {
 		const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
 		for (const t of live) weigh(t);
 		trim(live, hard && !keep);
-		const roomy = k === 1 && alloc(n) < budget * CALM$1;
+		const roomy = k === 1 && alloc(n) < budget * CALM$2;
 		const ups = [], idle = [];
 		for (const t of live) {
 			const p = t.mp, c = clsOf(t), goal = p.goal;
@@ -88790,7 +89813,7 @@ function govern(H, B, cfg, opening) {
 			}
 			if (O?.prio) for (const c of start) c.prio = O.prio(c) ?? c.prio;
 			start.sort((a, b) => a.prio - b.prio);
-			const due = jump || now - looked > EVERY || Math.hypot(x - lx, z - lz) > STEP || (dirty || owed) && now - looked > .3;
+			const due = jump || now - looked > EVERY || Math.hypot(x - lx, z - lz) > STEP$1 || (dirty || owed) && now - looked > .3;
 			const hard = jump;
 			const load = () => Math.max(sum(geo) / space, geo[3] / room[3]);
 			while (over() && shed());
@@ -88917,7 +89940,7 @@ function govern(H, B, cfg, opening) {
 		st.peakTex = Math.max(st.peakTex, used);
 	}
 }
-var IDLE$2, LOADING$2, LIVE$2, FILL$1, HIGH, LOOSE, SOON, FURTHEST, REST, STICK, KEEP$4, ENTER, PATIENCE$2, CALM$1, AHEAD$1, FLYING, RATE$1, FLOW, EVERY, STEP, LODS, LINGER$1, LINGER_SHARE, ROOMY, SWAP, chain$1, BC$1, RAW, chunkFor, chunkLayers, dist$1, sum, FASTEST, NUDGE, hopped;
+var IDLE$2, LOADING$2, LIVE$2, FILL$1, HIGH, LOOSE, SOON, FURTHEST, REST, STICK, KEEP$4, ENTER, PATIENCE$2, CALM$2, AHEAD$1, FLYING, RATE$1, FLOW, EVERY, STEP$1, LODS, LINGER$1, LINGER_SHARE, ROOMY, SWAP, chain$1, BC$1, RAW, chunkFor, chunkLayers, dist$1, sum, FASTEST, NUDGE, hopped;
 var init_roam_plan = __esmMin((() => {
 	init_preset_load();
 	init_roam_landmarks();
@@ -88938,13 +89961,13 @@ var init_roam_plan = __esmMin((() => {
 	*/
 	STICK = 2, KEEP$4 = 3, ENTER = 1.1;
 	/** Seconds before unneeded detail goes, and the share of the budget below which it stays. */
-	PATIENCE$2 = 10, CALM$1 = .9;
+	PATIENCE$2 = 10, CALM$2 = .9;
 	/** Extra demand taken when a texture is raised, so that it is raised less often. */
 	AHEAD$1 = 1.3;
 	/** Raises under way at once, and raises and bytes per second. */
 	FLYING = 16, RATE$1 = 120, FLOW = 8e7;
 	/** Seconds between looks at demand, and metres moved before one is due. */
-	EVERY = 1, STEP = 5;
+	EVERY = 1, STEP$1 = 5;
 	/** Steps by which level distances are drawn in when geometry runs short, before any cell is given up. */
 	LODS = [
 		1,
@@ -89028,7 +90051,7 @@ var roam_exports = /* @__PURE__ */ __exportAll({
 	shareArenas: () => shareArenas,
 	spread: () => spread$1,
 	steady: () => steady,
-	view: () => view
+	view: () => view$1
 });
 /** world.district checked and filled in, or null. */
 function districtOf(world) {
@@ -89350,7 +90373,7 @@ function shareArenas(app, list) {
 		};
 	}
 }
-var GEO, TEX, SPEED, STRIDE, isBox, focalOf, view, EYE, STRAY, LENS;
+var GEO, TEX, SPEED, STRIDE, isBox, focalOf, view$1, EYE, STRAY, LENS;
 var init_roam = __esmMin((() => {
 	init_homehop();
 	init_format();
@@ -89368,7 +90391,7 @@ var init_roam = __esmMin((() => {
 	isBox = (b) => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && b[2] > b[0] && b[3] > b[1];
 	focalOf = (app, f) => f.height / 2 * f.proj[5] * app.roam.k;
 	/** What the planner needs of a frame beside its place. */
-	view = (f) => {
+	view$1 = (f) => {
 		const v = f.view, n = Math.hypot(v[2], v[10]) || 1;
 		return {
 			y: f.eye[1],
@@ -89381,8 +90404,383 @@ var init_roam = __esmMin((() => {
 
 ;__bcr[23]=1;
 }));
-// roam-pool.js
+// mqpool.js
 init_roam();
+/** Bindings below which arrays are kept few. */
+const FEW = 20;
+/** Bytes copied at once by a rescue, and by one that has no other way; milliseconds before trying again in vain. */
+const QUICK = 64e6, MOST$5 = 128e6, AGAIN$1 = 250;
+/** The same while a place loads behind a cover: milliseconds without a frame, or after the planner announced one. */
+const COVERED = 256e6, STILL$1 = 1500, SETTLE$1 = 3e3;
+/** Growth of an array, as a share of it and at most in bytes. */
+const GROW = .3, STEP = 64e6;
+/** Bytes moved per frame while growing ahead, and the share of a size's layers left free below which that starts. */
+const SLICE = 8e6, LOW$1 = .15;
+/** Bytes of the smaller array a large size opens with. */
+const TAIL = 24e6;
+/** Share of the budget from which memory counts as tight, and bytes of an extension then. */
+const TIGHT$1 = .88, SNUG = 2e7;
+/** Near the budget: idle bytes worth giving back, bytes kept free per size, bytes copied per byte freed, and
+* milliseconds between two such moves. */
+const WORTH = 12e6, HEAD = 8e6, RATIO = 1, PAUSE = 2e3;
+/** In a crowded pool in play: most bytes one array gives up or takes on at once for want of memory, and how many
+* bytes a step must free or add for each byte it copies. Without this, sizes near the budget trade layers back and forth. */
+const CALM$1 = 48e6, YIELD = .25;
+/** Whether a pool of `n` bindings should keep few arrays per size. */
+const crowded = (n) => n < FEW;
+const chainBytes$1 = (f, e) => {
+	let n = 0;
+	for (; e >= 1; e >>= 1) n += f.startsWith("bc") ? Math.max(1, e >> 2) ** 2 * 16 : e * e * 4;
+	return n;
+};
+/**
+* P: the pool's { own, budget, info, add, resize, moveOut, drop, copy(e, c, s, from, fl, to, tl), claim, put, cancel(a) }.
+*/
+function keeper(T, P) {
+	const { own, budget, info } = P;
+	const few = crowded(T.n), failed = /* @__PURE__ */ new Map();
+	let job = null, drawn = -1e9;
+	let mixed = -1e9;
+	const covered = () => {
+		const t = performance.now();
+		return t - drawn > STILL$1 || t - mixed < SETTLE$1;
+	};
+	const live = () => T.arrays.filter(Boolean);
+	const kin = (edge, f) => live().filter((a) => a.edge === edge && a.f === f);
+	const freeAt = () => T.arrays.indexOf(null);
+	const room = () => budget - T.bytes;
+	const held = (a) => a.live * a.per, idle = (a) => (a.n - a.live) * a.per;
+	const movable = (a) => (own.get(a)?.size ?? 0) === a.live;
+	const step = (a) => Math.max(1, Math.min(Math.ceil(STEP / a.per), Math.max(Math.ceil(a.n * GROW), Math.ceil((a.f === T.main ? 16e6 : 4e6) / a.per))));
+	const empty = () => {
+		for (const a of live()) if (!a.live && a !== job?.to) {
+			P.drop(a);
+			info.freed++;
+		}
+	};
+	/** Moves up to `bytes` of `a` into `b`. */
+	function pour(a, b, bytes = 1e400) {
+		const e = T.encoder();
+		let moved = 0;
+		for (const [l, [c, slot]] of own.get(a) ?? []) {
+			if (moved >= bytes || b.live >= b.n) break;
+			const s = c.map[slot], at = P.put(b).l;
+			P.copy(e, c, s, a, l, b.tex, at);
+			own.get(a).delete(l);
+			a.free.push(l);
+			a.live--;
+			T.usedBytes -= a.per;
+			s.a = b.id;
+			s.l = at;
+			P.claim(c, slot);
+			T.mark(c, slot, s, s.lo, s.hi);
+			moved += a.per;
+		}
+		T.submit();
+		info.movedMB = Math.round((info.movedMB + moved / 1e6) * 10) / 10;
+		if (!a.live) {
+			P.drop(a);
+			info.packed++;
+			return true;
+		}
+		return false;
+	}
+	const stop = () => {
+		job = null;
+	};
+	const here = (a) => T.arrays[a.id] === a;
+	const valid = (j) => here(j.from) && (j.into ? j.into.reduce((n, a) => n + (here(a) ? a.n - a.live : 0), 0) >= j.from.live : here(j.to) && j.to.n - j.to.live >= j.from.live);
+	function work(bytes) {
+		const j = job;
+		if (!j.into) return pour(j.from, j.to, bytes);
+		for (const b of j.into) {
+			if (!here(b) || b.live >= b.n) continue;
+			const was = held(j.from);
+			if (pour(j.from, b, bytes)) return true;
+			if ((bytes -= was - held(j.from)) <= 0) break;
+		}
+		return false;
+	}
+	const finish = () => {
+		if (!job) return;
+		const j = job;
+		stop();
+		if (!j.into && valid(j)) pour(j.from, j.to);
+	};
+	/** Bindings left over once every size has one and one stays for growing ahead. */
+	function spare(edge) {
+		let n = -1;
+		for (const a of T.arrays) if (!a) n++;
+		for (const c of T.cls) if (c.home !== edge && !T.arrays.some((a) => a && a.edge === c.home && a.f === T.main)) n--;
+		return n;
+	}
+	/** Whether adding `more` layers to `a` at once is not worth the copy. */
+	const meagre = (a, more) => few && !covered() && held(a) > 16e6 && more * a.per < held(a) * YIELD;
+	/** In a crowded pool, the array to take a layer of (edge, f) from in place of opening another, or null. */
+	function instead(edge, f, want) {
+		if (!few) return null;
+		const back = giveBack(edge, f);
+		if (back) return back;
+		if (job?.from.edge === edge && job.from.f === f) {
+			const { from, to } = job;
+			if (to.n - to.live > from.live) return to;
+			if (held(from) > CALM$1 && !covered()) return null;
+			finish();
+		}
+		const list = kin(edge, f);
+		if (!list.length) return null;
+		const per = list[0].per, main = f === T.main, cap = T.capOf(edge, f);
+		let a = null;
+		for (const x of list) if (x.n < cap && movable(x) && (!a || x.live < a.live)) a = x;
+		if (!a) return null;
+		const left = spare(edge);
+		if (main ? left > 0 && list.length < 2 : left > 0 && held(a) > 16e6) return null;
+		if (held(a) > (covered() ? COVERED : QUICK)) {
+			if (freeAt() < 0 || !main || edge !== T.cls[0].home) return null;
+			const n = Math.min(cap, Math.floor(room() / per), Math.ceil(16e6 / per));
+			return n >= 1 ? P.add(freeAt(), edge, f, n) : null;
+		}
+		const more = Math.min(cap - a.n, Math.floor(room() / per), Math.max(step(a), Math.min(want, Math.ceil(STEP / per))));
+		if (more < 1 || edge !== T.cls[0].home && main && meagre(a, more)) return null;
+		P.cancel(a);
+		P.resize(a, a.n + more);
+		return a;
+	}
+	/** The cheapest pair of arrays of one size that fit into one. */
+	function pair(edge, f, more, only, most) {
+		let pick = null;
+		const seen = /* @__PURE__ */ new Set();
+		for (const x of live()) {
+			const k = x.edge + x.f, mine = x.edge === edge && x.f === f;
+			if (seen.has(k) || only && !mine) continue;
+			seen.add(k);
+			const [a, b] = kin(x.edge, x.f).filter(movable).sort((p, q) => p.live - q.live);
+			if (!b) continue;
+			const need = a.live + b.live + (mine ? more : 0);
+			if (need > T.capOf(x.edge, x.f) || (need - a.n - b.n) * x.per > room()) continue;
+			const cost = held(a) + (need > b.n ? held(b) : 0);
+			if (cost <= most && (!pick || cost < pick.cost)) pick = {
+				a,
+				b,
+				need,
+				cost
+			};
+		}
+		return pick;
+	}
+	function join({ a, b, need }) {
+		P.cancel(a);
+		P.cancel(b);
+		if (need > b.n) P.resize(b, need);
+		pour(a, b);
+		return b;
+	}
+	/** Gives back idle layers of other sizes until `bytes` are free. */
+	function squeeze(bytes, edge, f, most) {
+		const calm = few && most <= QUICK && !covered();
+		if (room() >= bytes) return true;
+		empty();
+		const L = live().filter((a) => (a.edge !== edge || a.f !== f) && a.n > a.live && movable(a)).sort((a, b) => idle(b) / (held(b) + 4e6) - idle(a) / (held(a) + 4e6));
+		let spent = 0;
+		for (const a of L) {
+			if (room() >= bytes) break;
+			const cost = held(a);
+			if (T.arrays[a.id] !== a || spent + cost > most) continue;
+			if (calm && (cost > CALM$1 || idle(a) < cost * YIELD)) continue;
+			if (kin(a.edge, a.f).reduce((n, x) => n + (x === a ? 0 : x.n - x.live), 0) >= a.live) {
+				P.cancel(a);
+				P.moveOut(a, 1e400);
+			} else if (idle(a) >= Math.min(bytes, 2e6)) {
+				P.cancel(a);
+				P.resize(a, a.live);
+			} else continue;
+			spent += cost;
+		}
+		return room() >= bytes;
+	}
+	function find(edge, f, per, most) {
+		const cap = T.capOf(edge, f);
+		empty();
+		if (room() < per && !squeeze(per, edge, f, most)) return null;
+		const fits = (n) => Math.max(0, Math.min(n, Math.floor(room() / per)));
+		const a = kin(edge, f).filter((x) => x.n < cap && movable(x)).sort((x, y) => x.live - y.live)[0];
+		if (a && held(a) <= most) {
+			if (most <= QUICK && edge !== T.cls[0].home && meagre(a, fits(step(a)))) return null;
+			P.cancel(a);
+			P.resize(a, Math.min(cap, a.n + fits(step(a))));
+			return a;
+		}
+		const n = Math.max(1, fits(Math.ceil(12e6 / per)));
+		if (few && a && freeAt() >= 0 && most < COVERED && edge !== T.cls[0].home) return null;
+		if (freeAt() < 0) {
+			const p = pair(edge, f, n, true, most);
+			if (p) return join(p);
+			const q = pair(edge, f, 0, false, most);
+			if (!q) return null;
+			join(q);
+		}
+		return fits(n) >= 1 ? P.add(freeAt(), edge, f, Math.min(cap, fits(n))) : null;
+	}
+	/** An array of (edge, f) with a free layer where the pool found none, or null. */
+	function rescue(edge, f) {
+		const k = edge + f, now = performance.now(), per = chainBytes$1(f, edge);
+		if (now - (failed.get(k) ?? -1e9) < AGAIN$1) return null;
+		finish();
+		const had = kin(edge, f).find((a) => a.live < a.n);
+		if (had) return had;
+		const last = edge === T.cls[0].home;
+		const a = find(edge, f, per, QUICK) ?? (last && !covered() ? find(edge, f, per, MOST$5) : null) ?? (covered() || last && few ? find(edge, f, per, COVERED) : null);
+		if (a) {
+			info.rescued = (info.rescued ?? 0) + 1;
+			failed.delete(k);
+		} else failed.set(k, now);
+		return a;
+	}
+	/** Starts moving an array of a size about to fill into a larger one. */
+	function ahead() {
+		empty();
+		if (spare(-1) < 0) {
+			const p = pair(-1, "", 0, false, MOST$5);
+			if (!p) return;
+			if (p.need > p.b.n) {
+				const more = Math.min(T.capOf(p.b.edge, p.b.f) - p.need, Math.max(0, Math.floor(room() / p.b.per) - Math.max(0, p.need - p.a.n - p.b.n)), step(p.b));
+				if (held(p.b) > CALM$1 || held(p.b) > 16e6 && more * p.b.per < held(p.b) * YIELD) return;
+				p.need += more;
+			}
+			P.cancel(p.a);
+			P.cancel(p.b);
+			if (p.need > p.b.n) P.resize(p.b, p.need);
+			job = {
+				from: p.a,
+				to: p.b
+			};
+			return;
+		}
+		let pick = null, low = 1e400;
+		for (const c of T.cls) {
+			const L = kin(c.home, T.main);
+			if (!L.length) continue;
+			const n = L.reduce((s, a) => s + a.n, 0), left = L.reduce((s, a) => s + a.n - a.live, 0), per = L[0].per;
+			const share = left / n;
+			if (share >= LOW$1 && left * per > 12e6 || left * per > 4e7 || share >= low) continue;
+			const cap = T.capOf(c.home, T.main);
+			const a = L.filter((x) => x.n < cap && x.live && movable(x)).sort((x, y) => x.live - y.live)[0];
+			if (!a || spare(c.home) > 0 || held(a) <= QUICK / 2) continue;
+			const more = Math.min(cap - a.n, Math.floor(room() / per), Math.max(step(a), Math.min(Math.ceil(n * .2), Math.ceil(STEP * 1.5 / per))));
+			if (more < Math.max(1, Math.ceil(6e6 / per)) || T.bytes + (a.n + more) * per > budget * 1.08) continue;
+			pick = [a, a.n + more];
+			low = share;
+		}
+		if (!pick) return;
+		const [from, n] = pick;
+		P.cancel(from);
+		job = {
+			from,
+			to: P.add(freeAt(), from.edge, from.f, n)
+		};
+		info.ahead = (info.ahead ?? 0) + 1;
+	}
+	let eased = -1e9;
+	const tight = () => few && T.bytes > budget * TIGHT$1;
+	/** An array being emptied for its idle layers serves again when its size needs room. */
+	function giveBack(edge, f) {
+		const a = job?.into && job.from.edge === edge && job.from.f === f ? job.from : null;
+		if (!a) return null;
+		stop();
+		return a.live < a.n ? a : null;
+	}
+	/** Near the budget, gives back idle layers of the array where that costs least. */
+	function ease() {
+		if (!tight()) return;
+		empty();
+		if (performance.now() - eased < PAUSE) return;
+		let pick = null, best = 0;
+		const groups = /* @__PURE__ */ new Map();
+		for (const a of live()) {
+			const k = a.edge + a.f;
+			(groups.get(k) ?? groups.set(k, []).get(k)).push(a);
+		}
+		for (const L of groups.values()) {
+			const per = L[0].per, extra = L.reduce((n, a) => n + a.n - a.live, 0) - Math.max(1, Math.round(HEAD / per));
+			if (extra * per < WORTH) continue;
+			for (const a of L) {
+				if (!a.live || !movable(a)) continue;
+				const gain = Math.min(extra, a.n), n = a.n - gain;
+				if (gain * per < WORTH || a.live > gain * RATIO) continue;
+				if (n > 0 && (freeAt() < 0 || few && spare(-1) <= 0 || T.bytes + n * per > budget)) continue;
+				const score = gain * per / (held(a) + 8e6);
+				if (score > best) {
+					best = score;
+					pick = {
+						a,
+						L,
+						n
+					};
+				}
+			}
+		}
+		if (!pick) return;
+		const { a, L, n } = pick, rest = L.filter((x) => x !== a).sort((x, y) => y.n - x.n);
+		P.cancel(a);
+		const to = n > 0 ? P.add(freeAt(), a.edge, a.f, n) : null;
+		job = {
+			from: a,
+			to,
+			into: to ? [...rest, to] : rest
+		};
+		info.eased = (info.eased ?? 0) + 1;
+		eased = performance.now();
+	}
+	return {
+		few,
+		rescue,
+		instead,
+		giveBack,
+		/** Layers of an extension of `want` layers: fewer near the budget. */
+		snug: (want, per) => tight() ? Math.min(want, Math.max(2, Math.floor(SNUG / per))) : want,
+		/** Whether a crowded pool should open no further array of (edge, f) now. */
+		closed(edge, f) {
+			if (!few) return false;
+			const L = kin(edge, f);
+			return L.some((a) => a.n < T.capOf(edge, f)) && (spare(edge) <= 0 || f === T.main && L.length >= 2);
+		},
+		/** Of `left` layers expected for a size with `had` arrays: [layers of the next, layers after it]. */
+		part(edge, f, per, left, had, full) {
+			const cap = T.capOf(edge, f), tail = Math.max(2, Math.floor(TAIL / per));
+			if (!had && left > tail * 3 && spare(edge) > 1) {
+				const n = Math.min(cap, left - tail);
+				return [n, left - n];
+			}
+			const n = Math.min(cap, Math.max(left, Math.min(full, 8)));
+			return [n, Math.max(0, left - n)];
+		},
+		/** A settle has begun. */
+		settling() {
+			mixed = performance.now();
+		},
+		/** Once a frame; `look` now and then. */
+		tend(look) {
+			drawn = performance.now();
+			if (job && !valid(job)) stop();
+			if (!job && look) {
+				if (few) ahead();
+				if (!job) ease();
+			}
+			if (job && work(job.into ? SLICE / 2 : SLICE)) stop();
+		},
+		/** Whether `a` is being emptied. */
+		leaving: (a) => job?.from === a,
+		/** Ends what is under way with `a`, or with any array. A move to a larger array survives a shortage elsewhere. */
+		release(a) {
+			if (job && (a ? job.from === a || job.to === a : job.into || !few)) stop();
+		},
+		/** Whether `a` takes part in a move under way. */
+		holds: (a) => !!job && (job.from === a || job.to === a),
+		/** Whether shrinking `a` at once is affordable in a crowded pool. */
+		affords: (a) => !few || covered() || held(a) <= CALM$1 && idle(a) >= held(a) * YIELD
+	};
+}
+// roam-pool.js
 init_roam_plan();
 const chainBytes = (f, e) => {
 	let n = 0;
@@ -89447,6 +90845,7 @@ function roamPool(T, budget, most = budget) {
 	const kinOf = (a) => T.arrays.filter((x) => x && x !== a && x.edge === a.edge && x.f === a.f);
 	const roomIn = (list) => list.reduce((n, x) => n + x.n - x.live, 0);
 	const drop = (a) => {
+		K.release(a);
 		T.release(a);
 		own.delete(a);
 		if (drain === a) drain = null;
@@ -89463,7 +90862,7 @@ function roamPool(T, budget, most = budget) {
 	};
 	const best = (edge, f, not) => {
 		let b = null;
-		for (const a of T.arrays) if (a && a !== not && a !== drain && a.edge === edge && a.f === f && a.live < a.n && (!b || a.n > b.n || a.n === b.n && a.live > b.live)) b = a;
+		for (const a of T.arrays) if (a && a !== not && a !== drain && !K.leaving(a) && a.edge === edge && a.f === f && a.live < a.n && (!b || a.n > b.n || a.n === b.n && a.live > b.live)) b = a;
 		return b;
 	};
 	/** Moves up to `bytes` of a's textures into its kin. */
@@ -89497,6 +90896,7 @@ function roamPool(T, budget, most = budget) {
 	};
 	/** Rebuilds an array with `n` layers. */
 	const resize = (a, n) => {
+		K.release(a);
 		const tex = T.make(a.edge, a.f, n), e = T.encoder(), map = /* @__PURE__ */ new Map();
 		let i = 0;
 		for (const [l, [c, slot]] of own.get(a) ?? []) {
@@ -89543,7 +90943,9 @@ function roamPool(T, budget, most = budget) {
 				}
 			}
 		}
+		if (drain && K.leaving(drain)) drain = null;
 		if (drain) moveOut(drain, DRAIN);
+		K.tend(frame % LOOK$1 === 0);
 	};
 	const reclaim = (need, edge) => {
 		const short = () => T.bytes + need > budget || freeAt() < 0;
@@ -89553,10 +90955,11 @@ function roamPool(T, budget, most = budget) {
 			info.freed++;
 		}
 		if (!short()) return;
+		K.release();
 		const now = performance.now();
 		if (now - packedAt < 500) return;
 		packedAt = now;
-		const others = T.arrays.filter((a) => a && a.live && a.edge !== edge && a.live * a.per <= 4e7);
+		const others = T.arrays.filter((a) => a && a.live && a.edge !== edge && a.live * a.per <= 4e7 && !K.holds(a));
 		const gone = others.filter((a) => roomIn(kinOf(a)) >= a.live).sort((a, b) => a.live * a.per - b.live * b.per)[0];
 		if (gone) {
 			if (drain === gone) drain = null;
@@ -89566,7 +90969,7 @@ function roamPool(T, budget, most = budget) {
 		if (freeAt() < 0) return;
 		const idle = (a) => (a.n - a.live) * a.per;
 		let loose = others.filter((a) => idle(a) >= 8e6).sort((a, b) => idle(b) - idle(a))[0];
-		if (!loose && T.bytes + Math.min(need, 6e6) > budget) loose = T.arrays.filter((a) => a && a.live && a.edge !== edge && idle(a) >= 16e6).sort((a, b) => idle(b) - idle(a))[0];
+		if (!loose && T.bytes + Math.min(need, 6e6) > budget) loose = T.arrays.filter((a) => a && a.live && a.edge !== edge && idle(a) >= 16e6 && !K.holds(a) && K.affords(a)).sort((a, b) => idle(b) - idle(a))[0];
 		if (loose) resize(loose, loose.live);
 	};
 	const open = (edge, f) => {
@@ -89580,19 +90983,27 @@ function roamPool(T, budget, most = budget) {
 			want = Math.max(Math.min(full, 8), Math.min(T.capOf(edge, f), Math.ceil(left / parts)));
 			if (kin.length) want = Math.max(want, full);
 			mix[c] = parts > 1 ? left - want : 0;
+			if (K.few) [want, mix[c]] = K.part(edge, f, per, left, kin.length, full);
 		}
 		if (drain && drain.edge === edge && drain.f === f) {
 			const a = drain;
 			drain = null;
 			if (a.live < a.n) return a;
 		}
+		const back = K.giveBack(edge, f);
+		if (back) return back;
+		if (kin.length && !(main && mix && c >= 0 && mix[c] > 0)) want = K.snug(want, per);
 		reclaim(want * per, edge);
+		const grown = K.instead(edge, f, want);
+		if (grown) return grown;
+		if (K.closed(edge, f)) return null;
 		const at = freeAt(), free = T.arrays.filter((a) => !a).length;
 		const n = Math.min(want, Math.floor((budget - T.bytes) / per));
+		if (K.few && at >= 0 && n >= 1 && (main || free > 3)) return add(at, edge, f, n);
 		if (at < 0 || free <= 3) {
 			const a = kin.filter((a) => T.arrays[a.id] === a && a.n < T.capOf(edge, f)).sort((a, b) => a.n - b.n)[0];
 			if (a && n >= 1 && a.n * a.per <= 64e6) {
-				resize(a, Math.min(T.capOf(edge, f), a.n + Math.max(n, Math.min(Math.floor((budget - T.bytes) / per), a.n))));
+				resize(a, Math.min(T.capOf(edge, f), a.n + Math.max(n, Math.min(Math.floor((budget - T.bytes) / per), K.snug(a.n, per)))));
 				return a;
 			}
 			if (at < 0) return null;
@@ -89622,9 +91033,25 @@ function roamPool(T, budget, most = budget) {
 		info.peakMB = Math.max(info.peakMB, Math.round(T.bytes / 1e6));
 		return a;
 	}
+	const K = keeper(T, {
+		own,
+		budget,
+		info,
+		add,
+		resize,
+		moveOut,
+		drop,
+		copy: copyLevels,
+		claim,
+		put,
+		cancel: (a) => {
+			if (drain === a) drain = null;
+		}
+	});
 	T.fits = (ci, format) => !!T.cls[ci] && (!format || /bc7|rgba/.test(String(format)));
 	T.place = (c, f) => {
 		let a = best(c.home, f) ?? open(c.home, f);
+		if (!a && f === T.main) a = K.rescue(c.home, f);
 		if (!a && f === T.main) {
 			a = best(c.home * 2, f);
 			if (a) info.spilled++;
@@ -89652,6 +91079,7 @@ function roamPool(T, budget, most = budget) {
 	return {
 		chunk,
 		mix(n) {
+			K.settling();
 			if (mix) return;
 			mix = n.map((v) => v > 0 ? Math.ceil(v * 1.03) + 2 : 0);
 			const all = mix.reduce((s, v, c) => s + v * chainBytes(T.main, T.cls[c].edge), 0);
@@ -89897,7 +91325,7 @@ const STATES = [
 	"rrfb_r"
 ];
 const TAG$1 = 20832;
-const MARK = 165;
+const MARK$1 = 165;
 const POWER = 4;
 /** Gain over the colour texture that stands in for a missing emissive one. */
 const OVER = [
@@ -90022,7 +91450,7 @@ function signalsWGSL(src, lo, hi, split) {
   let l = v.b.w & 0xffffu; let m = e.a.z + l;
   if (m - ${lo}u > ${hi - lo}u) { return e; }
   let w = slTab[SL_MAT + m * 4u + 3u].w;
-  if ((w >> 24u) != ${MARK}u) { return e; }
+  if ((w >> 24u) != ${MARK$1}u) { return e; }
   ${state}
   var r = e;
   r.a.z = select((w & 0xfffffu) - l, e.a.z, ((on >> st) & 1u) != 0u);
@@ -90111,7 +91539,7 @@ function createSignals(plan, capacity, write, T) {
 			if (r.row < row || r.row >= row + n) continue;
 			const o = (r.row - row) * 64, u = new Uint32Array(b.buffer.slice(b.byteOffset + o, b.byteOffset + o + 64)), d = u.slice();
 			u[14] = r.masked && u[11] === 0xffffffff ? 0 : packGlow(r.glow);
-			u[15] = (MARK << 24 | r.state << 20 | r.twin) >>> 0;
+			u[15] = (MARK$1 << 24 | r.state << 20 | r.twin) >>> 0;
 			d[11] = NO_TEX;
 			d[14] = 0;
 			d[15] = 0;
@@ -90296,7 +91724,7 @@ const dist = (c, x, z) => {
 * table: what bake/geopack-prep.mjs wrote, or null. guess: bytes per vertex for layers the table lacks.
 * Returns { verts, idx, clusters } in arena units (32, 4 and 64 bytes) and `exact`, the share of vertices the table knew.
 */
-function forecast(layers, path, table, { guess = 20, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = .5 } = {}) {
+function forecast(layers, path, table, { guess = 16, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = .5 } = {}) {
 	const cells = [], models = [], now = [
 		0,
 		0,
@@ -90311,7 +91739,7 @@ function forecast(layers, path, table, { guess = 20, lead = 8, cost = 8, rate = 
 		for (let k = 0; k < 3; k++) now[k] += s * g[k];
 	};
 	for (const L of layers) {
-		const D = table?.codec === 1 ? table.layers?.[stamp(L)] : null;
+		const D = table?.codec === 2 ? table.layers?.[stamp(L)] : null;
 		const size = (p, v, i) => {
 			const nv = p.verts ?? (p.raw ?? p.len) / 40;
 			all += nv;
@@ -90416,41 +91844,10 @@ function forecast(layers, path, table, { guess = 20, lead = 8, cost = 8, rate = 
 	};
 }
 // geopack.js
+init_mxvpack_wgsl();
+init_mxvpack();
 const DECL = "var<storage, read> slVerts: array<SlV>;";
 const FETCH = /slVerts\[e\.a\.x \+ \(vi & 1023u\)\]/g;
-const field = (f) => `${[
-	3,
-	6,
-	7
-].includes(f) ? "gpDict" : "gpPlain"}(at, b, gpWords[at + ${f}u], gpWords[at + ${f + 8}u])`;
-const DECODE = `var<storage, read> gpWords: array<u32>;
-fn gpBits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u);
-  let j = at + 16u + (b >> 5u);
-  let s = b & 31u;
-  let x = (gpWords[j] >> s) | ((gpWords[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn gpPlain(at: u32, b: u32, d: u32, base: u32) -> u32 { return base + (gpBits(at, b, d) << ((d >> 16u) & 31u)); }
-fn gpDict(at: u32, b: u32, d: u32, base: u32) -> u32 {
-  let x = gpBits(at, b, d);
-  if ((d & 0x80000000u) != 0u) { return gpWords[at + base + x]; }
-  return base + (x << ((d >> 16u) & 31u));
-}
-fn gpVert(at: u32, i: u32) -> SlV {
-  let b = i * ((gpWords[at] >> 21u) & 511u);
-  return SlV(vec4u(${[
-	0,
-	1,
-	2,
-	3
-].map(field).join(", ")}), vec4u(${[
-	4,
-	5,
-	6,
-	7
-].map(field).join(", ")}));
-}`;
 const swap$5 = (s, a, b) => {
 	if (!s.includes(a)) throw new Error(`geopack: anchor missing: ${a}`);
 	return s.replace(a, () => b);
@@ -90479,9 +91876,25 @@ function createGeopack(app) {
 		pieces: 0,
 		rawMB: 0,
 		packedMB: 0,
-		late: 0
+		late: 0,
+		freed: 0,
+		freedAll: 0
 	};
 	let raw = 0, packed = 0;
+	const held = /* @__PURE__ */ new Map();
+	let arena = null;
+	const follow = (A) => {
+		arena = A;
+		const release = A.release;
+		A.release = function(at, n) {
+			const s = held.get(at);
+			if (s !== void 0) {
+				held.delete(at);
+				info.freed -= s;
+			}
+			return release.call(this, at, n);
+		};
+	};
 	const Q = app.Q ?? new URLSearchParams(), num = (k, v) => Q.has(k) && Q.get(k) !== "" ? +Q.get(k) : v;
 	const path = app.world?.path ?? [], lead = num("lead", 4);
 	const peak = !app.roam && path.length > 1 && app.layers?.length ? forecast(app.layers, path, app.world.ultra?.geopack ?? app.world.geopack ?? null, {
@@ -90502,9 +91915,11 @@ function createGeopack(app) {
 	return {
 		draw: geopackDraw,
 		cull: geopackCull,
+		/** Starting size of a roaming vertex arena sized for the earlier packing. */
+		first: (n) => Math.max(Math.min(n, 65536), Math.ceil(n * SHARE$2)),
 		/** Arguments for `new Arena`: the route's packed peak with some spare, or a share of the plain estimate. */
 		size(name, [n, max]) {
-			if (!room) return [name === "clusters" ? n : Math.ceil(n * (name === "verts" ? .6 : .5)), max];
+			if (!room) return [name === "clusters" ? n : Math.ceil(n * (name === "verts" ? .6 * SHARE$2 : .5)), max];
 			return [Math.min(max, Math.max(name === "clusters" ? 4096 : 65536, Math.ceil(room[name]))), max];
 		},
 		/** Plans one upload. nV counts 32-byte units and nW 4-byte words, as the renderer's arenas do. */
@@ -90522,6 +91937,13 @@ function createGeopack(app) {
 				write(verts, va, idx, ia, rec) {
 					verts.write(va, g.words);
 					idx.write(ia, g.idx);
+					const s = (pre?.saved ?? 0) || 0;
+					if (s) {
+						if (arena !== verts) follow(verts);
+						held.set(va, s);
+						info.freed += s;
+						info.freedAll += s;
+					}
 					for (let i = 0; i < g.rec.length / 2; i++) {
 						const f = g.rec[i * 2];
 						rec[i * 16 + 4] = (ia * 4 + (f & 0x7fffffff) | f & WIDE$1) >>> 0;
@@ -90974,6 +92396,189 @@ function bounds(vf, si, first, n, base, out) {
 	out[3] = r;
 	out[4] = Math.min(255, Math.ceil(ex * k)) | Math.min(255, Math.ceil(ey * k)) << 8 | Math.min(255, Math.ceil(ez * k)) << 16;
 	return out;
+}
+// steady-latefade-tex.js
+init_render_tex();
+const STEPS$2 = 8, MARK = "\n// latefade tex\n";
+/** Seconds a raise of `levels` takes. */
+const secsFor = (levels) => Math.min(.7, .35 + .1 * levels);
+/** The floor `t` seconds into a raise from `from` to `to`, in eighths of a level. */
+const floorAt = (from, to, t) => {
+	const k = Math.min(1, Math.max(0, t) / secsFor(from - to));
+	const v = Math.round((from + (to - from) * k) * STEPS$2) / STEPS$2;
+	return v > to && Number.isInteger(v) ? v - 1 / STEPS$2 : v;
+};
+const PLAIN$1 = "let lo = f32(t.y & 255u);";
+const CORE = "let lo = t.y & 255u; let e2 = f32(t.z) * f32(t.z);";
+const GC_PACK = "| (firstLeadingBit(max(t.z, 1u)) << 24u);";
+const GC_ROW = "1u << ((w >> 24u) & 15u), 0u);";
+const LN_PACK = "| select(0u, 1u << 28u, lim);";
+const LN_TEX = "let lo = f32((t >> 16u) & 15u);";
+const K$1 = "dx = vec2f(k, 0.0); dy = vec2f(0.0, k);";
+const PLAIN_K = `let k = exp2(clamp(select(big, lo, small < lo), lo, hi)) / f32(t.z);\n      ${K$1}`;
+const CORE_K = `let k = exp2(clamp(select(log2(max(big, 1e-12)) * 0.5, f32(lo), small < l2), f32(lo), f32(hi))) / f32(t.z);\n      ${K$1}`;
+const LN_K = `let k = exp2(clamp(select(big, lo, small < lo), lo, hi)) / e; ${K$1}`;
+/** Lets every texture fetch read the eighths. Null when a fetch has another shape. */
+function texWGSL(src) {
+	let s = src;
+	s = s.replaceAll(PLAIN$1, "let lo = f32(t.y & 255u) + f32(t.w & 7u) * 0.125;").replaceAll(CORE, "let lo = f32(t.y & 255u) + f32(t.w & 7u) * 0.125; let e2 = f32(t.z) * f32(t.z);");
+	s = s.replaceAll(PLAIN_K, `${PLAIN_K}\n      if ((t.w & 8u) != 0u && small < lo) { let q = exp2(lo - max(small, f32(t.w >> 4u))); dx = dx0 * q; dy = dy0 * q; }`);
+	s = s.replaceAll(CORE_K, `${CORE_K}\n      if ((t.w & 8u) != 0u && small < l2) { let q = exp2(lo - max(log2(max(small, 1e-12)) * 0.5, f32(t.w >> 4u))); dx = dx0 * q; dy = dy0 * q; }`);
+	if (s.includes(GC_PACK) !== s.includes(GC_ROW)) return null;
+	if (s.includes(GC_PACK)) s = s.replaceAll(GC_PACK, "| (firstLeadingBit(max(t.z, 1u)) << 24u) | ((t.w & 15u) << 28u);").replaceAll(GC_ROW, "1u << ((w >> 24u) & 15u), (w >> 28u) & 15u);");
+	if (s.includes(LN_PACK) !== s.includes(LN_TEX)) return null;
+	if (s.includes(LN_PACK)) s = s.replaceAll(LN_PACK, "| select(0u, 1u << 28u, lim) | ((t.w & 7u) << 29u);").replaceAll(LN_TEX, "let lo = f32((t >> 16u) & 15u) + f32(t >> 29u) * 0.125;").replaceAll(LN_K, `${LN_K} if ((t >> 29u) != 0u && small < lo) { let q = exp2(lo - max(small, 0.0)); dx = dx0 * q; dy = dy0 * q; }`);
+	if (/t\.y & 255u\)?;|t\.y & 255u;|fn gcPack\(|fn lnPack\(/.test(src) && s === src) return null;
+	return s;
+}
+/** Called before the scenery shaders are built. */
+function latefadeTex(app) {
+	if (!app.embedded) return null;
+	const st = {
+		on: true,
+		eased: 0,
+		levels: 0,
+		peak: 0,
+		writes: 0,
+		shaders: 0,
+		odd: 0,
+		ms: 0,
+		frames: 0
+	};
+	const live = /* @__PURE__ */ new Map(), row = /* @__PURE__ */ new Uint32Array(4);
+	const d = app.device, mk = d.createShaderModule;
+	d.createShaderModule = function(desc) {
+		if (typeof desc?.code === "string" && desc.code.includes("fn slPick(") && !desc.code.includes(MARK)) {
+			const code = texWGSL(desc.code);
+			if (code === null) st.odd++;
+			else if (code !== desc.code) {
+				st.shaders++;
+				return mk.call(this, {
+					...desc,
+					code: code + MARK
+				});
+			}
+		}
+		return mk.call(this, desc);
+	};
+	let tex = null;
+	const pools = () => tex.pools ?? [tex];
+	const each = (cls, slot, f) => {
+		for (const T of pools()) {
+			const c = T.cls[cls], s = c?.map[slot];
+			if (s && s.a >= 0) f(T, c, s);
+		}
+	};
+	const write = (T, c, slot, s, floor) => {
+		const a = T.arrays[s.a], sh = Math.log2(a.edge / c.edge), lo = Math.min(floor, s.hi);
+		row[0] = (s.a | s.l << 8) >>> 0;
+		row[1] = Math.floor(lo) + sh | s.hi + sh << 8;
+		row[2] = a.edge;
+		row[3] = st.odd || !st.shaders ? 0 : Math.round((lo - Math.floor(lo)) * STEPS$2) | 8 | s.lo + sh << 4;
+		T.write(c.i * T.perClass + slot, row);
+		st.writes++;
+	};
+	const key = (cls, slot) => cls * 65536 + slot;
+	const mark0 = Textures.prototype.mark;
+	const mark = function(c, l, s, lo, hi) {
+		mark0.call(this, c, l, s, lo, hi);
+		if (!live.size) return;
+		const e = live.get(key(c.i, l));
+		if (e && pools().includes(this)) write(this, c, l, s, Math.max(e.floor, lo));
+	};
+	/** Texels across that the texture shows now, or 0. */
+	const shown = (cls, slot) => {
+		let edge = 0;
+		each(cls, slot, (T, c, s) => {
+			edge = Math.max(edge, c.edge / 2 ** Math.max(s.lo, live.get(key(cls, slot))?.floor ?? 0));
+		});
+		return edge;
+	};
+	const end = (k, e) => {
+		live.delete(k);
+		each(e.cls, e.slot, (T, c, s) => T.mark(c, e.slot, s, s.lo, s.hi));
+	};
+	const api = {
+		stats: () => ({
+			...st,
+			active: live.size
+		}),
+		attach(t) {
+			tex = t;
+			Textures.prototype.mark = mark;
+		},
+		shown,
+		/** `was`: texels across before the raise. */
+		raise(cls, slot, was) {
+			if (!tex || !(was > 0)) return;
+			let from = 0, to = 0;
+			each(cls, slot, (T, c, s) => {
+				to = s.lo;
+				from = Math.min(s.hi, Math.log2(c.edge / was));
+			});
+			if (!(from - to >= .25)) return;
+			const k = key(cls, slot), e = {
+				cls,
+				slot,
+				from,
+				to,
+				floor: floorAt(from, to, 0),
+				t: 0
+			};
+			live.set(k, e);
+			each(cls, slot, (T, c, s) => write(T, c, slot, s, e.floor));
+			st.eased++;
+			st.levels += from - to;
+			st.peak = Math.max(st.peak, live.size);
+		},
+		forget(cls, slot) {
+			live.delete(key(cls, slot));
+		},
+		finish() {
+			for (const [k, e] of live) end(k, e);
+		},
+		frame(f) {
+			if (!live.size) return;
+			const t0 = performance.now(), dt = Math.min(f.dt > 0 ? f.dt : 1 / 60, .05);
+			for (const [k, e] of live) {
+				e.t += dt;
+				const v = floorAt(e.from, e.to, e.t);
+				if (v <= e.to) {
+					end(k, e);
+					continue;
+				}
+				if (v === e.floor) continue;
+				e.floor = v;
+				let n = 0;
+				each(e.cls, e.slot, (T, c, s) => {
+					write(T, c, e.slot, s, v);
+					n++;
+				});
+				if (!n) live.delete(k);
+			}
+			st.frames++;
+			st.ms += performance.now() - t0;
+		},
+		wrap(apply, slots, playing) {
+			if (apply.latefade) return apply;
+			const run = (c) => {
+				if (c.op !== "tex" && c.op !== "lower" && c.op !== "untex") return apply(c);
+				const s = slots.get(c.id);
+				if (!s) return apply(c);
+				const cls = s.cls, slot = s.slot, was = shown(cls, slot), low = !!s.low, bytes = s.bytes;
+				apply(c);
+				const now = slots.get(c.id);
+				if (now && now.cls === cls && now.slot === slot && now.bytes === bytes && !!now.low === low) return;
+				api.forget(cls, slot);
+				if (now && c.op === "tex" && playing()) api.raise(now.cls, now.slot, was);
+			};
+			run.failed = apply.failed;
+			run.latefade = true;
+			return run;
+		}
+	};
+	app.latefadeTex = api;
+	return api;
 }
 // gc/wcrown-geo.js
 init_format();
@@ -92029,6 +93634,7 @@ function hitchCalm(app) {
 }
 // inmask.js
 init_render_cull();
+init_mxvpack_wgsl();
 init_core_cull();
 /** Spare counters: indices of dropped clusters, and of cut triangles. */
 const DROPPED = 12, CUT = 13;
@@ -92170,20 +93776,7 @@ function cullPatch$1(src) {
 	s = swap(s, "  emit(c, inst, pass_, p);\n}", "  if (imDrop(c, p, e)) { return; }\n  emit(c, inst, pass_, p);\n}");
 	return swap(s, "emit(c, inst, select(3u + pass_, 2u, pass_ == 2u), p);", "if (imDrop(c, p, e)) { continue; }\n    emit(c, inst, select(3u + pass_, 2u, pass_ == 2u), p);");
 }
-const PACKED = `
-fn bits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u); let j = at + 16u + (b >> 5u); let s = b & 31u;
-  let x = (vw[j] >> s) | ((vw[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn stride(at: u32) -> u32 { return (vw[at] >> 21u) & 511u; }
-fn word(at: u32, b: u32, f: u32) -> f32 { let d = vw[at + f]; return bitcast<f32>(vw[at + f + 8u] + (bits(at, b, d) << ((d >> 16u) & 31u))); }
-fn vert(at: u32, i: u32) -> vec3f { let b = i * stride(at); return vec3f(word(at, b, 0u), word(at, b, 1u), word(at, b, 2u)); }
-fn matOf(at: u32, i: u32) -> u32 {
-  let d = vw[at + 7u]; let base = vw[at + 15u]; let x = bits(at, i * stride(at), d);
-  if ((d & 0x80000000u) != 0u) { return vw[at + base + x] & 0xffffu; }
-  return (base + (x << ((d >> 16u) & 31u))) & 0xffffu;
-}`;
+const PACKED = `${READERS}\nfn matOf(at: u32, i: u32) -> u32 { return gpMat(at, i); }`;
 const PLAIN = `fn vert(at: u32, i: u32) -> vec3f { let o = (at + i) * 8u; return bitcast<vec3f>(vec3u(vw[o], vw[o + 1u], vw[o + 2u])); }
 fn matOf(at: u32, i: u32) -> u32 { return vw[(at + i) * 8u + 7u] & 0xffffu; }`;
 const fl = (v) => Number.isInteger(v) ? `${v}.0` : String(v);
@@ -92533,14 +94126,14 @@ function uncast() {
 /** Metres a recorded spot may lie from its instance. */
 const NEAR$1 = .03, TALL = 1.5;
 /** Plants rooted further off than this stay as they are. */
-const REACH$1 = 2.6, CELL$1 = 8;
+const REACH$1 = 2.6, CELL$2 = 8;
 const NONE$3 = 0xffffffff;
 const clamp$1 = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = (a, b, v) => {
 	const t = clamp$1((v - a) / (b - a), 0, 1);
 	return t * t * (3 - 2 * t);
 };
-const cellOf$1 = (x, z) => (Math.floor(x / CELL$1) + 32768) * 65536 + Math.floor(z / CELL$1) + 32768;
+const cellOf$1 = (x, z) => (Math.floor(x / CELL$2) + 32768) * 65536 + Math.floor(z / CELL$2) + 32768;
 /** Per model id: 1 furniture, 2 its contact shadow, 3 a plant that gives way. */
 function sorts(layers) {
 	const of = [], names = [];
@@ -92679,7 +94272,7 @@ function lively(layers, H) {
 					if (!within(P, x, z, REACH$1)) continue;
 					const g = grid(P);
 					if (!g.size) continue;
-					for (let i = Math.floor((x - REACH$1) / CELL$1); i <= Math.floor((x + REACH$1) / CELL$1); i++) for (let j = Math.floor((z - REACH$1) / CELL$1); j <= Math.floor((z + REACH$1) / CELL$1); j++) for (const k of g.get((i + 32768) * 65536 + j + 32768) ?? []) {
+					for (let i = Math.floor((x - REACH$1) / CELL$2); i <= Math.floor((x + REACH$1) / CELL$2); i++) for (let j = Math.floor((z - REACH$1) / CELL$2); j <= Math.floor((z + REACH$1) / CELL$2); j++) for (const k of g.get((i + 32768) * 65536 + j + 32768) ?? []) {
 						const t = k * 16, f = P.if_, rx = f[t + 3], ry = f[t + 7], rz = f[t + 11];
 						if (Math.abs(rx - x) > REACH$1 || Math.abs(rz - z) > REACH$1 || Math.abs(ry - y) > 2 || !free(P, k)) continue;
 						const B = G.model(P.iu[t + 12]);
@@ -92706,7 +94299,7 @@ init_format();
 /** Materials of the fences built into the ground: their frames and their wire mesh. */
 const FENCE = /^(trails\.solid|mesh\.)/, TIMBER = /^solid\.wood/;
 const TRAIL = 1, ALLEY = 2;
-const CELL = 16, PAD$1 = .3, BELOW = 1.5, ABOVE = .5, 
+const CELL$1 = 16, PAD$1 = .3, BELOW = 1.5, ABOVE = .5, 
 /** How far alley boards reach behind and before their line, and past their posts. */
 FRONT = .14, SLACK$2 = .04;
 const cellOf = (i, j) => (i + 4096) * 8192 + j + 4096;
@@ -92766,7 +94359,7 @@ function within$3(P, V, A, B, C) {
 }
 function index$1(list) {
 	const grid = /* @__PURE__ */ new Map();
-	for (const P of list) for (let i = Math.floor(P.x0 / CELL); i <= Math.floor(P.x1 / CELL); i++) for (let j = Math.floor(P.z0 / CELL); j <= Math.floor(P.z1 / CELL); j++) {
+	for (const P of list) for (let i = Math.floor(P.x0 / CELL$1); i <= Math.floor(P.x1 / CELL$1); i++) for (let j = Math.floor(P.z0 / CELL$1); j <= Math.floor(P.z1 / CELL$1); j++) {
 		const k = cellOf(i, j);
 		let l = grid.get(k);
 		if (!l) grid.set(k, l = []);
@@ -92790,7 +94383,7 @@ function split(p, ok, grid, tagged, first = 0) {
 		const f = C[o + 4], n = C[o + 5] - C[o + 5] % 3, base = C[o + 6];
 		if (!n || owner.has(c)) continue;
 		const x = F[o], z = F[o + 2], r = F[o + 3], near = [];
-		for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) for (const P of grid.get(cellOf(i, j)) ?? []) if (P.x1 >= x - r && P.x0 <= x + r && P.z1 >= z - r && P.z0 <= z + r && !near.includes(P)) near.push(P);
+		for (let i = Math.floor((x - r) / CELL$1); i <= Math.floor((x + r) / CELL$1); i++) for (let j = Math.floor((z - r) / CELL$1); j <= Math.floor((z + r) / CELL$1); j++) for (const P of grid.get(cellOf(i, j)) ?? []) if (P.x1 >= x - r && P.x0 <= x + r && P.z1 >= z - r && P.z0 <= z + r && !near.includes(P)) near.push(P);
 		if (!near.length) continue;
 		let rest = null, by = null;
 		for (let t = f; t < f + n; t += 3) {
@@ -96002,6 +97595,7 @@ function steadyFade(app, E) {
 }
 // render.js
 init_format();
+init_curb_bank();
 init_render_tex();
 init_render_cull();
 init_mips();
@@ -96045,6 +97639,7 @@ async function createRenderer(app) {
 	const covOff = !coverOn() || app.Q?.get?.("steadycover") === "0";
 	if (!covOff) coverFadeEarly(app);
 	const shared = app.hideable ? hiding(app) : null;
+	const lfTex = latefadeTex(app);
 	const S = await createShade(app);
 	lapAt = app.lap?.("shade", lapAt);
 	const X = S.engine ?? null;
@@ -96059,7 +97654,7 @@ async function createRenderer(app) {
 	const U = GPUBufferUsage;
 	const cap = (n, min, stride) => [Math.min(Math.floor(maxBuf / stride), Math.max(min, Math.ceil(n * 1.1))), Math.floor(maxBuf / stride)];
 	const gp = createGeopack(app), fixed = app.roam && {
-		verts: app.roam.first[0],
+		verts: gp ? gp.first(app.roam.first[0]) : app.roam.first[0],
 		idx: app.roam.first[1],
 		clusters: app.roam.first[2]
 	};
@@ -96227,6 +97822,7 @@ async function createRenderer(app) {
 	const room = app.roam ? null : hitchRoom(app, est, Textures);
 	const tex = banks > 1 ? new Banks(d, topts, banks, nMat) : new Textures(d, topts);
 	const multi = banks > 1;
+	lfTex?.attach(tex);
 	if (X && multi) tex.casters = true;
 	if (!multi) room?.pool(tex);
 	if (app.roam) app.roam.pool = multi ? roamBanks(tex, app.roam.tex) : roamPool(tex, app.roam.tex, app.roam.most);
@@ -96508,7 +98104,7 @@ async function createRenderer(app) {
 	}
 	const handles = /* @__PURE__ */ new Map();
 	const WATCHED = 2;
-	let nextH = 1, dropped = 0, resTris = 0, resInst = 0, resExpand = 0, resShown = 0, resBlend = 0;
+	let reuse = 0, nextH = 1, dropped = 0, resTris = 0, resInst = 0, resExpand = 0, resShown = 0, resBlend = 0;
 	const bb = /* @__PURE__ */ new Float64Array(6);
 	const models = /* @__PURE__ */ new Map();
 	let modelsDirty = false, changed = false, gapOn = false, covOn = false;
@@ -96585,7 +98181,7 @@ async function createRenderer(app) {
 		}
 		if (!G) verts.write(va, buf, V.off, V.bytes);
 		const h = {
-			id: nextH++,
+			id: reuse || nextH++,
 			used,
 			va,
 			nV,
@@ -96968,7 +98564,32 @@ async function createRenderer(app) {
 			modelsDirty = true;
 		}
 	}) : null;
-	function addPiece(piece, { matBase = 0, modelBase = 0, tagged = null, first = 0, cell, stand = false, fine, coarse } = {}) {
+	const curbBanks = earlyBanks(app, (id, piece, o, was) => {
+		if (!handles.has(id)) return false;
+		const hook = app.xgasPiece;
+		app.xgasPiece = null;
+		try {
+			dropPiece(id);
+			reuse = id;
+			if (addPiece(piece, o) != null) return true;
+			addPiece(was, o);
+			return false;
+		} finally {
+			reuse = 0;
+			app.xgasPiece = hook;
+			changed = true;
+		}
+	});
+	function addPiece(piece, o = {}) {
+		if (!reuse && app.banksEarly) {
+			if (piece instanceof ArrayBuffer) piece = readPiece(piece);
+			const kept = curbBanks.before(piece, o.matBase ?? 0), id = addOne(piece, o);
+			if (kept && id != null) curbBanks.added(id, kept, o);
+			return id;
+		}
+		return addOne(piece, o);
+	}
+	function addOne(piece, { matBase = 0, modelBase = 0, tagged = null, first = 0, cell, stand = false, fine, coarse } = {}) {
 		if (piece instanceof ArrayBuffer) piece = readPiece(piece);
 		const nI = piece.inst.count;
 		const at = instR.alloc(nI);
@@ -97099,6 +98720,8 @@ async function createRenderer(app) {
 		if (!h) return;
 		handles.delete(id);
 		changed ||= WATCHED;
+		curbBanks.dropped(id);
+		if (h.late) late.delete(h);
 		gap?.dropped(id);
 		shatter?.drop(h);
 		if (h.cov) {
@@ -97602,6 +99225,7 @@ async function createRenderer(app) {
 	};
 	function frame(enc, f, target, actors) {
 		tex.flush();
+		lfTex?.frame(f);
 		issued = 0;
 		if (bare?.flush(models)) modelsDirty = true;
 		if (modelsDirty) syncModels();
@@ -97999,7 +99623,10 @@ capture(f, v) {
 		hide: H,
 		textureSlot: (c, format) => tex.slot(c, format),
 		uploadTexture: (c, l, data) => tex.upload(c, l, data),
-		dropTexture: (c, l) => tex.drop(c, l),
+		dropTexture: (c, l) => {
+			lfTex?.forget(c, l);
+			tex.drop(c, l);
+		},
 		frame,
 		stats,
 		compiled: X?.wgeo?.ready ? Promise.all([settled, X.wgeo.ready]).then(([c]) => c) : settled,
@@ -98017,7 +99644,7 @@ const freedTex = {
 	bytes: 0,
 	n: 0
 };
-function free(b) {
+function free$1(b) {
 	if (!(b instanceof ArrayBuffer) || !b.byteLength || typeof b.transfer !== "function") return;
 	const n = b.byteLength;
 	try {
@@ -98033,8 +99660,8 @@ function freeUploaded(apply) {
 	return (c) => {
 		const r = apply(c);
 		if (c.op === "tex") {
-			free(c.buf);
-			if (c.spare) free(c.spare.buf);
+			free$1(c.buf);
+			if (c.spare) free$1(c.spare.buf);
 		}
 		return r;
 	};
@@ -100186,6 +101813,7 @@ async function createLoader(app) {
 			for (let i = qi; i < q.length; i++) if (q[i].op !== "skip" && q[i].op !== "cut") turn.add(q[i], i, (id) => slots.has(id));
 		}
 	}
+	if (app.latefadeTex) apply = app.latefadeTex.wrap(apply, slots, () => booted && !booting && !app.bootSide?.holding);
 	let tick = 0, wall = performance.now(), was = app.frame.t;
 	const clock = (f) => {
 		if (!roam) return app.held && app.heldAt !== void 0 ? app.heldAt : f.t;
@@ -100382,6 +102010,7 @@ async function createLoader(app) {
 		/** Resolves once everything needed around frame.eye is resident. May be called again to settle after a jump. */
 		ready(frame = app.frame) {
 			if (frozen) return Promise.resolve();
+			app.latefadeTex?.finish();
 			const t0 = performance.now();
 			eye = calmView ? Float32Array.from(calmView.of(frame).eye) : frame.eye;
 			settleId++;
@@ -100752,6 +102381,27 @@ function warm$1(base) {
 		early(base + "boot/files.bin", headOf(w.bootHead));
 	}).catch(() => {});
 }
+// mpold.js
+/** The part of the boot index that reads need. `mqGraded` is the mark pack leaves on it. */
+const slimIndex = ({ files, arrays, trims, sets, head, mqGraded }) => ({
+	files,
+	arrays,
+	trims,
+	sets,
+	head,
+	...mqGraded !== void 0 && { mqGraded }
+});
+/** Empties the survey tables once the loader's worker has its copy. */
+function dropScene(scene) {
+	for (const k of [
+		"cells",
+		"levels",
+		"exact",
+		"tex",
+		"parts",
+		"deps"
+	]) delete scene[k];
+}
 // boot-data.js
 const pipe = async (b, T) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
 const inflate$1 = (b) => pipe(b, new DecompressionStream("deflate-raw"));
@@ -100794,6 +102444,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 		filled: 0,
 		missed: 0
 	};
+	index = slimIndex(index);
 	const body = async (p, init) => new Uint8Array(await (await get(p, init)).arrayBuffer());
 	const pack = body("boot/files.bin", headOf(index.head)).catch(() => null);
 	async function range(p, lo, hi) {
@@ -100822,7 +102473,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 	function watch() {
 		if (watching++ || undo) return;
 		const q = device.queue, own = Object.getOwnPropertyDescriptor(q, "writeTexture"), orig = q.writeTexture;
-		const taken = /* @__PURE__ */ new Map();
+		let taken = /* @__PURE__ */ new Map();
 		let on = true;
 		const mine = function(dst, data, lay, size) {
 			if (!on) return orig.call(q, dst, data, lay, size);
@@ -100874,6 +102525,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 		undo = () => {
 			on = false;
 			undo = null;
+			taken = /* @__PURE__ */ new Map();
 			if (q.writeTexture !== mine) return;
 			if (own) Object.defineProperty(q, "writeTexture", own);
 			else delete q.writeTexture;
@@ -101446,6 +103098,7 @@ function bootFor(base, Q, device) {
 					tally,
 					opening: offer?.() ?? null
 				});
+				index = world = null;
 			}).catch(() => {});
 			return first.then(async (r) => {
 				await ready;
@@ -101587,6 +103240,11 @@ function bootStart({ index, base, world, layers, Q, device, get, tally = () => {
 		join: (app, loader) => {
 			delete scene.parts;
 			delete scene.deps;
+			if (app.embedded && !app.glLoad) {
+				dropScene(scene);
+				layers.length = 0;
+				index = world = null;
+			}
 			return withBoot(app, app.bootSide, loader);
 		},
 		stats: data.stats,
@@ -101615,16 +103273,22 @@ const mix = (h) => {
 	return h ^ h >>> 16 | 0;
 };
 /** src/core/pack-slots.ts `checksum`. */
+const PIECE = 16384, piece = new Int32Array(PIECE), pieceBytes = new Uint8Array(piece.buffer);
 function checksum(u) {
-	const len = u.byteLength, n = len >>> 2, w = u.byteOffset & 3 ? new Int32Array(u.slice(0, n * 4).buffer) : new Int32Array(u.buffer, u.byteOffset, n);
+	const len = u.byteLength, n = len >>> 2, whole = n & -4, off = u.byteOffset & 3, step = off ? PIECE : whole || 4;
+	const w = off ? piece : new Int32Array(u.buffer, u.byteOffset, n);
 	let a = 625341585 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
-	for (; i + 3 < n; i += 4) {
-		a = Math.imul(rotl(a + Math.imul(w[i], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		c = Math.imul(rotl(c + Math.imul(w[i + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		d = Math.imul(rotl(d + Math.imul(w[i + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		e = Math.imul(rotl(e + Math.imul(w[i + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+	for (; i < whole; i += step) {
+		const m = Math.min(step, whole - i);
+		if (off) pieceBytes.set(new Uint8Array(u.buffer, u.byteOffset + i * 4, m * 4));
+		for (let k = 0; k < m; k += 4) {
+			a = Math.imul(rotl(a + Math.imul(w[k], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			c = Math.imul(rotl(c + Math.imul(w[k + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			d = Math.imul(rotl(d + Math.imul(w[k + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			e = Math.imul(rotl(e + Math.imul(w[k + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		}
 	}
-	for (; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
+	for (i = whole; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
 	for (let k = n * 4; k < len; k++) c = Math.imul(rotl(c + Math.imul(u[k], 374761393) | 0, 11), 0x9e3779b1);
 	const x = mix(rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18) | 0), y = mix(Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x | 0);
 	let s = "";
@@ -101654,6 +103318,19 @@ const fault = (why) => Object.assign(/* @__PURE__ */ new Error(`shipped scenery:
 	final: true,
 	shipped: true
 });
+/** Gives back memory nobody reads any more. */
+const free = (x) => {
+	const b = x.buffer ?? x;
+	if (b.byteLength && b.transfer) try {
+		b.transfer(0);
+	} catch {}
+};
+/** A Response holding `b`, which is the caller's alone. */
+const reply = (b, init) => {
+	const r = new Response(b, init);
+	free(b);
+	return r;
+};
 const inflate = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
 const plain = async (u, codec, size) => {
 	if (!codec) return u;
@@ -101700,6 +103377,7 @@ async function checked(get, url, lo, hi, list, stats) {
 	const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
 	let b = await range(get, url, lo, hi - lo, false, stats);
 	if (!bad(b)) return b;
+	free(b);
 	b = await range(get, url, lo, hi - lo, true, stats);
 	const x = bad(b);
 	if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
@@ -101737,6 +103415,7 @@ function store(urls, get, stats, wait = 0, slot = gate(stats)) {
 				c[5]
 			]), stats));
 			const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
+			if (r.m.every(({ c }) => c[4])) free(b);
 			r.m.forEach((q, i) => {
 				flying.delete(q.k);
 				q.ok(out[i]);
@@ -101941,17 +103620,15 @@ async function openShipped({ base, lib, packs, pin, onFault, get = globalThis.fe
 		})];
 	}
 	if (lost.length) throw fault(`${lost.length} library files do not fit: ${lost.slice(0, 3).join(", ")}`);
-	return {
-		...serve({
-			root: new URL(base).href,
-			urls,
-			addrs,
-			files,
-			libs,
-			outside
-		}, get, stats, onFault),
-		index
-	};
+	const S = serve(flatten({
+		root: new URL(base).href,
+		urls,
+		addrs,
+		files,
+		libs,
+		outside
+	}), get, stats, onFault);
+	return Object.assign(S, { index });
 }
 const hrefOf = (input, root) => {
 	try {
@@ -101966,26 +103643,263 @@ const mounted = (root) => {
 	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
 };
 const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
-/** A reader over a table `openShipped` made. */
-function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
-	const { root, urls, addrs, files, libs, outside } = table, slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
-	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
-	const address = addrs.map((_, i) => direct + i);
-	let back = null, held = 0;
-	const kept = /* @__PURE__ */ new Map();
-	const id = (s) => `${s[1]}:${s[2]}`;
-	const find = (spans, lo) => {
-		let a = 0, b = spans.length;
+const CELL = 7, ROW = 4, SUMLEN = 10;
+/** Whole numbers below 2^31 take four bytes; anything else takes eight. */
+const column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
+const usual = (s) => typeof s === "string" && s.length === SUMLEN;
+/** Checksums side by side in one string; unusual ones apart. */
+function sumsOf(list) {
+	const odd = {}, parts = new Array(list.length);
+	for (let i = 0; i < list.length; i++) if (usual(list[i])) parts[i] = list[i];
+	else {
+		parts[i] = " ".repeat(SUMLEN);
+		odd[i] = list[i];
+	}
+	return {
+		text: parts.join(""),
+		odd
+	};
+}
+const sumAt = (S, i) => Object.hasOwn(S.odd, i) ? S.odd[i] : S.text.slice(i * SUMLEN, (i + 1) * SUMLEN);
+/** `table` as `openShipped` builds it, in columns. */
+function flatten({ root, urls, addrs, files, libs, outside }) {
+	const names = Object.keys(files), keys = Object.keys(libs), codecs = [], codecOf = /* @__PURE__ */ new Map();
+	const size = [], first = [0], cells = [], sums = [], lsize = [], lfirst = [0], rows = [], lsums = [];
+	for (const f of names) {
+		const [n, spans] = files[f];
+		size.push(n);
+		for (const s of spans) {
+			let c = codecOf.get(s[5]);
+			if (c === void 0) codecOf.set(s[5], c = codecs.push(s[5]) - 1);
+			cells.push(s[0], s[1], s[2], s[3], s[4], c, s[7]);
+			sums.push(s[6]);
+		}
+		first.push(sums.length);
+	}
+	for (const k of keys) {
+		const [n, list] = libs[k];
+		lsize.push(n);
+		for (const r of list) {
+			rows.push(r[0], r[1], r[2], r[3]);
+			lsums.push(r[4]);
+		}
+		lfirst.push(lsums.length);
+	}
+	return {
+		root,
+		urls,
+		addrs,
+		outside,
+		flat: {
+			names,
+			size: column(size),
+			first: Int32Array.from(first),
+			cells: column(cells),
+			sums: sumsOf(sums),
+			codecs,
+			keys,
+			lsize: column(lsize),
+			lfirst: Int32Array.from(lfirst),
+			rows: column(rows),
+			lsums: sumsOf(lsums)
+		}
+	};
+}
+/** Reads a flattened table. */
+function view(F) {
+	const { names, size, first, cells: C, sums, codecs, keys, lsize, lfirst, rows: L, lsums } = F;
+	const at = /* @__PURE__ */ new Map(), lat = /* @__PURE__ */ new Map();
+	names.forEach((f, i) => at.set(f, i));
+	keys.forEach((k, i) => lat.set(k, i));
+	const cell = (i) => {
+		const o = i * CELL;
+		return [
+			C[o],
+			C[o + 1],
+			C[o + 2],
+			C[o + 3],
+			C[o + 4],
+			codecs[C[o + 5]],
+			sumAt(sums, i),
+			C[o + 6]
+		];
+	};
+	const row = (i) => {
+		const o = i * ROW;
+		return [
+			L[o],
+			L[o + 1],
+			L[o + 2],
+			L[o + 3],
+			sumAt(lsums, i)
+		];
+	};
+	const list = (a, b, of) => {
+		const out = [];
+		for (let i = a; i < b; i++) out.push(of(i));
+		return out;
+	};
+	/** The first cell of file `k` that ends past `lo`. */
+	const find = (k, lo) => {
+		let a = first[k], b = first[k + 1];
 		while (a < b) {
-			const m = a + b >> 1;
-			if (spans[m][0] + spans[m][4] <= lo) a = m + 1;
+			const m = a + b >> 1, o = m * CELL;
+			if (C[o] + C[o + 4] <= lo) a = m + 1;
 			else b = m;
 		}
 		return a;
 	};
+	return {
+		has: (f) => at.has(f),
+		size: (f) => size[at.get(f)],
+		/** Cells of `f` that reach into [lo, hi). */
+		span(f, lo, hi) {
+			const k = at.get(f), out = [];
+			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
+			return out;
+		},
+		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
+		place(f, off, len) {
+			const k = at.get(f);
+			if (k === void 0 || !(len > 0)) return null;
+			const i = find(k, off), o = i * CELL;
+			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
+			return [C[o + 6], C[o + 2] + off - C[o]];
+		},
+		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
+		plain(file, lib) {
+			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
+			for (let o = 0; o < L.length; o += ROW) lib(L[o + 2], L[o + 3], L[o + 1]);
+		},
+		lib(key) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			return k === void 0 ? null : [lsize[k], list(lfirst[k], lfirst[k + 1], row)];
+		},
+		/** [length, address, offset] of a recorded library range, or null. */
+		libRange(key, inner, len) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			if (k === void 0) return null;
+			const n = len > 0 ? len : lsize[k] - inner;
+			for (let i = lfirst[k], e = lfirst[k + 1]; i < e; i++) {
+				const o = i * ROW;
+				if (L[o] === inner && L[o + 1] === n) return [
+					n,
+					L[o + 2],
+					L[o + 3]
+				];
+			}
+			return null;
+		},
+		file: (k) => [size[k], list(first[k], first[k + 1], cell)],
+		/**
+		* Per address, the plain cells and library ranges behind it in stored order: [at, len, sum, what, path, off].
+		* The first claim on a stored range wins.
+		*/
+		back(n) {
+			const by = Array.from({ length: n }, () => []), total = first[names.length];
+			const owner = new Int32Array(total + lfirst[keys.length]);
+			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW + 1];
+			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
+				owner[i] = k;
+				by[C[i * CELL + 6]].push(i);
+			}
+			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
+				owner[total + i] = k;
+				by[L[i * ROW + 2]].push(total + i);
+			}
+			return by.map((l) => {
+				l.sort((p, q) => A(p) - A(q) || N(p) - N(q));
+				const ids = [];
+				for (let i = 0; i < l.length; i++) if (!i || A(l[i]) !== A(l[i - 1]) || N(l[i]) !== N(l[i - 1])) ids.push(l[i]);
+				const m = ids.length, K = C instanceof Int32Array && L instanceof Int32Array && ids.every((j) => (A(j) + N(j) | 0) === A(j) + N(j)) ? Int32Array : Float64Array;
+				const from = new K(m), len = new K(m), reach = new K(m), who = Int32Array.from(ids);
+				let far = 0;
+				for (let i = 0; i < m; i++) {
+					from[i] = A(ids[i]);
+					len[i] = N(ids[i]);
+					reach[i] = far = Math.max(far, from[i] + len[i]);
+				}
+				return {
+					length: m,
+					from,
+					len,
+					reach,
+					lib: (i) => who[i] >= total && !!keys[owner[who[i]]],
+					file: (i) => who[i] < total,
+					get(i) {
+						const j = who[i];
+						return j < total ? [
+							from[i],
+							len[i],
+							sumAt(sums, j),
+							"",
+							names[owner[j]],
+							C[j * CELL]
+						] : [
+							from[i],
+							len[i],
+							sumAt(lsums, j - total),
+							keys[owner[j]],
+							null,
+							0
+						];
+					}
+				};
+			});
+		}
+	};
+}
+/** The plain shape of a flattened table, built only for whoever looks inside. */
+function shown(T, V) {
+	const F = T.flat, files = {}, seen = /* @__PURE__ */ new Map();
+	const file = (k) => {
+		let e = seen.get(k);
+		if (!e) seen.set(k, e = V.file(k));
+		return e;
+	};
+	F.names.forEach((f, k) => Object.defineProperty(files, f, {
+		enumerable: true,
+		configurable: true,
+		get: () => file(k)
+	}));
+	const out = {
+		root: T.root,
+		urls: T.urls,
+		addrs: T.addrs,
+		files,
+		outside: T.outside
+	};
+	let libs = null;
+	const all = () => {
+		const l = {};
+		for (const k of F.keys) Object.defineProperty(l, k, {
+			enumerable: true,
+			configurable: true,
+			get: () => V.lib(k)
+		});
+		return l;
+	};
+	Object.defineProperty(out, "libs", {
+		enumerable: true,
+		configurable: true,
+		get: () => libs ??= all()
+	});
+	Object.defineProperty(out, "plain", { value: V.plain });
+	return out;
+}
+/** The flattened table behind each reader and each plain view of it. */
+const packed = /* @__PURE__ */ new WeakMap();
+/** A reader over a table `openShipped` made, plain or flattened. */
+function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
+	const T = table.flat ? table : packed.get(table) ?? flatten(table);
+	const { root, urls, addrs, outside } = T, V = view(T.flat), slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
+	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
+	const address = addrs.map((_, i) => direct + i);
+	let back = null, held = 0, plainTable = null;
+	const kept = /* @__PURE__ */ new Map();
+	const id = (s) => `${s[1]}:${s[2]}`;
 	async function bytes(f, lo, hi) {
-		const spans = files[f][1], want = [];
-		for (let i = find(spans, lo); i < spans.length && spans[i][0] < hi; i++) want.push(spans[i]);
+		const want = V.span(f, lo, hi);
 		const got = /* @__PURE__ */ new Map(), need = [];
 		for (const s of want) {
 			const k = id(s);
@@ -101998,7 +103912,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
 			out.set(c.subarray(from - s[0], to - s[0]), from - lo);
 			if (to - from < s[4] && !kept.has(id(s))) {
-				kept.set(id(s), c.slice());
+				kept.set(id(s), c.byteLength === c.buffer.byteLength ? c : c.slice());
 				held += c.length;
 				for (const [k, v] of kept) {
 					if (held <= KEEP) break;
@@ -102022,48 +103936,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 	* Reads at that address are checked like any other.
 	*/
 	function place(url, off, len) {
-		const f = name(url), e = f !== null && Object.hasOwn(files, f) ? files[f] : null, s = e && len > 0 ? e[1][find(e[1], off)] : null;
-		if (!s || s[5] || off < s[0] || off + len > s[0] + s[4]) return null;
-		return [address[s[7]], s[2] + off - s[0]];
+		const f = name(url), q = f !== null ? V.place(f, off, len) : null;
+		return q && [address[q[0]], q[1]];
 	}
 	/** [address, offset, length] of a library range the bake recorded. */
 	function lib(key, inner = 0, len) {
-		const e = Object.hasOwn(libs, key) ? libs[key] : null, n = len > 0 ? len : e ? e[0] - inner : 0;
-		const r = e?.[1].find((x) => x[0] === inner && x[1] === n);
+		const r = V.libRange(key, inner, len);
 		if (!r) throw fault(`library range ${key}@${inner}+${len ?? "rest"} is not one this bake recorded`);
 		return [
-			address[r[2]],
-			r[3],
-			n
+			address[r[1]],
+			r[2],
+			r[0]
 		];
 	}
 	const number = (url) => typeof url === "string" && url.startsWith(direct) ? +url.slice(direct.length) : -1;
-	function index() {
-		if (back) return back;
-		const by = addrs.map(() => /* @__PURE__ */ new Map());
-		for (const [f, [, spans]] of Object.entries(files)) for (const s of spans) if (!s[5] && !by[s[7]].has(`${s[2]}:${s[3]}`)) by[s[7]].set(`${s[2]}:${s[3]}`, [
-			s[2],
-			s[3],
-			s[6],
-			"",
-			f,
-			s[0]
-		]);
-		for (const key in libs) for (const [, len, a, at, sum] of libs[key][1]) if (!by[a].has(`${at}:${len}`)) by[a].set(`${at}:${len}`, [
-			at,
-			len,
-			sum,
-			key,
-			null,
-			0
-		]);
-		return back = by.map((m) => {
-			const l = [...m.values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
-			let reach = 0;
-			l.reach = l.map((x) => reach = Math.max(reach, x[0] + x[1]));
-			return l;
-		});
-	}
+	const index = () => back ??= V.back(addrs.length);
 	const under = (l, at) => {
 		let a = 0, b = l.length;
 		while (a < b) {
@@ -102077,8 +103964,12 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 	function origin(url, at) {
 		const a = number(url);
 		if (a < 0) return null;
-		const l = index()[a] ?? [];
-		for (let i = under(l, at); i < l.length && l[i][0] <= at; i++) if (l[i][4] !== null && at < l[i][0] + l[i][1]) return [l[i][4], l[i][5] + at - l[i][0]];
+		const l = index()[a];
+		if (!l) return null;
+		for (let i = under(l, at); i < l.length && l.from[i] <= at; i++) if (l.file(i) && at < l.from[i] + l.len[i]) {
+			const x = l.get(i);
+			return [x[4], x[5] + at - x[0]];
+		}
 		return null;
 	}
 	/** One span a caller planned is one download, widened to whole cells so that each can be checked. Only spans past MOST are split. */
@@ -102087,18 +103978,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		if (!l) throw fault(`no address ${a}`);
 		const list = [];
 		let from = lo, to = hi;
-		for (let i = under(l, lo); i < l.length && l[i][0] < hi; i++) {
-			const x = l[i];
-			if (x[0] + x[1] <= lo) continue;
-			if (x[3] && (x[0] < lo || x[0] + x[1] > hi)) continue;
-			list.push(x);
-			from = Math.min(from, x[0]);
-			to = Math.max(to, x[0] + x[1]);
+		for (let i = under(l, lo); i < l.length && l.from[i] < hi; i++) {
+			const x0 = l.from[i], x1 = x0 + l.len[i];
+			if (x1 <= lo) continue;
+			if ((x0 < lo || x1 > hi) && l.lib(i)) continue;
+			list.push(l.get(i));
+			from = Math.min(from, x0);
+			to = Math.max(to, x1);
 		}
 		const url = urls[addrs[a][0]];
 		if (to - from <= MOST$1 || list.length < 2) {
 			const b = await slot(() => checked(get, url, from, to, list, stats));
-			return b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
+			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+			free(b);
+			return out;
 		}
 		const runs = [];
 		let g = null;
@@ -102114,6 +104008,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		await Promise.all(runs.map(async (r) => {
 			const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
 			out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
+			free(b);
 		}));
 		return out.buffer;
 	}
@@ -102123,21 +104018,21 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			const m = rangeOf(input, init);
 			if (!m || !m[2]) return new Response(null, { status: 400 });
 			const lo = +m[1], hi = +m[2] + 1;
-			return new Response(await placed(a, lo, hi), {
+			return reply(await placed(a, lo, hi), {
 				status: 206,
 				headers: { "content-length": String(hi - lo) }
 			});
 		}
 		const f = name(input);
 		if (f === null || far.has(f) && !rangeOf(input, init)) return get(input, init);
-		if (!Object.hasOwn(files, f)) return new Response(null, { status: 404 });
-		const size = files[f][0];
+		if (!V.has(f)) return new Response(null, { status: 404 });
+		const size = V.size(f);
 		const type = {
 			"content-type": TYPES[f.slice(f.lastIndexOf(".") + 1)] ?? "application/octet-stream",
 			"accept-ranges": "bytes"
 		};
 		const m = rangeOf(input, init);
-		if (!m) return new Response(await bytes(f, 0, size), {
+		if (!m) return reply(await bytes(f, 0, size), {
 			status: 200,
 			headers: {
 				...type,
@@ -102146,7 +104041,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		});
 		const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
 		if (lo >= hi) return new Response(null, { status: 416 });
-		return new Response(await bytes(f, lo, hi), {
+		return reply(await bytes(f, lo, hi), {
 			status: 206,
 			headers: {
 				...type,
@@ -102167,7 +104062,10 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		return api;
 	}
 	const api = {
-		table,
+		get table() {
+			if (!plainTable) packed.set(plainTable = shown(T, V), T);
+			return plainTable;
+		},
 		fetch,
 		bytes,
 		install,
@@ -102181,9 +104079,10 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 				return told(e);
 			}
 		},
-		has: (f) => Object.hasOwn(files, f),
+		has: (f) => V.has(f),
 		apart: (url) => addrs[number(url)]?.[1] === 1
 	};
+	packed.set(api, T);
 	return api;
 }
 /** Records the first fault of a page and announces it. */
@@ -102203,7 +104102,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 		return;
 	}
 	const all = G.__shippedWorkers = [takes];
-	const here = G.location?.href ?? S.table.root;
+	const here = G.location?.href ?? S.table.root, table = packed.get(S) ?? S.table;
 	G.Worker = new Proxy(G.Worker, { construct(C, args, to) {
 		const w = Reflect.construct(C, args, to);
 		const href = hrefOf(String(args[0]), here);
@@ -102214,7 +104113,7 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 					report(e.data.shipFault, G);
 				}
 			});
-			w.postMessage({ shipped: S.table });
+			w.postMessage({ shipped: table });
 		}
 		return w;
 	} });

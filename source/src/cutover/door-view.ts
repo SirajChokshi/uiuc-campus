@@ -97,6 +97,7 @@ class Shown implements View {
 }
 
 const TRAFFIC = /^vehicles([.:]|$)/;
+const NOTHING = () => {};
 const sph = new THREE.Sphere(), crop = new THREE.Matrix4(), m4 = new THREE.Matrix4(), frustum = new THREE.Frustum();
 
 export class Views {
@@ -194,6 +195,7 @@ export class Views {
     this.fader?.free();
     this.carver.restore();
     this.sides.clear(); this.roots = [];
+    this.I.post = NOTHING; this.plan.over = null; this.plan.keep = undefined;
     if (this.took) { this.took = false; if (!this.playerInside()) this.I.carve(); }
     this.I.mask?.use?.(null);
   }
@@ -354,9 +356,10 @@ export class Views {
     } finally {
       if (keep) outlook.thin = thin;
       this.unwall = null;
-      I.gain = gain0; this.fading = this.routed = this.moved = false; this.frame = null; this.F = null;
+      I.gain = gain0; this.fading = this.routed = this.moved = false; this.frame = null; this.F = null; plan.over = null;
       if (hooked) { rig.seed = seed0; pass.updateBefore = after0; }
       sight.apart = false; sight.end();
+      if (!this.now) { I.post = NOTHING; plan.keep = undefined; }
     }
   }
 

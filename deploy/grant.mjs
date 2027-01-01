@@ -87,13 +87,14 @@ async function mint(c, parent, endpoint, log) {
   throw new Error(`temporary credentials were refused: ${why.join('; ')}`);
 }
 
-export async function grant({ c, ask, commit, parent, endpoint = `https://${c.account}.r2.cloudflarestorage.com`, log = console.log }) {
+export async function grant({ c, ask, commit, parent, endpoint = `https://${c.account}.r2.cloudflarestorage.com`, log = console.log, check }) {
   pubOf(ask.key);
   const packs = checkPacks(ask.packs), all = Object.keys(packs).sort();
   const have = await bucket({ endpoint, name: c.bucket, ...parent }).list();
   const missing = new Set(all.filter((h) => have.get(key(h))?.size !== packs[h]));
   log(`${all.length - missing.size} packs already stored, ${missing.size} to upload`);
   const answer = { missing: bitmap(all, missing), access: missing.size ? await mint(c, parent, endpoint, log) : null };
+  if (check && !missing.size) answer.stored = await check();
   return seal(ask.key, answer, commit);
 }
 

@@ -2,17 +2,10 @@
 
 
 import { counters, G, NB } from './render-cull.js';
-import { HEAD } from './geopack-codec.js';
+import { READERS } from './mxvpack-wgsl.js';
 import { beside, createCut } from './peek-cut.js';
 
-const PACKED =  `
-fn bits(at: u32, b0: u32, d: u32) -> u32 {
-  let b = b0 + (d & 255u); let j = at + ${HEAD}u + (b >> 5u); let s = b & 31u;
-  let x = (vw[j] >> s) | ((vw[j + 1u] << (31u - s)) << 1u);
-  return extractBits(x, 0u, (d >> 8u) & 63u);
-}
-fn word(at: u32, b: u32, f: u32) -> f32 { let d = vw[at + f]; return bitcast<f32>(vw[at + f + 8u] + (bits(at, b, d) << ((d >> 16u) & 31u))); }
-fn vert(at: u32, i: u32) -> vec3f { let b = i * ((vw[at] >> 21u) & 511u); return vec3f(word(at, b, 0u), word(at, b, 1u), word(at, b, 2u)); }`;
+const PACKED = READERS;
 const PLAIN = `fn vert(at: u32, i: u32) -> vec3f { let o = (at + i) * 8u; return bitcast<vec3f>(vec3u(vw[o], vw[o + 1u], vw[o + 2u])); }`;
 
 const code = (L, packed) => {

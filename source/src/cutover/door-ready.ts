@@ -71,6 +71,7 @@ export class Keeper {
   constructor(ctx: Ctx, env: Any) { this.ctx = ctx; this.env = env; this.r = ctx.renderer; }
 
   get busy() { return this.holds.size > 0 || this.up || this.owed; }
+  get held() { return this.holds.size > 0 || this.waiting; }
 
   get state(): State {
     if (this.failed) return 'off';

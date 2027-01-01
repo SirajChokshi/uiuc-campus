@@ -6,7 +6,9 @@ import type { Any } from './api.ts';
 import { crossing, inmask } from './inmask.ts';
 import { Ahead, CELL, COLS, FAR, NEAR, ROWS, matrixOf, standFor } from './inmask-ahead.ts';
 import { gather, type Gathered } from './inmask-walls.ts';
+import { forgetOpenings } from '../modules/interiors/hillclimb/walkin-street-openings.ts';
 import { WALLS, cellsWGSL } from './inmask-wgsl.ts';
+import { Released } from './stgdoors-released.ts';
 
 
 
@@ -41,6 +43,8 @@ export class Beside {
   private full: Gathered | null = null;
   private kept = new WeakMap<THREE.Object3D, Map<string, Gathered>>();
   private spent = 0;
+  private gone = new Released();
+  private ticks = 0;
 
   private P: Any = null;
   private asked = false;
@@ -92,7 +96,7 @@ export class Beside {
       if (this.shell && M.filled && !this.broken) this.guard(() => this.arm(), undefined);
       return r;
     };
-    M.drop = () => { this.release(); return drop.call(M); };
+    M.drop = () => { this.release(); this.shell = null; return drop.call(M); };
     M.free = () => { this.free(); return free.call(M); };
   }
 
@@ -118,15 +122,25 @@ export class Beside {
 
   private offer(root: THREE.Object3D | null, parts: readonly THREE.Mesh[], key: string) {
     if (root === this.root && key === this.key) return;
+    this.full?.rest();
     this.root = root; this.key = key; this.offered = parts; this.job = null; this.full = null; this.spent = 0;
     this.release();
-    if (!root || !root.name.startsWith('authored:')) return;
+    this.shell = null;
+    if (!root || !root.name.startsWith('authored:')) { this.offered = []; return; }
     if (inmask.on.cull || inmask.on.tris) this.app.inmask?.prepare();
+    this.gone.note(this.I.ctx?.services?.interiors, root);
     this.full = this.kept.get(root)?.get(key) ?? null;
   }
 
   work(all = false) {
-    if (!this.root || this.full || !inmask.on.walls || this.broken) return;
+    if (++this.ticks % 30 === 0) this.gone.sweep((root, load) => {
+      if (root === this.root || root === this.W.root) return false;
+      this.kept.delete(root);
+      this.W.kept?.delete?.(root);
+      forgetOpenings(load);
+      return true;
+    });
+    if (!this.root || !this.root.name.startsWith('authored:') || this.full || !inmask.on.walls || this.broken) return;
     if (!all && !this.W.view) return;
     this.guard(() => {
       this.job ??= gather(this.root!, this.offered, undefined, undefined, this.W.levels ?? []);

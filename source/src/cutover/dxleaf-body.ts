@@ -15,7 +15,7 @@ export function bodyShare(a: number) {
 export class Body {
   private k = -1;
   private at = -1;
-  private view: Any = null;
+  private view: WeakRef<object> | null = null;
   private was: { s: Any; v: number; put: number; fade?: number; whole?: number } | null = null;
   private on: () => boolean;
   private ctx: Any;
@@ -46,14 +46,15 @@ export class Body {
     this.back();
     const s = f.view.spec as Any, o = s.openings?.[0], v = f.view;
     if (!this.on() || !o || doorway.view !== v || s.sharedFade === undefined || s.insideFade === undefined) return;
-    if (!doorway.live && (this.view !== v || this.k <= 0)) return;
+    if (!doorway.live && (this.view?.deref() !== v || this.k <= 0)) return;
     const p = this.ctx.services.player.position;
     const a = (p.x - o.x) * o.nx + (p.z - o.z) * o.nz - Math.max(0, o.cut ?? 0, this.reach());
     const want = !doorway.live ? 0 : f.eye === 'inside' || this.ctx.services.interiors?.inside ? 1 : bodyShare(a);
     const now = this.ctx.time ?? 0, dt = Math.min(0.1, Math.max(0, now - this.at));
-    if (this.view !== v || this.k < 0 || want >= 1 || now - this.at > 1) this.k = want;
+    if (this.view?.deref() !== v || this.k < 0 || want >= 1 || now - this.at > 1) this.k = want;
     else this.k += Math.max(-PACE * dt, Math.min(PACE * dt, want - this.k));
-    this.view = v; this.at = now;
+    if (this.view?.deref() !== v) this.view = new WeakRef(v);
+    this.at = now;
     const put = Math.max(s.sharedFade, s.sharedFade + (s.insideFade - s.sharedFade) * this.k);
     this.share = put;
     if (this.k > 0.98) this.stats.bodies++;

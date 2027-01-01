@@ -3,6 +3,7 @@
 import type * as THREE from 'three/webgpu';
 import type { Pacing } from '../core/pipelines.ts';
 import { hushMesh, unhush } from '../core/popin/cost-ready.ts';
+import { layoutOf } from '../modules/vehicles/popin/kin.ts';
 import type { Any } from './api.ts';
 
 export const PATIENCE = 60;
@@ -17,13 +18,20 @@ const meshesOf = (g: THREE.Object3D) => g.children.filter((o): o is THREE.Mesh =
 const draws = (m: THREE.Mesh) => m.visible && (m.material as THREE.Material).visible !== false;
 const seen = (m: THREE.Mesh) => draws(m) && (m.material as THREE.Material).colorWrite !== false && !(m.castShadow && !m.receiveShadow);
 
+const soft = (m: THREE.Mesh) => m.geometry.userData.surf === 'hair' && (m.material as THREE.Material).transparent && !m.geometry.userData.fringe;
+
 export class WholeBody {
-  readonly stats = { held: 0, frames: 0, swapped: 0, gaveUp: 0, ahead: 0 };
+  readonly stats = { held: 0, frames: 0, swapped: 0, gaveUp: 0, ahead: 0, inherited: 0 };
   private pace: Pacing & Any;
   private waits = new Map<object, Wait>();
   private show: (this: Any, g: THREE.Object3D | undefined) => void;
   private mine = new WeakSet<object>();
   private tried = new WeakSet<object>();
+  private known = new WeakMap<object, Set<string>>();
+  private learning = new Map<THREE.Object3D, object>();
+  private learnt = new WeakMap<object, number>();
+  private warming = new Map<THREE.Mesh, number>();
+  private warmed = new WeakSet<object>();
   private frame = -1;
   private sent = 0;
   private owed = false;
@@ -35,14 +43,41 @@ export class WholeBody {
     const self = this, show = (this.show = proto.show), hide = proto.hide, clear = proto.clear, dispose = proto.dispose;
     proto.show = function (g: THREE.Object3D | undefined) {
       if (!g) return show.call(this, g);
-      if (!self.pace.pacing) { self.drop(this); return show.call(this, g); }
+      if (!self.pace.pacing) {
+        self.drop(this);
+        if (this.hero) self.learning.set(g, this);
+        return show.call(this, g);
+      }
+      if (this.hero) {
+        if (this.shown) self.inherit(this, this.shown);
+        if (g !== this.shown) self.inherit(this, g);
+      }
       if (!self.waits.has(this) && g === this.shown && (!this.hero || self.tried.has(g))) return show.call(this, g);
       const pick = self.pick(this, g);
       show.call(this, pick);
       self.alone(this, pick);
     };
+    const sync = proto.sync;
+    if (typeof sync === 'function') proto.sync = function (...a: unknown[]) {
+      if (!this.hero || !self.pace.pacing) return sync.apply(this, a);
+      if (self.warming.size) for (const m of self.warming.keys()) if (m.parent === this.shown) m.visible = false;
+      const r = sync.apply(this, a);
+      if (self.warming.size) for (const m of self.warming.keys()) {
+        if (m.parent !== this.shown && self.owns(this, m)) m.visible = true;
+      }
+      if (this.shown) self.warmEdge(this, this.shown);
+      return r;
+    };
     proto.hide = function () { if (self.waits.size) self.drop(this); return hide.call(this); };
-    proto.clear = function () { if (self.waits.size) self.drop(this); return clear.call(this); };
+    proto.clear = function () {
+      if (self.waits.size) self.drop(this);
+      if (self.warming.size) for (const m of self.warming.keys()) if (self.owns(this, m)) { self.cool(m); m.visible = false; }
+      if (self.learning.size) for (const [g, c] of self.learning) if (c === this) {
+        if (self.pace.pacing && self.ready(g)) self.learn(g);
+        self.learning.delete(g);
+      }
+      return clear.call(this);
+    };
     proto.dispose = function () { if (self.waits.size) self.drop(this); return dispose.call(this); };
     pace.follow(() => this.follow());
     const P = Object.getPrototypeOf(pace), wait = P?.wait;
@@ -52,6 +87,90 @@ export class WholeBody {
   private ready(g: THREE.Object3D) {
     for (const o of g.children) if ((o as THREE.Mesh).isMesh && draws(o as THREE.Mesh) && !this.pace.drew(o)) return false;
     return true;
+  }
+
+  private learn(g: THREE.Object3D) {
+    for (const o of g.children) {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !this.pace.drew(m)) continue;
+      let k = this.known.get(m.material);
+      if (!k) this.known.set(m.material, (k = new Set()));
+      k.add(layoutOf(m.geometry));
+    }
+  }
+
+  private kin(m: THREE.Mesh) { return !!this.known.get(m.material)?.has(layoutOf(m.geometry)); }
+
+  private teach() {
+    for (const [g, c] of this.learning) {
+      if (this.waits.get(c)?.next === g || !this.ready(g)) continue;
+      this.learn(g);
+      if (g.children.every((o) => !(o as THREE.Mesh).isMesh || this.pace.drew(o))) {
+        this.learnt.set(g, g.children.length);
+        this.learning.delete(g);
+      }
+    }
+  }
+
+  private inherit(c: Any, g: THREE.Object3D) {
+    if (this.learnt.get(g) === g.children.length) return;
+    this.learning.set(g, c);
+    this.teach();
+    if (!this.learning.has(g)) return;
+    const meshes = meshesOf(g);
+    let all = true;
+    for (const m of meshes) {
+      if (this.pace.drew(m) || this.kin(m)) continue;
+      if (draws(m)) return;
+      all = false;
+    }
+    for (const m of meshes) {
+      if (this.pace.drew(m) || !this.kin(m)) continue;
+      this.pace.pass(m);
+      this.stats.inherited++;
+    }
+    this.learn(g);
+    if (all) {
+      this.learnt.set(g, g.children.length);
+      this.learning.delete(g);
+    }
+    const w = this.waits.get(c);
+    if (w && !w.was && w.next === g) { this.stats.swapped++; this.drop(c); }
+  }
+
+  private warmEdge(c: Any, g: THREE.Object3D) {
+    const w = this.waits.get(c);
+    for (const o of g.children) {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !soft(m)) continue;
+      const n = this.warming.get(m);
+      if (n !== undefined) {
+        if (m.visible) this.cool(m);
+        else m.visible = true;
+        continue;
+      }
+      if (m.visible || this.warmed.has(m) || this.pace.drew(m) || this.kin(m)) continue;
+      if (w) {
+        if (!w.was && w.next === g) m.visible = true;
+        continue;
+      }
+      this.warmed.add(m);
+      this.warming.set(m, 0);
+      this.mine.add(m);
+      hushMesh(m);
+      m.castShadow = false;
+      m.visible = true;
+    }
+  }
+
+  private owns(c: Any, m: THREE.Mesh) {
+    for (const g of c.groups.values()) if (m.parent === g) return true;
+    return false;
+  }
+
+  private cool(m: THREE.Mesh) {
+    this.warming.delete(m);
+    unhush(m);
   }
 
   private pick(c: Any, g: THREE.Object3D): THREE.Object3D {
@@ -89,6 +208,7 @@ export class WholeBody {
 
   private hold(c: Any, g: THREE.Object3D, was: THREE.Object3D | null, alive: () => boolean) {
     const meshes = meshesOf(g), now = this.pace.frames;
+    if (this.warming.size) for (const m of meshes) if (this.warming.has(m)) { this.cool(m); m.visible = false; this.warmed.delete(m); }
     for (const m of meshes) { hushMesh(m); m.castShadow = false; }
     this.waits.set(c, { next: g, was, alive, born: now, met: now, asked: now, meshes, done: 0, began: !!was });
     this.stats.held++;
@@ -112,7 +232,11 @@ export class WholeBody {
   }
 
   private follow() {
-    if (!this.waits.size) return;
+    for (const [m, n] of this.warming) {
+      if (this.pace.drew(m) || n >= PATIENCE_ALONE) { this.cool(m); m.visible = false; }
+      else this.warming.set(m, n + 1);
+    }
+    if (!this.waits.size) { this.share(); return; }
     const now = this.pace.frames;
     for (const [c, w] of this.waits) {
       let done = 0, met = false;
@@ -129,6 +253,13 @@ export class WholeBody {
         this.take(c, w);
       }
     }
+    this.share();
+  }
+
+  private share() {
+    if (!this.learning.size || !this.pace.pacing) return;
+    this.teach();
+    for (const [g, c] of this.learning) this.inherit(c, g);
   }
 
   private take(c: Any, w: Wait) {

@@ -1,6 +1,6 @@
 // Forecasts the peak of packed geometry along the recorded path, following the residency rules of load-plan.js.
 
-export const CODEC = 1; // bump when geopack-codec.js changes sizes
+export const CODEC = 2; // bump when geopack-codec.js changes sizes
 
 /** Identifies a layer's geometry, so a table made for other data is ignored. */
 export function stamp(L) {
@@ -20,7 +20,7 @@ const dist = (c, x, z) => { const dx = Math.max(Math.abs(x - c.x) - c.h, 0), dz 
  * table: what bake/geopack-prep.mjs wrote, or null. guess: bytes per vertex for layers the table lacks.
  * Returns { verts, idx, clusters } in arena units (32, 4 and 64 bytes) and `exact`, the share of vertices the table knew.
  */
-export function forecast(layers, path, table, { guess = 20, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = 0.5 } = {}) {
+export function forecast(layers, path, table, { guess = 16, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = 0.5 } = {}) {
   const cells = [], models = [], now = [0, 0, 0], peak = [0, 0, 0];
   let all = 0, known = 0;
   const add = (g, s) => { for (let k = 0; k < 3; k++) now[k] += s * g[k]; };

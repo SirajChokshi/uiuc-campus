@@ -2,7 +2,7 @@
 import { assetUrl } from '../core/load.ts';
 import { patientFetch } from '../core/net.ts';
 import { shipHook } from './ship-hook.ts';
-import { fault, handOver, holdFor, openShipped, pinOf, report, WORKERS, type Shipped } from './ship-read.js';
+import { fault, handOver, holdFor, openLean, pinOf, report, WORKERS, type Shipped } from './ship-read.js';
 
 const ABI = 1;
 
@@ -15,7 +15,7 @@ if (pin) {
     shipHook.opened = (base, packs, why) => {
       shipHook.opened = undefined;
       if (!packs) { no(fault(`the asset library did not open${why ? `: ${(why as Error)?.message ?? why}` : ''}`)); return; }
-      openShipped({ base: root, lib: new URL(`${base}/`, location.href).href, packs, pin: { ...pin, abi: ABI }, onFault: (m) => report(m), get: (u, i) => patientFetch(u, i) }).then(ok, no);
+      openLean({ base: root, lib: new URL(`${base}/`, location.href).href, packs, pin: { ...pin, abi: ABI }, onFault: (m) => report(m), get: (u, i) => patientFetch(u, i) }).then(ok, no);
     };
     if (new URLSearchParams(location.search).has('noassets')) no(fault('?noassets leaves out the library this build reads'));
   });

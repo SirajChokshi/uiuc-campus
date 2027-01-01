@@ -1,6 +1,7 @@
 
 
 import { chunkFor, chunkLayers } from './roam-plan.js';
+import { keeper } from './mqpool.js';
 
 const KEEP = 1;
 
@@ -30,13 +31,13 @@ export function roamPool(T, budget, most = budget) {
   const freeAt = () => T.arrays.indexOf(null);
   const kinOf = (a) => T.arrays.filter((x) => x && x !== a && x.edge === a.edge && x.f === a.f);
   const roomIn = (list) => list.reduce((n, x) => n + x.n - x.live, 0);
-  const drop = (a) => { T.release(a); own.delete(a); if (drain === a) drain = null; };
+  const drop = (a) => { K.release(a); T.release(a); own.delete(a); if (drain === a) drain = null; };
   const put = (a) => {
     const l = a.free.length ? a.free.pop() : a.next++;
     a.live++; T.usedBytes += a.per; a.used = ++tick;
     return { a, l };
   };
-  const best = (edge, f, not) => { let b = null; for (const a of T.arrays) if (a && a !== not && a !== drain && a.edge === edge && a.f === f && a.live < a.n && (!b || a.n > b.n || (a.n === b.n && a.live > b.live))) b = a; return b; };
+  const best = (edge, f, not) => { let b = null; for (const a of T.arrays) if (a && a !== not && a !== drain && !K.leaving(a) && a.edge === edge && a.f === f && a.live < a.n && (!b || a.n > b.n || (a.n === b.n && a.live > b.live))) b = a; return b; };
 
   const moveOut = (a, bytes) => {
     const e = T.encoder();
@@ -58,6 +59,7 @@ export function roamPool(T, budget, most = budget) {
     return false;
   };
   const resize = (a, n) => {
+    K.release(a);
     const tex = T.make(a.edge, a.f, n), e = T.encoder(), map = new Map();
     let i = 0;
     for (const [l, [c, slot]] of own.get(a) ?? []) {
@@ -88,7 +90,9 @@ export function roamPool(T, budget, most = budget) {
         if (pick && n >= 1 && T.bytes + n * pick.per <= budget) { add(freeAt(), pick.edge, pick.f, n); drain = pick; trimmed = now; }
       }
     }
+    if (drain && K.leaving(drain)) drain = null;
     if (drain) moveOut(drain, DRAIN);
+    K.tend(frame % LOOK === 0);
   };
 
   const reclaim = (need, edge) => {
@@ -98,16 +102,17 @@ export function roamPool(T, budget, most = budget) {
       drop(a); info.freed++;
     }
     if (!short()) return;
+    K.release();
     const now = performance.now();
     if (now - packedAt < 500) return;
     packedAt = now;
-    const others = T.arrays.filter((a) => a && a.live && a.edge !== edge && a.live * a.per <= 40e6);
+    const others = T.arrays.filter((a) => a && a.live && a.edge !== edge && a.live * a.per <= 40e6 && !K.holds(a));
     const gone = others.filter((a) => roomIn(kinOf(a)) >= a.live).sort((a, b) => a.live * a.per - b.live * b.per)[0];
     if (gone) { if (drain === gone) drain = null; moveOut(gone, Infinity); return; }
     if (freeAt() < 0) return;
     const idle = (a) => (a.n - a.live) * a.per;
     let loose = others.filter((a) => idle(a) >= 8e6).sort((a, b) => idle(b) - idle(a))[0];
-    if (!loose && T.bytes + Math.min(need, 6e6) > budget) loose = T.arrays.filter((a) => a && a.live && a.edge !== edge && idle(a) >= 16e6).sort((a, b) => idle(b) - idle(a))[0];
+    if (!loose && T.bytes + Math.min(need, 6e6) > budget) loose = T.arrays.filter((a) => a && a.live && a.edge !== edge && idle(a) >= 16e6 && !K.holds(a) && K.affords(a)).sort((a, b) => idle(b) - idle(a))[0];
     if (loose) resize(loose, loose.live);
   };
 
@@ -123,14 +128,22 @@ export function roamPool(T, budget, most = budget) {
       want = Math.max(Math.min(full, 8), Math.min(T.capOf(edge, f), Math.ceil(left / parts)));
       if (kin.length) want = Math.max(want, full);
       mix[c] = parts > 1 ? left - want : 0;
+      if (K.few) [want, mix[c]] = K.part(edge, f, per, left, kin.length, full);
     }
     if (drain && drain.edge === edge && drain.f === f) { const a = drain; drain = null; if (a.live < a.n) return a; }
+    const back = K.giveBack(edge, f);
+    if (back) return back;
+    if (kin.length && !(main && mix && c >= 0 && mix[c] > 0)) want = K.snug(want, per);
     reclaim(want * per, edge);
+    const grown = K.instead(edge, f, want);
+    if (grown) return grown;
+    if (K.closed(edge, f)) return null;
     const at = freeAt(), free = T.arrays.filter((a) => !a).length;
     const n = Math.min(want, Math.floor((budget - T.bytes) / per));
+    if (K.few && at >= 0 && n >= 1 && (main || free > KEEP + 2)) return add(at, edge, f, n);
     if (at < 0 || free <= 3) {
       const a = kin.filter((a) => T.arrays[a.id] === a && a.n < T.capOf(edge, f)).sort((a, b) => a.n - b.n)[0];
-      if (a && n >= 1 && a.n * a.per <= 64e6) { resize(a, Math.min(T.capOf(edge, f), a.n + Math.max(n, Math.min(Math.floor((budget - T.bytes) / per), a.n)))); return a; }
+      if (a && n >= 1 && a.n * a.per <= 64e6) { resize(a, Math.min(T.capOf(edge, f), a.n + Math.max(n, Math.min(Math.floor((budget - T.bytes) / per), K.snug(a.n, per))))); return a; }
       if (at < 0) return null;
     }
     if (!main && free <= KEEP + 2) return null;
@@ -145,9 +158,12 @@ export function roamPool(T, budget, most = budget) {
     return a;
   }
 
+  const K = keeper(T, { own, budget, info, add, resize, moveOut, drop, copy: copyLevels, claim, put, cancel: (a) => { if (drain === a) drain = null; } });
+
   T.fits = (ci, format) => !!T.cls[ci] && (!format || /bc7|rgba/.test(String(format)));
   T.place = (c, f) => {
     let a = best(c.home, f) ?? open(c.home, f);
+    if (!a && f === T.main) a = K.rescue(c.home, f);
     if (!a && f === T.main) {
       a = best(c.home * 2, f);
       if (a) info.spilled++;
@@ -168,6 +184,7 @@ export function roamPool(T, budget, most = budget) {
   return {
     chunk,
     mix(n) {
+      K.settling();
       if (mix) return;
       mix = n.map((v) => (v > 0 ? Math.ceil(v * 1.03) + 2 : 0));
       const all = mix.reduce((s, v, c) => s + v * chainBytes(T.main, T.cls[c].edge), 0);

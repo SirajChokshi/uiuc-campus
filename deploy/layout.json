@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-DQDl4bPt.js",
-  "assets/index-DHVzTlKt.js",
+  "assets/gl-engine-CYumhCzO.js",
+  "assets/index-DlLkbNqz.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -14,6 +14,10 @@
   "slate-000000000000/rt/ultra/plug-work.js"
  ],
  "workers": [
+  {
+   "file": "assets/ahead-worker-CMV6qDiB.js",
+   "inline": true
+  },
   {
    "file": "assets/atlas-worker-BqQ_rXa9.js",
    "inline": true
@@ -79,6 +83,10 @@
    "inline": true
   },
   {
+   "file": "assets/fzarrive-meter-worker-UDHbB6N8.js",
+   "inline": true
+  },
+  {
    "file": "assets/fzarrive-meter-worker-a5puQhVD.js",
    "inline": true
   },
@@ -112,6 +120,10 @@
   },
   {
    "file": "assets/hero-blocks-worker-CUmwfR3D.js",
+   "inline": true
+  },
+  {
+   "file": "assets/hero-tone-worker-BYFKuL_D.js",
    "inline": true
   },
   {
@@ -215,6 +227,10 @@
    "inline": true
   },
   {
+   "file": "assets/shell-worker-C4_HwTjh.js",
+   "inline": true
+  },
+  {
    "file": "assets/shell-worker-qba4r0-Z.js",
    "inline": true
   },
@@ -231,7 +247,7 @@
    "inline": true
   },
   {
-   "file": "assets/stpeak-deck-worker-B2G_BmQg.js",
+   "file": "assets/stpeak-deck-worker-BYzEcRLC.js",
    "inline": true
   },
   {
@@ -291,10 +307,6 @@
    "inline": true
   },
   {
-   "file": "assets/worker-8i-UoeHd.js",
-   "inline": true
-  },
-  {
    "file": "assets/worker-8tlfNx4H.js",
    "inline": true
   },
@@ -304,6 +316,10 @@
   },
   {
    "file": "assets/worker-BBelvwNm.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-BYpWpGip.js",
    "inline": true
   },
   {
@@ -343,11 +359,19 @@
    "inline": true
   },
   {
+   "file": "assets/worker-D4wWl28h.js",
+   "inline": true
+  },
+  {
    "file": "assets/worker-D50icb7L.js",
    "inline": true
   },
   {
    "file": "assets/worker-DCyN3ZJu.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-DDMrRUGK.js",
    "inline": true
   },
   {
@@ -408,6 +432,6 @@
   }
  ],
  "packed": {
-  "assets/index-CW5hvKsL.js": "https://origin.invalid"
+  "assets/index-BFqL9fNE.js": "https://origin.invalid"
  }
 }

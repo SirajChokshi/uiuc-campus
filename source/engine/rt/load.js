@@ -283,6 +283,7 @@ export async function createLoader(app) {
       for (let i = qi; i < q.length; i++) if (q[i].op !== 'skip' && q[i].op !== 'cut') turn.add(q[i], i, (id) => slots.has(id));
     }
   }
+  if (app.latefadeTex) apply = app.latefadeTex.wrap(apply, slots, () => booted && !booting && !app.bootSide?.holding);
   let tick = 0, wall = performance.now(), was = app.frame.t;
   const clock = (f) => {
     if (!roam) return app.held && app.heldAt !== undefined ? app.heldAt : f.t;
@@ -375,6 +376,7 @@ export async function createLoader(app) {
     },
     ready(frame = app.frame) {
       if (frozen) return Promise.resolve();
+      app.latefadeTex?.finish();
       const t0 = performance.now();
       eye = calmView ? Float32Array.from(calmView.of(frame).eye) : frame.eye;
       settleId++;

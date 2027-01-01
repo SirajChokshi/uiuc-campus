@@ -316,6 +316,7 @@ export class Occupancy {
     env.inside = S.inside; env.building = S.building;
     if (this.standing) { I.inside = S.s; I.floor = S.f; }
     this.standing = false;
+    S.building = S.s = S.f = null;
   }
 
   outside<T>(run: () => T): T {

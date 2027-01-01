@@ -1,5 +1,5 @@
 
-export const CODEC = 1;
+export const CODEC = 2;
 
 export function stamp(L) {
   let h = 2166136261;
@@ -14,7 +14,7 @@ export const UNIT = 8;
 
 const dist = (c, x, z) => { const dx = Math.max(Math.abs(x - c.x) - c.h, 0), dz = Math.max(Math.abs(z - c.z) - c.h, 0); return Math.sqrt(dx * dx + dz * dz); };
 
-export function forecast(layers, path, table, { guess = 20, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = 0.5 } = {}) {
+export function forecast(layers, path, table, { guess = 16, lead = 8, cost = 8, rate = 6e6, margin = 16, keep = 48, behind = 8, every = 0.5 } = {}) {
   const cells = [], models = [], now = [0, 0, 0], peak = [0, 0, 0];
   let all = 0, known = 0;
   const add = (g, s) => { for (let k = 0; k < 3; k++) now[k] += s * g[k]; };

@@ -13,11 +13,12 @@ export function afterHdr(E: Any, fn: (h: Any) => void) {
   E.hook('hdr', fn);
   const app = E.app, H = app.hooks, run = H?.run;
   if (typeof run !== 'function') return;
-  let was: Any = null, both: Any = null;
+  const made = new WeakMap<object, Any>();
   H.run = function (k: string, ...a: Any[]) {
     const solo = app.solo, inner = k === 'hdr' ? solo?.hdr : null;
     if (!inner) return run.call(this, k, ...a);
-    if (inner !== was) { was = inner; both = (h: Any) => { inner(h); fn(h); }; }
+    let both = made.get(inner);
+    if (!both) made.set(inner, (both = (h: Any) => { inner(h); fn(h); }));
     solo.hdr = both;
     try { return run.call(this, k, ...a); } finally { solo.hdr = inner; }
   };

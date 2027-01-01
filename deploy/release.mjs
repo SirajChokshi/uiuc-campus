@@ -3,12 +3,14 @@
 //   node deploy/release.mjs --hosted   the same without deploying, for a host that deploys dist/ itself
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 import { api, bucket, tokenId, pool, FOREVER } from './cloud.mjs';
 import { INCOMING, checkPacks, key } from './grant.mjs';
+import { tend } from './keep.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here);
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -140,7 +142,8 @@ export async function release({ dir = root, token, git, url, commit, hosted = fa
     if (hosted) throw new Error('takedown needs the workflow');
     await deploy();
     await dropOld(cf, c, log);
-    await closeBucket(cf, B, c, log);
+    if (c.erase) await closeBucket(cf, B, c, log);
+    else log('stored packs kept');
     return 'down';
   }
   await store(listed(dir), B, log);
@@ -150,6 +153,23 @@ export async function release({ dir = root, token, git, url, commit, hosted = fa
   return 'up';
 }
 
+/** Reads one JSON file of a commit on the branch, or null when it has none. */
+export function history({ git, url, c, dir }) {
+  let fetched = false;
+  return (commit, f) => {
+    if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('no commit to read');
+    if (!fetched) {
+      git(['init', '-q', '--bare', dir]);
+      git(['-C', dir, 'remote', 'add', 'origin', url]);
+      git(['-C', dir, 'fetch', '-q', '--no-tags', '--filter=blob:none', 'origin', `+refs/heads/${c.branch}:refs/heads/${c.branch}`]);
+      fetched = true;
+    }
+    git(['-C', dir, 'cat-file', '-e', `${commit}^{commit}`]);
+    if (!git(['-C', dir, 'ls-tree', '--name-only', commit, f]).trim()) return null;
+    return JSON.parse(git(['-C', dir, 'show', `${commit}:${f}`]));
+  };
+}
+
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const e = process.env;
   const url = `https://github.com/${e.GITHUB_REPOSITORY}.git`, git = remote(url, e.GITHUB_TOKEN);
@@ -157,7 +177,15 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
   try {
     const token = (e.CLOUDFLARE_API_TOKEN ?? '').trim();
     if (!token) throw new Error('CLOUDFLARE_API_TOKEN is not set');
-    console.log(await release({ token, git, url, commit, hosted: process.argv[2] === '--hosted' }));
+    const ask = path.join(here, 'keep.json');
+    if (fs.existsSync(ask)) {
+      if (e.GITHUB_REF === `refs/heads/${json(path.join(here, 'config.json')).branch}`) throw new Error('this job runs only on a branch of its own');
+      const c = json(path.join(here, 'config.json')), cf = api(token), id = await tokenId(cf, c.account), secret = sha(token);
+      console.log(`::add-mask::${id}\n::add-mask::${secret}`);
+      const endpoint = `https://${c.account}.r2.cloudflarestorage.com`, B = bucket({ endpoint, name: c.bucket, id, secret });
+      const read = history({ git, url, c, dir: fs.mkdtempSync(path.join(os.tmpdir(), 'history-')) });
+      for (const p of await tend(json(ask), { c, cf, B, git, url, commit, parent: { id, secret }, endpoint, read, store: async (L, b, log) => { await store(L, b, log); await reopen(cf, c); }, log: console.log })) console.log(`::notice title=keep::${p}`);
+    } else console.log(await release({ token, git, url, commit, hosted: process.argv[2] === '--hosted' }));
   } catch (err) {
     // The publisher can read annotations, not logs.
     if (e.GITHUB_ACTIONS) console.log(`::error::${String(err.message).replace(/\s+/g, ' ').slice(0, 900)}`);

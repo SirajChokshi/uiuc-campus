@@ -80,7 +80,7 @@ export function followBinder(q: Any, B: Any) {
     if (o.here) return 0;
     if (o.p !== p) return binder.none;
     const at = o.ib ?? 4, m = resting ? (q.moment === 'walk' ? 'door' : q.moment) : q.moment === 'rest' ? 'stroll' : q.moment === 'door' ? 'walk' : q.moment;
-    if (typeof q.may === 'function' && !q.may(o, m, 0)) return o.of !== undefined ? 2.6 : 4 + at / 10;
+    if (typeof q.may === 'function' && !q.may(o, m, 0)) return (o.of?.deref ? o.of.deref() : o.of) !== undefined ? 2.6 : 4 + at / 10;
     if (o.home && at > 2.5) return o.home === 2 ? 1.5 : 3;
     const turn = q.first && typeof q.turn === 'function' ? q.turn(o) : 0;
     return turn > 0 && turn < 5 ? 1 + turn / 10 : turn === 5 ? Math.max(at, 1.4) : at;

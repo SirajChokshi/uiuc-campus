@@ -84,7 +84,7 @@ export class Carver {
 
   private drop(m: Made) {
     if (this.on === m) this.restore();
-    m.cells?.destroy(); m.cells = null; m.key = '\0';
+    m.cells?.destroy(); m.cells = null; m.vol = null; m.key = '\0';
     this.live = this.live.filter((x) => x !== m);
   }
 

@@ -31,7 +31,7 @@ export type Moment = keyof typeof EASE;
 export interface Due { p: Any; chars: number; colors: (string | null)[]; depth?: string; samples: number; rank: number; kind?: string;
   ib?: number; base?: number; seq?: number; nth?: number;
   here?: boolean;
-  of?: unknown;
+  of?: WeakRef<object>;
   home?: number }
 
 export interface Peer {
@@ -40,6 +40,8 @@ export interface Peer {
   spent(): number;
   rests(): number;
 }
+
+const unclaimed = (o: Due) => o.of?.deref() === undefined;
 
 export const codeOf = (p: Any): string => `${p.vertexProgram?.id},${p.fragmentProgram?.id}`;
 
@@ -158,8 +160,8 @@ export class Queue {
       if (chars < WORTH) return;
       this.enlist(ro, p, code, chars, job);
       const o: Due = B.byCode.get(code);
-      o.rank = 3; o.kind = undefined; o.seq = this.seq++; o.nth = 0; o.ib = o.base = MAYBE; o.of = root;
-    } else { const o: Due | undefined = B.byCode.get(code); if (o && o.of === undefined) o.of = root; }
+      o.rank = 3; o.kind = undefined; o.seq = this.seq++; o.nth = 0; o.ib = o.base = MAYBE; o.of = new WeakRef(root as object);
+    } else { const o: Due | undefined = B.byCode.get(code); if (o && unclaimed(o)) o.of = new WeakRef(root as object); }
   }
 
   forHome(ro: Any, job: Promise<unknown>, near = false) {
@@ -175,12 +177,12 @@ export class Queue {
   }
   nearHome(p: Any) { const o = this.owed(p); if (o?.home) o.home = 2; }
 
-  meant(p: Any, root: unknown) { const o: Due | undefined = this.takes && p ? this.B.byCode.get(codeOf(p)) : undefined; if (o && o.of === undefined) o.of = root; }
+  meant(p: Any, root: unknown) { const o: Due | undefined = this.takes && p ? this.B.byCode.get(codeOf(p)) : undefined; if (o && unclaimed(o)) o.of = new WeakRef(root as object); }
 
   private claim() {
     const root = this.takes ? this.arrived() : null;
     if (!root) return;
-    for (const o of this.B.byCode.values() as Iterable<Due>) if (o.of === root && !o.here && !this.peer?.known(o.p)) { o.here = true; this.stats.takenK += o.chars / 1000; }
+    for (const o of this.B.byCode.values() as Iterable<Due>) if (o.of?.deref() === root && !o.here && !this.peer?.known(o.p)) { o.here = true; this.stats.takenK += o.chars / 1000; }
   }
 
   private adopt(o: Due) {
