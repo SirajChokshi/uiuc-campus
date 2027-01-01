@@ -57,7 +57,7 @@ export function* rework(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>,
     const own = srcs.find((o) => o.mesh === S.mesh);
     if (!own) return false;
     const E = edit(own);
-    for (const t of tris) E.gone.add(t);
+    E.take(tris);
     return true;
   };
 
@@ -86,8 +86,8 @@ export function* rework(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>,
     if (!L) continue;
     const dy = L.dy, head = B[4], s0 = mid - half, s1 = mid + half;
 
-    const mine = new Set<Part>();
-    for (const { P } of got.parts) { mine.add(P); const E = edit(P.src); for (const i of P.t) E.gone.add(P.src.tri[i]); }
+    const mine = new Set<Part>(), letGo: (() => void)[] = [];
+    for (const { P } of got.parts) { mine.add(P); letGo.push(edit(P.src).hold(P.t.map((i) => P.src.tri[i]))); }
 
     const over = near.filter((P) => !mine.has(P) && P.box[1] >= head - 0.03 && P.box[0] >= B[0] - 0.5 && P.box[3] <= B[3] + 0.5 && P.box[2] >= -SLAB && P.box[5] <= SLAB);
     const crown = Math.max(head, ...over.map((P) => P.box[4]));
@@ -97,7 +97,7 @@ export function* rework(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>,
     const upright = (c: P3, n: P3) => Math.abs(n[2]) > 0.95 && c[2] > -0.5 && c[2] < 0.1 && c[1] > 0.2 && c[1] < 2.5;
     const wood = donor(srcs, (S, c, n) => upright(c, n) && Math.abs(c[0] - mid) < 2.5 && /wood|oak|panel/i.test(S.mat.name))
       ?? donor(srcs, (_S, c, n) => upright(c, n) && Math.abs(c[0] - mid) < 3);
-    if (!floor) { for (const { P } of got.parts) for (const i of P.t) edit(P.src).gone.delete(P.src.tri[i]); continue; }
+    if (!floor) { for (const u of letGo.reverse()) u(); continue; }
     const trim = wood ?? floor;
 
     const vols: Vol[] = [];
@@ -105,7 +105,7 @@ export function* rework(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>,
       const span = crown - head, squeeze = span > dy + 0.3;
       if (squeeze) {
         const by = new Map<Source, number[]>();
-        for (const P of over) { const E = edit(P.src); let l = by.get(P.src); if (!l) by.set(P.src, (l = [])); for (const i of P.t) { E.gone.add(P.src.tri[i]); l.push(P.src.tri[i]); } }
+        for (const P of over) { const E = edit(P.src); let l = by.get(P.src); if (!l) by.set(P.src, (l = [])); for (const i of P.t) { E.take([P.src.tri[i]]); l.push(P.src.tri[i]); } }
         const k = (span - dy) / span;
         later.push(() => { for (const [S, l] of by) { const g = piece(S.g, l); lift(g, S.mesh, f, (y) => crown - (crown - y) * k); hang(S.mesh, beside(S.mesh, g, `${S.mesh.name}:over`, {}), undo); } });
       }

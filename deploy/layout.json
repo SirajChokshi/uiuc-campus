@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-bKwJxZtI.js",
-  "assets/index-BWxpHZ4a.js",
+  "assets/gl-engine-ZcjKblUW.js",
+  "assets/index-DOMekpct.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -275,7 +275,7 @@
    "inline": true
   },
   {
-   "file": "assets/tripload-worker-a_FAMvhp.js",
+   "file": "assets/tripload-worker-Bkcc8N5L.js",
    "inline": true
   },
   {
@@ -436,6 +436,6 @@
   }
  ],
  "packed": {
-  "assets/index-BzmaaTHa.js": "https://origin.invalid"
+  "assets/index-XkfB8s_2.js": "https://origin.invalid"
  }
 }

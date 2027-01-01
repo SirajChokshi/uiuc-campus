@@ -12,6 +12,7 @@ import { keepClear } from './walkin-dh-ground-hook.ts';
 import { fixes, MOST, ownFlight, profile } from './walkin-dh-union.ts';
 import { rework, type Ask, type Made } from './walkin-dh-union-build.ts';
 import { reworked } from './walkin-dh-union-hook.ts';
+import { keepCuts } from './walkin-dh-union-mesh.ts';
 import { setFlight } from './walkin-dh-view-hook.ts';
 import { fin, hintOf, recordOf } from './walkin-leaf-hint.ts';
 import { localOf, worldOf, type Frame } from './walkin-leaf-near.ts';
@@ -77,6 +78,7 @@ const make: PartMaker = (w) => {
     }
   };
   const finish = (R: Row) => {
+    for (const q of rows.get(R.load)?.values() ?? []) { if (q === R) break; if (q.work && R.work) finish(q); }
     if (R.work) try { done(R, atOnce(R.work)); } catch (e) { console.warn('[walkin] steps', e); drop(R); }
     return R;
   };
@@ -97,7 +99,16 @@ const make: PartMaker = (w) => {
     const R = rowOf(d, load);
     if (!R) return null;
     try {
-      while (R.work) { const r = R.work.next(); if (r.done) done(R, r.value); else yield; }
+      while (R.work) {
+        const first = [...rows.get(load)!.values()].find((q) => q.work)!;
+        if (first !== R) {
+          let r: IteratorResult<void, Made[]> | null = null;
+          try { r = first.work!.next(); if (r.done) done(first, r.value); } catch (e) { console.warn('[walkin] steps', e); drop(first); }
+          if (r && !r.done) yield;
+          continue;
+        }
+        const r = R.work.next(); if (r.done) done(R, r.value); else yield;
+      }
     } catch (e) { console.warn('[walkin] steps', e); drop(R); }
     return find(R, d)?.found ?? null;
   };
@@ -135,7 +146,9 @@ const make: PartMaker = (w) => {
     crossed(c) { const by = rows.get(c.load); if (by && c.inside) for (const R of by.values()) fence(R); },
     lingers: (c) => on(c),
     tick(dt) {
-      if (!rows.size || (look -= dt) > 0) return;
+      if (!rows.size) return;
+      keepCuts();
+      if ((look -= dt) > 0) return;
       look = 0.5;
       const h = w.owner.hero, by = h?.got && rows.get(h.got);
       if (by) for (const R of by.values()) fence(R);

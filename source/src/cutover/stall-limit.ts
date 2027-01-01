@@ -16,9 +16,9 @@ type Rank = typeof LIVE | typeof SOON | typeof LATER;
 const INDOOR = /^(door|inlight|inmask|instreet|inreuse|inroom|infeat|inside|walkin|homes|exitwarm)/;
 const STAGE = /portal\.(stage|light)/;
 
-interface Job { rank: Rank; indoor: boolean; at: number; run: () => void; pipe?: Any; stage?: boolean; always?: boolean; hurried?: boolean; asked: Rank }
+interface Job { rank: Rank; indoor: boolean; at: number; run: () => void; pipe?: Any; stage?: boolean; always?: boolean; hurried?: boolean; beside?: boolean; asked: Rank }
 
-export const asking = { room: false };
+export const asking = { room: false, beside: false };
 
 export const binder = {
   none: 2.8,
@@ -26,6 +26,9 @@ export const binder = {
   order: (_p: Any): number => 2.8,
   always: () => false,
   hurry: (_ps: Any[]) => {},
+  beside: (_ps: Any[]) => {},
+  outdoors: () => false,
+  resume: () => {},
   joined: () => {},
   failed: (e: unknown) => { console.warn('[stall]', e); },
 };
@@ -135,7 +138,7 @@ const why = (e: unknown) => String((e as Any)?.message ?? e).slice(0, 160);
 const stats = () => ({
   on: 0, joined: 0, begun: 0, binder: 0, failed: 0, error: '', limit: MOST,
   asked: 0, held: 0, most: 0, waiting: 0, moved: 0, waitMs: 0, liveWaitMs: 0, stuck: 0,
-  passed: 0, leftOver: 0,
+  passed: 0, leftOver: 0, beside: 0,
   warmHeld: 0, coveredHeld: 0, spaced: 0,
 });
 
@@ -158,6 +161,10 @@ export class Flight {
   private warming = 0;
   private warmDraw = false;
   private sent = -Infinity;
+  private beside = false;
+  private back: ((p: Any) => void) | null = null;
+  private tracked = new Map<Promise<unknown>, Any>();
+  private asked = new Map<Any, Promise<unknown>>();
   private timer: Any = null;
   private dev: Any;
   r: Any = null;
@@ -206,9 +213,9 @@ export class Flight {
       const P = pipes?.r?._pipelines;
       if (!pipes?.ok) throw new Error('pipeline pacing is off');
       if (typeof P?._getRenderPipeline !== 'function' || typeof P.getForRender !== 'function') throw new Error('renderer has no pipeline lookup');
-      const was = [P._getRenderPipeline, P.getForRender, P.isReady, pipes.warm];
+      const was = [P._getRenderPipeline, P.getForRender, P.isReady, pipes.warm, pipes.track];
       try { this.hook(pipes, P); } catch (e) {
-        [P._getRenderPipeline, P.getForRender, P.isReady, pipes.warm] = was;
+        [P._getRenderPipeline, P.getForRender, P.isReady, pipes.warm, pipes.track] = was;
         throw e;
       }
       this.stats.joined = 1;
@@ -231,25 +238,45 @@ export class Flight {
     const drawn = () => drawing() || (pipes.inFrame === true && r._precompilationState == null);
     P._getRenderPipeline = function (this: Any, ro: Any, vs: Any, fs: Any, key: Any, promises: Any) {
       if (!self.live && self.idle()) return get.call(this, ro, vs, fs, key, promises);
-      const was = self.asking, had = self.made, out = self.street, made: Job[] = [];
-      self.asking = drawing() || !promises ? LIVE : asking.room ? SOON : LATER;
+      const was = self.asking, had = self.made, out = self.street, near = self.beside, made: Job[] = [], n = promises?.length ?? 0;
+      self.beside = asking.beside;
+      self.asking = drawing() || !promises || self.beside ? LIVE : asking.room ? SOON : LATER;
       self.street = self.asking === LATER && ro?.camera?.isPerspectiveCamera === true;
       self.made = made;
       try {
         const p = get.call(this, ro, vs, fs, key, promises);
         if (p && made.length) {
           self.of.set(p, made[0]); made[0].pipe = p; made[0].always = binder.always();
-        } else if (p && self.asking !== LATER) self.need(p, self.asking);
+          if (self.beside) made[0].beside = true;
+        } else if (p && self.beside) self.first([p]);
+        else if (p && self.asking !== LATER) self.need(p, self.asking);
+        if (p && promises && promises.length > n) {
+          const q = promises[promises.length - 1];
+          self.asked.set(q, p);
+          const end = () => { self.asked.delete(q); };
+          q.then(end, end);
+        }
         return p;
-      } finally { self.asking = was; self.made = had; self.street = out; }
+      } finally { self.asking = was; self.made = had; self.street = out; self.beside = near; }
     };
     P.getForRender = function (this: Any, ro: Any, promises: Any) {
       const p = getFor.call(this, ro, promises);
       if (self.queue.length) {
-        if (!promises || drawing()) self.need(p, LIVE);
+        if (asking.beside) self.first([p]);
+        else if (!promises || drawing()) self.need(p, LIVE);
         else if (asking.room) self.need(p, SOON);
       }
       return p;
+    };
+    const track = pipes.track;
+    if (typeof track === 'function' && Array.isArray(pipes.compiling)) pipes.track = function (this: Any, q: Any) {
+      const p = self.asked.get(q);
+      track.call(this, q);
+      const t = this.compiling[this.compiling.length - 1];
+      if (!p || !t) return;
+      self.tracked.set(t, p);
+      const end = () => { self.tracked.delete(t); };
+      t.then(end, end);
     };
     if (typeof ready === 'function') P.isReady = function (this: Any, ro: Any) {
       const ok = ready.call(this, ro);
@@ -263,7 +290,9 @@ export class Flight {
       self.warming++;
       let job: Any;
       self.warmDraw = true;
-      try { job = warm.apply(this, a); } catch (e) { self.warming--; throw e; } finally { self.warmDraw = false; }
+      const later = self.aside(this);
+      try { job = warm.apply(this, a); } catch (e) { later(); self.warming--; throw e; } finally { self.warmDraw = false; }
+      later();
       self.pump();
       try { return await job; } finally { self.warming--; self.pump(); }
     };
@@ -287,11 +316,43 @@ export class Flight {
     if (moved) this.pump();
   }
 
+  first(ps: Any[]) {
+    let moved = false;
+    for (const p of ps) {
+      const j = p && this.of.get(p);
+      if (!j || j.beside || !this.queue.includes(j)) continue;
+      j.beside = true; j.rank = j.asked = LIVE; j.at = performance.now();
+      this.stats.beside++; this.stats.moved++;
+      moved = true;
+    }
+    if (moved) this.pump();
+  }
+
+  resume() { if (this.queue.length) this.pump(); }
+
+  private rests(j: Job) { return j.indoor && j.asked !== LIVE && !j.hurried && !j.stage && !j.beside; }
+
+  private resting() { return binder.outdoors() && !this.door(); }
+
+  private aside(pipes: Any) {
+    if (!this.tracked.size || !this.queue.length || !Array.isArray(pipes.compiling) || !this.resting()) return () => {};
+    const kept = new Set<Promise<unknown>>();
+    const queued = new Set(this.queue.filter((j) => this.rests(j)).map((j) => j.pipe));
+    for (const t of pipes.compiling as Promise<unknown>[]) if (queued.has(this.tracked.get(t))) kept.add(t);
+    if (!kept.size) return () => {};
+    pipes.compiling = pipes.compiling.filter((t: Promise<unknown>) => !kept.has(t));
+    this.back = (p) => {
+      for (const t of kept) if (this.tracked.get(t) === p) { kept.delete(t); pipes.compiling.push(t); }
+    };
+    return () => { this.back = null; for (const t of kept) if (this.tracked.has(t)) pipes.compiling.push(t); };
+  }
+
   private need(p: Any, rank: Rank) {
     const j = p && this.of.get(p);
     if (!j || j.rank <= rank || !this.queue.includes(j)) return;
     j.rank = j.asked = rank;
     if (rank === LIVE) j.at = performance.now();
+    this.back?.(p);
     this.stats.moved++;
     this.pump();
   }
@@ -312,14 +373,18 @@ export class Flight {
     const [rank, indoor] = this.rankOf(d), door = this.door(), stage = STAGE.test(String(d?.label ?? ''));
     this.stats.asked++;
     const now = stage ? LIVE : this.rank(rank, indoor, door);
-    if (this.fits(now) && this.spaced(now) && !this.queue.some((j) => {
+    const beside = this.beside, rest = this.resting();
+    if (beside) this.stats.beside++;
+    const waits = rest && indoor && now !== LIVE && !stage && !beside;
+    if (!waits && this.fits(now) && this.spaced(now) && !this.queue.some((j) => {
+      if (rest && this.rests(j)) return false;
       const r = this.rankFor(j, door);
-      return (r === LIVE || now !== LIVE) && this.fits(r);
+      return (beside ? !!j.beside : r === LIVE || now !== LIVE) && this.fits(r);
     })) return this.track(ask.call(self, d), now !== LIVE);
     const copy = copyOf(d);
     let job: Job;
     const out = new Promise((ok, no) => {
-      job = { rank, asked: rank, indoor, at: performance.now(), stage, run: () => this.send(self, ask, copy, job, ok, no) };
+      job = { rank, asked: rank, indoor, at: performance.now(), stage, beside, run: () => this.send(self, ask, copy, job, ok, no) };
     });
     this.stats.held++;
     if (this.warming > 0) this.stats.warmHeld++;
@@ -354,13 +419,13 @@ export class Flight {
 
   private pump() {
     if (this.queue.length) {
-      const door = this.door();
+      const door = this.door(), rest = !door && binder.outdoors();
       let later = false;
       while (this.queue.length) {
         let best = -1, low: Rank = LATER, least = Infinity;
         for (let i = 0; i < this.queue.length; i++) {
           const j = this.queue[i], r = this.rankFor(j, door);
-          if (!this.fits(r)) continue;
+          if ((rest && this.rests(j)) || !this.fits(r)) continue;
           if (!this.spaced(r)) { later = true; continue; }
           const o = this.order(j);
           const live = r === LIVE, top = low === LIVE;
@@ -382,6 +447,7 @@ export class Flight {
   }
 
   private order(j: Job) {
+    if (j.beside) return -2;
     if (j.asked === LIVE || j.hurried || j.stage) return -1;
     if (j.asked === SOON && j.pipe) return 0;
     if (!j.pipe) return 1;
@@ -467,6 +533,8 @@ export function flightFor(dev: Any, r?: Any): Flight | null {
     cut.notes.stallFlight = F.stats;
     binder.paced = () => F.paced;
     binder.hurry = (ps) => F.hurry(ps);
+    binder.beside = (ps) => F.first(ps);
+    binder.resume = () => F.resume();
     binder.joined = () => { F.stats.binder = 1; };
     binder.failed = (e) => F.fail(`binder: ${why(e)}`);
     return F;

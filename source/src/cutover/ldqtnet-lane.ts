@@ -1,6 +1,7 @@
 
 import { inTransit } from '../core/seamless/lock.ts';
 import type { Ctx } from '../core/types.ts';
+import { NEARBY } from '../modules/homes/seamless/popfix-near.ts';
 import { cut, type Any, type Lane } from './api.ts';
 import { landing } from './build-bounds.ts';
 import { beginTrip, tripLeft } from './ldq-trip.ts';
@@ -18,7 +19,7 @@ function neededAt(ctx: Ctx, x: number, z: number) {
     const h = o.detailOf;
     if (!h?.entry || !o.name?.startsWith('home:')) continue;
     const at = h.spec?.origin ?? [o.position.x, 0, o.position.z];
-    const near = h.detail?.arrivesAt?.(x, z, HOME) || h.detail?.wantsAt?.(x, z) || Math.hypot(at[0] - x, at[2] - z) < HOME;
+    const near = h.detail?.arrivesAt?.(x, z, HOME) || h.detail?.wantsAt?.(x, z) || Math.hypot(at[0] - x, at[2] - z) < HOME || h.away?.(x, z) < NEARBY.reach;
     if (!near) continue;
     for (const p of [h.entry.path, ...(h.entry.lods ?? []).map((l: Any) => l.path)]) if (p) dirs.add(dirOf(p));
   }

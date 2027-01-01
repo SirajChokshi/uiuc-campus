@@ -11,6 +11,21 @@ export const frameRules: {
   afterMs?: number;
 } = {};
 
+export const besideRules: { ms: number; run?: (live: () => boolean) => Promise<unknown> | null } = { ms: 0 };
+
+export function withBeside(wait: Promise<void> | null, going: () => boolean): Promise<void> | null {
+  const run = besideRules.run;
+  if (!run) return wait;
+  const rest = () => new Promise<void>((ok) => {
+    let live = true, job: Promise<unknown> | null = null;
+    const end = () => { live = false; clearTimeout(t); ok(); };
+    const t = setTimeout(end, besideRules.ms + 100);
+    try { if (going()) job = run(() => live && going()); } catch {   }
+    if (job) job.then(end, end); else end();
+  });
+  return wait ? wait.then(rest) : rest();
+}
+
 export interface Beside { ms: number; run(redraw: () => Promise<boolean>, live: () => boolean): Promise<unknown> }
 
 let ask: (() => Promise<boolean>) | null = null;

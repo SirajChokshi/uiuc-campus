@@ -244,14 +244,14 @@ function cullSwap(d,on,note,built,both){
 	}
 }
 return [cut$1,calls,cullSwap];`,3,[2],"CHANGED,PASSES");
-var __bc3=__bcu("gc/core-lean",13,()=>[read$1,reach$3],{get get$1(){return get$1},get reads(){return reads},get edit(){return edit},get vary(){return vary},get swap$11(){return swap$11}},"__bck,read$1,reach$3",`function narrow(src){
+var __bc3=__bcu("gc/core-lean",13,()=>[read$1,reach$3],{get get$1(){return get$1},get reads$1(){return reads$1},get edit(){return edit},get vary(){return vary},get swap$11(){return swap$11}},"__bck,read$1,reach$3",`function narrow(src){
 	const M = read$1(src);
 	let below = "";
 	for (const n of reach$3(M, ["lnFs"])) if (n !== "lnFs") below += M.fns.get(n).text + "\\n";
 	if (/\\b(Surf|UMat)\\s*\\(/.test(below)) return src;
 	let fs = (0,__bcl.get$1)(src, "lnFs"), vs = (0,__bcl.get$1)(src, "lnVs"), s = src;
 	const own = fs.includes("uM.ok = true;");
-	const need = (surf, mat) => surf && (0,__bcl.reads)(below, surf) || own && mat && (0,__bcl.reads)(below, mat);
+	const need = (surf, mat) => surf && (0,__bcl.reads$1)(below, surf) || own && mat && (0,__bcl.reads$1)(below, mat);
 	const ID = "q.id = vec4u(mk.w, o.id.y, md.w, md.z);";
 	if (vs.includes(ID) && !/\\bo\\.id\\b(?!\\.[xyzw]\\b)/.test(fs)) {
 		const cut = {
@@ -327,7 +327,7 @@ const drop=(s,name)=>{return ((0,__bcl.vary)(s, (d) => d.replace(new RegExp(\`, 
 )};
 const retype=(s,name,was,now)=>{return ((0,__bcl.vary)(s, (d) => (0,__bcl.swap$11)(d, \`\${name}: \${was}\`, \`\${name}: \${now}\`))
 )};
-return [narrow,drop,retype];`,3,[3,4],"get$1,reads,edit,vary,swap$11");
+return [narrow,drop,retype];`,3,[3,4],"get$1,reads$1,edit,vary,swap$11");
 var __bc4=__bcu("gc/core-vert",9,()=>[span$3,read$1,reach$3],{get get$1(){return get$1},get WIND$2(){return WIND$2},get HOOK(){return HOOK},get SETUP(){return SETUP},get swap$11(){return swap$11}},"__bck,span$3,read$1,reach$3",`function movers(src){
 	if (!span$3(src, "uMove")) return null;
 	const b = (0,__bcl.get$1)(src, "uMove"), end = b.lastIndexOf("return r;");
@@ -1792,7 +1792,7 @@ function pick$3(text,like){
 const bare=(t)=>{return (t.replace(/\\/\\/[^\\n]*/g, "").replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").replace(__bcl.NUM, (n) => \`\\u0001\${n}\\u0002\`).replace(/[\\s()]/g, "")
 )};
 return [numbers,unwrap,pick$3,bare];`,4,[12],"made,NUM");
-var __bc13=__bcu("gc/lean-wgsl",32,()=>[read$1,reach$3,parseBody],{get str(){return str},get writes(){return writes}},"__bck,read$1,reach$3,parseBody",`function text$2(M,s){
+var __bc13=__bcu("gc/lean-wgsl",32,()=>[read$1,reach$3,parseBody],{get str(){return str},get writes$1(){return writes$1}},"__bck,read$1,reach$3,parseBody",`function text$2(M,s){
 	switch (s.k) {
 		case "block": return \`{\\n\${s.list.map((q) => text$2(M, q)).join("")}}\\n\`;
 		case "decl": return \`\${s.kind} \${s.name}\${s.type ? ": " + s.type : ""}\${s.init ? " = " + (0,__bcl.str)(M, s.init) : ""};\\n\`;
@@ -1847,7 +1847,7 @@ function privs(M,roots){
 		const f = M.fns.get(n);
 		for (const p of M.privs.keys()) {
 			if (!f.ids.has(p)) continue;
-			if ((0,__bcl.writes)(f.text, p)) w.add(p);
+			if ((0,__bcl.writes$1)(f.text, p)) w.add(p);
 			if (new RegExp(\`(?<![.\\\\w])\${p}\\\\b\`).test(f.text.replace(new RegExp(\`(?<![.\\\\w])\${p}\\\\s*=(?!=)\`, "g"), ""))) r.add(p);
 		}
 	}
@@ -1945,7 +1945,7 @@ const body$5=(M,name)=>{
 		const f = M.fns.get(name);
 		return f ? parseBody(M, f)?.list ?? null : null;
 	};
-return [text$2,redefine,edit$1,prune,privs,inner$1,chain$5,idle,never,logic,fl$26,squash$1,flat$1,body$5];`,14,[16,8],"str,writes");
+return [text$2,redefine,edit$1,prune,privs,inner$1,chain$5,idle,never,logic,fl$26,squash$1,flat$1,body$5];`,14,[16,8],"str,writes$1");
 var __bc14=__bcu("gc/sun-link",12,()=>[],0,"__bck",`function fnAt(src,name){
 	const m = new RegExp(\`\\\\bfn \${name}\\\\s*\\\\(([^)]*)\\\\)\\\\s*->\\\\s*\\\\w+\\\\s*\\\\{\`).exec(src);
 	if (!m) return null;
@@ -6475,7 +6475,7 @@ function prepassWGSL(C){
 const famOf$12=(f)=>{return (typeof f === "number" ? f & 255 : __bcl.FAMILY$4[f ?? "standard"] ?? 0
 )};
 return [census,plan$2,changedIn,cullPatch$4,prepassWGSL,famOf$12];`,6,[62,21],"ROOTS$2,swap$14,argWords,FAMILY$4");
-var __bc69=__bcu("ultra/ufast-wgsl",294,()=>[closing,once,scan$1,storageWrite],{get SURF$7(){return SURF$7},get CMP(){return CMP},get ARI(){return ARI},get WRAP$1(){return WRAP$1},get TOK(){return TOK},get paramsOf(){return paramsOf},get ASSIGN(){return ASSIGN},get PREC(){return PREC},get breaks(){return breaks},get writes$1(){return writes$1},get tagFams(){return tagFams},get CAP$2(){return CAP$2}},"__bck,closing,once,scan$1,storageWrite",`class Eval{
+var __bc69=__bcu("ultra/ufast-wgsl",294,()=>[closing,once,scan$1,storageWrite],{get SURF$7(){return SURF$7},get CMP(){return CMP},get ARI(){return ARI},get WRAP$1(){return WRAP$1},get TOK(){return TOK},get paramsOf(){return paramsOf},get ASSIGN(){return ASSIGN},get PREC(){return PREC},get breaks(){return breaks},get writes$2(){return writes$2},get tagFams(){return tagFams},get CAP$2(){return CAP$2}},"__bck,closing,once,scan$1,storageWrite",`class Eval{
 		/** env: { fam, param, fixed: Map private -> value } */
 		constructor(M, env) {
 			this.M = M;
@@ -7329,7 +7329,7 @@ function effects(M,name){
 	for (const n of reach$3(M, [name])) {
 		const g = M.fns.get(n);
 		if (/\\bdiscard\\b|\\btextureStore\\b|\\batomic\\w*\\s*\\(/.test(g.text) || M.shared && storageWrite(M, g)) f.fx.add("*");
-		for (const p of M.privs.keys()) if (g.ids.has(p) && (0,__bcl.writes$1)(g.text, p)) f.fx.add(p);
+		for (const p of M.privs.keys()) if (g.ids.has(p) && (0,__bcl.writes$2)(g.text, p)) f.fx.add(p);
 	}
 	return f.fx;
 }
@@ -7427,7 +7427,7 @@ const join$4=(x,y)=>{
 	};
 const same$3=(a,b)=>{return (!!a && !!b && JSON.stringify(a) === JSON.stringify(b)
 )};
-return [tokens,match,split$3,read$1,reach$3,parseBody,parseExpr,num$6,initial,breaks,pure,effects,changed,specialize,rewrite$1,blank$1,paramsOf,str,exprOf,U$3,B$1,join$4,same$3];`,23,[16],"SURF$7,CMP,ARI,WRAP$1,TOK,ASSIGN,PREC,writes$1,tagFams,CAP$2");
+return [tokens,match,split$3,read$1,reach$3,parseBody,parseExpr,num$6,initial,breaks,pure,effects,changed,specialize,rewrite$1,blank$1,paramsOf,str,exprOf,U$3,B$1,join$4,same$3];`,23,[16],"SURF$7,CMP,ARI,WRAP$1,TOK,ASSIGN,PREC,writes$2,tagFams,CAP$2");
 var __bc70=__bcu("ultra/wcrop",8,()=>[],{get isPlant(){return isPlant},get SOIL$1(){return SOIL$1}},"__bck",`function markCrops(app){
 	const L = app.world?.district && app.layers?.find((l) => l.name === "u-trees");
 	if (!L?.cells || !L.materials) return null;
@@ -23739,7 +23739,7 @@ function pure(a0,a1){return (__bc69.h=1,__bc69.c[10])(a0,a1)}
 /** Private variables f may write, directly or below; '*' for anything else observable. */
 function effects(a0,a1){return (__bc69.h=1,__bc69.c[11])(a0,a1)}
 function storageWrite(M, g) {
-	for (const m of M.outer.matchAll(/var\s*<\s*storage\s*,\s*read_write\s*>\s*(\w+)/g)) if (g.ids.has(m[1]) && writes$1(g.text, m[1])) return true;
+	for (const m of M.outer.matchAll(/var\s*<\s*storage\s*,\s*read_write\s*>\s*(\w+)/g)) if (g.ids.has(m[1]) && writes$2(g.text, m[1])) return true;
 	return false;
 }
 /** Fields of Surf that code reachable from `roots` may change, or null when it builds surfaces of its own. */
@@ -23751,7 +23751,7 @@ function changed(a0,a1){return (__bc69.h=1,__bc69.c[12])(a0,a1)}
 function specialize(a0,a1,a2,a3){return (__bc69.h=1,__bc69.c[13])(a0,a1,a2,a3)}
 /** The module with the given function bodies replaced. */
 function rewrite$1(a0,a1){return (__bc69.h=1,__bc69.c[14])(a0,a1)}
-var blank$1, TOK, paramsOf, ASSIGN, str, PREC, exprOf, CAP$2, SURF$7, U$3, B$1, join$4, CMP, ARI, WRAP$1, Eval, same$3, writes$1, tagFams;
+var blank$1, TOK, paramsOf, ASSIGN, str, PREC, exprOf, CAP$2, SURF$7, U$3, B$1, join$4, CMP, ARI, WRAP$1, Eval, same$3, writes$2, tagFams;
 var init_ufast_wgsl = __esmMin((() => {
 	init_stall_wgsl();
 	blank$1 = (a0)=>{return (__bc69.h=1,__bc69.c[15])(a0)};
@@ -23825,7 +23825,7 @@ var init_ufast_wgsl = __esmMin((() => {
 	};
 	Eval = void 0;
 	same$3 = (a0,a1)=>{return (__bc69.h=1,__bc69.c[22])(a0,a1)};
-	writes$1 = (text, p) => new RegExp(`(?<![.\\w])${p}\\s*(?:\\.\\w+|\\[[^\\]]*\\])*\\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\\+\\+|--)|(?<!&)&\\s*${p}\\b`).test(text);
+	writes$2 = (text, p) => new RegExp(`(?<![.\\w])${p}\\s*(?:\\.\\w+|\\[[^\\]]*\\])*\\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\\+\\+|--)|(?<!&)&\\s*${p}\\b`).test(text);
 	/** When on, rewritten sources name the families they were specialized for. */
 	tagFams = { on: false };
 
@@ -23851,7 +23851,7 @@ function idle(a0,a1,b0=void 0){return (__bc13.h=1,__bc13.c[7])(a0,a1,b0)}
 function never(a0,a1,a2){return (__bc13.h=1,__bc13.c[8])(a0,a1,a2)}
 /** Simplifies boolean logic over literals. */
 function logic(a0){return (__bc13.h=1,__bc13.c[9])(a0)}
-var fl$26, v3$14, squash$1, flat$1, body$5, writes;
+var fl$26, v3$14, squash$1, flat$1, body$5, writes$1;
 var init_lean_wgsl = __esmMin((() => {
 	init_ufast_wgsl();
 	fl$26 = (a0)=>{return (__bc13.h=1,__bc13.c[10])(a0)};
@@ -23859,7 +23859,7 @@ var init_lean_wgsl = __esmMin((() => {
 	squash$1 = (a0)=>{return (__bc13.h=1,__bc13.c[11])(a0)};
 	flat$1 = (a0)=>{return (__bc13.h=1,__bc13.c[12])(a0)};
 	body$5 = (a0,a1)=>{return (__bc13.h=1,__bc13.c[13])(a0,a1)};
-	writes = (t, p) => new RegExp(`(?<![.\\w])${p}\\s*(?:\\.\\w+|\\[[^\\]]*\\])*\\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\\+\\+|--)`).test(t);
+	writes$1 = (t, p) => new RegExp(`(?<![.\\w])${p}\\s*(?:\\.\\w+|\\[[^\\]]*\\])*\\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\\+\\+|--)`).test(t);
 
 ;__bcr[8]=1;
 }));
@@ -35024,7 +35024,7 @@ function forClass(src, fams) {
 * lean one. Code lean carries over keeps its environment reads; code lean replaced must have had none.
 */
 function unfit(a0,a1){return (__bc8.h=1,__bc8.c[1])(a0,a1)}
-var TOD, SOFT$3, BARE, reads$1;
+var TOD, SOFT$3, BARE, reads$2;
 var init_lean_env = __esmMin((() => {
 	init_ufast_wgsl();
 	init_lean_wgsl();
@@ -35032,7 +35032,7 @@ var init_lean_env = __esmMin((() => {
 	SOFT$3 = /\((\w+_ANGLE) \* \(1\.0 \+ shU\.env\[\d+\]\.y\)\)/g;
 	BARE = /^\s*return (\w+Tod)\(([^()]*)\);\s*$/;
 	/** Whether the composed shader reads the environment rows at all. */
-	reads$1 = (src) => /shU\.env\[/.test(src);
+	reads$2 = (src) => /shU\.env\[/.test(src);
 
 ;__bcr[13]=1;
 }));
@@ -37331,7 +37331,7 @@ function lean$1(app, E, ctx) {
 				watched = [...used];
 				was = stamp$1(ctx.U, gi, watched);
 				const F = app.first2?.survey, cov = survey$1(app.layers, F ? F.get() ?? {} : void 0);
-				cyclic = !!env && reads$1(body);
+				cyclic = !!env && reads$2(body);
 				let H = null;
 				const home = () => H ??= read$1(freeze(atHome(body), ctx.U, gi));
 				const usable = CLASSES$2.filter((c) => (live || part[c.part].on) && (!c.needs || M.fns.has(c.needs)));
@@ -39614,7 +39614,7 @@ function leanVertWGSL(src) {
 	}
 	return narrow(s);
 }
-var vary, drop, retype, reads;
+var vary, drop, retype, reads$1;
 var init_core_lean = __esmMin((() => {
 	init_ufast_wgsl();
 	init_core_wgsl();
@@ -39623,7 +39623,7 @@ var init_core_lean = __esmMin((() => {
 	drop = (a0,a1)=>{return (__bc3.h=1,__bc3.c[1])(a0,a1)};
 	retype = (a0,a1,a2,a3)=>{return (__bc3.h=1,__bc3.c[2])(a0,a1,a2,a3)};
 	/** Whether code below the fragment entry may read field `f`. */
-	reads = (t, f) => new RegExp(`\\.\\s*${f}\\b(?!\\s*=(?!=))`).test(t);
+	reads$1 = (t, f) => new RegExp(`\\.\\s*${f}\\b(?!\\s*=(?!=))`).test(t);
 
 ;__bcr[4]=1;
 }));
@@ -96113,6 +96113,231 @@ function coverReady(n) {
 	};
 	return api;
 }
+// steady-exit-kept.js
+/** Tells the switch of a landmark before the cover writes to piece `id` or uploads it. */
+const writes = (app, id) => {
+	app.steadyExit?.writes?.(id);
+};
+/** Tells the switch of every landmark before someone else reads their bands. */
+const reads = (app, id) => {
+	app.steadyExit?.reads?.(id);
+};
+const exact = (v) => Math.fround(v) === v;
+/** list: the landmarks with a switch. told: whether the cover tells of every write. */
+function keptSwitch({ list, G, H, st, restore, told }) {
+	const byPiece = /* @__PURE__ */ new Map(), byRec = /* @__PURE__ */ new Map(), owed = /* @__PURE__ */ new Set();
+	let inside = false, holding = 0, pending = 0, sending = false;
+	const clusters = G.clusters;
+	if (told) G.clusters = function(at, w, ...rest) {
+		if (holding && !sending) {
+			const p = byRec.get(w);
+			if (p) p.gpu = false;
+		}
+		return clusters.call(this, at, w, ...rest);
+	};
+	const send = (p, lo, hi) => {
+		if (holding && H.piece(p.id) === p.P) {
+			if (!owed.has(p)) {
+				owed.add(p);
+				p.lo = lo;
+				p.hi = hi;
+			} else {
+				if (lo < p.lo) p.lo = lo;
+				if (hi > p.hi) p.hi = hi;
+			}
+			return;
+		}
+		G.clusters(p.P.ca, p.P.rec, lo, hi - lo + 1);
+		st.writes++;
+	};
+	const keep = (p) => {
+		if (!holding || owed.has(p) || H.piece(p.id) !== p.P) return;
+		const f = p.P.cf, n = p.P.nc, g = p.was ??= new Float32Array(n * 2);
+		for (let k = 0; k < n; k++) {
+			g[k * 2] = f[k * 16 + 8];
+			g[k * 2 + 1] = f[k * 16 + 9];
+		}
+		p.gpu = true;
+	};
+	const upload = () => {
+		for (const p of owed) {
+			let lo = p.lo, hi = p.hi;
+			if (p.gpu) {
+				const f = p.P.cf, g = p.was;
+				while (lo <= hi && Object.is(f[lo * 16 + 8], g[lo * 2]) && Object.is(f[lo * 16 + 9], g[lo * 2 + 1])) lo++;
+				while (hi >= lo && Object.is(f[hi * 16 + 8], g[hi * 2]) && Object.is(f[hi * 16 + 9], g[hi * 2 + 1])) hi--;
+				p.gpu = false;
+			}
+			if (hi < lo || H.piece(p.id) !== p.P) continue;
+			sending = true;
+			try {
+				G.clusters(p.P.ca, p.P.rec, lo, hi - lo + 1);
+			} finally {
+				sending = false;
+			}
+			st.writes++;
+		}
+		owed.clear();
+	};
+	const hold = () => {
+		holding++;
+	};
+	const release = () => {
+		if (!--holding) upload();
+	};
+	const flush = () => {
+		if (owed.size) upload();
+	};
+	/** One band for every cluster of `p`. */
+	function paint(p, near, far) {
+		if (p.one && Object.is(p.sn, near) && Object.is(p.sf, far)) return;
+		const f = p.P.cf, nc = p.P.nc;
+		let lo = 0;
+		while (lo < nc && f[lo * 16 + 8] === near && f[lo * 16 + 9] === far) lo++;
+		if (lo < nc) {
+			let hi = nc - 1;
+			while (hi > lo && f[hi * 16 + 8] === near && f[hi * 16 + 9] === far) hi--;
+			keep(p);
+			for (let t = lo * 16; t <= hi * 16; t += 16) {
+				f[t + 8] = near;
+				f[t + 9] = far;
+			}
+			send(p, lo, hi);
+		}
+		p.one = told && exact(near) && exact(far) && !Object.is(near, -0) && !Object.is(far, -0);
+		p.sn = near;
+		p.sf = far;
+	}
+	/** Clusters of the steps before `k` take `outer` on `side`. */
+	function steps(p, k, outer, side, other) {
+		const f = p.P.cf, nc = p.P.nc, s = p.s;
+		let lo = nc, hi = -1;
+		for (let j = 0; j < nc; j++) {
+			const e = s[j] < k ? outer : 0, n = side ? other : e, m = side ? e : other, t = j * 16;
+			if (f[t + 8] === n && f[t + 9] === m) continue;
+			if (hi < 0) {
+				keep(p);
+				lo = j;
+			}
+			f[t + 8] = n;
+			f[t + 9] = m;
+			hi = j;
+		}
+		p.one = false;
+		if (hi >= 0) send(p, lo, hi);
+	}
+	const back = (h) => {
+		if (!h.kept) return;
+		h.kept = null;
+		pending--;
+		restore(h);
+	};
+	const backAll = () => {
+		if (pending) for (const h of list) back(h);
+	};
+	const intact = (h) => {
+		for (const l of h.levels) for (const c of l.cells) for (const p of c.pieces) if (H.piece(p.id) !== p.P) return false;
+		for (const c of h.shadows) for (const p of c.pieces) if (H.piece(p.id) !== p.P) return false;
+		return true;
+	};
+	return {
+		paint,
+		steps,
+		hold,
+		release,
+		back,
+		backAll,
+		reads(id) {
+			if (!pending) return;
+			if (id === void 0) backAll();
+			else {
+				const p = byPiece.get(id);
+				if (p) back(p.h);
+			}
+		},
+		get inside() {
+			return inside;
+		},
+		added(h, id, p) {
+			p.id = id;
+			p.h = h;
+			p.one = false;
+			byPiece.set(id, p);
+			byRec.set(p.P.rec, p);
+		},
+		gone(p) {
+			if (byPiece.get(p.id) === p) byPiece.delete(p.id);
+			byRec.delete(p.P.rec);
+		},
+		/** The cover is about to write to or upload piece `id`. */
+		writes(id) {
+			const p = byPiece.get(id);
+			if (!p) return;
+			back(p.h);
+			p.one = false;
+			p.gpu = false;
+			if (!inside) p.h.stale = true;
+		},
+		begin(lazy) {
+			flush();
+			inside = lazy;
+			for (const h of list) {
+				if (!h.sw?.ready) continue;
+				if (lazy && !h.stale && intact(h)) {
+					h.kept = h.sw;
+					pending++;
+				} else restore(h);
+				h.stale = false;
+			}
+			if (lazy) hold();
+		},
+		/** Whether `h` may keep its switch as it is. */
+		keeps(h) {
+			if (!h.kept) return false;
+			if (h.kept === h.sw && h.sw.ready && !h.stale) return true;
+			back(h);
+			return false;
+		},
+		/** What the cover left on `h` while its switch stayed. */
+		read(h) {
+			for (let i = 2; i < h.levels.length; i++) for (const c of h.levels[i].cells) for (const p of c.pieces) {
+				p.n = p.P.cf[8];
+				p.f = p.P.cf[9];
+			}
+		},
+		/** `h` kept its switch. What the switch does not write gets its plain bands. */
+		end(h) {
+			const s = h.kept;
+			h.kept = null;
+			pending--;
+			for (let i = 0; i < 2; i++) {
+				const on = i ? s.coarseL : s.fineL, l = h.levels[i];
+				let n = 0;
+				for (const c of l.cells) n += c.pieces.length;
+				if (n !== on.length) {
+					for (const c of l.cells) for (const p of c.pieces) if (!on.includes(p)) paint(p, p.n, p.f);
+				}
+			}
+			for (const c of h.shadows) for (const p of c.pieces) if (p.f !== s.edge) paint(p, p.n, p.f);
+		},
+		finish(lazy, was = false) {
+			backAll();
+			inside = was;
+			if (lazy) release();
+		},
+		/** The pieces of `h` may have been written by someone the cover does not tell of. */
+		lost(h) {
+			for (const l of h.levels) for (const c of l.cells) for (const p of c.pieces) {
+				p.one = false;
+				p.gpu = false;
+			}
+			for (const c of h.shadows) for (const p of c.pieces) {
+				p.one = false;
+				p.gpu = false;
+			}
+		}
+	};
+}
 // steady-shops-ties.js
 const SIGN_TIES = {
 	"near:128:-448,-320": {
@@ -96508,6 +96733,7 @@ function steadyCover(app, G) {
 			if (k < P.ilo) P.ilo = k;
 			if (k > P.ihi) P.ihi = k;
 		} else {
+			writes(app, P.id);
 			G.write(P.id, k, a, b);
 			if (k < P.lo) P.lo = k;
 			if (k > P.hi) P.hi = k;
@@ -96534,6 +96760,7 @@ function steadyCover(app, G) {
 		for (const P of owed) {
 			if (!pieces.has(P.id)) continue;
 			if (P.hi >= 0) {
+				writes(app, P.id);
 				G.send(P.id, P.lo, P.hi - P.lo + 1);
 				st.writes++;
 				moved = true;
@@ -96650,6 +96877,7 @@ function steadyCover(app, G) {
 			for (const q of u.deps) late.add(q);
 			if (u.kind === "owner") {
 				version++;
+				if (wallSubs.size) reads(app);
 				for (const f of wallSubs) f(u.ownerKey);
 			}
 		}
@@ -96672,10 +96900,14 @@ function steadyCover(app, G) {
 	};
 	const stopFade = (u) => {
 		const id = u.fade?.id;
+		if (id) {
+			for (const v of hands.get(id) ?? []) for (const l of v.levels) for (const p of l.parts) if (!p.inst) reads(app, p.P.id);
+		}
 		endFade(u);
 		if (id) app.coverFade?.end(id);
 	};
 	const listOf = (l, out) => {
+		for (const p of l.parts) if (!p.inst) reads(app, p.P.id);
 		for (const p of l.parts) out.push(p.inst ? {
 			piece: p.P.id,
 			clusters: [],
@@ -97040,6 +97272,7 @@ function steadyCover(app, G) {
 		moved = false;
 		return was;
 	}
+	settleAll.tells = true;
 	function flush() {
 		R.poll();
 		if (!dirty.size && !late.size && !owed.size) return false;
@@ -97183,6 +97416,7 @@ function steadyCover(app, G) {
 	const inner = {
 		api,
 		R,
+		tellsWrites: true,
 		follows: (cell, matBase, stand) => cell !== void 0 || !!stand && bases.has(matBase),
 		added,
 		dropped,
@@ -100797,8 +101031,8 @@ function softLandmarks(app, R, apply, handles) {
 	const dist = (h, f) => Math.hypot(h.x - f.eye[0], h.z - f.eye[2]) * lodOf();
 	const baked = /* @__PURE__ */ new Map(), odds = oddPieces();
 	const add = R.addPiece;
-	R.addPiece = function(piece, o) {
-		const id = add.call(this, piece, o);
+	R.addPiece = function(piece, o, ...rest) {
+		const id = add.call(this, piece, o, ...rest);
 		if (id != null && cells.has(o?.cell)) {
 			const P = H.piece(id);
 			if (P?.nc) {
@@ -100822,22 +101056,16 @@ function softLandmarks(app, R, apply, handles) {
 	const unbuilt = app.cover ? (id) => !app.cover.ready(id) : null;
 	const whole = (l) => l.cells.every((c) => c.whole && !c.failed && !unbuilt?.(c.id));
 	const piecesOf = (l) => l.cells.flatMap((c) => c.pieces);
-	/** Writes the bands of a piece. `on(k)` tells which side of the switch cluster k takes. */
-	function paint(p, near, far, pick) {
-		const { P } = p, f = P.cf;
-		let lo = P.nc, hi = -1;
-		for (let k = 0; k < P.nc; k++) {
-			const n = pick ? pick(k, 0) : near, e = pick ? pick(k, 1) : far, t = k * 16;
-			if (f[t + 8] === n && f[t + 9] === e) continue;
-			f[t + 8] = n;
-			f[t + 9] = e;
-			if (k < lo) lo = k;
-			hi = k;
-		}
-		if (hi < 0) return;
-		G.clusters(P.ca, P.rec, lo, hi - lo + 1);
-		st.writes++;
-	}
+	const told = !!app.coverInner?.tellsWrites;
+	const kept = keptSwitch({
+		list,
+		G,
+		H,
+		st,
+		restore,
+		told
+	});
+	const paint = kept.paint;
 	function* prepare(h) {
 		const s = h.sw, fine = s.fineL, coarse = s.coarseL;
 		const cat = (l) => {
@@ -100876,17 +101104,21 @@ function softLandmarks(app, R, apply, handles) {
 	function show(h, force) {
 		const s = h.sw, k = Math.round(s.p * 12);
 		if (!force && k === s.k) return;
+		if (h.kept) {
+			kept.end(h);
+			if (k === s.k && s.edge === s.keptEdge) return;
+		}
 		if (k > 0 && k < 12 && !s.cut) work(h, 1e400);
 		const outer = Math.fround(s.edge + 10 + 4);
-		const fineEdge = (j) => j < k ? outer : 0;
 		for (const p of s.fineL) if (k === 0 || k === 12) paint(p, 0, k ? outer : 0);
-		else paint(p, 0, 0, (j, side) => side ? fineEdge(p.s[j]) : 0);
+		else kept.steps(p, k, outer, 1, 0);
 		for (const p of s.coarseL) {
 			const far = Math.max(p.f, outer);
 			if (k === 0 || k === 12) paint(p, k ? outer : 0, far);
-			else paint(p, 0, 0, (j, side) => side ? far : fineEdge(p.s[j]));
+			else kept.steps(p, k, outer, 0, far);
 		}
 		for (const c of h.shadows) for (const p of c.pieces) if (p.f === s.edge) paint(p, p.n, k > 0 ? outer : p.f);
+		s.keptEdge = s.edge;
 		if (s.k >= 0 && k !== s.k && s.seen) st.worst = Math.max(st.worst, Math.abs(k - s.k) / 12);
 		if ((k === 0 || k === 12) && s.k !== k && s.k >= 0) G.redraw(h.box.slice(0, 3), h.box.slice(3));
 		s.k = k;
@@ -100898,6 +101130,7 @@ function softLandmarks(app, R, apply, handles) {
 	function settle(h) {
 		const [a, b] = h.levels;
 		h.odd = odds.left(h, (id) => !!H.piece(id));
+		if (h.kept && (h.odd || !b || !whole(a) || !whole(b) || !kept.keeps(h))) kept.back(h);
 		if (!b) return;
 		if (h.odd || !whole(a) || !whole(b)) {
 			h.sw = null;
@@ -101020,13 +101253,26 @@ function softLandmarks(app, R, apply, handles) {
 			p.f = p.P.cf[9];
 		}
 	};
-	const around = (go) => {
-		for (const h of list) if (h.sw?.ready) restore(h);
-		const out = go();
-		for (const h of list) {
-			read(h);
-			if (h.sw && (!whole(h.levels[0]) || !whole(h.levels[1]))) h.sw = null;
-			settle(h);
+	const around = (go, lazy) => {
+		const keep = told && (lazy === true || go.tells === true) && !kept.inside;
+		if (!keep && kept.inside) kept.backAll();
+		const was = kept.inside;
+		kept.begin(keep);
+		let out;
+		try {
+			out = go();
+			if (!keep && told) for (const h of list) kept.lost(h);
+			for (const h of list) {
+				if (kept.keeps(h)) kept.read(h);
+				else read(h);
+				if (h.sw && (!whole(h.levels[0]) || !whole(h.levels[1]))) {
+					kept.back(h);
+					h.sw = null;
+				}
+				settle(h);
+			}
+		} finally {
+			kept.finish(keep, was);
 		}
 		return out;
 	};
@@ -101042,26 +101288,41 @@ function softLandmarks(app, R, apply, handles) {
 			log: st.log
 		}),
 		around,
+		writes: kept.writes,
+		reads: kept.reads,
 		state: (name) => list.find((h) => h.name === name)?.sw ?? null
 	};
-	const run = (c) => {
+	const run = (c, ...rest) => {
 		const cell = c.op === "cell" || c.op === "uncell" ? cells.get(c.id) : null;
-		if (!cell) return apply(c);
+		if (!cell) return apply(c, ...rest);
 		const h = cell.h;
+		if (kept.inside) kept.backAll();
+		if (told) kept.hold();
+		try {
+			return move(c, cell, h, rest);
+		} finally {
+			if (told) kept.release();
+		}
+	};
+	function move(c, cell, h, rest) {
 		const had = handles[c.id]?.length ?? 0;
+		let out;
 		if (h.sw?.ready) restore(h);
+		h.stale = true;
 		if (c.op === "uncell") {
-			apply(c);
+			out = apply(c, ...rest);
+			for (const p of cell.pieces) kept.gone(p);
 			cell.pieces = [];
 			cell.whole = cell.failed = false;
 			if (cell.l && h.levels.indexOf(cell.l) < 2) h.sw = null;
 		} else {
-			apply(c);
+			out = apply(c, ...rest);
 			const hs = handles[c.id] ?? [];
 			if (hs.length > had) {
 				const id = hs[hs.length - 1], p = baked.get(id);
 				baked.delete(id);
 				if (p) {
+					kept.added(h, id, p);
 					cell.pieces.push(p);
 					if (cell.l) {
 						cell.l.near = p.near;
@@ -101072,9 +101333,12 @@ function softLandmarks(app, R, apply, handles) {
 			} else cell.failed = true;
 			if (!c.more) cell.whole = true;
 		}
+		kept.lost(h);
 		read(h);
 		settle(h);
-	};
+		h.stale = false;
+		return out;
+	}
 	run.failed = apply.failed;
 	return run;
 }

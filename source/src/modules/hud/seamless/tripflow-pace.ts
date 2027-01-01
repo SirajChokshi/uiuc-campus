@@ -1,6 +1,6 @@
 
 import { pacingOf } from '../../../core/pipelines.ts';
-import { firstFrame, framesBegun, tripBegins, type Beside } from '../../../core/seamless/tripflow-frame.ts';
+import { firstFrame, framesBegun, tripBegins, withBeside, type Beside } from '../../../core/seamless/tripflow-frame.ts';
 import { keepOwed, owedSettle } from '../../../core/seamless/tripflow-land.ts';
 import { fillsStreet, hurryStreet, SHADE_MS, STREET_MS, streetFilled } from '../../../core/seamless/tripflow-street.ts';
 import type { Ctx } from '../../../core/types.ts';
@@ -60,9 +60,11 @@ export class TripFlow {
   ready(cancelled: boolean): Promise<void> | null {
     if (this.done) return null;
     const owed = owedSettle(this.ctx);
-    if (owed) return owed.then(() => firstFrame(framesBegun()) ?? undefined);
+    const going = () => !cancelled && !this.done && !this.ctx.services?.homes?.current && !this.ctx.services?.interiors?.inside;
+    if (owed) return owed.then(() => withBeside(firstFrame(framesBegun()), going) ?? undefined);
     if (cancelled || !this.trip) return null;
-    return firstFrame(this.since, undefined, undefined, this.since >= 0 && this.outdoors() ? this.street : undefined);
+    const wait = firstFrame(this.since, undefined, undefined, this.since >= 0 && this.outdoors() ? this.street : undefined);
+    return this.since >= 0 ? withBeside(wait, going) : wait;
   }
 
   private outdoors() { const S = this.ctx.services; return !this.done && fillsStreet(this.ctx) && !S?.homes?.current && !S?.interiors?.inside; }

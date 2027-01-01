@@ -10,6 +10,7 @@
 import { coverIndex, ownerStem, stemOf } from './steady-cover-index.js';
 import { OFF, OPEN, coverBands, within } from './steady-cover-bands.js';
 import { coverReady } from './steady-cover-ready.js';
+import { reads as readsBands, writes as writesBands } from './steady-exit-kept.js';
 import { hungTies } from './steady-shops-hang.js';
 
 const IOFF = 1e9, REACH = 900, JUMP = 40;
@@ -147,6 +148,7 @@ export function steadyCover(app, G) {
       if (k < P.ilo) P.ilo = k;
       if (k > P.ihi) P.ihi = k;
     } else {
+      writesBands(app, P.id);
       G.write(P.id, k, a, b);
       if (k < P.lo) P.lo = k;
       if (k > P.hi) P.hi = k;
@@ -171,7 +173,7 @@ export function steadyCover(app, G) {
   const send = () => {
     for (const P of owed) {
       if (!pieces.has(P.id)) continue;
-      if (P.hi >= 0) { G.send(P.id, P.lo, P.hi - P.lo + 1); st.writes++; moved = true; }
+      if (P.hi >= 0) { writesBands(app, P.id); G.send(P.id, P.lo, P.hi - P.lo + 1); st.writes++; moved = true; }
       if (P.ihi >= 0) { G.sendInst(P.id, P.ilo, P.ihi - P.ilo + 1); st.writes++; moved = true; }
       P.lo = P.ilo = Infinity; P.hi = P.ihi = -1;
     }
@@ -261,7 +263,7 @@ export function steadyCover(app, G) {
     if (nlo !== u.lo || nhi !== u.hi) {
       u.lo = nlo; u.hi = nhi;
       for (const q of u.deps) late.add(q);
-      if (u.kind === 'owner') { version++; for (const f of wallSubs) f(u.ownerKey); }
+      if (u.kind === 'owner') { version++; if (wallSubs.size) readsBands(app); for (const f of wallSubs) f(u.ownerKey); }
     }
     u.olo = olo; u.ohi = ohi;
     hand(u, before, was, d);
@@ -281,8 +283,12 @@ export function steadyCover(app, G) {
   const hands = new Map();
   let batch = [];
   const endFade = (u) => { u.fade = null; fading.delete(u); };
-  const stopFade = (u) => { const id = u.fade?.id; endFade(u); if (id) app.coverFade?.end(id); };
-  const listOf = (l, out) => { for (const p of l.parts) out.push(p.inst ? { piece: p.P.id, clusters: [], insts: p.k } : { piece: p.P.id, clusters: p.k, insts: [] }); };
+  const stopFade = (u) => {
+    const id = u.fade?.id;
+    if (id) for (const v of hands.get(id) ?? []) for (const l of v.levels) for (const p of l.parts) if (!p.inst) readsBands(app, p.P.id);
+    endFade(u); if (id) app.coverFade?.end(id);
+  };
+  const listOf = (l, out) => { for (const p of l.parts) if (!p.inst) readsBands(app, p.P.id); for (const p of l.parts) out.push(p.inst ? { piece: p.P.id, clusters: [], insts: p.k } : { piece: p.P.id, clusters: p.k, insts: [] }); };
   function hand(u, before, was, d) {
     const after = shown(u, d), lost = u.lost;
     u.lost = false;
@@ -536,6 +542,7 @@ export function steadyCover(app, G) {
     moved = false;
     return was;
   }
+  settleAll.tells = true;
   function flush() {
     R.poll();
     if (!dirty.size && !late.size && !owed.size) return false;
@@ -629,6 +636,7 @@ export function steadyCover(app, G) {
 
   const inner = {
     api, R,
+    tellsWrites: true,
     follows: (cell, matBase, stand) => cell !== undefined || (!!stand && bases.has(matBase)),
     added, dropped,
     opens: (m) => m < nModels,

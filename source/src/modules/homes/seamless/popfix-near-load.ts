@@ -2,7 +2,7 @@
 
 import type { AssetEntry } from '../../../core/assets.ts';
 import { askTrip, dropAhead, keepDescriptions, readAhead, tripStats } from '../../../core/seamless/tripload.ts';
-import { hurryDecodes } from '../../../core/seamless/tripload-decode.ts';
+import { hurryDecodes, tripPool } from '../../../core/seamless/tripload-decode.ts';
 import { tripsOf } from '../../../core/seamless/tripload-net.ts';
 import { prioritizeDecodes } from '../../../core/slim/decodes.ts';
 import type { Ctx } from '../../../core/types.ts';
@@ -18,7 +18,7 @@ const pathOf = (e: AssetEntry, level: number) => e.lods?.find((l) => l.level ===
 export function keepNear(ctx: Ctx, e: AssetEntry) {
   const paths = (e.lods ?? []).slice(1).flatMap((l) => (l.path ? [l.path] : []));
   if (!paths.length || ctx.config?.capture || !ctx.assets?.packed) return;
-  const t = setTimeout(() => void keepDescriptions(ctx.assets.packed, paths), KEEP_AFTER);
+  const t = setTimeout(() => { tripPool()?.warm(); void keepDescriptions(ctx.assets.packed, paths); }, KEEP_AFTER);
   (t as { unref?: () => void }).unref?.();
 }
 

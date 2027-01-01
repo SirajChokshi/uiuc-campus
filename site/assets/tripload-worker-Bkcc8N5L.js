@@ -1,0 +1,1 @@
+(function(){let e=self,t=[],n=4,r=0;function i(){for(;r<n&&t.length;){let{id:n,blob:a,o}=t.shift();r++,createImageBitmap(a,o).then(t=>e.postMessage({id:n,img:t},[t]),()=>e.postMessage({id:n})).finally(()=>{r--,i()})}}e.onmessage=({data:r})=>{r.most&&(n=r.most,e.postMessage({id:0,up:!0})),r.jobs&&(r.first?t.unshift(...r.jobs):t.push(...r.jobs)),i()}})();

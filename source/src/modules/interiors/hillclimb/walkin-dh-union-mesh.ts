@@ -1,6 +1,6 @@
 
 import * as THREE from 'three/webgpu';
-import { piece, readable, rest, type Attr, type Corner } from './walkin-leaf-cut.ts';
+import { follow, goneIn, piece, readable, rest, trisOf, type Attr, type Corner } from './walkin-leaf-cut.ts';
 import { cuttable, emptyBox, glassy, worldOf, type Frame, type Source } from './walkin-leaf-near.ts';
 
 export type P3 = [number, number, number];
@@ -53,6 +53,8 @@ function single(m: Any) {
 }
 
 const shared = new WeakMap<THREE.BufferGeometry, Record<string, Attr>>();
+const sharedOf = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const leftovers = new WeakSet<THREE.BufferGeometry>();
 function standIn(g: THREE.BufferGeometry, instanced: boolean): THREE.BufferGeometry | null {
   if (!g?.index || (g as THREE.InstancedBufferGeometry).isInstancedBufferGeometry || g.drawRange.start !== 0 || g.drawRange.count < g.index.count) return null;
   const s = new THREE.BufferGeometry(), extra: Record<string, Attr> = {};
@@ -60,21 +62,23 @@ function standIn(g: THREE.BufferGeometry, instanced: boolean): THREE.BufferGeome
   if (!instanced && !Object.keys(extra).length) return null;
   s.setIndex(g.index); s.boundingBox = g.boundingBox; s.boundingSphere = g.boundingSphere; s.name = g.name;
   if (!readable(s)) return null;
-  shared.set(s, extra);
+  shared.set(s, extra); sharedOf.set(s, g);
   return s;
 }
-export const onlyCut = (S: Source) => shared.has(S.g);
+export const onlyCut = (S: Source) => shared.has(S.g) || leftovers.has(S.g);
 const whole = (g: THREE.BufferGeometry, of: THREE.BufferGeometry) => { for (const [k, a] of Object.entries(shared.get(of) ?? {})) g.setAttribute(k, a); return g; };
+const leftover = (o: THREE.Object3D) => o.userData.cutRest === true || o.userData.stepsRest === true || o.name.startsWith('leaf-rest:') || o.name.startsWith('frame-rest:');
 
 export function others(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>, near: (b: THREE.Box3) => boolean): Source[] {
   const out: Source[] = [];
   const walk = (o: THREE.Object3D) => {
-    if (skip.has(o) || o.name.startsWith('hinge:') || o.userData.walkinLeaf || o.userData.walkinCarve || o.name === 'contact' || o.userData.walkinRest || o.userData.reorder || o.name === 'casters') return;
+    if (skip.has(o) || o.name.startsWith('hinge:') || o.userData.walkinLeaf || o.userData.walkinCarve || o.name === 'contact' || (o.userData.walkinRest && !leftover(o)) || o.userData.reorder || o.name === 'casters') return;
     const m = o as Any, mat = m.material as THREE.MeshStandardMaterial & { positionNode?: unknown; vertexNode?: unknown };
     if (m.isMesh && single(m) && mat && !Array.isArray(mat) && mat.visible && mat.colorWrite !== false && !mat.positionNode && !mat.vertexNode && !mat.displacementMap && m.parent && !(cuttable as (o: THREE.Object3D) => boolean)(m) && m.geometry?.attributes.position) {
       if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
       if (near(m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld))) {
-        const g = standIn(m.geometry, !!m.isInstancedMesh);
+        const g = standIn(m.geometry, !!m.isInstancedMesh) ?? (leftover(m) && readable(m.geometry) ? m.geometry : null);
+        if (g && leftover(m)) leftovers.add(g);
         if (g) out.push({ mesh: m, g, mat, glass: glassy(m, mat), own: false, name: m.name, tri: [], p: [], box: emptyBox(), whole: Float64Array.of(-1e9, -1e9, -1e9, 1e9, 1e9, 1e9), flip: false });
       }
     }
@@ -87,17 +91,27 @@ export function others(root: THREE.Object3D, skip: ReadonlySet<THREE.Object3D>, 
 export class Edit {
   readonly src: Source;
   readonly gone = new Set<number>();
-  readonly kept: Corner[] = [];
+  private left = new Map<number, Poly[]>();
   constructor(src: Source) { this.src = src; }
+  get kept(): Corner[] {
+    const out: Corner[] = [];
+    for (const [t, polys] of this.left) for (const q of polys) emit(q, t, out);
+    return out;
+  }
+  take(tris: Iterable<number>) { for (const t of tris) { this.gone.add(t); this.left.delete(t); } }
+  hold(tris: Iterable<number>) {
+    const was = [...tris].map((t) => [t, this.gone.has(t), this.left.get(t)] as const);
+    this.take(was.map(([t]) => t));
+    return () => { for (const [t, gone, left] of was) { if (!gone) this.gone.delete(t); if (left) this.left.set(t, left); } };
+  }
   cut(i: number, vols: Vol[]) {
-    const S = this.src, t = S.tri[i];
-    if (this.gone.has(t)) return;
-    const p = S.p;
+    const S = this.src, t = S.tri[i], p = S.p, was = this.left.get(t);
+    if (!was && this.gone.has(t)) return;
     let polys: Poly[] | null = null;
     for (const b of vols) {
-      if (!polys) { polys = outside(p, i, b); continue; }
+      if (!polys && !was) { polys = outside(p, i, b); continue; }
       const next: Poly[] = [];
-      for (const q of polys) {
+      for (const q of polys ?? was!) {
         const hit = [0, 1, 2].every((k) => Math.max(...q.map((v) => v[k])) >= b[k] && Math.min(...q.map((v) => v[k])) <= b[k + 3]);
         if (hit) next.push(...carve(q, b)); else next.push(q);
       }
@@ -105,7 +119,7 @@ export class Edit {
     }
     if (!polys) return;
     this.gone.add(t);
-    for (const q of polys) emit(q, t, this.kept);
+    this.left.set(t, polys);
   }
 }
 
@@ -124,10 +138,60 @@ export function beside(src: THREE.Mesh, g: THREE.BufferGeometry, name: string, t
 
 export function apply(E: Edit, undo: (() => void)[]) {
   if (!E.gone.size) return;
-  const { mesh, g } = E.src, was = mesh.geometry, now = whole(rest(g, E.gone), g);
-  mesh.geometry = now;
-  undo.push(() => { if (mesh.geometry === now) mesh.geometry = was; });
-  if (E.kept.length) hang(mesh, beside(mesh, whole(piece(g, [], E.kept), g), `${mesh.name}:kept`, {}), undo);
+  const { mesh, g } = E.src, kept = E.kept, all = kept.length ? whole(piece(g, [], kept), g) : null;
+  const side = all && hang(mesh, beside(mesh, all, `${mesh.name}:kept`, { cutRest: true }), []);
+  const show = (taken: ReadonlySet<number>) => {
+    if (!side || !all) return;
+    const off = new Set<number>();
+    for (let i = 0; i < kept.length; i += 3) if (taken.has(kept[i].t)) off.add(i / 3);
+    const now = off.size ? rest(all, off) : all;
+    for (const [k, a] of Object.entries(shared.get(g) ?? {})) now.setAttribute(k, a);
+    roots.set(now, all);
+    side.geometry = now;
+  };
+  show(cutOver(mesh, g, E.gone, undo, show));
+  if (side) undo.push(() => { side.removeFromParent(); all!.dispose(); if ((side as Any).isInstancedMesh) (side as THREE.InstancedMesh).dispose(); });
+}
+
+const NONE: ReadonlySet<number> = new Set();
+const undone = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const back = (g: THREE.BufferGeometry) => { for (let h = undone.get(g); h; h = undone.get(g)) g = h; return g; };
+const keeping = new Set<() => void>();
+const roots = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+
+export function keepCuts() { for (const k of keeping) k(); }
+
+export function cutOver(mesh: THREE.Mesh, g: THREE.BufferGeometry, gone: ReadonlySet<number>, undo: (() => void)[], show?: (taken: ReadonlySet<number>) => void): Set<number> {
+  const base = sharedOf.get(g) ?? g, root = roots.get(base) ?? base;
+  const under = trisOf(root, base, gone) ?? new Map([...gone].map((t) => [t, t]));
+  const fromRoot = new Set(under.values());
+  let was = mesh.geometry, now = was;
+  const put = () => {
+    was = mesh.geometry;
+    const over = goneIn(root, was, fromRoot);
+    if (over && was !== base) now = rest(was, over.gone);
+    else now = whole(rest(g, gone), g);
+    mesh.geometry = now;
+    roots.set(now, root);
+    const taken = new Set<number>();
+    if (over?.taken.size) for (const [t, o] of under) if (over.taken.has(o)) taken.add(t);
+    return taken;
+  };
+  const taken = put();
+  const keep = () => {
+    follow(now);
+    if (goneIn(now, mesh.geometry, NONE)) { follow(mesh.geometry); return; }
+    if (!goneIn(root, mesh.geometry, NONE)) return;
+    const again = put();
+    show?.(again);
+  };
+  keeping.add(keep);
+  undo.push(() => {
+    keeping.delete(keep);
+    undone.set(now, was);
+    if (mesh.geometry === now) mesh.geometry = back(was);
+  });
+  return taken;
 }
 
 export function hang(src: THREE.Object3D, m: THREE.Mesh, undo: (() => void)[]) {

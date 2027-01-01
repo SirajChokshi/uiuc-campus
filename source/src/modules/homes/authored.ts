@@ -46,6 +46,16 @@ const surfaceOf = (m: string | undefined, kind: string, def: Surface): Surface =
 };
 const snap = (a: number): Face => (['n', 'w', 's', 'e'] as Face[])[((Math.round(a / (Math.PI / 2)) % 4) + 4) % 4];
 
+function joined(gaps: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [a, b] of [...gaps].sort((m, n) => m[0] - n[0])) {
+    const last = out[out.length - 1];
+    if (last && a < last[1]) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}
+
 export function authoredPlan(base: Plan, floor: Floor, rooms: Room[], spawn?: XZ): { plan: Plan; f: Frame2 } | null {
   const furn = rooms.flatMap((r) => (Array.isArray(r.furniture) ? r.furniture : []));
   if (furn.length < 4) return null;
@@ -76,7 +86,7 @@ export function authoredPlan(base: Plan, floor: Floor, rooms: Room[], spawn?: XZ
   const addWall = (horiz: boolean, c: number, a: number, b: number) => {
     if (c < 0.3 || c > (horiz ? f.d : f.w) - 0.3) return;
     if (walls.some((w) => (horiz ? Math.abs(w.z0 - c) < 0.3 && w.z0 === w.z1 && w.x0 < b - 0.1 && w.x1 > a + 0.1 : Math.abs(w.x0 - c) < 0.3 && w.x0 === w.x1 && w.z0 < b - 0.1 && w.z1 > a + 0.1))) return;
-    const gaps = inner.filter((o) => Math.abs(o.p[horiz ? 1 : 0] - c) < 0.5 && o.p[horiz ? 0 : 1] > a && o.p[horiz ? 0 : 1] < b).map((o): [number, number] => [o.p[horiz ? 0 : 1] - o.w / 2, o.p[horiz ? 0 : 1] + o.w / 2]);
+    const gaps = joined(inner.filter((o) => Math.abs(o.p[horiz ? 1 : 0] - c) < 0.5 && o.p[horiz ? 0 : 1] > a && o.p[horiz ? 0 : 1] < b).map((o): [number, number] => [o.p[horiz ? 0 : 1] - o.w / 2, o.p[horiz ? 0 : 1] + o.w / 2]));
     if (!gaps.length && !inner.length) gaps.push([(a + b) / 2 - 0.5, (a + b) / 2 + 0.5]);
     walls.push(horiz ? { x0: a, x1: b, z0: c, z1: c, gaps } : { x0: c, x1: c, z0: a, z1: b, gaps });
   };

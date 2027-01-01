@@ -16,7 +16,7 @@ function next() {
 }
 
 ctx.onmessage = ({ data }: MessageEvent<PoolAsk>) => {
-  if (data.most) most = data.most;
+  if (data.most) { most = data.most; ctx.postMessage({ id: 0, up: true } satisfies PoolTell); }
   if (data.jobs) { if (data.first) line.unshift(...data.jobs); else line.push(...data.jobs); }
   next();
 };

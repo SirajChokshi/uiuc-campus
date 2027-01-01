@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu';
 import type { Steps } from '../hero-pace.ts';
-import { piece, rest } from './walkin-leaf-cut.ts';
+import { piece } from './walkin-leaf-cut.ts';
 import { emptyBox, gather, grow, join, localOf, partsOf, sourcesNear, worldOf, type Box, type Frame, type Part, type Source } from './walkin-leaf-near.ts';
-import { beside, hang, type Vol } from './walkin-dh-union-mesh.ts';
+import { beside, cutOver, hang, type Vol } from './walkin-dh-union-mesh.ts';
 
 export interface Soup { v: Float32Array; i: Uint32Array; boxes?: { c: { x: number; y: number; z: number }; s: { x: number; y: number; z: number }; yaw: number }[];   fixed?: boolean }
 
@@ -146,11 +146,7 @@ export function setAside(parts: Part[], f: Frame, [ds, da]: [number, number], ta
   for (const [S, tris] of by) {
     const taken = take(S, tris);
     later.push(() => {
-      if (!taken) {
-        const was = S.mesh.geometry, now = rest(S.g, new Set(tris));
-        S.mesh.geometry = now;
-        undo.push(() => { if (S.mesh.geometry === now) S.mesh.geometry = was; });
-      }
+      if (!taken) cutOver(S.mesh, S.g, new Set(tris), undo);
       const m = beside(S.mesh, piece(S.g, tris), `${S.mesh.name}:aside`, { walkinRest: true });
       const up = S.mesh.parent!.matrixWorld, inv = up.clone().invert();
       const d = new THREE.Vector3(o.x, 0, o.z).applyMatrix4(inv).sub(new THREE.Vector3().applyMatrix4(inv));

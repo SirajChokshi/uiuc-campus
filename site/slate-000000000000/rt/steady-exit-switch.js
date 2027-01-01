@@ -8,6 +8,7 @@
 import { coverIndex } from './steady-cover-index.js';
 import { oddPieces, resume } from './near-switch.js';
 import { STEPS, boxesOf, stepping } from './steady-exit-steps.js';
+import { keptSwitch } from './steady-exit-kept.js';
 
 /** Seconds a switch in view takes. */
 export const SECS = 0.5;
@@ -85,8 +86,8 @@ export function softLandmarks(app, R, apply, handles) {
 
   const baked = new Map(), odds = oddPieces();
   const add = R.addPiece;
-  R.addPiece = function (piece, o) {
-    const id = add.call(this, piece, o);
+  R.addPiece = function (piece, o, ...rest) {
+    const id = add.call(this, piece, o, ...rest);
     if (id != null && cells.has(o?.cell)) {
       const P = H.piece(id);
       if (P?.nc) {
@@ -103,21 +104,9 @@ export function softLandmarks(app, R, apply, handles) {
   const whole = (l) => l.cells.every((c) => c.whole && !c.failed && !unbuilt?.(c.id));
   const piecesOf = (l) => l.cells.flatMap((c) => c.pieces);
 
-  /** Writes the bands of a piece. `on(k)` tells which side of the switch cluster k takes. */
-  function paint(p, near, far, pick) {
-    const { P } = p, f = P.cf;
-    let lo = P.nc, hi = -1;
-    for (let k = 0; k < P.nc; k++) {
-      const n = pick ? pick(k, 0) : near, e = pick ? pick(k, 1) : far, t = k * 16;
-      if (f[t + 8] === n && f[t + 9] === e) continue;
-      f[t + 8] = n; f[t + 9] = e;
-      if (k < lo) lo = k;
-      hi = k;
-    }
-    if (hi < 0) return;
-    G.clusters(P.ca, P.rec, lo, hi - lo + 1);
-    st.writes++;
-  }
+  const told = !!app.coverInner?.tellsWrites;
+  const kept = keptSwitch({ list, G, H, st, restore, told });
+  const paint = kept.paint;
 
   function* prepare(h) {
     const s = h.sw, fine = s.fineL, coarse = s.coarseL;
@@ -147,19 +136,23 @@ export function softLandmarks(app, R, apply, handles) {
   function show(h, force) {
     const s = h.sw, k = Math.round(s.p * STEPS);
     if (!force && k === s.k) return;
+    if (h.kept) {
+      kept.end(h);
+      if (k === s.k && s.edge === s.keptEdge) return;
+    }
     if (k > 0 && k < STEPS && !s.cut) work(h, Infinity);
     const outer = Math.fround(s.edge + OUT + 4);
-    const fineEdge = (j) => (j < k ? outer : 0);
     for (const p of s.fineL) {
       if (k === 0 || k === STEPS) paint(p, 0, k ? outer : 0);
-      else paint(p, 0, 0, (j, side) => (side ? fineEdge(p.s[j]) : 0));
+      else kept.steps(p, k, outer, 1, 0);
     }
     for (const p of s.coarseL) {
       const far = Math.max(p.f, outer);
       if (k === 0 || k === STEPS) paint(p, k ? outer : 0, far);
-      else paint(p, 0, 0, (j, side) => (side ? far : fineEdge(p.s[j])));
+      else kept.steps(p, k, outer, 0, far);
     }
     for (const c of h.shadows) for (const p of c.pieces) if (p.f === s.edge) paint(p, p.n, k > 0 ? outer : p.f);
+    s.keptEdge = s.edge;
     if (s.k >= 0 && k !== s.k && s.seen) st.worst = Math.max(st.worst, Math.abs(k - s.k) / STEPS);
     if ((k === 0 || k === STEPS) && s.k !== k && s.k >= 0) G.redraw(h.box.slice(0, 3), h.box.slice(3));
     s.k = k;
@@ -173,6 +166,7 @@ export function softLandmarks(app, R, apply, handles) {
   function settle(h) {
     const [a, b] = h.levels;
     h.odd = odds.left(h, (id) => !!H.piece(id));
+    if (h.kept && (h.odd || !b || !whole(a) || !whole(b) || !kept.keeps(h))) kept.back(h);
     if (!b) return;
     if (h.odd || !whole(a) || !whole(b)) {
       h.sw = null;
@@ -241,48 +235,68 @@ export function softLandmarks(app, R, apply, handles) {
     for (const l of h.levels) for (const o of l.cells) for (const p of o.pieces) { p.n = p.P.cf[8]; p.f = p.P.cf[9]; }
     for (const o of h.shadows) for (const p of o.pieces) { p.n = p.P.cf[8]; p.f = p.P.cf[9]; }
   };
-  const around = (go) => {
-    for (const h of list) if (h.sw?.ready) restore(h);
-    const out = go();
-    for (const h of list) {
-      read(h);
-      if (h.sw && (!whole(h.levels[0]) || !whole(h.levels[1]))) h.sw = null;
-      settle(h);
-    }
+  const around = (go, lazy) => {
+    const keep = told && (lazy === true || go.tells === true) && !kept.inside;
+    if (!keep && kept.inside) kept.backAll();
+    const was = kept.inside;
+    kept.begin(keep);
+    let out;
+    try {
+      out = go();
+      if (!keep && told) for (const h of list) kept.lost(h);
+      for (const h of list) {
+        if (kept.keeps(h)) kept.read(h); else read(h);
+        if (h.sw && (!whole(h.levels[0]) || !whole(h.levels[1]))) { kept.back(h); h.sw = null; }
+        settle(h);
+      }
+    } finally { kept.finish(keep, was); }
     return out;
   };
   app.steadyExit = {
     stats: () => ({ seen: st.seen, unseen: st.unseen, switchWrites: st.writes, switchMs: +(st.ms / Math.max(1, st.frames)).toFixed(4), switchMaxMs: +st.maxMs.toFixed(2), prepMs: +st.prepMs.toFixed(2), worst: st.worst, log: st.log }),
     around,
+    writes: kept.writes,
+    reads: kept.reads,
     state: (name) => list.find((h) => h.name === name)?.sw ?? null,
   };
 
-  const run = (c) => {
+  const run = (c, ...rest) => {
     const cell = c.op === 'cell' || c.op === 'uncell' ? cells.get(c.id) : null;
-    if (!cell) return apply(c);
+    if (!cell) return apply(c, ...rest);
     const h = cell.h;
-    const had = handles[c.id]?.length ?? 0;
     // An inner wrapper reads and writes the bands of the whole landmark.
+    if (kept.inside) kept.backAll();
+    if (told) kept.hold();
+    try { return move(c, cell, h, rest); } finally { if (told) kept.release(); }
+  };
+  function move(c, cell, h, rest) {
+    const had = handles[c.id]?.length ?? 0;
+    let out;
     if (h.sw?.ready) restore(h);
+    h.stale = true;
     if (c.op === 'uncell') {
-      apply(c);
+      out = apply(c, ...rest);
+      for (const p of cell.pieces) kept.gone(p);
       cell.pieces = []; cell.whole = cell.failed = false;
       if (cell.l && h.levels.indexOf(cell.l) < 2) h.sw = null;
     } else {
-      apply(c);
+      out = apply(c, ...rest);
       const hs = handles[c.id] ?? [];
       if (hs.length > had) {
         const id = hs[hs.length - 1], p = baked.get(id);
         baked.delete(id);
-        if (p) { cell.pieces.push(p); if (cell.l) { cell.l.near = p.near; cell.l.far = p.far; } }
+        if (p) { kept.added(h, id, p); cell.pieces.push(p); if (cell.l) { cell.l.near = p.near; cell.l.far = p.far; } }
         else if (p === null) h.odd = true;
         else if (!unbuilt || !H.piece(hs[hs.length - 1])) cell.failed = true;
       } else cell.failed = true;
       if (!c.more) cell.whole = true;
     }
+    kept.lost(h);
     read(h);
     settle(h);
-  };
+    h.stale = false;
+    return out;
+  }
   run.failed = apply.failed;
   return run;
 }

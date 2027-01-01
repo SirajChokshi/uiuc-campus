@@ -5,14 +5,14 @@ import { mayLeave } from '../hillclimb/start/stimg-decode.ts';
 
 interface Job { id: number; blob: Blob; o: ImageBitmapOptions }
 export interface PoolAsk { most?: number; jobs?: Job[]; first?: boolean }
-export interface PoolTell { id: number; img?: ImageBitmap }
+export interface PoolTell { id: number; img?: ImageBitmap; up?: boolean }
 
-export const TRIP_DECODE = { most: 12, workers: 3, here: 8, patience: 15000 };
-export const tripDecodeStats = { away: 0, here: 0 };
+export const TRIP_DECODE = { most: 12, workers: 3, here: 8, patience: 15000, start: 400 };
+export const tripDecodeStats = { away: 0, here: 0, unstarted: 0 };
 
 export const canPool = () => typeof Worker !== 'undefined' && /Chrome\/\d+/.test(globalThis.navigator?.userAgent ?? '') && mayLeave(globalThis.createImageBitmap);
 
-interface Hand { w: Worker; jobs: Map<number, (img: ImageBitmap | null) => void>; weight: number; fresh: Job[]; quiet?: () => void }
+interface Hand { w: Worker; jobs: Map<number, (img: ImageBitmap | null) => void>; weight: number; fresh: Job[]; quiet?: () => void; up: boolean; late: boolean; starting?: () => void }
 
 export class TripPool {
   private spawn: (() => Worker) | null;
@@ -27,8 +27,10 @@ export class TripPool {
     const cores = globalThis.navigator?.hardwareConcurrency || 4, n = Math.max(1, Math.min(TRIP_DECODE.workers, cores >> 1));
     try {
       for (let i = 0; i < n; i++) {
-        const h: Hand = { w: this.spawn(), jobs: new Map(), weight: 0, fresh: [] };
-        h.w.onmessage = ({ data: { id, img } }: MessageEvent<PoolTell>) => {
+        const h: Hand = { w: this.spawn(), jobs: new Map(), weight: 0, fresh: [], up: false, late: false };
+        h.w.onmessage = ({ data: { id, img, up } }: MessageEvent<PoolTell>) => {
+          if (!h.up) { h.up = true; h.late = false; h.starting?.(); h.starting = undefined; }
+          if (up) return;
           const done = h.jobs.get(id);
           h.jobs.delete(id);
           this.watch(h);
@@ -48,10 +50,22 @@ export class TripPool {
     h.quiet = h.jobs.size ? awakeTimeout(() => this.fail(), TRIP_DECODE.patience) : undefined;
   }
 
+  private unstarted(h: Hand) {
+    if (h.up || h.starting) return;
+    h.starting = awakeTimeout(() => {
+      h.starting = undefined;
+      h.late = true; h.fresh = []; h.weight = 0;
+      const left = [...h.jobs.values()]; h.jobs.clear();
+      this.watch(h);
+      tripDecodeStats.unstarted += left.length;
+      for (const done of left) done(null);
+    }, TRIP_DECODE.start);
+  }
+
   private fail() {
     this.spawn = null;
     for (const h of this.hands.splice(0)) {
-      h.quiet?.(); h.w.terminate();
+      h.quiet?.(); h.starting?.(); h.w.terminate();
       const left = [...h.jobs.values()]; h.jobs.clear();
       for (const done of left) done(null);
     }
@@ -59,13 +73,14 @@ export class TripPool {
 
   decode(blob: Blob, o: ImageBitmapOptions, first = false): Promise<ImageBitmap | null> {
     this.warm();
-    const h = this.hands.reduce<Hand | null>((a, b) => (!a || b.weight < a.weight ? b : a), null);
+    const h = this.hands.reduce<Hand | null>((a, b) => (b.late || (a && (a.up !== b.up ? a.up : a.weight <= b.weight)) ? a : b), null);
     if (!h) return Promise.resolve(null);
     return new Promise((ok) => {
       const id = this.next++, weight = blob.size + 16384;
       h.weight += weight;
       h.jobs.set(id, (img) => { h.weight -= weight; ok(img); });
       if (!h.quiet) this.watch(h);
+      this.unstarted(h);
       if (first) { try { h.w.postMessage({ jobs: [{ id, blob, o }], first } satisfies PoolAsk); } catch { this.fail(); } return; }
       h.fresh.push({ id, blob, o });
       if (!this.flushing) {
@@ -89,10 +104,12 @@ export function usePool(p: TripPool | null) { pool = p; }
 export const tripDecode = (blob: Blob, o: ImageBitmapOptions) => pooled(blob, o, false);
 export const tripDecodeFirst = (blob: Blob, o: ImageBitmapOptions) => pooled(blob, o, true);
 async function pooled(blob: Blob, o: ImageBitmapOptions, first: boolean): Promise<ImageBitmap> {
-  const img = await tripPool()?.decode(blob, o, first);
+  const pool = tripPool(), img = await pool?.decode(blob, o, first);
   if (img) { tripDecodeStats.away++; return img; }
   tripDecodeStats.here++;
-  return createImageBitmap(blob, o);
+  if (!pool?.able) return createImageBitmap(blob, o);
+  if (running >= TRIP_DECODE.here) await new Promise<void>((r) => line.push(r)); else running++;
+  try { return await createImageBitmap(blob, o); } finally { const go = line.shift(); if (go) go(); else running--; }
 }
 
 

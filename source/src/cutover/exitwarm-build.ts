@@ -81,6 +81,8 @@ export class Builder {
   made(p: Any) { return this.own.has(p); }
   fit(p: Any): Fit | undefined { return this.fits.get(p); }
 
+  asks: ((p: Any) => void) | null = null;
+
   within<T>(v: IndoorView, found: (p: Any, tag: number) => void, f: (one: (m: Any, tag: number) => boolean) => T): T {
     const r = this.r, N = r._nodes, P = r._pipelines, be = r.backend, all: Set<Any> = r._objects._renderObjects, S = this.stats;
     const lit = v.lights.getLights().slice();
@@ -92,17 +94,39 @@ export class Builder {
     try {
       r._handleObjectFunction = (o: Any, mat: Any, s: Any, cam: Any, lights: Any, group: Any, clip: Any, pass: Any) => {
         if (failed) return;
-        let ro: Any;
+        let ro: Any, deferred: Any = null, kept = false;
         try {
           const n = all.size, got = r._objects.get(o, mat, s, cam, lights, r._currentRenderContext, clip, pass);
-          if (all.size === n) { if (got.pipeline) tell(got.pipeline); return; }
-          ro = got;
+          if (all.size === n) {
+            if (got.pipeline) { this.asks?.(got.pipeline); tell(got.pipeline); return; }
+            if (!this.asks) return;
+            deferred = got;
+          } else ro = got;
         } catch (e) { failed = e; return; }
+        if (deferred) {
+          try {
+            deferred.drawRange = o.geometry.drawRange; deferred.group = group;
+            deferred.getNodeBuilderState();
+            const L = be.bindingUtils, lent = (deferred.getBindings() as Any[]).filter((g) => !be.get(g).layout), list: Promise<unknown>[] = [];
+            let p: Any;
+            try {
+              for (const g of lent) L.createBindingsLayout(g);
+              p = P.getForRender(deferred, list);
+            } finally { for (const g of lent) L.deleteBindGroupData(g); }
+            if (!p) return;
+            if (!this.fits.has(p)) { const U = be.utils, rc = r._currentRenderContext; this.fits.set(p, { colors: Array.from(U.getCurrentColorFormats(rc)), depth: U.getCurrentDepthStencilFormat(rc) || undefined, samples: U.getSampleCountRenderContext(rc) || 1 }); }
+            this.asks!(p);
+            if (!list.length) { tell(p); return; }
+            fresh = true; S.made++;
+            this.sent(p, list); tell(p);
+          } catch (e) { failed = e; }
+          return;
+        }
         try {
           const key = N.getForRenderCacheKey(ro), rc = r._currentRenderContext;
           const id = `${key}|${rc.buildKey}|${mat.side}|${mat.transparent}|${mat.blending}|${mat.blendSrc}|${mat.blendDst}|${mat.depthWrite}|${mat.depthTest}|${mat.alphaToCoverage}|${o.matrixWorld.determinant() < 0}`;
           const had = this.kinds.get(id), known = N.nodeBuilderCache.has(key);
-          if (had && known && P.caches?.get(had.cacheKey) === had) { tell(had); return; }
+          if (!this.asks && had && known && P.caches?.get(had.cacheKey) === had) { tell(had); return; }
           ro.drawRange = o.geometry.drawRange; ro.group = group;
           const t0 = performance.now(), st = ro.getNodeBuilderState();
           if (N.nodeBuilderCache.get(key) === st && !st.inlight) { st.inlight = true; st.usedTimes++; }
@@ -115,18 +139,18 @@ export class Builder {
           } finally { for (const g of lent) L.deleteBindGroupData(g); }
           if (!known) { const took = performance.now() - t0; fresh = true; S.built++; S.ms += Math.round(took); S.worst = Math.max(S.worst, Math.round(took)); }
           if (!p) return;
+          if (this.asks) { kept = true; this.asks(p); }
           this.kinds.set(id, p);
           if (!this.fits.has(p)) { const U = be.utils; this.fits.set(p, { colors: Array.from(U.getCurrentColorFormats(rc)), depth: U.getCurrentDepthStencilFormat(rc) || undefined, samples: U.getSampleCountRenderContext(rc) || 1 }); }
           if (!list.length) { tell(p); return; }
           fresh = true; S.made++;
-          const j: Promise<unknown> = Promise.all(list);
-          this.jobs.set(p, j); this.own.add(p); tell(p);
-          const over: Promise<unknown> = j.catch(() => {}).then(() => null).then(() => { this.jobs.delete(p); this.flight.delete(over); });
-          this.flight.add(over);
+          this.sent(p, list); tell(p);
         } catch (e) { failed = e; } finally {
-          const binds = r._bindings, unbind = binds.deleteForRender;
-          binds.deleteForRender = (x: Any) => binds.delete(x);
-          try { ro.dispose(); } catch (e) { failed ??= e; } finally { binds.deleteForRender = unbind; }
+          if (!kept) {
+            const binds = r._bindings, unbind = binds.deleteForRender;
+            binds.deleteForRender = (x: Any) => binds.delete(x);
+            try { ro.dispose(); } catch (e) { failed ??= e; } finally { binds.deleteForRender = unbind; }
+          }
         }
       };
       return f((m, t) => {
@@ -136,5 +160,12 @@ export class Builder {
         return fresh;
       });
     } finally { r._finishPreCompile(); v.lights.setLights(lit); }
+  }
+
+  private sent(p: Any, list: Promise<unknown>[]) {
+    const j: Promise<unknown> = Promise.all(list);
+    this.jobs.set(p, j); this.own.add(p);
+    const over: Promise<unknown> = j.catch(() => {}).then(() => null).then(() => { this.jobs.delete(p); this.flight.delete(over); });
+    this.flight.add(over);
   }
 }

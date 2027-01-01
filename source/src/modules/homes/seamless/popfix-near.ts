@@ -1,10 +1,10 @@
 
 
 
-import { beyondSettle } from '../../../core/seamless/popfix-near-wait.ts';
+import { beyondSettle, wholeSettle } from '../../../core/seamless/popfix-near-wait.ts';
 import { nearHomeStats } from './near-homes.ts';
 
-export const NEARBY = { reach: 100, most: 15000, lead: 1000 };
+export const NEARBY = { reach: 100, most: 25000, lead: 1000 };
 
 const ears = new Set<(x: number, z: number) => void>();
 export const onNear = (f: (x: number, z: number) => void) => { ears.add(f); return () => { ears.delete(f); }; };
@@ -58,8 +58,16 @@ export class Nearby {
     const mid = h.has(i) ? i : Math.max(1, i);
     const hold: Hold = (this.hold = { x, z, mid, want: i, until: this.now() + NEARBY.most, over });
     this.late = -1; this.lost = false;
+    const there = () => { for (let k = 0; k <= last; k++) if (h.has(k)) return true; return false; };
+    const coarse = h.load(last).catch(() => {});
     const got = h.load(mid).catch(() => {});
-    void h.load(last).catch(() => {});
+    const whole = () => { if (this.hold === hold && this.at && there()) { h.stream(x, z); h.end(); } };
+    const any = new Promise<void>((ok) => {
+      const came = () => { if (there()) { whole(); ok(); } };
+      void coarse.then(came); void got.then(came);
+      void Promise.all([coarse, got]).then(() => ok());
+    });
+    wholeSettle(Promise.race([any, ended]), there);
     beyondSettle(Promise.race([got, ended]));
     h.stream(x, z);
     if (h.has(mid)) h.end();
@@ -76,7 +84,7 @@ export class Nearby {
         if (this.hold === hold && this.at && h.has(0)) { h.stream(x, z); h.end(); }
       }, () => h.fine?.(false));
     };
-    if (h.fine && mid === 1 && i === 0) { const t = setTimeout(begin, NEARBY.lead); (t as { unref?: () => void }).unref?.(); }
+    if (h.fine && mid === 1 && i === 0) { const t = setTimeout(() => void any.then(begin), NEARBY.lead); (t as { unref?: () => void }).unref?.(); }
     void got.then(() => {
       if (this.hold === hold && this.at) {
         h.end();

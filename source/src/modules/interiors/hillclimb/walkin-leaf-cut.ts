@@ -90,6 +90,7 @@ export function piece(g: THREE.BufferGeometry, tris: readonly number[], cut: rea
 }
 
 export function rest(g: THREE.BufferGeometry, gone: ReadonlySet<number>): THREE.BufferGeometry {
+  follow(g);
   const ix = g.index?.array, n = triCount(g), P = g.attributes.position;
   const A = ix ? (ix.constructor as ArrOf) : P.count > 65535 ? Uint32Array : Uint16Array;
   const arr = new A((n - gone.size) * 3), order = Int32Array.from(gone).sort();
@@ -98,7 +99,7 @@ export function rest(g: THREE.BufferGeometry, gone: ReadonlySet<number>): THREE.
   out.name = g.name; out.userData = g.userData;
   for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a);
   out.setIndex(new THREE.BufferAttribute(arr, 1));
-  if (g.index) rests.set(out, { src: g.index, order, n, seen: g.index.version });
+  rests.set(out.index!, { src: g.index ?? null, order, n, seen: g.index?.version ?? 0, own: out.index!.version, copied: ix ? arr.slice() : null });
   if (!g.boundingSphere) g.computeBoundingSphere();
   out.boundingSphere = g.boundingSphere; out.boundingBox = g.boundingBox;
   return out;
@@ -113,14 +114,59 @@ function fill(arr: Arr, ix: ArrayLike<number> | null | undefined, n: number, ord
   for (let i = 0; i < order.length; i++) { run(order[i]); from = order[i] + 1; }
   run(n);
 }
-const rests = new WeakMap<THREE.BufferGeometry, { src: THREE.BufferAttribute; order: Int32Array; n: number; seen: number }>();
+interface Rest { src: THREE.BufferAttribute | null; order: Int32Array; n: number; seen: number; own: number; copied: Arr | null }
+const rests = new WeakMap<THREE.BufferAttribute, Rest>();
 
-export function follow(g: THREE.BufferGeometry) {
-  const r = rests.get(g);
-  if (!r || r.src.version === r.seen || !r.src.array?.length) return;
+export function follow(g: THREE.BufferGeometry) { if (g.index) followIndex(g.index); }
+
+function followIndex(ix: THREE.BufferAttribute) {
+  const r = rests.get(ix);
+  if (!r?.src || !r.copied) return;
+  followIndex(r.src);
+  if (r.src.version === r.seen || !r.src.array?.length) return;
   r.seen = r.src.version;
-  fill(g.index!.array, r.src.array, r.n, r.order);
-  g.index!.needsUpdate = true;
+  const I = ix.array as Arr, was = r.copied, later: number[] = [];
+  if (ix.version !== r.own) for (let i = 0; i + 2 < I.length; i += 3) if (I[i] !== was[i] || I[i + 1] !== was[i + 1] || I[i + 2] !== was[i + 2]) later.push(i, I[i], I[i + 1], I[i + 2]);
+  fill(was, r.src.array, r.n, r.order);
+  I.set(was);
+  for (let k = 0; k < later.length; k += 4) { const i = later[k]; I[i] = later[k + 1]; I[i + 1] = later[k + 2]; I[i + 2] = later[k + 3]; }
+  ix.clearUpdateRanges(); ix.needsUpdate = true;
+  r.own = later.length ? -1 : ix.version;
+}
+
+export function goneIn(g: THREE.BufferGeometry, top: THREE.BufferGeometry, gone: ReadonlySet<number>): { gone: Set<number>; taken: Set<number> } | null {
+  const chain: Rest[] = [], from = g.index ?? null;
+  for (let ix = top.index ?? null; ix !== from;) {
+    const r = ix ? rests.get(ix) : undefined;
+    if (!r) return null;
+    chain.push(r);
+    ix = r.src;
+  }
+  let now = new Set(gone);
+  const taken = new Set<number>();
+  let back = new Map([...gone].map((t) => [t, t]));
+  for (const r of chain.reverse()) {
+    const next = new Set<number>(), nextBack = new Map<number, number>(), sorted = [...now].sort((a, b) => a - b);
+    let k = 0;
+    for (const t of sorted) {
+      while (k < r.order.length && r.order[k] < t) k++;
+      const o = back.get(t)!;
+      if (r.order[k] === t) taken.add(o); else { next.add(t - k); nextBack.set(t - k, o); }
+    }
+    now = next; back = nextBack;
+  }
+  return { gone: now, taken };
+}
+
+export function trisOf(g: THREE.BufferGeometry, top: THREE.BufferGeometry, tris: ReadonlySet<number>): Map<number, number> | null {
+  const out = new Map([...tris].map((t) => [t, t]));
+  for (let ix = top.index ?? null; ix !== (g.index ?? null);) {
+    const r = ix ? rests.get(ix) : undefined;
+    if (!r) return null;
+    for (const [k, t] of out) { let o = t; for (const q of r.order) { if (q > o) break; o++; } out.set(k, o); }
+    ix = r.src;
+  }
+  return out;
 }
 
 export function dropRest(g: THREE.BufferGeometry) {
