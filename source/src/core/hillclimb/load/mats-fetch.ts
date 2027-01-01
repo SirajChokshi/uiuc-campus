@@ -1,4 +1,5 @@
 
+import type { AwayRef } from '../../pack-away.ts';
 import type { AheadHost } from './ldnet-ahead.ts';
 
 const GAP = 96 * 1024, RUN = 4 * 1024 * 1024;
@@ -6,7 +7,7 @@ const GAP = 96 * 1024, RUN = 4 * 1024 * 1024;
 export interface Run { pack: number; start: number; end: number; files: Set<number>; rank: number }
 export interface Part { run: number; at: number; len: number }
 export interface Batch {
-  runs: { url: string; start: number; end: number }[];
+  runs: { url: string; start: number; end: number; away?: AwayRef }[];
   part(path: string): Part | undefined;
   land(run: number, buf?: ArrayBuffer | null): void;
   drop(): void;
@@ -59,7 +60,7 @@ export function openBatch(paths: Iterable<string>): Batch | null {
     l(buf ?? undefined);
   };
   return {
-    runs: runs.map((r) => ({ url: h.url(r.pack), start: r.start, end: r.end })),
+    runs: runs.map((r) => { const away = h.away?.(r.pack), run = { url: h.url(r.pack), start: r.start, end: r.end }; return away ? { ...run, away } : run; }),
     part(path) {
       if (!Object.hasOwn(h.index, path)) return undefined;
       const [pack, off, len] = h.index[path], run = runs.findIndex((r) => r.pack === pack && r.files.has(off));

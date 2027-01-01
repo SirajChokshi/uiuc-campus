@@ -1,6 +1,7 @@
 
 import { awakeNow } from './awake.ts';
 import { patientFetch } from './net.ts';
+import { awayFetch, type Away } from './pack-away.ts';
 import { readBody, watching } from './progress.ts';
 import { setSignedOut, waitingPlayer } from './signin.ts';
 import { StallError } from './stall.ts';
@@ -37,6 +38,7 @@ export class PackAuth {
   private out: { back: Promise<void>; open: () => void; since: number } | null = null;
   private asking?: Promise<Verdict>;
   private calmUntil = -Infinity;
+  away?: Away;
 
   served(url: string) { this.good = url; }
 
@@ -46,7 +48,9 @@ export class PackAuth {
   }
 
   async fetch(url: string, range: string, signal?: AbortSignal, fresh = false): Promise<Response> {
-    const r = await patientFetch(url, { headers: { Range: range }, ...(signal && { signal }), ...(fresh && { cache: 'reload' as RequestCache }) }, () => this.lapsed());
+    const init: RequestInit = { headers: { Range: range }, ...(signal && { signal }), ...(fresh && { cache: 'reload' as RequestCache }) };
+    const to = this.away?.to(url);
+    const r = await (to ? awayFetch((u, o) => patientFetch(u, o, () => this.lapsed()), to, init) : patientFetch(url, init, () => this.lapsed()));
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r;
   }
@@ -65,7 +69,7 @@ export class PackAuth {
     return b;
   }
 
-  private arrived(url: string) { this.good = url; this.out?.open(); }
+  private arrived(url: string) { this.good = url; if (this.out && !this.away?.to(url)) this.out.open(); }
 
   async waited(e: unknown, signal?: AbortSignal) {
     if (!suspect(e) || signal?.aborted || !(await this.lapsed())) return false;
@@ -74,10 +78,11 @@ export class PackAuth {
 
   private async lapsed() {
     if (this.out) return awakeNow() - this.out.since < AUTH.hold;
-    if (!this.good || awakeNow() < this.calmUntil) return false;
-    this.asking ??= this.ask(this.good).then((v) => {
+    const probe = this.away ? this.away.manifest : this.good;
+    if (!probe || awakeNow() < this.calmUntil) return false;
+    this.asking ??= this.ask(probe).then((v) => {
       this.asking = undefined;
-      if (v === 'out') this.signOut(this.good!); else this.calmUntil = awakeNow() + AUTH.calm;
+      if (v === 'out') this.signOut(probe); else this.calmUntil = awakeNow() + AUTH.calm;
       return v;
     });
     return (await this.asking) === 'out';
@@ -119,7 +124,7 @@ export class PackAuth {
       for (let gap = AUTH.probe[0]; this.out === out; gap = Math.min(gap * 2, AUTH.probe[1])) {
         await new Promise<void>((ok) => { const t = setTimeout(ok, gap); (t as { unref?: () => void } | undefined)?.unref?.(); wake = () => { clearTimeout(t); ok(); }; });
         wake = () => {};
-        if (this.out === out && (await this.ask(url)) === 'in') out.open();
+        if (this.out === out && (await this.ask(this.away?.manifest ?? url)) === 'in') out.open();
       }
     })();
   }

@@ -307,7 +307,7 @@ function spotsOf(w){
 	return o ? out.subarray(0, o) : null;
 }
 return [keyOf$1,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
-var __bc4=__bcu("load-plan/roam-plan",5,()=>[],{get CLASSES(){return CLASSES}},"__bck",`const chain$1=(c,plain)=>{
+var __bc4=__bcu("load-plan/roam-plan",5,()=>[takeAway],{get CLASSES(){return CLASSES}},"__bck,takeAway",`const chain$1=(c,plain)=>{
 	let n = 0;
 	for (let e = __bcl.CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
 	return n;
@@ -328,6 +328,7 @@ function locate(table,t){
 	if (l && globalThis.__shipped) return globalThis.__shipped.lib(l[0], l[1] ?? 0, t.len);
 	const p = l && table?.[l[0]];
 	if (!p) return null;
+	if (p[3]) takeAway(table);
 	const inner = l[1] ?? 0, len = t.len > 0 ? t.len : p[2] - inner;
 	return inner >= 0 && len > 0 && inner + len <= p[2] ? [
 		p[0],
@@ -1061,6 +1062,7 @@ const tally = () => ({
 	peak: 0
 });
 async function range(get, url, lo, len, fresh, stats) {
+	if (url.includes("#")) [get, url] = awayRange(get, url);
 	for (let i = 0;; i++) {
 		let wait = 200 * (i + 1);
 		try {
@@ -1674,16 +1676,126 @@ function handOver(takes, G = globalThis, S = G.__shipped) {
 function listen(takes = () => false, G = globalThis) {
 	if (typeof G.addEventListener !== "function" || typeof document !== "undefined" || G.__shippedListen) return;
 	G.__shippedListen = true;
-	const inner = G.fetch.bind(G);
+	let inner = G.fetch.bind(G);
+	if (G.fetch.beneath) inner.beneath = G.fetch.beneath;
 	let S = null;
 	G.fetch = (input, init) => S ? S.fetch(input, init) : inner(input, init);
 	G.addEventListener("message", (e) => {
 		if (!e.data?.shipped) return;
 		e.stopImmediatePropagation();
+		inner = awayThrough(e.data.shipped.urls, inner);
 		S = serve(e.data.shipped, inner, tally(), (m) => G.postMessage({ shipFault: m }));
 		G.__shipped = S;
 		handOver(takes, G, S);
 	});
+}
+const AWAY$1 = "https://uiuc-assets.chokshi.org/";
+const AWAY_NAME = /^p-[0-9a-f]{64}\.bin$/, AWAY_SLOT = "id-away-";
+const LOCAL = [
+	"localhost",
+	"127.0.0.1",
+	"[::1]"
+], LOCAL_BASE = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/$/;
+const ONE_RANGE = /^bytes=\d+-\d*$/;
+const localBase = (at) => {
+	const m = typeof at === "string" ? LOCAL_BASE.exec(at) : null;
+	return !!m && +m[1] <= 65535;
+};
+const webAt = (href) => {
+	try {
+		const u = new URL(href ?? ""), o = u.protocol === "blob:" ? new URL(u.origin) : u;
+		return o.protocol === "http:" || o.protocol === "https:" ? o : null;
+	} catch {
+		return null;
+	}
+};
+/** Where away packs are read from. On loopback that is always loopback, and `awayAt` counts only there. */
+function awayBase(awayAt, lib, href = globalThis.location?.href) {
+	const page = webAt(href), u = page ?? webAt(lib);
+	if (u && LOCAL.includes(u.hostname)) return localBase(awayAt) ? awayAt : `${u.origin}/__away/`;
+	if (!page && href === void 0) {
+		if (localBase(awayAt)) return awayAt;
+		throw fault("away packs need a page or a loopback address");
+	}
+	return AWAY$1;
+}
+/** What an away request carries: one Range, and no cookies, referrer or other headers. */
+function awayInit(init) {
+	const out = {
+		mode: "cors",
+		credentials: "omit",
+		referrerPolicy: "no-referrer"
+	};
+	const range = init?.headers ? new Headers(init.headers).get("range") : null;
+	if (range !== null) {
+		if (!ONE_RANGE.test(range)) throw new TypeError("away packs are read one range at a time");
+		out.headers = { range };
+	}
+	if (init?.signal) out.signal = init.signal;
+	if (init?.cache && init.cache !== "only-if-cached") out.cache = init.cache;
+	if (init?.priority) out.priority = init.priority;
+	return out;
+}
+/** A fetch of away packs: `to(url)` gives the away address of a site address, or nothing. */
+function awayGet(get, to) {
+	const wrap = (g) => (input, init) => {
+		const req = typeof Request === "function" && input instanceof Request ? input : null;
+		const at = to(req ? req.url : String(input));
+		if (!at) return g(input, init);
+		let o;
+		try {
+			o = awayInit(req ? {
+				headers: req.headers,
+				signal: req.signal,
+				cache: req.cache,
+				...init
+			} : init);
+		} catch (e) {
+			return Promise.reject(e);
+		}
+		return g(at, o);
+	};
+	return typeof get.beneath === "function" ? get.beneath(wrap) : wrap(get);
+}
+/** The away address of pack `name`. */
+const awayUrl = (name, awayAt, lib) => {
+	if (!AWAY_NAME.test(name)) throw fault("not an away pack");
+	return awayBase(awayAt, lib) + name;
+};
+const awayGets = /* @__PURE__ */ new WeakMap();
+/** `get` with the away packs named in `map` (site address -> away address) translated. One per `get`. */
+function awayUnder(get) {
+	let A = awayGets.get(get);
+	if (!A) {
+		const map = /* @__PURE__ */ new Map();
+		A = {
+			map,
+			get: awayGet(get, (u) => map.get(u) ?? (u.includes(AWAY_SLOT) ? map.get(hrefOf(u, globalThis.location?.href)) : void 0))
+		};
+		awayGets.set(get, A);
+	}
+	return A;
+}
+/** Learns the away pack a table address names and returns its site address. */
+function learn(A, url) {
+	const [at, name, awayAt] = url.split("#");
+	if (!A.map.has(at)) A.map.set(at, awayUrl(name, awayAt, at));
+	return at;
+}
+const marked = (url) => typeof url === "string" && url.includes("#") && url.includes(AWAY_SLOT);
+/** [get, site address] for a read of `url`. */
+function awayRange(get, url) {
+	if (!marked(url)) return [get, url];
+	const A = awayUnder(get);
+	return [A.get, learn(A, url)];
+}
+/** `get` that also sends direct reads of a table's away packs away. */
+function awayThrough(urls, get) {
+	const list = (urls ?? []).filter(marked);
+	if (!list.length) return get;
+	const A = awayUnder(get);
+	for (const u of list) learn(A, u);
+	return A.get;
 }
 // ship-list.js
 /** Worker modules, relative to rt/. Filled in by tools/cutover/boot/bundle.mjs. */
@@ -13211,6 +13323,21 @@ function govern$1(H, B, cfg, opening) {
 }
 govern$1 = landmarks(govern$1);
 const libOf = (a0)=>{return (__bc4.h=1,__bc4.c[2])(a0)};
+const away = /* @__PURE__ */ new Map(), taken = /* @__PURE__ */ new WeakSet();
+let over = null;
+/** Sends this thread's reads of the away packs in `table` where they are kept, whichever reader asks. */
+function takeAway(table, G = globalThis) {
+	if (taken.has(table)) return;
+	taken.add(table);
+	for (const k in table) {
+		const p = table[k];
+		if (p[3]) away.set(p[0], awayUrl(p[3][0], p[3][1], p[0]));
+	}
+	if (away.size && G.fetch !== over) {
+		const inner = G.fetch;
+		G.fetch = over = awayGet((u, o) => inner.call(G, u, o), (u) => away.get(u));
+	}
+}
 /** [address, offset, length] of a texture's range, or null. */
 function locate(a0,a1){return (__bc4.h=1,__bc4.c[3])(a0,a1)}
 new URL("../decode/decode.js", import.meta.url).href, Object.assign(() => {

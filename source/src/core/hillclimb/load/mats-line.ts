@@ -1,8 +1,9 @@
+import { awayRead, type AwayRef } from '../../pack-away.ts';
 import type { Part } from './mats-fetch.ts';
 
 export type Files = [string, ArrayBuffer][];
 export interface Task<J> { id: number; job: J; files: [string, Part | ArrayBuffer][] }
-export interface Lead<J> { runs: { url: string; start: number; end: number }[]; tasks: Task<J>[]; streams: number }
+export interface Lead<J> { runs: { url: string; start: number; end: number; away?: AwayRef }[]; tasks: Task<J>[]; streams: number }
 export type Hand<J> = (id: number, job: J, files: Files, free: () => void) => void;
 
 const inRun = (f: Part | ArrayBuffer): f is Part => 'run' in f;
@@ -27,9 +28,9 @@ export function lead<J>(l: Lead<J>, hands: Hand<J>[], out: { landed(run: number,
     if (late && !live && (broken || next === l.runs.length)) { idle.push(late); late = undefined; give(); }
     if (broken) { while (next < l.runs.length) land(next++, null); sort(); return; }
     while (live < streams && next < l.runs.length) {
-      const run = next++, { url, start, end } = l.runs[run];
+      const run = next++, { url, start, end, away } = l.runs[run], init = { headers: { Range: `bytes=${start}-${end - 1}` } };
       live++;
-      get(url, { headers: { Range: `bytes=${start}-${end - 1}` } }).then((r) => {
+      (away ? awayRead(get, away, url, init) : get(url, init)).then((r) => {
         if (r.status !== 206) { r.body?.cancel().catch(() => {}); return null; }
         if (streams < l.streams) { streams = l.streams; pump(); }
         return r.arrayBuffer();

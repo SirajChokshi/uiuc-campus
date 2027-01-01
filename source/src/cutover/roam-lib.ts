@@ -1,3 +1,4 @@
+import type { AwayRef } from '../core/pack-away.ts';
 import type { Ctx } from '../core/types.ts';
 import type { Any, Engine } from './api.ts';
 
@@ -6,7 +7,9 @@ export function shareLibrary(ctx: Ctx) {
   if ((globalThis as { __shipped?: unknown }).__shipped) return;
   (globalThis as { __slateLib?: unknown }).__slateLib = P && ((key: string) => {
     const p = P.place(key);
-    return p && [new URL(p[0], location.href).href, p[1], p[2]];
+    if (!p) return p;
+    const at = [new URL(p[0], location.href).href, p[1], p[2]], away = (P as { awayOf?: (k: string) => AwayRef | undefined }).awayOf?.(key);
+    return away ? [...at, away] : at;
   });
 }
 

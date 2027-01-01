@@ -1,3 +1,4 @@
+import { awayFetch, type Away } from './pack-away.ts';
 import { signedOut } from './signin.ts';
 
 export const OUTAGE = {
@@ -22,6 +23,9 @@ export function onRecovered(f: () => void) {
   listeners.add(f);
   return () => { listeners.delete(f); if (!listeners.size) globalThis.removeEventListener?.('online', over); };
 }
+
+let away: Away | undefined;
+export const downloadAway = (a: Away | undefined) => { away = a; };
 
 export const downloadMark = () => failures;
 
@@ -50,7 +54,8 @@ function later() {
 
 async function works(url: string) {
   try {
-    const r = await fetch(url, { headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: AbortSignal.timeout?.(5000) });
+    const init: RequestInit = { headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: AbortSignal.timeout?.(5000) }, to = away?.to(url);
+    const r = await (to ? awayFetch((u, o) => fetch(u, o), to, init) : fetch(url, init));
     r.body?.cancel().catch(() => {});
     return r.ok;
   } catch { return false; }

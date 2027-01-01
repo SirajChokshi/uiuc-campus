@@ -52,6 +52,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tally = () => ({ requests: 0, bytes: 0, peak: 0 });
 
 async function range(get, url, lo, len, fresh, stats) {
+  if (url.includes('#')) [get, url] = awayRange(get, url);
   for (let i = 0; ; i++) {
     let wait = 200 * (i + 1);
     try {
@@ -128,7 +129,7 @@ function store(urls, get, stats, wait = 0, slot = gate(stats)) {
 function hostSums(packs) {
   const by = new Map();
   return (i, off) => {
-    if (!packs.sums?.[i]) return '';
+    if (!packs.sums?.[i] || packs.away?.[i]) return '';
     let m = by.get(i);
     if (!m) {
       by.set(i, (m = new Map()));
@@ -142,7 +143,7 @@ function hostSums(packs) {
 export async function openShipped({ base, lib, packs, pin, onFault, get = globalThis.fetch.bind(globalThis) }) {
   if (!packs?.index) throw fault('this build has no packed library');
   const urls = [], num = new Map(), stats = tally();
-  const url = (i) => { if (!num.has(i)) num.set(i, urls.push(new URL((packs.slots ?? packs.names)[i], lib).href) - 1); return num.get(i); };
+  const url = (i) => { if (!num.has(i)) num.set(i, urls.push(packUrl(packs, i, lib)) - 1); return num.get(i); };
   const read = store(urls, get, stats);
   const entry = (k) => (Object.hasOwn(packs.index, k) ? packs.index[k] : null);
   const file = (k) => { const e = entry(k); if (!e) throw fault(`${k} is missing`); return [url(e[0]), e[1], e[2], undefined, e[3] ?? '', '']; };
@@ -153,6 +154,7 @@ export async function openShipped({ base, lib, packs, pin, onFault, get = global
     const [u, at] = file(`prebuilt/b/${s.blocks[r[0]]}.bin`);
     return [u, at + r[1], r[2], r[3], r[4], r[5]];
   };
+  if (packs.away !== undefined && !awayValid(packs)) throw fault('broken away packs');
   file('prebuilt/ship.idx');
   const idx = ['prebuilt/ship.idx', ...Object.keys(packs.index).filter((k) => /^prebuilt\/ship\.[^/]+\.idx$/.test(k))];
   const mine = idx.map(file), u0 = mine[0][0], end = Math.max(...mine.filter((c) => c[0] === u0).map((c) => c[1] + c[2]));
@@ -511,12 +513,14 @@ export function handOver(takes, G = globalThis, S = G.__shipped) {
 export function listen(takes = () => false, G = globalThis) {
   if (typeof G.addEventListener !== 'function' || typeof document !== 'undefined' || G.__shippedListen) return;
   G.__shippedListen = true;
-  const inner = G.fetch.bind(G);
+  let inner = G.fetch.bind(G);
+  if (G.fetch.beneath) inner.beneath = G.fetch.beneath;
   let S = null;
   G.fetch = (input, init) => (S ? S.fetch(input, init) : inner(input, init));
   G.addEventListener('message', (e) => {
     if (!e.data?.shipped) return;
     e.stopImmediatePropagation();
+    inner = awayThrough(e.data.shipped.urls, inner);
     S = serve(e.data.shipped, inner, tally(), (m) => G.postMessage({ shipFault: m }));
     G.__shipped = S;
     handOver(takes, G, S);
@@ -556,4 +560,106 @@ export function holdFor(base, opening, G = globalThis) {
   };
   G.__shippedReady = ready;
   return ready;
+}
+
+
+const AWAY = 'https://uiuc-assets.chokshi.org/';
+const AWAY_NAME = /^p-[0-9a-f]{64}\.bin$/, AWAY_SLOT = 'id-away-';
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'], LOCAL_BASE = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/$/;
+const ONE_RANGE = /^bytes=\d+-\d*$/;
+const localBase = (at) => { const m = typeof at === 'string' ? LOCAL_BASE.exec(at) : null; return !!m && +m[1] <= 65535; };
+const webAt = (href) => {
+  try { const u = new URL(href ?? ''), o = u.protocol === 'blob:' ? new URL(u.origin) : u; return o.protocol === 'http:' || o.protocol === 'https:' ? o : null; } catch { return null; }
+};
+
+export function awayValid(p) {
+  const { away, names, slots, sums } = p;
+  if (away === undefined) return true;
+  if (!Array.isArray(names) || !Array.isArray(away) || !Array.isArray(slots) || !Array.isArray(sums) || away.length !== names.length || slots.length !== names.length || sums.length !== names.length) return false;
+  if (new Set(slots).size !== slots.length) return false;
+  for (let i = 0; i < away.length; i++) {
+    const a = away[i], s = slots[i];
+    if (typeof a !== 'string' || typeof s !== 'string' || typeof sums[i] !== 'string' || !/^[\w.-]+$/.test(s)) return false;
+    if (a === '') { if (s.startsWith(AWAY_SLOT)) return false; continue; }
+    if (!AWAY_NAME.test(a) || s !== `${AWAY_SLOT}${a.slice(2, 22)}.bin` || names[i] !== s) return false;
+  }
+  return true;
+}
+
+export function awayBase(awayAt, lib, href = globalThis.location?.href) {
+  const page = webAt(href), u = page ?? webAt(lib);
+  if (u && LOCAL.includes(u.hostname)) return localBase(awayAt) ? awayAt : `${u.origin}/__away/`;
+  if (!page && href === undefined) {
+    if (localBase(awayAt)) return awayAt;
+    throw fault('away packs need a page or a loopback address');
+  }
+  return AWAY;
+}
+
+export function awayInit(init) {
+  const out = { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' };
+  const range = init?.headers ? new Headers(init.headers).get('range') : null;
+  if (range !== null) {
+    if (!ONE_RANGE.test(range)) throw new TypeError('away packs are read one range at a time');
+    out.headers = { range };
+  }
+  if (init?.signal) out.signal = init.signal;
+  if (init?.cache && init.cache !== 'only-if-cached') out.cache = init.cache;
+  if (init?.priority) out.priority = init.priority;
+  return out;
+}
+
+export function awayGet(get, to) {
+  const wrap = (g) => (input, init) => {
+    const req = typeof Request === 'function' && input instanceof Request ? input : null;
+    const at = to(req ? req.url : String(input));
+    if (!at) return g(input, init);
+    let o;
+    try { o = awayInit(req ? { headers: req.headers, signal: req.signal, cache: req.cache, ...init } : init); } catch (e) { return Promise.reject(e); }
+    return g(at, o);
+  };
+  return typeof get.beneath === 'function' ? get.beneath(wrap) : wrap(get);
+}
+
+export const awayUrl = (name, awayAt, lib) => {
+  if (!AWAY_NAME.test(name)) throw fault('not an away pack');
+  return awayBase(awayAt, lib) + name;
+};
+
+function packUrl(packs, i, lib) {
+  const at = new URL((packs.slots ?? packs.names)[i], lib).href, a = packs.away?.[i];
+  if (!a) return at;
+  awayBase(packs.awayAt, at);
+  return `${at}#${a}${localBase(packs.awayAt) ? `#${packs.awayAt}` : ''}`;
+}
+
+const awayGets = new WeakMap();
+function awayUnder(get) {
+  let A = awayGets.get(get);
+  if (!A) {
+    const map = new Map();
+    A = { map, get: awayGet(get, (u) => map.get(u) ?? (u.includes(AWAY_SLOT) ? map.get(hrefOf(u, globalThis.location?.href)) : undefined)) };
+    awayGets.set(get, A);
+  }
+  return A;
+}
+function learn(A, url) {
+  const [at, name, awayAt] = url.split('#');
+  if (!A.map.has(at)) A.map.set(at, awayUrl(name, awayAt, at));
+  return at;
+}
+const marked = (url) => typeof url === 'string' && url.includes('#') && url.includes(AWAY_SLOT);
+
+function awayRange(get, url) {
+  if (!marked(url)) return [get, url];
+  const A = awayUnder(get);
+  return [A.get, learn(A, url)];
+}
+
+function awayThrough(urls, get) {
+  const list = (urls ?? []).filter(marked);
+  if (!list.length) return get;
+  const A = awayUnder(get);
+  for (const u of list) learn(A, u);
+  return A.get;
 }

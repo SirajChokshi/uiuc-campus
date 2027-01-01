@@ -1,7 +1,7 @@
 
 
 type Index = Record<string, readonly [number, number, number, ...unknown[]]>;
-export interface Slotted { names: string[]; index: Index; slots?: string[]; sums?: string[] }
+export interface Slotted { names: string[]; index: Index; slots?: string[]; sums?: string[];   away?: string[]; awayAt?: string }
 
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 export const SUM = 10;
@@ -42,23 +42,75 @@ export function spansOf(index: Index, count: number): [number, number][][] {
   return by.map((m) => [...m].sort((x, y) => x[0] - y[0]));
 }
 
+const NAME = /^p-[0-9a-f]{64}\.bin$/;
+const SLOT = 'id-away-';
+
+export function awayValid(p: Slotted) {
+  const { away, names, slots, sums } = p;
+  if (away === undefined) return true;
+  if (!Array.isArray(away) || !Array.isArray(slots) || !Array.isArray(sums) || away.length !== names.length || slots.length !== names.length || sums.length !== names.length) return false;
+  if (new Set(slots).size !== slots.length) return false;
+  for (let i = 0; i < away.length; i++) {
+    const a = away[i], s = slots[i];
+    if (typeof a !== 'string' || typeof s !== 'string') return false;
+    if (a === '') { if (s.startsWith(SLOT)) return false; continue; }
+    if (!NAME.test(a) || s !== `${SLOT}${a.slice(2, 22)}.bin` || names[i] !== s) return false;
+  }
+  return true;
+}
+
+function awayWhole(p: Slotted) {
+  if (!awayValid(p)) return false;
+  try { return spansOf(p.index, p.names.length).every((list, i) => p.sums![i].length === list.length * SUM || (!!p.away![i] && p.sums![i] === '')); } catch { return false; }
+}
+
 export function slotsValid(p: Slotted) {
-  if (p.slots === undefined && p.sums === undefined) return true;
+  if (p.slots === undefined && p.sums === undefined) return p.away === undefined;
   return Array.isArray(p.slots) && Array.isArray(p.sums) && p.slots.length === p.names.length && p.sums.length === p.names.length
-    && p.slots.every((s) => typeof s === 'string' && /^[\w.-]+$/.test(s)) && p.sums.every((s) => typeof s === 'string');
+    && p.slots.every((s) => typeof s === 'string' && /^[\w.-]+$/.test(s)) && p.sums.every((s) => typeof s === 'string')
+    && (p.away === undefined || awayWhole(p));
+}
+
+function followAway(idx: Slotted, next: Slotted, to: number[]) {
+  const was = idx.away ?? [], away = idx.names.map((_, i) => was[i] ?? '');
+  to.forEach((k, i) => { away[k] = next.away?.[i] ?? ''; });
+  if (next.away || away.some(Boolean)) {
+    idx.away = away;
+    if (next.away) { if (next.awayAt === undefined) delete idx.awayAt; else idx.awayAt = next.awayAt; }
+  } else { delete idx.away; delete idx.awayAt; }
 }
 
 export class Slots {
   private at: string[] = [];
   private sums: (Map<number, [number, string]> | null)[] = [];
+  private said?: Map<number, Map<number, string>>;
+  private idx: Slotted;
+  followed?: () => void;
 
-  constructor(idx: Slotted) { this.add(idx, idx.names.map((_, i) => i)); }
+  constructor(idx: Slotted) { this.idx = idx; this.add(idx, idx.names.map((_, i) => i)); }
 
   add(next: Slotted, to: number[]) {
+    const { idx } = this, follows = next !== idx && (!!next.away || !!idx.away);
+    try { this.take(next, to); } catch (e) {
+      if (idx.away) while (idx.away.length < idx.names.length) idx.away.push('');
+      throw e;
+    }
+    if (follows) { followAway(idx, next, to); this.followed?.(); }
+  }
+
+  private take(next: Slotted, to: number[]) {
     const spans = next.slots ? spansOf(next.index, next.names.length) : null;
-    spans?.forEach((list, i) => { if (next.sums![i].length !== list.length * SUM) throw new Error(`${next.names[i]}: checksums do not fit its files`); });
+    spans?.forEach((list, i) => { if (next.sums![i].length !== list.length * SUM && !(next.away?.[i] && next.sums![i] === '')) throw new Error(`${next.names[i]}: checksums do not fit its files`); });
     next.names.forEach((name, i) => {
       const k = to[i];
+      if (next.away?.[i]) {
+        const text = next.sums?.[i] ?? '', m = new Map<number, string>();
+        if (text) spans?.[i].forEach(([off], j) => m.set(off, text.substr(j * SUM, SUM)));
+        (this.said ??= new Map()).set(k, m);
+        this.at[k] = next.slots?.[i] ?? name; this.sums[k] = null;
+        return;
+      }
+      this.said?.delete(k);
       if (!spans) { this.at[k] = name; this.sums[k] ??= null; return; }
       const text = next.sums![i], list = spans[i];
       const m = this.sums[k] ?? new Map<number, [number, string]>();
@@ -69,14 +121,17 @@ export class Slots {
 
   slot(pack: number) { return this.at[pack]; }
   checked(pack: number) { return !!this.sums[pack]; }
-  of(pack: number, off: number) { return this.sums[pack]?.get(off)?.[1]; }
+  of(pack: number, off: number) { return this.sums[pack]?.get(off)?.[1] ?? this.said?.get(pack)?.get(off); }
 
   private parts = new Map<string, string>();
   part(pack: number, off: number, len: number, sum: string) { this.parts.set(`${pack}:${off}:${len}`, sum); }
 
   fits(pack: number, off: number, len: number, b: ArrayBuffer, at = 0) {
     const m = this.sums[pack];
-    if (!m) return true;
+    if (!m) {
+      const sum = this.said?.has(pack) ? this.parts.get(`${pack}:${off}:${len}`) : undefined;
+      return sum === undefined || (at + len <= b.byteLength && checksum(b, at, len) === sum);
+    }
     const s = m.get(off);
     if (this.parts.size && (!s || s[0] !== len)) {
       const sum = this.parts.get(`${pack}:${off}:${len}`);

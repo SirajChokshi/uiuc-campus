@@ -2849,7 +2849,7 @@ function arenas(layers,bytes,packed){
 	].map(Math.floor);
 }
 return [spread$1,arenas];`,2,[23],"STRIDE");
-var __bc22=__bcu("scale-boot",5,()=>[wants,spansOf,fetchSpan],{get MERGE(){return MERGE},get inflate$1(){return inflate$1}},"__bck,wants,spansOf,fetchSpan",`async function regions(S,base,eyes,count){
+var __bc22=__bcu("scale-boot",5,()=>[wants,spansOf,fetchSpan],{get MERGE(){return MERGE},get inflate(){return inflate}},"__bck,wants,spansOf,fetchSpan",`async function regions(S,base,eyes,count){
 	const url = new URL(S.file, base).href;
 	const list = [S.deps, ...S.parts.filter((p) => wants(p, eyes, 224))].map((p, k) => ({
 		f: url,
@@ -2862,7 +2862,7 @@ var __bc22=__bcu("scale-boot",5,()=>[wants,spansOf,fetchSpan],{get MERGE(){retur
 		const b = await fetchSpan(url, g.lo, g.hi, () => {});
 		count?.(b.byteLength);
 		await Promise.all(g.list.map(async (e) => {
-			out[e.k] = await (0,__bcl.inflate$1)(new Uint8Array(b, e.off - g.lo, e.len));
+			out[e.k] = await (0,__bcl.inflate)(new Uint8Array(b, e.off - g.lo, e.len));
 		}));
 	}));
 	return {
@@ -2870,7 +2870,7 @@ var __bc22=__bcu("scale-boot",5,()=>[wants,spansOf,fetchSpan],{get MERGE(){retur
 		parts: out.slice(1)
 	};
 }
-return [regions];`,1,[0],"MERGE,inflate$1");
+return [regions];`,1,[0],"MERGE,inflate");
 var __bc23=__bcu("shade-env",14,()=>[],{get K$10(){return K$10}},"__bck",`function noise$1(n){
 	let s = 12345;
 	const rnd = () => (s = s * 1664525 + 0x3c6ef35f >>> 0) / 4294967296;
@@ -18557,7 +18557,7 @@ function placeGait(U, B, P, w, h) {
 	}
 }
 /** Rewrites one `let name = expr;` of the resolve as a var that `then` may change where the lane acts. */
-function over$1(s, name, then) {
+function over$2(s, name, then) {
 	const f = s.indexOf("@fragment"), m = new RegExp(`\\b(let|var) ${name} = `).exec(s.slice(f));
 	if (!m) throw new Error(`gait: missing ${name}`);
 	const i = f + m.index, j = s.indexOf(";", i);
@@ -18582,7 +18582,7 @@ function gait(src) {
 	]) if (!s.includes(k)) throw new Error(`gait: missing ${k}`);
 	const site = s.includes("  var uk = 0.0;") ? "  var uk = 0.0;" : "  let uv = i.uv + vel;";
 	s = swap$25(s, site, FIND$1 + site);
-	s = over$1(s, "kw", "kw = mix(kw, mix(up2.gt0.y, up2.gt0.z, gr), gt);");
+	s = over$2(s, "kw", "kw = mix(kw, mix(up2.gt0.y, up2.gt0.z, gr), gt);");
 	s = swap$25(s, "  let fx = exp2(-up2.s.x * dx * dx); let fy = exp2(-up2.s.x * dy * dy);", "  let fk0 = select(up2.s.x, up2.gt3.x, gt > 0.5 || (gtBare && !keep));\n  let fx = exp2(-fk0 * dx * dx); let fy = exp2(-fk0 * dy * dy);");
 	s = swap$25(s, "  if (!keep) {\n", `  var gc = vec3f(0.0);
   if (gt > 0.0) {
@@ -18599,13 +18599,13 @@ function gait(src) {
     // Scenery the body has just uncovered.
     if (gtBare) { return vec4f(rtaaOut(solo.xyz / solo.w, g), rtaaPack(cls, up2.r.x, 0.0)); }
 `);
-	s = over$1(s, "moving", "moving = max(moving, gt);");
-	s = over$1(s, "go", "go = max(go, gt);");
+	s = over$2(s, "moving", "moving = max(moving, gt);");
+	s = over$2(s, "go", "go = max(go, gt);");
 	s = swap$25(s, "up2Cubic = mix(up2.e.x, up2.v.z, slow);", "up2Cubic = mix(up2.e.x, up2.v.z, slow);\n  if (gt > 0.0) { up2Cubic = mix(up2Cubic, up2.gt3.y, gt); }");
-	s = over$1(s, "c", "c = mix(c, gc, gt);");
-	s = over$1(s, "ext", "ext = mix(ext, dev * mix(up2.gt1.z, up2.gt1.w, gr), gt); most = mix(most, mix(up2.gt1.x, up2.gt1.y, gr), gt);");
-	s = over$1(s, "trust", "trust = mix(trust, mix(1.0, 0.25 + 0.75 * near1 / up2.ratio.w, up2.gt2.x), gt);");
-	s = over$1(s, "had", "had = mix(had, age * mix(1.0, 1.0 - up2.gt2.w, saturate(stray - 0.5)), gt);");
+	s = over$2(s, "c", "c = mix(c, gc, gt);");
+	s = over$2(s, "ext", "ext = mix(ext, dev * mix(up2.gt1.z, up2.gt1.w, gr), gt); most = mix(most, mix(up2.gt1.x, up2.gt1.y, gr), gt);");
+	s = over$2(s, "trust", "trust = mix(trust, mix(1.0, 0.25 + 0.75 * near1 / up2.ratio.w, up2.gt2.x), gt);");
+	s = over$2(s, "had", "had = mix(had, age * mix(1.0, 1.0 - up2.gt2.w, saturate(stray - 0.5)), gt);");
 	if (s.includes("* RTAA_BOOST * up2.b.x")) s = swap$25(s, "* RTAA_BOOST * up2.b.x", "* RTAA_BOOST * select(up2.b.x, mix(up2.b.x, up2.gt2.z * (1.0 - gr), gt), gt > 0.0)");
 	return swap$25(s, "@fragment fn fs(", `${CODE$4}@fragment fn fs(`);
 }
@@ -19140,7 +19140,7 @@ function fillUkern(U, t, rx, ry, on = true) {
 	return U;
 }
 /** Rewrites one `let name = expr;` of the resolve so that `f(expr)` gives the value. */
-function over(s, name, f) {
+function over$1(s, name, f) {
 	const m = new RegExp(`\\b(let|var) ${name} = `).exec(s.slice(s.indexOf("@fragment")));
 	if (!m) throw new Error(`ukern: missing ${name}`);
 	const i = s.indexOf("@fragment") + m.index, j = s.indexOf(";", i);
@@ -19173,11 +19173,11 @@ function ukern(src) {
     }
   }
   let uv = i.uv + select(vel, ukGo, uk > 0.0);`);
-	s = over(s, "rx", (e) => `select(${e}, up2.ratio.xy * up2.ratio.xy * vec2f(up2.uk0.z, 1.0) * ukK * mix(up2.r.w, 1.0, saturate(age / 6.0)), uk > 0.0)`);
-	s = over(s, "moving", (e) => `select(${e}, select(0.0, 1.0, any(ukGo != vec2f(0.0))), uk > 0.0)`);
-	s = over(s, "go", (e) => `(${e}) * (1.0 - uk)`);
-	s = over(s, "c", (e) => `mix(${e}, clamp(narrowC + (narrowC - mean) * up2.uk3.w * ukSway, lo, hi), uk)`);
-	s = over(s, "trust", (e) => {
+	s = over$1(s, "rx", (e) => `select(${e}, up2.ratio.xy * up2.ratio.xy * vec2f(up2.uk0.z, 1.0) * ukK * mix(up2.r.w, 1.0, saturate(age / 6.0)), uk > 0.0)`);
+	s = over$1(s, "moving", (e) => `select(${e}, select(0.0, 1.0, any(ukGo != vec2f(0.0))), uk > 0.0)`);
+	s = over$1(s, "go", (e) => `(${e}) * (1.0 - uk)`);
+	s = over$1(s, "c", (e) => `mix(${e}, clamp(narrowC + (narrowC - mean) * up2.uk3.w * ukSway, lo, hi), uk)`);
+	s = over$1(s, "trust", (e) => {
 		return `ukTrust(${e}, uk, conf, ukMean, c.x - hc.x, dev.x, age)`;
 	});
 	const ti = s.search(/(let|var) trust = /), tj = s.indexOf(";", ti) + 1;
@@ -19192,7 +19192,7 @@ function ukern(src) {
     let reach = dev * up2.uk2.x;
     hc = clamp(h, mix(blo, mix(lo - room2, max(lo, mean - reach), up2.uk2.y), uk), mix(bhi, mix(hi + room2, min(hi, mean + reach), up2.uk2.y), uk));
   }`);
-	s = over(s, "still", (e) => `mix(${e}, mix(up2.uk1.z, up2.uk1.w, ukSway), uk)`);
+	s = over$1(s, "still", (e) => `mix(${e}, mix(up2.uk1.z, up2.uk1.w, ukSway), uk)`);
 	if (s.includes("    q = clamp(round(clamp(detail,")) s = swap$23(s, "    q = clamp(round(clamp(detail,", "    detail *= 1.0 - uk;\n    q = clamp(round(clamp(detail,");
 	return swap$23(s, "@fragment fn fs(", `fn ukTrust(was: f32, uk: f32, conf: f32, mean: f32, off: f32, dev: f32, age: f32) -> f32 {
   if (uk <= 0.0) { return was; }
@@ -100417,7 +100417,7 @@ function watchLoads({ app, R, slots, M, apply, bases }) {
 }
 // steady-drive-settle.js
 /** Metres from the settled place within which the player has arrived, and metres driven away from it. */
-const ARRIVED = 20, AWAY = 10;
+const ARRIVED = 20, AWAY$1 = 10;
 const steadyDriveOn = (search = globalThis.location?.search ?? "") => new URLSearchParams(search).get("steadydrive") !== "0";
 function settleLeave(on = steadyDriveOn()) {
 	let sx = 0, sz = 0, px = 0, pz = 0, pt = 0, armed = false, driven = 0, near = 0;
@@ -100453,7 +100453,7 @@ function settleLeave(on = steadyDriveOn()) {
 			px = x;
 			pz = z;
 			pt = t;
-			return driven > AWAY && d - near > AWAY;
+			return driven > AWAY$1 && d - near > AWAY$1;
 		}
 	};
 }
@@ -106102,6 +106102,1021 @@ function deadUploads(q, from, held) {
 	}
 	return out;
 }
+// ship-read.js
+function checksum(u) {
+	const len = u.byteLength, n = len >>> 2, whole = n & -4, off = u.byteOffset & 3, step = off ? PIECE : whole || 4;
+	const w = off ? piece : new Int32Array(u.buffer, u.byteOffset, n);
+	let a = 625341585 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
+	for (; i < whole; i += step) {
+		const m = Math.min(step, whole - i);
+		if (off) pieceBytes.set(new Uint8Array(u.buffer, u.byteOffset + i * 4, m * 4));
+		for (let k = 0; k < m; k += 4) {
+			a = Math.imul(rotl(a + Math.imul(w[k], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			c = Math.imul(rotl(c + Math.imul(w[k + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			d = Math.imul(rotl(d + Math.imul(w[k + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+			e = Math.imul(rotl(e + Math.imul(w[k + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
+		}
+	}
+	for (i = whole; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
+	for (let k = n * 4; k < len; k++) c = Math.imul(rotl(c + Math.imul(u[k], 374761393) | 0, 11), 0x9e3779b1);
+	const x = mix(rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18) | 0), y = mix(Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x | 0);
+	let s = "";
+	for (let k = 0; k < 30; k += 6) s += ABC[x >>> k & 63] + ABC[y >>> k & 63];
+	return s;
+}
+async function range(get, url, lo, len, fresh, stats) {
+	if (url.includes("#")) [get, url] = awayRange(get, url);
+	for (let i = 0;; i++) {
+		let wait = 200 * (i + 1);
+		try {
+			stats.requests++;
+			const r = await get(url, {
+				headers: { range: `bytes=${lo}-${lo + len - 1}` },
+				...fresh && { cache: "reload" }
+			});
+			if (r.status === 429) wait = Math.min(1e4, Math.max(1e3, (+r.headers.get("retry-after") || 0) * 1e3));
+			if (!r.ok) throw Object.assign(/* @__PURE__ */ new Error(`${url}: ${r.status}`), { final: r.status < 500 && r.status !== 429 });
+			const b = new Uint8Array(await r.arrayBuffer());
+			stats.bytes += b.length;
+			const out = r.status === 200 ? b.subarray(lo, lo + len) : b;
+			if (out.length !== len) throw new Error(`${url}: short read`);
+			return out;
+		} catch (e) {
+			if (e.final || i >= 4) throw e;
+			await sleep(wait);
+		}
+	}
+}
+/** One checked download of [lo, hi) of a pack. `list`: [at, stored, sum, what]. */
+async function checked(get, url, lo, hi, list, stats) {
+	const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
+	let b = await range(get, url, lo, hi - lo, false, stats);
+	if (!bad(b)) return b;
+	free(b);
+	b = await range(get, url, lo, hi - lo, true, stats);
+	const x = bad(b);
+	if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
+	return b;
+}
+/** Lets at most STREAMS downloads of this thread run at once. */
+function gate(stats) {
+	const later = [];
+	let busy = 0;
+	return async (job) => {
+		if (busy >= STREAMS) await new Promise((ok) => later.push(ok));
+		else busy++;
+		stats.peak = Math.max(stats.peak ?? 0, busy);
+		try {
+			return await job();
+		} finally {
+			const next = later.shift();
+			if (next) next();
+			else busy--;
+		}
+	};
+}
+/**
+* Reads stored cells. Cells asked for in the same moment, by any caller, travel together when they lie close;
+* a cell already on its way is not asked for twice. Each cell is checked.
+*/
+function store(urls, get, stats, wait = 0, slot = gate(stats)) {
+	const flying = /* @__PURE__ */ new Map();
+	let queue = [], timer = null;
+	const send = async (r) => {
+		try {
+			const b = await slot(() => checked(get, urls[r.u], r.lo, r.hi, r.m.map(({ c }) => [
+				c[1],
+				c[2],
+				c[5]
+			]), stats));
+			const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
+			if (r.m.every(({ c }) => c[4])) free(b);
+			r.m.forEach((q, i) => {
+				flying.delete(q.k);
+				q.ok(out[i]);
+			});
+		} catch (e) {
+			for (const q of r.m) {
+				flying.delete(q.k);
+				q.no(e);
+			}
+		}
+	};
+	const flush = () => {
+		timer = null;
+		const list = queue.sort((p, q) => p.c[0] - q.c[0] || p.c[1] - q.c[1]);
+		queue = [];
+		const runs = [];
+		let g = null;
+		for (const q of list) {
+			const [u, at, n] = q.c;
+			if (g && g.u === u && at - g.hi <= GAP$1 && at + n - g.lo <= MOST$2) {
+				g.hi = Math.max(g.hi, at + n);
+				g.m.push(q);
+			} else runs.push(g = {
+				u,
+				lo: at,
+				hi: at + n,
+				m: [q]
+			});
+		}
+		runs.forEach(send);
+	};
+	return (list) => {
+		const all = list.map((c) => {
+			const k = `${c[0]}:${c[1]}:${c[2]}`;
+			let p = flying.get(k);
+			if (!p) {
+				p = new Promise((ok, no) => queue.push({
+					k,
+					c,
+					ok,
+					no
+				}));
+				flying.set(k, p);
+			}
+			return p;
+		});
+		if (queue.length && !timer) {
+			if (wait) timer = setTimeout(flush, wait);
+			else flush();
+		}
+		return Promise.all(all);
+	};
+}
+/** The host's checksum of a whole library file, for tables that carry none of their own. */
+function hostSums(packs) {
+	const by = /* @__PURE__ */ new Map();
+	return (i, off) => {
+		if (!packs.sums?.[i] || packs.away?.[i]) return "";
+		let m = by.get(i);
+		if (!m) {
+			by.set(i, m = /* @__PURE__ */ new Map());
+			[...new Set(Object.values(packs.index).filter((e) => e[0] === i && e[2]).map((e) => e[1]))].sort((a, b) => a - b).forEach((o, j) => m.set(o, packs.sums[i].substr(j * 10, 10)));
+		}
+		return m.get(off) ?? "";
+	};
+}
+/**
+* Opens the scenery a manifest's `packs` hold. `pin` ({ rev, id }) is what the build expects.
+* `onFault(message)` hears of damaged or replaced data. Returns { table, index, fetch, install, stats, ... }.
+*/
+async function openShipped({ base, lib, packs, pin, onFault, get = globalThis.fetch.bind(globalThis) }) {
+	if (!packs?.index) throw fault("this build has no packed library");
+	const urls = [], num = /* @__PURE__ */ new Map(), stats = tally();
+	const url = (i) => {
+		if (!num.has(i)) num.set(i, urls.push(packUrl(packs, i, lib)) - 1);
+		return num.get(i);
+	};
+	const read = store(urls, get, stats);
+	const entry = (k) => Object.hasOwn(packs.index, k) ? packs.index[k] : null;
+	const file = (k) => {
+		const e = entry(k);
+		if (!e) throw fault(`${k} is missing`);
+		return [
+			url(e[0]),
+			e[1],
+			e[2],
+			void 0,
+			e[3] ?? "",
+			""
+		];
+	};
+	const text = (u) => {
+		try {
+			return JSON.parse(new TextDecoder().decode(u));
+		} catch {
+			throw fault("an index is unreadable");
+		}
+	};
+	const cell = (s, k) => {
+		const r = s?.cells[k];
+		if (!r) throw fault(`${s?.set}/${k} is missing`);
+		const [u, at] = file(`prebuilt/b/${s.blocks[r[0]]}.bin`);
+		return [
+			u,
+			at + r[1],
+			r[2],
+			r[3],
+			r[4],
+			r[5]
+		];
+	};
+	if (packs.away !== void 0 && !awayValid(packs)) throw fault("broken away packs");
+	file("prebuilt/ship.idx");
+	const idx = ["prebuilt/ship.idx", ...Object.keys(packs.index).filter((k) => /^prebuilt\/ship\.[^/]+\.idx$/.test(k))];
+	const mine = idx.map(file), u0 = mine[0][0], end = Math.max(...mine.filter((c) => c[0] === u0).map((c) => c[1] + c[2]));
+	const after = Object.keys(packs.index).find((k) => k.startsWith("prebuilt/b/") && packs.index[k][0] === packs.index[idx[0]][0] && packs.index[k][1] === end);
+	const guess = after && packs.index[after][2] <= 8 << 20 ? file(after) : null;
+	const got = await read(guess ? [...mine, guess] : mine);
+	const heads = new Map(idx.map((k, i) => [k, text(got[i])]));
+	const top = heads.get("prebuilt/ship.idx");
+	if (pin && (top.rev !== pin.rev || top.meta?.id !== pin.id)) throw fault(`found ${top.rev}/${top.meta?.id}, this build needs ${pin.rev}/${pin.id}`);
+	const names = Object.keys(top.meta?.sets ?? {});
+	const rest = names.map((n) => {
+		const s = heads.get(`prebuilt/${n}.idx`);
+		if (!s) throw fault(`set ${n} is missing`);
+		return s;
+	});
+	const tc = cell(top, "index");
+	const index = text(guess && tc[0] === guess[0] && tc[1] === guess[1] && tc[2] === guess[2] && checksum(got[idx.length]) === tc[5] ? await plain(got[idx.length], tc[4], tc[3]) : (await read([tc]))[0]), sets = {};
+	if (index.v !== 1 || index.id !== top.meta.id) throw fault("unknown or foreign table");
+	if (pin?.abi !== void 0 && index.abi !== pin.abi) throw fault(`layout ${index.abi}, this build reads ${pin.abi}`);
+	names.forEach((n, i) => {
+		const s = rest[i];
+		if (s.rev !== index.rev) throw fault(`${n} belongs to another bake`);
+		sets[n] = s;
+	});
+	const addrs = [], addrOf = /* @__PURE__ */ new Map(), ORDER = "ship.d._order", apart = index.apart ?? [];
+	const addr = (u, key) => {
+		const side = key !== void 0 && apart.some((g) => key.startsWith(`${g}.`)) ? 1 : 0, k = `${u}:${side}`;
+		if (!addrOf.has(k)) addrOf.set(k, addrs.push([u, side]) - 1);
+		return addrOf.get(k);
+	};
+	const files = {}, outside = [];
+	for (const [f, [n, size, , row]] of Object.entries(index.files)) {
+		const k = f.indexOf("/"), mount = MOUNTS[f.slice(0, k)];
+		if (!mount) continue;
+		const spans = [], path = mount + f.slice(k + 1);
+		for (let i = 0, off = 0; i < row.length; off += row[i + 1], i += 2) {
+			const [s, key] = row[i][0] === "@" ? row[i].slice(1).split("|") : [n, row[i]];
+			const c = cell(sets[s], key);
+			spans.push([
+				off,
+				...c,
+				addr(c[0], s === ORDER ? key : void 0)
+			]);
+		}
+		files[path] = [size, spans];
+	}
+	const moved = Object.keys(index.ext ?? {}).map((k) => decodeURIComponent(k.slice(1)));
+	if (moved.length && entry("prebuilt/build.files.idx")) {
+		const m = text((await read([file("prebuilt/build.files.idx")]))[0]);
+		for (const f of moved) if (m.cells[f]) {
+			const c = cell(m, f);
+			files[f] = [c[3], [[
+				0,
+				...c,
+				addr(c[0])
+			]]];
+			outside.push(f);
+		}
+	}
+	const libs = {}, sums = hostSums(packs), lost = [];
+	for (const [key, rows] of Object.entries(index.lib ?? {})) {
+		const e = entry(key);
+		if (!e) {
+			lost.push(`${key} is missing`);
+			continue;
+		}
+		const u = url(e[0]), copies = index.copied?.[key] ?? [];
+		libs[key] = [e[2], rows.map(([inner, len, , sum]) => {
+			if (inner < 0 || inner + len > e[2]) {
+				lost.push(`${key} is shorter than the range read`);
+				return null;
+			}
+			const copy = copies.find((c) => c[0] === inner && c[1] === len);
+			if (copy) {
+				const c = cell(sets[ORDER], copy[2]);
+				return [
+					inner,
+					len,
+					addr(c[0], copy[2]),
+					c[1],
+					c[5]
+				];
+			}
+			return [
+				inner,
+				len,
+				addr(u),
+				e[1] + inner,
+				sum ?? (!inner && len === e[2] ? sums(e[0], e[1]) : "")
+			];
+		})];
+	}
+	if (lost.length) throw fault(`${lost.length} library files do not fit: ${lost.slice(0, 3).join(", ")}`);
+	const S = serve(flatten({
+		root: new URL(base).href,
+		urls,
+		addrs,
+		files,
+		libs,
+		outside
+	}), get, stats, onFault);
+	return Object.assign(S, { index });
+}
+/** Checksums side by side in one string; unusual ones apart. */
+function sumsOf(list) {
+	const odd = {}, parts = new Array(list.length);
+	for (let i = 0; i < list.length; i++) if (usual(list[i])) parts[i] = list[i];
+	else {
+		parts[i] = " ".repeat(SUMLEN);
+		odd[i] = list[i];
+	}
+	return {
+		text: parts.join(""),
+		odd
+	};
+}
+/** `table` as `openShipped` builds it, in columns. */
+function flatten({ root, urls, addrs, files, libs, outside }) {
+	const names = Object.keys(files), keys = Object.keys(libs), codecs = [], codecOf = /* @__PURE__ */ new Map();
+	const size = [], first = [0], cells = [], sums = [], lsize = [], lfirst = [0], rows = [], lsums = [];
+	for (const f of names) {
+		const [n, spans] = files[f];
+		size.push(n);
+		for (const s of spans) {
+			let c = codecOf.get(s[5]);
+			if (c === void 0) codecOf.set(s[5], c = codecs.push(s[5]) - 1);
+			cells.push(s[0], s[1], s[2], s[3], s[4], c, s[7]);
+			sums.push(s[6]);
+		}
+		first.push(sums.length);
+	}
+	for (const k of keys) {
+		const [n, list] = libs[k];
+		lsize.push(n);
+		for (const r of list) {
+			rows.push(r[0], r[1], r[2], r[3]);
+			lsums.push(r[4]);
+		}
+		lfirst.push(lsums.length);
+	}
+	return {
+		root,
+		urls,
+		addrs,
+		outside,
+		flat: {
+			names,
+			size: column(size),
+			first: Int32Array.from(first),
+			cells: column(cells),
+			sums: sumsOf(sums),
+			codecs,
+			keys,
+			lsize: column(lsize),
+			lfirst: Int32Array.from(lfirst),
+			rows: column(rows),
+			lsums: sumsOf(lsums)
+		}
+	};
+}
+/** Reads a flattened table. */
+function view(F) {
+	const { names, size, first, cells: C, sums, codecs, keys, lsize, lfirst, rows: L, lsums } = F;
+	const at = /* @__PURE__ */ new Map(), lat = /* @__PURE__ */ new Map();
+	names.forEach((f, i) => at.set(f, i));
+	keys.forEach((k, i) => lat.set(k, i));
+	const cell = (i) => {
+		const o = i * CELL;
+		return [
+			C[o],
+			C[o + 1],
+			C[o + 2],
+			C[o + 3],
+			C[o + 4],
+			codecs[C[o + 5]],
+			sumAt(sums, i),
+			C[o + 6]
+		];
+	};
+	const row = (i) => {
+		const o = i * ROW;
+		return [
+			L[o],
+			L[o + 1],
+			L[o + 2],
+			L[o + 3],
+			sumAt(lsums, i)
+		];
+	};
+	const list = (a, b, of) => {
+		const out = [];
+		for (let i = a; i < b; i++) out.push(of(i));
+		return out;
+	};
+	/** The first cell of file `k` that ends past `lo`. */
+	const find = (k, lo) => {
+		let a = first[k], b = first[k + 1];
+		while (a < b) {
+			const m = a + b >> 1, o = m * CELL;
+			if (C[o] + C[o + 4] <= lo) a = m + 1;
+			else b = m;
+		}
+		return a;
+	};
+	return {
+		has: (f) => at.has(f),
+		size: (f) => size[at.get(f)],
+		/** Cells of `f` that reach into [lo, hi). */
+		span(f, lo, hi) {
+			const k = at.get(f), out = [];
+			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
+			return out;
+		},
+		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
+		place(f, off, len) {
+			const k = at.get(f);
+			if (k === void 0 || !(len > 0)) return null;
+			const i = find(k, off), o = i * CELL;
+			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
+			return [C[o + 6], C[o + 2] + off - C[o]];
+		},
+		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
+		plain(file, lib) {
+			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
+			for (let o = 0; o < L.length; o += ROW) lib(L[o + 2], L[o + 3], L[o + 1]);
+		},
+		lib(key) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			return k === void 0 ? null : [lsize[k], list(lfirst[k], lfirst[k + 1], row)];
+		},
+		/** [length, address, offset] of a recorded library range, or null. */
+		libRange(key, inner, len) {
+			const k = lat.get(typeof key === "string" ? key : String(key));
+			if (k === void 0) return null;
+			const n = len > 0 ? len : lsize[k] - inner;
+			for (let i = lfirst[k], e = lfirst[k + 1]; i < e; i++) {
+				const o = i * ROW;
+				if (L[o] === inner && L[o + 1] === n) return [
+					n,
+					L[o + 2],
+					L[o + 3]
+				];
+			}
+			return null;
+		},
+		file: (k) => [size[k], list(first[k], first[k + 1], cell)],
+		/**
+		* Per address, the plain cells and library ranges behind it in stored order: [at, len, sum, what, path, off].
+		* The first claim on a stored range wins.
+		*/
+		back(n) {
+			const by = Array.from({ length: n }, () => []), total = first[names.length];
+			const owner = new Int32Array(total + lfirst[keys.length]);
+			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW + 1];
+			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
+				owner[i] = k;
+				by[C[i * CELL + 6]].push(i);
+			}
+			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
+				owner[total + i] = k;
+				by[L[i * ROW + 2]].push(total + i);
+			}
+			return by.map((l) => {
+				l.sort((p, q) => A(p) - A(q) || N(p) - N(q));
+				const ids = [];
+				for (let i = 0; i < l.length; i++) if (!i || A(l[i]) !== A(l[i - 1]) || N(l[i]) !== N(l[i - 1])) ids.push(l[i]);
+				const m = ids.length, K = C instanceof Int32Array && L instanceof Int32Array && ids.every((j) => (A(j) + N(j) | 0) === A(j) + N(j)) ? Int32Array : Float64Array;
+				const from = new K(m), len = new K(m), reach = new K(m), who = Int32Array.from(ids);
+				let far = 0;
+				for (let i = 0; i < m; i++) {
+					from[i] = A(ids[i]);
+					len[i] = N(ids[i]);
+					reach[i] = far = Math.max(far, from[i] + len[i]);
+				}
+				return {
+					length: m,
+					from,
+					len,
+					reach,
+					lib: (i) => who[i] >= total && !!keys[owner[who[i]]],
+					file: (i) => who[i] < total,
+					get(i) {
+						const j = who[i];
+						return j < total ? [
+							from[i],
+							len[i],
+							sumAt(sums, j),
+							"",
+							names[owner[j]],
+							C[j * CELL]
+						] : [
+							from[i],
+							len[i],
+							sumAt(lsums, j - total),
+							keys[owner[j]],
+							null,
+							0
+						];
+					}
+				};
+			});
+		}
+	};
+}
+/** The plain shape of a flattened table, built only for whoever looks inside. */
+function shown(T, V) {
+	const F = T.flat, files = {}, seen = /* @__PURE__ */ new Map();
+	const file = (k) => {
+		let e = seen.get(k);
+		if (!e) seen.set(k, e = V.file(k));
+		return e;
+	};
+	F.names.forEach((f, k) => Object.defineProperty(files, f, {
+		enumerable: true,
+		configurable: true,
+		get: () => file(k)
+	}));
+	const out = {
+		root: T.root,
+		urls: T.urls,
+		addrs: T.addrs,
+		files,
+		outside: T.outside
+	};
+	let libs = null;
+	const all = () => {
+		const l = {};
+		for (const k of F.keys) Object.defineProperty(l, k, {
+			enumerable: true,
+			configurable: true,
+			get: () => V.lib(k)
+		});
+		return l;
+	};
+	Object.defineProperty(out, "libs", {
+		enumerable: true,
+		configurable: true,
+		get: () => libs ??= all()
+	});
+	Object.defineProperty(out, "plain", { value: V.plain });
+	return out;
+}
+/** A reader over a table `openShipped` made, plain or flattened. */
+function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
+	const T = table.flat ? table : packed.get(table) ?? flatten(table);
+	const { root, urls, addrs, outside } = T, V = view(T.flat), slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
+	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
+	const address = addrs.map((_, i) => direct + i);
+	let back = null, held = 0, plainTable = null;
+	const kept = /* @__PURE__ */ new Map();
+	const id = (s) => `${s[1]}:${s[2]}`;
+	async function bytes(f, lo, hi) {
+		const want = V.span(f, lo, hi);
+		const got = /* @__PURE__ */ new Map(), need = [];
+		for (const s of want) {
+			const k = id(s);
+			if (kept.has(k)) got.set(k, kept.get(k));
+			else need.push(s);
+		}
+		(await read(need.map((s) => s.slice(1, 7)))).forEach((c, i) => got.set(id(need[i]), c));
+		const out = new Uint8Array(hi - lo);
+		for (const s of want) {
+			const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
+			out.set(c.subarray(from - s[0], to - s[0]), from - lo);
+			if (to - from < s[4] && !kept.has(id(s))) {
+				kept.set(id(s), c.byteLength === c.buffer.byteLength ? c : c.slice());
+				held += c.length;
+				for (const [k, v] of kept) {
+					if (held <= KEEP$1) break;
+					kept.delete(k);
+					held -= v.length;
+				}
+			}
+		}
+		return out.buffer;
+	}
+	const name = (input) => {
+		const href = hrefOf(input, root);
+		if (href.startsWith(root)) {
+			const f = decodeURIComponent(href.slice(root.length));
+			if (mine(href) || far.has(f)) return f;
+		}
+		return null;
+	};
+	/**
+	* For readers that merge ranges themselves: [address, offset] where one whole stored range lies, or null.
+	* Reads at that address are checked like any other.
+	*/
+	function place(url, off, len) {
+		const f = name(url), q = f !== null ? V.place(f, off, len) : null;
+		return q && [address[q[0]], q[1]];
+	}
+	/** [address, offset, length] of a library range the bake recorded. */
+	function lib(key, inner = 0, len) {
+		const r = V.libRange(key, inner, len);
+		if (!r) throw fault(`library range ${key}@${inner}+${len ?? "rest"} is not one this bake recorded`);
+		return [
+			address[r[1]],
+			r[2],
+			r[0]
+		];
+	}
+	const number = (url) => typeof url === "string" && url.startsWith(direct) ? +url.slice(direct.length) : -1;
+	const index = () => back ??= V.back(addrs.length);
+	const under = (l, at) => {
+		let a = 0, b = l.length;
+		while (a < b) {
+			const m = a + b >> 1;
+			if (l.reach[m] <= at) a = m + 1;
+			else b = m;
+		}
+		return a;
+	};
+	/** The reverse of `place`: [path under the build, offset]. */
+	function origin(url, at) {
+		const a = number(url);
+		if (a < 0) return null;
+		const l = index()[a];
+		if (!l) return null;
+		for (let i = under(l, at); i < l.length && l.from[i] <= at; i++) if (l.file(i) && at < l.from[i] + l.len[i]) {
+			const x = l.get(i);
+			return [x[4], x[5] + at - x[0]];
+		}
+		return null;
+	}
+	/** One span a caller planned is one download, widened to whole cells so that each can be checked. Only spans past MOST are split. */
+	async function placed(a, lo, hi) {
+		const l = index()[a];
+		if (!l) throw fault(`no address ${a}`);
+		const list = [];
+		let from = lo, to = hi;
+		for (let i = under(l, lo); i < l.length && l.from[i] < hi; i++) {
+			const x0 = l.from[i], x1 = x0 + l.len[i];
+			if (x1 <= lo) continue;
+			if ((x0 < lo || x1 > hi) && l.lib(i)) continue;
+			list.push(l.get(i));
+			from = Math.min(from, x0);
+			to = Math.max(to, x1);
+		}
+		const url = urls[addrs[a][0]];
+		if (to - from <= MOST$2 || list.length < 2) {
+			const b = await slot(() => checked(get, url, from, to, list, stats));
+			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
+			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
+			free(b);
+			return out;
+		}
+		const runs = [];
+		let g = null;
+		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$2)) {
+			g.hi = Math.max(g.hi, x[0] + x[1]);
+			g.list.push(x);
+		} else runs.push(g = {
+			lo: x[0],
+			hi: x[0] + x[1],
+			list: [x]
+		});
+		const out = new Uint8Array(hi - lo);
+		await Promise.all(runs.map(async (r) => {
+			const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
+			out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
+			free(b);
+		}));
+		return out.buffer;
+	}
+	async function answer(input, init) {
+		const a = number(input);
+		if (a >= 0) {
+			const m = rangeOf(input, init);
+			if (!m || !m[2]) return new Response(null, { status: 400 });
+			const lo = +m[1], hi = +m[2] + 1;
+			return reply(await placed(a, lo, hi), {
+				status: 206,
+				headers: { "content-length": String(hi - lo) }
+			});
+		}
+		const f = name(input);
+		if (f === null || far.has(f) && !rangeOf(input, init)) return get(input, init);
+		if (!V.has(f)) return new Response(null, { status: 404 });
+		const size = V.size(f);
+		const type = {
+			"content-type": TYPES[f.slice(f.lastIndexOf(".") + 1)] ?? "application/octet-stream",
+			"accept-ranges": "bytes"
+		};
+		const m = rangeOf(input, init);
+		if (!m) return reply(await bytes(f, 0, size), {
+			status: 200,
+			headers: {
+				...type,
+				"content-length": String(size)
+			}
+		});
+		const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
+		if (lo >= hi) return new Response(null, { status: 416 });
+		return reply(await bytes(f, lo, hi), {
+			status: 206,
+			headers: {
+				...type,
+				"content-length": String(hi - lo),
+				"content-range": `bytes ${lo}-${hi - 1}/${size}`
+			}
+		});
+	}
+	const told = (e) => {
+		if (e?.shipped) onFault(e.message);
+		throw e;
+	};
+	const fetch = (input, init) => answer(input, init).catch(told);
+	/** Answers every fetch of this thread for shipped files. */
+	function install(G = globalThis) {
+		G.fetch = fetch;
+		G.__shipped = api;
+		return api;
+	}
+	const api = {
+		get table() {
+			if (!plainTable) packed.set(plainTable = shown(T, V), T);
+			return plainTable;
+		},
+		fetch,
+		bytes,
+		install,
+		stats,
+		place,
+		origin,
+		lib: (k, i, n) => {
+			try {
+				return lib(k, i, n);
+			} catch (e) {
+				return told(e);
+			}
+		},
+		has: (f) => V.has(f),
+		apart: (url) => addrs[number(url)]?.[1] === 1
+	};
+	packed.set(api, T);
+	return api;
+}
+/** Records the first fault of a page and announces it. */
+function report(message, G = globalThis) {
+	if (G.__shipFault) return;
+	G.__shipFault = message;
+	console.error(`[ship] ${message}`);
+	if (typeof G.dispatchEvent === "function" && typeof CustomEvent === "function") G.dispatchEvent(new CustomEvent("shipfault", { detail: message }));
+}
+/** Hands the table to each worker started from here whose script `takes` accepts. */
+function handOver(takes, G = globalThis, S = G.__shipped) {
+	if (typeof G.Worker !== "function") return;
+	if (G.__shippedWorkers) {
+		G.__shippedWorkers.push(takes);
+		return;
+	}
+	const all = G.__shippedWorkers = [takes];
+	const here = G.location?.href ?? S.table.root, table = packed.get(S) ?? S.table;
+	G.Worker = new Proxy(G.Worker, { construct(C, args, to) {
+		const w = Reflect.construct(C, args, to);
+		const href = hrefOf(String(args[0]), here);
+		if (all.some((t) => t(href))) {
+			w.addEventListener?.("message", (e) => {
+				if (e.data?.shipFault) {
+					e.stopImmediatePropagation();
+					report(e.data.shipFault, G);
+				}
+			});
+			w.postMessage({ shipped: table });
+		}
+		return w;
+	} });
+}
+/** The pin a page carries, or null. */
+function pinOf(doc = globalThis.document) {
+	const t = doc?.querySelector?.(`meta[name="${TAG}"]`)?.getAttribute("content");
+	if (!t) return null;
+	const [rev, id, abi] = t.trim().split(/\s+/);
+	return {
+		rev,
+		id,
+		...abi !== void 0 && { abi: +abi }
+	};
+}
+/** Opens what the build at `base` pins, or returns null when it pins nothing. For pages without the game. */
+async function openPinned(base, get = globalThis.fetch.bind(globalThis), pin = pinOf()) {
+	if (!pin) {
+		const r = await get(new URL("ship.json", base).href, { cache: "no-cache" });
+		if (r.status === 404) return null;
+		if (!r.ok) throw new Error(`ship.json: ${r.status}`);
+		if (/html/.test(r.headers.get("content-type") ?? "")) return null;
+		pin = await r.json();
+	}
+	const lib = new URL("world/resources/", base).href;
+	const m = await get(lib + "manifest.json", { cache: "no-cache" });
+	if (!m.ok) throw fault(`manifest.json: ${m.status}`);
+	return openShipped({
+		base,
+		lib,
+		packs: (await m.json()).packs,
+		pin,
+		get,
+		onFault: (x) => report(x)
+	});
+}
+/** Whether `packs.away` is whole. A manifest without it is fine. */
+function awayValid(p) {
+	const { away, names, slots, sums } = p;
+	if (away === void 0) return true;
+	if (!Array.isArray(names) || !Array.isArray(away) || !Array.isArray(slots) || !Array.isArray(sums) || away.length !== names.length || slots.length !== names.length || sums.length !== names.length) return false;
+	if (new Set(slots).size !== slots.length) return false;
+	for (let i = 0; i < away.length; i++) {
+		const a = away[i], s = slots[i];
+		if (typeof a !== "string" || typeof s !== "string" || typeof sums[i] !== "string" || !/^[\w.-]+$/.test(s)) return false;
+		if (a === "") {
+			if (s.startsWith(AWAY_SLOT)) return false;
+			continue;
+		}
+		if (!AWAY_NAME.test(a) || s !== `${AWAY_SLOT}${a.slice(2, 22)}.bin` || names[i] !== s) return false;
+	}
+	return true;
+}
+/** Where away packs are read from. On loopback that is always loopback, and `awayAt` counts only there. */
+function awayBase(awayAt, lib, href = globalThis.location?.href) {
+	const page = webAt(href), u = page ?? webAt(lib);
+	if (u && LOCAL.includes(u.hostname)) return localBase(awayAt) ? awayAt : `${u.origin}/__away/`;
+	if (!page && href === void 0) {
+		if (localBase(awayAt)) return awayAt;
+		throw fault("away packs need a page or a loopback address");
+	}
+	return AWAY;
+}
+/** What an away request carries: one Range, and no cookies, referrer or other headers. */
+function awayInit(init) {
+	const out = {
+		mode: "cors",
+		credentials: "omit",
+		referrerPolicy: "no-referrer"
+	};
+	const range = init?.headers ? new Headers(init.headers).get("range") : null;
+	if (range !== null) {
+		if (!ONE_RANGE.test(range)) throw new TypeError("away packs are read one range at a time");
+		out.headers = { range };
+	}
+	if (init?.signal) out.signal = init.signal;
+	if (init?.cache && init.cache !== "only-if-cached") out.cache = init.cache;
+	if (init?.priority) out.priority = init.priority;
+	return out;
+}
+/** A fetch of away packs: `to(url)` gives the away address of a site address, or nothing. */
+function awayGet(get, to) {
+	const wrap = (g) => (input, init) => {
+		const req = typeof Request === "function" && input instanceof Request ? input : null;
+		const at = to(req ? req.url : String(input));
+		if (!at) return g(input, init);
+		let o;
+		try {
+			o = awayInit(req ? {
+				headers: req.headers,
+				signal: req.signal,
+				cache: req.cache,
+				...init
+			} : init);
+		} catch (e) {
+			return Promise.reject(e);
+		}
+		return g(at, o);
+	};
+	return typeof get.beneath === "function" ? get.beneath(wrap) : wrap(get);
+}
+/** The table's address of pack `i`. */
+function packUrl(packs, i, lib) {
+	const at = new URL((packs.slots ?? packs.names)[i], lib).href, a = packs.away?.[i];
+	if (!a) return at;
+	awayBase(packs.awayAt, at);
+	return `${at}#${a}${localBase(packs.awayAt) ? `#${packs.awayAt}` : ""}`;
+}
+/** `get` with the away packs named in `map` (site address -> away address) translated. One per `get`. */
+function awayUnder(get) {
+	let A = awayGets.get(get);
+	if (!A) {
+		const map = /* @__PURE__ */ new Map();
+		A = {
+			map,
+			get: awayGet(get, (u) => map.get(u) ?? (u.includes(AWAY_SLOT) ? map.get(hrefOf(u, globalThis.location?.href)) : void 0))
+		};
+		awayGets.set(get, A);
+	}
+	return A;
+}
+/** Learns the away pack a table address names and returns its site address. */
+function learn(A, url) {
+	const [at, name, awayAt] = url.split("#");
+	if (!A.map.has(at)) A.map.set(at, awayUrl(name, awayAt, at));
+	return at;
+}
+/** [get, site address] for a read of `url`. */
+function awayRange(get, url) {
+	if (!marked(url)) return [get, url];
+	const A = awayUnder(get);
+	return [A.get, learn(A, url)];
+}
+var ABC, rotl, mix, PIECE, piece, pieceBytes, MOUNTS, CLIENT, TAG, GAP$1, MOST$2, KEEP$1, WAIT, STREAMS, TYPES, fault, free, reply, inflate$1, plain, sleep, tally, hrefOf, mounted, rangeOf, CELL, ROW, SUMLEN, column, usual, sumAt, packed, WORKERS, AWAY, AWAY_NAME, AWAY_SLOT, LOCAL, LOCAL_BASE, ONE_RANGE, localBase, webAt, awayUrl, awayGets, marked;
+var init_ship_read = __esmMin((() => {
+	ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+	rotl = (x, r) => x << r | x >>> 32 - r;
+	mix = (h) => {
+		h = Math.imul(h ^ h >>> 16 | 0, 0x85ebca6b);
+		h = Math.imul(h ^ h >>> 13 | 0, 0xc2b2ae35);
+		return h ^ h >>> 16 | 0;
+	};
+	/** src/core/pack-slots.ts `checksum`. */
+	PIECE = 16384, piece = new Int32Array(PIECE), pieceBytes = new Uint8Array(piece.buffer);
+	/** Where each top folder of a drop appears under the build. Decoders are modules and ship with the build. */
+	MOUNTS = {
+		data: "slate-000000000000/data/",
+		cutover: "cutover/"
+	};
+	/** Folders under those that belong to the client build. */
+	CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
+	TAG = "gc-ship";
+	GAP$1 = 131072, MOST$2 = 16 << 20, KEEP$1 = 48 << 20, WAIT = 8, STREAMS = 8;
+	TYPES = {
+		json: "application/json",
+		webp: "image/webp",
+		jpg: "image/jpeg",
+		png: "image/png",
+		js: "text/javascript",
+		mjs: "text/javascript",
+		txt: "text/plain"
+	};
+	/** A fault no retry mends. */
+	fault = (why) => Object.assign(/* @__PURE__ */ new Error(`shipped scenery: ${why}`), {
+		final: true,
+		shipped: true
+	});
+	/** Gives back memory nobody reads any more. */
+	free = (x) => {
+		const b = x.buffer ?? x;
+		if (b.byteLength && b.transfer) try {
+			b.transfer(0);
+		} catch {}
+	};
+	/** A Response holding `b`, which is the caller's alone. */
+	reply = (b, init) => {
+		const r = new Response(b, init);
+		free(b);
+		return r;
+	};
+	inflate$1 = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+	plain = async (u, codec, size) => {
+		if (!codec) return u;
+		if (codec !== "d" && codec !== "z") throw fault(`unknown codec ${codec}`);
+		let b;
+		try {
+			b = await inflate$1(u);
+		} catch {
+			throw fault("a cell does not unpack");
+		}
+		if (size !== void 0 && b.length !== size) throw fault("short cell");
+		return b;
+	};
+	sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+	tally = () => ({
+		requests: 0,
+		bytes: 0,
+		peak: 0
+	});
+	hrefOf = (input, root) => {
+		try {
+			const u = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, root);
+			return u.origin + u.pathname;
+		} catch {
+			return "";
+		}
+	};
+	mounted = (root) => {
+		const mounts = Object.values(MOUNTS).map((m) => root + m), own = CLIENT.map((m) => root + m);
+		return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
+	};
+	rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
+	CELL = 7, ROW = 4, SUMLEN = 10;
+	/** Whole numbers below 2^31 take four bytes; anything else takes eight. */
+	column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
+	usual = (s) => typeof s === "string" && s.length === SUMLEN;
+	sumAt = (S, i) => Object.hasOwn(S.odd, i) ? S.odd[i] : S.text.slice(i * SUMLEN, (i + 1) * SUMLEN);
+	/** The flattened table behind each reader and each plain view of it. */
+	packed = /* @__PURE__ */ new WeakMap();
+	/** Workers that carry the listener in an unbundled engine. */
+	WORKERS = ["load-plan.js", "boot-ahead.js"];
+	AWAY = "https://uiuc-assets.chokshi.org/";
+	AWAY_NAME = /^p-[0-9a-f]{64}\.bin$/, AWAY_SLOT = "id-away-";
+	LOCAL = [
+		"localhost",
+		"127.0.0.1",
+		"[::1]"
+	], LOCAL_BASE = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/$/;
+	ONE_RANGE = /^bytes=\d+-\d*$/;
+	localBase = (at) => {
+		const m = typeof at === "string" ? LOCAL_BASE.exec(at) : null;
+		return !!m && +m[1] <= 65535;
+	};
+	webAt = (href) => {
+		try {
+			const u = new URL(href ?? ""), o = u.protocol === "blob:" ? new URL(u.origin) : u;
+			return o.protocol === "http:" || o.protocol === "https:" ? o : null;
+		} catch {
+			return null;
+		}
+	};
+	/** The away address of pack `name`. */
+	awayUrl = (name, awayAt, lib) => {
+		if (!AWAY_NAME.test(name)) throw fault("not an away pack");
+		return awayBase(awayAt, lib) + name;
+	};
+	awayGets = /* @__PURE__ */ new WeakMap();
+	marked = (url) => typeof url === "string" && url.includes("#") && url.includes(AWAY_SLOT);
+}));
 // load-lib.js
 var load_lib_exports = /* @__PURE__ */ __exportAll({
 	LIB: () => LIB,
@@ -106111,6 +107126,19 @@ var load_lib_exports = /* @__PURE__ */ __exportAll({
 	places: () => places,
 	resolveLib: () => resolveLib
 });
+/** Sends this thread's reads of the away packs in `table` where they are kept, whichever reader asks. */
+function takeAway(table, G = globalThis) {
+	if (taken$1.has(table)) return;
+	taken$1.add(table);
+	for (const k in table) {
+		const p = table[k];
+		if (p[3]) away.set(p[0], awayUrl(p[3][0], p[3][1], p[0]));
+	}
+	if (away.size && G.fetch !== over) {
+		const inner = G.fetch;
+		G.fetch = over = awayGet((u, o) => inner.call(G, u, o), (u) => away.get(u));
+	}
+}
 async function manifest(base) {
 	try {
 		const r = await fetch(new URL("manifest.json", base), { cache: "no-cache" });
@@ -106127,6 +107155,7 @@ function locate(table, t) {
 	if (l && globalThis.__shipped) return globalThis.__shipped.lib(l[0], l[1] ?? 0, t.len);
 	const p = l && table?.[l[0]];
 	if (!p) return null;
+	if (p[3]) takeAway(table);
 	const inner = l[1] ?? 0, len = t.len > 0 ? t.len : p[2] - inner;
 	return inner >= 0 && len > 0 && inner + len <= p[2] ? [
 		p[0],
@@ -106134,19 +107163,30 @@ function locate(table, t) {
 		len
 	] : null;
 }
-var LIB, libOf, places;
+var LIB, libOf, places, away, taken$1, over;
 var init_load_lib = __esmMin((() => {
+	init_ship_read();
 	LIB = "/world/resources/";
 	libOf = (a0)=>{return (__bc18.h=1,__bc18.c[1])(a0)};
-	/** A lookup over a manifest's packs: key -> [address, offset, length] or null. */
-	places = (packs, base) => (key) => {
-		const e = packs && Object.hasOwn(packs.index, key) ? packs.index[key] : null;
-		return e ? [
-			new URL(packs.slots?.[e[0]] ?? packs.names[e[0]], base).href,
-			e[1],
-			e[2]
-		] : null;
+	/** A lookup over a manifest's packs: key -> [address, offset, length] or null. A pack kept away adds a fourth
+	*  entry, [its name there, loopback address?], and keeps its address on the site. */
+	places = (packs, base) => {
+		const away = packs?.away !== void 0;
+		if (away && !awayValid(packs)) throw fault("broken away packs");
+		return (key) => {
+			const e = packs && Object.hasOwn(packs.index, key) ? packs.index[key] : null;
+			if (!e) return null;
+			const at = [
+				new URL(packs.slots?.[e[0]] ?? packs.names[e[0]], base).href,
+				e[1],
+				e[2]
+			];
+			if (away && packs.away[e[0]]) at.push(typeof packs.awayAt === "string" ? [packs.away[e[0]], packs.awayAt] : [packs.away[e[0]]]);
+			return at;
+		};
 	};
+	away = /* @__PURE__ */ new Map(), taken$1 = /* @__PURE__ */ new WeakSet();
+	over = null;
 
 ;__bcr[20]=1;
 }));
@@ -107298,7 +108338,7 @@ function dropScene(scene) {
 }
 // boot-data.js
 const pipe = async (b, T) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
-const inflate$1 = (b) => pipe(b, new DecompressionStream("deflate-raw"));
+const inflate = (b) => pipe(b, new DecompressionStream("deflate-raw"));
 /** A deflate stream of stored blocks. */
 function stored(b) {
 	const n = Math.max(1, Math.ceil(b.length / 65535)), out = new Uint8Array(b.length + n * 5);
@@ -107320,7 +108360,7 @@ async function readIndex(base, file, get) {
 	try {
 		const r = await taken(new URL(file, base).href, void 0, get);
 		if (!r.ok) return null;
-		const I = JSON.parse(new TextDecoder().decode(await inflate$1(await r.arrayBuffer())));
+		const I = JSON.parse(new TextDecoder().decode(await inflate(await r.arrayBuffer())));
 		return I.v === 2 ? I : null;
 	} catch {
 		return null;
@@ -107463,7 +108503,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 	}
 	/** The lower mips of every layer, one after another. */
 	async function lower(A) {
-		if (A.low) return inflate$1(await body(A.low));
+		if (A.low) return inflate(await body(A.low));
 		const parts = await ranges(A.file, A.cuts.map((c, l) => [l * A.per + c, (l + 1) * A.per]));
 		const low = new Uint8Array(parts.reduce((s, b) => s + b.length, 0));
 		let o = 0;
@@ -107497,7 +108537,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 	}
 	/** An RGBA8 chain without its top mip, which is enlarged from the next one until the real one follows. */
 	async function trimmed(f, spec) {
-		const b = await inflate$1(await body(spec.to)), E = spec.size, h = E >> 1;
+		const b = await inflate(await body(spec.to)), E = spec.size, h = E >> 1;
 		let total = 0;
 		for (let e = E; e >= 1; e >>= 1) total += e * e * 4 * spec.layers;
 		const out = new Uint8Array(total);
@@ -107542,7 +108582,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 			const p = await pack;
 			if (!p) throw new Error("no pack");
 			const b = p.subarray(e[0], e[0] + e[1]);
-			return e[2] ? inflate$1(b) : b;
+			return e[2] ? inflate(b) : b;
 		};
 	}
 	const begin = (f) => {
@@ -107561,7 +108601,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 	}
 	async function fillOne(A) {
 		if (A.top) {
-			const all = await inflate$1(await body(A.file));
+			const all = await inflate(await body(A.file));
 			device.queue.writeTexture(A.write.dst, all.subarray(0, A.top), A.write.lay, A.write.size);
 			stats.filled++;
 			return;
@@ -107578,7 +108618,7 @@ function bootData({ base, index, get, device, coarse, wanted = () => true }) {
 			stats.filled++;
 		};
 		if (layers.length && A.zipped) {
-			const all = await inflate$1(await body(A.file));
+			const all = await inflate(await body(A.file));
 			for (const l of layers) put(l, all.subarray(l * A.per, l * A.per + A.cuts[l]));
 		} else for (let i = 0, n = 1; i < layers.length; i += n) {
 			n = Math.max(1, Math.min(4, Math.floor(4e6 / A.per)));
@@ -107796,12 +108836,12 @@ async function fetchSpan(url, lo, hi, count) {
 // boot-hub.js
 /** Worker modules, relative to rt/, that carry boot-serve.js. Filled in by the bundler. */
 const SERVED = ["ultra/plug-work.js"];
-const KEEP$1 = 32 << 20, WHOLE = 6e5, MOST$2 = 4 << 20;
+const KEEP = 32 << 20, WHOLE = 6e5, MOST$1 = 4 << 20;
 /**
 * Reads ranges of files of known size. Reads asked for together are merged and widened by `pad` bytes either
 * side, which takes in neighbouring tiles. `files`: file -> [bytes, pad]. get(file, lo, hi) fetches.
 */
-function blocks(files, get, keep = KEEP$1) {
+function blocks(files, get, keep = KEEP) {
 	const held = /* @__PURE__ */ new Map();
 	let order = [], total = 0, queue = [];
 	const find = (f, lo, hi) => held.get(f)?.find((s) => lo >= s.lo && hi <= s.hi);
@@ -107829,7 +108869,7 @@ function blocks(files, get, keep = KEEP$1) {
 				if (s.lo < q.lo && s.hi > lo) lo = Math.min(q.lo, s.hi);
 				if (s.hi > q.hi && s.lo < hi) hi = Math.max(q.hi, s.lo);
 			}
-			if (g && g.f === q.f && lo <= g.hi + pad && hi - g.lo <= MOST$2) g.hi = Math.max(g.hi, hi);
+			if (g && g.f === q.f && lo <= g.hi + pad && hi - g.lo <= MOST$1) g.hi = Math.max(g.hi, hi);
 			else runs.push(g = {
 				f: q.f,
 				lo,
@@ -108161,894 +109201,8 @@ function bootStart({ index, base, world, layers, Q, device, get, tally = () => {
 	};
 	return self;
 }
-// ship-read.js
-const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-const rotl = (x, r) => x << r | x >>> 32 - r;
-const mix = (h) => {
-	h = Math.imul(h ^ h >>> 16 | 0, 0x85ebca6b);
-	h = Math.imul(h ^ h >>> 13 | 0, 0xc2b2ae35);
-	return h ^ h >>> 16 | 0;
-};
-/** src/core/pack-slots.ts `checksum`. */
-const PIECE = 16384, piece = new Int32Array(PIECE), pieceBytes = new Uint8Array(piece.buffer);
-function checksum(u) {
-	const len = u.byteLength, n = len >>> 2, whole = n & -4, off = u.byteOffset & 3, step = off ? PIECE : whole || 4;
-	const w = off ? piece : new Int32Array(u.buffer, u.byteOffset, n);
-	let a = 625341585 ^ len, c = 0x9e3779b9 ^ len, d = 0x7f4a7c15, e = 0x6a09e667, i = 0;
-	for (; i < whole; i += step) {
-		const m = Math.min(step, whole - i);
-		if (off) pieceBytes.set(new Uint8Array(u.buffer, u.byteOffset + i * 4, m * 4));
-		for (let k = 0; k < m; k += 4) {
-			a = Math.imul(rotl(a + Math.imul(w[k], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-			c = Math.imul(rotl(c + Math.imul(w[k + 1], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-			d = Math.imul(rotl(d + Math.imul(w[k + 2], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-			e = Math.imul(rotl(e + Math.imul(w[k + 3], 0x85ebca6b) | 0, 13), 0x9e3779b1);
-		}
-	}
-	for (i = whole; i < n; i++) a = Math.imul(rotl(a + Math.imul(u[i * 4] | u[i * 4 + 1] << 8 | u[i * 4 + 2] << 16 | u[i * 4 + 3] << 24, 0x85ebca6b) | 0, 17), 668265263);
-	for (let k = n * 4; k < len; k++) c = Math.imul(rotl(c + Math.imul(u[k], 374761393) | 0, 11), 0x9e3779b1);
-	const x = mix(rotl(a, 1) + rotl(c, 7) + rotl(d, 12) + rotl(e, 18) | 0), y = mix(Math.imul(a ^ d, 0x85ebca6b) ^ Math.imul(c ^ e, 0xc2b2ae35) ^ x | 0);
-	let s = "";
-	for (let k = 0; k < 30; k += 6) s += ABC[x >>> k & 63] + ABC[y >>> k & 63];
-	return s;
-}
-/** Where each top folder of a drop appears under the build. Decoders are modules and ship with the build. */
-const MOUNTS = {
-	data: "slate-000000000000/data/",
-	cutover: "cutover/"
-};
-/** Folders under those that belong to the client build. */
-const CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
-const TAG = "gc-ship";
-const GAP = 131072, MOST$1 = 16 << 20, KEEP = 48 << 20, WAIT = 8, STREAMS = 8;
-const TYPES = {
-	json: "application/json",
-	webp: "image/webp",
-	jpg: "image/jpeg",
-	png: "image/png",
-	js: "text/javascript",
-	mjs: "text/javascript",
-	txt: "text/plain"
-};
-/** A fault no retry mends. */
-const fault = (why) => Object.assign(/* @__PURE__ */ new Error(`shipped scenery: ${why}`), {
-	final: true,
-	shipped: true
-});
-/** Gives back memory nobody reads any more. */
-const free = (x) => {
-	const b = x.buffer ?? x;
-	if (b.byteLength && b.transfer) try {
-		b.transfer(0);
-	} catch {}
-};
-/** A Response holding `b`, which is the caller's alone. */
-const reply = (b, init) => {
-	const r = new Response(b, init);
-	free(b);
-	return r;
-};
-const inflate = async (u) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
-const plain = async (u, codec, size) => {
-	if (!codec) return u;
-	if (codec !== "d" && codec !== "z") throw fault(`unknown codec ${codec}`);
-	let b;
-	try {
-		b = await inflate(u);
-	} catch {
-		throw fault("a cell does not unpack");
-	}
-	if (size !== void 0 && b.length !== size) throw fault("short cell");
-	return b;
-};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const tally = () => ({
-	requests: 0,
-	bytes: 0,
-	peak: 0
-});
-async function range(get, url, lo, len, fresh, stats) {
-	for (let i = 0;; i++) {
-		let wait = 200 * (i + 1);
-		try {
-			stats.requests++;
-			const r = await get(url, {
-				headers: { range: `bytes=${lo}-${lo + len - 1}` },
-				...fresh && { cache: "reload" }
-			});
-			if (r.status === 429) wait = Math.min(1e4, Math.max(1e3, (+r.headers.get("retry-after") || 0) * 1e3));
-			if (!r.ok) throw Object.assign(/* @__PURE__ */ new Error(`${url}: ${r.status}`), { final: r.status < 500 && r.status !== 429 });
-			const b = new Uint8Array(await r.arrayBuffer());
-			stats.bytes += b.length;
-			const out = r.status === 200 ? b.subarray(lo, lo + len) : b;
-			if (out.length !== len) throw new Error(`${url}: short read`);
-			return out;
-		} catch (e) {
-			if (e.final || i >= 4) throw e;
-			await sleep(wait);
-		}
-	}
-}
-/** One checked download of [lo, hi) of a pack. `list`: [at, stored, sum, what]. */
-async function checked(get, url, lo, hi, list, stats) {
-	const bad = (b) => list.find(([at, n, sum]) => sum && checksum(b.subarray(at - lo, at - lo + n)) !== sum);
-	let b = await range(get, url, lo, hi - lo, false, stats);
-	if (!bad(b)) return b;
-	free(b);
-	b = await range(get, url, lo, hi - lo, true, stats);
-	const x = bad(b);
-	if (x) throw fault(`${x[3] ? `library file ${x[3]}` : url} holds other bytes; the release was replaced or the file changed`);
-	return b;
-}
-/** Lets at most STREAMS downloads of this thread run at once. */
-function gate(stats) {
-	const later = [];
-	let busy = 0;
-	return async (job) => {
-		if (busy >= STREAMS) await new Promise((ok) => later.push(ok));
-		else busy++;
-		stats.peak = Math.max(stats.peak ?? 0, busy);
-		try {
-			return await job();
-		} finally {
-			const next = later.shift();
-			if (next) next();
-			else busy--;
-		}
-	};
-}
-/**
-* Reads stored cells. Cells asked for in the same moment, by any caller, travel together when they lie close;
-* a cell already on its way is not asked for twice. Each cell is checked.
-*/
-function store(urls, get, stats, wait = 0, slot = gate(stats)) {
-	const flying = /* @__PURE__ */ new Map();
-	let queue = [], timer = null;
-	const send = async (r) => {
-		try {
-			const b = await slot(() => checked(get, urls[r.u], r.lo, r.hi, r.m.map(({ c }) => [
-				c[1],
-				c[2],
-				c[5]
-			]), stats));
-			const out = await Promise.all(r.m.map(({ c }) => plain(b.subarray(c[1] - r.lo, c[1] - r.lo + c[2]), c[4], c[3])));
-			if (r.m.every(({ c }) => c[4])) free(b);
-			r.m.forEach((q, i) => {
-				flying.delete(q.k);
-				q.ok(out[i]);
-			});
-		} catch (e) {
-			for (const q of r.m) {
-				flying.delete(q.k);
-				q.no(e);
-			}
-		}
-	};
-	const flush = () => {
-		timer = null;
-		const list = queue.sort((p, q) => p.c[0] - q.c[0] || p.c[1] - q.c[1]);
-		queue = [];
-		const runs = [];
-		let g = null;
-		for (const q of list) {
-			const [u, at, n] = q.c;
-			if (g && g.u === u && at - g.hi <= GAP && at + n - g.lo <= MOST$1) {
-				g.hi = Math.max(g.hi, at + n);
-				g.m.push(q);
-			} else runs.push(g = {
-				u,
-				lo: at,
-				hi: at + n,
-				m: [q]
-			});
-		}
-		runs.forEach(send);
-	};
-	return (list) => {
-		const all = list.map((c) => {
-			const k = `${c[0]}:${c[1]}:${c[2]}`;
-			let p = flying.get(k);
-			if (!p) {
-				p = new Promise((ok, no) => queue.push({
-					k,
-					c,
-					ok,
-					no
-				}));
-				flying.set(k, p);
-			}
-			return p;
-		});
-		if (queue.length && !timer) {
-			if (wait) timer = setTimeout(flush, wait);
-			else flush();
-		}
-		return Promise.all(all);
-	};
-}
-/** The host's checksum of a whole library file, for tables that carry none of their own. */
-function hostSums(packs) {
-	const by = /* @__PURE__ */ new Map();
-	return (i, off) => {
-		if (!packs.sums?.[i]) return "";
-		let m = by.get(i);
-		if (!m) {
-			by.set(i, m = /* @__PURE__ */ new Map());
-			[...new Set(Object.values(packs.index).filter((e) => e[0] === i && e[2]).map((e) => e[1]))].sort((a, b) => a - b).forEach((o, j) => m.set(o, packs.sums[i].substr(j * 10, 10)));
-		}
-		return m.get(off) ?? "";
-	};
-}
-/**
-* Opens the scenery a manifest's `packs` hold. `pin` ({ rev, id }) is what the build expects.
-* `onFault(message)` hears of damaged or replaced data. Returns { table, index, fetch, install, stats, ... }.
-*/
-async function openShipped({ base, lib, packs, pin, onFault, get = globalThis.fetch.bind(globalThis) }) {
-	if (!packs?.index) throw fault("this build has no packed library");
-	const urls = [], num = /* @__PURE__ */ new Map(), stats = tally();
-	const url = (i) => {
-		if (!num.has(i)) num.set(i, urls.push(new URL((packs.slots ?? packs.names)[i], lib).href) - 1);
-		return num.get(i);
-	};
-	const read = store(urls, get, stats);
-	const entry = (k) => Object.hasOwn(packs.index, k) ? packs.index[k] : null;
-	const file = (k) => {
-		const e = entry(k);
-		if (!e) throw fault(`${k} is missing`);
-		return [
-			url(e[0]),
-			e[1],
-			e[2],
-			void 0,
-			e[3] ?? "",
-			""
-		];
-	};
-	const text = (u) => {
-		try {
-			return JSON.parse(new TextDecoder().decode(u));
-		} catch {
-			throw fault("an index is unreadable");
-		}
-	};
-	const cell = (s, k) => {
-		const r = s?.cells[k];
-		if (!r) throw fault(`${s?.set}/${k} is missing`);
-		const [u, at] = file(`prebuilt/b/${s.blocks[r[0]]}.bin`);
-		return [
-			u,
-			at + r[1],
-			r[2],
-			r[3],
-			r[4],
-			r[5]
-		];
-	};
-	file("prebuilt/ship.idx");
-	const idx = ["prebuilt/ship.idx", ...Object.keys(packs.index).filter((k) => /^prebuilt\/ship\.[^/]+\.idx$/.test(k))];
-	const mine = idx.map(file), u0 = mine[0][0], end = Math.max(...mine.filter((c) => c[0] === u0).map((c) => c[1] + c[2]));
-	const after = Object.keys(packs.index).find((k) => k.startsWith("prebuilt/b/") && packs.index[k][0] === packs.index[idx[0]][0] && packs.index[k][1] === end);
-	const guess = after && packs.index[after][2] <= 8 << 20 ? file(after) : null;
-	const got = await read(guess ? [...mine, guess] : mine);
-	const heads = new Map(idx.map((k, i) => [k, text(got[i])]));
-	const top = heads.get("prebuilt/ship.idx");
-	if (pin && (top.rev !== pin.rev || top.meta?.id !== pin.id)) throw fault(`found ${top.rev}/${top.meta?.id}, this build needs ${pin.rev}/${pin.id}`);
-	const names = Object.keys(top.meta?.sets ?? {});
-	const rest = names.map((n) => {
-		const s = heads.get(`prebuilt/${n}.idx`);
-		if (!s) throw fault(`set ${n} is missing`);
-		return s;
-	});
-	const tc = cell(top, "index");
-	const index = text(guess && tc[0] === guess[0] && tc[1] === guess[1] && tc[2] === guess[2] && checksum(got[idx.length]) === tc[5] ? await plain(got[idx.length], tc[4], tc[3]) : (await read([tc]))[0]), sets = {};
-	if (index.v !== 1 || index.id !== top.meta.id) throw fault("unknown or foreign table");
-	if (pin?.abi !== void 0 && index.abi !== pin.abi) throw fault(`layout ${index.abi}, this build reads ${pin.abi}`);
-	names.forEach((n, i) => {
-		const s = rest[i];
-		if (s.rev !== index.rev) throw fault(`${n} belongs to another bake`);
-		sets[n] = s;
-	});
-	const addrs = [], addrOf = /* @__PURE__ */ new Map(), ORDER = "ship.d._order", apart = index.apart ?? [];
-	const addr = (u, key) => {
-		const side = key !== void 0 && apart.some((g) => key.startsWith(`${g}.`)) ? 1 : 0, k = `${u}:${side}`;
-		if (!addrOf.has(k)) addrOf.set(k, addrs.push([u, side]) - 1);
-		return addrOf.get(k);
-	};
-	const files = {}, outside = [];
-	for (const [f, [n, size, , row]] of Object.entries(index.files)) {
-		const k = f.indexOf("/"), mount = MOUNTS[f.slice(0, k)];
-		if (!mount) continue;
-		const spans = [], path = mount + f.slice(k + 1);
-		for (let i = 0, off = 0; i < row.length; off += row[i + 1], i += 2) {
-			const [s, key] = row[i][0] === "@" ? row[i].slice(1).split("|") : [n, row[i]];
-			const c = cell(sets[s], key);
-			spans.push([
-				off,
-				...c,
-				addr(c[0], s === ORDER ? key : void 0)
-			]);
-		}
-		files[path] = [size, spans];
-	}
-	const moved = Object.keys(index.ext ?? {}).map((k) => decodeURIComponent(k.slice(1)));
-	if (moved.length && entry("prebuilt/build.files.idx")) {
-		const m = text((await read([file("prebuilt/build.files.idx")]))[0]);
-		for (const f of moved) if (m.cells[f]) {
-			const c = cell(m, f);
-			files[f] = [c[3], [[
-				0,
-				...c,
-				addr(c[0])
-			]]];
-			outside.push(f);
-		}
-	}
-	const libs = {}, sums = hostSums(packs), lost = [];
-	for (const [key, rows] of Object.entries(index.lib ?? {})) {
-		const e = entry(key);
-		if (!e) {
-			lost.push(`${key} is missing`);
-			continue;
-		}
-		const u = url(e[0]), copies = index.copied?.[key] ?? [];
-		libs[key] = [e[2], rows.map(([inner, len, , sum]) => {
-			if (inner < 0 || inner + len > e[2]) {
-				lost.push(`${key} is shorter than the range read`);
-				return null;
-			}
-			const copy = copies.find((c) => c[0] === inner && c[1] === len);
-			if (copy) {
-				const c = cell(sets[ORDER], copy[2]);
-				return [
-					inner,
-					len,
-					addr(c[0], copy[2]),
-					c[1],
-					c[5]
-				];
-			}
-			return [
-				inner,
-				len,
-				addr(u),
-				e[1] + inner,
-				sum ?? (!inner && len === e[2] ? sums(e[0], e[1]) : "")
-			];
-		})];
-	}
-	if (lost.length) throw fault(`${lost.length} library files do not fit: ${lost.slice(0, 3).join(", ")}`);
-	const S = serve(flatten({
-		root: new URL(base).href,
-		urls,
-		addrs,
-		files,
-		libs,
-		outside
-	}), get, stats, onFault);
-	return Object.assign(S, { index });
-}
-const hrefOf = (input, root) => {
-	try {
-		const u = new URL(typeof input === "string" || input instanceof URL ? String(input) : input.url, root);
-		return u.origin + u.pathname;
-	} catch {
-		return "";
-	}
-};
-const mounted = (root) => {
-	const mounts = Object.values(MOUNTS).map((m) => root + m), own = CLIENT.map((m) => root + m);
-	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
-};
-const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
-const CELL = 7, ROW = 4, SUMLEN = 10;
-/** Whole numbers below 2^31 take four bytes; anything else takes eight. */
-const column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
-const usual = (s) => typeof s === "string" && s.length === SUMLEN;
-/** Checksums side by side in one string; unusual ones apart. */
-function sumsOf(list) {
-	const odd = {}, parts = new Array(list.length);
-	for (let i = 0; i < list.length; i++) if (usual(list[i])) parts[i] = list[i];
-	else {
-		parts[i] = " ".repeat(SUMLEN);
-		odd[i] = list[i];
-	}
-	return {
-		text: parts.join(""),
-		odd
-	};
-}
-const sumAt = (S, i) => Object.hasOwn(S.odd, i) ? S.odd[i] : S.text.slice(i * SUMLEN, (i + 1) * SUMLEN);
-/** `table` as `openShipped` builds it, in columns. */
-function flatten({ root, urls, addrs, files, libs, outside }) {
-	const names = Object.keys(files), keys = Object.keys(libs), codecs = [], codecOf = /* @__PURE__ */ new Map();
-	const size = [], first = [0], cells = [], sums = [], lsize = [], lfirst = [0], rows = [], lsums = [];
-	for (const f of names) {
-		const [n, spans] = files[f];
-		size.push(n);
-		for (const s of spans) {
-			let c = codecOf.get(s[5]);
-			if (c === void 0) codecOf.set(s[5], c = codecs.push(s[5]) - 1);
-			cells.push(s[0], s[1], s[2], s[3], s[4], c, s[7]);
-			sums.push(s[6]);
-		}
-		first.push(sums.length);
-	}
-	for (const k of keys) {
-		const [n, list] = libs[k];
-		lsize.push(n);
-		for (const r of list) {
-			rows.push(r[0], r[1], r[2], r[3]);
-			lsums.push(r[4]);
-		}
-		lfirst.push(lsums.length);
-	}
-	return {
-		root,
-		urls,
-		addrs,
-		outside,
-		flat: {
-			names,
-			size: column(size),
-			first: Int32Array.from(first),
-			cells: column(cells),
-			sums: sumsOf(sums),
-			codecs,
-			keys,
-			lsize: column(lsize),
-			lfirst: Int32Array.from(lfirst),
-			rows: column(rows),
-			lsums: sumsOf(lsums)
-		}
-	};
-}
-/** Reads a flattened table. */
-function view(F) {
-	const { names, size, first, cells: C, sums, codecs, keys, lsize, lfirst, rows: L, lsums } = F;
-	const at = /* @__PURE__ */ new Map(), lat = /* @__PURE__ */ new Map();
-	names.forEach((f, i) => at.set(f, i));
-	keys.forEach((k, i) => lat.set(k, i));
-	const cell = (i) => {
-		const o = i * CELL;
-		return [
-			C[o],
-			C[o + 1],
-			C[o + 2],
-			C[o + 3],
-			C[o + 4],
-			codecs[C[o + 5]],
-			sumAt(sums, i),
-			C[o + 6]
-		];
-	};
-	const row = (i) => {
-		const o = i * ROW;
-		return [
-			L[o],
-			L[o + 1],
-			L[o + 2],
-			L[o + 3],
-			sumAt(lsums, i)
-		];
-	};
-	const list = (a, b, of) => {
-		const out = [];
-		for (let i = a; i < b; i++) out.push(of(i));
-		return out;
-	};
-	/** The first cell of file `k` that ends past `lo`. */
-	const find = (k, lo) => {
-		let a = first[k], b = first[k + 1];
-		while (a < b) {
-			const m = a + b >> 1, o = m * CELL;
-			if (C[o] + C[o + 4] <= lo) a = m + 1;
-			else b = m;
-		}
-		return a;
-	};
-	return {
-		has: (f) => at.has(f),
-		size: (f) => size[at.get(f)],
-		/** Cells of `f` that reach into [lo, hi). */
-		span(f, lo, hi) {
-			const k = at.get(f), out = [];
-			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
-			return out;
-		},
-		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
-		place(f, off, len) {
-			const k = at.get(f);
-			if (k === void 0 || !(len > 0)) return null;
-			const i = find(k, off), o = i * CELL;
-			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
-			return [C[o + 6], C[o + 2] + off - C[o]];
-		},
-		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
-		plain(file, lib) {
-			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
-			for (let o = 0; o < L.length; o += ROW) lib(L[o + 2], L[o + 3], L[o + 1]);
-		},
-		lib(key) {
-			const k = lat.get(typeof key === "string" ? key : String(key));
-			return k === void 0 ? null : [lsize[k], list(lfirst[k], lfirst[k + 1], row)];
-		},
-		/** [length, address, offset] of a recorded library range, or null. */
-		libRange(key, inner, len) {
-			const k = lat.get(typeof key === "string" ? key : String(key));
-			if (k === void 0) return null;
-			const n = len > 0 ? len : lsize[k] - inner;
-			for (let i = lfirst[k], e = lfirst[k + 1]; i < e; i++) {
-				const o = i * ROW;
-				if (L[o] === inner && L[o + 1] === n) return [
-					n,
-					L[o + 2],
-					L[o + 3]
-				];
-			}
-			return null;
-		},
-		file: (k) => [size[k], list(first[k], first[k + 1], cell)],
-		/**
-		* Per address, the plain cells and library ranges behind it in stored order: [at, len, sum, what, path, off].
-		* The first claim on a stored range wins.
-		*/
-		back(n) {
-			const by = Array.from({ length: n }, () => []), total = first[names.length];
-			const owner = new Int32Array(total + lfirst[keys.length]);
-			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW + 1];
-			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
-				owner[i] = k;
-				by[C[i * CELL + 6]].push(i);
-			}
-			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
-				owner[total + i] = k;
-				by[L[i * ROW + 2]].push(total + i);
-			}
-			return by.map((l) => {
-				l.sort((p, q) => A(p) - A(q) || N(p) - N(q));
-				const ids = [];
-				for (let i = 0; i < l.length; i++) if (!i || A(l[i]) !== A(l[i - 1]) || N(l[i]) !== N(l[i - 1])) ids.push(l[i]);
-				const m = ids.length, K = C instanceof Int32Array && L instanceof Int32Array && ids.every((j) => (A(j) + N(j) | 0) === A(j) + N(j)) ? Int32Array : Float64Array;
-				const from = new K(m), len = new K(m), reach = new K(m), who = Int32Array.from(ids);
-				let far = 0;
-				for (let i = 0; i < m; i++) {
-					from[i] = A(ids[i]);
-					len[i] = N(ids[i]);
-					reach[i] = far = Math.max(far, from[i] + len[i]);
-				}
-				return {
-					length: m,
-					from,
-					len,
-					reach,
-					lib: (i) => who[i] >= total && !!keys[owner[who[i]]],
-					file: (i) => who[i] < total,
-					get(i) {
-						const j = who[i];
-						return j < total ? [
-							from[i],
-							len[i],
-							sumAt(sums, j),
-							"",
-							names[owner[j]],
-							C[j * CELL]
-						] : [
-							from[i],
-							len[i],
-							sumAt(lsums, j - total),
-							keys[owner[j]],
-							null,
-							0
-						];
-					}
-				};
-			});
-		}
-	};
-}
-/** The plain shape of a flattened table, built only for whoever looks inside. */
-function shown(T, V) {
-	const F = T.flat, files = {}, seen = /* @__PURE__ */ new Map();
-	const file = (k) => {
-		let e = seen.get(k);
-		if (!e) seen.set(k, e = V.file(k));
-		return e;
-	};
-	F.names.forEach((f, k) => Object.defineProperty(files, f, {
-		enumerable: true,
-		configurable: true,
-		get: () => file(k)
-	}));
-	const out = {
-		root: T.root,
-		urls: T.urls,
-		addrs: T.addrs,
-		files,
-		outside: T.outside
-	};
-	let libs = null;
-	const all = () => {
-		const l = {};
-		for (const k of F.keys) Object.defineProperty(l, k, {
-			enumerable: true,
-			configurable: true,
-			get: () => V.lib(k)
-		});
-		return l;
-	};
-	Object.defineProperty(out, "libs", {
-		enumerable: true,
-		configurable: true,
-		get: () => libs ??= all()
-	});
-	Object.defineProperty(out, "plain", { value: V.plain });
-	return out;
-}
-/** The flattened table behind each reader and each plain view of it. */
-const packed = /* @__PURE__ */ new WeakMap();
-/** A reader over a table `openShipped` made, plain or flattened. */
-function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), onFault = () => {}) {
-	const T = table.flat ? table : packed.get(table) ?? flatten(table);
-	const { root, urls, addrs, outside } = T, V = view(T.flat), slot = gate(stats), read = store(urls, get, stats, WAIT, slot);
-	const mine = mounted(root), direct = root + "ship/", far = new Set(outside);
-	const address = addrs.map((_, i) => direct + i);
-	let back = null, held = 0, plainTable = null;
-	const kept = /* @__PURE__ */ new Map();
-	const id = (s) => `${s[1]}:${s[2]}`;
-	async function bytes(f, lo, hi) {
-		const want = V.span(f, lo, hi);
-		const got = /* @__PURE__ */ new Map(), need = [];
-		for (const s of want) {
-			const k = id(s);
-			if (kept.has(k)) got.set(k, kept.get(k));
-			else need.push(s);
-		}
-		(await read(need.map((s) => s.slice(1, 7)))).forEach((c, i) => got.set(id(need[i]), c));
-		const out = new Uint8Array(hi - lo);
-		for (const s of want) {
-			const c = got.get(id(s)), from = Math.max(lo, s[0]), to = Math.min(hi, s[0] + s[4]);
-			out.set(c.subarray(from - s[0], to - s[0]), from - lo);
-			if (to - from < s[4] && !kept.has(id(s))) {
-				kept.set(id(s), c.byteLength === c.buffer.byteLength ? c : c.slice());
-				held += c.length;
-				for (const [k, v] of kept) {
-					if (held <= KEEP) break;
-					kept.delete(k);
-					held -= v.length;
-				}
-			}
-		}
-		return out.buffer;
-	}
-	const name = (input) => {
-		const href = hrefOf(input, root);
-		if (href.startsWith(root)) {
-			const f = decodeURIComponent(href.slice(root.length));
-			if (mine(href) || far.has(f)) return f;
-		}
-		return null;
-	};
-	/**
-	* For readers that merge ranges themselves: [address, offset] where one whole stored range lies, or null.
-	* Reads at that address are checked like any other.
-	*/
-	function place(url, off, len) {
-		const f = name(url), q = f !== null ? V.place(f, off, len) : null;
-		return q && [address[q[0]], q[1]];
-	}
-	/** [address, offset, length] of a library range the bake recorded. */
-	function lib(key, inner = 0, len) {
-		const r = V.libRange(key, inner, len);
-		if (!r) throw fault(`library range ${key}@${inner}+${len ?? "rest"} is not one this bake recorded`);
-		return [
-			address[r[1]],
-			r[2],
-			r[0]
-		];
-	}
-	const number = (url) => typeof url === "string" && url.startsWith(direct) ? +url.slice(direct.length) : -1;
-	const index = () => back ??= V.back(addrs.length);
-	const under = (l, at) => {
-		let a = 0, b = l.length;
-		while (a < b) {
-			const m = a + b >> 1;
-			if (l.reach[m] <= at) a = m + 1;
-			else b = m;
-		}
-		return a;
-	};
-	/** The reverse of `place`: [path under the build, offset]. */
-	function origin(url, at) {
-		const a = number(url);
-		if (a < 0) return null;
-		const l = index()[a];
-		if (!l) return null;
-		for (let i = under(l, at); i < l.length && l.from[i] <= at; i++) if (l.file(i) && at < l.from[i] + l.len[i]) {
-			const x = l.get(i);
-			return [x[4], x[5] + at - x[0]];
-		}
-		return null;
-	}
-	/** One span a caller planned is one download, widened to whole cells so that each can be checked. Only spans past MOST are split. */
-	async function placed(a, lo, hi) {
-		const l = index()[a];
-		if (!l) throw fault(`no address ${a}`);
-		const list = [];
-		let from = lo, to = hi;
-		for (let i = under(l, lo); i < l.length && l.from[i] < hi; i++) {
-			const x0 = l.from[i], x1 = x0 + l.len[i];
-			if (x1 <= lo) continue;
-			if ((x0 < lo || x1 > hi) && l.lib(i)) continue;
-			list.push(l.get(i));
-			from = Math.min(from, x0);
-			to = Math.max(to, x1);
-		}
-		const url = urls[addrs[a][0]];
-		if (to - from <= MOST$1 || list.length < 2) {
-			const b = await slot(() => checked(get, url, from, to, list, stats));
-			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
-			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
-			free(b);
-			return out;
-		}
-		const runs = [];
-		let g = null;
-		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$1)) {
-			g.hi = Math.max(g.hi, x[0] + x[1]);
-			g.list.push(x);
-		} else runs.push(g = {
-			lo: x[0],
-			hi: x[0] + x[1],
-			list: [x]
-		});
-		const out = new Uint8Array(hi - lo);
-		await Promise.all(runs.map(async (r) => {
-			const b = await slot(() => checked(get, url, r.lo, r.hi, r.list, stats)), s = Math.max(lo, r.lo), e = Math.min(hi, r.hi);
-			out.set(b.subarray(s - r.lo, e - r.lo), s - lo);
-			free(b);
-		}));
-		return out.buffer;
-	}
-	async function answer(input, init) {
-		const a = number(input);
-		if (a >= 0) {
-			const m = rangeOf(input, init);
-			if (!m || !m[2]) return new Response(null, { status: 400 });
-			const lo = +m[1], hi = +m[2] + 1;
-			return reply(await placed(a, lo, hi), {
-				status: 206,
-				headers: { "content-length": String(hi - lo) }
-			});
-		}
-		const f = name(input);
-		if (f === null || far.has(f) && !rangeOf(input, init)) return get(input, init);
-		if (!V.has(f)) return new Response(null, { status: 404 });
-		const size = V.size(f);
-		const type = {
-			"content-type": TYPES[f.slice(f.lastIndexOf(".") + 1)] ?? "application/octet-stream",
-			"accept-ranges": "bytes"
-		};
-		const m = rangeOf(input, init);
-		if (!m) return reply(await bytes(f, 0, size), {
-			status: 200,
-			headers: {
-				...type,
-				"content-length": String(size)
-			}
-		});
-		const lo = +m[1], hi = Math.min(size, m[2] ? +m[2] + 1 : size);
-		if (lo >= hi) return new Response(null, { status: 416 });
-		return reply(await bytes(f, lo, hi), {
-			status: 206,
-			headers: {
-				...type,
-				"content-length": String(hi - lo),
-				"content-range": `bytes ${lo}-${hi - 1}/${size}`
-			}
-		});
-	}
-	const told = (e) => {
-		if (e?.shipped) onFault(e.message);
-		throw e;
-	};
-	const fetch = (input, init) => answer(input, init).catch(told);
-	/** Answers every fetch of this thread for shipped files. */
-	function install(G = globalThis) {
-		G.fetch = fetch;
-		G.__shipped = api;
-		return api;
-	}
-	const api = {
-		get table() {
-			if (!plainTable) packed.set(plainTable = shown(T, V), T);
-			return plainTable;
-		},
-		fetch,
-		bytes,
-		install,
-		stats,
-		place,
-		origin,
-		lib: (k, i, n) => {
-			try {
-				return lib(k, i, n);
-			} catch (e) {
-				return told(e);
-			}
-		},
-		has: (f) => V.has(f),
-		apart: (url) => addrs[number(url)]?.[1] === 1
-	};
-	packed.set(api, T);
-	return api;
-}
-/** Records the first fault of a page and announces it. */
-function report(message, G = globalThis) {
-	if (G.__shipFault) return;
-	G.__shipFault = message;
-	console.error(`[ship] ${message}`);
-	if (typeof G.dispatchEvent === "function" && typeof CustomEvent === "function") G.dispatchEvent(new CustomEvent("shipfault", { detail: message }));
-}
-/** Workers that carry the listener in an unbundled engine. */
-const WORKERS = ["load-plan.js", "boot-ahead.js"];
-/** Hands the table to each worker started from here whose script `takes` accepts. */
-function handOver(takes, G = globalThis, S = G.__shipped) {
-	if (typeof G.Worker !== "function") return;
-	if (G.__shippedWorkers) {
-		G.__shippedWorkers.push(takes);
-		return;
-	}
-	const all = G.__shippedWorkers = [takes];
-	const here = G.location?.href ?? S.table.root, table = packed.get(S) ?? S.table;
-	G.Worker = new Proxy(G.Worker, { construct(C, args, to) {
-		const w = Reflect.construct(C, args, to);
-		const href = hrefOf(String(args[0]), here);
-		if (all.some((t) => t(href))) {
-			w.addEventListener?.("message", (e) => {
-				if (e.data?.shipFault) {
-					e.stopImmediatePropagation();
-					report(e.data.shipFault, G);
-				}
-			});
-			w.postMessage({ shipped: table });
-		}
-		return w;
-	} });
-}
-/** The pin a page carries, or null. */
-function pinOf(doc = globalThis.document) {
-	const t = doc?.querySelector?.(`meta[name="${TAG}"]`)?.getAttribute("content");
-	if (!t) return null;
-	const [rev, id, abi] = t.trim().split(/\s+/);
-	return {
-		rev,
-		id,
-		...abi !== void 0 && { abi: +abi }
-	};
-}
-/** Opens what the build at `base` pins, or returns null when it pins nothing. For pages without the game. */
-async function openPinned(base, get = globalThis.fetch.bind(globalThis), pin = pinOf()) {
-	if (!pin) {
-		const r = await get(new URL("ship.json", base).href, { cache: "no-cache" });
-		if (r.status === 404) return null;
-		if (!r.ok) throw new Error(`ship.json: ${r.status}`);
-		if (/html/.test(r.headers.get("content-type") ?? "")) return null;
-		pin = await r.json();
-	}
-	const lib = new URL("world/resources/", base).href;
-	const m = await get(lib + "manifest.json", { cache: "no-cache" });
-	if (!m.ok) throw fault(`manifest.json: ${m.status}`);
-	return openShipped({
-		base,
-		lib,
-		packs: (await m.json()).packs,
-		pin,
-		get,
-		onFault: (x) => report(x)
-	});
-}
 // ship-list.js
-/** Worker modules, relative to rt/. Filled in by tools/cutover/boot/bundle.mjs. */
+init_ship_read();
 const LIST = [
 	"boot-ahead.js",
 	"load-work.js",
@@ -109058,6 +109212,7 @@ const LIST = [
 const names$3 = new Set((Array.isArray(LIST) ? LIST : WORKERS).map((f) => new URL(f, new URL("./ship-list.js", import.meta.url).href).href));
 const takes = (href) => names$3.has(href);
 // ship-open.js
+init_ship_read();
 let opening = null;
 const join = (S) => {
 	if (S) handOver(takes, globalThis, S);

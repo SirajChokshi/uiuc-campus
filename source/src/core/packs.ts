@@ -5,9 +5,10 @@ import { offerAhead } from './hillclimb/load/ldnet-ahead.ts';
 import { busyGap, Carried } from './hillclimb/load/ldnet-carried.ts';
 import { SharedLoad } from './net.ts';
 import { Along } from './hillclimb/walkin-stall-carry.ts';
-import { downloadFailed, downloadMark, downloadWorked } from './outage.ts';
+import { downloadAway, downloadFailed, downloadMark, downloadWorked } from './outage.ts';
 import { along as host, type Along as Joined } from './pack-along.ts';
 import { PackAuth, PageError } from './pack-auth.ts';
+import { awayOf, awayRef, type AwayRef } from './pack-away.ts';
 import { brokeOff, packEnds, retryAfter } from './pack-retry.ts';
 import { Parts } from './pack-parts.ts';
 import { PackStore } from './pack-store.ts';
@@ -25,6 +26,7 @@ export interface PackIndex {
   names: string[];
     index: Record<string, [number, number, number, string?]>;
   slots?: string[]; sums?: string[];
+  away?: string[]; awayAt?: string;
 }
 
 type Job = { off: number; len: number; ok: (b: ArrayBuffer) => void; fail: (e: unknown) => void; read: Read };
@@ -73,8 +75,9 @@ export class Packs {
   constructor(base: string, idx: PackIndex) {
     this.base = base; this.idx = idx; this.carried = new Carried(idx.index); this.along = new Along((p, a, b) => this.carried.within(p, a, b), (p, o) => this.kept.has(this.key(p, o))); this.joined = host.make?.(idx.index); this.auth = new PackAuth();
     if (idx.slots) this.slots = new Slots(idx);
+    if (idx.away !== undefined) this.followAway();
     measureFiles(this); offerShelf(this);
-    offerAhead({ index: idx.index, carried: this.carried, url: (p) => new URL(this.url(p), location.href).href, busy: () => (this.ranged ? this.active + this.queue.size : null), seen: (p, o) => this.kept.has(this.key(p, o)) || !!this.shelf?.mayHold(this.key(p, o)), sent: () => this.sent.push(Date.now()) });
+    offerAhead({ index: idx.index, carried: this.carried, url: (p) => new URL(this.url(p), location.href).href, busy: () => (this.ranged ? this.active + this.queue.size : null), seen: (p, o) => this.kept.has(this.key(p, o)) || !!this.shelf?.mayHold(this.key(p, o)), sent: () => this.sent.push(Date.now()), away: (p) => (this.auth.away ? awayRef(idx, p) : undefined) });
     if (typeof caches !== 'undefined' && typeof location !== 'undefined') {
       this.root = new URL(base, location.href).href;
       this.store = fromCache(() => this.openStore(), null, undefined, (s) => { this.store = Promise.resolve(s); });
@@ -94,7 +97,7 @@ export class Packs {
   stamp(path: string): string | undefined {
     if (this.repack?.changedAny || (this.repack && this.repack.at(path) !== path)) return undefined;
     if (!this.has(path)) return '';
-    const [pack, off, len, codec] = this.idx.index[path], sum = this.slots?.of(pack, off);
+    const [pack, off, len, codec] = this.idx.index[path], sum = this.slots?.checked(pack) ? this.slots.of(pack, off) : undefined;
     return sum ? `${sum}:${len}:${codec ?? ''}` : `${this.idx.names[pack]}:${off}:${len}${codec ? `:${codec}` : ''}`;
   }
   size(path: string) { return this.has(path) ? this.idx.index[path][2] : 0; }
@@ -115,7 +118,18 @@ export class Packs {
 
   private recovery?: Repack;
   get repack() { return this.recovery; }
-  set repack(r: Repack | undefined) { this.recovery = r; if (r) r.slots = () => (this.slots ??= new Slots(this.idx)); }
+  set repack(r: Repack | undefined) {
+    this.recovery = r;
+    if (r) r.slots = () => { const t = (this.slots ??= new Slots(this.idx)); t.followed ??= () => this.followAway(); return t; };
+  }
+  private followAway() {
+    const a = this.auth.away;
+    if (a) a.set(this.idx);
+    const now = a ? (a.empty ? undefined : a) : awayOf(this.base, this.idx);
+    if (now === a && !now) return;
+    this.auth.away = now; downloadAway(now);
+  }
+  awayOf(path: string): AwayRef | undefined { return this.auth.away && this.has(path) ? awayRef(this.idx, this.idx.index[path][0]) : undefined; }
 
   private url(pack: number) { return `${this.base}/${this.slots?.slot(pack) ?? this.idx.names[pack]}`; }
 
@@ -215,7 +229,7 @@ export class Packs {
   }
 
   private async load(pack: number, off: number, len: number, read: Read): Promise<ArrayBuffer> {
-    if (!this.slots?.checked(pack)) return this.fetchFile(pack, off, len, read);
+    if (!this.slots?.checked(pack) && !(this.idx.away?.[pack] && read.part !== undefined)) return this.fetchFile(pack, off, len, read);
     const url = this.url(pack);
     for (let again = false; ; again = true) {
       try { return await this.fetchFile(pack, off, len, read); } catch (e) {

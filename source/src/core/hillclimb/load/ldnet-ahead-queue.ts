@@ -1,5 +1,7 @@
 
-export interface Job { id: number; url: string; start: number; end: number }
+import { awayRead, type AwayRef } from '../../pack-away.ts';
+
+export interface Job { id: number; url: string; start: number; end: number; away?: AwayRef }
 export type Order = { add: Job[] } | { first: number } | { hold: boolean } | { streams: number } | { end: true };
 
 export class Queue {
@@ -32,7 +34,8 @@ export class Queue {
 
   private send(j: Job) {
     this.live++;
-    this.get(j.url, { headers: { Range: `bytes=${j.start}-${j.end - 1}` } })
+    const init = { headers: { Range: `bytes=${j.start}-${j.end - 1}` } };
+    (j.away ? awayRead((u, o) => this.get(u, o), j.away, j.url, init) : this.get(j.url, init))
       .then((r) => { if (r.status === 206) return r.arrayBuffer(); r.body?.cancel().catch(() => {}); return null; })
       .catch(() => null)
       .then((buf) => {

@@ -1,4 +1,5 @@
 
+import type { AwayRef } from '../../pack-away.ts';
 import { STALL, watch, type Watch } from '../../stall.ts';
 import type { Carried } from './ldnet-carried.ts';
 import { AHEAD } from './ldnet-ahead-list.ts';
@@ -15,6 +16,7 @@ export interface AheadHost {
   busy(): number | null;
   seen(pack: number, off: number): boolean;
   sent(): void;
+  away?(pack: number): AwayRef | undefined;
 }
 
 const KEY = 5, ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -144,7 +146,8 @@ export class Ahead {
     const id = this.id++, size = end - start;
     const l = { size, wanted: false, land: this.host.carried.carry(pack, start, end, [], () => !this.ending, took, () => { if (!l.wanted) { l.wanted = true; this.line?.tell({ first: id }); this.stall ??= watch(STALL.net, () => this.stop()); } }) };
     this.leased.set(id, l); this.flight += size;
-    return { id, url: this.host.url(pack), start, end };
+    const away = this.host.away?.(pack);
+    return away ? { id, url: this.host.url(pack), start, end, away } : { id, url: this.host.url(pack), start, end };
   }
 
   private landed(id: number, buf: ArrayBuffer | null) {

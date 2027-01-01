@@ -1,6 +1,7 @@
 
 import { assetUrl } from '../core/load.ts';
 import { patientFetch } from '../core/net.ts';
+import { awayFetch, awayUrl, type Beneath } from '../core/pack-away.ts';
 import type { PackIndex } from '../core/packs.ts';
 import { shipHook } from './ship-hook.ts';
 import { pinOf } from './ship-read.js';
@@ -12,13 +13,18 @@ const PATIENCE = 15000;
 
 export interface Library { base: string; packs: PackIndex | undefined }
 
-export async function stored(lib: Library, id: string, get: (url: string, init?: RequestInit) => Promise<Response> = patientFetch): Promise<ArrayBuffer | null> {
+export async function stored(lib: Library, id: string, get: Beneath = patientFetch): Promise<ArrayBuffer | null> {
   const P = lib.packs, key = `prebuilt/b/${id}.bin`;
   if (!P?.index || !Object.hasOwn(P.index, key)) return null;
   const [i, off, len, codec] = P.index[key];
   if (codec || !len) return null;
   const url = `${lib.base}/${(P.slots ?? P.names)[i]}`;
-  const r = await get(url, { headers: { Range: `bytes=${off}-${off + len - 1}` } });
+  const init = { headers: { Range: `bytes=${off}-${off + len - 1}` } }, away = P.away?.[i];
+  let r: Response;
+  if (away) {
+    const to = awayUrl(away, P.awayAt, url), wrap = (g: typeof get): typeof get => (u, o) => awayFetch(g, to, o);
+    r = await (get.beneath ? get.beneath(wrap)(url, init) : wrap(get)(url, init));
+  } else r = await get(url, init);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   const b = await r.arrayBuffer(), body = r.status === 206 ? b : b.slice(off, off + len);
   if (body.byteLength !== len) throw new Error(`${url}: short read`);
@@ -29,7 +35,7 @@ export async function stored(lib: Library, id: string, get: (url: string, init?:
   return body;
 }
 
-export function bootFetch(inner: typeof fetch, root: string, id: string, library: Promise<Library>, get?: (url: string, init?: RequestInit) => Promise<Response>, patience = PATIENCE): typeof fetch {
+export function bootFetch(inner: typeof fetch, root: string, id: string, library: Promise<Library>, get?: Beneath, patience = PATIENCE): typeof fetch {
   const at = new URL(FILE, root).href;
   return async (input, init) => {
     if (typeof input !== 'string' || init || input !== at) return inner(input, init);
