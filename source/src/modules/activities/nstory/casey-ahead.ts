@@ -1,4 +1,5 @@
 import type { XZ } from '../../../core/data.ts';
+import { yawForward } from '../../../core/geo.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Path } from '../graph.ts';
 import type { Person } from '../packs/story/person.ts';
@@ -11,11 +12,12 @@ interface Inner {
 interface Walker { path?: { line?: { p: number[]; c: number[]; len: number } } | null; s?: number; moving?: boolean }
 interface Line { at(i: number): XZ; s: readonly number[]; from: number }
 
-function lineOf(c: Person): Line | null {
-  const p = c as unknown as Inner, a = c.walker as unknown as Walker | null;
-  if (c.mode === 'stand' || c.halted) return null;
+function lineOf(c: Person, own = false): Line | null {
+  const p = c as unknown as Inner, a = (c.walker ?? c.holder?.actor ?? null) as unknown as Walker | null;
   const l = a?.path?.line;
-  if (l && Array.isArray(l.c) && Array.isArray(l.p)) return { at: (i) => [l.p[i * 2], l.p[i * 2 + 1]], s: l.c, from: a!.s ?? 0 };
+  if (c.retired && a) return !own && l && Array.isArray(l.c) && Array.isArray(l.p) ? { at: (i) => [l.p[i * 2], l.p[i * 2 + 1]], s: l.c, from: a.s ?? 0 } : null;
+  if (c.mode === 'stand' || c.halted) return null;
+  if (!own && l && Array.isArray(l.c) && Array.isArray(l.p)) return { at: (i) => [l.p[i * 2], l.p[i * 2 + 1]], s: l.c, from: a!.s ?? 0 };
   if (c.mode === 'walk' && p.path) return { at: (i) => p.path!.points[i].at, s: p.path.s, from: p.s };
   if (c.mode !== 'follow') return null;
   const e = c.escort, way = (e as unknown as { way?: Path | null } | null)?.way;
@@ -35,7 +37,22 @@ function lineOf(c: Person): Line | null {
 }
 
 export function caseyAhead(c: Person): V3[] {
-  const l = lineOf(c), out: V3[] = [];
+  const out = along(c, lineOf(c));
+  if (out.length || c.mode === 'stand' || c.halted || !(c.speed > 0.3)) return out;
+  const own = along(c, lineOf(c, true));
+  if (own.length) return own;
+  const [fx, fz] = yawForward(c.yaw), w = (c as unknown as Inner).w;
+  let y = c.y;
+  for (let k = 1; k <= 3; k++) {
+    const q: XZ = [c.at[0] + fx * k * APART, c.at[1] + fz * k * APART], h = w.height(q, y);
+    if (Number.isFinite(h)) y = h;
+    own.push({ x: q[0], y, z: q[1] });
+  }
+  return own;
+}
+
+function along(c: Person, l: Line | null): V3[] {
+  const out: V3[] = [];
   if (!l) return out;
   const w = (c as unknown as Inner).w;
   let y = c.y, next = l.from + APART, x0 = c.at[0], z0 = c.at[1];
@@ -58,4 +75,24 @@ export function caseyAhead(c: Person): V3[] {
     if (out.length < MOST && (i === l.s.length - 1 || b - l.from > 0.3)) { add(q[0], q[1]); next = b + APART; }
   }
   return out;
+}
+
+export function caseySpeed(c: Person) {
+  const a = c.walker ?? c.holder?.actor;
+  if (a) return Math.max(0, a.speed ?? 0);
+  return c.mode === 'stand' || c.halted ? 0 : Math.max(0, c.speed);
+}
+
+export function caseyStop(c: Person): V3 | null {
+  const p = c as unknown as Inner, a = (c.walker ?? c.holder?.actor ?? null) as unknown as (Walker & { position: V3 }) | null;
+  const l = a?.path?.line, end = l && Array.isArray(l.p) && l.p.length >= 2 ? [l.p[l.p.length - 2], l.p[l.p.length - 1]] as XZ : null;
+  const y0 = a ? a.position.y : c.y;
+  const at = (q: XZ): V3 => { const h = p.w.height(q, y0); return { x: q[0], y: Number.isFinite(h) ? h : y0, z: q[1] }; };
+  if (c.retired && a) return end ? at(end) : null;
+  if (c.mode === 'stand') return { x: c.at[0], y: c.y, z: c.at[1] };
+  if (c.mode === 'walk' && p.path) return at(p.path.points[p.path.points.length - 1].at);
+  const e = c.escort;
+  if (e) return e.pace > 0.8 ? null : at(e.aim);
+  const g = p.goal?.();
+  return g ? at(g) : null;
 }

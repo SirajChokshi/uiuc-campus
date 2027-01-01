@@ -14,6 +14,7 @@ import { findSpot, spawnOwned, where, type Spot } from '../packs/garage/parking.
 import { stockOf } from '../packs/garage/stock.ts';
 import { chased, mayBeStolen } from '../peaceful-cabby/index.ts';
 import { guard, keepOwn, ownCar } from '../peaceful-cabby/booked.ts';
+import { kerbFor } from '../peaceful-cabby/kerb.ts';
 import { FREE_CAR, FREE_NAME, freeCarFits, withFreeCar } from '../peaceful-cabby/car.ts';
 import { Choice, quotes, seatsOf, tiersOf, type Quote, type Shape } from './rules.ts';
 
@@ -158,10 +159,10 @@ export function deskFor(h: PackHost, source: () => Source | undefined): CarDesk 
 
   const spotNear = (p: XZ, self: Vehicle | null): Spot | null => {
     let s: Spot | null = null;
-    try { s = findSpot(h, p, self); } catch (e) { console.warn('[cabby] spot', e); }
+    try { s = kerbFor(ctx, 'sedan', p, self, null, undefined, () => findSpot(h, p, self)); } catch (e) { console.warn('[cabby] spot', e); }
     if (!s) {
       const q = S.vehicles.findSpawnSpot?.('sedan', p[0], p[1], { radius: 300, where: 'lane' });
-      if (q) s = { at: [q.x, q.z], yaw: q.yaw, street: q.street };
+      if (q) s = kerbFor(ctx, 'sedan', p, self, { at: [q.x, q.z], yaw: q.yaw, street: q.street });
     }
     if (s && !s.street) s = { ...s, street: ctx.geo?.nearestRoad?.(s.at[0], s.at[1], 12, (r) => !!r.name && openRoad(r))?.road.name || undefined };
     return s;

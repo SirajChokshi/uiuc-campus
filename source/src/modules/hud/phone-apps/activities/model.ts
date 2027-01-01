@@ -1,8 +1,9 @@
 import { opening } from '../../../activities/free-roam/api.ts';
+import { caseyOf } from './opening-label.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { ActivitiesService, ActivityInfo, Medal, Objective } from '../../../activities/api.ts';
 import { signOf } from '../../../activities/nhome/signs.ts';
-import { activityGlyph, activityKind, catalog, type Catalog, type ShelfId } from '../../catalog.ts';
+import { activityGlyph, activityKind, catalog, leadWithOpening, type Catalog, type ShelfId } from '../../catalog.ts';
 import { medalOf, withoutMedal, type Shortcut } from '../../gameplay.ts';
 import { onDemand, retired } from '../../places.ts';
 import { capital, dist, isXZ } from '../../util.ts';
@@ -77,6 +78,8 @@ export function shelfOf(kind: string): ShelfId {
 export function board(A: Service | undefined, me: XZ, claimed?: Claim): Board {
   const all = A?.list ?? [], list = offered(all, me, claimed);
   if (!list.length) return { list, picks: [], shelves: [], short: true };
+  list.splice(0, list.length, ...leadWithOpening(list, all));
+  for (const a of list) if (a.kind === 'intro') { if (caseyOf(A, a)) waits.add(a); else waits.delete(a); }
   const o = { anywhere: onDemand, wanted: A?.suggestion, busy: !!A?.objective };
   const long = catalog(list, all, me, o);
   if (long) return { list, ...long, short: false };
@@ -88,8 +91,10 @@ export function upNext(b: Board): ActivityInfo | undefined {
   return b.lead ?? b.picks[0] ?? b.list.find((a) => !a.done) ?? b.list[0];
 }
 
-export type Group = 'Start anywhere' | 'Around campus' | 'Completed';
-export const groupOf = (a: ActivityInfo): Group => (onDemand(a) ? 'Start anywhere' : a.done ? 'Completed' : 'Around campus');
+const waits = new WeakSet<ActivityInfo>();
+
+export type Group = 'At Casey' | 'Start anywhere' | 'Around campus' | 'Completed';
+export const groupOf = (a: ActivityInfo): Group => (waits.has(a) ? 'At Casey' : onDemand(a) ? 'Start anywhere' : a.done ? 'Completed' : 'Around campus');
 
 export type Order = 'near' | 'pay' | 'new';
 export function grouped(list: readonly ActivityInfo[], order: Order = 'near'): { title: string; list: ActivityInfo[] }[] {

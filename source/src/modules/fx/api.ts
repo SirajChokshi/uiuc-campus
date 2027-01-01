@@ -1,4 +1,5 @@
 import type { V3 } from '../../core/physics.ts';
+import type { FireService, FireSpec } from './fire/api.ts';
 
 export type FxKind = 'dust' | 'smoke' | 'sparks' | 'splash' | 'debris' | 'leaves' | 'confetti' | 'steam' | 'fire';
 export type DecalKind = 'skid' | 'rut' | 'scorch' | 'wet' | 'oil';
@@ -10,6 +11,7 @@ export interface FxOpts {
   color?: string | number;
   velocity?: V3;
   radius?: number;
+  fire?: Partial<FireSpec>;
 }
 
 export interface FxEmitterOpts extends FxOpts {
@@ -50,6 +52,8 @@ export interface FxService {
   decal(kind: DecalKind, at: V3, opts?: { size?: number; length?: number; yaw?: number; opacity?: number }): void;
   clear(): void;
   stats(): FxStats;
+   
+  fire?: FireService;
   accent?(kind: FxAccent, at: V3, opts?: FxAccentOpts): void;
 }
 

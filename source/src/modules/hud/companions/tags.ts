@@ -5,10 +5,11 @@ import { Board, type Tag } from './board.ts';
 import { Icons } from './icons.ts';
 import type { Box } from './layout.ts';
 import { Others } from './others.ts';
+import { Panels } from './panels.ts';
 
 export const CSS = `
 .gc-companions { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.gc-company-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; gap: .45em; width: max-content; max-width: min(26em, calc(100vw - 16px)); padding: .3em .75em .3em .55em; border: 1px solid rgba(255, 255, 255, .55); border-radius: 1em; background: rgba(10, 14, 22, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .45); color: #fff; font: 600 max(13px, 1.05em)/1.25 "GC Sans", system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; will-change: transform; }
+.gc-company-tag { position: absolute; left: 0; top: 0; box-sizing: border-box; display: flex; align-items: center; gap: .45em; width: max-content; max-width: min(26em, calc(100% - 16px)); padding: .3em .75em .3em .55em; border: 1px solid rgba(255, 255, 255, .55); border-radius: 1em; background: rgba(10, 14, 22, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .45); color: #fff; font: 600 max(12px, 1.05em)/1.25 "GC Sans", system-ui, sans-serif; letter-spacing: .01em; white-space: nowrap; will-change: transform; }
 .gc-company-tag.off { visibility: hidden; }
 .gc-arriving .gc-companions, .gc-hud.gc-busted .gc-companions { opacity: 0; }
 .gc-company-tag i { flex: none; width: .55em; height: .55em; border-radius: 50%; background: #5ee38f; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
@@ -46,6 +47,7 @@ export function companionTags(ctx: Ctx, hud: HTMLElement, menu: () => boolean) {
   const pins = hud.querySelector('.gc-pins') ?? hud;
   let root: HTMLElement | null = null, board: Board | null = null, others: Others | null = null, night = false, stale = false, scale = '';
   const taken: Box[] = [], icons = new Icons();
+  let panels: Panels | null = null, k = 1, ox = 0, oy = 0, look = 0;
   const build = () => {
     if (!document.getElementById('gc-company-css')) { const s = document.createElement('style'); s.id = 'gc-company-css'; s.textContent = CSS; document.head.append(s); }
     const r = (root = document.createElement('div'));
@@ -53,6 +55,7 @@ export function companionTags(ctx: Ctx, hud: HTMLElement, menu: () => boolean) {
     r.setAttribute('data-clear-skip', '');
     if (pins === hud) hud.prepend(r); else pins.before(r);
     others = new Others(ctx.ui ?? hud, pins, r);
+    panels = new Panels(hud);
     board = new Board(ctx, (c) => draw(r, c), (t) => word(t as Drawn), (t) => (t as Drawn).el.remove());
     addEventListener('resize', () => { stale = true; });
     void document.fonts?.ready.then(() => { stale = true; });
@@ -71,17 +74,27 @@ export function companionTags(ctx: Ctx, hud: HTMLElement, menu: () => boolean) {
     }
     O.look(dt);
     if (O.menu) { B.rest(dt); for (const t of B.tags.values()) hide(t as Drawn); return; }
-    const k = hud.parentElement?.style.cssText ?? '';
-    if (k !== scale) { scale = k; stale = true; }
+    const now = `${hud.parentElement?.style.cssText}${hud.style.cssText}`;
+    if (now !== scale) { scale = now; stale = true; panels!.stale(); }
+    if (stale || (look -= dt) <= 0) {
+      look = 0.5;
+      const q = R.getBoundingClientRect(), was = k;
+      k = q.width > 0 && R.offsetWidth > 0 ? q.width / R.offsetWidth : 1;
+      ox = q.left; oy = q.top;
+      if (Math.abs(was - k) > 0.001) stale = true;
+    }
     icons.watch(ctx);
     ctx.camera.updateMatrixWorld();
-    const n = icons.read(ctx.camera.matrixWorldInverse.elements, ctx.camera.projectionMatrix.elements, innerWidth, innerHeight, taken, O.read(taken, 0));
+    O.k = k;
+    panels!.look(dt);
+    const n = icons.read(ctx.camera.matrixWorldInverse.elements, ctx.camera.projectionMatrix.elements, innerWidth, innerHeight, taken, panels!.read(taken, O.read(taken, 0)));
     B.update(dt, innerWidth, innerHeight, taken, n);
     let again = false;
     for (const t of B.tags.values() as Iterable<Drawn>) {
       if (!t.dirty && !stale) continue;
-      t.w = t.el.offsetWidth; t.h = t.el.offsetHeight + 6;
-      t.dirty = !t.w; again = true;
+      const q = t.el.getBoundingClientRect();
+      t.w = q.width; t.h = q.height + 6 * k;
+      t.dirty = !t.w; t.x0 = t.y0 = t.tip = NaN; again = true;
     }
     stale = false;
     if (again) B.update(0, innerWidth, innerHeight, taken, n);
@@ -91,10 +104,10 @@ export function companionTags(ctx: Ctx, hud: HTMLElement, menu: () => boolean) {
       if (!t.shown) { hide(t); continue; }
       if (!t.on) { t.on = true; t.el.classList.remove('off'); }
       const x = Math.round(t.x), y = Math.round(t.y);
-      if (x !== t.x0 || y !== t.y0) { t.x0 = x; t.y0 = y; t.el.style.transform = `translate(${x}px, ${y}px)`; }
+      if (x !== t.x0 || y !== t.y0) { t.x0 = x; t.y0 = y; t.el.style.transform = `translate(${(x - ox) / k}px, ${(y - oy) / k}px)`; }
       const moved = t.was !== 0;
       if (moved !== t.moved) { t.moved = moved; t.el.classList.toggle('moved', moved); }
-      const tip = Math.round(Math.max(14, Math.min(t.w - 14, t.ax - t.x)));
+      const tip = Math.round(Math.max(14, Math.min(t.w / k - 14, (t.ax - t.x) / k)));
       if (!moved && tip !== t.tip) { t.tip = tip; t.el.style.setProperty('--tip', `${tip}px`); }
       if (t.waits === t.with) { t.waits = !t.with; t.el.classList.toggle('waits', t.waits); }
     }

@@ -35,6 +35,7 @@ import { streetFiller } from '../../core/seamless/tripflow-street.ts';
 import { tooBusy } from './ncol1/hush.ts';
 import { House } from './entry-lend/lodgers.ts';
 import { Sim } from './sim.ts';
+import { useLiveWalls } from './peaceful-push/walls.ts';
 import { veilAisles } from './popin/fill-bus.ts';
 import type { Placed } from './spots.ts';
 import { sawTheft } from './njack/onlookers.ts';
@@ -144,6 +145,7 @@ export default defineModule({
 
     connect(ctx, sim);
     view.follow(sim);
+    useLiveWalls(sim, ctx.physics);
     sim.cameraRoom = new CameraRoom(sim, ctx.camera.position);
     sim.classChange.doors.sight = cameraSight(ctx, sim);
     opening = installFill(ctx, sim, view, syncFocus, hurry);

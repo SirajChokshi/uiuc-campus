@@ -1,6 +1,7 @@
 import { firstName, type Gender, nameFor } from '../../../../characters/api.ts';
 import type { XZ } from '../../../../../core/data.ts';
 import type { FxEmitter } from '../../../../fx/api.ts';
+import { crashSmoke, hoodSmoke } from '../../../../fx/fire/others/puffs.ts';
 import { dist, Path } from '../../../graph.ts';
 import { BAD, COOL, GOOD, WARN, type Bar } from '../../../packs/jobs/panel.ts';
 import { pick } from '../../../sites.ts';
@@ -74,7 +75,7 @@ class Gentle implements Gig {
   haul() {
     const r = this.r;
     this.settle();
-    if (this.k !== 'fragile') { this.steam = r.emit(this.k === 'overheat' ? 'steam' : 'smoke', () => (r.car ? hood(r.car, r.car.size.y * 0.7) : null), { scale: 0.6 }); if (this.steam) this.steam.strength = 0; }
+    if (this.k !== 'fragile') { this.steam = r.emit(this.k === 'overheat' ? 'steam' : 'smoke', () => (r.car ? hood(r.car, r.car.size.y * 0.7) : null), this.k === 'overheat' ? { scale: 0.6 } : hoodSmoke()); if (this.steam) this.steam.strength = 0; }
     r.later(3, () => this.offer());
   }
   private settle() {
@@ -216,7 +217,7 @@ class Gentle implements Gig {
     if (this.steam) this.steam.strength = T.sulk > 0 ? 0.8 : 0;
     if (T.ire > 0.6 && T.sulk <= 0 && !this.warned) { this.warned = true; this.moment = 'cross'; r.call(`${this.d.name} is cross`, 'Slow down and drive gently'); r.sound('engine_misfire', 0.7); this.ouch(OLD.ouch); }
     if (T.ire < 0.4) this.warned = false;
-    if (e === 'fuss') { r.bad(`${this.d.name} is sulking`, 'Sluggish for a few seconds'); r.sound('backfire', 0.8); r.say(this.who, this.say(pick(OLD.fuss, r.rng))); if (r.car) r.burst('smoke', hood(r.car), { count: 12 }); }
+    if (e === 'fuss') { r.bad(`${this.d.name} is sulking`, 'Sluggish for a few seconds'); r.sound('backfire', 0.8); r.say(this.who, this.say(pick(OLD.fuss, r.rng))); if (r.car) r.burst('smoke', hood(r.car), crashSmoke(12)); }
     if (e === 'calm') { r.good(`${this.d.name} has settled`, 'Back to normal'); r.chat(this.who, OLD.calm.map((l) => this.say(l))); }
   }
 

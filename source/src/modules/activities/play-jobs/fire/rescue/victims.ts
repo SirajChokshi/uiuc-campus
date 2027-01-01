@@ -4,6 +4,7 @@ import type { XZ } from '../../../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../../../core/geo.ts';
 import type { Anim, Recurring } from '../../../../characters/api.ts';
 import type { FxEmitter } from '../../../../fx/api.ts';
+import { doorSmoke, sharedFire, spotHandle } from '../../../../fx/fire/missions/spots.ts';
 import type { Vehicle } from '../../../../vehicles/api.ts';
 import { dist } from '../../../graph.ts';
 import { castLook, seedFor, type Look } from '../../../packs/jobs/people.ts';
@@ -154,8 +155,9 @@ class Person {
     }
     if (v.how === 'door') {
       const o = this.out ?? [0, 0], g = sc.sh.s.ground([this.home[0] - o[0] * 0.2, this.home[1] - o[1] * 0.2], 2.6);
-      this.smoke = sc.sh.emit('smoke', g, { scale: 1.8, radius: 0.7, rate: 8, color: '#3a3735' });
-      if (this.smoke) this.smoke.strength = this.haze = sc.sim.active(v) ? 0.8 : 0;
+      const shared = sharedFire(sc.crew.ctx), smoke = this.smoke = shared ? doorSmoke(shared, g, Math.atan2(-o[0], -o[1])) : spotHandle();
+      sc.sh.s.cleanup?.(() => smoke.stop());
+      smoke.strength = this.haze = sc.sim.active(v) ? 0.8 : 0;
     }
     if (!this.seat) f.watch(sc.crew.ride);
     f.each = (dt) => this.tick(dt);

@@ -1,8 +1,10 @@
 import type { V3 } from '../../../../core/physics.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { DecalKind, FxEmitter, FxEmitterOpts, FxKind, FxOpts, FxService } from '../../../fx/api.ts';
+import { bikeBay, bikePoint, bikeSmokes, mayVent } from '../../../fx/fire/bikes/index.ts';
 import '../../../render/api.ts';
 import '../../../world/api.ts';
+import { bend, engineEnd } from '../../../fx/fire/vehicles/end.ts';
 import type { Vehicle } from '../../api.ts';
 import { engineHealth } from '../../bugdrive/engine.ts';
 import type { HitKind } from '../api.ts';
@@ -37,7 +39,7 @@ export class Effects {
 
   constructor(ctx: Ctx, F: FxService, v: Vehicle) {
     this.ctx = ctx; this.F = F; this.v = v;
-    this.two = isTwo(v); this.ev = isElectric(v);
+    this.two = isTwo(v); this.ev = this.two ? bikeSmokes(v) : isElectric(v);
     this.size = this.two ? 0.5 : isHeavy(v) ? 1.45 : 1;
     this.k = (DENSITY[ctx.config?.quality] ?? 1) * (this.two ? 0.45 : 1);
     this.rand = ctx.rng?.('takedown.fx') ?? Math.random;
@@ -48,8 +50,9 @@ export class Effects {
     if (found.length >= n * 2) this.wheels = [...found.slice(0, n), ...found.slice(-n)];
     this.marks = this.wheels.map(() => ({ on: false, x: 0, z: 0, a: 0 }));
     const cowl = -(v.seat?.z ?? 0) + 0.9;
-    this.bay = v.kind === 'bus' ? { y: h * 0.45, f: -l / 2 + 0.3 }
+    this.bay = engineEnd(v) > 0 ? { y: h * 0.45, f: -l / 2 + 0.3 }
       : { y: Math.min((v.seat?.y || h * 0.34) + 0.4, h * 0.68, 1.55), f: cowl < l / 2 - 0.5 ? (cowl + l / 2) / 2 : l / 2 - 0.4 };
+    if (this.two) this.bay = bikeBay(v);
     this.feel();
   }
 
@@ -57,8 +60,13 @@ export class Effects {
   private n(x: number) { return Math.max(1, Math.round(x * this.k)); }
   private burst(kind: FxKind, at: V3, count: number, o: FxOpts = {}) { if (count > 0) this.F.burst(kind, at, { ...o, count: this.n(count) }); }
   private at(t: Body, r: number, f: number, y: number, out = v3()) {
+    if (this.two && y > 0.1) return bikePoint(this.v, r, y, -f, out);
     out.x = t.x + t.fx * f - t.fz * r; out.y = this.y + y; out.z = t.z + t.fz * f + t.fx * r;
     return out;
+  }
+  private atBay(t: Body, ahead: number, y: number, out = v3()) {
+    bend(this.v, 0, -(this.bay.f + ahead), out);
+    return this.at(t, out.x, -out.z, y, out);
   }
   private carry(t: Body, k: number, most = 12) {
     const s = Math.min(k, most / Math.max(0.01, t.speed));
@@ -133,7 +141,7 @@ export class Effects {
           chips(p(f * s.half, 0.6), 4 * m, v3(tx * f, 0.5, tz * f), paint, 1);
           this.burst('dust', p(f * s.half, 0.2), 3 * m, { dir: v3(tx * f, 0.4, tz * f), scale: 0.7, color: GRIT });
         }
-        if (!this.two) this.burst(this.ev ? 'smoke' : 'steam', this.at(t, 0, this.bay.f, this.bay.y), 10 * m, { scale: 0.8 * this.size, radius: 0.4, color: this.ev ? GRIT : undefined });
+        if (mayVent(this.ctx, this.v)) this.burst(this.ev ? 'smoke' : 'steam', this.atBay(t, 0, this.bay.y), 10 * m, { scale: 0.8 * this.size, radius: 0.4, color: this.ev ? GRIT : undefined });
         for (let i = this.rear; i < this.wheels.length; i++) this.scuff(t, i, s.nx, s.nz, 1 + k, 0.7);
         break;
       case 'pit': {
@@ -152,9 +160,9 @@ export class Effects {
   }
 
   jolt(t: Body, k: number) {
-    const at = this.at(t, 0, this.bay.f, this.bay.y);
+    const at = this.atBay(t, 0, this.bay.y);
     this.burst('sparks', at, 10 + k * 20, { velocity: this.carry(t, 0.7) });
-    if (!this.two) this.burst('smoke', at, 2 + k * 4, { scale: 0.5 * this.size, color: '#77777a', velocity: this.carry(t, 0.6) });
+    if (mayVent(this.ctx, this.v)) this.burst('smoke', at, 2 + k * 4, { scale: 0.5 * this.size, color: '#77777a', velocity: this.carry(t, 0.6) });
   }
 
   launch(t: Body, c = 4) {
@@ -196,10 +204,10 @@ export class Effects {
   }
 
   wreck(t: Body, color: string | null) {
-    const at = this.at(t, 0, this.bay.f, this.bay.y + 0.1), vel = this.carry(t, 0.6);
+    const at = this.atBay(t, 0, this.bay.y + 0.1), vel = this.carry(t, 0.6);
     this.burst('sparks', at, 50, { velocity: vel, scale: 1.8 });
     if (!this.spared()) this.burst('debris', at, 8, { velocity: this.carry(t, 0.4, 6), scale: 0.9 });
-    if (!this.two) {
+    if (mayVent(this.ctx, this.v)) {
       this.burst('smoke', at, 10, { scale: 0.85 * this.size, color: SOOT, velocity: vel, radius: 0.4 });
       if (!this.ev) this.burst('steam', at, 12, { scale: 0.9 * this.size, velocity: vel, radius: 0.5 });
     }
@@ -232,7 +240,7 @@ export class Effects {
   }
 
   private engine(t: Body, dt: number, wear: number, fade: number, may: boolean, time: number) {
-    if (this.two) return;
+    if (!mayVent(this.ctx, this.v)) { if (this.slot) this.cool(); return; }
     const W = plume(wear, this.ev, this.want), on = may && fade > 0.01 && this.ground !== 'water' && W.steam + W.grey + W.dark > 0.01;
     if (!on) { if (this.slot) this.cool(); return; }
     if (!this.slot) { if (smoking >= MOST) return; smoking++; this.slot = true; }
@@ -243,15 +251,15 @@ export class Effects {
     const st = top(W.steam, H.steam), gr = top(W.grey, H.grey), dk = top(W.dark, H.dark);
     if (st > 0.02) {
       const s = (this.steam ??= this.open('steam', { rate: 11, scale: 0.5 * z, radius: 0.3 }));
-      this.at(t, 0, f + back * 0.3, y, s.at); this.drive(s, t, st * surge * fill, 0.6);
+      this.atBay(t, back * 0.3, y, s.at); this.drive(s, t, st * surge * fill, 0.6);
     } else this.steam = this.shut(this.steam);
     if (gr > 0.02) {
       const s = (this.grey ??= this.open('smoke', { rate: 8, scale: 0.55 * z, radius: 0.25, color: '#7c7d82' }));
-      this.at(t, 0, f, y, s.at); this.drive(s, t, gr * fill, 0.6);
+      this.atBay(t, 0, y, s.at); this.drive(s, t, gr * fill, 0.6);
     } else this.grey = this.shut(this.grey);
     if (dk > 0.02) {
       const s = (this.dark ??= this.open('smoke', { rate: 12, scale: 0.8 * z, radius: 0.3, color: SOOT }));
-      this.at(t, 0, f, y + 0.05, s.at); this.drive(s, t, dk * fill, 0.6);
+      this.atBay(t, 0, y + 0.05, s.at); this.drive(s, t, dk * fill, 0.6);
       if ((this.cough -= dt) <= 0 && W.dark > 0.4 && fade > 0.5) { this.cough = 1.2 + this.rand() * 1.8; this.burst('sparks', s.at, 6, { scale: 0.6, velocity: this.carry(t, 0.8) }); }
     } else this.dark = this.shut(this.dark);
   }

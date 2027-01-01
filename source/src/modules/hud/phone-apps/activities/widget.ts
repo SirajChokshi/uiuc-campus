@@ -5,6 +5,7 @@ import { isXZ, money, timer } from '../../util.ts';
 import { cover, skyOf } from './art.ts';
 import { about, runHeading, runKey, share, shelfOf, timed, titles, upNext, type Board } from './model.ts';
 import { badge, bar, where, type World } from './view.ts';
+import { openingHeading } from './opening-label.ts';
 
 export function widget(w: World): WidgetSpec {
   let kept: Board | undefined, at = -1e9;
@@ -24,7 +25,7 @@ export function widget(w: World): WidgetSpec {
       const o = w.now();
       if (o) return `${runKey(w.A)}|${o.text}|${o.company ?? ''}|${line()}`;
       const a = pick();
-      return a ? `${a.id}|${where(w, a)}` : '';
+      return a ? `${a.id}|${where(w, a)}|${openingHeading()}` : '';
     },
     build: () => {
       const ui = w.ui, o = w.now(), a = o ? w.A?.active ?? undefined : pick(true);
@@ -36,7 +37,7 @@ export function widget(w: World): WidgetSpec {
           s !== null ? bar(ui, s, 'light') : null, l ? ui.div('activities-wmeta', l) : null];
       } else if (a) {
         const t = titles(a);
-        body = [ui.div('activities-wtop', kept?.lead ? 'Next in the story' : 'Up next'), ui.div('activities-wtitle', t.title),
+        body = [ui.div('activities-wtop', a.kind === 'intro' ? openingHeading() : kept?.lead ? 'Next in the story' : 'Up next'), ui.div('activities-wtitle', t.title),
           ui.div('activities-wrow', badge(ui, a, 28, false), ui.div('activities-wmeta', [t.kind, a.reward > 0 ? money(a.reward) : '', where(w, a)].filter(Boolean).join(' · ')))];
       } else body = [ui.div('activities-wtop', 'Activities'), ui.div('activities-wtitle small', 'Explore campus and check back later')];
       const e = ui.div('activities-widget', cover(shelf, seed, n), ui.div('activities-wbody', ...body));

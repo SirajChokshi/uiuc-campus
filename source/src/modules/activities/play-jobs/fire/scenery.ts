@@ -39,9 +39,3 @@ export function model(ctx: Ctx, form: PropForm, pick: number, id?: string): THRE
   ctx.assets.model(use, 1).then((o) => { if (o) g.add(o); else spare(); }, spare);
   return g;
 }
-
-export const FLAMES: Record<Form, [number, number]> = {
-  window: [2.4, 0.7], door: [2.6, 0.8], roof: [3.4, 1.4], car: [2.3, 0.6], tank: [1.5, 0.4], dumpster: [2.8, 0.8],
-  bin: [2, 0.4], grease: [2, 0.5], gas: [1.8, 0.5], grill: [2.2, 0.4], table: [2.4, 0.8], transformer: [2, 0.5],
-};
-export const flameOf = (f: Form): [number, number] => FLAMES[f] ?? [2.4, 0.7];

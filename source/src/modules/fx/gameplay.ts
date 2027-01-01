@@ -8,6 +8,7 @@ import { fightFx } from './brawl.ts';
 import { C } from './effects.ts';
 import { dusty, landOn } from './njump/footing.ts';
 import { Tumble } from './ncarin2/tumble.ts';
+import { markRepaired, startsOver } from './fire/restart.ts';
 import type { Fx } from './system.ts';
 import type { VehicleFx } from './vehicles.ts';
 
@@ -23,9 +24,10 @@ export class Gameplay {
 
     on('vehicle:crash', (e) => { if (cars.crash(e) > 0.2) ambient.shake(e.x, e.z); });
     on('vehicle:wrecked', (e) => e.vehicle && cars.wrecked(e.vehicle));
+    on('vehicle:repaired', (e) => { if (e.vehicle && e.health > 0) { markRepaired(e.vehicle, e.health); if (startsOver(e.vehicle)) cars.restart(e.vehicle); } });
     on('vehicle:enter', (e) => e.vehicle && !onceSeated(ctx, e, () => cars.started(e.vehicle)) && cars.started(e.vehicle));
     on('player:teleport', () => ambient.reset());
-    const sweep = () => { fx.soft.clear(); fx.chips.clear(); };
+    const sweep = () => { fx.soft.clear(); fx.chips.clear(); fx.shared?.sweep(); };
     on('interior:enter', sweep);
     on('interior:unload', sweep);
     on('interior:exit', () => ambient.reset());

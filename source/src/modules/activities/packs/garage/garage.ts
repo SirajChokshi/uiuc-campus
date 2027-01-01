@@ -19,6 +19,7 @@ import { kit } from '../../plan.ts';
 import * as L from './ledger.ts';
 import type { Lot } from './lots.ts';
 import { around, findSpot, OWNER, spawnOwned, where, type Spot } from './parking.ts';
+import { kerbFor, keepBoughtOff } from '../../peaceful-cabby/kerb.ts';
 import { loadDamage } from '../../../vehicles/wreck/keep/saved.ts';
 import { keepDamage, moreVehicles, repaintable, restore, stranded, wornHealth } from './extras.ts';
 import { fmt, rank } from './score.ts';
@@ -110,8 +111,9 @@ export class Garage {
     });
     ev.on('game:pause', ({ paused }) => { if (paused && this.out) this.store(); });
     ownRides(ctx, OWNER, { keep: () => this.store(), bring: ({ x, y, z, yaw }) => {
-      const c = L.favorite(this.save), v = c && !this.out && !L.wrecked(c) ? this.bring(c, { at: [x, z], yaw }) : null;
-      if (v) { this.greet = false; if (Math.abs(v.position.y - y) > 1) v.place(x, y, z, yaw, 0); }
+      const c = L.favorite(this.save), s = c && kerbFor(ctx, c.kind, [x, z], null, { at: [x, z], yaw }, y);
+      const v = c && s && !this.out && !L.wrecked(c) ? this.bring(c, s) : null;
+      if (v) { this.greet = false; if (Math.abs(v.position.y - y) > 1 && s?.at[0] === x && s.at[1] === z) v.place(x, y, z, yaw, 0); }
       return v;
     } });
   }
@@ -189,6 +191,7 @@ export class Garage {
     const v = this.spawn(c, s.at, s.yaw);
     if (!v) { this.refuse('Your car can’t be brought out right now'); return null; }
     this.out = { car: c, v, hp: v.health };
+    keepBoughtOff(this.h.ctx, () => this.out?.v ?? null);
     this.nitro.level = 1; this.nitro.firing = false;
     this.guard(); this.fit(); this.dress(c);
     this.save.last = c.id;
@@ -212,7 +215,8 @@ export class Garage {
     if (this.cooldown > 0 && !lot) { this.refuse(`Your car can be moved again in ${Math.ceil(this.cooldown)} s`); return false; }
     const o = this.out?.car === c ? this.out : null;
     if (o) c.health = Math.max(0, o.v.health);
-    const spot = lot ? around(h, lot.at, lot.yaw, o?.v) : findSpot(h, h.here, o?.v);
+    keepBoughtOff(h.ctx, () => this.out?.v ?? null);
+    const spot = lot ? around(h, lot.at, lot.yaw, o?.v) : kerbFor(h.ctx, c.kind, h.here, o?.v, null, undefined, () => findSpot(h, h.here, o?.v));
     if (!spot) { this.refuse('No room for a car near here. Try closer to a street.'); return false; }
     const wreck = L.wrecked(c);
     if (!this.charge(this.fee(c, !!lot), wreck ? 'Car recovery' : 'Car delivery')) return false;
@@ -235,6 +239,8 @@ export class Garage {
     if (this.busy) return null;
     const o = this.out?.car === c && this.vs.all.includes(this.out.v) ? this.out : null;
     if (!o && !s) return null;
+    keepBoughtOff(this.h.ctx, () => this.out?.v ?? null);
+    if (s) { s = kerbFor(this.h.ctx, c.kind, s.at, o?.v ?? null, s); if (!s) return null; }
     if (fix) { c.health = 100; delete c.damage; if (o) { restore(this.h.ctx, o.v); o.hp = 100; } }
     if (!o) return this.bring(c, s!);
     if (s) { const g = this.h.ground(s.at); o.v.place(g.x, g.y + 0.05, g.z, s.yaw, 0); this.welcome(o.v); if (!this.unmark) this.mark(); }
@@ -365,12 +371,13 @@ export class Garage {
   private scan() {
     const p = this.h.here, S = this.h.ctx.services;
     const o = this.out;
+    if (o) keepBoughtOff(this.h.ctx, () => this.out?.v ?? null);
     this.beside = !!o && o.v.driver === 'none' && !this.h.ctx.input.usingPad && dist(where(o.v), p) < 5;
     if (!this.callable || (S.police?.level ?? 0) > 0 || this.h.ctx.input.blocked) return;
     this.roam += 0.5;
     if (this.greet && this.roam > 1) {
       this.greet = false;
-      const c = L.favorite(this.save), s = !this.out && !L.wrecked(c) ? findSpot(this.h, p) : null;
+      const c = L.favorite(this.save), s = !this.out && !L.wrecked(c) ? kerbFor(this.h.ctx, c.kind, p, null, null, undefined, () => findSpot(this.h, p)) : null;
       if (s && this.bring(c, s)) this.h.hud.toast(`${this.owned(c)} is parked ${s.street && s.street !== 'the lot' ? `on ${s.street}` : 'nearby'}`, 4);
     } else if (this.offer && !waits(this.h.ctx, 'car')) {
       this.offer = false;

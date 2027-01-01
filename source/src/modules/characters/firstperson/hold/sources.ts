@@ -8,6 +8,7 @@ import { keepsake } from '../../../activities/play-story/items.ts';
 import { leftOf, liftOf } from '../../ncol1/eating.ts';
 import { hand, HEAD } from '../../rig.ts';
 import type { Frame } from '../types.ts';
+import { heldLantern } from '../../../fx/fire/others/lanterns.ts';
 import { sip, sipAt, type Sip } from './drink.ts';
 import { boundsOf, LEAST, type Carry } from './fit.ts';
 import { ease } from './hand.ts';
@@ -416,7 +417,9 @@ function outing(e: Any, w: Want) {
   }
   lamp = e;
   for (let i = 0; i < o.children.length; i++) o.children[i].visible = false;
-  fill(w, LANTERN, lantern(e.hand.lamp), LANTERN);
+  const held = lantern(e.hand.lamp);
+  heldLantern(e.hand.lamp, held);
+  fill(w, LANTERN, held, LANTERN);
   w.placed = moveLamp;
   return true;
 }

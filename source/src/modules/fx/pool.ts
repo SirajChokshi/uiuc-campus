@@ -1,6 +1,6 @@
 import type { PlumeFade } from './popin/plume.ts';
 
-export const TILE = { puff: 0, glow: 4, streak: 5, flame: 6, drop: 8, ring: 9, crown: 10, flash: 11, wisp: 12, splash: 14, spray: 15 } as const;
+export const TILE = { puff: 0, glow: 4, streak: 5, drop: 8, ring: 9, crown: 10, flash: 11, wisp: 12, splash: 14, spray: 15 } as const;
 export const MODE = { billboard: 0, streak: 1, flat: 2, upright: 3, sheet: 4 } as const;
 export const HIT = { none: 0, slide: 1, bounce: 2, die: 3, settle: 4 } as const;
 export const CHIP = { chunk: 0, shard: 1, leaf: 2, paper: 3, panel: 4 } as const;

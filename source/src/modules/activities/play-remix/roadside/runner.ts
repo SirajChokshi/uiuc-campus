@@ -2,6 +2,7 @@ import { missionAllowed } from '../../peaceful-missions/index.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { Appearance } from '../../../characters/api.ts';
 import type { FxKind } from '../../../fx/api.ts';
+import { crashSmoke } from '../../../fx/fire/others/puffs.ts';
 import type { Takedown, TakedownCause, Vehicle } from '../../../vehicles/api.ts';
 import { dist, type Path } from '../../graph.ts';
 import { carDoor } from '../../nfollow/doorclimb.ts';
@@ -184,7 +185,7 @@ export class Car implements Runner {
   shout(line: Line) { if (this.gap < 70) shout(this.w.ctx, this.v, this.name, this.w.pick(line)); }
   puff(kind: FxKind, count = 14, color?: string) {
     const p = this.v.position;
-    this.w.ctx.services.fx?.burst(kind, { x: p.x, y: p.y + this.v.size.y, z: p.z }, { count, scale: 1, ...(color ? { color } : {}) });
+    this.w.ctx.services.fx?.burst(kind, { x: p.x, y: p.y + this.v.size.y, z: p.z }, kind === 'smoke' && !color ? crashSmoke(count) : { count, scale: 1, ...(color ? { color } : {}) });
   }
 
   climbOut(done: (p: Person | null) => void = () => {}) {

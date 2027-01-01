@@ -7,9 +7,11 @@ export type Layout = 'front' | 'rear' | 'floor';
 export const WORN = 0.85;
 const SQUARE = 1.25, CORNER = 0.95, AWAY = 0.55;
 
+export const rearEngine = (kind: string, l: number, seat: number) => kind === 'bus' && seat + l / 2 < Math.max(1.5, l * 0.18);
+
 export function layoutOf(kind: string, length: number, seatZ: number | undefined, electric: boolean): Layout {
   if (electric) return 'floor';
-  if (kind === 'bus' && !((seatZ ?? -length / 2) + length / 2 > 2.2)) return 'rear';
+  if (rearEngine(kind, length, seatZ ?? -length / 2)) return 'rear';
   return 'front';
 }
 

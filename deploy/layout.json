@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-DsFs02NL.js",
-  "assets/index-OAaKBBeC.js",
+  "assets/gl-engine-DTkaeqo9.js",
+  "assets/index-DiUeBWfM.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -19,7 +19,7 @@
    "inline": true
   },
   {
-   "file": "assets/atlas-worker-BqQ_rXa9.js",
+   "file": "assets/atlas-worker-Bsiym9ir.js",
    "inline": true
   },
   {
@@ -440,6 +440,6 @@
   }
  ],
  "packed": {
-  "assets/index-CfuK53jE.js": "https://origin.invalid"
+  "assets/index-W8JcBMBv.js": "https://origin.invalid"
  }
 }

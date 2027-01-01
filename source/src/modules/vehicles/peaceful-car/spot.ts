@@ -5,7 +5,11 @@ import type { SpawnSpot, VehicleKind } from '../api.ts';
 import { held } from '../njobs/held.ts';
 import { ruleOf, siteGround } from '../readiness/siting.ts';
 import { overlaps } from '../roadlife/rules.ts';
+import { onQuad } from './quad.ts';
+import { mayWait, streetReach, streetSpot } from './street.ts';
 import { SPECS } from '../specs.ts';
+import { onPaving } from './wayout.ts';
+import { occupied } from '../peaceful-impact/part.ts';
 import type { Car } from '../vehicle.ts';
 
 type Any = any;
@@ -82,20 +86,29 @@ function spotOn(ctx: Ctx, F: Any, kind: VehicleKind, x: number, z: number, y: nu
   }
 
   const up = !street && !deck && raised(ctx, x, z, y), level = up ? y : street ? ctx.geo.height(x, z) : G.y(x, z, y);
+  const asked = reach, hide = unseen;
+  if (!up) { reach = streetReach(reach, !!unseen); unseen = undefined; }
   const fits = { hw, hl, pad: 0.3, skip: self ?? undefined, near: level };
   const off = offWalks(ctx, s, up ? level : undefined);
   const ok = (px: number, pz: number, a: number) => {
     if (unseen && (Math.hypot(px - x, pz - z) > reach || !unseen(px, level, pz))) return false;
-    if (Math.hypot(px - P.position.x, pz - P.position.z) < 3.5) return false;
+    if (Math.hypot(px - P.position.x, pz - P.position.z) < 3.5 || onQuad(ctx, px, pz)) return false;
     const py = G.y(px, pz, level);
+    if (self && occupied(self, px, py, pz, a)) return false;
     if (Math.abs(py - level) > LEVEL + Math.hypot(px - x, pz - z) * 0.04 || Math.abs(py - level) > 6) return false;
     if (up && Math.abs(py - level) > LEVEL) return false;
     if (!up && raised(ctx, px, pz, py)) return false;
     if (unseen && !unseen(px, py, pz)) return false;
     return off(px, pz, a) && G.fits(px, pz, a, fits) && free(px, pz, py, a);
   };
-  const near = walkable(ctx, x, z, y, ok);
-  const curb = F.parking?.starter(kind, x, z, near);
+  const near = walkable(ctx, x, z, y, ok), mapped = !!F.parking?.starter && !!ctx.geo.nearestRoad?.(x, z, 300, isDrivable);
+  if (!up) {
+    const kerbside = streetSpot(ctx, F, kind, x, z, level, self, s, near, asked, hide);
+    if (kerbside !== undefined) return kerbside;
+    reach = asked; unseen = hide;
+  }
+  const wait = (px: number, pz: number, a: number) => (!mapped || (mayWait(ctx, px, pz, a) && onPaving(ctx, s, px, G.y(px, pz, level), pz, a, self))) && near(px, pz, a);
+  const curb = F.parking?.starter(kind, x, z, wait);
   const kerb = () => ({ x: curb.x, y: G.floor(curb.x, curb.z, level), z: curb.z, yaw: curb.yaw, street: curb.street });
   if (curb && Math.hypot(curb.x - x, curb.z - z) <= reach) return kerb();
   if (up) {
@@ -104,8 +117,9 @@ function spotOn(ctx: Ctx, F: Any, kind: VehicleKind, x: number, z: number, y: nu
   } else {
     const stalls = [...(ctx.services.world?.parkingStalls?.(x, z, reach) ?? [])].filter((q) => q.width >= s.w && q.length >= s.l - 0.5)
       .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
-    for (const q of stalls) if (near(q.x, q.z, q.yaw)) return { x: q.x, y: G.floor(q.x, q.z, level), z: q.z, yaw: q.yaw };
+    for (const q of stalls) if (wait(q.x, q.z, q.yaw)) return { x: q.x, y: G.floor(q.x, q.z, level), z: q.z, yaw: q.yaw };
   }
+  if (mapped) return null;
   let open: SpawnSpot | null = null;
   for (let d = 5; d <= reach; d += d < 15 ? 2 : 5) {
     const n = 16;
@@ -151,6 +165,13 @@ function walkable(ctx: Ctx, x: number, z: number, y: number, ok: (x: number, z: 
     seen.set(k, yes);
     return yes;
   };
+}
+
+export function freeNow(ctx: Ctx, F: Any, kind: VehicleKind, q: SpawnSpot, self: Car | null) {
+  const s = self?.spec ?? SPECS[kind], hw = s.w / 2, hl = s.l / 2, me = { x: q.x, z: q.z, yaw: q.yaw, hw, hl };
+  if (onQuad(ctx, q.x, q.z) || (self && occupied(self, q.x, q.y, q.z, q.yaw))) return false;
+  if (ctx.services.pedestrians?.near?.(q.x, q.z, 5)?.some((o: Any) => Math.abs((o.position?.y ?? q.y) - q.y) < LEVEL && overlaps(me, { x: o.position.x, z: o.position.z, yaw: 0, hw: 0.6, hl: 0.6 }))) return false;
+  return !F.near(q.x, q.z, 8).some((o: Car) => o !== self && Math.abs(o.position.y - q.y) < LEVEL && overlaps(me, { x: o.position.x, z: o.position.z, yaw: o.yaw, hw: o.spec.w / 2, hl: o.spec.l / 2 }, 0.1));
 }
 
 export function setDown(ctx: Ctx, v: Car, q: SpawnSpot) {

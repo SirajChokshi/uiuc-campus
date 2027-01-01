@@ -1,6 +1,7 @@
 import { Vector3, type Object3D } from 'three/webgpu';
 import type { XZ } from '../../../../../core/data.ts';
 import type { V3 } from '../../../../../core/physics.ts';
+import { carryFire } from '../../../../fx/fire/missions/spots.ts';
 import type { Shift } from '../../../packs/jobs/shift.ts';
 import type { Thing, ThingOpts } from '../../api.ts';
 import { roster, safe } from '../../jobs/enrol.ts';
@@ -24,7 +25,7 @@ interface Blaze { at: XZ; src: V3; smokeAt: V3; prop?: Object3D; lift?: number }
 interface Crew { fires?: Blaze[] }
 
 const kinds = new WeakMap<object, string | null>();
-const P = new Vector3();
+const P = new Vector3(), A = new Vector3();
 
 export const leftAs = (o: Object3D): string | null | undefined => kinds.get(o);
 
@@ -37,7 +38,7 @@ export function fireProp(sh: Shift<unknown>, o: Object3D, form: string, id?: str
     kinds.set(o, what);
     const opts: ThingOpts = { kind: 'gear', what, activity: sh.s.activity ?? null, restore: FIRE_BACK, judge: () => true };
     r.prop(o, opts);
-    const fires = (sh as unknown as Crew).fires ?? [], x0 = o.position.x, y0 = o.position.y, z0 = o.position.z;
+    const fires = (sh as unknown as Crew).fires ?? [], x0 = o.position.x, y0 = o.position.y, z0 = o.position.z, yaw0 = o.rotation.y;
     let tied: { f: Blaze; x: number; z: number; sx: number; sy: number; sz: number; lift: number }[] = [], t: Thing | null = null, away = false;
     const mid = new Vector3();
     r.during(() => {
@@ -56,8 +57,11 @@ export function fireProp(sh: Shift<unknown>, o: Object3D, form: string, id?: str
       away = t.down;
       let dx = 0, dy = 0, dz = 0;
       if (away) { o.updateWorldMatrix(true, false); P.copy(mid).applyMatrix4(o.matrixWorld); dx = P.x - x0; dy = P.y - y0 - 0.4; dz = P.z - z0; }
+      A.set(0, away ? 1 : 0, away ? 0 : -1).applyQuaternion(o.quaternion);
+      const yaw = Math.hypot(A.x, A.z) > 0.3 ? Math.atan2(-A.x, -A.z) : o.rotation.y;
       for (const q of tied) {
         const f = q.f;
+        carryFire(f, yaw - yaw0, away);
         const sink = Math.min(0, Math.max(dy * 2, 0.3 - q.lift));
         f.src.y = q.sy + sink; f.smokeAt.y = f.src.y + 2.5;
         if (f.lift !== undefined) f.lift = q.lift + sink;

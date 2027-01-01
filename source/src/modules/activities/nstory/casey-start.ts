@@ -8,9 +8,6 @@ import { dist } from '../graph.ts';
 
 const NEAR = 8;
 const chosen = new WeakMap<object, XZ>();
-const asked = new WeakSet<object>();
-export const askCasey = (ctx: object) => { asked.add(ctx); };
-export const tookAsk = (ctx: object) => asked.delete(ctx);
 const isStart = (l: string) => l === START_OPENING || l === RESUME_OPENING;
 const labelOf = (i: Interaction) => (typeof i.label === 'function' ? i.label() : i.label);
 const spotOf = (i: Interaction): XZ | null => { const p = typeof i.at === 'function' ? i.at() : i.at; return p ? [p.x, p.z] : null; };

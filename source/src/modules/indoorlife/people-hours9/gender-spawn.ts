@@ -16,7 +16,7 @@ import { plainRole, recast } from './gender-cast.ts';
 import { keepLook, lookGender, wardrobeFrom } from './gender-look.ts';
 import { castRole, spotGender, type GenderPlace, type SpotLabel } from './gender-place.ts';
 import { hookHostTalk } from './gender-voice.ts';
-import { atStand, beforeStand, besideStand, isHost, isWcsRole, offStand, standSpot } from './wcs-stand.ts';
+import { atFair, atStand, beforeStand, besideStand, isHost, isWcsRole, offStand, standSpot } from './wcs-stand.ts';
 
 const xz = (p: ActorPoint): XZ => (Array.isArray(p) ? p : [p.x, p.z]);
 const yOf = (p: ActorPoint, ctx: Ctx) => (Array.isArray(p) ? undefined : p.y) ?? ctx.services.player?.position.y ?? 0;
@@ -40,10 +40,10 @@ export function spawnedLook(ctx: Ctx, a: Appearance, place: GenderPlace | null, 
 }
 
 function aside(ctx: Ctx, x: number, z: number, named = false): XZ {
-  const list = named ? besideStand(x) : offStand(x, z), held = named ? beforeStand : atStand;
+  const list = named ? besideStand(x, z) : offStand(x, z), held = named ? beforeStand : atStand;
   for (const q of list) {
     const s = ctx.services.interiors?.freeSpot?.(q);
-    if (s && !held(s.at[0], s.at[1], standSpot().y)) return s.at;
+    if (s && !held(s.at[0], s.at[1], standSpot(x).y)) return s.at;
   }
   return list[0];
 }
@@ -61,7 +61,7 @@ function guard(ctx: Ctx, a: Actor, named = false) {
     const [x, z] = xz(at), y = Array.isArray(at) ? a.position.y : at.y ?? a.position.y;
     if (named ? !beforeStand(x, z, y) : !atStand(x, z, y, margin)) return at;
     const [u, v] = aside(ctx, x, z, named);
-    return Array.isArray(at) ? [u, v] : { x: u, y: standSpot().y, z: v };
+    return Array.isArray(at) ? [u, v] : { x: u, y: standSpot(x).y, z: v };
   };
   const stop = a.stop?.bind(a);
   if (stop) a.stop = () => { k.back = null; stop(); };
@@ -143,11 +143,11 @@ export function hookSpawns(ctx: Ctx, floorAt: FloorAt) {
   const npc = peds.spawnNpc;
   if (npc) peds.spawnNpc = (at, yaw, o = {}) => {
     if (!indoors(o, at.x, at.z, at.y)) return npc.call(peds, at, yaw, o);
-    const now = placedNow(), host = now ? isHost(now.p) : isWcsRole(o.role ?? o.appearance?.role);
+    const now = placedNow(), host = now ? isHost(now.p) : !atFair(at.x, at.z, at.y) && isWcsRole(o.role ?? o.appearance?.role);
     let spot: V3 = at, opts = o;
     if (!host && atStand(at.x, at.z, at.y)) {
       const [x, z] = aside(ctx, at.x, at.z);
-      spot = { x, y: standSpot().y, z };
+      spot = { x, y: standSpot(x).y, z };
       if (/^sit/.test(o.anim ?? '')) opts = { ...o, anim: 'idle' };
     }
     return npc.call(peds, spot, yaw, dress(opts, spot.x, spot.z, spot.y));
@@ -156,10 +156,10 @@ export function hookSpawns(ctx: Ctx, floorAt: FloorAt) {
   if (actor) peds.spawnActor = (at, yaw, o = {}) => {
     const [x, z] = xz(at), y = yOf(at, ctx);
     const inside = indoors(o, x, z, y);
-    const wcs = isWcsRole(o.role ?? o.appearance?.role);
+    const wcs = !atFair(x, z, y) && isWcsRole(o.role ?? o.appearance?.role);
     const named = !!o.name;
     const spot = !wcs && (named ? beforeStand(x, z, y) : atStand(x, z, y)) ? aside(ctx, x, z, named) : null;
-    const to: ActorPoint = spot ? { x: spot[0], y: standSpot().y, z: spot[1] } : at;
+    const to: ActorPoint = spot ? { x: spot[0], y: standSpot(x).y, z: spot[1] } : at;
     const a = actor.call(peds, to, yaw, inside ? dress(o, spot?.[0] ?? x, spot?.[1] ?? z, y) : o);
     return a && !wcs && !isWcsRole(a.role) ? guard(ctx, a, named) : a;
   };

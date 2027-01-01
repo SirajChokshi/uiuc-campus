@@ -2,7 +2,9 @@ import { settingsText, storedSettings } from '../../core/peaceful-saves/mode.ts'
 import type { XZ } from '../../core/data.ts';
 import type { Ctx } from '../../core/types.ts';
 import type { Marker } from './api.ts';
+import { around, clearOf, walled } from './move-guide/around.ts';
 import { Progress } from './move-guide/onward.ts';
+import { carErrand } from './move-guide/tocar.ts';
 import type { Atlas } from './atlas.ts';
 import type { GoalRoute } from './course.ts';
 import { astray, ownDoor, ridden } from './nsave/guide.ts';
@@ -101,24 +103,29 @@ export class Route {
     this.cooldown -= dt;
     let hit = this.pts.length > 1 ? this.progress.locate(this.pts, from, this.cum) : null;
     const turned = !!hit && mode === 'drive' && this.progress.turned(this.ctx, dt, this.pts, hit.seg);
-    const stale = !hit || mode !== this.mode || turned || (this.cooldown <= 0 && (this.pending || (hit.off > astray(mode) && dist(from, this.solvedAt) > 10)));
+    const errand = carErrand(this.ctx), toCar = !!errand && errand.name === this.name && dist(errand.at, to) < 1;
+    const stale = !hit || mode !== this.mode || turned || (this.cooldown <= 0 && (this.pending || (hit.off > astray(mode) && dist(from, this.solvedAt) > 10)
+      || (toCar && (this.direct ? walled(this.ctx, from, to) : hit.off > 2 && walled(this.ctx, from, hit.at)))));
     if (stale) {
       let r: XZ[] = [];
       const via = ownDoor(this.ctx, this, to) ?? this.door(to);
       this.progress.led = false;
       try {
-        if (dist(from, to) > 30) {
+        if (toCar && dist(from, to) <= 30) r = around(this.ctx, from, to);
+        else if (dist(from, to) > 30) {
           const plain = () => (world?.route(from, via, mode) ?? []).filter(isXZ);
           r = mode === 'drive' ? this.progress.plan(this.ctx, from, via, plain, this.timed) : plain();
           if (mode === 'drive') r = ridden(this.ctx, from, via, r);
           if (r.length < 2 && mode === 'drive') r = (world?.route(from, via, 'walk') ?? []).filter(isXZ);
+          if (toCar && r.length < 2) r = around(this.ctx, from, to);
         }
       } catch (e) { console.warn('[hud] route', e); }
       this.approach = via;
       this.direct = r.length < 2;
-      const pts: XZ[] = this.direct ? [from, to] : [...r];
+      let pts: XZ[] = this.direct ? [from, to] : [...r];
       if (dist(pts[0], from) > 0.5) pts.unshift(from);
       if (dist(pts[pts.length - 1], to) > 0.5) pts.push(to);
+      if (toCar && !this.direct) pts = clearOf(this.ctx, pts);
       this.pts = pts; this.cum = cumulative(pts); this.mode = mode; this.cooldown = 2; this.pending = false; this.solvedAt = from;
       hit = this.progress.locate(pts, from, this.cum);
     }

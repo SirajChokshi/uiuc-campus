@@ -48,6 +48,7 @@ import { endOf, otherSeat, roomAt } from '../../vehicles/entry-riders/squeeze.ts
 import { keptSeat } from '../../vehicles/entry-riders/sameSeat.ts';
 import { giveWay, stopWaiting, waitsTurn } from '../../vehicles/entry-riders/giveWay.ts';
 import { exitPace } from '../../vehicles/entry-riders/pace.ts';
+import { guardActors } from '../peaceful-push/guard.ts';
 import { Watchdog } from '../people-pop/watchdog.ts';
 import { Suspended, seated } from '../entry-lend/suspend.ts';
 
@@ -2285,3 +2286,4 @@ export class ActorBody implements Actor, ActorControl {
     else if (f.onFoot && a.dist < 1 && Math.abs(f.y - p.y) < 1.5) away(f.x, f.z, 0.72, 1);
   }
 }
+guardActors(ActorBody.prototype, Cast.prototype);

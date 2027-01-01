@@ -3,7 +3,6 @@ import type { ActivityInfo } from '../../../activities/api.ts';
 import { activityKind } from '../../catalog.ts';
 import { device, say } from '../../dom.ts';
 import { padFor } from '../../pad.ts';
-import { onDemand } from '../../places.ts';
 import type { Child, KeyHint, LiveMap, MapSpec, Page, PageSpec } from '../../phone-os/api.ts';
 import { dist, isXZ, money, timer } from '../../util.ts';
 import { garageHint } from '../common.ts';
@@ -17,11 +16,11 @@ const LOOK: Record<ActId, string> = { travel: 'bolt-fill', guide: 'route', start
 
 export function detailPage(c: Ctx, first: ActivityInfo): PageSpec {
   const { w, ui, app } = c, live = new Live(), id = first.id;
-  let a = first, map: LiveMap | undefined, mapKey = '', mark: HTMLElement | undefined, markAt: XZ | undefined, far = w.away(a) > FAR, wait = 0, wired = false;
+  let a = first, map: LiveMap | undefined, mapKey = '', mark: HTMLElement | undefined, markAt: XZ | undefined, far = w.gap(a) > FAR, wait = 0, wired = false;
   const color = lookOf(a).color;
   const get = () => (a = find(w.A, id) ?? a);
   const mine = () => !!w.A?.objective && w.A.active?.id === a.id;
-  const now = (): Plan => { const d = w.away(a); return plan(w.A!, a, far ? Math.max(d, FAR + 1) : Math.min(d, FAR), w.why(), w.far(d)); };
+  const now = (): Plan => { const d = w.gap(a); return plan(w.A!, a, far ? Math.max(d, FAR + 1) : Math.min(d, FAR), w.why(), w.far(d)); };
 
   const run = (q: Act) => {
     if (q.off) return;
@@ -45,10 +44,11 @@ export function detailPage(c: Ctx, first: ActivityInfo): PageSpec {
       markAt = o.target;
       return { ...base, pins: [{ at: o.target, color, size: 3 }], path: line.length > 1 ? line : [me, o.target] };
     }
-    if (onDemand(a) || o) { markAt = undefined; return { ...base, center: me, span: 420, zones: [{ at: me, radius: 110, color }] }; }
-    markAt = a.at;
-    const d = dist(me, a.at), mode = w.hud.ctx.services.player?.mode === 'drive' || d > 700 ? 'drive' : 'walk';
-    return { ...base, pins: [{ at: a.at, color, size: 3 }], route: d > 30 ? { from: me, to: a.at, mode } : undefined };
+    if (w.anywhere(a) || o) { markAt = undefined; return { ...base, center: me, span: 420, zones: [{ at: me, radius: 110, color }] }; }
+    const at = w.at(a);
+    markAt = at;
+    const d = dist(me, at), mode = w.hud.ctx.services.player?.mode === 'drive' || d > 700 ? 'drive' : 'walk';
+    return { ...base, pins: [{ at, color, size: 3 }], route: d > 30 ? { from: me, to: at, mode } : undefined };
   };
   const keyOfMap = () => { const t = mine() ? w.A!.objective!.target : undefined; return `${runKey(w.A)}|${isXZ(t) ? `${Math.round(t[0] / 25)},${Math.round(t[1] / 25)}` : ''}`; };
   const syncMap = () => {
@@ -75,13 +75,13 @@ export function detailPage(c: Ctx, first: ActivityInfo): PageSpec {
     live.clear(); get();
     if (!wired) { wired = true; p.body.dataset.inset = '90'; p.body.addEventListener('scroll', () => chrome(p), { passive: true }); }
     chrome(p);
-    const A = w.A!, d = about(a), m = medal(a), any = onDemand(a), pl = now(), col = a.kind === 'collectibles' ? A.collectibles : undefined;
-    const t = titles(a), kind = d.chapter ? `Chapter ${d.chapter.n} of ${d.chapter.of}` : t.kind, spot = any || /\b(Played|Held) (at|near|by|in|on|outside)\b/.test(d.text) ? '' : w.near(a.at);
+    const A = w.A!, d = about(a), m = medal(a), any = w.anywhere(a), pl = now(), col = a.kind === 'collectibles' ? A.collectibles : undefined;
+    const t = titles(a), kind = d.chapter ? `Chapter ${d.chapter.n} of ${d.chapter.of}` : t.kind, spot = any || /\b(Played|Held) (at|near|by|in|on|outside)\b/.test(d.text) ? '' : w.near(w.at(a));
 
     const facts: HTMLElement[] = [];
     if (a.reward > 0) facts.push(fact('Reward', money(a.reward), A.reputation?.payBonus ? `+${Math.round(A.reputation.payBonus * 100)}% rep bonus` : 'Cash'));
     if (any) facts.push(fact('Start', ui.glyph('locate'), 'Anywhere'));
-    else facts.push(fact('Distance', live.text(ui.el('span'), () => w.far(w.away(a))), far ? 'From you' : 'Nearby'));
+    else facts.push(fact('Distance', live.text(ui.el('span'), () => w.far(w.gap(a))), w.casey(a) ? 'To Casey' : far ? 'From you' : 'Nearby'));
     if (a.bestTime) facts.push(fact('Best time', timer(a.bestTime), a.completions ? `${a.completions} ${a.completions === 1 ? 'win' : 'wins'}` : 'Personal best'));
     else if (d.best) facts.push(fact('Best', d.best, 'Score'));
     else if (d.level) facts.push(fact('Difficulty', d.level, 'Rivals'));
@@ -137,7 +137,7 @@ export function detailPage(c: Ctx, first: ActivityInfo): PageSpec {
   return {
     title: first.name, style: 'bleed', className: 'activities activities-detail',
     live: () => {
-      const d = w.away(get());
+      const d = w.gap(get());
       if (far ? d < FAR - 10 : d > FAR + 10) far = !far;
       return `${w.facts()}|${far}|${a.done}|${a.medal ?? ''}|${a.bestTime ?? ''}|${a.completions ?? 0}|${a.reward}`;
     },

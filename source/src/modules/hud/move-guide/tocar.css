@@ -8,3 +8,7 @@
 .gc-tocar.edge span { top: 2.3em; }
 
 .gc-pins.gc-leading > .gc-wpin:first-child { display: none; }
+.gc-tocar { --c: #ff8a3d; }
+.gc-tocar span { padding: 0.3em 0.6em; border-radius: 0.6em; background: rgba(14, 16, 22, 0.82); color: #fff; text-shadow: none; }
+.gc-tocar-step { position: absolute; left: -0.6em; top: -0.3em; width: 1.2em; height: 0.6em; border-radius: 50%; background: #ff8a3d; box-shadow: 0 0 0 2px rgba(10, 12, 16, 0.8); will-change: transform; }
+.gc-tocar-step[hidden] { display: none; }

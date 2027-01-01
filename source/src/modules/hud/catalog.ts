@@ -101,6 +101,17 @@ export interface Catalog {
   shelves: (Shelf & { list: ActivityInfo[] })[];
 }
 
+ 
+export function openingFirst(list: readonly ActivityInfo[], given: readonly ActivityInfo[]): ActivityInfo | undefined {
+  if (given.some((a) => a?.done && a.kind !== 'intro' && shelfOf(a) === 'story')) return undefined;
+  return list.find((a) => a.kind === 'intro' && !a.done);
+}
+
+export function leadWithOpening(list: ActivityInfo[], given: readonly ActivityInfo[]): ActivityInfo[] {
+  const first = openingFirst(list, given);
+  return first ? [first, ...list.filter((a) => a !== first)] : list;
+}
+
 export function catalog(list: ActivityInfo[], given: readonly ActivityInfo[], me: XZ, o: { anywhere: (a: ActivityInfo) => boolean; wanted?: ActivityInfo | null; busy?: boolean }): Catalog | null {
   if (list.length <= PLAIN) return null;
   const open = given.filter((a) => list.includes(a) && !a.done && shelfOf(a) === 'story');
@@ -119,7 +130,8 @@ export function catalog(list: ActivityInfo[], given: readonly ActivityInfo[], me
     for (const a of ranked) if (picks.length < PICKS && !picks.includes(a)) picks.push(a);
   }
 
-  const shelves = SHELVES.map((s) => ({ ...s, list: list.filter((a) => shelfOf(a) === s.id) }))
-    .filter((s) => s.list.some((a) => a !== lead));
-  return { lead, picks, shelves };
+  const ordered = leadWithOpening(list, given);
+  const shelves = SHELVES.map((s) => ({ ...s, list: ordered.filter((a) => shelfOf(a) === s.id) }))
+    .filter((s) => s.list.some((a) => a !== (o.busy ? lead : openingFirst(list, given) ?? lead)));
+  return { lead: o.busy ? lead : openingFirst(list, given) ?? lead, picks, shelves };
 }

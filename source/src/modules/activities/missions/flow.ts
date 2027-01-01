@@ -1,6 +1,7 @@
 import { withParked } from '../peaceful-missions/park.ts';
 import { key as capToken } from '../../../core/keys/prompt.ts';
 import { ACT } from '../../../core/keys/scheme.ts';
+import { keepPause, tendPause } from '../nmission/fade-pause.ts';
 import { Nudge } from '../nmission/nudge.ts';
 import { guardEncounters, guardMissions } from '../peaceful-missions/guard.ts';
 import { takeUnfinished, watchUnfinished } from '../nsave/unfinished.ts';
@@ -278,6 +279,7 @@ export class Flow {
 
   launched(t: Attempt) {
     this.flush();
+    keepPause(this.d.ctx, () => !!(this.d.ctx.services.activities as unknown as { travelling?: boolean } | undefined)?.travelling);
     this.attempt = t; this.cause = undefined; this.failed = undefined; this.lead = undefined; this.endedAt = undefined;
     this.close(); this.people.end();
     this.calledAt = undefined;
@@ -503,6 +505,7 @@ export class Flow {
   }
 
   update(dt: number) {
+    tendPause(this.d.ctx);
     guardEncounters();
     const { ctx } = this.d; watchUnfinished(this, dt); paceTurns(this, dt);
     this.cards.pad = ctx.input.usingPad;

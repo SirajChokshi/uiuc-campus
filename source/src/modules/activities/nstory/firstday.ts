@@ -22,10 +22,10 @@ import { kit, type Plan, type Step } from '../plan.ts';
 import * as L from './firstday-lines.ts';
 import { linger } from './flow.ts';
 import type { Company } from '../companions/api.ts';
-import type { CaseyLandmark } from '../companions/casey.ts';
+import { caseyNow, type CaseyLandmark } from '../companions/casey.ts';
 import { CaseyCompany } from './casey.ts';
 import { nextLine, showLeaving, stopLeaving } from './casey-heard.ts';
-import { Offer } from './casey-offer.ts';
+import { Offer, REACH_MOVING } from './casey-offer.ts';
 import { noteStart, startedAt } from './casey-start.ts';
 import { introduces } from './casey-state.ts';
 import { CaseyWorld } from '../play-world/tours/casey.ts';
@@ -42,7 +42,7 @@ export function firstDay(host: Host) {
   const { plan } = host, sc = plan.script, head = plan.steps[0];
   if (!sc || !head?.npc || host.walks < 2) return;
   const f = new FirstDay(host, head.npc), { begin, enter, tick, draw, end, stage } = sc;
-  sc.stage = (w, h, ahead, p) => { noteStart(h.ctx); stage?.(w, h, ahead, p); };
+  sc.stage = (w, h, ahead, p) => { if (h?.ctx) noteStart(h.ctx); stage?.(w, h, ahead, p); };
   sc.begin = (s) => { begin?.(s); f.begin(s); };
   sc.enter = (s) => { enter?.(s); f.enter(); };
   sc.tick = (s, dt) => { tick?.(s, dt); f.tick(dt); };
@@ -72,6 +72,8 @@ export class FirstDay {
   private pointed: { at: CaseyLandmark; text: string } | null = null;
   private gave: number | null = null;
   private offer: Offer | null = null;
+  private owed = false;
+  private owedFor = 0;
   private scene: { t: number; at: XZ; pose: CameraPose | null; off?: () => void; side: number } | null = null;
   private sight: L.Sight | null = null;
   private sightWay: Path | null = null;
@@ -98,6 +100,7 @@ export class FirstDay {
 
   get now() { return this.scene ? 'hello' : this.race?.phase === 'offer' ? 'offer' : this.race?.phase === 'run' ? 'race' : 'walk'; }
   get finishLine() { return this.race?.end; }
+  caseyNow() { return caseyNow(); }
   get company(): Company | null { return this.with?.company ?? null; }
   watchMap() { this.with.watchMap(); }
   talkTo() { this.with?.talkTo(); }
@@ -125,11 +128,11 @@ export class FirstDay {
       greet: (join) => this.greet(join),
       endHello: () => this.endScene(true),
       joined: () => this.tell(),
-      parted: () => this.dropRace(),
+      parted: () => { this.owed = false; this.dropRace(); this.offer = null; },
       say: (lines, now) => { this.say(lines, now); if (now) this.speak(); },
       hush: () => this.hush(),
       busy: () => this.busy,
-      occupied: () => !!this.scene || this.offering || this.with.m.state === 'racing' || this.with.m.state === 'regroup',
+      occupied: () => !!this.scene || (this.offering && !this.offer?.waiting) || this.with.m.state === 'racing' || this.with.m.state === 'regroup',
       give: () => this.give(),
       line: () => (this.left > 0 ? { line: { speaker: this.speaker, text: this.text, seconds: this.full, left: this.left }, n: this.n } : null),
       landmark: () => (this.pointed && this.left > 0 && this.speaker === 'Casey' && this.text === this.pointed.text ? { name: this.pointed.at.name, at: { ...this.pointed.at.at } } : null),
@@ -212,7 +215,14 @@ export class FirstDay {
     const was = this.i, i = (this.i = this.steps.indexOf(this.s.step)), { walks, first } = this.host;
     const keeps = was === 0 && i === 1 && !!this.scene;
     if (!keeps) this.endScene(true);
-    if (this.race) this.stopRace();
+    const keep = this.with.m.state === 'together' && this.onFoot && this.i < walks && this.i > 0;
+    if (this.race) this.stopRace(undefined, keep);
+    else if (this.owed && !keep) {
+      this.owed = false;
+      this.give();
+      if (this.offer && this.casey?.escort) this.casey.stand('idle', this.s.here);
+      this.offer = null;
+    }
     this.with.enter(i);
     if (i <= 0) return;
     if (i >= first) { this.give(); this.hush(); this.with.leave(); this.leave(); return; }
@@ -232,6 +242,7 @@ export class FirstDay {
     if (this.told === i) {
       if (q.type !== 'collect' && !this.raced0 && !this.race) this.planRace(way);
       if (this.race && !this.race.later.length) this.race.later = [this.errand(q)];
+      if (!this.race && this.gift && q.type !== 'collect') this.owed = true;
       return;
     }
     if (this.told > 0 && this.steps[this.told].type === 'collect') lines.push(L.KEEPSAKE_FOUND);
@@ -247,7 +258,7 @@ export class FirstDay {
       if (!this.raced0) this.planRace(way);
       const errand = this.errand(q);
       if (this.race) { this.race.later = [...(this.fresh ? L.after(this.junie) : []), errand]; if (!this.fresh) lines.push(L.onward(q.site?.name ?? 'Our next stop')); }
-      else { lines.push(errand); if (this.give()) lines.push(L.GIFT); }
+      else { lines.push(errand); this.owed = this.gift; }
     }
     this.queue = this.queue.slice(0, this.scene ? 9 : 1);
     this.say(lines);
@@ -278,7 +289,14 @@ export class FirstDay {
     if (this.i >= walks || this.i <= 0) return;
     if (c.mode === 'follow' && c.speed > 1 && dist(c.at, me) < 12) this.log.together += c.speed * dt;
     if (this.with.canFollow && this.sight && this.sightWay && this.sightWay.project(me).s >= this.sight.s) this.say(this.pointOut());
+    if (this.race && this.owed) {
+      this.owed = false;
+      if (this.offer && c.escort) c.stand('idle', me);
+      this.offer = null;
+      this.come();
+    }
     if (this.race) this.tendRace(this.race, dt);
+    else if (this.owed) this.tendOwed(dt);
   }
 
   private greet(join: boolean) {
@@ -405,7 +423,7 @@ export class FirstDay {
       return;
     }
     if (r.phase !== 'run' && !this.with.canFollow) return;
-    if (r.phase !== 'run' && (mine.s > r.to - 50 || this.s.indoors)) { this.stopRace(); return; }
+    if (r.phase !== 'run' && (mine.s > r.to - 50 || this.s.indoors)) { this.stopRace(true, !this.s.indoors && this.onFoot); return; }
     if (!this.onFoot) { if (r.phase === 'run') this.stopRace(); return; }
     if (r.phase === 'run' && dist(me, c.at) > 25 && mine.d > 45) { this.stopRace(false); return; }
     r.panel.gauges[0].value = clamp(st.stamina / 100, 0, 1);
@@ -413,10 +431,10 @@ export class FirstDay {
       if (mine.s < r.from * 0.4 || (this.busy && mine.s < Math.min(r.from + 25, r.to - 75))) return;
       if (dist(c.at, me) > 12 || this.with.m.state !== 'together') return;
       r.phase = 'reach';
-      this.offer = new Offer(c, this.s.sites, () => this.s.here, () => [this.P.velocity.x, this.P.velocity.z], () => this.with.come());
+      this.offer = this.approach();
     }
     if (r.phase === 'reach') {
-      if (!this.offer!.step(dt) && mine.s < r.to - 55) return;
+      if (!this.offer!.step(dt)) return;
       const given = this.give(), drink = this.s.eco.num(`item.${DRINK}`) > 0;
       r.phase = 'offer'; r.t = 0; r.could = drink; r.mark = [me[0], me[1]];
       this.s.gauges = r.panel;
@@ -474,34 +492,64 @@ export class FirstDay {
     r.later = [];
   }
 
-  private get offering() { return this.race?.phase === 'reach' || this.race?.phase === 'offer'; }
+  private get offering() { return this.race?.phase === 'reach' || this.race?.phase === 'offer' || (this.owed && !!this.offer); }
+
+  private tendOwed(dt: number) {
+    const c = this.casey!;
+    if (this.with.m.state !== 'together' || !this.onFoot) {
+      if (this.offer && c.escort) c.stand('idle', this.s.here);
+      this.offer = null;
+      if (!this.gift) this.owed = false;
+      return;
+    }
+    if (this.gift && !this.offer && dist(c.at, this.s.here) > 12) return;
+    this.offer ??= this.approach();
+    if (this.gift) {
+      if (!this.offer.step(dt)) return;
+      if (this.give()) this.say(L.GIFT, true);
+      this.owedFor = 0;
+      return;
+    }
+    this.offer.tend(dt);
+    if ((this.owedFor += dt) < 1.5) return;
+    this.owed = false;
+    this.offer = null;
+    if (c.escort) c.stand('idle', this.s.here);
+    this.come();
+  }
+
+  private approach() { return new Offer(this.casey!, this.s.sites, () => this.s.here, () => [this.P.velocity.x, this.P.velocity.z], () => this.with.come(), () => this.P.position.y); }
 
   private give() {
     if (!this.gift) return false;
     this.gift = false;
     const eco = this.s.eco;
     if (eco.num('intro.gift')) return false;
-    this.gave = this.s.ctx.time ?? 0;
+    if (this.casey && this.onFoot && dist(this.casey.at, this.s.here) <= REACH_MOVING && Math.abs(this.casey.y - this.P.position.y) < 1) this.gave = this.s.ctx.time ?? 0;
     eco.set('intro.gift', 1); eco.bump(`item.${DRINK}`); eco.cue('pickup');
     eco.hud.toast('Energy drink added to your backpack', 3);
     return true;
   }
 
-  private stopRace(won = this.race?.phase !== 'over' || this.log.race === 'won') {
+  private stopRace(won = this.race?.phase !== 'over' || this.log.race === 'won', keep = false) {
     const r = this.race;
     this.spare = false;
     if (!r) return;
-    this.give();
+    keep &&= this.gift && this.with.m.state === 'together';
+    if (!keep) this.give();
     this.race = null;
-    if (this.offer && this.casey?.escort) this.casey.stand('idle', this.s.here);
-    this.offer = null;
+    if (keep) { this.owed = true; if (this.s.step === r.step) this.raced0 = true; }
+    else {
+      if (this.offer && this.casey?.escort) this.casey.stand('idle', this.s.here);
+      this.offer = null;
+    }
     r.step.text = r.text;
     if (this.s.gauges === r.panel) this.s.gauges = null;
     if (r.phase === 'run') this.casey?.stand('idle', this.s.here);
     if (this.with.m.state === 'racing') this.with.raced(won);
     if (this.s.step !== r.step || !this.with.canFollow) return;
     if (r.phase !== 'over') this.say(r.later.slice(-1));
-    this.come();
+    if (!this.offer) this.come();
   }
   private dropRace() {
     const r = this.race;

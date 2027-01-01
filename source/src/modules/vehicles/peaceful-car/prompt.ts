@@ -1,4 +1,6 @@
 import type { Interaction } from '../../../core/interactions.ts';
+import { MY_CAR } from '../../../core/keys/keys-text/slices.ts';
+import { key } from '../../../core/keys/prompt.ts';
 import type { Ctx } from '../../../core/types.ts';
 
 export const BELOW = -1.5;
@@ -16,4 +18,13 @@ export function yieldTo(ctx: Ctx, F: { promptAt: Interaction['at']; target: unkn
     const rank = i.priority ?? 0, low = rank > 0 ? BELOW - 0.1 : BELOW;
     Object.defineProperty(i, 'priority', { configurable: true, enumerable: true, get: () => (is(F.target) ? low : refused() ? callRank(ctx) - 1 : rank) });
   }
+}
+
+export function callWords(ctx: Ctx, mine: readonly Interaction[]) {
+  const active = ctx.interactions?.active ?? [];
+  const on = (a: string) => active.find((q) => q.action === a && !!q.label);
+  const f = on('vehicle'), e = on('interact');
+  if (!f || mine.includes(f.item)) return `Press ${key('vehicle', 'foot')} on foot`;
+  if (!e || mine.includes(e.item)) return `Press ${key('interact', 'foot')} on foot`;
+  return `Hold ${key('wheel', 'foot')} and choose ${MY_CAR}`;
 }

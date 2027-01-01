@@ -3,6 +3,7 @@ import type { Bridge, LiveRun } from '../missions/flow.ts';
 import { definePack, type Pack, type PackHost } from '../packs.ts';
 import type { Director } from '../session.ts';
 import { CHAPTER_HOURS, chosen, fits, GRACE, OPENING, played, setBrake, share, type Hours } from './clock.ts';
+import { keepPause } from './fade-pause.ts';
 import { watchRoam } from '../free-roam/waits/roam.ts';
 import { DAYLIGHT, newcomer, openingAhead } from '../free-roam/waits/state.ts';
 
@@ -100,11 +101,7 @@ export class Daylight {
     if (r.a.kind === 'intro') {
       if (fits(OPENING, this.env.time)) this.keep(OPENING, r);
       else if (this.h.eco.num(DAYLIGHT) && this.running) {
-        const hud = this.h.hud;
-        void hud.fade(1, 0.25).then(() => {
-          if (this.f.b.run() === r) { this.env.setTime(OPENING.at); this.keep(OPENING, r); }
-          void hud.fade(0, 0.7);
-        });
+        this.fade(r, OPENING);
       }
       return;
     }
@@ -114,10 +111,15 @@ export class Daylight {
     this.drop();
     if (!this.running) return;
     if (covered || fits(hours, this.env.time)) { this.keep(hours, r); return; }
-    const hud = this.h.hud;
+    this.fade(r, hours);
+  }
+
+  private fade(r: LiveRun, hours: Hours) {
+    const hud = this.h.hud, stop = keepPause(this.h.ctx);
     void hud.fade(1, 0.25).then(() => {
       if (this.f.b.run() === r) { this.env.setTime(hours.at); this.keep(hours, r); }
       void hud.fade(0, 0.7);
+      stop();
     });
   }
 

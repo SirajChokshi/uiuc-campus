@@ -138,7 +138,7 @@ export const MORE: Partial<Record<Topic, string[]>> = {
     `I forgot why I walked in there.|Then it must not have been important.`,
   ],
   night: [
-    `My feet hurt from dancing.|That's how you know it was good.`,
+    `My feet are tired from dancing.|That's how you know it was good.`,
     `Where did everyone go?|They went for tacos without us!`,
     `This is the best playlist.|The DJ owes me royalties for singing along.~`,
     `I'm calling it a night after this.|That's what you said two hours ago.~`,
@@ -187,7 +187,7 @@ export const MORE: Partial<Record<Topic, string[]>> = {
   ],
   rush: [`Walk and talk, I've got four minutes.|Then talk faster!`, `Is this the shortcut?|It is now.`, `Save me a seat!|Front row or nothing.`, `I can't miss another one.|Then less talking, more walking.`, `Why is this hill so long today?|It's the same hill.~`, `Hold on, my shoe!|Hop faster!~`],
   morning: [`I haven't spoken words yet today.|You just did.~`, `Coffee. Then conversation.|Understood.`, `The birds were up before my alarm.|They're overachievers.`, `Did you eat breakfast?|Does a mint count?~`, `Morning classes build character.|I'd like less character.~`, `It's actually nice out this early.|Don't sound so surprised.`],
-  late: [`One more episode was a lie.|It's always a lie.`, `The stars are out tonight.|Make a wish for more sleep.`, `I do my best work at two a.m.|Your grades disagree.~`, `Is that owl following us?|It's supervising.`, `Tomorrow is going to hurt.|That's tomorrow's problem.`, `Night owl pact?|Night owl pact.`],
+  late: [`One more episode was a lie.|It's always a lie.`, `The stars are out tonight.|Make a wish for more sleep.`, `I do my best work at two a.m.|Your grades disagree.~`, `Is that owl following us?|It's supervising.`, `Tomorrow is going to be sore.|That's tomorrow's problem.`, `Night owl pact?|Night owl pact.`],
   rain: [`Share my umbrella?|You're a lifesaver.`, `I stepped in the deepest puddle.|Impressive commitment.~`, `This was supposed to be a drizzle.|Never trust that app.`, `My hair is ruined.|It looks great. Damp, but great.`, `At least the plants are happy.|Thrilled for them.`, `Race you to the door!|You're losing already.`],
   snow: [`I can't feel my nose.|It's still there. I checked.~`, `Don't you dare throw that.|Too late!~`, `Hot chocolate after this?|With extra marshmallows.`, `These boots have zero grip.|Hold my arm.`, `Everything looks so peaceful.|Until someone slips.~`, `I lost a glove.|Here, take my spare.`],
   sunny: [

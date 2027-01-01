@@ -5,6 +5,7 @@ import { breakdowns } from '../../play-remix/stranded/index.ts';
 import type { XZ } from '../../../../core/data.ts';
 import { joinEncounter } from '../../companions/encounters.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
+import { crashSmoke } from '../../../fx/fire/others/puffs.ts';
 import type { Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import { dist, type Path } from '../../graph.ts';
 import { seatHitcher, settleHitcher, stillClimbing } from '../../entry-cast/lift.ts';
@@ -128,7 +129,7 @@ export const classicStranded: Kind<Stranded> = {
               if (r === 'hit') {
                 st.sound(jump ? 'light_switch' : 'impact_metal', xz(car), 0.7, 1 + needle.hits * 0.15); s.eco.cue('checkpoint', 0.5);
                 if (!needle.done) { driver.say(fresh(NICE, e.rng)); driver.gesture('nod'); }
-                if (!jump && needle.done) { s.ctx.services.fx?.burst('smoke', hood, { count: 12, scale: 0.6 }); driver.gesture('startle'); }
+                if (!jump && needle.done) { s.ctx.services.fx?.burst('smoke', hood, crashSmoke(12, 0.6)); driver.gesture('startle'); }
               }
               else {
                 st.sound(jump ? 'impact_metal' : 'engine_misfire', xz(car), 0.5, 0.8); s.eco.cue('error', 0.5);

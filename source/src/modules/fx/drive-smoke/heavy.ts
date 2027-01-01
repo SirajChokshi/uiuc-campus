@@ -1,3 +1,4 @@
+import { restartBurn } from '../fire/restart.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { awaitingDriver } from '../../vehicles/nsound/ignition.ts';
@@ -9,16 +10,18 @@ import type { Wreck } from '../../vehicles/wreck/state.ts';
 import { readAnchors } from '../anchors.ts';
 import type { Car, Run } from '../driving/drive.ts';
 import { clamp01, fireStrength, ramp } from '../driving/model.ts';
-import { C, type RGB } from '../effects.ts';
+import type { RGB } from '../effects.ts';
+import { burnEngine, endEngine, engineFire, lickHeat, puffEngine } from '../fire/vehicles/engine.ts';
+import { vehicleFires } from '../fire/vehicles/index.ts';
 import { HIT, MODE, TILE, type Spawn } from '../pool.ts';
 import type { Fx } from '../system.ts';
 import type { Mark, Marks } from './leaks.ts';
-import { COOL, STAGE, burstOf, shareOf, vent, ventOf, warmth, type Vent } from './model.ts';
+import { COOL, STAGE, burstOf, shareOf, underLoad, vent, ventOf, warmth, type Vent } from './model.ts';
 
-const STEAM: RGB = [0.86, 0.87, 0.89], VAPOUR: RGB = [0.7, 0.72, 0.76], ARC: RGB = [0.55, 0.7, 1];
+const ARC: RGB = [0.55, 0.7, 1];
 const COOLANT: RGB = [0.02, 0.05, 0.03], OIL: RGB = [0.006, 0.005, 0.004], DIESEL: RGB = [0.03, 0.022, 0.012];
 const DROP_COOLANT: RGB = [0.12, 0.3, 0.14], DROP_OIL: RGB = [0.05, 0.04, 0.03], DROP_DIESEL: RGB = [0.32, 0.24, 0.1];
-const BURST = 1.8, LEAK_NEAR = 36;
+const BURST = 1.8, PUFF = 0.3, LEAK_NEAR = 36;
 const MOST = 4;
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -70,8 +73,8 @@ class Rig implements Slot {
   bay: HeavyBay; pipe: V3 | null = null; model: string | undefined;
   warm: number; seen: number; hurt = 0; burn = 0; scorched = false; known = false;
   load = 0; gain = 0; rank = 0; lean = 1; bias = 0; sense = 0; look = 0; flooded = false;
-  steam = 0; smoke = 0; tail = 0; flame = 0; arc = 1; blip = 0;
-  burst = 0; burstT = 0; burstX = 0; burstAt = -9;
+  arc = 1; blip = 0;
+  burst = 0; burstT = 0; burstX = 0; burstAt = -9; puff = 0;
   spray = 0; spraySide = 0; sprayT = 0;
   constructor(v: Body, k: Works, now: number) { this.warm = this.seen = now; this.bay = heavyBay(v, k); this.fit(v); }
   fit(v: Body) { this.model = v.modelId; this.bay = heavyBay(v, this.bay.k); this.pipe = readAnchors(v).exhaust; }
@@ -86,7 +89,7 @@ export class HeavyVents {
   private rigs = new WeakMap<DamageReport, Rig>();
   private idle = {} as Run;
   private p: V3 = { x: 0, y: 0, z: 0 };
-  private tint: [number, number, number] = [0, 0, 0];
+  private told = engineFire();
   private rx = 1; private ry = 0; private rz = 0;
   private ux = 0; private uy = 1; private uz = 0;
   private bx = 0; private by = 0; private bz = 1;
@@ -108,6 +111,8 @@ export class HeavyVents {
     }
     return e;
   }
+
+  restart(r: DamageReport) { restartBurn(this.rigs.get(r)); }
 
   blow(b: Blow, r: DamageReport) {
     const v = b.vehicle, e = this.rig(v, r), now = this.s.fx.now, k = e.bay.k;
@@ -142,7 +147,8 @@ export class HeavyVents {
     const v = c.v, s = this.s, fx = s.fx, now = fx.now, dt = r.dt, wrecked = v.health <= 0, dmg = wrecked ? 1 : rep.engine;
     let e = this.rigs.get(rep);
     if (!e) { if (this.quiet(rep)) return; e = this.rig(v, rep); }
-    if (this.quiet(rep) && e.burstT <= 0) { e.hurt = dmg; e.seen = now; e.known = true; if (running(v)) e.warm = now; return; }
+    const shared = vehicleFires(s.ctx);
+    if (this.quiet(rep) && e.burstT <= 0) { e.hurt = dmg; e.seen = now; e.known = true; if (running(v)) e.warm = now; endEngine(shared, v); return; }
     const away = now - e.seen, on = running(v) && !wrecked;
     e.seen = now;
     if (on) e.warm = now;
@@ -162,11 +168,11 @@ export class HeavyVents {
       const z = rep.zones, f = b.end < 0 ? 0 : 2;
       e.bias = clamp((z[f + 1] - z[f]) * 2 + (z[6 + f / 2] - z[4 + f / 2]), -1, 1);
     }
-    if (e.flooded) { e.burstT = e.sprayT = 0; this.lend.free(e); return; }
+    if (e.flooded) { e.burstT = e.sprayT = 0; this.lend.free(e); endEngine(shared, v); return; }
 
     const ev = k.electric, o = dieselVent(dmg, ev, wrecked, e.out), warm = wrecked ? 1 : warmth(now - e.warm);
     const fire = wrecked ? fireStrength(e.burn) : 0, spent = wrecked ? ramp(40, 110, e.burn) : 0, fuel = fuelOf(k);
-    if ((warm <= 0 || spent >= 1 || o.steam + o.smoke + o.pipe + fuel <= 0) && e.burstT <= 0 && e.sprayT <= 0) { e.gain = 0; this.lend.free(e); return; }
+    if ((warm <= 0 || spent >= 1 || o.steam + o.smoke + o.pipe + fuel <= 0) && e.burstT <= 0 && e.sprayT <= 0) { e.gain = 0; this.lend.free(e); endEngine(shared, v); return; }
 
     this.frame(v);
     const side = e.bias < -0.1 ? -1 : e.bias > 0.1 ? 1 : v.id & 1 ? 1 : -1;
@@ -187,12 +193,12 @@ export class HeavyVents {
       e.sprayT -= dt;
       if (r.dist < LEAK_NEAR) for (let i = Math.min(MOST, fx.n(60 * dt * fx.density)); i > 0; i--) this.drop(c, r, this.at(e.spraySide * k.tankX, b.sill + 0.25, k.tank + fx.sym(0.3)), DROP_DIESEL, e.spraySide * fx.r(1, 3.2), fx.r(0, 1.5));
     }
-    if (o.steam + o.smoke + o.pipe <= 0 && e.burstT <= 0) return;
+    if (o.steam + o.smoke + o.pipe <= 0 && e.burstT <= 0) { endEngine(shared, v); return; }
 
     const held = this.lend.hold(e, r);
     e.gain = clamp01(e.gain + (held ? dt * 2.5 : -dt * 1.5));
     if (away > 0.5 && held) e.gain = 1;
-    if (e.gain <= 0) { e.burstT = 0; return; }
+    if (e.gain <= 0) { e.burstT = 0; endEngine(shared, v); return; }
 
     const who = s.ctx.services?.player;
     const seen = who?.wipingOut && Math.hypot(who.position.x - v.position.x, who.position.z - v.position.z) < 18 ? 0.25 : 1;
@@ -207,29 +213,29 @@ export class HeavyVents {
       const across = s.wind.x * this.rx + s.wind.z * this.rz;
       if (Math.abs(across) > 0.4) e.lean = Math.sign(across); else if (Math.abs(e.bias) > 0.3) e.lean = Math.sign(e.bias);
     }
-    const fill = 1 + Math.min(1.2, speed / 14) * (chase ? 0.5 : 1), more = (0.7 + 0.25 * K) * (chase && b.end > 0 ? 0.6 : 1);
+    const more = (0.7 + 0.25 * K) * (chase && b.end > 0 ? 0.6 : 1);
 
     if (e.burstT > 0) this.burst(c, r, e, dmg, Math.max(lod, 0.5 * fx.density), chase);
 
     const level = warm * (1 - spent);
-    if (level > 0) {
-      const surge = 0.8 + 0.3 * Math.sin(now * 1.7 + v.id) * Math.sin(now * 0.7 + v.id);
-      if (o.steam > 0) for (e.steam = Math.min(MOST, e.steam + (5 + o.steam * 10) * more * surge * (0.9 + 0.35 * e.load) * fill * lod * level * dt); e.steam >= 1; e.steam--) this.steam(c, r, e, move, chase);
-      if (o.smoke > 0) {
-        const rate = (wrecked ? 15 : (6 + 7 * o.smoke) * (ev ? 1 : 0.8 + 0.6 * e.load)) * more * fill * lod * (wrecked ? 1 - spent * 0.75 : level);
-        for (e.smoke = Math.min(MOST, e.smoke + rate * dt); e.smoke >= 1; e.smoke--) this.smoke(c, r, e, move, chase, fire, spent, tankSide);
-      }
-      if (o.pipe > 0 && on && e.pipe && (r.mine || r.dist < 60)) {
-        for (e.tail = Math.min(MOST, e.tail + o.pipe * (3 + 10 * e.load + 10 * e.blip) * (chase ? 0.5 : 1) * lod * dt); e.tail >= 1; e.tail--) this.exhaust(c, r, e, chase);
-      }
-      if (o.arc > 0 && (e.arc -= dt * o.arc) <= 0) { e.arc = fx.r(0.7, 2.2); this.arc(c, this.spot(e, 0.5, chase), 6 + 6 * o.arc, lod); }
-      if (o.lick > 0 && Math.sin(now * 1.7 + v.id) + 0.5 * Math.sin(now * 4.3) > 0.7 - o.lick * 1.6) {
-        for (e.flame = Math.min(MOST, e.flame + (6 + 12 * o.lick) * lod * level * dt); e.flame >= 1; e.flame--) this.flame(c, r, e, (0.32 + 0.2 * o.lick) * K, 0.4, tankSide, fuel);
-      }
-    }
+    if (level > 0 && o.arc > 0 && (e.arc -= dt * o.arc) <= 0) { e.arc = fx.r(0.7, 2.2); this.arc(c, this.spot(e, 0.5, chase), 6 + 6 * o.arc, lod); }
+    const t = this.told, surge = 0.8 + 0.3 * Math.sin(now * 1.7 + v.id) * Math.sin(now * 0.7 + v.id);
+    const pipe = o.pipe > 0 && on && e.pipe && level > 0 && (r.mine || r.dist < 60) ? o.pipe * (0.25 + 0.6 * e.load + 0.6 * e.blip) * (chase ? 0.5 : 1) : 0;
+    t.damage = dmg;
+    t.steam = o.steam > 0 ? (0.4 + 0.6 * o.steam) * surge * (0.9 + 0.2 * e.load) * level : 0;
+    t.smoke = o.smoke > 0 && level > 0 ? (wrecked ? 1.4 - spent : (0.4 + 0.6 * o.smoke) * (ev ? 1 : underLoad(e.load)) * level) * more : pipe > 0 ? pipe * 0.8 : 0;
+    t.shade = o.shade + spent * 0.22;
+    t.heat = (fire > 0.02 ? fire : lickHeat(o.lick, now, v.id) * level) * e.gain;
+    t.age = e.burn;
+    t.clear = chase ? 0.5 + 0.5 * move : 0;
+    t.share = seen * e.gain * (r.mine ? 1 : crowd);
+    t.bias = e.bias;
+    t.vx = c.vx; t.vz = c.vz; t.floor = Math.min(r.g, v.position.y);
+    const lean = chase ? e.lean * (1.8 + move) : 0;
+    t.leanX = this.rx * lean; t.leanZ = this.rz * lean; t.side = chase ? e.lean : 0;
+    t.pipe = o.smoke > 0 ? pipe : pipe > 0 ? 1.5 : 0; t.priority = r.mine ? 1 : 0; t.time = now; t.dt = dt; t.spawned = fx.spawned;
+    burnEngine(shared, v, t);
     if (fire <= 0.02) return;
-    const grow = 0.4 + 0.6 * ramp(1, 10, e.burn);
-    for (e.flame = Math.min(MOST, e.flame + (12 + 24 * fire) * more * Math.max(r.lod, 0.4) * e.gain * crowd * dt); e.flame >= 1; e.flame--) this.flame(c, r, e, (0.45 + 0.75 * fire) * K * fx.r(0.75, 1.2), grow, tankSide, fuel);
     if (!c.scorched && speed < 1 && r.grounded && e.burn > 2) {
       const p = this.at(0, 0, (b.nose + b.tail) / 2);
       c.scorched = e.scorched = true;
@@ -267,124 +273,28 @@ export class HeavyVents {
     return q;
   }
 
-  private spot(e: Rig, flanks: number, chase: boolean, spread = 1) {
+  private spot(e: Rig, flanks: number, chase: boolean) {
     const fx = this.s.fx, b = e.bay;
     if (fx.rand() < (chase && b.end > 0 ? 0.9 : flanks)) {
       const side = chase ? e.lean : Math.abs(e.bias) > 0.3 && fx.rand() < 0.75 ? Math.sign(e.bias) : fx.rand() < 0.5 ? -1 : 1;
       this.ox = side; this.oz = 0;
-      const z = b.face + (b.inner - b.face) * fx.r(0.15, 0.15 + 0.8 * spread);
+      const z = b.face + (b.inner - b.face) * fx.r(0.15, 0.95);
       return this.at(side * (b.flank + 0.08), b.k.cabOver ? b.sill + fx.r(0.3, 0.8) : fx.r(b.low, b.high), z);
     }
     this.ox = 0; this.oz = b.end;
-    return this.at((e.bias * 0.4 + fx.sym(0.8)) * b.grille * spread, fx.r(b.low, b.high), b.face + b.end * 0.1);
-  }
-
-  private along(e: Rig, reach: number) {
-    const fx = this.s.fx, b = e.bay;
-    const bus = this.v.kind === 'bus', len = bus ? b.tail - b.nose - 1.6 : Math.min(3.5, b.tail - b.nose - 1.6), roof = bus ? b.roof : Math.min(b.roof, b.top + (b.k.cabOver ? 0 : 0.7));
-    const z = b.face - b.end * (0.8 + fx.rand() * reach * len);
-    if (fx.rand() < 0.4) { this.ox = this.oz = 0; return this.at(fx.sym(b.flank * 0.7), roof - 0.2, z); }
-    const side = fx.rand() < 0.5 ? -1 : 1;
-    this.ox = side; this.oz = 0;
-    return this.at(side * (Math.min(this.v.size.x, 2.6) / 2 + 0.1), roof * fx.r(0.45, 0.65), z);
-  }
-
-  private tank(e: Rig, side: number, ground: boolean) {
-    const fx = this.s.fx, b = e.bay, k = b.k;
-    this.ox = side; this.oz = 0;
-    return ground ? this.at(side * (k.tankX + fx.r(0.1, 1.4)), 0.1, k.tank + fx.sym(1.3)) : this.at(side * (k.tankX + 0.2), b.sill + 0.3, k.tank + fx.sym(k.tankHalf));
-  }
-
-  private puff(c: Car, r: Run, p: V3, tint: RGB, a: number, chase: boolean) {
-    const fx = this.s.fx, lag = fx.rand() * r.dt, cam = this.s.cam, x = p.x - c.vx * lag, z = p.z - c.vz * lag;
-    const d = Math.hypot(x - cam.x, p.y - cam.y, z - cam.z);
-    return fx.puff(x, p.y, z, Math.min(r.g, this.v.position.y) + 0.15, tint, a * (0.25 + 0.75 * ramp(1.5, 6, d)) * (chase ? 0.7 : 1));
-  }
-
-  private carry(q: Spawn, c: Car, r: Run, e: Rig, move: number, chase: boolean, out: number, up: number) {
-    const fx = this.s.fx, keep = 0.6 + (chase ? 0.15 : 0.05) * move + fx.sym(0.04), lean = chase ? e.lean * (1.8 + move) : 0;
-    this.push(q, c, keep, this.ox * out + fx.sym(0.25) + lean, up * (1 - 0.4 * move) + (chase ? 0.5 * move : 0), this.oz * out);
-    q.drag = 1.1 + 0.4 * move; q.wind = 0.8; q.size0 *= 1 + 0.8 * move;
-    if (chase) { const tail = e.bay.end > 0 ? 0.75 : 1; q.life *= (0.7 - 0.3 * move) * tail; q.size0 *= tail; q.size1 *= (0.8 - 0.25 * move) * tail; q.fadeOut = 0.3; }
-    else { q.life *= 1 - 0.4 * move; q.size1 *= 1 - 0.2 * move; }
-    if (r.speed > 8 && fx.rand() < (chase ? 0.4 : 0.7)) { q.mode = MODE.sheet; q.stretch = 1.5 + move; q.rot = fx.rand() < 0.5 ? 0 : Math.PI; q.spin = 0; }
-    return q;
-  }
-
-  private steam(c: Car, r: Run, e: Rig, move: number, chase: boolean) {
-    const fx = this.s.fx, b = e.bay, k = e.out.steam, K = b.scale;
-    let p: V3;
-    if (b.end > 0 && fx.rand() < 0.6) {
-      const side = chase ? e.lean : -1;
-      this.ox = side; this.oz = 0.2;
-      p = this.at(side * (b.flank + 0.08), fx.r(1, 1.9), b.face - fx.r(0.3, 1.3));
-    } else if (!b.k.cabOver && b.end < 0 && fx.rand() < 0.25) {
-      this.ox = this.oz = 0;
-      p = this.at(fx.sym(b.grille), b.top, b.face + 0.35);
-    } else p = this.spot(e, 0.1, chase);
-    const q = this.puff(c, r, p, STEAM, 0.26 + 0.26 * k, chase);
-    fx.spawned.steam++;
-    q.size(0.28 * K, (1 + 1.1 * k) * K * fx.r(0.8, 1.25));
-    q.life = fx.r(1.7, 2.7); q.gravity = -1.6; q.fadeIn = 0.08; q.fadeOut = 0.2; q.erode = 0.85; q.swirl = 0.4;
-    this.carry(q, c, r, e, move, chase, fx.r(0.6, 1.3), fx.r(1, 1.8));
-    fx.loosen(q, k < 0.7 ? 0.5 : 0.35);
-  }
-
-  private smoke(c: Car, r: Run, e: Rig, move: number, chase: boolean, fire: number, spent: number, tankSide: number) {
-    const fx = this.s.fx, b = e.bay, o = e.out, k = o.smoke, K = b.scale, t = this.tint, ev = b.k.electric;
-    const g = o.shade + spent * 0.22;
-    t[0] = g * (ev ? 1 : 1.05); t[1] = g * 0.98; t[2] = g * (ev ? 1.06 : 0.92);
-    let p: V3;
-    const pick = fx.rand(), spread = ramp(6, 30, e.burn);
-    if (ev && b.end > 0 && pick < 0.4) {
-      this.ox = this.oz = 0; p = this.at(fx.sym(b.flank * 0.6), b.roof, b.nose + (b.tail - b.nose) * fx.r(0.2, 0.45));
-    } else if (e.burn > 0 && pick < 0.15 && !ev && (fuelOf(b.k) > 0 || e.burn > 8)) p = this.tank(e, tankSide, false);
-    else if (spread > 0 && pick > 1 - 0.45 * spread) p = this.along(e, spread);
-    else if (!b.k.cabOver && b.end < 0 && pick < 0.55 + fire * 0.3) {
-      const f = fx.r(0.1, 0.8);
-      this.ox = chase ? e.lean : 0; this.oz = 0;
-      p = this.at(chase ? e.lean * b.flank * 0.8 : (e.bias * 0.3 + fx.sym(0.7)) * b.flank * 0.8, b.top + 0.1 * f, b.face + (b.inner - b.face) * f);
-    } else p = this.spot(e, b.end > 0 ? 0.4 : b.k.cabOver ? 0.45 : 0.6, chase);
-    p.y += fire * 0.7 * K;
-    const q = this.puff(c, r, p, t, (0.4 + 0.4 * k) * (ev ? 0.9 : 0.9 + 0.25 * e.load) * (1 - spent * 0.5), chase);
-    fx.spawned.smoke++;
-    q.size((0.35 + 0.35 * k + fire * 0.3) * K * fx.r(0.8, 1.2), (1.5 + 1.7 * k + fire * 1 - spent) * K * fx.r(0.8, 1.25));
-    q.life = fx.r(2.5, 3.8) * (0.75 + 0.25 * k) + fire * 1.6; q.gravity = -1.9 - fire * 0.6; q.swirl = 0.6; q.spin *= 0.7; q.fadeIn = 0.04; q.fadeOut = 0.4; q.erode = 0.45;
-    q.to(1.3, 1.3, 1.3);
-    this.carry(q, c, r, e, move, chase, fx.r(0.3, 0.7), fx.r(1.5, 2.4) + fire);
-    fx.loosen(q, k < 0.6 ? 0.4 : 0.12);
-  }
-
-  private exhaust(c: Car, r: Run, e: Rig, chase: boolean) {
-    const fx = this.s.fx, a = e.pipe!, o = e.out, t = this.tint, K = e.bay.scale, b = e.bay;
-    const g = 0.03 + o.shade * 0.4;
-    t[0] = g; t[1] = g; t[2] = g * 1.05;
-    const stack = a.y > 2, aside = !stack && a.z < b.tail - 0.8, side = a.x < 0 ? -1 : 1;
-    const p = this.at(a.x + (aside ? side * 0.1 : 0), a.y + (stack ? 0.1 : 0), a.z + (stack || aside ? 0 : 0.1));
-    const q = this.puff(c, r, p, t, (0.2 + 0.4 * o.pipe) * (0.45 + 0.55 * Math.max(e.load, e.blip)), chase);
-    fx.spawned.smoke++;
-    const out = 1 + 2.4 * e.load + 1.5 * e.blip;
-    this.push(q, c, 0.6, (aside ? side * out : fx.sym(0.2)) + (chase ? e.lean : 0), stack ? out * 1.3 : 0.3, stack ? 0.3 : aside ? 0.4 : out);
-    q.size(0.14 * K, (0.6 + 0.9 * o.pipe + 0.5 * e.blip) * K * (chase ? 0.75 : 1));
-    q.life = fx.r(1, 1.8) * (chase ? 0.7 : 1); q.drag = 2.2; q.gravity = -0.9; q.fadeIn = 0.05; q.fadeOut = 0.3; q.wind = 0.8;
-    fx.loosen(q, 0.2);
+    return this.at((e.bias * 0.4 + fx.sym(0.8)) * b.grille, fx.r(b.low, b.high), b.face + b.end * 0.1);
   }
 
   private burst(c: Car, r: Run, e: Rig, dmg: number, lod: number, chase: boolean) {
-    const fx = this.s.fx, b = e.bay, K = b.scale, ev = b.k.electric, first = e.burstT === BURST, k = e.burst, left = e.burstT / BURST;
+    const fx = this.s.fx, K = e.bay.scale, ev = e.bay.k.electric, first = e.burstT === BURST, k = e.burst, left = e.burstT / BURST;
     e.burstT -= r.dt;
-    const sooty = !ev && dmg >= STAGE.grey + 0.08, t = this.tint;
-    t[0] = t[1] = t[2] = Math.max(0.08, e.out.shade);
-    const n = first ? Math.min(16, Math.max(4, fx.n((7 + 8 * k) * lod))) : Math.min(MOST, fx.n(16 * k * left * left * lod * r.dt));
-    fx.spawned[sooty || ev ? 'smoke' : 'steam'] += n;
     if (ev && first) this.arc(c, this.spot(e, 0.5, chase), 12 + 10 * k, lod);
-    for (let i = 0; i < n; i++) {
-      const q = this.puff(c, r, this.spot(e, 0.3, chase), sooty ? t : ev ? VAPOUR : STEAM, (0.32 + 0.2 * k) * (0.5 + 0.5 * left), chase);
-      const jet = (2 + 3 * k) * (0.4 + 0.6 * left) * fx.r(0.7, 1.3);
-      this.push(q, c, 0.7, this.ox * jet + e.burstX * jet * 0.4 + fx.sym(0.8) + (chase ? e.lean : 0), jet * fx.r(0.4, 0.9), this.oz * jet * 0.8);
-      q.size(0.28 * K, (1.1 + 1.2 * k) * K * fx.r(0.8, 1.2) * (chase ? 0.8 : 1));
-      q.life = fx.r(1, 1.8) * (chase ? 0.8 : 1); q.drag = 2.6; q.gravity = -1.4; q.fadeIn = 0.05; q.fadeOut = 0.25; q.erode = 0.8;
-      fx.loosen(q, 0.4);
+    if (!first && (e.puff -= r.dt) > 0) return;
+    e.puff = PUFF;
+    const sooty = !ev && dmg >= STAGE.grey + 0.08, shared = vehicleFires(this.s.ctx);
+    const radius = (0.45 + 0.45 * k) * K * (chase ? 0.8 : 1), density = (0.5 + 0.5 * k) * (0.5 + 0.5 * left);
+    for (let i = first ? 2 : 1; i > 0; i--) {
+      if (puffEngine(shared, this.v, fx.rand(), radius, density, sooty ? Math.max(0.08, e.out.shade) : 0.4, sooty || ev ? 0 : 1, c.vx * 0.7, c.vz * 0.7, Math.min(r.g, this.v.position.y)) && !sooty && !ev) fx.spawned.steam += 3;
     }
   }
 
@@ -400,45 +310,6 @@ export class HeavyVents {
       fx.soft.spawn(q);
     }
     if (n) fx.glow(p.x, p.y, p.z, ARC, 0.9, 0.08, 2);
-  }
-
-  private flame(c: Car, r: Run, e: Rig, k: number, grow: number, tankSide: number, fuel: number) {
-    const fx = this.s.fx, b = e.bay, fast = r.speed > 4, pick = fx.rand(), spread = ramp(6, 30, e.burn);
-    const tank = b.k.electric || e.burn <= 0 ? 0 : fuel > 0 ? 0.3 : 0.18 * ramp(8, 16, e.burn);
-    let p: V3;
-    if (pick < tank) { p = this.tank(e, tankSide, fuel > 0 && fx.rand() < 0.5); k *= 0.9; }
-    else if (pick < tank + 0.5 * spread) { p = this.along(e, spread); k *= 0.85; }
-    else if (!b.k.cabOver && b.end < 0 && fx.rand() < 0.75) {
-      const f = 0.45 + fx.sym(0.4) * grow;
-      this.ox = this.oz = 0;
-      p = this.at((e.bias * 0.3 * (1 - grow) + fx.sym(grow)) * b.flank * 0.75, b.top - 0.15 * k, b.face + (b.inner - b.face) * f);
-    } else {
-      p = this.spot(e, 0.45, false, grow);
-      if (b.end < 0) k *= 0.75;
-      p.y -= 0.1 * k;
-    }
-    fx.onFire(p, k);
-    fx.spawned.fire++;
-    const x = p.x, y = p.y, z = p.z;
-    const q = fx.s.reset().at(x, y, z).color(C.fire[0], C.fire[1], C.fire[2], 0.8).to(0.9, 0.4, 0.25);
-    q.tile = TILE.flame + ((fx.rand() * 2) | 0);
-    q.size(0.8 * k * fx.r(0.7, 1.3) * Math.sqrt(fx.boost), 0.5 * k);
-    this.push(q, c, 1, this.ox * 0.5 + fx.sym(0.2), 0.8 * fx.r(0.6, 1.4) * Math.sqrt(k), this.oz * 0.4 + fx.sym(0.2));
-    q.mode = MODE.upright; q.stretch = 1.7; q.rot = fx.sym(0.25); q.spin = fx.sym(0.6);
-    q.life = fast ? fx.r(0.15, 0.3) : fx.r(0.45, 0.9); q.drag = fast ? 0.05 : 1.2; q.wind = fast ? 0 : 0.35;
-    q.glow = 2.6; q.gravity = -1.8; q.fadeIn = 0.1; q.fadeOut = 0.4; q.erode = 0.6; q.flutter = 0.25;
-    fx.soft.spawn(q);
-    if (fx.rand() < 0.2) {
-      const m = fx.s.reset().at(x, y + 0.3 * k, z).color(1, 0.45, 0.1).size(0.04 * k, 0.02);
-      m.tile = TILE.glow; m.vel(fx.sym(1) + c.vx * 0.7, fx.r(1.5, 4), fx.sym(1) + c.vz * 0.7); m.life = fx.r(0.8, 1.8);
-      m.glow = 6; m.flutter = 0.8; m.wind = 0.8; m.drag = 0.8; m.gravity = -1.5; m.fadeOut = 0.5;
-      fx.soft.spawn(m);
-    }
-    if (fx.rand() < 0.1) {
-      const h = fx.s.reset().at(x, y + 0.4 * k, z).color(C.fire[0], C.fire[1] * 0.8, C.fire[2], 0.25).size(2.6 * k).vel(c.vx, 0, c.vz);
-      h.tile = TILE.glow; h.glow = 1.5; h.life = fast ? 0.2 : 0.5; h.fadeIn = 0.4; h.fadeOut = 0.4;
-      fx.soft.spawn(h);
-    }
   }
 
   private drop(c: Car, r: Run, p: V3, col: RGB, out: number, up: number) {

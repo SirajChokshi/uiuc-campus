@@ -63,7 +63,7 @@ import { settleLoan } from './nheavy/berth.ts';
 import { RoadLife } from './roadlife/index.ts';
 import { crossing } from './drive/curbs.ts';
 import { FuelCustomers } from './storefronts/fuel-customers.ts';
-import { isOwnPassenger, mayReenter } from '../../core/peaceful-borrow/borrow.ts';
+import { isOwnPassenger, mayBorrow, mayReenter } from '../../core/peaceful-borrow/borrow.ts';
 import { droveAway, giveKeys, mayDrive, spawnSeated, theftAllowed } from './peaceful-entry/keys.ts';
 import { borrowBegan, borrowBegin, borrowLeft, borrowMayNow } from './peaceful-entry/borrow.ts';
 import { prepare } from './drive/feedback.ts';
@@ -373,6 +373,11 @@ export class Fleet implements VehiclesService, Host {
   parkingReady(x: number, z: number, r?: number) { return this.reserves.ready(x, z, r); }
 
   unpark(v: Car) { if (v.spot) { this.taken.add(v.spot); this.parked.delete(v.spot); v.spot = null; } }
+  vacate(spot: string) {
+    this.taken.add(spot);
+    const v = this.parked.get(spot);
+    if (v && !this.life.kept(v) && v.driver === 'none' && mayBorrow(v)) this.remove(v);
+  }
 
   near(x: number, z: number, r: number): Vehicle[] {
     const out: Vehicle[] = [], r2 = r * r;

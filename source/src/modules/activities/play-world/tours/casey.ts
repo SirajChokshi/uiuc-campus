@@ -30,6 +30,7 @@ export class CaseyWorld {
 
   call(spot: XZ, _yaw: number, make: () => Person, exact: boolean): Person {
     const here = me(this.ctx), id = 'casey', old = this.set.get<Kept>(id);
+    for (const q of (this.w as QuestWorld & { gone?: QuestSet[] }).gone ?? []) if (q !== this.set && q.get(id)) q.release(id, 'now');
     const fits = (k: Kept) => dist(k.c.at, spot) < 25 || this.w.seen(k.c.at, 1) || dist(k.c.at, here) < 80;
     const k = (this.k = this.set.keep(id, this.keep(make, fits))), c = k.c;
     k.stays = false;

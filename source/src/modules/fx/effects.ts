@@ -2,16 +2,14 @@ import { overWater } from './spray-over.ts';
 import { tap } from '../../cutover/envlink-tap.ts';
 import type { V3 } from '../../core/physics.ts';
 import type { FxKind, FxOpts } from './api.ts';
+import { C, type RGB } from './colors.ts';
 import { Decals } from './decals.ts';
+import { nearFire } from './fire/drive/owners.ts';
+import type { FireHost, SharedFire } from './fire/index.ts';
 import { CHIP, HIT, MODE, Pool, Spawn, TILE } from './pool.ts';
+import { LoneFire } from './fire/drive/alone.ts';
 
-export type RGB = readonly [number, number, number];
-
-export const C = {
-  dust: [0.42, 0.34, 0.24], grassDust: [0.36, 0.3, 0.21], sand: [0.6, 0.5, 0.34], concrete: [0.5, 0.48, 0.45],
-  smoke: [0.13, 0.13, 0.135], soot: [0.035, 0.033, 0.032], tire: [0.5, 0.5, 0.52], steam: [0.85, 0.86, 0.88],
-  exhaust: [0.55, 0.56, 0.58], water: [0.7, 0.78, 0.85], snow: [0.9, 0.92, 0.95], spark: [1, 0.45, 0.1], fire: [1, 0.42, 0.1],
-} satisfies Record<string, RGB>;
+export { C, type RGB };
 
 const DEBRIS: RGB[] = [[0.06, 0.06, 0.06], [0.12, 0.12, 0.13], [0.3, 0.3, 0.32], [0.06, 0.06, 0.06]];
 const GLASS: RGB = [0.55, 0.65, 0.7];
@@ -48,7 +46,24 @@ export class Effects {
   dark = 0;
   leafPalette = GREEN;
   floorAt: (x: number, y: number, z: number) => number = (_x, y) => y;
-  onFire: (at: V3, power: number) => void = () => {};
+  private fire: SharedFire | null = null;
+  private lone: LoneFire | null = null;
+  host: FireHost | null = null;
+
+  get shared(): SharedFire {
+    if (this.fire) return this.fire;
+    const lone = new LoneFire(this, this.host);
+    this.lone = lone;
+    return lone.shared;
+  }
+  set shared(f: SharedFire) {
+    if (this.lone) { this.lone.clear(f); this.lone = null; }
+    this.fire = f;
+  }
+  stepAlone(dt: number) {
+    if (!this.fire) void this.shared;
+    this.lone?.step(dt);
+  }
 
   constructor(rand: () => number, density: number) {
     this.rand = rand; this.density = density; this.boost = Math.min(1.6, 1 / Math.sqrt(density));
@@ -111,6 +126,7 @@ export class Effects {
     const k = Math.min(Math.max(o.scale ?? 1, 0.05), 20);
     const count = Math.min(Math.round(o.count ?? Math.max(1, this.n(BURST[kind] * this.density))), 400);
     if (!(count > 0) || !Number.isFinite(at.x + at.y + at.z)) return;
+    if (kind === 'fire' || kind === 'smoke') { this.shared.emit(kind, at, { ...o, floor: o.floor ?? this.floorAt(at.x, at.y, at.z) }); return; }
     this.spawned[kind] += count;
     let dx = o.dir?.x ?? 0, dy = o.dir?.y ?? 1, dz = o.dir?.z ?? 0;
     const dl = Math.hypot(dx, dy, dz) || 1;
@@ -121,6 +137,7 @@ export class Effects {
     const rad = o.radius;
     const jit = (d: number) => this.sym((rad ?? d) * (rad === undefined ? k : 1));
 
+    if (kind === 'steam' && !o.plume && this.fire?.near(at) && nearFire(this.fire, at)) { this.fire.steam(at, { ...o, floor }); return; }
     switch (kind) {
       case 'dust': {
         const c = o.rgb ?? C.dust;
@@ -131,20 +148,6 @@ export class Effects {
           s.size((stream ? 1 : 0.7) * k * this.r(0.8, 1.2), 2.8 * k * this.r(0.8, 1.3));
           s.life = this.r(1.6, 3); s.drag = 2; s.gravity = -0.35; s.wind = 0.7;
           this.loosen(s, 0.45);
-        }
-        break;
-      }
-      case 'smoke': {
-        const c = o.rgb ?? C.smoke;
-        for (let i = 0; i < count; i++) {
-          const s = this.puff(at.x + jit(0.25), at.y + jit(0.1), at.z + jit(0.25), floor + 0.3 * k, c, 0.6 * alpha);
-          const sp = (stream ? 2 : 2.6) * this.r(0.7, 1.3) * Math.sqrt(k), spread = stream ? 0.3 : 1.5;
-          s.vel(dx * sp + this.sym(spread) + ivx, dy * sp + this.sym(spread * 0.5) + ivy, dz * sp + this.sym(spread) + ivz);
-          s.size(0.7 * k * this.r(0.8, 1.2), 3.4 * k * this.r(0.8, 1.25));
-          s.life = this.r(2.6, 4.2) * Math.min(1.6, Math.sqrt(k)) * (o.linger ?? 1); s.drag = 1; s.gravity = -1.8; s.wind = 0.8; s.flutter = 0.2; s.swirl = 0.5; s.spin *= 0.7;
-          if (o.trail) this.spread(s, o.trail);
-          s.to(1.3, 1.3, 1.3);
-          this.loosen(s, 0.25);
         }
         break;
       }
@@ -250,37 +253,6 @@ export class Effects {
             s.vel(dx * 3 + this.sym(1) + ivx, dy * 3 + ivy, dz * 3 + this.sym(1) + ivz).size(0.3 * k, 1.2 * k); s.life = 0.8; s.drag = 3;
             soft.spawn(s);
           }
-        }
-        break;
-      }
-      case 'fire': {
-        const c = o.rgb ?? C.fire;
-        this.onFire(at, stream ? k : k * 2);
-        for (let i = 0; i < count; i++) {
-          const ox = jit(0.3), oz = jit(0.3);
-          const s = this.s.reset().at(at.x + ox, at.y + (stream ? 0.1 : 0.3) * k, at.z + oz).color(c[0], c[1], c[2], 0.8 * alpha).to(0.9, 0.4, 0.25);
-          const sp = (stream ? (o.rooted ? 0.7 : 1.3) : 4) * this.r(0.6, 1.4) * Math.sqrt(k), spread = stream ? 0.2 : 2.4;
-          s.vel(dx * sp + this.sym(spread) - (stream ? ox : 0) + ivx, dy * sp + this.sym(spread * 0.4) + ivy, dz * sp + this.sym(spread) - (stream ? oz : 0) + ivz);
-          s.tile = TILE.flame + ((this.rand() * 2) | 0); s.rot = this.sym(stream ? 0.25 : 3); s.spin = this.sym(stream ? 0.6 : 2);
-          if (stream) { s.mode = MODE.upright; s.stretch = o.rooted ? 1.7 : 1.6; s.size(0.8 * k * this.r(0.7, 1.3) * Math.sqrt(this.boost), (o.rooted ? 0.5 : 0.4) * k); s.y -= (o.rooted ? 0.2 : 0.15) * k; }
-          else { s.size(0.7 * k, 2.2 * k * this.r(0.7, 1.3)); s.delay = this.r(0, 0.15); }
-          s.life = stream ? this.r(0.4, 0.8) : this.r(0.5, 1); s.glow = 2.6; s.drag = stream ? 1.2 : 3.5; s.gravity = o.rooted ? -1.6 : -3; s.wind = 0.35;
-          s.fadeIn = o.rooted ? 0.1 : 0.2; s.fadeOut = 0.4; s.erode = o.rooted ? 0.6 : 0.7; s.flutter = 0.25;
-          soft.spawn(s);
-          if (this.rand() < 0.25) {
-            const e = this.s.reset().at(at.x + jit(0.3), at.y + 0.3 * k, at.z + jit(0.3)).color(1, 0.45, 0.1).size(0.04 * k, 0.02);
-            e.tile = TILE.glow; e.vel(this.sym(1) + ivx, this.r(1.5, 3.5), this.sym(1) + ivz); e.life = this.r(0.8, 1.8);
-            e.glow = 6; e.flutter = 0.8; e.wind = 0.8; e.drag = 0.8; e.gravity = -1.5; e.fadeOut = 0.5;
-            soft.spawn(e);
-          }
-        }
-        if (!stream) {
-          this.glow(at.x, at.y + 0.3, at.z, c, 3 * k, 0.35, 2.5);
-          this.emit('smoke', { x: at.x, y: at.y + 0.8 * k, z: at.z }, { count: Math.ceil(count / 2), scale: k * 1.1, rgb: [0.06, 0.055, 0.05], floor, velocity: o.velocity });
-        } else if (this.rand() < count * 0.15) {
-          const s = this.s.reset().at(at.x, at.y + 0.4 * k, at.z).color(c[0], c[1] * 0.8, c[2], 0.25).size(2.6 * k);
-          s.tile = TILE.glow; s.glow = 1.5; s.life = 0.5; s.fadeIn = 0.4; s.fadeOut = 0.4; s.vel(ivx, ivy, ivz);
-          soft.spawn(s);
         }
         break;
       }

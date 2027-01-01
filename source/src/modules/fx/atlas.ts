@@ -1,5 +1,5 @@
 
-import { paintBillow, paintFlame, paintSpray } from './driving/sprites.ts';
+import { paintBillow, paintSpray } from './driving/sprites.ts';
 
 export const ATLAS_GRID = 4;
 
@@ -71,7 +71,7 @@ export function makeAtlas(cell: number) {
   shapes.forEach((shape, k) => {
     const cx = (k % ATLAS_GRID) * cell, cy = Math.floor(k / ATLAS_GRID) * cell, at = { data, size, cell, cx, cy };
     if (k < 4) return paintBillow(at, [11, 23, 37, 51][k]);
-    if (k === 6 || k === 7) return paintFlame(at, 61 + k * 16);
+    if (k === 6 || k === 7) return;
     if (k === 15) return paintSpray(at);
     for (let j = 0; j < cell; j++) for (let i = 0; i < cell; i++) {
       shape(((i + 0.5) / cell) * 2 - 1, ((j + 0.5) / cell) * 2 - 1, o);

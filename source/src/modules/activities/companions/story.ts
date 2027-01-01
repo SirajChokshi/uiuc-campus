@@ -81,8 +81,8 @@ export function meetStory(st: Stage, p: Person) {
 export function watchStoryCast(proto: object) {
   after(proto, 'follow', (p: Person) => { leading.delete(p); joinStory(p); });
   after(proto, 'update', (p: Person) => {
-    if (joined(p) || left.has(p)) { if (meeting.has(p) && p.mode === 'follow') meeting.delete(p); return; }
     claim(p.walker);
+    if (joined(p) || left.has(p)) { if (meeting.has(p) && p.mode === 'follow') meeting.delete(p); return; }
     const ctx = ((p as unknown as Loose).w as { ctx: Ctx } | undefined)?.ctx;
     if (!ctx) return;
     const day = dayOf(ctx);

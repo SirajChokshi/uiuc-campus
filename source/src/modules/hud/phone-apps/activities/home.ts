@@ -1,3 +1,5 @@
+import { opening } from '../../../activities/free-roam/api.ts';
+import { leadHeading } from './opening-label.ts';
 import type { ActivityInfo } from '../../../activities/api.ts';
 import { say } from '../../dom.ts';
 import type { Shortcut } from '../../gameplay.ts';
@@ -24,7 +26,7 @@ export function hero(c: Ctx, live: Live, a: ActivityInfo, eyebrow: string) {
       d.text ? ui.div('activities-herotext', say(pitch(d.text, 100))) : null,
       ui.div('activities-herofoot',
         ui.div('activities-herometa', a.reward > 0 ? ui.el('b', '', money(a.reward)) : null, live.text(ui.el('span'), () => where(w, a))),
-        ui.div('activities-cta', a.kind === 'intro' ? 'Begin' : 'View', ui.glyph('chevron')))));
+        ui.div('activities-cta', a.kind === 'intro' ? (opening.saved() ? 'Resume' : 'Begin') : 'View', ui.glyph('chevron')))));
   card.style.background = skyOf(shelf, a.id, ch?.n)[4];
   return ui.tap(card, () => c.open(a), { key: `hero:${a.id}` });
 }
@@ -79,7 +81,7 @@ function today(c: Ctx, live: Live, page: Page): Child[] {
   if (!b.list.length && !A?.objective) out.push(none(c));
 
   const lead = b.lead ?? (A?.objective || b.short ? undefined : b.picks[0]);
-  if (lead) out.push(hero(c, live, lead, lead.kind === 'intro' ? 'Get started' : b.lead ? 'Next in the story' : 'Picked for you'));
+  if (lead) out.push(hero(c, live, lead, leadHeading(lead, !!b.lead)));
   const all = { label: 'See all', key: 'all', run: () => { page.tab = 'browse'; } };
   if (!b.short && b.shelves.length) out.push(...(lead ? [strip(c, b)] : [head(ui, 'Categories', all), tiles(c, b)]));
   const picks = b.picks.filter((a) => a !== lead);

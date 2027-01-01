@@ -1,6 +1,6 @@
 import type { Polygon, WorldData } from '../../core/data.ts';
 import { boundsOf, inPolygon, SpatialHash } from '../../core/geo.ts';
-import { C, type RGB } from './effects.ts';
+import { C, type RGB } from './colors.ts';
 
 export interface Surface {
   kind: 'hard' | 'turf' | 'soft' | 'water' | 'snow';

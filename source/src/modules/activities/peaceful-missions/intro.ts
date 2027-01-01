@@ -1,5 +1,6 @@
 import type { StepRule, Table, Verdict } from './kinds.ts';
 import { OPENING_LIST } from '../free-roam/allow.ts';
+import { PIP_STEPS } from '../play-remix/orient/pip-allow.ts';
 
 export const INTRO: Table = {
   intro: 'friendly',
@@ -43,6 +44,7 @@ export const ORIENT_LIST: Listed[] = [
   keep(ORIENT_ID, 'orient-drift', 'Find flags with a drifting compass', /^Find the flags with a drifting compass$/),
   keep(ORIENT_ID, 'orient-shadow', 'Outwit Pip, the copycat, on foot', /^(Punch|Stamp) flags without Pip copying you$/),
   keep(ORIENT_ID, 'orient-stamp', 'Stamp a control or flag', /^(Punch|Stamp) (control \w+|(the )?\d+-point flag|flags?\b|the flag)/i),
+  ...PIP_STEPS,
 ];
 
 export const TOUR_LIST: Listed[] = [

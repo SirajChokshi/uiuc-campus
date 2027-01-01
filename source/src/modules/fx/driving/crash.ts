@@ -1,3 +1,4 @@
+import { mayVent } from '../fire/bikes/index.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { debris as torn } from '../../vehicles/wreck/debris/link.ts';
@@ -78,7 +79,7 @@ export function crashFx(s: Fx, crash: Crash) {
     else if (debris) fragments(fx, side, floor, (2 + sev * 8) * k * bias, sx, sz, sev, on, paint);
     if (dust) fx.emit('dust', { x: side.x, y: floor + 0.3, z: side.z }, { count: fx.n((3 + sev * 7) * k * m.dust), dir: { x: sx - ox * 0.3, y: 0.35, z: sz - oz * 0.3 }, scale: 0.7 + sev * 0.7, rgb: m.haze, alpha: 0.85, velocity: vel, floor });
   }
-  if (!bare && sev > 0.4 && !light && !s.claimed('smoke', at)) fx.emit('smoke', { x: at.x - ox * 0.3, y: at.y, z: at.z - oz * 0.3 }, { count: fx.n(sev * 6 * k), scale: 0.6, alpha: 0.6, rgb: [0.4, 0.4, 0.4], radius: 0.6, linger: 0.5, velocity: vel, floor });
+  if (!bare && sev > 0.4 && (!light || mayVent(s.ctx, v)) && !s.claimed('smoke', at)) fx.emit('smoke', { x: at.x - ox * 0.3, y: at.y, z: at.z - oz * 0.3 }, { count: fx.n(sev * 6 * k), scale: 0.6, alpha: 0.6, rgb: [0.4, 0.4, 0.4], radius: 0.6, linger: 0.5, velocity: vel, floor });
   if (!debris) return;
   if (!other || light) shed(fx, m, at.x - ox * 0.2, at.y, at.z - oz * 0.2, floor, (3 + sev * 10) * k, on.x, on.z, 1 + sev * 1.2);
   if (light) return;

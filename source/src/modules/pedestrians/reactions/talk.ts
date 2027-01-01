@@ -26,7 +26,7 @@ const STUDY = [
   'Still deciding! I\'m trying a bit of everything.', 'Architecture. I spend a lot of time staring at buildings.',
 ];
 const FUNNY = [
-  'A squirrel stole a whole slice of pizza earlier. Impressive.', 'I waved back at someone who was waving at the person behind me.',
+  'A squirrel carried off a whole slice of pizza earlier. Impressive.', 'I waved back at someone who was waving at the person behind me.',
   'My roommate set six alarms and slept through all of them.', 'Saw a dog in a tiny raincoat this morning. Made my week.',
 ];
 const WHO: Record<Channel, string> = { campus: 'Student', leisure: 'Local', home: 'Neighbor', shop: 'Shopper', food: 'Passerby', night: 'Night owl', work: 'Commuter', sport: 'Athlete' };

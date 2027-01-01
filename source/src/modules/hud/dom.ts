@@ -2,6 +2,7 @@ import { keyLabel, keyWords } from '../../core/keymap.ts';
 import { BINDINGS, type Action, type PadLayout } from '../../core/input.ts';
 import { now as live } from '../../core/keys/prompt.ts';
 import { capNamedLive, liveCap, liveReach, menuCaps, namedLive } from './keys-text/caps.ts';
+import { classicKeys } from './keys-text/classic.ts';
 import { follow, node, put, words } from './keys-text/words.ts';
 import { memo } from './slim/gather-memo.ts';
 import { inkOn } from './look/marks.ts';
@@ -18,15 +19,16 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...ki
   return e;
 }
 export function append(e: Element, kids: Child[]) {
-  for (const k of kids) if (k !== null && k !== undefined && k !== false && k !== '') e.append(typeof k === 'object' ? k : live.live ? node(String(k)) : document.createTextNode(String(k)));
+  for (const k of kids) if (k !== null && k !== undefined && k !== false && k !== '') e.append(typeof k === 'object' ? k : live.live ? node(String(k)) : document.createTextNode(classic(String(k))));
 }
 export const text = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, s: unknown) => {
   const e = h(tag, cls);
   const v = s === null || s === undefined ? '' : String(s);
-  if (live.live) put(e, v, tag, cls); else e.textContent = v;
+  if (live.live) put(e, v, tag, cls); else e.textContent = classic(v);
   return e;
 };
-export function set(e: HTMLElement, s: string) { if (live.live) put(e, s); else if (e.textContent !== s) e.textContent = s; }
+const classic = (s: string) => classicKeys(s, device.pad, device.layout);
+export function set(e: HTMLElement, s: string) { if (live.live) put(e, s); else { const v = classic(s); if (e.textContent !== v) e.textContent = v; } }
 export function show(e: HTMLElement, on: boolean) { if (e.hidden === on) e.hidden = !on; }
 
 export const clicks = { after: () => {} };

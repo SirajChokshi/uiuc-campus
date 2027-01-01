@@ -4,7 +4,8 @@ import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawFromDir } from '../../../../core/geo.ts';
 import type { Action } from '../../../../core/input.ts';
 import { roleGender, type Anim, type Appearance } from '../../../characters/api.ts';
-import type { FxEmitter } from '../../../fx/api.ts';
+import type { FxEmitter, FxKind, FxOpts } from '../../../fx/api.ts';
+import { endSpot, overFlames, sharedFire, showSpot, spotBurst, spotHandle } from '../../../fx/fire/missions/spots.ts';
 import { engineBay } from '../../../fx/driving/model.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
 import type { Markers } from '../../fx.ts';
@@ -30,7 +31,7 @@ import { DEFS } from '../../play-jobs/fire/registry.ts';
 import { victims } from '../../play-jobs/fire/rescue/victims.ts';
 import { bindLive } from '../../play-jobs/fire/scout/ground.ts';
 import { snap } from '../../play-jobs/fire/scout/snap.ts';
-import { flameOf, model, preload, type PropForm } from '../../play-jobs/fire/scenery.ts';
+import { model, preload, type PropForm } from '../../play-jobs/fire/scenery.ts';
 import { simFeedback } from '../../play-jobs/fire/sim/feedback.ts';
 import { callScore, Sim, type Cell } from '../../play-jobs/fire/sim/sim.ts';
 import { surroundings } from '../../play-jobs/fire/vantage.ts';
@@ -149,7 +150,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
     force(null); preload(this.s.ctx, this.L.scenes);
     this.ride.siren = true;
     (this.world ? this.stage.root : this.root).add(this.stream.mesh);
-    this.s.cleanup(() => { this.stream.dispose(); this.unframe(); this.S.player.focusCamera?.(null); });
+    this.s.cleanup(() => { this.stream.dispose(); this.unframe(); this.S.player.focusCamera?.(null); for (const f of this.fires) endSpot(f); for (const f of this.fading) endSpot(f); });
     const view = () => this.view();
     publish(view);
     const input = this.s.ctx.input, was = input.veto;
@@ -166,7 +167,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
     this.s.cleanup(() => { this.wind(); this.hose.cut(); this.carry(); publish(null, view); if (input.veto === mine) input.veto = was; });
     this.rush = this.loop('fountain', 0, undefined, 1.35, 8); this.hiss = this.loop('steam', 0, undefined, 0.9, 3);
     this.emit('splash', () => (this.spraying && this.hose.head > 0.8 ? this.wetAt : null), { rate: 40, scale: 1.8, radius: 0.7 });
-    this.emit('steam', () => (this.dousing ? this.wetAt : null), { rate: 14, scale: 2, radius: 0.8 });
+    this.emit('steam', () => (this.dousing && !sharedFire(this.s.ctx) ? this.wetAt : null), { rate: 14, scale: 2, radius: 0.8 });
     this.action({ label: () => 'Hold to spray', ready: () => this.working && this.tank.water > 0 && !this.filling && !this.sim.over, run: () => {},
       refusal: () => (this.working && this.sim.over ? '' : !this.arrived || this.breather > 0 ? 'No fire in reach yet' : this.filling ? 'Refilling. Wait for a full tank' : 'Tank empty. Refill at the hydrant') });
     this.next();
@@ -272,9 +273,8 @@ export class FireShift extends Shift<FirePlan> implements Crew {
   }
   private blaze(f: Fire) {
     if (f.flame || !this.s.live) return;
-    const [scale, radius] = flameOf(f.spec.form), many = this.sim.burning > 3 ? 0.8 : 1;
     this.room(true);
-    f.flame = this.emit('fire', () => f.src, { scale, radius, rate: (this.low ? 70 : 60) * many, rooted: !!f.vehicle });
+    f.flame = spotHandle(f);
   }
   private light(f: Fire) {
     this.blaze(f);
@@ -286,7 +286,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
   }
   private puff(f: Fire, must = false) {
     if (f.smoke || !this.s.live || !this.room(must)) return;
-    f.smoke = this.emit('smoke', () => f.smokeAt, { scale: 2.2, radius: flameOf(f.spec.form)[1], rate: this.low ? 9 : 7, color: '#3a3735' });
+    f.smoke = spotHandle();
   }
   private glowUp(f: Fire, dt: number, c: Cell | null = this.sim.cells[f.i]) {
     const live = !!c && this.s.live && !this.over, lit = live && c.lit, warn = live && !lit && this.arrived && this.sim.targetable(f.i);
@@ -295,7 +295,11 @@ export class FireShift extends Shift<FirePlan> implements Crew {
     f.haze = toward(f.haze, lit ? 0.4 + c.heat * 0.6 : warn ? 0.3 + c.warm * 0.5 : f.wet > 0 ? 0.25 * clamp(f.wet / 12) : 0, dt * 0.8);
     if (f.flame) { f.flame.strength = f.glow; if (!lit && f.glow <= 0) { f.flame.stop(); f.flame = undefined; } }
     if (f.smoke) { f.smoke.strength = f.haze; if (!lit && !warn && f.haze <= 0) { f.smoke.stop(); f.smoke = undefined; } }
+    if (!live) { endSpot(f); return; }
+    const water = this.dousing ? (f === this.aim ? 1 : this.tactics?.beside.includes(f) ? 0.5 : 0) : 0;
+    showSpot(this.s.ctx, f, { lit, heat: c.heat, embers: c.embers, warm: c.warm, water, smoke: f.smoke ? Math.max(0.05, f.haze) : 0 }, lit && dt === 0 && f.glow > 1);
   }
+  override burst(kind: FxKind, where: V3, o: FxOpts) { if (!spotBurst(this.s.ctx, this.fires, kind, where, o)) super.burst(kind, where, o); }
 
   private quiet() { this.hose.shut(); this.carry(); }
   private carry() {
@@ -629,6 +633,7 @@ export class FireShift extends Shift<FirePlan> implements Crew {
     if (hose.head > 0 && (this.s.ctx.state.paused || !inReach(v.position, this.land))) { hose.cut(); this.carry(); }
     else if (hose.open && !this.canSpray) this.quiet();
     if (hose.shown) {
+      overFlames(this.s.ctx, st.mesh);
       this.nozzle.updateMatrixWorld(); this.nozzle.localToWorld(this.from.set(0, 0.28, -1));
       this.fan = toward(this.fan ?? 0, this.tactics.nozzle === 'wide' ? 2.2 : 0, dt * 8);
       st.set(this.from, this.land, this.s.ctx.time, this.force, 1.5 - (this.S.env?.night ?? 0) * 0.9, hose.head, hose.tail, this.fan);

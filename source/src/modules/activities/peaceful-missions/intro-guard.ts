@@ -60,7 +60,7 @@ function mark(m: unknown): unknown {
   try { return (m as () => unknown)(); } catch { return true; }
 }
 
-export const introRide = (v: Vehicle, lent: Vehicle | null) => allows('theft') || v === lent || (fairRide(v) && v.owner !== 'veo');
+export const introRide = (v: Vehicle, lent: Vehicle | null) => allows('theft') || v === lent || fairRide(v);
 
 function offerLent(s: Session, lent: () => Vehicle | null, car: boolean) {
   if (allows('theft')) return;

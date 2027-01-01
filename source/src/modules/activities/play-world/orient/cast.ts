@@ -4,6 +4,8 @@ import type { Appearance } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import { hostsPack } from '../../nmission/hosts.ts';
 import { Person, type Outing } from '../../packs/explore/outing.ts';
+import { PIP } from '../../play-remix/orient/lines.ts';
+import { pipWaits } from '../../play-remix/orient/pip.ts';
 import type { PackHost } from '../../packs.ts';
 import { kit, type Activity } from '../../plan.ts';
 import type { Person as Enrolled } from '../../play-real/api.ts';
@@ -106,7 +108,7 @@ export class Troupe {
   private entry(p: Cast, at: XZ, face: XZ, post: XZ | null, shy: boolean): Keep<One | null> {
     return {
       at: (o) => xz(o!.a), size: 1, blocks: false,
-      build: () => { const a = this.spawn(p, at, face, shy); return a ? { a, part: p, post, t: 0, gone: false } : null; },
+      build: () => { const a = this.spawn(p, at, face, shy); if (a && p.name === PIP.name) pipWaits(a); return a ? { a, part: p, post, t: 0, gone: false } : null; },
       alive: (o) => !!o && o.a.state !== 'removed' && !o.out,
       reuse: (o) => { if (o!.part.look.gender !== p.look.gender) return false; o!.a.stop(); o!.a.play('idle'); o!.t = 0; o!.gone = false; },
       rest: (o) => this.rest(o!),
@@ -145,6 +147,7 @@ export class Troupe {
 
   private rest(o: One) {
     this.free(o);
+    if (o.part.name === PIP.name) pipWaits(o.a);
     o.t = 0; o.gone = false;
     if (o.a.state !== 'idle' && o.a.state !== undefined) o.a.stop();
     if (o.post && gap(xz(o.a), o.post) > 70) o.post = null;

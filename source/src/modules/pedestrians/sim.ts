@@ -8,6 +8,7 @@ import { rise, seating, seatingOn } from '../characters/climb/sit/bystander.ts';
 import { Hulls } from './hulls/hulls.ts';
 import { escape, joined } from './nreact/escape.ts';
 import { cornered } from './people-search/cornered.ts';
+import { guardCrowd } from './peaceful-push/guard.ts';
 import { beside } from './people-search/onlookers.ts';
 import type { Building, Entrance, Road, TransitStop, WorldData } from '../../core/data.ts';
 import { curbFace, faceStep, staysBy, toPlace } from './curbwait/curbwait.ts';
@@ -2048,3 +2049,4 @@ export class Sim {
     a.yaw += clamp(angleDiff(a.yaw, a.face), -5 * dt, 5 * dt);
   }
 }
+guardCrowd(Sim.prototype);

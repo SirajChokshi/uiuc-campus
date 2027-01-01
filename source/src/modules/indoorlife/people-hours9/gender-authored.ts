@@ -11,7 +11,8 @@ import type { Trade, Wardrobe } from '../wardrobe.ts';
 import { plainRole, recast } from './gender-cast.ts';
 import { keepLook, lookGender, shownBy, wardrobeFrom, wearAs, type Faces } from './gender-look.ts';
 import { buildingOf, castRole, floorGenders, labelSettles, roomGender, spotGender, spotLabels, welcome, type GenderPlace, type SpotLabel } from './gender-place.ts';
-import { atStand, crossesStand, fillWcs, hostNumber, isHost, isMember, staffStand, WCS_NAMES, WCS_OFFICE, WCS_PLACE, WCS_ROLE, wcsLines } from './wcs-stand.ts';
+import { settleFair, showFair } from './wcs-fair.ts';
+import { atStand, crossesStand, fillWcs, hasFair, hostName, hostNumber, isFairHost, isHost, isMember, staffStand, WCS_OFFICE, WCS_PLACE, WCS_ROLE, WCS_STAND, wcsLines } from './wcs-stand.ts';
 
 type Person = HeroSpec['people'][number];
 interface One extends Figure { f: Floor; at: V3; look: Appearance; d: number }
@@ -19,7 +20,7 @@ interface Floor { l: HeroLevel; all: One[]; on: One[]; away: One[]; quota: numbe
 type Crowd = {
   keep: ((p: Person) => boolean) | null;
   ctx: Ctx; spec: HeroSpec; lively: Lively | null; floors: Map<number, Floor>; people: Map<number, Floor>; changed: boolean;
-  of(l: HeroLevel): Floor; narrow(f: Floor): void; spawn(o: One): void; come(f: Floor, o: One): void; choose(f: Floor): void;
+  of(l: HeroLevel): Floor; open(l: HeroLevel, here: HeroLevel, seen: (q: HeroLevel) => boolean): () => void; narrow(f: Floor): void; spawn(o: One): void; come(f: Floor, o: One): void; choose(f: Floor): void;
   rank(floors: Iterable<Floor>, me: V3, ax: number, az: number, hold?: boolean): void; swap(f: Floor, me: V3): void; free(o: One): boolean;
 };
 
@@ -165,7 +166,7 @@ export function keepAuthored<L extends Lively>(ctx: Ctx, spec: HeroSpec, lively:
     dress(f, o);
     const look = authoredLook(spec, f, o.appearance ?? { seed: f.seed }, ctx.services.characters, wardrobeFrom(ctx.services.characters, (id) => ctx.assets?.get(id)));
     Object.assign(o, { appearance: look, gender: look.gender, role: look.role });
-    if (isHost(f.p)) { const i = hostNumber(f.p); o.anim = f.p.anim as NpcOptions['anim']; o.name = WCS_NAMES[i]; o.lines = wcsLines(i); o.greet = true; o.reserved = false; }
+    if (isHost(f.p)) { const i = hostNumber(f.p); o.anim = f.p.anim as NpcOptions['anim']; o.name = hostName(i); o.lines = wcsLines(i); o.greet = true; o.reserved = false; }
     else if (look.role === 'wcs') { o.name = firstName(look.gender!, f.seed); o.lines = WCS_OFFICE; o.greet = true; }
   };
   return lively;
@@ -184,12 +185,32 @@ export function learn(ctx: Ctx) {
   rawOf = (id) => ctx.assets?.get(id)?.extra?.interior;
 }
 
+const fairs = new WeakMap<Crowd, () => void>();
 let hooked = false;
 export function hookAuthored() {
   if (hooked) return;
   hooked = true;
   const P = HeroCrowd.prototype as unknown as Crowd;
-  const { of, narrow, spawn, rank, choose, swap, free } = P;
+  const { of, open, narrow, spawn, rank, choose, swap, free } = P;
+  P.open = function (l, here, seen) {
+    if (l.level !== WCS_STAND.level || this.spec.id !== WCS_STAND.interior) return open.call(this, l, here, seen);
+    staffStand(this.spec);
+    if (!hasFair(this.spec)) return open.call(this, l, here, seen);
+    fairs.get(this)?.();
+    if (settleFair(this.ctx, this.spec)) {
+      const f = this.people.get(l.level);
+      for (const o of f?.every ?? f?.all ?? []) if (isFairHost(o.p)) { o.at.x = o.p.at[0]; o.at.y = o.p.y; o.at.z = o.p.at[1]; }
+    }
+    const hide = showFair(this.ctx, this.spec);
+    fairs.set(this, hide);
+    const close = open.call(this, l, here, seen);
+    return () => {
+      close();
+      if (fairs.get(this) !== hide) return;
+      hide();
+      fairs.delete(this);
+    };
+  };
   P.of = function (l) {
     learn(this.ctx);
     const before = this.spec.people.length;

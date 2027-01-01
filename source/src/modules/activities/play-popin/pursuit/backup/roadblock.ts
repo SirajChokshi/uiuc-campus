@@ -1,4 +1,5 @@
 import type { Vehicle } from '../../../../vehicles/api.ts';
+import { impactSmoke } from '../../../../fx/fire/others/puffs.ts';
 import type { Markers } from '../../../fx.ts';
 import { dist, type Path } from '../../../graph.ts';
 import { COOL, GOOD, WARN, type Bar } from '../../../packs/jobs/panel.ts';
@@ -151,7 +152,7 @@ export class Roadblock implements Help {
         return false;
       }
       g.hurt(rattle(g.integrity, this.c.who.toughness));
-      sh.burst('smoke', d.v.position, { scale: 1.5 });
+      sh.burst('smoke', d.v.position, impactSmoke(1.5));
       sh.cheerUp('Rattled!', s.gap > 80 ? 'Get closer to finish them' : 'They’re crawling. Move in!');
       sc.speak(s, sh.any(L.OUCH));
       sh.also(L.UNIT, sh.any(L.RATTLE));

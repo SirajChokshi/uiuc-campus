@@ -4,7 +4,9 @@ import type {} from '../../../modules/player/api.ts';
 import type {} from '../../../modules/interiors/api.ts';
 import type {} from '../../../modules/homes/api.ts';
 import { savedInterior, type SavedInterior } from '../../indoor-save.ts';
-import { calmCarry, noteTaken, wasTaken } from '../../peaceful-saves/carry.ts';
+import { borrow } from '../../peaceful-borrow/borrow.ts';
+import { beforeBorrowedSave, borrowedReloaded, borrowFrom, borrowSpot, carryBorrowed, readOneBorrow } from '../../peaceful-saves/borrowed.ts';
+import { borrowedRide, calmCarry, forgetTaken, noteTaken, rideMark } from '../../peaceful-saves/carry.ts';
 import { progressOf, takeProgress } from '../../peaceful-saves/index.ts';
 import { calmResume } from '../../peaceful-saves/resume.ts';
 import { GROUP, refreshQueries } from '../../physics.ts';
@@ -22,7 +24,7 @@ const KINDS: readonly VehicleKind[] = ['sedan', 'hatchback', 'suv', 'pickup', 'v
 const OWNERS = new Set(['vehicles', 'traffic', 'police', 'veo']);
 
 interface Sky { time: number; weather: Weather; auto: boolean; frozen: boolean }
-interface Ride { kind: VehicleKind; x: number; y: number; z: number; yaw: number; health: number; model?: string; color?: string; share?: boolean; grounded: boolean; owner?: string; stolen?: true }
+interface Ride { kind: VehicleKind; x: number; y: number; z: number; yaw: number; health: number; model?: string; color?: string; share?: boolean; grounded: boolean; owner?: string; stolen?: true; keyed?: true; borrowed?: true; spot?: string }
 type Progress = Pick<GameState, 'money' | 'waypoint' | 'flags'>;
 
 export interface Carried {
@@ -49,8 +51,8 @@ function skyOf(env: EnvService | undefined): Sky | undefined {
 function rideOf(ctx: Ctx): Ride | undefined {
   const { player: p, vehicles: vs, interiors, homes } = ctx.services, v = vs?.current;
   if (!v || p.mode !== 'drive' || interiors?.inside || homes?.current || !KINDS.includes(v.kind)) return undefined;
-  const owner = OWNERS.has(v.owner) ? undefined : v.owner;
-  if (owner !== undefined && !rideOwner(ctx, owner)) return undefined;
+  const lent = borrowedRide(v), owner = lent || !OWNERS.has(v.owner) ? v.owner : undefined;
+  if (owner !== undefined && !lent && !rideOwner(ctx, owner)) return undefined;
   const st = vs.status?.(v);
   if (st ? !st.drivable || st.locked : v.health <= 0) return undefined;
   const { x, y, z } = v.position;
@@ -58,7 +60,7 @@ function rideOf(ctx: Ctx): Ride | undefined {
   return {
     kind: v.kind, x, y, z, yaw: v.yaw, health: v.health, model: str(v.modelId), color: str(v.object?.userData?.paint),
     share: !!vs.share?.is(v), grounded: !st?.flipped && !v.handling?.airborne, owner,
-    ...(owner === undefined && (wasTaken(v) || v.owner === 'police') && { stolen: true as const }),
+    ...(lent ? { borrowed: true as const, spot: str(borrowSpot(v)) } : owner === undefined && rideMark(v, v.owner, !!vs.share?.is(v) || (v as { leftAt?: number }).leftAt === Infinity)),
   };
 }
 
@@ -71,6 +73,7 @@ export function capture(ctx: Ctx, saved: boolean, jumped: boolean, now = Date.no
   const s = ctx.state, dead = !!ctx.services.player?.dead;
   const c: Carried = { at: now, jumped, position: savedPosition(s.position), interior: savedInterior(s.interior), sky: skyOf(ctx.services.env) };
   if (!dead) { c.health = pct(s.health); c.stamina = pct(s.stamina); c.ride = rideOf(ctx); }
+  beforeBorrowedSave(s);
   if (!saved) c.progress = progressOf(s);
   return calmCarry(c);
 }
@@ -95,7 +98,7 @@ export function take(store: Store | null, now = Date.now()): Carried | null {
     const r = q.ride;
     if (r && KINDS.includes(r.kind) && [r.x, r.y, r.z, r.yaw, r.health].every(num) && r.health > 0) {
       const old = namesTaxi(r.model) || (r.kind === 'taxi' && !str(r.model));
-      c.ride = { kind: looksOf(r.kind), x: r.x, y: r.y, z: r.z, yaw: r.yaw, health: Math.min(100, r.health), model: old ? undefined : str(r.model), color: old ? undefined : str(r.color), share: r.share === true, grounded: r.grounded === true, owner: str(r.owner), ...(r.stolen === true && { stolen: true as const }) };
+      c.ride = { kind: looksOf(r.kind), x: r.x, y: r.y, z: r.z, yaw: r.yaw, health: Math.min(100, r.health), model: old ? undefined : str(r.model), color: old ? undefined : str(r.color), share: r.share === true, grounded: r.grounded === true, owner: str(r.owner), ...(r.stolen === true && { stolen: true as const }), ...(r.keyed === true && { keyed: true as const }), ...(r.borrowed === true && { borrowed: true as const, spot: str(r.spot) }) };
     }
     return calmCarry(c);
   } catch { return null; }
@@ -109,7 +112,7 @@ export function prepare(c: Carried, params: URLSearchParams) {
 
 export function seed(c: Carried, s: GameState) {
   calmCarry(c);
-  if (c.progress) takeProgress(s, c.progress);
+  if (c.progress) { takeProgress(s, c.progress); borrowedReloaded(s); }
   s.position = c.position; s.interior = c.interior;
   if (c.health !== undefined) s.health = c.health;
   if (c.stamina !== undefined) s.stamina = c.stamina;
@@ -139,6 +142,20 @@ const within = <T>(p: Promise<T>, ms: number) => {
 async function remount(ctx: Ctx, r: Ride) {
   const { player: p, vehicles: vs, interiors, homes } = ctx.services;
   if (!vs || p?.mode !== 'foot' || interiors?.inside || homes?.current) return;
+  if (r.borrowed) {
+    const b = readOneBorrow({ ...r, owner: r.owner ?? 'vehicles', seated: true });
+    if (!b) return;
+    if (carryBorrowed(ctx.state, b)) return;
+    const to = spotFor(ctx, vs, r);
+    if (!to) return;
+    const v = vs.spawn(r.kind, to.x, to.z, to.yaw, { y: to.y, owner: b.owner, driver: 'none', enterable: true, ...(r.color && { color: r.color }), ...(r.model && { modelId: r.model }) });
+    v.health = r.health;
+    forgetTaken(v);
+    borrowFrom(v, b.spot);
+    borrow(v);
+    vs.enter(v);
+    return;
+  }
   if (r.model && !r.share && vs.loadModel) await within(vs.loadModel(r.kind, r.model).catch(() => false), 4000);
   const at = spotFor(ctx, vs, r);
   if (!at) return;

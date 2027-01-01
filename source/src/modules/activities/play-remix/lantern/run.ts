@@ -1,6 +1,7 @@
 import { HOSTS } from '../../play-world/explore/outings.ts';
 import type { XZ } from '../../../../core/data.ts';
 import type { SoundHandle } from '../../../audio/api.ts';
+import { emberPickup, gustEmbers } from '../../../fx/fire/others/lanterns.ts';
 import { footpaths } from '../../footpath.ts';
 import { dist, type Path } from '../../graph.ts';
 import { judged } from '../../nplay/goals.ts';
@@ -359,13 +360,14 @@ export class WalkRun extends Outing {
     if (!this.path || this.lighting) return;
     const post = this.posts[this.i].o.position;
     G.add(post.x, post.y + 1.7, post.z, 1.0, this.night.flies, 0.35 + 0.2 * Math.sin(t * 3));
+    if (this.gust > 0 && this.onFoot) gustEmbers(this.ctx, this.hand.o);
     if (this.gust > 0) for (let k = 0; k < 10; k++) {
       const a = (t * 1.6 + k * 0.37) % 1, y = p.y + 0.9 + ((k * 0.61) % 1) * 0.5;
       G.add(this.x + a * 5, y + a * 0.6, this.z + a * 1.6 + Math.sin(k * 2.3) * 0.4, 0.07, WARM, (1 - a) * 0.9);
     }
     for (const e of this.embers) if (!e.got) {
       const b = Math.sin(t * 3 + e.at[0]) * 0.15;
-      G.add(e.at[0], e.y + 1 + b, e.at[1], 0.9, EMBER, 0.9);
+      G.add(e.at[0], e.y + 1 + b, e.at[1], emberPickup(this.ctx, e, e.at[0], e.y + 1 + b, e.at[1]) ? 0.7 : 0.9, EMBER, 0.9);
       G.add(e.at[0], e.y + 0.15, e.at[1], 2.5, EMBER, 0.35, true);
     }
     const M = this.met;

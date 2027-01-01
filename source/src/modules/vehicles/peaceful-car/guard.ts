@@ -1,6 +1,7 @@
 import type { Ctx } from '../../../core/types.ts';
 import { peace } from '../peaceful-own/seam.ts';
 import type { Car } from '../vehicle.ts';
+import { crossesQuad, onQuad, quadKerb } from './quad.ts';
 
 type Any = any;
 export const OWNER = 'own';
@@ -33,7 +34,7 @@ export function lock(v: Car, mission: () => boolean = () => false) {
   v.object.userData.own = true;
 }
 
-export function guardOwn(ctx: Ctx, F: Any) {
+export function guardOwn(ctx: Ctx, F: Any, bought: () => Car | null = () => null) {
   const is = (v: Car) => !!v && !!peace.own?.is(v);
   const mission = () => onMission(ctx);
   const lent = (v: Car) => lends(ctx, F, v);
@@ -66,6 +67,38 @@ export function guardOwn(ctx: Ctx, F: Any) {
     F.life.eject = function (v: Car) { return is(v) || eject.call(this, v); };
   }
   const hooked = new WeakSet<object>();
+  const mine = (v: Car) => is(v) || (!!v && v === bought());
+  const kerb = (x: number, z: number) => (onQuad(ctx, x, z) ? quadKerb(ctx, x, z) : [x, z]);
+  const offQuad = () => {
+    const t: Any = ctx.services.traffic;
+    if (t && !kerbed.has(t)) {
+      kerbed.add(t);
+      const { driveTo, lead, race } = t;
+      if (typeof driveTo === 'function') t.driveTo = function (v: Car, x: number, z: number, ...a: Any[]) { return driveTo.call(this, v, ...(mine(v) ? kerb(x, z) : [x, z]), ...a); };
+      if (typeof lead === 'function') t.lead = function (v: Car, to: [number, number], ...a: Any[]) { return lead.call(this, v, mine(v) ? kerb(to[0], to[1]) : to, ...a); };
+      if (typeof race === 'function') t.race = function (v: Car, pts: [number, number][], ...a: Any[]) {
+        return race.call(this, v, mine(v) && pts ? pts.map(([x, z]) => kerb(x, z)) : pts, ...a);
+      };
+    }
+    const c = t?.chauffeur;
+    if (c && !kerbed.has(c) && typeof c.drive === 'function') {
+      kerbed.add(c);
+      const drive = c.drive;
+      c.drive = function (v: Car, ask: Any) {
+        if (!mine(v) || !ask?.to) return drive.call(this, v, ask);
+        const to = kerb(ask.to[0], ask.to[1]), d = drive.call(this, v, { ...ask, to });
+        if (d?.plan?.path && crossesQuad(ctx, d.plan.path)) { t.release?.(v); return null; }
+        return d;
+      };
+    }
+  };
+  const kerbed = new WeakSet<object>();
+  const heads = (v: Car) => {
+    const { x, z } = v.position, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), k = v.speed < 0 ? -1 : 1;
+    if (onQuad(ctx, x, z, 0)) return false;
+    for (let d = 2, far = 6 + Math.abs(v.speed) * 0.5; d <= far; d += 2) if (onQuad(ctx, x + fx * d * k, z + fz * d * k, 0)) return true;
+    return false;
+  };
   const hook = (o: Any, k: string, no: unknown) => {
     if (!o || typeof o[k] !== 'function') return;
     const f = o[k];
@@ -97,5 +130,7 @@ export function guardOwn(ctx: Ctx, F: Any) {
     }
     if (t?.chauffeur && !hooked.has(t.chauffeur)) { hooked.add(t.chauffeur); for (const k of ['drive', 'pullOver']) hook(t.chauffeur, k, null); }
     if (F.ai && !hooked.has(F.ai)) { hooked.add(F.ai); hook(F.ai, 'drive', null); }
+    offQuad();
+    for (const c of [v, bought()]) if (c && (c.driver === 'ai' || c.kinematic) && heads(c)) free(c);
   };
 }

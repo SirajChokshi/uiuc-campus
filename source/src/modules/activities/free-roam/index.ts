@@ -1,11 +1,10 @@
 import type { XZ } from '../../../core/data.ts';
 import type { Interaction } from '../../../core/interactions.ts';
-import { exposeCasey } from '../companions/casey.ts';
+import { caseyNow, exposeCasey } from '../companions/casey.ts';
 import type { Markers } from '../fx.ts';
 import { dist } from '../graph.ts';
 import { rideOf } from '../missions/opening.ts';
 import type { PackHost } from '../packs.ts';
-import { askCasey, tookAsk } from '../nstory/casey-start.ts';
 import { holdUnfinished } from '../nsave/unfinished.ts';
 import { over } from '../peaceful-missions/over.ts';
 import { idAllowed } from '../peaceful-missions/saves.ts';
@@ -19,6 +18,7 @@ import { WaitingCasey, type Post } from './casey.ts';
 import { dropWish, holdOpening, spendWish, wished } from './gate.ts';
 import { CASEY_SAVE, waitingSpot } from './spot.ts';
 import { dropStory, keepStory } from './story.ts';
+import { keepWaiting } from './waiting.ts';
 
 export { roamingCasey } from './casey.ts';
 
@@ -73,6 +73,12 @@ export function freeRoam(h: PackHost, saved: (a: Activity) => Plan | null): Roam
   };
   const offered = () => !A.run && A.introAt < 0 && idAllowed(ID) && !h.completions(ID) && (A.offered ? A.offered(a) : true);
   const where = () => casey.at ?? spot();
+  keepWaiting(A, () => {
+    if (h.completions(ID)) return null;
+    if (A.run?.a.id !== ID) return where();
+    const now = caseyNow()?.at;
+    return now ? [now.x, now.z] : null;
+  });
 
   const prompt: Interaction = {
     label: () => (opening.saved() ? RESUME_OPENING : START_OPENING),
@@ -82,9 +88,8 @@ export function freeRoam(h: PackHost, saved: (a: Activity) => Plan | null): Roam
       if (!offered()) return;
       const I = ctx.interactions, was = I.using;
       beside = true;
-      askCasey(ctx);
       if (!was) I.using = { action: 'interact', label: labelOf(prompt), item: prompt };
-      try { A.start(ID); } finally { beside = false; I.using = was; tookAsk(ctx); }
+      try { A.start(ID); } finally { beside = false; I.using = was; }
     },
   };
   ctx.interactions.add(prompt);

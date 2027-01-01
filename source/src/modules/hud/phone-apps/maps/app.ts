@@ -388,10 +388,11 @@ export function mapsPage(hud: App, app: AppHost): PageSpec {
   if (cat) screen = { at: 'results', cat: cat.id, list: find(cat.id, hud.me()), from: hud.me() };
   else if (typeof q.place === 'string') { const s = P.spots.find((o) => o.id === q.place) ?? homes().find((o) => o.id === q.place || o.home?.id === q.place); if (s) screen = { at: 'place', s, back: screen }; }
   else if (isXZ([q.x, q.z])) screen = { at: 'place', s: spotAt([q.x as number, q.z as number], typeof q.name === 'string' ? q.name : ''), back: screen };
+  let with0 = S.activities?.objective?.company ?? '';
   render(true);
 
   let wait = 0, sig = '', last: XZ = hud.me(), watched: HTMLElement | null = null;
-  const navSig = () => `${hud.nav.target ?? ''}|${hud.goal?.target ?? ''}|${S.activities?.objective?.company ?? ''}`;
+  const navSig = () => `${hud.nav.target ?? ''}|${hud.goal?.target ?? ''}`;
   sig = navSig();
 
   return {
@@ -399,6 +400,7 @@ export function mapsPage(hud: App, app: AppHost): PageSpec {
     build(p) { page = p; p.setHints(hints()); return root; },
     onShow(p) {
       page = p;
+      if (with0 !== (S.activities?.objective?.company ?? '')) { with0 = S.activities?.objective?.company ?? ''; sig = ''; }
       if (navSig() !== sig) { sig = navSig(); render(false); }
       for (const a of sheet.getAnimations?.() ?? []) a.cancel();
       tallness = sheet.offsetHeight;
@@ -407,6 +409,7 @@ export function mapsPage(hud: App, app: AppHost): PageSpec {
     },
     onBack: () => back(),
     frame(dt, p) {
+      if (with0 !== (S.activities?.objective?.company ?? '')) { with0 = S.activities?.objective?.company ?? ''; sig = ''; }
       if (p.focused !== watched) {
         watched = p.focused;
         if (screen.at === 'results') {

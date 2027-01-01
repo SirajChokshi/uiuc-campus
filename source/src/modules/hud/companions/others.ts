@@ -4,7 +4,7 @@ const MOVE = /translate(?:3d)?\(\s*(-?[\d.]+)px[ ,]+(-?[\d.]+)px/;
 const SKIP = '.gc-tl, .gc-tr, .gc-bl, .gc-br, .gc-bc, .gc-screens, .gc-bigmap, .gc-hurt, .gc-fade, style, script';
 const MENUS = '[role="dialog"], [role="menu"], [aria-modal="true"]';
 
-interface Other { el: HTMLElement; seen: string; box: Box; x: number; y: number; stale: boolean }
+interface Other { el: HTMLElement; seen: string; box: Box; x: number; y: number; kx: number; ky: number; stale: boolean }
 
 export class Others {
   private ui: HTMLElement;
@@ -15,6 +15,7 @@ export class Others {
   private wait = 0;
   private count = -1;
   private pins: Element;
+  k = 1;
 
   constructor(ui: HTMLElement, pins: Element, own: HTMLElement) { this.ui = ui; this.pins = pins; this.own = own; }
 
@@ -23,7 +24,7 @@ export class Others {
       if (!(c instanceof HTMLElement) || c === this.own) continue;
       if (MOVE.test(c.style.transform) || c.classList.contains('gc-bark') || c.classList.contains('gc-wpin')) {
         let o = this.known.get(c);
-        if (!o) this.known.set(c, (o = { el: c, seen: '', box: { x: 0, y: 0, w: 0, h: 0 }, x: 0, y: 0, stale: true }));
+        if (!o) this.known.set(c, (o = { el: c, seen: '', box: { x: 0, y: 0, w: 0, h: 0 }, x: 0, y: 0, kx: 0, ky: 0, stale: true }));
         else o.stale = true;
         this.list.push(o);
       } else if (depth < 4 && !c.hidden && c.childElementCount && !c.matches(SKIP)) this.scan(c, depth + 1);
@@ -55,7 +56,7 @@ export class Others {
       }
       if (o.box.w < 2) continue;
       const b = out[n] ?? (out[n] = { x: 0, y: 0, w: 0, h: 0 });
-      b.x = x + o.x; b.y = y + o.y; b.w = o.box.w; b.h = o.box.h;
+      b.x = o.x + (x - o.kx) * this.k; b.y = o.y + (y - o.ky) * this.k; b.w = o.box.w; b.h = o.box.h;
       n++;
     }
     return n;
@@ -73,6 +74,6 @@ export class Others {
       }
     }
     if (!(rr > l)) { o.box.w = 0; return; }
-    o.x = l - x; o.y = t - y; o.box.w = rr - l; o.box.h = b - t;
+    o.x = l; o.y = t; o.kx = x; o.ky = y; o.box.w = rr - l; o.box.h = b - t;
   }
 }

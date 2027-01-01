@@ -10,6 +10,7 @@ import { beginFrame, seatFinder, seeThrough } from './cabinfit/cabin.ts';
 import { BusRiders } from './bugseat/busriders.ts';
 import { Guest } from './cabinfit/guest.ts';
 import { turnHelm } from './cabinfit/helm.ts';
+import { boostFlame } from '../fx/fire/drive/boost.ts';
 import { serviceLamps } from './nincam/lamps.ts';
 import { aimHeadlamps, carContact, carLamps } from './carlights.ts';
 import { loadSheets } from './damage-sheets.ts';
@@ -339,12 +340,7 @@ export class VehicleView {
         this.glows.shadow(base, s.two ? 0.5 : s.w, s.l, 0.55 - night * 0.25);
         if (v.model.finished && dist < 40) carContact(this.glows, v.model, base, night);
       }
-      if (v.flame > 0.02 && !v.object.userData.electric) for (const [, q] of v.model.exhaust) {
-        const a = v.flame * (0.75 + 0.25 * Math.sin(time * 70 + q[0])), up = q[1] > 2;
-        p.set(q[0], q[1] + (up ? 0.15 : 0), q[2] + (up ? 0 : 0.2)).applyMatrix4(v.trailer && q[2] > v.trailer.joint.z ? rearM : bodyM);
-        this.glows.flare(p, camera.quaternion, 0.75 * a, 1.6 * a, 0.6 * a, 0.15 * a);
-        this.glows.flare(p, camera.quaternion, 0.35 * a, 0.5 * a, 0.7 * a, 1.4 * a);
-      }
+      if (v.flame > 0.02 || isMine) boostFlame(this.ctx, v, bodyM, rearM, time, dt);
       if (!faint && mask & (BIT.head | BIT.brake | BIT.emA | BIT.emB)) this.lights(v, dents ? haloMask(dents, mask) : mask, night, dist, isMine, dents);
     }
     this.inside?.end();

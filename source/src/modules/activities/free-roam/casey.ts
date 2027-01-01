@@ -4,9 +4,10 @@ import { addCompanion } from '../companions/api.ts';
 import { CASEY_ID, showCasey } from '../companions/casey.ts';
 import { dist } from '../graph.ts';
 import { regular } from '../missions/regulars.ts';
-import { caseyAhead } from '../nstory/casey-ahead.ts';
+import { caseyAhead, caseySpeed, caseyStop } from '../nstory/casey-ahead.ts';
 import { directorLine, listen, stopLeaving } from '../nstory/casey-heard.ts';
 import { keepOnFoot, tendFeet } from '../nstory/casey-feet.ts';
+import { offCars } from '../nstory/casey-round.ts';
 import { Person, type Crowd } from '../packs/story/person.ts';
 import { crowdFor } from '../packs/story/stage.ts';
 import { kit, type Step } from '../plan.ts';
@@ -66,7 +67,8 @@ export class WaitingCasey {
     return new Person(this.crowd, { name: 'Casey', role: 'orientation leader', sex: 'female', pick: 0, look, kept: true }, at, dist(at, post.at) < 1 ? post.yaw : kit.yawTo(at, this.me), 'idle');
   }
 
-  tend(dt: number, post: Post, at: XZ) {
+  tend(dt: number, post: Post, spot: XZ) {
+    const at = offCars(this.ctx, spot, this.sites);
     const me = this.me, w = this.world;
     if (this.handed) {
       const set = w?.find(OPENING) as Stage | undefined;
@@ -76,7 +78,7 @@ export class WaitingCasey {
     if (this.kept && this.set?.get(ID) !== this.kept) { this.kept = undefined; this.set = undefined; this.goal = null; this.untag(); }
     const left = w?.find(OPENING)?.get<Kept>(ID);
     if (!this.c) {
-      const where = left?.c.at ?? this.left ?? at;
+      const where = offCars(this.ctx, left?.c.at ?? this.left ?? at, this.sites);
       if (dist(me, where) > NEAR && !left) return;
       if (w) {
         const old = w.find(OPENING) as Stage | undefined;
@@ -102,7 +104,7 @@ export class WaitingCasey {
       const k = this.person;
       if (!k) return null;
       const said = directorLine(this.ctx)?.line, line = said?.speaker === 'Casey' ? said : null;
-      return { id: CASEY_ID, doing: dist(this.me, k.at) < 20 ? 'greeting' : 'waiting', speaking: !!line, with: false, at: { x: k.at[0], y: k.y, z: k.at[1] }, ahead: caseyAhead(k), actor: k.walker ?? null, line, landmark: null, holdsDrink: false, gaveDrink: null, leaving: false };
+      return { id: CASEY_ID, doing: dist(this.me, k.at) < 20 ? 'greeting' : 'waiting', speaking: !!line, with: false, at: { x: k.at[0], y: k.y, z: k.at[1] }, ahead: caseyAhead(k), actor: k.walker ?? null, line, landmark: null, holdsDrink: false, gaveDrink: null, leaving: false, speed: caseySpeed(k), stop: caseyStop(k), walkOff: null };
     });
     if (!this.goal || dist(this.goal, at) > 0.5 || (c.mode === 'stand' && dist(c.at, at) > 1.5 && (this.retry -= dt) <= 0)) {
       this.goal = [at[0], at[1]];

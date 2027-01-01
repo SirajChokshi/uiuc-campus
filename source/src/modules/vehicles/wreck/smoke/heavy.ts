@@ -4,7 +4,7 @@ import type { Car } from '../../vehicle.ts';
 import type { Blow } from '../api.ts';
 import { isHeavy } from '../kinds.ts';
 import type { Stage, Wreck } from '../state.ts';
-import { reach, type Layout } from './engine.ts';
+import { reach, rearEngine, type Layout } from './engine.ts';
 
 const clamp01 = (x: number) => (x > 0 ? (x < 1 ? x : 1) : 0);
 const ramp = (a: number, b: number, x: number) => clamp01((x - a) / (b - a));
@@ -26,7 +26,7 @@ export const heavyWorks = (v: Vehicle | Car | null | undefined): boolean => !!(v
 
 const seatZ = (v: Car) => v.seat?.z ?? v.spec.seat?.[2] ?? -v.spec.l / 2;
 
-export const rearEngine = (kind: string, l: number, seat: number) => kind === 'bus' && seat + l / 2 < Math.max(1.5, l * 0.18);
+export { rearEngine };
 
 export function noseOf(v: Car) {
   const hl = v.spec.l / 2, lamp = v.model?.head?.[2];

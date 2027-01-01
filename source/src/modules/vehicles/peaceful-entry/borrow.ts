@@ -4,6 +4,7 @@ import { callOffAboard, inDoorway } from '../../player/ncam/buswalk.ts';
 import { keepWay } from '../carin/state.ts';
 import { coverMayWalk } from '../peaceful-cover/wheel.ts';
 import { upness, type FleetHost, type Life } from '../roadlife/state.ts';
+import { borrowFrom } from '../../../core/peaceful-saves/borrowed.ts';
 import type { Car } from '../vehicle.ts';
 import { hasKeys, isOwn, mayDrive } from './keys.ts';
 
@@ -83,6 +84,7 @@ export function borrowBegin(v: Car): Walk | null {
   const k = road.lives.get(v), lock = unlocked.get(v) ?? (k && loose(v) ? k.lock : null);
   unlocked.delete(v);
   if (k && lock) k.lock = null;
+  borrowFrom(v, v.spot);
   const w = { v, driver: v.driver, vacant: v.unoccupied, fresh: !borrowed(v), was: road.last, enterable: v.enterable, lock };
   return w;
 }

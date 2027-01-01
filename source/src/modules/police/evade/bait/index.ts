@@ -2,6 +2,7 @@
 import type { XZ } from '../../../../core/data.ts';
 import { wrapAngle, yawForward, yawFromDir } from '../../../../core/geo.ts';
 import { GROUP } from '../../../../core/physics.ts';
+import { crashSmoke } from '../../../fx/fire/others/puffs.ts';
 import type { Vehicle } from '../../../vehicles/api.ts';
 import { passOn } from '../../../vehicles/bugdrive/pileup.ts';
 import { clamp, dist } from '../../nav.ts';
@@ -500,7 +501,7 @@ export class Bait implements Layer {
     v.health = Math.max(25, Math.min(v.health, 40));
     v.indicator = 'hazard';
     c.sees = false;
-    if (r.kind !== 'spin') S.fx?.burst('smoke', { x: v.position.x, y: v.position.y + 1, z: v.position.z }, { count: 8 });
+    if (r.kind !== 'spin') S.fx?.burst('smoke', { x: v.position.x, y: v.position.y + 1, z: v.position.z }, crashSmoke(8));
     if (r.mate?.paid) { r.paid = true; return; }
     r.paid = true;
     this.tally.done++;

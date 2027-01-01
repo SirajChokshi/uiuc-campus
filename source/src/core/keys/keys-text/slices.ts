@@ -12,3 +12,9 @@ export const SLICES: Record<Context, Partial<Record<Act, string>>> = {
   ride: COMMON,
   game: { ...OFFERS, leave: 'Leave', map: 'Map', camera: 'Camera' },
 };
+
+export const SHOWN: Record<string, string> = {
+  'Choose a talent': 'Talent', 'Swap offer': 'Swap', 'Quick heal': 'Heal', Skateboard: 'Skate', 'Get unstuck': 'Unstick',
+  'My garage': 'Garage', Headlights: 'Lights', 'Reset vehicle': 'Reset', 'Call your car': 'My car', 'Recover car': 'Recover',
+};
+export const MY_CAR = 'My car', RECOVER = 'Recover';

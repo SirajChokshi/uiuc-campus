@@ -1,9 +1,19 @@
 import type { Act, Context } from '../scheme.ts';
 import { layout } from '../layout.ts';
 import { controlName, isGroup, meant, now, parse, reach, reachNow, type Named, type Reach } from './lookup.ts';
-import { SLICES } from './slices.ts';
+import { RECOVER, SHOWN, SLICES } from './slices.ts';
+import { slicesFor } from '../wheel.ts';
+import { peaceful } from '../../peaceful.ts';
 
-export const sliceName = (a: Act, c: Context) => SLICES[c]?.[meant(a, c)] ?? SLICES.foot[meant(a, c)] ?? SLICES.drive[a] ?? SLICES.game[a] ?? 'it';
+export function sliceName(a: Act, c: Context) {
+  const name = SLICES[c]?.[meant(a, c)] ?? SLICES.foot[meant(a, c)] ?? SLICES.drive[a] ?? SLICES.game[a] ?? 'it';
+  if (!peaceful()) return name;
+  if (name === 'Reset vehicle') {
+    const ring = slicesFor('drive', 'actions');
+    if (ring.some((s) => s.id === 'own-recover') && !ring.some((s) => s.id === 'unstick')) return RECOVER;
+  }
+  return SHOWN[name] ?? name;
+}
 
 const RESCUE = /\b(flip|flipped|tow|flooded|shore|too deep|upright|back on (its|the) (wheels|road))\b/i;
 

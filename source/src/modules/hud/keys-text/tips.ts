@@ -1,3 +1,4 @@
+import { sliceName } from '../../../core/keys/keys-text/phrase.ts';
 import { controlName, fill, key, now, pressKey, reachNow, type Named } from '../../../core/keys/prompt.ts';
 
 interface Tip { act?: Named; title: string; text: string; pad?: string }
@@ -16,7 +17,7 @@ const TIPS: Tip[] = [
 function stuck(pad: boolean) {
   const r = reachNow('unstick', 'foot', pad, '');
   if (!r) return 'When you are stuck, the game offers a way out.';
-  return r.how === 'wheel' ? `Hold ${r.name} and choose Get unstuck on the action wheel to get clear.` : `Press ${r.name} on foot or in a car to get clear.`;
+  return r.how === 'wheel' ? `Hold ${r.name} and choose ${sliceName('unstick', 'foot')} on the action wheel to get clear.` : `Press ${r.name} on foot or in a car to get clear.`;
 }
 
 function padIn() {

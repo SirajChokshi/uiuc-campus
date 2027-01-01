@@ -100,7 +100,7 @@ export const EXCHANGES: Partial<Record<Topic, string[]>> = {
   lawn: [
     'I opened my textbook and fell asleep on it.|That counts as studying.~',
     'Scoot over, you\'re in my sun.|This is my patch now.~',
-    'Did a squirrel just steal your chip?|I\'m choosing not to talk about it.~',
+    'Did a squirrel just take your chip?|I\'m choosing not to talk about it.~',
   ],
   home: [
     'My roommate got a pet fish and named it after me.|Honestly? Accurate.~',

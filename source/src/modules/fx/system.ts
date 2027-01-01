@@ -44,17 +44,14 @@ export class Fx {
   private recent: { kind: FxKind; x: number; z: number; t: number }[] = [];
   private queue: (() => void)[] = [];
 
-  constructor(ctx: Ctx) {
+  constructor(ctx: Ctx, alone = true) {
     this.ctx = ctx;
     this.q = QUALITY[ctx.config.quality] ?? QUALITY.high;
     this.fx = new Effects(ctx.rng('fx'), this.q.density);
     this.turf = new Turf(ctx.data);
     this.fx.floorAt = (x, y, z) => this.floor(x, y, z);
-    this.fx.onFire = (at, power) => {
-      const f = this.fire, d = Math.hypot(at.x - this.cam.x, at.z - this.cam.z);
-      if (d > 60 || (f.hold > 0 && d > f.d + 2)) return;
-      f.x = at.x; f.y = at.y; f.z = at.z; f.d = d; f.power = Math.min(power, 3); f.hold = 0.3;
-    };
+    this.fx.host = this;
+    if (alone) this.fx.stepAlone(0);
   }
 
   get weather(): Weather { return this.ctx.services.env?.weather ?? 'clear'; }
@@ -149,6 +146,7 @@ export class Fx {
     for (let i = this.emitters.length - 1; i >= 0; i--) {
       const e = this.emitters[i];
       if (e.dead || (e.left -= dt) <= 0) { e.dead = true; this.emitters.splice(i, 1); continue; }
+      if (e.kind === 'fire' || e.kind === 'smoke') continue;
       const p = typeof e.at === 'function' ? e.at() : e.at;
       if (!p || e.strength <= 0 || !this.near(p.x, p.z, this.q.range * 1.5)) continue;
       e.acc += e.rate * e.strength * this.q.density * this.fx.load * dt;
@@ -160,6 +158,7 @@ export class Fx {
   simulate(dt: number) {
     this.fx.soft.step(dt, this.wind);
     this.fx.chips.step(dt, this.wind);
+    this.fx.stepAlone?.(dt);
   }
 }
 

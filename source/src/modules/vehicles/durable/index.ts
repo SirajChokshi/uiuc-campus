@@ -24,8 +24,13 @@ export class Durability {
   private follow = new Follow();
   private harder = new Harder();
   harm = 0;
+  harsh: (v: Car) => boolean = () => false;
+  harshCost: (cost: number, h: Hit) => number = (cost) => cost;
+  finish: (due: number, health: number) => number = (due) => due;
 
   constructor(physics: Physics, hurt: (v: Car, loss: number) => void, events?: Events) { this.physics = physics; this.verdict = new Verdict(events); this.hurt = this.verdict.watch(hurt); }
+
+  forget() { this.past = new Aftermath(); }
 
   covers(v: Car) { return v.driver === 'player' && !v.spec.two; }
 
@@ -60,13 +65,15 @@ export class Durability {
       fx = nx; fz = nz;
       hit = fixedHit(this.give(collider), dv, -(pre.x * nx + pre.z * nz), pre.x * nz - pre.z * nx, lost);
     }
-    const cost = costOf(hit, car.spec.tough), due = this.past.charge(car, now, cost, driverCost(hit));
+    const usual = costOf(hit, car.spec.tough), harsh = this.harsh(car), cost = harsh ? this.harshCost(usual, hit) : usual;
+    const due = this.past.charge(car, now, cost, driverCost(hit));
+    if (harsh) due.cost = this.finish(due.cost, car.health);
     this.harm = due.harm;
-    this.verdict.set(car, hit, seen(costOf(hit, car.spec.tough)), due.cost, taken ?? dv, fx, fz);
+    this.verdict.set(car, hit, seen(cost), due.cost, taken ?? dv, fx, fz);
     const was = car.health;
     this.hurt(car, due.cost);
     noteWorn(car, was - car.health);
-    setFeel(feelOf(car, hit, this.follow.share(car, now, cost), car.health));
+    setFeel(feelOf(car, hit, this.follow.share(car, now, usual), car.health));
   }
 
   fell(car: Car, cost: number, now: number) {

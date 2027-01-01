@@ -92,20 +92,6 @@ export function paintBillow(c: Cell, seed: number) {
   }
 }
 
-export function paintFlame(c: Cell, seed: number) {
-  const N = c.cell;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = ((i + 0.5) / N) * 2 - 1, t = (j + 0.5) / N;
-    const sway = (fbm(x * 1.3, t * 2.2, seed + 3, 3) - 0.5) * 0.9 * t;
-    const n = fbm(x * 3.6 + sway * 2, t * 3, seed, 4), ridge = humps(x * 5 + sway * 3, t * 3.6, seed + 9, 3);
-    const w = 0.62 * Math.pow(1 - t, 0.75) * (0.7 + 0.3 * ss(0, 0.2, t)) + 0.03;
-    const d = Math.abs(x + sway) / w;
-    const body = sat(1.15 - d * 0.9 - (n - 0.5) * (0.6 + 2.4 * t) - (0.55 - ridge) * t - t * 0.25);
-    const a = ss(0.05, 0.7, body) * ss(0, 0.14, t) * (1 - ss(0.7, 0.96, t)) * (1 - ss(0.8, 0.97, Math.abs(x)));
-    put(c, i, j, body * (1.15 - t * 0.9) * (0.6 + ridge * 0.7), (n - 0.5) * 1.6 + (ridge - 0.55) + 0.5, 1, a);
-  }
-}
-
 export function paintSpray(c: Cell) {
   const N = c.cell, cov = new Float32Array(N * N), px = N / 128;
   let k = 0;

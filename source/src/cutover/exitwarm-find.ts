@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { Ctx } from '../core/types.ts';
 import { maskAhead } from '../modules/player/steadyview/fade.ts';
+import { isFireMesh } from '../modules/fx/fire/warm/names.ts';
 import type { Any } from './api.ts';
 import { drawable } from './exitwarm-build.ts';
 
@@ -70,7 +71,7 @@ export function outsideOf(ctx: Ctx, e: Any): Any[] {
 export function streetOf(ctx: Ctx, crowds: Any[]): { effects: Any[]; rest: Any[] } {
   const effects: Any[] = [], rest: Any[] = [], cam = ctx.camera;
   for (const root of ctx.scene.children as Any[]) {
-    if (root.name === 'fx') { for (const m of root.children) if (EFFECTS.has(m.name) && drawable(m, cam)) effects.push(m); }
+    if (root.name === 'fx') { for (const m of root.children) if ((EFFECTS.has(m.name) || isFireMesh(m.name)) && drawable(m, cam)) effects.push(m); }
     else if (root.name === 'squirrels' || root.name === 'wildlife') {
       for (const m of root.children) if (drawable(m, cam) && !caster(m)) rest.push(m);
     }

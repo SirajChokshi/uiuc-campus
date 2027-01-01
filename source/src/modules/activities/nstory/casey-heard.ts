@@ -2,7 +2,7 @@ import type { Ctx } from '../../../core/types.ts';
 import { CASEY_ID, showCasey, type CaseyLine } from '../companions/casey.ts';
 import type { Person } from '../packs/story/person.ts';
 import { friendlyLine } from '../peaceful-missions/intro-guard.ts';
-import { caseyAhead } from './casey-ahead.ts';
+import { caseyAhead, caseySpeed, caseyStop } from './casey-ahead.ts';
 
 interface Said { who: string; text: string; len: number }
 interface Voice { speech: Said[]; speechLeft?: number }
@@ -57,6 +57,7 @@ export function showLeaving(ctx: Ctx, c: Person, gaveDrink: number | null) {
       id: CASEY_ID, doing: hers ? 'talking' : 'waiting', speaking: !!hers, with: false,
       at: a ? { x: a.position.x, y: a.position.y, z: a.position.z } : { x: c.at[0], y: c.y, z: c.at[1] },
       ahead: caseyAhead(c), actor: a ?? null, line: hers, landmark: null, holdsDrink: false, gaveDrink, leaving: true,
+      speed: caseySpeed(c), stop: caseyStop(c), walkOff: c.mode === 'walk' || caseySpeed(c) > 0.3 ? 'walking' : 'goodbye',
     };
   }, true);
   off = stop;

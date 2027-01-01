@@ -11,6 +11,8 @@ export interface CaseyLine {
   left: number;
 }
 
+export type CaseyWalkOff = 'goodbye' | 'walking';
+
 export interface CaseyLandmark { name: string; at: V3 }
 
 export interface CaseyNow {
@@ -26,6 +28,9 @@ export interface CaseyNow {
   holdsDrink: boolean;
   gaveDrink: number | null;
   leaving: boolean;
+  speed: number;
+  stop: V3 | null;
+  walkOff: CaseyWalkOff | null;
 }
 
 const owners: { owner: object; read: () => CaseyNow | null }[] = [];

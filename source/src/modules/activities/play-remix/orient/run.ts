@@ -15,6 +15,8 @@ import { clock } from '../../store.ts';
 import type { Course, Flag, Leg } from './course.ts';
 import { allows } from '../../../../core/peaceful.ts';
 import { HOST, INTRO, MIKKO, pick, PIP, REACT, SVEN } from './lines.ts';
+import { PipChoice, PIP_ASK } from './pip.ts';
+import { INVITE_PIP, WAIT_PIP } from './pip-allow.ts';
 import { goldTime, bestTour, copying, FORM, Tail, Drift, DRIFT, facing, forkPoints, homeTime, lateCost, legTime, rate, rivalPace, RIVAL, SCORE, SHADOW, shadowPoints, timedScore, valueAt } from './rules.ts';
 import { Sheet, type Pin } from './sheet.ts';
 import { Conduct, decoyBad, helpBad, Patience, severity, type Slip } from './temper.ts';
@@ -353,31 +355,64 @@ export class RivalRun extends Run {
 }
 
 export class ShadowRun extends Run {
-  i = 0; pip: Person; fooled = 0; clean = 0;
+  i = 0; pip: Person; fooled = 0; clean = 0; choice: PipChoice; private joined = false; private decoy: Stand | null = null; private start: XZ; private late = 0;
   private live = false; private bait: Flag | null = null; private lured = false; private tailing = false; private warned = false; private plan: 'bait' | 'go' | null = null;
   constructor(s: Session, G: Gazetteer, c: Course, again: boolean, rng: () => number, grounds?: Grounds) {
     super(s, G, c, again, rng, grounds);
     this.pip = this.person(PIP.name, s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8), runners.pip(s.ctx));
     this.pip.stand(s.here); this.pip.gesture('wave');
-    this.after(3, () => { if (this.fooled > 0) return; this.bark(PIP.hello); this.tail(); });
+    this.choice = new PipChoice(this, this.pip, () => !this.over);
+    this.start = s.sites.nearby(s.here, 3, 5, s.ctx.services.player.yaw - 0.8);
+    this.say(HOST, again ? PIP_ASK.again : PIP_ASK.hello, true);
+    this.after(2, () => { if (!this.joined) this.bark([PIP_ASK.ask]); });
+    const free = () => this.choice.live && !this.offered && !this.stands.some((q) => q.live && this.d(q.f.at) < ORIENT.reach + 2);
+    this.use(INVITE_PIP, () => this.pip.at, 12, () => !this.choice.along && free(), () => this.invite(), false);
+    s.prompt({ label: WAIT_PIP, at: null, radius: 0, priority: 2, enabled: () => this.onFoot && this.choice.along && free(), run: () => this.part() });
+  }
+  invite() {
+    if (this.choice.along || !this.choice.invite()) return;
+    this.joined = true; this.chase = new Tail(); this.fooled = 0; this.plan = null;
+    if (this.live) this.plantDecoy();
+    if (!this.i) this.ui.set({ body: INTRO.shadow.how });
+    this.bark(PIP.hello); this.tail();
+  }
+  private part() {
+    this.choice.wait(); this.tailing = false; this.fooled = 0; this.chase = new Tail(); this.plan = null;
+    if (this.decoy) this.decoy.live = false;
+    this.bark([PIP_ASK.wait]);
+  }
+  override tick(dt: number) {
+    this.choice.tend();
+    super.tick(dt);
+    if (!this.joined && this.choice.live && (this.late -= dt) <= 0 && (this.pip as unknown as { mode: string }).mode === 'stand' && gap(this.pip.at, this.start) > 3 && gap(this.pip.at, this.here) > 5) {
+      this.late = 2;
+      this.pip.walk(this.start, 4, () => this.pip.stand(this.here));
+    }
+    this.choice.tend();
   }
   get leg(): Leg { return this.c.legs[this.i]; }
   chase = new Tail(); private look = 0; private sees = true; private pace = 0;
   get busy() { return this.fooled > 0 || this.chase.searching > 0; }
-  get copied() { return copying(this.d(this.pip.at), this.busy); }
+  get copied() { return this.choice.along && copying(this.d(this.pip.at), this.busy); }
   private bark(l: readonly string[]) { if (this.d(this.pip.at) < 50) this.pip.say(pick(l, this.rng)); }
-  private tail() { this.tailing = true; this.pace = this.chase.pace; this.pip.follow(() => this.here, 3, this.pace); }
+  private tail() { if (!this.choice.along) return; this.tailing = true; this.pace = this.chase.pace; this.pip.follow(() => this.here, 3, this.pace); }
   protected aim() { return this.live ? this.leg.flag.at : null; }
   open(i: number) {
     this.i = i; this.fresh(); this.live = true; this.bait = this.leg.decoy ?? null; this.lured = false; this.warned = false; this.plan = null;
     this.patience = legTime(this.d(this.leg.flag.at)) * 2.4 + 40;
     this.plant(this.leg.flag, `Punch control ${this.leg.flag.code}`, () => this.punch());
-    if (this.bait) { const b = this.bait; this.plant(b, `Point Pip at decoy ${b.code}`, () => this.lure()); }
-    this.ui.set({ eye: `Flag ${i + 1} of ${this.c.legs.length}`, aside: `Code ${this.leg.flag.code}`, title: brief(this.leg.flag.where), body: i ? '' : INTRO.shadow.how });
+    this.decoy = null;
+    if (this.choice.along) this.plantDecoy();
+    this.ui.set({ eye: `Flag ${i + 1} of ${this.c.legs.length}`, aside: `Code ${this.leg.flag.code}`, title: brief(this.leg.flag.where), body: i ? '' : this.choice.along ? INTRO.shadow.how : PIP_ASK.how });
+  }
+  private plantDecoy() {
+    if (this.decoy) { this.decoy.live = !this.lured; return; }
+    const b = this.bait;
+    if (b) this.decoy = this.plant(b, `Point Pip at decoy ${b.code}`, () => this.lure());
   }
   private lure() {
     const b = this.bait;
-    if (!b || this.lured) return;
+    if (!b || this.lured || !this.choice.along) return;
     this.lured = true;
     const st = this.stand(b); if (st) st.live = false;
     this.fooled = SHADOW.fooled; this.tailing = false; this.chase = new Tail();
@@ -390,12 +425,28 @@ export class ShadowRun extends Run {
     const copied = this.copied, v = shadowPoints(copied);
     this.live = false; this.points += v;
     if (copied) { this.bark(PIP.copied); this.pip.gesture('cheer'); this.punched(this.leg.flag.at, `Pip copied you · +${v}`); this.ui.jolt(); }
-    else { this.clean++; this.bark(PIP.lost); this.punched(this.leg.flag.at, `Clean punch! +${v}`); }
-    if (this.i === this.c.legs.length - 1) this.tally(`${this.clean} of ${this.c.legs.length} flags unshared`);
+    else { this.clean++; if (this.choice.along) this.bark(PIP.lost); this.punched(this.leg.flag.at, `Clean punch! +${v}`); }
+    if (this.i === this.c.legs.length - 1) {
+      this.choice.end(); this.tailing = false;
+      this.tally(this.joined ? `${this.clean} of ${this.c.legs.length} flags unshared` : `${this.c.legs.length} flags found`);
+      if (!this.joined) this.s.plan.finale = [HOST, PIP_ASK.won];
+    }
     this.done = true;
   }
   protected step(dt: number) {
-    const d = this.d(this.pip.at);
+    const d = this.d(this.pip.at), along = this.choice.along;
+    if (!along) {
+      if (!this.live) return;
+      const f = this.leg.flag, deg = five(bearing(this.here, f.at)), left = this.d(f.at);
+      this.s.step.progress = `${this.points} pts`;
+      this.ui.set({
+        body: this.i || this.s.elapsed > 14 ? '' : PIP_ASK.how, extra: [], stats: [this.scoreStat, ['Bearing', degText(deg)], ['Paces', String(roundTo(left, 5))]],
+        note: `Pip is waiting · flag worth ${SHADOW.full}`,
+      });
+      this.ui.gauges([]);
+      this.ui.compass(this.heading, deg, `${SHADOW.full} pts`);
+      return;
+    }
     if (this.fooled > 0 && (this.fooled -= dt) <= 0) { this.fooled = 0; this.bark(PIP.back); this.tail(); }
     if (this.fooled <= 0 && (this.tailing || this.chase.searching > 0)) {
       if ((this.look -= dt) <= 0) { this.look = 0.4; this.sees = d < 12 || this.s.sites.clearLine(this.pip.at, this.here); }
@@ -420,13 +471,14 @@ export class ShadowRun extends Run {
   protected pins(): Pin[] {
     if (!this.live) return [];
     const out: Pin[] = [{ at: this.leg.flag.at, text: String(this.i + 1), on: true }];
-    if (this.bait && !this.lured) out.push({ at: this.bait.at, text: '?', color: AMBER });
+    if (this.bait && !this.lured && this.choice.along) out.push({ at: this.bait.at, text: '?', color: AMBER });
     return out;
   }
   protected override other() { return { at: this.pip.at, color: BLUE }; }
   override draw(fx: Markers) { super.draw(fx); this.tag(fx, this.pip); }
   goal(): Goal {
     if (!this.live) return { at: this.here, wait: true };
+    if (!this.choice.along) return { ...this.go(this.leg.flag), calm: this.style === 'sloppy' };
     this.plan ??= this.style === 'sloppy' ? 'go' : this.bait && (this.style === 'safe' || (this.style === 'best' && this.d(this.pip.at) < 35)) ? 'bait' : 'go';
     if (this.plan === 'bait' && this.bait && !this.lured) return this.go(this.bait);
     return { ...this.go(this.leg.flag), calm: this.style === 'sloppy' };

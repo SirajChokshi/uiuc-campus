@@ -109,7 +109,7 @@ export class FxRender {
   readonly soft: THREE.Mesh;
   readonly chips: THREE.Mesh;
   readonly decals: THREE.Mesh;
-  private lamp = new THREE.PointLight(0xff8a3a, 0, 18, 2);
+  readonly lamp = new THREE.PointLight(0xff8a3a, 0, 18, 2);
   private softBuf: THREE.InstancedInterleavedBuffer;
   private chipBuf: THREE.InstancedInterleavedBuffer;
   private decalBuf: THREE.InterleavedBuffer;
@@ -176,18 +176,11 @@ export class FxRender {
       const vX: N = varying(vec4(lamps, E.w));
       const tile = floor(vP.x.add(0.5));
       const isPuff = step(tile, 3.5);
-      const isFlame = step(5.5, tile).mul(step(tile, 7.5));
       const ph = vE.w.mul(6.28);
-      const warp = vec2(sin(vQ.y.mul(5).add(ph)), cos(vQ.x.mul(5).add(ph.mul(0.8)))).mul(isPuff.mul(0.025))
-        .add(vec2(sin(vQ.y.mul(9).sub(ph.mul(4))).mul(vQ.y).mul(isFlame).mul(0.05), 0));
+      const warp = vec2(sin(vQ.y.mul(5).add(ph)), cos(vQ.x.mul(5).add(ph.mul(0.8)))).mul(isPuff.mul(0.025));
       const t: N = texture(tex, atlasUv(tile, vQ.xy.add(warp))).toVar();
-      let flow: N = t.g;
-      if (opts.softDepth) {
-        const fu = vec2(vQ.x.mul(0.5).add(0.25), fract(vQ.y.mul(0.6).sub(vE.w.mul(0.5))).sub(0.5).abs().mul(1.2).add(0.2));
-        flow = mix(t.g, t.g.mul(0.5).add((texture(tex, atlasUv(float(12), fu)) as N).level(0).g.mul(0.5)), isFlame).toVar();
-      }
-      const erode = vP.w.add(isFlame.mul(vQ.y).mul(0.3));
-      const cover = t.a.mul(smoothstep(erode.sub(0.4), erode.add(0.1), flow.mul(0.7).add(t.a.mul(0.5))));
+      const erode = vP.w;
+      const cover = t.a.mul(smoothstep(erode.sub(0.4), erode.add(0.1), t.g.mul(0.7).add(t.a.mul(0.5))));
       let fade: N = vE.y;
       if (opts.softDepth) {
         const sceneZ = Fn(({ camera }: N) => depthToViewZ(viewportDepthTexture(), cameraNear, cameraFar, camera))();
@@ -206,13 +199,11 @@ export class FxRender {
       this.lightPlumes = (l) => l?.attach(m.light, center);
       const shade = mix(t.r, t.g.mul(0.45).add(0.74), isPuff);
       m.colorNode = vec4(vC.rgb.mul(shade).mul(glow.saturate().oneMinus()), 1);
-      const hot = t.r.mul(flow.mul(0.7).add(0.65)).saturate();
-      const heat = mix(vec3(1), mix(vec3(1, 0.32, 0.06), vec3(1.2, 1.25, 1.0), hot.mul(hot)), isFlame);
       const caught = vX.rgb.mul(vC.rgb.max(0.1)).mul(t.g.mul(0.7).add(0.6)).mul(lit);
-      m.emissiveNode = vC.rgb.mul(heat).mul(glow).mul(this.glow).add(caught);
+      m.emissiveNode = vC.rgb.mul(glow).mul(this.glow).add(caught);
       m.opacityNode = cover.mul(vC.a).mul(fade).saturate();
       m.dropEmpty = true;
-      m.additive = glow.mul(1.5).saturate().mul(mix(0.85, 0.55, isFlame));
+      m.additive = glow.mul(1.5).saturate().mul(0.85);
       Object.assign(m, {
         transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
         blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
@@ -319,15 +310,6 @@ export class FxRender {
       const u = this.lamps[i];
       u.p.value.fromArray(l.pos, i * 4); u.c.value.fromArray(l.col, i * 4); u.d.value.fromArray(l.dir, i * 4);
     }
-  }
-
-  light(f: { x: number; y: number; z: number; power: number; hold: number }, level: number, t: number, dt: number) {
-    const l = this.lamp;
-    const want = f.hold > 0 ? 30 * f.power * level * (0.8 + 0.12 * Math.sin(t * 23) + 0.08 * Math.sin(t * 37.1)) : 0;
-    l.intensity += (want - l.intensity) * (1 - Math.exp(-dt * 15));
-    if (f.hold > 0) l.position.set(f.x, f.y + 1.3, f.z);
-    if (want > 0.05 && !l.parent) this.group.add(l);
-    else if (want <= 0.05 && l.intensity < 0.05 && l.parent) l.removeFromParent();
   }
 
   get drawCalls() { return +this.soft.visible + +this.chips.visible + +this.decals.visible; }

@@ -1,4 +1,5 @@
 import type { RGB } from '../effects.ts';
+import { rearEnd } from '../fire/vehicles/end.ts';
 import { classify, type Surface } from '../ground.ts';
 
 export const clamp01 = (v: number) => (v > 0 ? (v < 1 ? v : 1) : 0);
@@ -72,8 +73,8 @@ export function matterOf(kind = '', facade = ''): Matter {
   return MASONRY;
 }
 
-export function engineBay(kind: string, size: { y: number; z: number }, seat?: { y: number; z: number }) {
-  if (kind === 'bus') return { y: size.y * 0.4, z: size.z / 2 - 0.2 };
+export function engineBay(kind: string, size: { y: number; z: number }, seat?: { y: number; z: number }, rear = rearEnd(kind, size.z, seat?.z)) {
+  if (rear) return { y: size.y * 0.4, z: size.z / 2 - 0.2 };
   const hip = seat?.y || size.y * 0.34, nose = -size.z / 2;
   const y = Math.min(hip + 0.36, size.y * 0.66, 1.5);
   const cowl = (seat?.z ?? 0) - 0.9, z = cowl > nose + 0.5 ? (cowl + nose) / 2 + 0.05 : nose + 0.35;

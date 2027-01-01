@@ -81,15 +81,17 @@ export class Rides {
     ev.on('vehicle:exit', ({ vehicle }) => this.dismounted(vehicle));
     ev.on('player:died', () => this.cancel());
     ev.on('police:busted', () => this.cancel());
-    ev.on('activity:start', () => this.cancel());
+    ev.on('activity:start', ({ activity }) => { if (activity?.id !== 'intro') this.cancel(); else this.scanIn = 0; });
     ev.on('activity:end', () => { this.scanIn = 0.5; });
     raiseStarts(this);
   }
 
   private get vs() { return this.h.ctx.services.vehicles; }
 
+  private get closed() { const a = this.h.active; return !!a && a.id !== 'intro'; }
+
   rentable(v: Vehicle | null | undefined): v is Vehicle {
-    return !!v && v.driver === 'none' && !this.h.indoors && (this.lent.has(v) || (!this.h.active && this.mine(v))) && this.usable(v);
+    return !!v && v.driver === 'none' && !this.h.indoors && (this.lent.has(v) || (!this.closed && this.mine(v))) && this.usable(v);
   }
   private held(v: Vehicle) { return this.lent.has(v) || this.ride?.v === v; }
   private mine(v: Vehicle) { return RENTERS.has(v.owner) && this.kit.is(v); }
@@ -112,7 +114,7 @@ export class Rides {
     this.shown = null; this.scanIn = 0; this.lookIn = 0; this.unlead();
     if (this.ride?.v === v) { this.ride.left = -1; return; }
     if (this.ride) this.settle('left');
-    if (this.h.active) return;
+    if (this.closed) return;
     if (stolen || !this.mine(v)) {
       if (this.kit.is(v)) { this.tag = v; this.tagFor = 4; }
       return;
@@ -214,7 +216,7 @@ export class Rides {
   private unmark(keep: Set<string> = new Set()) { for (const [k, m] of this.marks) if (!keep.has(k)) { m.off(); this.marks.delete(k); } }
 
   private scan(p: XZ) {
-    const { h } = this, keep = new Set<string>(), active = !!h.active;
+    const { h } = this, keep = new Set<string>(), active = this.closed;
     for (const v of this.stocked) {
       if (!this.vs.all.includes(v)) this.stocked.delete(v);
       else if (v.driver === 'none' && this.ride?.v !== v && dist(where(v), p) > 160 && !kept(v)) { this.stocked.delete(v); this.vs.remove(v); }
@@ -348,7 +350,7 @@ export class Rides {
     const what = (f: Finder) => (f.n > 1 ? `${f.n} Veos` : f.n ? 'Veo' : 'Veo hub');
     if (r) {
       if (r.left >= 0) items.push({ label: 'End ride now', detail: `${price(this.bill(r, false).total)} · leave the bike where it is`, run: () => this.settle('left') });
-    } else if (!h.active) for (const f of this.find(3)) items.push({ label: `${what(f)} · ${f.name}`, detail: `${away(dist(f.at, p))} away · Set waypoint`, run: () => this.guide(f.at, `${what(f)} · ${f.name}`) });
+    } else if (!this.closed) for (const f of this.find(3)) items.push({ label: `${what(f)} · ${f.name}`, detail: `${away(dist(f.at, p))} away · Set waypoint`, run: () => this.guide(f.at, `${what(f)} · ${f.name}`) });
     const n = h.eco.num('veo.rides');
     items.push({ label: n ? `${n} ${n === 1 ? 'ride' : 'rides'} · ${away(h.eco.num('veo.metres'))} · $${h.eco.num('veo.spent')} spent` : 'Your first ride is free', disabled: true, run() {},
       detail: `$${RATE} a minute, $${CAP} at most, $${HUB_OFF} off at a hub. Very short hops are free.` });
@@ -375,7 +377,7 @@ export class Rides {
       const g = this.steer.goal, t = nextTurn(this.steer.path, this.steer.s, 70);
       if (t && t.d > 10) want.push({ at: t.at, y: this.floor(t.at) + 2.6, badge: t.left ? 2 : 3, far: true });
       else if (g && dist(g, p) > 45) want.push({ at: g, y: this.floor(g) + 4, badge: 1, far: true });
-    } else if (!this.h.indoors && !this.h.active) {
+    } else if (!this.h.indoors && !this.closed) {
       const cam = this.h.ctx.camera.position, w = this.h.ctx.state.waypoint;
       const goal = r || !w ? undefined : this.spots.find((s) => dist(s.at, w) < 30 && (!s.v || s.v.driver === 'none'));
       if (w && !r && (goal || (this.lead && dist(w, this.lead) < 1))) {

@@ -1,4 +1,5 @@
 import { roofGrind } from '../ngarage/roofgrind.ts';
+import { TyreSmoke } from '../fire/drive/tyres.ts';
 import type { V3 } from '../../../core/physics.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import { burnOn } from '../../traffic/nchase/scene.ts';
@@ -10,13 +11,17 @@ import { skid } from '../ngarage/skid.ts';
 import { DECAL_LIFT, type Fx } from '../system.ts';
 import { HARD, nearestTouch, stillBeside, type Touch } from './contact.ts';
 import { ventEngine } from '../drive-smoke/index.ts';
+import { isBike } from '../fire/bikes/kind.ts';
+import { burnEngine, endEngine, engineFire, lickHeat } from '../fire/vehicles/engine.ts';
+import { engineEnd, onBody } from '../fire/vehicles/end.ts';
+import { vehicleFires } from '../fire/vehicles/index.ts';
 import { scrapeWall } from '../nbridge1/wallmarks.ts';
 import { matterOfTag, shed } from './crash.ts';
 import { FAR } from '../rendering/lightpop/steady.ts';
 import { LAMPS } from './lamps.ts';
 import { METAL, axleSlip, burntSlip, ruts, clamp01, damageOf, engineBay, fireStrength, looseOf, ramp, roadSpray, skidMark, tyreSmoke, type Damage, type Loose, type Matter } from './model.ts';
 
-const HAZE: RGB = [0.56, 0.57, 0.6], TURF: RGB = [0.4, 0.36, 0.24], MIST: RGB = [0.5, 0.53, 0.56], MUD: RGB = [0.06, 0.045, 0.028], EARTH: RGB = [0.08, 0.065, 0.035];
+const TURF: RGB = [0.4, 0.36, 0.24], MIST: RGB = [0.5, 0.53, 0.56], MUD: RGB = [0.06, 0.045, 0.028], EARTH: RGB = [0.08, 0.065, 0.035];
 
 export interface Car { v: Vehicle; vx: number; vz: number; acc: number; slip: number; surf: Surface; tracks: Track[]; wheels: [number, number][]; burn: number; scorched: boolean; more: More }
 export interface Run { dt: number; g: number; grounded: boolean; speed: number; fwd: number; fx: number; fz: number; lod: number; hp: number; dist: number; mine: boolean; heavy: boolean; dynamic: boolean }
@@ -27,18 +32,19 @@ export class More {
   readonly w: Wheel[];
   readonly bay: { y: number; z: number };
   readonly dmg: Damage = damageOf(1);
-  readonly tint: [number, number, number] = [0.3, 0.3, 0.3];
   readonly touch: Touch = { nx: 0, nz: 0, gap: 0 };
   live = false; sense = 0; heat = 0;
+  tyres: TyreSmoke | null = null;
   rub = 0; glide = 0; spark = 0; matter: Matter = METAL; touched: unknown = null;
   since = 99; air = 0; fall = 0;
   constructor(v: Vehicle, wheels: number, surf: Surface) {
     this.w = Array.from({ length: wheels }, () => ({ surf, hold: 0, mark: 0, carry: 0, dirt: MUD, puff: 0, spray: 0 }));
-    this.bay = engineBay(v.kind, v.size, v.seat);
+    this.bay = engineBay(v.kind, v.size, v.seat, engineEnd(v) > 0);
   }
   reset() {
     this.sense = this.heat = this.rub = this.glide = this.air = this.fall = 0;
     for (const w of this.w) w.hold = w.mark = w.carry = 0;
+    this.tyres?.stop();
   }
 }
 
@@ -56,7 +62,7 @@ export class Drive {
   private s: Fx;
   private p: V3 = { x: 0, y: 0, z: 0 };
   private vel: V3 = { x: 0, y: 0, z: 0 };
-  private trail: V3 = { x: 0, y: 0, z: 0 };
+  private told = engineFire();
   private others = 0;
 
   constructor(s: Fx) { this.s = s; }
@@ -67,7 +73,10 @@ export class Drive {
     return p;
   }
   private inherit(c: Car, k: number) { this.vel.x = c.vx * k; this.vel.y = 0; this.vel.z = c.vz * k; return this.vel; }
-  engine(m: More, v: Vehicle) { return this.at(v, 0, m.bay.y, m.bay.z); }
+  engine(m: More, v: Vehicle) {
+    if (v.kind === 'bus') Object.assign(m.bay, engineBay(v.kind, v.size, v.seat, engineEnd(v) > 0));
+    return onBody(v, 0, m.bay.y, m.bay.z, this.p);
+  }
 
   begin() {
     const s = this.s, f = s.fire, t = s.fx.now;
@@ -108,6 +117,7 @@ export class Drive {
       for (let i = 0; i < c.wheels.length; i++) { const p = this.at(v, c.wheels[i][0], 0, c.wheels[i][1]); m.w[i].surf = s.surface(p.x, p.z, undefined, r.g); }
     }
 
+    m.tyres?.begin();
     for (let i = 0; i < c.wheels.length; i++) {
       const [lx, lz] = c.wheels[i], isRear = i < rear, w = m.w[i], track = c.tracks[i];
       if (!r.grounded) { track.end(); w.hold = 0; continue; }
@@ -143,32 +153,23 @@ export class Drive {
       const smoke = surf.kind === 'hard' ? tyreSmoke(amount, wet) : 0;
       const loose = l.dust && isRear && (speed > 3 || amount > 0.25) ? (surf.kind === 'snow' ? 1 : 1 - ramp(0.1, 0.5, wet)) : 0;
       const drive = ramp(4, 22, speed);
-      const rate = smoke > 0 ? (7 + smoke * 23) * (0.75 + 0.25 * m.heat) * (isRear ? 1 : 0.6)
+      if (smoke > 0) (m.tyres ??= new TyreSmoke(v, c.wheels, K, lifeK)).wheel(i, smoke, m.heat, spin, way, gy, r.g);
+      const rate = smoke > 0 ? 0
         : loose > 0 ? surf.dust * l.dust * loose * ((l.torn ? ramp(5, 22, speed) * 30 + 3 : drive * 44 + 6) + ramp(0.25, 1, amount) * 24) : 0;
       if (rate > 0) {
         const inc = rate * share * dt, n = Math.min(6, Math.floor(w.puff + inc));
         w.puff = (w.puff + inc) % 1;
-        fx.spawned[smoke > 0 ? 'smoke' : 'dust'] += n;
+        fx.spawned.dust += n;
         for (let j = 0; j < n; j++) {
           const lag = ((j + fx.rand()) / n) * dt, x = px - c.vx * lag + ox * 0.22 + bx * (isRear ? 0.35 : 0), z = pz - c.vz * lag + oz * 0.22 + bz * (isRear ? 0.35 : 0);
-          if (smoke > 0) {
-            const q = fx.puff(x, gy + 0.22, z, gy + 0.3, HAZE, 0.15 + smoke * 0.17);
-            const o = fx.r(0.3, 1.3), keep = fx.r(0.4, 0.62), fling = spin * 3;
-            q.vel(c.vx * keep + ox * o + bx * fling + fx.sym(0.5), fx.r(0.2, 0.8) + spin * 0.5, c.vz * keep + oz * o + bz * fling + fx.sym(0.5));
-            q.size(0.65 * K, (2 + fx.r(0.4, 1.6) * (0.5 + smoke * 0.6)) * K);
-            q.life = fx.r(1.6, 3) * lifeK; q.drag = 1.7; q.gravity = -0.55; q.wind = 0.8; q.swirl = 0.5;
-            q.fadeIn = 0.08; q.fadeOut = 0.25; q.erode = 0.6; q.spin = fx.sym(0.8);
-            fx.loosen(q, 0.3);
-          } else {
-            const hard = Math.max(drive, amount), broad = !l.falls && l.hang > 1 && fx.rand() < 0.3;
-            const q = fx.puff(x, gy + 0.22, z, gy + 0.25, l.torn ? TURF : surf.color, surf.kind === 'snow' ? 0.4 : l.falls ? 0.36 : l.torn ? 0.1 + 0.14 * amount + 0.06 * drive : broad ? 0.2 : 0.28 + 0.16 * hard);
-            const o = fx.r(-0.6, 1.2), keep = fx.r(0.6, 0.8), fling = spin * 3 + amount;
-            q.vel(c.vx * keep + ox * o + bx * fling + fx.sym(0.5), l.falls ? fx.r(1.4, 2.8) * (0.6 + hard * 0.6) : fx.r(0.4, 1.2), c.vz * keep + oz * o + bz * fling + fx.sym(0.5));
-            q.size(0.8 * K, (broad ? fx.r(3.2, 4.4) : fx.r(1.8, 2.8) + hard * 0.9) * K);
-            q.life = (broad ? fx.r(2.4, 3.2) : fx.r(1.3, 2.2)) * l.hang * lifeK;
-            q.drag = l.falls ? 2.2 : 1.8; q.gravity = l.falls ? 1.3 : -0.25; q.wind = 0.8; q.swirl = 0.5; q.fadeIn = 0.08; q.fadeOut = 0.25;
-            fx.loosen(q, broad ? 1 : l.falls ? 0.2 : l.torn ? 0.7 : 0.45);
-          }
+          const hard = Math.max(drive, amount), broad = !l.falls && l.hang > 1 && fx.rand() < 0.3;
+          const q = fx.puff(x, gy + 0.22, z, gy + 0.25, l.torn ? TURF : surf.color, surf.kind === 'snow' ? 0.4 : l.falls ? 0.36 : l.torn ? 0.1 + 0.14 * amount + 0.06 * drive : broad ? 0.2 : 0.28 + 0.16 * hard);
+          const o = fx.r(-0.6, 1.2), keep = fx.r(0.6, 0.8), fling = spin * 3 + amount;
+          q.vel(c.vx * keep + ox * o + bx * fling + fx.sym(0.5), l.falls ? fx.r(1.4, 2.8) * (0.6 + hard * 0.6) : fx.r(0.4, 1.2), c.vz * keep + oz * o + bz * fling + fx.sym(0.5));
+          q.size(0.8 * K, (broad ? fx.r(3.2, 4.4) : fx.r(1.8, 2.8) + hard * 0.9) * K);
+          q.life = (broad ? fx.r(2.4, 3.2) : fx.r(1.3, 2.2)) * l.hang * lifeK;
+          q.drag = l.falls ? 2.2 : 1.8; q.gravity = l.falls ? 1.3 : -0.25; q.wind = 0.8; q.swirl = 0.5; q.fadeIn = 0.08; q.fadeOut = 0.25;
+          fx.loosen(q, broad ? 1 : l.falls ? 0.2 : l.torn ? 0.7 : 0.45);
         }
       } else w.puff = 0.9;
 
@@ -214,6 +215,7 @@ export class Drive {
         }
       }
     }
+    m.tyres?.end(fx.shared.service, share / fx.density, c.vx, c.vz, r.g, r.mine, dt);
   }
 
   private landing(c: Car, r: Run) {
@@ -292,45 +294,29 @@ export class Drive {
 
   private damage(c: Car, r: Run) {
     const s = this.s, fx = s.fx, { v, more: m } = c, { dt, hp, speed } = r;
-    if (hp >= 0.5 || c.wheels.length === 2) { c.scorched = false; c.burn = 0; ventEngine(s, c, r); return; }
-    if (c.surf.kind === 'water' && s.ctx.services.vehicles?.status?.(v).condition === 'flooded') return;
+    if (hp >= 0.5 || (c.wheels.length === 2 && !isBike(v))) { c.scorched = false; c.burn = 0; if (!ventEngine(s, c, r)) endEngine(vehicleFires(s.ctx), v); return; }
+    if (c.surf.kind === 'water' && s.ctx.services.vehicles?.status?.(v).condition === 'flooded') { endEngine(vehicleFires(s.ctx), v); return; }
     const ev = !!v.object.userData.electric, d = damageOf(hp, ev, m.dmg), size = v.size, y = v.position.y;
     c.burn = hp <= 0 ? burnOn(v, c.burn, dt) : 0;
     const fire = hp <= 0 ? fireStrength(c.burn) : 0, spent = hp <= 0 ? ramp(40, 110, c.burn) : 0;
     const who = s.ctx.services?.player, seen = who?.wipingOut && Math.hypot(who.position.x - v.position.x, who.position.z - v.position.z) < 18 ? 0.25 : 1;
     if (ventEngine(s, c, r)) return;
-    const K = r.heavy ? 1.5 : 1, lod = Math.max(r.lod, 0.3) * seen, back = v.kind === 'bus' ? -1 : 1;
-    const nose = -back * (size.z / 2 - 0.2);
-    const tr = this.trail, fill = 1 + Math.min(1.5, speed / 12);
-    tr.x = c.vx * dt; tr.z = c.vz * dt;
-
-    const surge = 0.75 + 0.35 * Math.sin(fx.now * 2.1 + v.id) * Math.sin(fx.now * 0.8 + v.id);
-    const ns = fx.n(d.steam * surge * 12 * fill * lod * dt);
-    if (ns) {
-      const p = fx.rand() < 0.45 ? this.at(v, fx.sym(size.x * 0.25), m.bay.y - 0.25, nose) : this.at(v, fx.sym(size.x * 0.3), m.bay.y, m.bay.z + back * 0.4);
-      fx.emit('steam', p, { count: ns, scale: 0.55 * K, alpha: 1.1, velocity: this.inherit(c, 0.6), trail: tr, stream: true, floor: y, radius: 0.12, linger: 0.75 });
-    }
-    const nm = fx.n(d.smoke * (hp <= 0 ? 15 : 13) * (1 - spent * 0.6) * fill * lod * dt);
-    if (nm) {
-      const g = d.shade + spent * 0.2, p = this.engine(m, v);
-      m.tint[0] = g; m.tint[1] = g; m.tint[2] = g * (ev ? 1.05 : 0.97);
-      p.y += fire * 0.6 * K;
-      fx.emit('smoke', p, { count: nm, scale: (0.45 + d.smoke * 0.45 + fire * 0.15 - spent * 0.35) * K, rgb: m.tint, alpha: 0.6 + d.smoke * 0.4 - spent * 0.35,
-        velocity: this.inherit(c, 0.6), trail: tr, stream: true, floor: y, radius: 0.25 * K * (1 + fire * 0.4), linger: 0.85 + fire * 0.35 });
-    }
-    if (d.lick > 0 && Math.sin(fx.now * 1.7 + v.id) + 0.5 * Math.sin(fx.now * 4.3) > 0.9 - d.lick * 1.5) {
-      const f = fx.n(16 * d.lick * lod * dt);
-      if (f) fx.emit('fire', this.engine(m, v), { count: f, scale: 0.4 * K, velocity: this.inherit(c, 0.9), stream: true, rooted: true, floor: y, radius: 0.2 });
-      if ((m.spark -= dt) < 0) { m.spark = fx.r(0.5, 1.8); fx.emit('sparks', this.engine(m, v), { count: 6, scale: 0.7, power: 0.4, velocity: this.vel, floor: y, stream: true }); }
-    }
+    const t = this.told, surge = 0.75 + 0.35 * Math.sin(fx.now * 2.1 + v.id) * Math.sin(fx.now * 0.8 + v.id);
+    const lick = d.lick > 0 && Math.sin(fx.now * 1.7 + v.id) + 0.5 * Math.sin(fx.now * 4.3) > 0.9 - d.lick * 1.5;
+    t.damage = hp <= 0 ? 1 : 1 - hp;
+    t.steam = d.steam * surge;
+    t.smoke = d.smoke * (1 - spent * 0.6) * (hp <= 0 ? 1.5 : 1);
+    t.shade = d.shade + spent * 0.2;
+    t.heat = fire > 0.02 ? fire : lickHeat(d.lick, fx.now, v.id);
+    t.age = c.burn;
+    t.clear = r.mine && hp > 0 ? 0.5 : 0;
+    t.share = seen;
+    t.vx = c.vx; t.vz = c.vz; t.floor = Math.min(r.g, y);
+    t.priority = r.mine ? 1 : 0; t.time = fx.now; t.dt = dt; t.spawned = fx.spawned;
+    burnEngine(vehicleFires(s.ctx), v, t);
+    if (lick && (m.spark -= dt) < 0) { m.spark = fx.r(0.5, 1.8); fx.emit('sparks', this.engine(m, v), { count: 6, scale: 0.7, power: 0.4, velocity: this.inherit(c, 0.9), floor: y, stream: true }); }
     if (hp > 0) c.scorched = false;
     if (fire <= 0.02) return;
-    const grow = 0.4 + 0.6 * ramp(1, 12, c.burn), f = fx.n((10 + 22 * fire) * Math.max(r.lod, 0.4) * dt);
-    this.inherit(c, 0.92);
-    for (let i = 0; i < f; i++) {
-      const p = this.at(v, fx.sym(size.x * 0.4 * grow), m.bay.y + 0.02, m.bay.z + fx.sym(0.4) * grow);
-      fx.emit('fire', p, { count: 1, scale: (0.45 + 0.75 * fire) * K * fx.r(0.75, 1.2), velocity: this.vel, stream: true, rooted: true, floor: y, radius: 0.08 });
-    }
     if (!c.scorched && speed < 1 && r.grounded && c.burn > 2) { const p = this.engine(m, v); c.scorched = true; s.decal('scorch', { x: p.x, y, z: p.z }, { size: size.x * 1.6, length: size.z * 0.7, yaw: v.yaw }); }
   }
 

@@ -1,5 +1,7 @@
+import { MY_CAR, RECOVER } from '../../../core/keys/keys-text/slices.ts';
 import type { Context } from '../../../core/keys/scheme.ts';
 import type { Slice } from '../../../core/keys/wheel.ts';
+import { fromMetres } from '../move-guide/units.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 
@@ -26,7 +28,7 @@ export function ownSlices(ctx: Ctx, c: Context): Slice[] {
   const toast = (t: string) => S.hud?.toast(t, 2.5);
 
   const recover: Slice = {
-    id: 'own-recover', label: 'Recover car', short: 'Recover', icon: RECOVER_ICON, color: broken || dented ? '#ff8a3d' : '#f2b48a',
+    id: 'own-recover', label: 'Recover car', short: RECOVER, icon: RECOVER_ICON, color: broken || dented ? '#ff8a3d' : '#f2b48a',
     detail: broken ? 'Repair your car and set it down' : dented ? 'Repair your car' : 'Set your car down on clear ground',
     order: 16, rough: false, theft: false,
     off: indoors ? 'Step outside first' : c === 'drive' && !mine ? 'Get out first' : undefined,
@@ -36,8 +38,8 @@ export function ownSlices(ctx: Ctx, c: Context): Slice[] {
   };
   if (mine) return [{ ...recover, order: 75 }];
   const call: Slice = {
-    id: 'own-car', label: 'Call your car', short: 'My car', icon: CALL_ICON, color: '#ff7a3d',
-    detail: !v ? 'Bring your car over' : gap < 35 ? 'Your car is nearby' : `Bring your car over · ${gap} m away`,
+    id: 'own-car', label: 'Call your car', short: MY_CAR, icon: CALL_ICON, color: '#ff7a3d',
+    detail: !v ? 'Bring your car over' : (own as { waits?(): boolean }).waits?.() ? `Show the way · ${fromMetres(gap)} away` : gap < 35 ? 'Your car is nearby' : `Bring your car over · ${gap} m away`,
     order: 15, rough: false, theft: false,
     off: indoors ? 'Step outside first' : c === 'drive' ? 'Get out first' : busy ? 'Finish or abandon the current activity first' : undefined,
     run: () => {
@@ -45,5 +47,6 @@ export function ownSlices(ctx: Ctx, c: Context): Slice[] {
     },
   };
   if (c === 'drive') return [];
+  if (v && v.health <= 0) return [recover];
   return v ? [call, recover] : [call];
 }

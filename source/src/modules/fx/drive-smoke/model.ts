@@ -1,4 +1,5 @@
 import { clamp01, ramp } from '../driving/model.ts';
+import { rearEnd } from '../fire/vehicles/end.ts';
 
 export const STAGE = { steam: 0.24, grey: 0.48, black: 0.66, flames: 0.85 } as const;
 export const CELL = { vapour: 0.45, heavy: 0.68, flames: 0.84 } as const;
@@ -64,9 +65,9 @@ export interface Bay {
   sill: number;
 }
 
-export function bayOf(kind: string, size: { x: number; y: number; z: number }, seat?: { y: number; z: number }, screen?: { y: number; z: number; half: number } | null): Bay {
+export function bayOf(kind: string, size: { x: number; y: number; z: number }, seat?: { y: number; z: number }, screen?: { y: number; z: number; half: number } | null, rear = rearEnd(kind, size.z, seat?.z)): Bay {
   const hl = size.z / 2, hip = seat?.y || size.y * 0.34, sill = Math.min(0.45, Math.max(0.22, size.y * 0.17));
-  if (kind === 'bus' && !((seat?.z ?? -hl) + hl > 2.2)) {
+  if (rear) {
     const y = Math.min(1.5, size.y * 0.42);
     return { end: 1, hood: false, face: hl, lip: hl - 0.1, cowl: hl - 0.5, mid: hl - 0.2, lipY: y, cowlY: y, grilleY: y * 0.8, half: size.x * 0.36, sill };
   }

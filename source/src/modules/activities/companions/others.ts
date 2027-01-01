@@ -1,6 +1,7 @@
 import type { Ctx } from '../../../core/types.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { Person } from '../play-real/api.ts';
+import { caseyNow } from './casey.ts';
 import { runOf } from '../play-real/justice/settle.ts';
 import { actorGone, actorHidden, claim, claimed, join, joined } from './roster.ts';
 
@@ -41,7 +42,7 @@ export function watchOthers(ctx: Ctx, dt: number) {
   greeter(ctx, run.kind, people);
   for (const p of people) {
     const a = p.actor;
-    if (!a || !p.alive || p.released || claimed(a) || !following(a) || p.activity?.id !== run.id) continue;
+    if (!a || !p.alive || p.released || claimed(a) || !following(a) || p.activity?.id !== run.id || p.name === 'Casey' || caseyNow()?.actor === a) continue;
     if (p.role !== 'client' && p.role !== 'ally') continue;
     add(ctx, p, a, run.kind);
   }

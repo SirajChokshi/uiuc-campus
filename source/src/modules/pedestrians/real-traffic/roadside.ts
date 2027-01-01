@@ -1,4 +1,5 @@
 import type { ActorBody } from '../actors/cast.ts';
+import { guardWatchers } from '../peaceful-push/guard.ts';
 import { refuse } from '../../../core/peaceful-vehicles.ts';
 import type { Agent } from '../agent.ts';
 import type { Actor } from '../api.ts';
@@ -104,3 +105,4 @@ class One implements Bystander {
 
   release() { this.ctl.watched = false; mark(this.a, false); }
 }
+guardWatchers(Street.prototype, (a) => posted(a)?.awake === false, led);

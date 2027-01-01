@@ -6,11 +6,12 @@ import { say, set, show } from '../../dom.ts';
 import { restart, shortcuts, type Shortcut } from '../../gameplay.ts';
 import { objectiveInUnits } from '../../move-guide/units.ts';
 import { companyLine, setCompany } from '../../casey-objective/line.ts';
-import { activityIcon, onDemand, type Spot } from '../../places.ts';
+import { activityIcon, type Spot } from '../../places.ts';
 import type { AppHost, Child, KeyHint, Kit, Page, PhoneApp, PhoneService } from '../../phone-os/api.ts';
 import { capital, dist, isXZ, money, timer } from '../../util.ts';
 import { busy } from '../common.ts';
 import { glyph, medalArt } from './art.ts';
+import { anywhere, caseyOf, openingHeading } from './opening-label.ts';
 import { about, board, engaged, enRoute, facts, glyphOf, grouped, listKey, lookOf, medal, pitch, runActs, runHeading, runKey, share, timed, titles, type Board, type Order, type RunAct, type Service } from './model.ts';
 
 export const ID = 'activities';
@@ -36,8 +37,12 @@ export class World {
   goal(target: XZ) { return this.hud.goal?.target ? this.hud.goal.shown(this.hud.settings.metric) : this.far(dist(target, this.me())); }
   now() { return objectiveInUnits(this.A?.objective, this.hud.settings.metric); }
   facts() { return facts(this.A, this.why(), this.links()); }
-  all() { return `${this.facts()}|${listKey(this.A?.list)}|${this.phone.apps.length}`; }
-  spot(a: ActivityInfo): Spot { return { id: `act:${a.id}`, cat: 'activity', name: a.name, detail: activityKind(a), at: a.at, ...activityIcon(a), weight: 16, activity: a }; }
+  all() { return `${openingHeading()}|${this.facts()}|${listKey(this.A?.list)}|${this.phone.apps.length}`; }
+  spot(a: ActivityInfo): Spot { return { id: `act:${a.id}`, cat: 'activity', name: a.name, detail: activityKind(a), at: this.at(a), ...activityIcon(a), weight: 16, activity: a }; }
+  casey(a: ActivityInfo) { return caseyOf(this.A, a); }
+  anywhere(a: ActivityInfo) { return anywhere(this.A, a); }
+  at(a: ActivityInfo) { return this.casey(a) ?? a.at; }
+  gap(a: ActivityInfo) { const c = this.casey(a); return c ? dist(c, this.me()) : this.away(a); }
   near(at: XZ) {
     let best = '', low = 160;
     for (const s of this.hud.places?.spots ?? []) {
@@ -92,11 +97,11 @@ export function fill(e: HTMLElement, v: number) {
   if (i.style.width !== s) i.style.width = s;
 }
 
-export const where = (w: World, a: ActivityInfo) => (onDemand(a) ? 'Anywhere' : w.far(w.away(a)));
+export const where = (w: World, a: ActivityInfo) => (w.anywhere(a) ? 'Anywhere' : w.far(w.gap(a)));
 
 export function row(c: Ctx, live: Live, a: ActivityInfo, o: RowLook = {}) {
   const { w, ui } = c, t = titles(a), m = medal(a), col = a.kind === 'collectibles' ? w.A?.collectibles : undefined;
-  const any = onDemand(a), bits: Child[] = [ui.el('span', 'activities-kind', o.sub ?? t.kind)];
+  const any = w.anywhere(a), bits: Child[] = [ui.el('span', 'activities-kind', o.sub ?? t.kind)];
   if (!o.sub && m && a.reward > 0) bits.push(ui.el('span', 'activities-dot', '·'), ui.el('span', '', money(a.reward)));
   const main = ui.div('activities-main', ui.div('activities-name', t.title), ui.div('activities-meta', ...bits));
   if (col?.total) main.append(ui.div('activities-inline', bar(ui, col.found / col.total), ui.el('span', '', `${col.found}/${col.total} found`)));

@@ -5,17 +5,18 @@ import type { TransitRoute } from '../../core/data.ts';
 import './catalog.css';
 import type { ActivityInfo, DiscoveryInfo } from '../activities/api.ts';
 import type { App, Screen } from './app.ts';
-import { activityGlyph, activityKind, catalog } from './catalog.ts';
+import { activityGlyph, activityKind, catalog, leadWithOpening } from './catalog.ts';
 import { badge, button, chip, h, hint, icon, Nav, row, say, set, text } from './dom.ts';
 import { HOME_CHORES, HOME_USES, homeLine, homeStreet } from './nhome/homeguide.ts';
 import { flavorWhen, leads, topicStyle } from './flavor.ts';
 import { engaged, heading, reroute, routeRows } from '../activities/ncol2/enroute.ts';
 import { noteRun, runChanged } from './nmission/stale.ts';
 import { objectiveInUnits } from './move-guide/units.ts';
-import { companyEl } from './casey-objective/line.ts';
+import { syncCompany } from './casey-objective/line.ts';
 import { phoneToPack } from './ninput/quickheal.ts';
 import { quickPick } from './ninput/quickpick.ts';
 import { medalOf, medalTag, restart, shortcuts, withoutMedal } from './gameplay.ts';
+import { anywhere, caseyOf, openingHeading } from './phone-apps/activities/opening-label.ts';
 import { activityIcon, onDemand, retired, type Spot } from './places.ts';
 import { capital, clock, dist, duration, eta, headsign, isXZ, money, nearbyStops, stopBase, stopGroup, speedIn, speedUnit, terminus, timer, type Line } from './util.ts';
 
@@ -127,7 +128,7 @@ export class Phone implements Screen {
     noteRun(this, A);
     const links = shortcuts(app.ctx.services, app.ctx.interactions), link = (q: (typeof links)[number]) => this.nav.add(row(q.label, q.detail, chip(q.icon, q.color)), this.done(q.run), { disabled: q.disabled });
     if (o) {
-      this.nav.note(h('div', 'gc-info gc-current', text('div', 'gc-eyebrow', `${heading(A)} · ${o.title}`), text('p', '', say(o.text)), companyEl(o, A?.active), text('div', 'gc-muted', [o.progress, isXZ(o.target) ? app.goal.shown(app.settings.metric) : '', typeof o.timeLeft === 'number' ? timer(o.timeLeft) : ''].filter(Boolean).join(' · '))));
+      this.nav.note(h('div', 'gc-info gc-current', text('div', 'gc-eyebrow', `${heading(A)} · ${o.title}`), text('p', '', say(o.text)), text('div', 'gc-muted', [o.progress, isXZ(o.target) ? app.goal.shown(app.settings.metric) : '', typeof o.timeLeft === 'number' ? timer(o.timeLeft) : ''].filter(Boolean).join(' · '))));
       if (A.enRoute) for (const q of routeRows(A, links, (fn) => this.done(fn), (app.ctx.services.police?.level ?? 0) > 0)) this.nav.add(row(q.label, q.detail, chip(q.icon, q.color)), q.run, { disabled: q.disabled });
       else this.nav.add(row('Abandon activity', undefined, chip('close', '#e5484d')), () => this.open('Abandon activity?', () => {
         this.info(`Your progress in ${o.title} will be lost.`);
@@ -139,23 +140,26 @@ export class Phone implements Screen {
         this.acts([{ label: 'Keep going', run: () => this.back() }, { label: 'Restart', run: this.done(() => { again(); }) }]);
       }));
     }
+    const now = o && this.nav.el.querySelector<HTMLElement>('.gc-current p');
+    if (now) syncCompany(now, o, A?.active);
     const list = [...(A?.list ?? [])].filter((a) => a && isXZ(a.at) && !retired(a))
       .sort((a, b) => Number(a.done && !onDemand(a)) - Number(b.done && !onDemand(b)) || Number(onDemand(b)) - Number(onDemand(a)) || dist(a.at, me) - dist(b.at, me));
+    list.splice(0, list.length, ...leadWithOpening(list, A?.list ?? []));
     if (!list.length && !o) this.nav.note(h('div', 'gc-empty', icon('star'), text('p', '', 'No activities available right now.'), text('div', 'gc-muted', 'Explore campus and check back later.')));
     const shelf = catalog(list, A?.list ?? [], me, { anywhere: onDemand, wanted: A?.suggestion, busy: !!o });
     let group = '';
     const head = (g: string) => { if (g !== group) { group = g; this.nav.note(text('div', 'gc-group', g)); } };
     const fill = (items: ActivityInfo[]) => {
       group = '';
-      for (const a of items) { head(onDemand(a) ? 'Start anywhere' : a.done ? 'Completed' : 'Around campus'); this.nav.add(...one(a)); }
+      for (const a of items) { head(caseyOf(A, a) ? 'At Casey' : onDemand(a) ? 'Start anywhere' : a.done ? 'Completed' : 'Around campus'); this.nav.add(...one(a)); }
     };
     const one = (a: ActivityInfo): [HTMLElement, () => void] => {
-      const here = onDemand(a), st = activityIcon(a), far = dist(a.at, me), d = app.fmtDist(far), c = A.collectibles;
-      const spot: Spot = { id: `act:${a.id}`, cat: 'activity', name: a.name, detail: activityKind(a), at: a.at, ...st, weight: 16, activity: a };
+      const here = onDemand(a), st = activityIcon(a), at = caseyOf(A, a) ?? a.at, far = dist(at, me), d = app.fmtDist(far), c = A.collectibles, free = anywhere(A, a);
+      const spot: Spot = { id: `act:${a.id}`, cat: 'activity', name: a.name, detail: activityKind(a), at, ...st, weight: 16, activity: a };
       const extra = a.kind === 'collectibles' && c?.total ? `${c.found} / ${c.total} found` : '';
       const won = medalOf(a);
-      return [row(a.name, [activityKind(a), a.reward > 0 ? money(a.reward) : '', extra].filter(Boolean).join(' · '), chip((!a.done && activityGlyph(a)) || st.icon, st.color), won ? medalTag(won, here ? '' : d) : here ? undefined : d), () => this.open(a.name, () => {
-        this.info(say(withoutMedal(a)), [activityKind(a), a.reward > 0 ? `Reward ${money(a.reward)}` : '', here ? '' : `${d} away`, extra].filter(Boolean).join(' · '), a.bestTime ? `Best time ${timer(a.bestTime)}` : a.done && 'Completed');
+      return [row(a.name, [activityKind(a), a.reward > 0 ? money(a.reward) : '', extra].filter(Boolean).join(' · '), chip((!a.done && activityGlyph(a)) || st.icon, st.color), won ? medalTag(won, free ? '' : d) : free ? undefined : d), () => this.open(a.name, () => {
+        this.info(say(withoutMedal(a)), [activityKind(a), a.reward > 0 ? `Reward ${money(a.reward)}` : '', free ? '' : `${d} away`, extra].filter(Boolean).join(' · '), a.bestTime ? `Best time ${timer(a.bestTime)}` : a.done && 'Completed');
         if (won) this.nav.el.lastElementChild?.append(h('div', '', medalTag(won, '', 'Best: ')));
         const busy = engaged(A) ? 'Finish or abandon the current activity first' : (app.ctx.services.police?.level ?? 0) > 0 ? 'Lose the police first' : '';
         const verb = a.done ? 'Play again' : 'Start activity';
@@ -169,7 +173,7 @@ export class Phone implements Screen {
     if (!shelf) { links.forEach(link); fill(list); }
     else {
       links.filter((q) => q.label.startsWith('Retry')).forEach(link);
-      if (shelf.lead) { head(shelf.lead.kind === 'intro' ? 'Get started' : 'Next in the story'); this.nav.add(...one(shelf.lead)); }
+      if (shelf.lead) { head(shelf.lead.kind === 'intro' ? openingHeading() : 'Next in the story'); this.nav.add(...one(shelf.lead)); }
       head('Browse by type');
       for (const q of shelf.shelves) {
         const r = row(q.name, undefined, chip(q.icon, q.color), String(q.list.length));

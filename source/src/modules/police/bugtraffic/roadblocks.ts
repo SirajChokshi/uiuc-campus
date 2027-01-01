@@ -6,6 +6,7 @@ import type { Ctx } from '../../../core/types.ts';
 import type { Anim } from '../../characters/api.ts';
 import type { ChaseStatus } from '../api.ts';
 import type { FxEmitter } from '../../fx/api.ts';
+import { roadFlares } from '../../fx/fire/others/flares.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type { Body, Driver } from '../driver.ts';
 import { clamp, dist, isStreet, type Obstacles, type RoadGraph, type Snap } from '../nav.ts';
@@ -532,11 +533,12 @@ export class Roadblocks {
       g.addHalo(cam, x, b.y + 0.35, z, 1.1, 1, 0.75, 0.1, 1);
     }
     let i = 0;
+    const halo = roadFlares(this.ctx, kit, kit.list) ? 0.55 : 1;
     for (const o of kit.list) {
       i++;
       if (o.kind === 'flare') {
         const k = 0.8 + 0.2 * Math.sin(t * 23 + i * 7) * Math.sin(t * 9 + i);
-        g.addHalo(cam, o.x, o.y + 0.2, o.z, 1.0, 1, 0.16, 0.1, k);
+        g.addHalo(cam, o.x, o.y + 0.2, o.z, halo, 1, 0.16, 0.1, k);
         if (night > 0.2) tap.to?.flare(i, o.x, o.y, o.z, night * k);
         if (night > 0.2) g.addPool(o.x, o.y, o.z, 6, 1, 0.1, 0.06, 0.35 * night * k);
       } else if (!o.hit && o.kind === 'barrier' && (t * 1.5 + i * 0.5) % 1 < 0.5) {

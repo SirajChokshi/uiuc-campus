@@ -8,15 +8,16 @@ import type { Person } from '../packs/story/person.ts';
 import { friendlyLine } from '../peaceful-missions/intro-guard.ts';
 import type { Step } from '../plan.ts';
 import { holdReach, hookDirector, moved, type Lead } from './casey-director.ts';
-import { caseyAhead } from './casey-ahead.ts';
+import { caseyAhead, caseySpeed, caseyStop } from './casey-ahead.ts';
 import { caseyDoing } from './casey-doing.ts';
 import { directorLine, listen, nextLine } from './casey-heard.ts';
 import { keepOnFoot, tendFeet } from './casey-feet.ts';
+import { besideCar, hulls, inCar } from './casey-cars.ts';
+import { offCars } from './casey-round.ts';
 import { HEAR, Leash } from './casey-leash.ts';
 import { placeName, waitSpot } from './casey-place.ts';
 import { caseyPrompts, type CaseyAsk } from './casey-prompts.ts';
 import { dropCasey, loadCasey, saveCasey } from './casey-save.ts';
-import { tookAsk } from './casey-start.ts';
 import { CaseyMachine } from './casey-state.ts';
 import * as L from './firstday-lines.ts';
 import { theoFor, theoMidway, theoMapNote } from './casey-voice.ts';
@@ -106,8 +107,8 @@ export class CaseyCompany {
       if (k) dropCasey(h.s);
       if (at) this.m.restore('unmet', at, false);
     }
+    if (at && this.m.state === 'unmet' && dist(at, this.m.at) > 1) this.m.restore('unmet', at, this.m.known);
     this.atOnce = (!!at && dist(at, this.m.at) < GET_OUT) || (this.onFoot && dist(h.s.here, this.m.at) < GET_OUT);
-    this.wantJoin = tookAsk(h.s.ctx) && this.atOnce;
     if (i === 0) {
       h.steps[0].at = this.m.at;
       if (this.m.state === 'sentOff') this.freed = true;
@@ -136,9 +137,10 @@ export class CaseyCompany {
   get canFollow() { return this.m.canFollow && this.s.live; }
   watchMap() { this.s.on('game:pause', ({ paused }) => { if (paused) this.mapNote(); }); }
   private mapNote() {
-    if (this.i === this.h.walks && !this.speaks && typeof document !== 'undefined') theoMapNote(document.querySelector?.('.gm-mapnote') ?? null);
+    if (this.i === this.h.walks && !this.guides && typeof document !== 'undefined') theoMapNote(document.querySelector?.('.gm-mapnote') ?? null);
   }
   get speaks() { return this.m.introduced && (this.hears || this.parting); }
+  private get guides() { return this.speaks && this.m.state !== 'sentOff'; }
 
   get company(): Company | null {
     if (!this.c || this.m.state === 'gone') return null;
@@ -168,15 +170,17 @@ export class CaseyCompany {
       this.called = true;
       return l;
     }
-    if (this.speaks) return l;
+    if (this.guides) return l;
     if (this.farewell && /^Go! /.test(text)) { this.farewell = false; return l; }
     return theoFor(text, this.h.where, this.h.what);
   }
 
   private summon() {
     if (this.c) return this.c;
-    const c = this.h.spawn(this.m.at, dist(this.m.at, this.h.post) < 1);
-    keepOnFoot(c, () => this.canFollow);
+    const at = offCars(this.s.ctx, this.m.at, this.s.sites);
+    if (at !== this.m.at) this.m.move(at);
+    const c = this.h.spawn(at, dist(at, this.h.post) < 1);
+    keepOnFoot(c, () => this.canFollow, () => this.m.state === 'regroup');
     this.off = addCompanion(this, {
       name: 'Casey', role: 'orientation leader',
       at: () => { const p = this.c; return p ? { x: p.at[0], y: p.y, z: p.at[1] } : null; },
@@ -186,11 +190,11 @@ export class CaseyCompany {
       const p = this.c, line = this.line(), speaking = line?.speaker === 'Casey';
       const doing = p && caseyDoing(this.m.state, speaking, this.called && this.gap <= CALLS);
       if (!p || !doing) return null;
-      const drink = this.h.drink();
+      const drink = this.h.drink(), off = this.bye > 0 ? (p.mode === 'walk' ? 'walking' : 'goodbye') : this.m.state === 'ride' && /^Go! /.test(line?.text ?? '') ? 'goodbye' : null;
       return {
         id: CASEY_ID, doing, speaking, with: this.m.with, at: { x: p.at[0], y: p.y, z: p.at[1] }, ahead: caseyAhead(p), actor: p.walker ?? null,
         line, landmark: this.h.landmark(), holdsDrink: drink.holds, gaveDrink: drink.gave,
-        leaving: this.bye > 0 || (this.m.state === 'ride' && /^Go! /.test(line?.text ?? '')),
+        leaving: !!off, speed: caseySpeed(p), stop: caseyStop(p), walkOff: off,
       };
     });
     return c;
@@ -297,7 +301,9 @@ export class CaseyCompany {
     const c = this.c;
     if (!c) return;
     const avoid = this.h.steps.slice(1, this.h.first).map((q) => q.at);
-    const spot = waitSpot(this.s.sites, c.at, to === 'sentOff' ? avoid.filter((a) => dist(a, c.at) < 4) : avoid);
+    const cars = hulls(this.s.ctx, c.at, 20, c.y), car = this.s.ctx.services.player.vehicle;
+    const spot = car && cars.some((h) => h.v === car) && dist([car.position.x, car.position.z], c.at) < 8 ? besideCar(cars, car, c.at, this.s.sites)
+      : waitSpot(this.s.sites, c.at, to === 'sentOff' ? avoid.filter((a) => dist(a, c.at) < 4) : avoid, cars);
     if (!this.m.wait(to, spot)) return;
     this.place = name ?? placeName(this.s.sites, spot, this.h.post);
     this.armed = this.gap > GET_OUT;
@@ -313,6 +319,7 @@ export class CaseyCompany {
     if (this.hears) { this.parting = true; this.h.say(said, true); this.parting = false; }
     else this.s.eco.hud.toast(L.waitingAt(this.place), 3);
     this.h.give();
+    this.mapNote();
     this.save();
   }
 
@@ -342,7 +349,7 @@ export class CaseyCompany {
     this.i = i;
     this.chatted = 0; this.quiet = 0;
     if (i > 0) holdReach(this.h.steps[0], this.radius, false);
-    if (i >= first) { this.h.give(); this.farewell = this.speaks; return; }
+    if (i >= first) { this.h.give(); this.farewell = this.guides; return; }
     this.summon();
     if (i === 0) {
       if (this.atOnce && this.m.state === 'sentOff' && this.hooks.real) this.freed = true;
@@ -434,6 +441,7 @@ export class CaseyCompany {
   private tendWait() {
     const c = this.c!, gap = this.gap;
     if (c.mode === 'stand' && gap < 25) c.face(this.s.here);
+    if (c.mode === 'stand' && dist(c.at, this.m.at) > 0.5 && inCar(hulls(this.s.ctx, this.m.at, 8, c.y), this.m.at)) this.m.move(offCars(this.s.ctx, this.m.at, this.s.sites));
     if (gap > GET_OUT) this.armed = true;
     if (this.i <= 0 || !this.onFoot || gap > this.reach) return;
     if (!this.m.introduced) { this.meet(this.m.state !== 'sentOff'); return; }
@@ -443,7 +451,7 @@ export class CaseyCompany {
   private tendWalk(dt: number, jumped: number) {
     const c = this.c!, me = this.s.here, P = this.s.ctx.services.player, q = this.s.step;
     if (this.s.indoors) {
-      const spot = waitSpot(this.s.sites, c.at, [q.at]);
+      const spot = waitSpot(this.s.sites, c.at, [q.at], hulls(this.s.ctx, c.at, 20, c.y));
       if (this.m.wait('door', spot)) {
         this.place = placeName(this.s.sites, spot, this.h.post);
         this.h.hush();
@@ -454,7 +462,8 @@ export class CaseyCompany {
       return;
     }
     const v = Math.hypot(P.velocity.x, P.velocity.z);
-    const gone = this.leash.check(dt, me, c.at, q.at, this.riding, v, jumped);
+    const seated = P.vehicle && P.vehicle.kind !== 'bike' && P.vehicle.kind !== 'scooter';
+    const gone = seated ? 'drove' : this.leash.check(dt, me, c.at, q.at, this.riding, v, jumped);
     if (gone) {
       switch (gone) {
         case 'drove': this.stay('left', L.droveOff); break;
@@ -465,7 +474,7 @@ export class CaseyCompany {
       return;
     }
     if (this.i === this.h.first - 1 && dist(q.at, c.at) < 14) {
-      const spot = this.s.sites.nearby(q.at, 2.5, 4, Math.atan2(q.at[0] - me[0], q.at[1] - me[1]) + 1.3);
+      const spot = offCars(this.s.ctx, this.s.sites.nearby(q.at, 2.5, 4, Math.atan2(q.at[0] - me[0], q.at[1] - me[1]) + 1.3), this.s.sites);
       if (this.m.wait('ride', spot)) { c.walk(spot, 3, () => c.stand('idle', this.s.here)); this.save(); }
       return;
     }

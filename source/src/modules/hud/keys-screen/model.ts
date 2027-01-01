@@ -1,4 +1,5 @@
 import type { Interaction, Interactions } from '../../../core/interactions.ts';
+import { MY_CAR, RECOVER, SHOWN } from '../../../core/keys/keys-text/slices.ts';
 import { layout, type Layout } from '../../../core/keys/layout.ts';
 import { caps, reach } from '../../../core/keys/prompt.ts';
 import { BUTTONS, CONTEXTS, IN_SETTINGS, KEYS, ON_WHEEL, PAD_NAMES, useIn, type Act, type Context, type Does, type Slot, type Use } from '../../../core/keys/scheme.ts';
@@ -304,6 +305,11 @@ export function wheelFor(g: Group, f: Features, pad: boolean, L: Layout = layout
   const flip = flipName({ context: c, by: 'wheel', latched: true, pages: 2 }, pad);
   const pages = [car ? 'Radio' : '', f.heal ? 'Backpack' : ''].filter(Boolean);
   const more = !pages.length || !flip ? '' : pad && car ? `Opens on Radio; ${flip} switches pages` : `${flip} switches to ${pages.join(' or ')}`;
+  if (peaceful()) {
+    for (let i = 0; i < items.length; i++) items[i] = SHOWN[items[i]] ?? items[i];
+    const own = c === 'foot' || c === 'fight' || c === 'skate' ? [MY_CAR, RECOVER] : c === 'drive' && g.id !== 'bike' ? [RECOVER] : [];
+    items.unshift(...own.filter((n) => !items.includes(n)));
+  }
   return { cap, slot, items, more };
 }
 

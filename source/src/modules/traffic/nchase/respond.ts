@@ -12,6 +12,7 @@ import type { Agent, Sim } from '../sim.ts';
 import { approach } from './approach.ts';
 import { crewLook } from './crew-look.ts';
 import { pullOut } from './depart.ts';
+import { engineEnd, onBody } from '../../fx/fire/vehicles/end.ts';
 import { douse, doused, hush, neglect, rekindle, tend } from './scene.ts';
 import { ridersKept, ridersOpen } from '../peaceful-borrow/borrow.ts';
 
@@ -63,7 +64,7 @@ function at(v: Vehicle, lx: number, lz: number, up = 0): V3 {
   const c = Math.cos(v.yaw), s = Math.sin(v.yaw);
   return { x: v.position.x + lx * c + lz * s, y: v.position.y + up, z: v.position.z - lx * s + lz * c };
 }
-const engineOf = (v: Vehicle) => at(v, 0, (v.kind === 'bus' ? 1 : -1) * (v.size.z / 2 - 0.9), Math.min(1.3, v.size.y * 0.65));
+export const engineOf = (v: Vehicle) => onBody(v, 0, Math.min(1.3, v.size.y * 0.65), engineEnd(v) * (v.size.z / 2 - 0.9));
 
 export class Responders {
   call: Call | null = null;
@@ -80,6 +81,7 @@ export class Responders {
     const cast = () => (this.looks ??= new Wardrobe(() => ctx.services.characters?.models?.() ?? [], (id) => depot.outfit?.tags?.(id), (a) => ctx.services.characters?.resolve?.(a) ?? a));
     ctx.events.on('vehicle:wrecked', ({ vehicle }) => { cast(); if (vehicle) rekindle(vehicle); this.report(vehicle); });
     ctx.events.on('traffic:handover', ({ vehicle, reason }) => { if (reason === 'hit') { cast(); this.report(vehicle); } });
+    ctx.events.on('vehicle:repaired', ({ vehicle, health }) => { if (vehicle?.owner === 'own' && health >= 99.5) this.callOff(vehicle); });
   }
 
   private get S() { return this.ctx.services; }
@@ -92,6 +94,19 @@ export class Responders {
   }
 
   holds(v: Vehicle) { return !!this.call && this.call.wrecks.includes(v); }
+
+  private callOff(v: Vehicle) {
+    this.pending = this.pending.filter((p) => p.v !== v);
+    const c = this.call;
+    if (!c || !c.wrecks.includes(v)) return;
+    if (c.wrecks.length > 1) {
+      c.wrecks = c.wrecks.filter((w) => w !== v);
+      if (c.target === v && c.jet) c.jet.on = false;
+      return;
+    }
+    if (c.phase === 'coming') this.leave(c);
+    else if (c.phase === 'working') this.recall(c);
+  }
 
   update(dt: number) {
     if (this.depot.outfit?.busy) this.depot.outfit.update(dt);
@@ -334,11 +349,11 @@ export class Responders {
   private hold(a: Actor, anim: Anim, dur: number, look?: V3): Beat { a.stop(); if (look) a.face(look); a.play(anim); return { dur }; }
 
   private beside(w: Vehicle, from: V3, gap: number, along: number, skip?: V3): V3 {
-    const hw = w.size.x / 2 + gap, hl = w.size.z / 2 + gap, end = w.kind === 'bus' ? -1 : 1;
+    const hw = w.size.x / 2 + gap, hl = w.size.z / 2 + gap, end = -engineEnd(w);
     const spots: [number, number, number][] = [[hw, along * end, 0], [-hw, along * end, 0], [hw, 0.6 * end, 2], [-hw, 0.6 * end, 2], [hw * 0.8, -hl * end, 4], [-hw * 0.8, -hl * end, 4], [0, -hl * end, 5], [0, hl * end, 8]];
     let best = at(w, hw, 0), low = Infinity;
     for (const [x, z, k] of spots) {
-      const p = at(w, x, z), cost = far(p, from) + k + (skip && far(p, skip) < 1.4 ? 100 : 0) + (this.open(p) ? 0 : 50);
+      const p = onBody(w, x, 0, z), cost = far(p, from) + k + (skip && far(p, skip) < 1.4 ? 100 : 0) + (this.open(p) ? 0 : 50);
       if (cost < low) { low = cost; best = p; }
     }
     return best;

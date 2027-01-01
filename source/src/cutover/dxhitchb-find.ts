@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { pacingOf } from '../core/pipelines.ts';
+import { isFireMesh } from '../modules/fx/fire/warm/names.ts';
 import type { Ctx } from '../core/types.ts';
 import { cut, type Any } from './api.ts';
 import { outdoorMover, TRAFFIC, type Around } from './doorlight-movers.ts';
@@ -54,7 +55,7 @@ export function wanted(ctx: Ctx, seen: Seen, way: { x: number; y: number; z: num
       if (!root.visible && !idle && !mover && !quest) continue;
       const walk = (o: Any, shown: boolean) => {
         shown = shown && o.visible;
-        if (usable(o, cam) && (!fx || EFFECTS.has(o.name) || (shown && !empty(o)))) {
+        if (usable(o, cam) && (!fx || EFFECTS.has(o.name) || isFireMesh(o.name) || (shown && !empty(o)))) {
           const out = seen.drawn.get(o) === o.material, housed = seen.housed.get(o) === o.material, drew = out || housed || !!pace?.drew(o);
           const live = shown && !empty(o);
           if (live || idle || (crowd && (!o.castShadow || o.receiveShadow || drew)) || (drew && (PEOPLE.test(name) || quest))) {
