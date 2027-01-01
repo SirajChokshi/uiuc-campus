@@ -2,12 +2,15 @@ import type * as THREE from 'three/webgpu';
 import { motionOf, type Heading, type Intent, type Motion } from '../../../core/preload-approach.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { Braking, FASTEST, WITHIN } from './braking.ts';
+import { StepDown } from '../seamless/tripcalm-step.ts';
+import { gettingOut } from '../seamless/near-homes-park.ts';
 import { swapProbe } from './swap-probe.ts';
 import { TrafficStop } from './traffic-stop.ts';
 
 export const SOONER: Heading = { far: 200, hold: 1.5, cone: 0.7, miss: 25, gain: 0.3, around: 80 };
 export const LEAD_S = 8, LEAD_MAX = 120;
 export const PASSING = 7, SLOWING = 4.5;
+const HANDOVER_S = 2;
 export const STOPS_NEAR = 25;
 
 export function sooner(m: Motion, x: number, z: number, d: number, t: number, intent: Intent, usual: Heading) {
@@ -25,6 +28,10 @@ export class SwapPlan {
   private bound = false;
   private traffic = new TrafficStop();
   private waiting = false;
+  private down = new StepDown();
+  heading = false;
+  stopAhead = false;
+  named = false;
 
   pick(ctx: World, want: number, levels: readonly Level[], shown: THREE.Object3D | null, x: number, z: number, d: number) {
     this.early = -1; this.waiting = false;
@@ -35,8 +42,15 @@ export class SwapPlan {
     const stops = this.stops(ctx.time, want, levels, m, v, x, z, d);
     this.waiting = this.waits(ctx, want, levels, shown, m, v, stops, x, z, d);
     this.bound = m.riding && want === 1 && !this.waiting && (stops || (this.bound && speed < FASTEST));
-    const i = this.passBy(this.bound ? 0 : want, levels, shown, m, speed, stops);
+    const reach = levels[0].max, span = Math.hypot(m.x - x, m.z - z) - d + reach + 40;
+    this.stopAhead = m.riding && d <= reach + 40 && this.traffic.ahead(ctx, m, 30, x, z, span);
+    const ready = this.heading && m.riding && !this.waiting && want === 0 && !!levels[0].obj && !this.traffic.ahead(ctx, m, reach + 20, x, z, span);
+    const skip = !m.riding && want === 1 && !!levels[0].obj && d < levels[0].max + 15 && (shown === levels[0].obj ? m.closing(x, z) >= 0 : m.closing(x, z) > 0 && d < levels[0].max + Math.max(m.closing(x, z), 1) * HANDOVER_S);
+    const asked = this.passBy(this.bound || skip ? 0 : want, levels, shown, m, speed, stops || ready || (m.riding && (gettingOut(ctx) || this.traffic.over)));
+    const on = shown ? levels.findIndex((l) => l.obj === shown) : -1, i = this.down.pick(asked, on, levels, d, ctx.time);
     if (i === 0 && !levels[0].obj && !levels[1].load) this.early = 1;
+    else if (i !== asked) this.early = asked;
+    else if (i === on && asked === on && this.down.ahead(on, levels, d, -m.closing(x, z)) > 0) this.early = on + 1;
     else this.early = this.lead(i, levels, m, speed, x, z, d);
     return i;
   }
@@ -54,6 +68,7 @@ export class SwapPlan {
   private waits(ctx: World, want: number, levels: readonly Level[], shown: THREE.Object3D | null, m: Motion, v: number, stops: boolean, x: number, z: number, d: number) {
     const T = this.traffic, reach = levels[0].max;
     T.watch(m.riding, v, PASSING);
+    T.named = this.named;
     if (!m.riding) return false;
     if (this.released || d > reach + WITHIN || levels[1].obj === null || (shown && shown === levels[0].obj)) { T.drop(); return false; }
     T.note(ctx, v, x, z, Math.hypot(m.x - x, m.z - z) - d + reach + WITHIN);

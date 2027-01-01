@@ -255,8 +255,8 @@ export class Field {
       }
     }
     for (let l = 0; l < N; l++) {
-      into.sun.set(gs.subarray(l * 18, l * 18 + 18), this.list[l] * 18);
-      into.sky.set(gk.subarray(l * 18, l * 18 + 18), this.list[l] * 18);
+      const a = l * 18, b = this.list[l] * 18;
+      for (let i = 0; i < 18; i++) { into.sun[b + i] = gs[a + i]; into.sky[b + i] = gk[a + i]; }
     }
     const src = new Float32Array(this.n);
     for (let l = 0; l < N; l++) {

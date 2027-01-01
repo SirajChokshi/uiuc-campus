@@ -2,6 +2,7 @@ import type { Events } from './events.ts';
 import type { Pipelines } from './pipelines.ts';
 import { curtainAt, resting } from './seamless/doors-rest.ts';
 import { raiseWalls } from './seamless/outlook-arrival.ts';
+import { cutDropped, cutSeen, frameLoop, warmBegan } from './seamless/tripflow-frame.ts';
 import type { GameEvents } from './types.ts';
 
 const CUTS = ['player:teleport', 'interior:floor', 'interior:exit'] as (keyof GameEvents)[];
@@ -9,16 +10,18 @@ const CUTS = ['player:teleport', 'interior:floor', 'interior:exit'] as (keyof Ga
 export function drawLoop(events: Events, pipes: Pipelines, render: () => void): () => void {
   let cut = false, warming = false, inside = false;
   const once = () => { if (inside) render(); };
-  for (const e of CUTS) events.on(e, () => { cut = true; });
+  for (const e of CUTS) events.on(e, () => { cut = true; cutSeen(); });
   cover.loop = true;
+  frameLoop(prepareCovered);
   return () => {
     const full = ((cut && curtain > 0.8) || cover.want.length > 0) && !warming;
+    if (cut && !full && !warming) cutDropped();
     cut = false;
     if (!full) { if (warming || !resting()) pipes.draw(render); return; }
     raiseWalls();
     const asked = cover.want.splice(0);
     warming = inside = true;
-    try { void pipes.warm(once).finally(() => { warming = false; asked.forEach((f) => f()); }); } finally { inside = false; }
+    try { warmBegan(pipes.warm(once).finally(() => { warming = false; asked.forEach((f) => f()); })); } finally { inside = false; }
   };
 }
 

@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { away, canGoAway } from '../../../../core/away.ts';
 import { boundsOf, inPolygon } from '../../../../core/geo.ts';
+import { carry, rushing } from '../../../../core/seamless/tripcalm.ts';
 import { uberOf } from '../../../../core/seamless/uber.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import { covered } from '../../../../core/warmup.ts';
@@ -288,7 +289,7 @@ export class HomeBounce {
     }
     const around = yield* this.around(ground);
     const scene: Scene = { lo: lo.toArray(), hi: hi.toArray(), size, ground: under, shapes, placed, around, rgb, min: this.min, dims: this.dims, cell: this.cell };
-    const { L, ratio } = this.sky(), sun = L.clone(), d = L.clone().transformDirection(this.toModel), turn = this.turn;
+    const { L, ratio: here } = this.sky(), ratio = this.carried ? this.outdoor(here) : here, sun = L.clone(), d = L.clone().transformDirection(this.toModel), turn = this.turn;
     const job: Job = { scene, sun: { L: [d.x, d.y, d.z], ratio, occluded: this.occluded() } };
     this.busy = true;
     void away<Job, Solved>(spawn, job, '[homes] bounce worker', PATIENCE, [...buffersOf(shapes), under.buffer as ArrayBuffer]).then((done) => {
@@ -362,11 +363,40 @@ export class HomeBounce {
     return A;
   }
 
+  private outdoor(ratio: number) {
+    const env = this.ctx.services.env as N, k = env.host?.shared?.doorLight?.out;
+    if (!k) return ratio;
+    const A = env.uniforms.ambientColor.value, K = env.uniforms.lightColor.value;
+    return Math.min(20, lum(K.x * k.sun[0], K.y * k.sun[1], K.z * k.sun[2]) / Math.max(lum(A.x, A.y, A.z) * k.fill, 1e-3));
+  }
+
+  private ahead(ms: number): boolean | 'wait' {
+    const env = this.ctx.services.env;
+    if (!env?.uniforms || this.gone || !this.begun || daytime(env.sunDirection.y, env.night) <= 0) return false;
+    if (this.landed) { const f = this.landed; this.landed = null; f(); }
+    if (!this.job && this.field && !this.from && !this.solvedAhead) {
+      const { L, ratio } = this.sky(), out = this.outdoor(ratio);
+      if (this.ratio < 0 || L.dot(this.solved) < TURNED || Math.abs(out - this.ratio) > 0.2 * this.ratio + 0.5) {
+        this.job = this.solve(L.clone(), ratio);
+        this.solvedAhead = true;
+      }
+    }
+    if (!this.job) return this.field ? false : 'wait';
+    const t0 = performance.now(), kind = this.field ? 'solve' : 'trace';
+    try {
+      while (performance.now() - t0 < ms) if (this.job.next().done) { this.job = null; break; }
+    } catch (err) { console.warn('[homes] bounce', err); this.end(); return false; }
+    this.spent[kind] += performance.now() - t0;
+    return true;
+  }
+  private carried = false;
+  private tried = false;
+  private solvedAhead = false;
+
   private *solve(L: THREE.Vector3, ratio: number) {
     const env = this.ctx.services.env as N, k = env.host?.shared?.doorLight?.out;
     if (k) {
-      const A = env.uniforms.ambientColor.value, K = env.uniforms.lightColor.value;
-      ratio = Math.min(20, lum(K.x * k.sun[0], K.y * k.sun[1], K.z * k.sun[2]) / Math.max(lum(A.x, A.y, A.z) * k.fill, 1e-3));
+      ratio = this.outdoor(ratio);
       if (this.ratio >= 0 && L.dot(this.solved) >= TURNED && Math.abs(ratio - this.ratio) <= 0.2 * this.ratio + 0.5) return;
     }
     const F = this.field!, d = L.clone().transformDirection(this.toModel);
@@ -413,6 +443,10 @@ export class HomeBounce {
       const n = Math.floor(this.blend * BLEND_STEPS);
       if (!this.job && n > this.stepped) { this.stepped = n; this.job = this.step(n / BLEND_STEPS); }
     }
+    if (inside && !this.carried && !this.tried && this.begun && this.away() < 0 && rushing()) {
+      this.carried = true; this.solvedAhead = false;
+      carry((ms) => this.ahead(ms), () => { this.carried = false; this.tried = true; });
+    } else if (!this.carried && this.tried && !rushing()) this.tried = false;
     if (this.from || (day > 0 && !inside && (now || hidden || !this.rushing()))) {
       if (this.landed) { const f = this.landed; this.landed = null; f(); }
       if (!this.job && this.field && !this.from) {

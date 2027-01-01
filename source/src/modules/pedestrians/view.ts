@@ -26,6 +26,8 @@ export class View {
   private spare: Character[] = [];
   private live = new Set<Agent>();
   private t = 0;
+  hurried = 0;
+  dressing = false;
   private thinned = false;
   private nearR: number;
 
@@ -162,7 +164,7 @@ export class View {
     for (const a of want) {
       const h = this.handle(a);
       if (h.full) continue;
-      if (performance.now() - t0 > (all ? sim.fill!.dress : 1.5)) { more = true; break; }
+      if (performance.now() - t0 > Math.max(this.hurried, all ? sim.fill!.dress : 1.5)) { more = true; break; }
       this.toFull(a, h);
     }
     let made = 0;
@@ -170,9 +172,10 @@ export class View {
       const h = a.view as Handle;
       if (h.full || h.crowd !== null) continue;
       if (want.has(a) && more && !all && !back) continue;
-      if (++made > 40 && !all && !back) { more = true; break; }
+      if (++made > 40 && !all && !back && !(this.hurried && performance.now() - t0 < this.hurried)) { more = true; break; }
       this.toCrowd(a, h);
     }
+    this.dressing = more;
     if (more || sim.populating) this.t = 0;
   }
 }

@@ -40,8 +40,6 @@ export class Meter {
     set(this.pct, `${Math.round(this.shown * 100)}%`);
   }
 
-  aside(e: HTMLElement) { this.pct.before(e); }
-
   done(label: string) {
     this.over = true;
     this.el.classList.add('known', 'over');

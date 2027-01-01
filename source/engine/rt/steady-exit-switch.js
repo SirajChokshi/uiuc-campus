@@ -2,6 +2,7 @@
 
 
 import { coverIndex } from './steady-cover-index.js';
+import { oddPieces, resume } from './near-switch.js';
 import { STEPS, boxesOf, stepping } from './steady-exit-steps.js';
 
 export const SECS = 0.5;
@@ -27,6 +28,7 @@ export function advance(s, d, away, dt, seen) {
   if (s.fine) s.p = Math.min(1, s.p + step);
   else s.p = Math.max(0, s.p - Math.max(step, (s.p * Math.max(0, away) * dt) / Math.max(0.5, e + OUT - d)));
   if (d > e + OUT + 2) { s.fine = false; s.p = 0; }
+  if (began) resume(s);
   return began;
 }
 
@@ -68,7 +70,7 @@ export function softLandmarks(app, R, apply, handles) {
   const lodOf = () => R.shade?.engine?.tune?.lod || 1;
   const dist = (h, f) => Math.hypot(h.x - f.eye[0], h.z - f.eye[2]) * lodOf();
 
-  const baked = new Map();
+  const baked = new Map(), odds = oddPieces();
   const add = R.addPiece;
   R.addPiece = function (piece, o) {
     const id = add.call(this, piece, o);
@@ -79,6 +81,7 @@ export function softLandmarks(app, R, apply, handles) {
         let odd = false;
         for (let k = 1; k < P.nc && !odd; k++) odd = P.cf[k * 16 + 8] !== near || P.cf[k * 16 + 9] !== far;
         baked.set(id, odd ? null : { P, near, far, n: near, f: far, box: null, s: null });
+        if (odd) odds.add(cells.get(o.cell), id);
       }
     }
     return id;
@@ -154,6 +157,7 @@ export function softLandmarks(app, R, apply, handles) {
 
   function settle(h) {
     const [a, b] = h.levels;
+    h.odd = odds.left(h, (id) => !!H.piece(id));
     if (!b) return;
     if (h.odd || !whole(a) || !whole(b)) {
       h.sw = null;
@@ -184,6 +188,7 @@ export function softLandmarks(app, R, apply, handles) {
     for (const h of list) {
       const s = h.sw;
       if (!s) { if (h.was >= 0) h.was = dist(h, f); continue; }
+      resume(s);
       const d = dist(h, f);
       if (spare && !s.cut && Math.abs(d - s.edge) < 60) { work(h, 0.4); spare = false; }
       if (jump) { s.fine = d < s.edge; s.p = s.fine ? 1 : 0; s.away = 0; s.seen = false; s.d = d; s.late = false; show(h, false); continue; }

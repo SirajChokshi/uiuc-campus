@@ -1,7 +1,7 @@
 import type { Polygon, XZ } from '../../../core/data.ts';
 import type { App } from '../app.ts';
 import { MAP, polyPath } from '../atlas.ts';
-import { badge, chip, h, hint, icon, text } from '../dom.ts';
+import { badge, chip, h, icon, text } from '../dom.ts';
 import { FONT } from '../draw.ts';
 import { DISPLAY, inkOn, north, surround } from '../look/marks.ts';
 import { clock } from '../util.ts';
@@ -13,7 +13,6 @@ export interface Scene extends Trip {
   title: string; from: XZ; to: XZ; route: Pt[]; metres: number; direct?: boolean;
   still?: boolean;
   outline?: Polygon;
-  skippable?: boolean;
 }
 
 const MOVER: Record<string, string> = { bus: 'bus', wait: 'bus' };
@@ -67,7 +66,6 @@ export class TripScreen {
     const col = h('div', 'gct-col'), inner = h('div', 'gct-inner');
     col.style.width = `${L.col.w}px`; col.append(inner); this.el.append(col);
     this.meter = new Meter(m, this.g, WORDS[s.kind], 'wide');
-    if (s.skippable) { const k = h('span', 'gct-skip', hint('Enter', 'Skip')); this.meter.aside(k); this.g.reveal(k, delay + 0.5, 0.4, 0.85); }
     this.column(col, inner, title, aside, stops, L, delay);
     if (L.tall) { L.map.y = 6 * u; L.map.h = Math.max(60, col.offsetTop - L.map.y - 5 * u); }
 

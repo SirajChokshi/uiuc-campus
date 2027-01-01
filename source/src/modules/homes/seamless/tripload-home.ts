@@ -6,6 +6,8 @@ import { canUpload, texturesUnder, uploadAhead, uploadOne } from '../../../core/
 import { hidden } from '../../../core/seamless/burst-pace.ts';
 import { nextTask } from '../../../core/seamless/homedoor-settle.ts';
 import { allAhead, askTrip, bytesAhead, dropAhead, keepDescriptions, readAhead } from '../../../core/seamless/tripload.ts';
+import { offerKnown } from '../../../core/seamless/tripload-caps.ts';
+import { openSlim } from '../../../core/seamless/tripslim.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { HifiSpec } from '../hifi-spec.ts';
 import { streetReady } from '../hifi-street.ts';
@@ -53,6 +55,7 @@ export function headStart(h: object): Promise<unknown> | null {
 }
 
 export function keepHomes(ctx: Ctx, homes: TripHome[]) {
+  if (homes.length) void openSlim(ctx.assets?.packed, offerKnown);
   const paths = homes.filter((h) => paces.get(h)?.on).map((h) => pathOf(h.entry));
   if (!paths.length || ctx.config?.capture || !ctx.assets?.packed) return;
   const t = setTimeout(() => void keepDescriptions(ctx.assets.packed, paths), KEEP_AFTER);
@@ -68,7 +71,8 @@ class Uploads {
   private sources = new Set<object>();
   private geos = new Set<THREE.BufferGeometry>();
   private stopped = false;
-  constructor(r: unknown, pace: Preload) { this.r = r; this.pace = pace; }
+  private boot: () => boolean;
+  constructor(r: unknown, pace: Preload, boot: () => boolean) { this.r = r; this.pace = pace; this.boot = boot; }
 
   texture(t: THREE.Texture) {
     if (this.sources.has(t.source)) return;
@@ -92,7 +96,7 @@ class Uploads {
   }
   private async run() {
     let since = performance.now();
-    while (!this.stopped && hidden()) {
+    while (!this.stopped && (hidden() || this.boot())) {
       if (performance.now() - since > TURN_MS) { await nextTask(); since = performance.now(); continue; }
       const t = this.first.shift();
       if (t) { void t(); continue; }
@@ -116,10 +120,10 @@ const NONE = new THREE.BufferGeometry(), PLAIN = new THREE.MeshBasicMaterial();
 
 const running = new WeakMap<object, { end(model?: THREE.Object3D | null): void; lead: Promise<void> | null }>();
 
-export function tripLoad<T>(ctx: Ctx, h: TripHome, start: () => T): T {
-  if (!hidden() || !able(ctx, h) || !fresh(h)) return start();
+export function tripLoad<T>(ctx: Ctx, h: TripHome, start: () => T, boot: () => boolean = () => false): T {
+  if (!(hidden() || boot()) || !able(ctx, h) || !fresh(h)) return start();
   tripLoaded(h);
-  const d = h.dressing, up = canUpload(ctx.renderer) ? new Uploads(ctx.renderer, paces.get(h)!.pace) : null;
+  const d = h.dressing, up = canUpload(ctx.renderer) ? new Uploads(ctx.renderer, paces.get(h)!.pace, boot) : null;
   tripHomeStats.trips++;
   const path = pathOf(h.entry), lib = ctx.assets.packed, extra = companions(d?.spec);
   if (d && readAhead(lib, path, extra)) {

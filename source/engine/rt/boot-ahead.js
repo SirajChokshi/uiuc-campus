@@ -5,6 +5,7 @@ import { fetchSpan, HOLD, HOLD_LAID, spansOf } from './boot-read.js';
 import { resolver } from './boot-layout.js';
 import { applyOverlay } from './ultra/r-mat-over.js';
 import { readsAround, spansWith } from './mqtier.js';
+import { bootGap, closePrio, streetPrio } from './near-boot.js';
 
 const READS = 6;
 let port, queue = [], busy = 0, stopped = false, ready = false, fetched = 0, requests = 0;
@@ -31,13 +32,14 @@ function pump() {
 
 function rest(scene, view, A) {
   const out = [], had = new Set(), models = new Set(), [x, , z] = view.eyes[0];
+  const order = scene.cells.map((c) => [bootGap(c, x, z), c]).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   const add = ({ url, off, len }) => {
     const k = `${url}:${off}`;
     if (len > 0 && !had.has(k)) { had.add(k); out.push({ f: url, off, len }); }
   };
   const tex = (L, i) => { const e = L.textures?.[i]; if (e?.len > 0) add(A.tex(L, e)); };
   const mats = (L, m) => { for (const i of m ?? []) { const t = L.materials[i]?.tex; if (t) for (const k in t) tex(L, t[k]); } };
-  for (const c of scene.cells) {
+  for (const c of order) {
     if (Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z) - c.half, 0)) >= c.reach + (view.margin ?? 16)) continue;
     add(A.piece(c));
     for (const i of c.e.tex ?? []) tex(c.L, i);
@@ -79,19 +81,22 @@ onmessage = async ({ data: m }) => {
       const q = !index.layout ? { url, off } : url === texUrl ? A.low([off, len]) : e ? A.tex(e[0], e[1]) : A.piece({ url, off, len });
       list.push({ f: q.url, off: q.off, len, rank });
     };
-    const tex = (L, mats) => {
+    const tex = (L, mats, rank = 1) => {
       for (const i of mats ?? []) {
         const t = L.materials[i]?.tex;
         if (t) for (const k in t) {
           const e = L.textures[t[k]];
           if (!e) continue;
           const r = coarseOf(index, K, L, e);
-          if (r) { const q = K.at(texUrl, r[0], r[1]); add(q.url, q.off, r[1], `t${r[0]}`, 1); }
-          else if (e.len > 0 && e.len < 256e3 && (e.src !== undefined || !e.lib || globalThis.__shipped || A.has(e))) { const q = K.of(L, e); add(q.url, q.off, e.len, q.key, 1, [L, e]); }
+          if (r) { const q = K.at(texUrl, r[0], r[1]); add(q.url, q.off, r[1], `t${r[0]}`, rank); }
+          else if (e.len > 0 && e.len < 256e3 && (e.src !== undefined || !e.lib || globalThis.__shipped || A.has(e))) { const q = K.of(L, e); add(q.url, q.off, e.len, q.key, rank, [L, e]); }
         }
       }
     };
-    for (const c of R.cells.keys()) { add(c.url, c.off, c.len, c.key, 0); tex(c.L, c.s?.m); }
+    const [x, z] = view.close ?? view.near ?? [view.eyes[0][0], view.eyes[0][2]];
+    const lead = (c) => (R.close?.has(c) ? closePrio(R.close.get(c)) : streetPrio(c, x, z) ?? 0);
+    const first = [...R.cells.keys()].sort((a, b) => lead(a) - lead(b));
+    for (const c of first) { const k = lead(c); add(c.url, c.off, c.len, c.key, k); tex(c.L, c.s?.m, k || 1); }
     for (const [mod, ks] of R.levels) for (const k of ks) { const l = mod.levels[k]; add(l.url, l.off, l.len, l.key, 0); tex(mod.L, mod.levels[k].s?.[8]); }
     let total = 0;
     const some = list.filter((e) => (total += e.len) <= m.most);

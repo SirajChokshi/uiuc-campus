@@ -28,6 +28,16 @@ export function pick(owed: readonly Owed[], most: number): Owed[] {
   return batch;
 }
 
+export function fill(owed: readonly Owed[], most: number): Owed[] {
+  const batch: Owed[] = [];
+  let chars = 0;
+  for (const o of [...owed].sort((a, b) => a.rank - b.rank)) {
+    if (batch.length && chars + o.chars > most) continue;
+    batch.push(o); chars += o.chars;
+  }
+  return batch;
+}
+
 export class Payer {
   readonly stats = { bound: 0, k: 0, ms: 0, worst: 0, left: 0, spared: 0 };
   private be: Any;
@@ -47,6 +57,7 @@ export class Payer {
   constructor(backend: Any, shared: Ledger | null, now: () => number = () => performance.now()) { this.be = backend; this.shared = shared; this.now = now; }
 
   get working() { return !!this.busy || this.owed.length > 0; }
+  get flying() { return this.busy; }
   get cheap() { return this.spent >= JUDGED && this.took / this.spent < CHEAP; }
 
   want(p: Any, chars: number, fit: Fit, rank: number) {
@@ -59,15 +70,17 @@ export class Payer {
     this.stats.left = this.owed.length;
   }
 
-  drop() {
-    for (const o of this.owed) this.seen.delete(o.key);
-    this.owed = []; this.stats.left = 0;
-    if (!this.busy) this.free();
+  drop(which?: (rank: number) => boolean) {
+    const gone: Any[] = [];
+    for (const o of this.owed) if (!which || which(o.rank)) { this.seen.delete(o.key); gone.push(o.p); }
+    this.owed = which ? this.owed.filter((o) => !which(o.rank)) : []; this.stats.left = this.owed.length;
+    if (!this.busy && !this.owed.length) this.free();
+    return gone;
   }
 
   private gpu(p: Any) { const d = this.be.has(p) ? this.be.get(p) : null; return d && !d.error ? d.pipeline ?? null : null; }
 
-  tick(m: Moment): Promise<void> | null {
+  tick(m: Moment, across = false): Promise<void> | null {
     if (this.busy) return this.busy;
     if (this.off || !this.owed.length) return null;
     const t0 = this.now();
@@ -78,7 +91,7 @@ export class Payer {
       this.stats.spared += n - this.owed.length;
     }
     if (this.spent >= BUDGET) { this.owed = []; this.stats.left = 0; this.free(); return null; }
-    const batch = pick(this.owed, m === 'covered' ? COVERED : OPEN);
+    const batch = (across ? fill : pick)(this.owed, m === 'covered' ? COVERED : OPEN);
     if (!batch.length) { this.stats.left = 0; this.free(); return null; }
     this.owed = this.owed.filter((o) => !batch.includes(o));
     this.stats.left = this.owed.length;

@@ -1,6 +1,7 @@
 import type { Polygon } from '../../core/data.ts';
 import { boundsOf, inPolygon } from '../../core/geo.ts';
 import type { P3 } from './meta.ts';
+import { atOnce } from './seamless/near-homes-steps.ts';
 
 export interface FieldRoom { id: string; poly: Polygon; home: boolean }
 export interface FieldBox { c: P3; s: P3; yaw: number; kind: string }
@@ -149,10 +150,12 @@ export class FloorField {
     return dist;
   }
 
-  light(lamps: FieldLamp[], windows: FieldWindow[], dayFills: FieldLamp[] = []) {
+  light(lamps: FieldLamp[], windows: FieldWindow[], dayFills: FieldLamp[] = []) { atOnce(this.lightSteps(lamps, windows, dayFills)); }
+  *lightSteps(lamps: FieldLamp[], windows: FieldWindow[], dayFills: FieldLamp[] = []): Generator<void, void> {
     const G = this.G, n = G.n, on = new Float32Array(n), all = new Float32Array(n), flowW = new Float32Array(n);
     const { glazed, lit } = this, area = new Float32Array(this.rooms.length);
     for (const l of [...lamps.map((l) => [l, this.lamp] as const), ...dayFills.map((l) => [l, this.day] as const)]) {
+      yield;
       const [L, into] = l, s = this.seed(L.x, L.z); if (s < 0) continue;
       const home = this.rooms[this.zone[s]].home;
       const R = Math.min(12, Math.max(3, L.range));
@@ -172,6 +175,7 @@ export class FloorField {
       glazed[this.zone[s]] += w.w * w.h;
       const parts = Math.max(1, Math.round(w.w / 1.2));
       for (let i = 0; i < parts; i++) {
+        yield;
         const off = ((i + 0.5) / parts - 0.5) * w.w, ex = w.x - w.nz * off, ez = w.z + w.nx * off;
         let e = this.seed(ex + w.nx * 0.5, ez + w.nz * 0.5); if (e < 0) e = s;
         for (const [k, path] of this.spread(e, R)) {
@@ -184,6 +188,7 @@ export class FloorField {
         }
       }
     }
+    yield;
     for (let k = 0; k < n; k++) if (this.open[k]) area[this.zone[k]] += G.cell * G.cell;
     for (let k = 0; k < n; k++) {
       if (!this.open[k]) continue;
@@ -201,10 +206,12 @@ export class FloorField {
       const f = 1 / Math.max(1e-4, flowW[k] * 1.3, Math.hypot(this.flow[k * 2], this.flow[k * 2 + 1]) * 1.4);
       this.flow[k * 2] *= f; this.flow[k * 2 + 1] *= f;
     }
+    yield;
     this.bleed();
   }
 
-  measure(samples: FieldSample[], which: 'day' | 'lamp') {
+  measure(samples: FieldSample[], which: 'day' | 'lamp') { return atOnce(this.measureSteps(samples, which)); }
+  *measureSteps(samples: FieldSample[], which: 'day' | 'lamp'): Generator<void, boolean> {
     const G = this.G, acc = new Float32Array(G.n * 4);
     for (const s of samples) {
       const v = s[which]; if (!v || s.y < this.y - 0.2 || s.y > this.y + 2.3) continue;
@@ -212,10 +219,11 @@ export class FloorField {
       for (let c = 0; c < 3; c++) acc[k * 4 + c] += v[c] * s.w;
       acc[k * 4 + 3] += s.w;
     }
-    return this.measureSums(acc, which);
+    return yield* this.sumSteps(acc, which);
   }
 
-  measureSums(acc: Float32Array, which: 'day' | 'lamp') {
+  measureSums(acc: Float32Array, which: 'day' | 'lamp') { return atOnce(this.sumSteps(acc, which)); }
+  *sumSteps(acc: Float32Array, which: 'day' | 'lamp'): Generator<void, boolean> {
     const G = this.G, n = G.n, into = this[which];
     let any = false;
     const val = new Float32Array(n * 3), has = new Uint8Array(n);
@@ -226,6 +234,7 @@ export class FloorField {
     this.rooms.forEach((_, r) => { if (roomSum[r * 4 + 3] > 0) this.seen[which][r] = 1; });
     const touched = (k: number) => this.zone[k] >= 0 && roomSum[this.zone[k] * 4 + 3] > 0;
     for (let pass = 0; pass < 24; pass++) {
+      yield;
       const next = has.slice(); let grew = false;
       for (let k = G.nx + 1; k < n - G.nx - 1; k++) {
         if (has[k] || !this.open[k] || !touched(k)) continue;
@@ -238,6 +247,7 @@ export class FloorField {
     for (let k = 0; k < n; k++) if (!has[k] && touched(k)) for (let c = 0; c < 3; c++) val[k * 3 + c] = roomSum[this.zone[k] * 4 + c] / roomSum[this.zone[k] * 4 + 3];
     const R = 3;
     for (const stride of [1, G.nx]) {
+      yield;
       const src = val.slice();
       for (let k = 0; k < n; k++) {
         if (!this.open[k] || !touched(k)) continue;
@@ -247,6 +257,7 @@ export class FloorField {
       }
     }
     for (let k = 0; k < n; k++) if (touched(k)) for (let c = 0; c < 3; c++) into[k * 3 + c] = val[k * 3 + c];
+    yield;
     this.bleed();
     return true;
   }

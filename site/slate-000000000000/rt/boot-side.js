@@ -3,6 +3,7 @@ import { steadyBorrow } from './steady-gi-borrow.js';
 import { capOf } from './boot-cap.js';
 import { capped } from './mqnear.js';
 import { LAMPS, readLamps } from './mqnear-lamps.js';
+import { MOST, closeReady } from './near-boot-side.js';
 
 /** Fetches the table of a build whose scenery was laid out again. Nothing can load without it. */
 export async function laidOut(app) {
@@ -168,6 +169,9 @@ export function withBoot(app, side, loader) {
     let near = null, nearId = 0, nearLook = 0, round = 0, booted = false, first = null, since = 0, over = false, quit = null;
     const gone = new Promise((ok) => { quit = ok; });
     let asked = 0;
+    let spent = 0, closed = null;
+    const closeWait = (indoor = false) => (closed ??= closeReady(app, { most: Math.max(0, MOST - spent), stop: () => !indoor && !side.holding }).then((r) => { spent += r.ms; closed = null; return r; }));
+    loader.closeReady = () => closeWait(true);
     const complete = (frame, ask = 1) => {
       if (near && ask !== asked) return near;
       const p = app.roam?.anchored ? frame.car : frame.eye, id = side.near(p[0], p[2]);
@@ -187,10 +191,11 @@ export function withBoot(app, side, loader) {
           await app.ufast?.settle?.();
         }).catch(() => {}).then(() => { whole = true; });
         side.allow();
-        near = capOf(app).wait(Promise.race([all, side.freed, gone]), 'near').then(() => {
+        near = capOf(app).wait(Promise.race([all, side.freed, gone]), 'near').then(async () => {
+          const close = await closeWait();
           if (!whole && side.holding && (mine === round || capOf(app).leftFor('near') <= 0)) { over = true; loader.leave?.(); }
           const n = loader.stats().opening?.near;
-          app.nearBoot = { ...(app.nearBoot?.pipesLate && { pipesLate: true }), ms: Math.round(performance.now() - since), cells: n?.cells ?? 0, ahead: n?.ahead ?? 0, left: n?.left ?? 0, refused: n?.refused ?? 0, layers: n?.layers ?? {}, capped: over || !!n?.capped };
+          app.nearBoot = { ...(app.nearBoot?.pipesLate && { pipesLate: true }), ms: Math.round(performance.now() - since), cells: n?.cells ?? 0, ahead: n?.ahead ?? 0, left: n?.left ?? 0, refused: n?.refused ?? 0, layers: n?.layers ?? {}, capped: over || !!n?.capped, close };
         });
       }
       return near;
@@ -203,7 +208,7 @@ export function withBoot(app, side, loader) {
         if (over) {
           nearId = side.near(p[0], p[2]); nearLook = side.looked;
           loader.place?.(frame);
-          return Promise.resolve(first);
+          return closeWait().then(() => first);
         }
         return complete(frame).then(() => first);
       }
@@ -223,7 +228,7 @@ export function withBoot(app, side, loader) {
       if (!done && side.holding) (app.nearBoot ??= {}).pipesLate = true;
       return v;
     };
-    loader.near = () => (near && side.holding ? near : Promise.resolve());
+    loader.near = () => (near && side.holding ? near.then(() => closeWait()).then(() => {}) : Promise.resolve());
     let lamps = null, lampsAt = null, lampsIn = null;
     /** Reads the lamps around (x, z) beside the scenery. `wait` resolves once they are in, within LAMPS ms. */
     let kept = 0;
@@ -267,11 +272,14 @@ export function withBoot(app, side, loader) {
    * waits for pipelines.
    */
   loader.settleFull = (x, z, settle) => (app.landing ? app.landing.full(() => whole(x, z, settle)) : whole(x, z, settle));
+  let opened = false;
   const whole = (x, z, settle) => {
+    const indoor = !opened && loader.holding;
+    opened = true;
     if (settle) {
       loader.release();
       // The engine's settle waits for the fill and then for the pipelines its geometry brought in.
-      return Promise.all([settle(x, z), B.settled()]).then(() => {});
+      return Promise.all([settle(x, z), B.settled()]).then(() => (indoor ? loader.closeReady?.() : null)).then(() => {});
     }
     const f = { ...app.frame, eye: Float32Array.from(app.frame.eye), car: Float32Array.from(app.frame.car ?? app.frame.eye) };
     const p = app.roam?.anchored ? f.car : f.eye;

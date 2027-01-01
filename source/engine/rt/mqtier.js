@@ -1,6 +1,7 @@
 
 
 import { WIDE, levelsOf, rankOf } from './mqnear.js';
+import { bootGap, closeWalls, streetPrio } from './near-boot.js';
 
 export const STRAY = 50;
 const FURTHEST = 160;
@@ -14,7 +15,8 @@ const INF = 1e9;
 const farOf = (v) => (v > 0 && v < 1e8 ? v : INF);
 const gap = (cx, cz, half, x, z) => Math.hypot(Math.max(Math.abs(cx - x) - half, 0), Math.max(Math.abs(cz - z) - half, 0));
 
-export const orderOf = (c, d, ahead) => (ahead ? 600 + Math.min(d, 400) : rankOf(c) * 100 + Math.min(1, d / WIDE) * 99);
+export const orderOf = (c, d, ahead, close = false) => (close ? 20 + d : ahead ? 600 + Math.min(d, 400) : rankOf(c) * 100 + Math.min(1, d / WIDE) * 99);
+const wall = (c, x, z) => bootGap(c.sc ?? c, x, z);
 
 export function sight(x, z, eyes = [], lod = 1, fade = 0) {
   const ways = [];
@@ -62,17 +64,20 @@ export function surveyed(scene, c, f) {
   if (a) for (let i = 0; i < a.length; i += I) if (a[i] < c.nModel) { const m = scene.models[c.modelBase + a[i]]; if (m) f(m, a[i + 1], a[i + 3], a[i + 5], a[i + 6]); }
 }
 
-export function around(cells, x, z, levels, due) {
-  const set = new Set(), d = (c) => gap(c.x, c.z0 ?? c.z, c.half, x, z);
+export function around(cells, x, z, levels, due, close = null) {
+  const set = new Set(), d = (c) => wall(c, x, z), edge = (c) => gap(c.x, c.z0 ?? c.z, c.half, x, z);
   for (const c of cells) {
-    if (d(c) > WIDE) continue;
+    if (edge(c) > WIDE) continue;
     set.add(c);
     const same = levels(c);
-    if (same) for (const o of same) if (d(o) <= WIDE + SLACK) set.add(o);
+    if (same) for (const o of same) if (edge(o) <= WIDE + SLACK) set.add(o);
   }
+  if (close) for (const c of close.keys()) set.add(c);
   const out = [];
   for (const c of set) {
-    const whole = !!levels(c), now = due(c, d(c));
+    const whole = !!levels(c), now = due(c, edge(c));
+    if (close?.has(c)) { out.push({ c, whole, order: orderOf(c, close.get(c), false, true) }); continue; }
+    if (now && close?.size && streetPrio(c.sc ?? c, x, z) !== null) { out.push({ c, whole, order: edge(c) * 0.5 }); continue; }
     if (now || whole) out.push({ c, whole, order: orderOf(c, d(c), !now) });
   }
   return out.sort((a, b) => a.order - b.order);
@@ -88,9 +93,11 @@ export function readsAround(scene, view, at, piece, tex) {
   };
   const mats = (L, m) => { for (const i of m ?? []) { const t = L.materials[i]?.tex; if (t) for (const k in t) tex(L, t[k], add); } };
   const put = (p) => { const q = piece(p); add(q.url, q.off, p.len); };
-  const near = scene.cells.filter((c) => gap(c.x, c.z, c.half, x, z) <= WIDE + SLACK).map((c) => ({ x: c.x, z: c.z, half: c.half, sc: c }));
+  const found = closeWalls(scene.wallUnits ?? [], x, z, lod);
+  const near = scene.cells.filter((c) => found.has(c) || gap(c.x, c.z, c.half, x, z) <= WIDE + SLACK).map((c) => ({ x: c.x, z: c.z, half: c.half, sc: c }));
+  const close = new Map(near.filter((c) => found.has(c.sc)).map((c) => [c, found.get(c.sc)]));
   const base = lod > 1 ? lod : 1;
-  for (const { c: { sc: c }, whole, order } of around(near, x, z, levelsOf(near), (o, d) => d < o.sc.reach / base + margin + (base > 1 ? 16 : 0))) {
+  for (const { c: { sc: c }, whole, order } of around(near, x, z, levelsOf(near), (o, d) => d < o.sc.reach / base + margin + (base > 1 ? 16 : 0), close)) {
     rank = order;
     put(c); mats(c.L, c.s?.m);
     for (const i of c.e?.tex ?? []) tex(c.L, i, add);
@@ -120,14 +127,14 @@ export function nearReads(H, K) {
   };
   return {
     look, levels,
-    foresee(x, z, groups, after = 0) {
+    foresee(x, z, groups, after = 0, close = null) {
       look(x, z);
       const list = [], seen = new Set();
       const add = (src, rank) => { if (!seen.has(src)) { seen.add(src); list.push({ src, rank: rank + after }); } };
       const tex = (g, r) => { const t = H.texs[g]; if (t && t.state === 0) add(t.blow ?? t.bsame ?? t, r); };
       const mats = (o, m, r) => { if (m) for (const g of H.texOf(o, m, new Set())) tex(g, r); };
       const [ex, ez] = H.eye(), moved = Math.hypot(ex - x, ez - z) > 1;
-      for (const { c, whole, order } of around(H.cells, x, z, groups, (c, d) => (moved ? d < c.reach + (K.view.margin ?? 16) : H.due(c)))) {
+      for (const { c, whole, order } of around(H.cells, x, z, groups, (c, d) => (moved ? d < c.reach + (K.view.margin ?? 16) : H.due(c)), close)) {
         if (c.state > 2) continue;
         if (c.state === 0) { add(c, order); mats(c, c.sc?.s?.m, order); }
         for (const g of c.list) tex(g, order);

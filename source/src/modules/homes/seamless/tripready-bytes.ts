@@ -2,6 +2,7 @@
 
 import { signedOut, waitingPlayer } from '../../../core/signin.ts';
 import { ANY, filesOf, missing, nextRun, onTripHint, shelfNow, type Shelf, type TripHint } from '../../../core/seamless/tripready-stash.ts';
+import { slimShelf } from '../../../core/seamless/tripslim.ts';
 import type { Ctx, Quality } from '../../../core/types.ts';
 import { covered } from '../../../core/warmup.ts';
 
@@ -232,7 +233,7 @@ const frames = new WeakMap<object, (now: number) => void>();
 export function stockFrame(ctx: object) { frames.get(ctx)?.(performance.now()); }
 
 export function stockHomes(ctx: Ctx, homes: { id: string; home: Home; extra: string[] }[]) {
-  const c = ctx.config, shelf = shelfNow();
+  const c = ctx.config, own = shelfNow(), shelf = own && slimShelf(own);
   if (!shelf || !homes.length || c.capture || c.params?.get('perf') === 'manual' || typeof navigator === 'undefined') return;
   const nav = navigator as Navigator & { connection?: Link };
   const mobile = /android|iphone|ipad|mobile/i.test(nav.userAgent) || (/mac/i.test(nav.userAgent) && nav.maxTouchPoints > 1);

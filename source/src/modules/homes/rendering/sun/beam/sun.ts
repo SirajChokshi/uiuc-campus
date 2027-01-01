@@ -5,6 +5,7 @@ import type { Storey } from '../../../estate.ts';
 import type { FloorField, FieldWindow } from '../../../hifi-field.ts';
 import { shared, T, type N } from '../../../hifi-reflect.ts';
 import type { HifiWindow } from '../../../hifi-spec.ts';
+import { carry, rushing, walking } from '../../../../../core/seamless/tripcalm.ts';
 import { faces, GLOSS, inBeam, KEEP, KNEE, luma, openness, roomLight, SPREAD, sunGain, type Opening } from './sun-model.ts';
 
 const { vec3, max, min, mix, saturate, smoothstep } = T;
@@ -44,8 +45,9 @@ export function* beamSoup(pieces: Piece[], open: Opening[], floor: number, insid
     if (!box.intersectsBox(reach)) continue;
     const g = mesh.geometry, P = g.attributes.position, I = g.index, e = M.elements;
     if (!P?.array || (I && !I.array)) continue;
+    const raw = (P as THREE.BufferAttribute).isBufferAttribute && !P.normalized ? P.array : null, size = P.itemSize;
     const put = (i: number, k: number) => {
-      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      const x = raw ? raw[i * size] : P.getX(i), y = raw ? raw[i * size + 1] : P.getY(i), z = raw ? raw[i * size + 2] : P.getZ(i);
       t[k] = e[0] * x + e[4] * y + e[8] * z + e[12]; t[k + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; t[k + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
     };
     const count = I ? I.count : P.count;
@@ -212,13 +214,29 @@ export class IndoorSun {
     this.lit = lit;
     if (!lit) this.show(null);
     else if ((due || changed) && room) this.show(this.space(floor, room));
+    this.held = false;
     if (this.shown?.job) this.gather(this.shown);
     else this.prepare(floor, lit, due || changed);
+    if (!this.carried && rushing() && this.owed()) {
+      this.carried = true;
+      carry((ms) => {
+        if (!this.spaces.size) return false;
+        const s = this.owed();
+        if (!s) return 'wait';
+        this.gather(s, ms);
+        return true;
+      }, () => { this.carried = false; });
+    }
   }
+  private carried = false;
+  private held = false;
+  private owed() { return this.shown?.job ? this.shown : this.lit ? this.ahead.find((s) => s.job) : undefined; }
 
   private prepare(floor: number, sunny: boolean, due: boolean) {
     if (this.ctx.config.capture) return;
-    if (due) this.ahead = sunny ? this.nearby(floor) : [];
+    if (floor < 0 && walking.out?.(this.root)) { this.held = true; return; }
+    if (due || this.held) this.ahead = sunny ? this.nearby(floor) : [];
+    this.held = false;
     const next = this.ahead.find((s) => s.job);
     if (next) this.gather(next, EARLY);
   }

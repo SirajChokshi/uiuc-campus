@@ -7,7 +7,8 @@ import type { LightMap } from './hifi-bake.ts';
 import type { FieldLamp, FieldWindow } from './hifi-field.ts';
 import { LAYERS, sharesMapExposure, type Bake, type BakeSpec, type HifiLight, type HifiSpec, type Layer } from './hifi-spec.ts';
 import type { P3 } from './meta.ts';
-import { computeLight, reviveLight, type Channel, type LightDone, type LightJob, type LightPart, type LightSource, type MapPixels } from './preload-light.ts';
+import { lightOnPage, upLight, watchLight } from './seamless/near-homes-light.ts';
+import { lightSteps, reviveLight, type Channel, type LightDone, type LightJob, type LightPart, type LightSource, type MapPixels } from './preload-light.ts';
 
 interface Part { mesh: THREE.Mesh; mat: THREE.Material; floor: number; bake: Bake | null; vertex: BakeSpec['vertex'] }
 type Attr = THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
@@ -53,7 +54,7 @@ function gather(B: BakeSpec, parts: Part[], maps: Map<string, LightMap>, out: Li
   }
 }
 
-const spawn = () => new Worker(new URL('./preload-light-worker.ts', import.meta.url), { type: 'module' });
+const spawn = () => upLight(new Worker(new URL('./preload-light-worker.ts', import.meta.url), { type: 'module' }));
 let spare: Worker | undefined;
 export function warmLight() {
   if (spare || typeof Worker === 'undefined') return;
@@ -64,18 +65,19 @@ export function coolLight() { spare?.terminate(); spare = undefined; }
 function away(job: LightJob): Promise<LightDone | null> {
   if (typeof Worker === 'undefined') return Promise.resolve(null);
   return new Promise((ok) => {
-    let w: Worker | undefined, timer: (() => void) | undefined;
+    let w: Worker | undefined, timer: (() => void) | undefined, unwatch: (() => void) | undefined;
     const end = (d: LightDone | null, err?: unknown) => {
-      timer?.(); w?.terminate();
+      timer?.(); unwatch?.(); w?.terminate();
       if (err) console.warn('[homes] light worker', err);
       ok(d);
     };
     try {
       w = spare ?? spawn(); spare = undefined;
-      w.onmessage = (e: MessageEvent<{ done?: LightDone; err?: string }>) => end(e.data.done ?? null, e.data.err);
+      w.onmessage = (e: MessageEvent<{ up?: boolean; done?: LightDone; err?: string }>) => { if (!e.data.up) end(e.data.done ?? null, e.data.err); };
       w.onerror = (e) => { e.preventDefault(); end(null, e.message || 'failed'); };
       w.onmessageerror = () => end(null, 'unreadable');
       timer = awakeTimeout(() => end(null, 'timed out'), PATIENCE);
+      unwatch = watchLight(w, () => end(null, 'not started'));
       w.postMessage(job);
     } catch (err) { end(null, err); }
   });
@@ -104,7 +106,7 @@ export async function lightFloors(ctx: Ctx, es: EstateSpec, spec: HifiSpec, part
   };
   if (had?.key === key) return reviveLight(job.bake, had.done);
   gather(B, parts, maps, job.parts, job.maps);
-  const done = (await away(job)) ?? computeLight(job);
+  const done = (await away(job)) ?? (await lightOnPage(lightSteps(job)));
   known.set(es, { key, done });
   return reviveLight(job.bake, done);
 }

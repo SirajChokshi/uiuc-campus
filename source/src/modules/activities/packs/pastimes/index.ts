@@ -5,6 +5,7 @@ import { dist } from '../../graph.ts';
 import type { Icon } from '../../icons.ts';
 import { definePack, type PackActivity, type PackHost, type Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
+import { prepareGear } from '../../seamless/tripcalm-gear.ts';
 import { tend, type Crew } from './cast.ts';
 import { questWorld } from '../../play-world/index.ts';
 import { fixture, furnish, venueOpts } from '../../play-world/pastimes/venue.ts';
@@ -37,7 +38,7 @@ interface Game {
   id: string; kind: string; color: string; name: string; about: string;
   ladder: Ladder & { pass: number }; seconds: number; marker: XZ; start: XZ; look: XZ; reach: number;
   who: string; hello: string; again: string; walk: string; text: string; far?: boolean;
-  crew: Crew; honors?: string;
+  crew: Crew; honors?: string; net?: { span: number; hw: number; own: boolean };
   make(s: Session, crew: Crew): Stage;
 }
 
@@ -134,7 +135,7 @@ export default definePack({
     if (volley) add({ ...KINDS.volley, id: 'pastimes-volley', name: volley.sand ? 'Sand volleyball' : 'Volleyball', ladder: VOLLEY, seconds: 100,
       about: `One-on-one against ${RIVAL}, first to ${VOLLEY.win}. Time your hits and play away from her.` + where(volley.place),
       honors: `Silver at ${VOLLEY.win}–${2 * VOLLEY.win - 1 - VOLLEY.silver} or better, gold at ${VOLLEY.win}–${2 * VOLLEY.win - 1 - VOLLEY.gold}.`,
-      marker: volley.marker, start: volley.start, look: volley.frame.at, reach: 2.2, who: RIVAL,
+      net: volley, marker: volley.marker, start: volley.start, look: volley.frame.at, reach: 2.2, who: RIVAL,
       hello: `First to ${VOLLEY.win}. Hit it where I’m not!`, again: 'Rematch? I like your confidence.',
       walk: `Join ${RIVAL} on the court`, text: `Beat ${RIVAL} to ${VOLLEY.win} points`, make: (s, crew) => new Rally(s, volley, crew), crew: volleyCrew(volley) });
     return [...games.values()].map((g): PackActivity => ({ id: g.id, kind: g.kind, name: g.name, description: g.about, at: g.marker, reward: kit.wage(g.seconds, 0.9), meet: true, suggest: g.id === 'pastimes-volley' ? 6 : 3, plan: (_from, n) => plan(g, n) }));
@@ -142,6 +143,7 @@ export default definePack({
   setup(host) {
     const list = [...games.values()]; crews = list.map((g) => g.crew);
     for (const g of list) fixtures.push(fixture(questWorld(host.ctx), venueOpts(g.id, g.crew.centre), g.id, g.color, (s) => g.make(s, g.crew)));
+    prepareGear(host.ctx, () => [...games.values()].map((g) => ({ kind: g.kind, at: g.crew.centre, net: g.net })));
     describe(host);
     host.ctx.events.on('activity:end', (e) => { if (games.has(e.activity.id)) describe(host); });
   },

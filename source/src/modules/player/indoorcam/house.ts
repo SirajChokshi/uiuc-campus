@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import type { ComingIn } from '../../../core/entry-ahead.ts';
+import { carry, rushing, walking } from '../../../core/seamless/tripcalm.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { openings } from '../nincam/openings.ts';
 import { boxesIn, Survey, type Bulk, type BulkBox } from './drawn.ts';
@@ -23,7 +24,18 @@ export class House {
 
   constructor(ctx: Ctx, leaves: Leaves) { this.ctx = ctx; this.leaves = leaves; }
 
-  forget() { this.id = ''; this.root = null; this.extra = {}; this.levels.clear(); this.solid = []; this.leaves.hinge(null); this.leaves.seal([]); }
+  private kept = new WeakMap<THREE.Object3D, Map<number, Survey>>();
+
+  private keep() {
+    if (!this.root || !walking.out) return;
+    const done = new Map<number, Survey>(this.kept.get(this.root));
+    for (const [level, s] of this.levels) if (s.done) done.set(level, s);
+    this.kept.set(this.root, done);
+  }
+
+  forget() {
+    this.keep();
+    this.id = ''; this.root = null; this.extra = {}; this.levels.clear(); this.over = null; this.solid = []; this.leaves.hinge(null); this.leaves.seal([]); }
 
   private find(id: string, at: P3, dt: number) {
     if (id === this.id && (this.seek += dt) < 1) return;
@@ -55,13 +67,36 @@ export class House {
   }
 
   private survey(level: number, floorY: number) {
+    const had = this.kept.get(this.root!)?.get(level);
+    if (had) return had;
     const f = Array.isArray(this.extra.floors) ? this.extra.floors.find((q) => q?.level === level) : undefined;
     return new Survey(this.root!.getObjectByName(f?.node || `level_${level}`) ?? null, floorY, this.solid);
   }
 
+  private all() {
+    if (this.carried === this.root) return;
+    for (const s of this.levels.values()) if (!s.done) { this.over = null; break; }
+    if (this.over === this.root) return;
+    const root = this.root, group = root?.parent, floors = (group as { detailOf?: { spec?: { floors?: { level: number; y: number }[]; origin?: number[] } } } | null)?.detailOf?.spec;
+    if (!root || !group || !floors?.floors || !floors.origin) return;
+    const y0 = floors.origin[1], list = floors.floors;
+    this.carried = root;
+    carry((ms) => {
+      if (this.root !== root) return false;
+      for (const s of this.levels.values()) if (!s.done) { if (s.work(ms)) this.leaves.moved++; return true; }
+      for (const f of list) if (!this.levels.has(f.level)) { this.levels.set(f.level, this.survey(f.level, y0 + f.y)); return true; }
+      this.over = root;
+      return false;
+    }, () => { if (this.carried === root) this.carried = null; });
+  }
+  private carried: THREE.Object3D | null = null;
+  private over: THREE.Object3D | null = null;
+
   private take(group: THREE.Object3D | null, root: THREE.Object3D | null, extra: Extra) {
     if (root === this.root) return;
-    this.root = root; this.extra = extra; this.levels.clear();
+    this.keep();
+    this.over = null;
+    this.root = root; this.extra = extra; this.levels = new Map(root ? this.kept.get(root) : undefined);
     this.leaves.hinge(root, extra.doors ?? []);
     this.leaves.seal(group ? openings(extra.entrances, group.position.y) : []);
     const C = extra.collision;
@@ -80,6 +115,7 @@ export class House {
     if (!this.root) return null;
     let s = this.levels.get(level);
     if (!s) this.levels.set(level, (s = this.survey(level, floorY)));
+    if (rushing()) this.all();
     if (!s.done && s.work(now ? 60 : 2)) this.leaves.moved++;
     return s.done ? s.bulk : null;
   }

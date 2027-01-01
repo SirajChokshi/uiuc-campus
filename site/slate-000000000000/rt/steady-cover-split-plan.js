@@ -34,8 +34,13 @@ export function coverJob(c) {
 /** The tags cell `c` is drawn with. */
 export const coverTags = (c) => c.coverTagged ?? c.tagged;
 
+let decoded = null;
+/** fn(c, parts) sees every cell decoded. */
+export function coverDecoded(fn) { decoded = fn; }
+
 export function coverDone(c, r) {
   c.coverTagged = r.cover?.tagged ?? null; c.coverSeen = r.parts;
+  decoded?.(c, r.parts);
   if (r.cover) {
     coverStats.cells++; coverStats.ms += r.cover.ms;
     coverStats.maxMs = Math.max(coverStats.maxMs, r.cover.ms);

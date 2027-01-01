@@ -234,8 +234,10 @@ export class Queue {
 
    
   homeward(until: number, more: () => boolean) { return this.drain(until, more); }
+  onward(until: number, more: () => boolean) { return this.drain(until, more, true); }
+  owes() { return !this.B.off && this.covers && this.due().length > 0; }
 
-  private async drain(until: number, more?: () => boolean) {
+  private async drain(until: number, more?: () => boolean, own = false) {
     const B = this.B, q = this.r.backend.device.queue, most = more ? HOMEWARD : COVERED;
     const wait = (p: Promise<unknown>, ms: number) => { let t: ReturnType<typeof setTimeout> | undefined; return Promise.race([p.catch(() => {}), new Promise((ok) => { t = setTimeout(ok, Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
     while (!B.off && this.covers && performance.now() < until) {
@@ -243,7 +245,7 @@ export class Queue {
       const due = this.due();
       if (!due.length) {
         if (more?.()) { await new Promise((ok) => { setTimeout(ok, 20); }); continue; }
-        if (!B.flight.size) return;
+        if (own || !B.flight.size) return;
         await wait(Promise.race(B.flight), 100);
         continue;
       }

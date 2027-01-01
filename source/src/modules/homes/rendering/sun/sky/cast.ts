@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { yawForward } from '../../../../../core/geo.ts';
 import { markRows } from '../../../../../core/gpu-upload.ts';
+import { carry } from '../../../../../core/seamless/tripcalm.ts';
 import type { Ctx } from '../../../../../core/types.ts';
 import { castShade, LAYERS, LOW, RISE, type CastDone, type CastJob, type Pane, type Room, type Shape, type Wall } from '../../../../render/features/homesun-sky/cast.ts';
 import type { EstateSpec } from '../../../estate.ts';
@@ -192,6 +193,7 @@ export class HomeCast {
     const had = known.get(p.key);
     if (had) { this.put(p, had); return; }
     this.job = p; this.gather = this.collect(p);
+    carry((ms) => { if (this.job === p && this.gather && !this.dead) this.work(ms); return this.job === p && !!this.gather; });
   }
   private stop() { this.worker?.terminate(); this.worker = null; this.gather = null; this.job = null; }
 
@@ -217,8 +219,8 @@ export class HomeCast {
     return out;
   }
 
-  private work() {
-    const now = this.ctx.config.capture, end = now ? Infinity : performance.now() + 1.5;
+  private work(slice = 1.5) {
+    const now = this.ctx.config.capture, end = now ? Infinity : performance.now() + slice;
     let r = this.gather!.next();
     while (!r.done && performance.now() < end) r = this.gather!.next();
     if (!r.done) return;

@@ -19,6 +19,7 @@ import { checksum, MISMATCH, Slots } from './pack-slots.ts';
 import { wantsEarly } from './image-stream.ts';
 import { TRICKLE, trickle } from './trickle.ts';
 import { serveTrips, type TripNet } from './seamless/tripload-net.ts';
+import { serveSlim, type Slim } from './seamless/tripslim.ts';
 
 export interface PackIndex {
   names: string[];
@@ -67,6 +68,7 @@ export class Packs {
   private slots?: Slots;
   private stale = new Map<string, number>();
   private trips: TripNet;
+  private slim: Slim;
 
   constructor(base: string, idx: PackIndex) {
     this.base = base; this.idx = idx; this.carried = new Carried(idx.index); this.along = new Along((p, a, b) => this.carried.within(p, a, b), (p, o) => this.kept.has(this.key(p, o))); this.joined = host.make?.(idx.index); this.auth = new PackAuth();
@@ -77,8 +79,13 @@ export class Packs {
       this.root = new URL(base, location.href).href;
       this.store = fromCache(() => this.openStore(), null, undefined, (s) => { this.store = Promise.resolve(s); });
     }
+    this.slim = serveSlim(this, {
+      index: idx.index, names: idx.names, sum: (p, o) => this.slots?.of(p, o), read: (p) => this.readOwn(p), moved: () => !!this.repack?.changedAny,
+      part: (p, at, len, sum, id) => this.part(p, at, len, sum, undefined, id), cached: (p) => this.cached(p),
+      held: (p, o, id) => { if (id) this.named.set(`${p}:${o}`, PART + id); return this.kept.size > 0 && this.kept.has(this.key(p, o)); },
+    });
     this.trips = serveTrips(this, {
-      index: idx.index, queue: this.queue, streams: STREAMS, resolve: resolveUri, pump: (more) => this.pump(more), read: (p) => this.read(p), cached: (p) => this.cached(p),
+      index: idx.index, queue: this.queue, streams: STREAMS, resolve: resolveUri, pump: (more) => this.pump(more), read: (p) => this.read(p), cached: (p) => this.slim.cached(p) ?? this.cached(p), slim: this.slim,
       active: () => this.active, ranged: () => this.ranged === true && !this.probing, moved: () => !!this.repack?.changedAny,
     });
   }
@@ -113,6 +120,9 @@ export class Packs {
   private url(pack: number) { return `${this.base}/${this.slots?.slot(pack) ?? this.idx.names[pack]}`; }
 
   read(path: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+    return this.slim.read(path, () => this.readOwn(path, signal), signal) ?? this.readOwn(path, signal);
+  }
+  private readOwn(path: string, signal?: AbortSignal): Promise<ArrayBuffer> {
     return this.repack ? this.repack.read(path, (p) => this.readAt(p, signal), signal) : this.readAt(path, signal);
   }
 
@@ -400,7 +410,7 @@ export class Packs {
             seen = n;
             for (; k < jobs.length && jobs[k].off - start + jobs[k].len <= n; k++) {
               const j = jobs[k], own = sofar.buffer.slice(j.off - start, j.off - start + j.len) as ArrayBuffer;
-              if (j.read.part !== undefined || this.slots && !this.fits(pack, j.off, j.len, own)) return;
+              if (j.read.part !== undefined ? !j.read.early || checksum(own) !== j.read.part : this.slots && !this.fits(pack, j.off, j.len, own)) return;
               j.read.stop = () => false;
               if (this.store) this.keep(this.key(pack, j.off), new Blob([own]));
               j.ok(own);

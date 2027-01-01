@@ -14,6 +14,8 @@ import { approach, type Doorway } from '../../core/reach.ts';
 import { shareTwins } from './twin-maps.ts';
 import { bounded } from '../../core/preload-pace.ts';
 import { hidden } from '../../core/seamless/burst-pace.ts';
+import { tripTo, walking } from '../../core/seamless/tripcalm.ts';
+import { dueSoon } from './seamless/tripcalm-left.ts';
 import type { Ctx } from '../../core/types.ts';
 import type { WalkInBuilding, WalkInState } from './api.ts';
 import { arrival, blocksCamera, clearance, FRAMED, framedArrival } from './arrival.ts';
@@ -46,7 +48,9 @@ import { findPatios, patioDoors, type Patio } from './patio.ts';
 import { floodNav, type Act, type Nav } from './plan.ts';
 import { HomePreload, KEEP_S, TRIP_MS, TRIP_NEAR } from './preload.ts';
 import { floorMap, pickSpot, ROOMY, type Stand } from './reach.ts';
-import { mayPreload, preparing, roomFor } from './memcap/index.ts';
+import { drivePreload, freePassed, mayPreload, owedPreload, preparing, roomFor } from './memcap/index.ts';
+import { booting, startNear } from './seamless/near-homes-start.ts';
+import { watchNear, type NearHome } from './seamless/near-homes-watch.ts';
 import { noteTripHome, tripLoad, tripLoaded } from './seamless/tripload-home.ts';
 
 type Obj = Record<string, unknown>;
@@ -399,13 +403,16 @@ export class Estate {
     if (i >= 0 && !this.ctx.config.capture) this.show(this.lods.slice(i).find((l) => l.obj)?.obj ?? this.lods.find((l) => l.obj)?.obj ?? null);
   }
   private async settle(x?: number, z?: number) {
+    if (x !== undefined && z !== undefined) startNear(this.ctx, this, x, z);
     if (x === undefined || z === undefined || this.ctx.config.capture || !this.ctx.assets || this.ctx.chunks?.opening) return this.detail.settle(x, z);
     const d = this.away(x, z), i = this.pick(d), last = this.lods.length - 1, A = this.ahead;
     const mode = this.ctx.services.player?.mode, inside = this.detail.wantsAt(x, z);
     if (i !== 0 || !A.on || mode === 'drive' || mode === 'ride' || !this.detail.arrivesAt(x, z, TRIP_NEAR) || (intentOf(this.ctx, x, z) === 'indoor' && !inside)) return this.detail.settle(x, z);
     this.trip = { x, z, until: Infinity };
     A.trips++;
+    A.leadUntil = -Infinity;
     try {
+      if (!inside || A.starting) void tripLoad(this.ctx, this, () => this.lod(0), A.starting ? booting : undefined);
       this.stream(x, z);
       A.hurry();
       const l = this.lods[i];
@@ -431,7 +438,8 @@ export class Estate {
     this.hold = this.ctx.time + 5; this.solid(true);
     const first = this.lods[0];
     if (first.obj === null && first.fails && first.fails.age >= WAITS[0]) this.again(0);
-    const load = tripLoad(this.ctx, this, () => this.lod(0)); this.ahead.hurry(); this.ahead.kept = true;
+    this.ahead.leadUntil = -Infinity;
+    const load = tripLoad(this.ctx, this, () => this.lod(0), this.ahead.starting ? booting : undefined); this.ahead.hurry(); this.ahead.kept = true;
     await this.detail.enter(load);
     if (this.lods[0].obj) { this.want = 0; this.ahead.fill(); this.show(this.lods[0].obj); }
     return !!this.lods[0].obj;
@@ -454,8 +462,10 @@ export class Estate {
     this.ahead.held = early !== null && this.plan.held;
     this.ahead.follow(!!this.lods[0].load);
     this.detail.follow(this.ctx.services.player?.position ?? null);
-    if (this.ahead.coming && this.lods.length > 1 && (this.lods[0].load || mayPreload(this.ctx, this, d))) void this.lod(0);
+    if (this.ahead.coming && !this.ahead.startLead && this.lods.length > 1 && (this.lods[0].load || (this.ahead.driving ? drivePreload(this.ctx, this, d) : mayPreload(this.ctx, this, d) || owedPreload(this.ctx, this, d)))) void this.lod(0);
+    if (this.ahead.passed && this.lods[0].obj) freePassed(this.ctx, this);
     if (this.detail.full) this.ahead.fill();
+    watchNear(this.ctx, this as unknown as NearHome, d);
     this.ahead.site.sharp(this.detail.sharp);
     if (this.shown && this.shown === this.lods[0].obj) restVertices(this.ctx, this.shown);
     let i = this.pick(d);
@@ -467,6 +477,7 @@ export class Estate {
       if (k > 0 && !this.here && this.ctx.time >= this.hold) void this.lod(k).then(() => { if (this.want > k) warmAhead(this.ctx, this.lods[k].obj); });
     }
     if (this.here || this.ctx.time < this.hold) i = 0;
+    else if (i === 0 && this.ahead.startLead) i = 1;
     this.want = i;
     const last = this.lods.length - 1;
     if (d < this.lods[last].max) void this.lod(last);
@@ -482,8 +493,14 @@ export class Estate {
       const keep = j === 0 && this.ahead.on && this.ahead.kept;
       if (!l.obj || (want >= 0 && (j >= want || d < l.max + 80)) || (j === 0 && this.ahead.coming) || (j > 0 && j === this.plan.ahead)) { l.idle = undefined; return; }
       l.idle ??= this.ctx.time;
-      if (this.ctx.time - l.idle > (keep ? KEEP_S : 10)) this.evict(j);
+      const left = (keep ? KEEP_S : 10) - (this.ctx.time - l.idle);
+      if (left < 0 || (dueSoon(left) && this.leftBehind(l.max))) this.evict(j);
     });
+  }
+
+  private leftBehind(max: number) {
+    const t = tripTo();
+    return !!t && !this.trip && !this.ahead.trips && this.away(t.x, t.z) > max + 80;
   }
 
   get model(): THREE.Object3D | null { return this.lods[0].obj ?? this.ahead.site.state.model; }
@@ -500,6 +517,7 @@ export class Estate {
   private ready(dt: number, p: V3) {
     const o = this.lods[0].obj;
     if (!this.hifi || !o || o !== this.shown || !this.ahead.on) { this.nearing = null; return; }
+    if (walking.out?.(this)) { this.look = 0; return; }
     if ((this.look -= dt) <= 0 || (this.nearing && this.nearing.c.model !== o)) {
       this.look = 0.5;
       let way = -1, best = COMING;

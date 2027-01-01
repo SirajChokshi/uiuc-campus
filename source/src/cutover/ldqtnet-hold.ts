@@ -90,9 +90,11 @@ export function holdPacks(library: object | null | undefined) {
   const pump = net.pump.bind(net), { queue } = net.host, path = locator(net.host.index);
   const parked = new Map<number, Job[]>();
   let inside = false;
-  const passes = (pack: number, j: Job) => net.mine.has(j.read.key) || needed(path(pack, +j.read.key.split(':')[1]));
+  const slim = net.host.slim;
+  const needs = (pack: number, key: string) => slim?.standsFor(key)?.some((p) => needed(p)) || needed(path(pack, +key.split(':')[1]));
+  const passes = (pack: number, j: Job) => net.mine.has(j.read.key) || needs(pack, j.read.key);
   const lib = library as { stashing?: Map<string, unknown>; reading?: Map<string, unknown> };
-  const stored = (j: Job) => !!lib.stashing?.has(j.read.key) && !lib.reading?.has(j.read.key);
+  const stored = (j: Job) => !!lib.stashing?.has(j.read.key) && !lib.reading?.has(j.read.key) || !!slim?.stocks(j.read.key);
   let tail = 0;
   const back = () => {
     tail = performance.now() + TAIL;
@@ -161,7 +163,7 @@ export function holdPacks(library: object | null | undefined) {
   };
   pumps.add(() => net.host.pump(0));
   const A = (library as { joined?: Along }).joined;
-  if (A) holdAlong(A, net.host.index);
+  if (A) holdAlong(A, net.host.index, needs);
   const raw = library as { fetch?: (u: string, r: string, s?: AbortSignal, f?: boolean) => Promise<Response>; url?: (p: number) => string; idx?: { names: string[] } };
   if (typeof raw.fetch !== 'function' || typeof raw.url !== 'function' || !raw.idx) return;
   const packs = new Map(raw.idx.names.map((_, i) => [raw.url!(i), i]));
@@ -174,11 +176,12 @@ export function holdPacks(library: object | null | undefined) {
       files = new Map();
       for (const f in net.host.index) { const [p, o, n] = net.host.index[f]; let l = files.get(p); if (!l) files.set(p, (l = [])); l.push([o, n, f]); }
     }
-    return !files.get(pack)?.some(([o, n, f]) => o < hi && o + n > lo && needed(f));
+    return !files.get(pack)?.some(([o, n, f]) => o < hi && o + n > lo && needed(f)) && !slim?.parts(pack).some(([o, n, l]) => o < hi && o + n > lo && l.some((f) => needed(f)));
   };
   const onlyStored = (u: string, lo: number, hi: number) => {
     const pack = packs.get(u), hit = (k: string) => { const [p, o, n] = k.split(':').map(Number); return p === pack && o < hi && o + n > lo; };
-    return [...(lib.stashing?.keys() ?? [])].some(hit) && ![...(lib.reading?.keys() ?? []), ...net.mine].some(hit);
+    const stocked = slim?.stocked ?? [];
+    return ([...(lib.stashing?.keys() ?? [])].some(hit) || stocked.some(hit)) && ![...(lib.reading?.keys() ?? []), ...net.mine].some(hit);
   };
   const C = cuttable(raw.fetch.bind(raw), {
     waits,
@@ -204,11 +207,11 @@ export function holdPacks(library: object | null | undefined) {
   net.mine.add = (k) => { const r = add(k); if (on) queueMicrotask(() => { for (const p of pumps) p(); wake(); }); return r; };
 }
 
-export function holdAlong(A: Along, index: Index) {
+export function holdAlong(A: Along, index: Index, needs?: (pack: number, key: string) => boolean) {
   const { take, end, start } = A, path = locator(index);
   const later = new Set<() => void>();
   A.take = (pack, off, len) => {
-    const k = `${pack}:${off}:${len}`, held = () => on && !mine(k) && !needed(path(pack, off));
+    const k = `${pack}:${off}:${len}`, held = () => on && !mine(k) && !(needs ? needs(pack, k) : needed(path(pack, off)));
     if (!held()) return take.call(A, pack, off, len);
     return new Promise<ArrayBuffer | null>((ok, no) => {
       const go = () => {

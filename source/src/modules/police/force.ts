@@ -55,6 +55,7 @@ import { Glows, strobe } from './visuals.ts';
 import { Discharge } from './njack/discharge.ts';
 import { strobeGlow } from './rendering/strobe.ts';
 import { fineFor, pedHitSeverity, ramSeverity, RESPONSE, Wanted } from './wanted.ts';
+import { leaveFor } from '../../core/seamless/tripflow-land.ts';
 import { BUMP, hitWeight, ramWeight, remark, TRIFLE, type Notice } from './tolerance/tolerance.ts';
 import { watchWindDown, windingDown } from './people-jobs/winddown.ts';
 import { Tumbles } from './npolice/tumble.ts';
@@ -747,7 +748,7 @@ export class Force implements PoliceService {
       if (!here) for (const c of this.cops.slice()) this.dropCop(c);
       if (!here) for (const c of this.cars.slice()) this.dropCar(c, true);
       this.dropChopper();
-      if (this.indoors) await this.S.interiors.exit();
+      if (this.indoors) await leaveFor(this.ctx, here ? null : st.at, () => this.S.interiors.exit());
       this.P.setLocked(false);
       if (!here) await this.P.teleport(st.at[0], st.at[1], st.yaw);
       if (!here) this.P.heal(100);

@@ -4,6 +4,7 @@
 
 const K = 1024;
 /** Requests in the last minute between which this reader trades bytes and waiting for fewer requests. */
+import { afterReads } from './near-land-after-read.js';
 const CALM = 100, TIGHT = 300;
 import { landmarkCut } from './roam-landmarks.js';
 
@@ -245,7 +246,18 @@ export function reader(H, base) {
       for (const x of w) if (!x.dead) x.done(null, e.message);
     }).finally(() => { reading--; pump(); });
   }
+  const after = afterReads({ make, start: (s) => start(s), join: (s, w) => join(s, w), spans, on: () => phase !== 'hold' && !tight });
+  const joinWhole = join;
+  join = (s, w) => {
+    if (w.owner?.afterLand && !s.buf) {
+      const o = after.leaves(s, w);
+      if (!o) return;
+      if (o !== s) return join(o, w);
+    }
+    joinWhole(s, w);
+  };
   function pump() {
+    after.escape();
     while (reading < P.reads + beside && queue.length) {
       let best = -1, top = Infinity;
       for (let i = 0; i < queue.length; i++) {
@@ -334,6 +346,8 @@ export function reader(H, base) {
     },
     /** While on, reads bridge short gaps only and those nobody waits for hold back. */
     tight(on) { if (tight && !on) { tight = false; pump(); } tight = on; if (!on) beside = 0; },
+    /** Sends reads held back for a landing that have become urgent since. */
+    wake() { if (tight && queue.length) pump(); },
     /** Lets go of long spans not begun, so that a landing reads only what it needs. */
     narrow() {
       const moved = [];
@@ -358,6 +372,8 @@ export function reader(H, base) {
     /** f() lists ranges likely to be read in the next seconds. Turns on the wider gathering of a laid-out scenery.
      *  keep(f, lo, hi, read) lists [off, len, stay], the ranges of a dropped span worth holding on to. */
     foresee(f, keep) { likely = f; roam = true; worth = keep ?? null; },
+    /** Lets the reads hurried after a landing leave long reads. */
+    escape: () => after.escape(),
     /** f() lists [{ src, owner }] that will be read shortly. */
     expectSoon(f) { more = f; },
     /** near(f, lo, hi, pressure, has) widens a span read in play. */

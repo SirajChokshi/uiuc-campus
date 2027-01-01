@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { pacingOf } from '../core/pipelines.ts';
 import { FLIGHT, Preparer, Throttle, aheadOf, type AheadHost, type Preparation, type Request } from '../core/prepare-ahead.ts';
 import { indoorView, type IndoorView } from '../core/seamless/indoor-view.ts';
+import { aheadOfTrip } from '../core/seamless/tripnow-ahead.ts';
 import type { Ctx } from '../core/types.ts';
 import { covered } from '../core/warmup.ts';
 import type { Any } from './api.ts';
@@ -14,6 +15,7 @@ import { shadeOf, type ShadeView } from './inbind-shade.ts';
 
 
 const HOLD = 4000, TURN = 30, HURRY = 8;
+const AHEAD = 20000;
 const nap = (ms: number) => new Promise<void>((ok) => { setTimeout(ok, ms); });
 
 const found: Record<string, Any> = (() => { try { return import.meta.glob(['../core/later-passes.ts'], { eager: true }); } catch { return {}; } })();
@@ -236,6 +238,36 @@ function host(ctx: Ctx, env: Any, P: Any, queue: () => Queue | null, stats: Reco
       for (const j of soon) j.items = [...j.items.slice(0, j.at), ...j.items.slice(j.at).sort((a, b) => +(a.pass === 'shadow') - +(b.pass === 'shadow'))];
       return owed || open().length ? arrive(q) : undefined;
     } catch (e) { fail(e); return undefined; }
+  };
+  aheadOfTrip.inside = async (j, going) => {
+    const job = j as Preparation;
+    if (broken || hurrying || P.mode === 'off') return;
+    I.ready();
+    const q = queue();
+    if (!q || !aim()) return;
+    const live = () => going() && !hurrying && !broken && !job.over;
+    let building = true;
+    const build = async () => {
+      try {
+        while (live() && next(job)) {
+          if (free() && P.flight < HURRY) {
+            const main = aim();
+            if (!main) break;
+            const first = job.rehearsals.shift();
+            if (first) A.rehearse(job, first); else A.run(job, main, performance.now() + TURN);
+          }
+          await nap(5);
+        }
+        while (live() && job.compiling) await nap(15);
+      } catch (e) { console.warn('[inbind] could not prepare a home ahead', e); } finally { building = false; }
+    };
+    const built = build(), end = performance.now() + AHEAD;
+    do {
+      const t = performance.now();
+      await q.onward(Math.min(end, t + 500), () => building && going());
+      if (performance.now() - t < 5) { if (!building) break; await nap(20); }
+    } while (going() && performance.now() < end && (building || q.owes()));
+    await built;
   };
   return A;
 }

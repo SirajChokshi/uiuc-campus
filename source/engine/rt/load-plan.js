@@ -7,6 +7,8 @@ import { CLASSES, NO_TEX, classOf, packMaterial } from './format.js';
 import { leanPlan } from './preset-mem.js';
 import { fit, kept, keyOf, note, promoter } from './mips-plan.js';
 import { markWalls } from './steady-latefade-walls-first.js';
+import { afterLandings } from './near-land-after.js';
+import { decodeSoon } from './near-land-after-queue.js';
 import { governor, guessGeo, tracker } from './roam-plan.js';
 import { atlases, fitPlan, reachAt } from './preset-load.js';
 import { materials, spotsOf } from './roam-demand.js';
@@ -300,6 +302,7 @@ function spawn(n) {
 }
 function decode(job, owner, done) { if (cfg.wcrown && job.type === 'piece' && owner?.levels) { const k = cfg.wcrown.find(([a, b]) => owner.id >= a && owner.id < b); if (k) job.wcrown = k[2]; } if (cfg.gl?.codec && job.how) job.how.codec = cfg.gl.codec; (job.type === 'piece' ? geoQ : texQ).push({ job, owner, done }); dispatch(); }
 function take(q) {
+  if (q === geoQ && !booting) q = decodeSoon(geoQ, texQ);
   let b = 0;
   for (let i = 1; i < q.length; i++) if (q[i].owner.prio < q[b].owner.prio) b = i;
   const j = q[b]; q[b] = q[q.length - 1]; q.pop(); return j;
@@ -627,7 +630,7 @@ function govern(layers) {
     if (!c.piece && !c.tex.length && c.read && c.prio < -20.05 && c.prio > -21 && !land?.lean) for (const i of c.list) early(texs[i], c.prio);
     for (const i of c.list) { const t = texs[i]; if (t.earlyBy && c.prio < t.earlyBy.prio) t.earlyBy.prio = c.prio; if ((t.state === LOADING || t.earlyBy) && c.prio < t.prio) t.prio = c.prio; }
   };
-  cfg.homehop = { wrap: homehop, layers, plan: () => { if (!frozen) plan(); }, emit: (c) => emit(c), acquire: (r, p, f) => acquire(r, p, f), release: (r) => release(r), reload: (t, f) => startTex(t, f), gated: () => !!gate };
+  cfg.homehop = { wrap: afterLandings(homehop, () => land), layers, plan: () => { if (!frozen) plan(); }, emit: (c) => emit(c), acquire: (r, p, f) => acquire(r, p, f), release: (r) => release(r), reload: (t, f) => startTex(t, f), gated: () => !!gate };
   const stop0 = stopCell; if (guard) stopCell = guard;
   gov = up = governor({
     cells, models, texs, active, hurry, tracks: true, start: startCell, stop: stopCell, changed: flushSoon, booting: () => booting,

@@ -60,6 +60,8 @@ import { studyItem } from './int-homes/play/study.ts';
 import { homesHost } from './resume.ts';
 import { ShaderTrigger } from './shader-trigger.ts';
 import { arriveHome, shownHome } from './seamless/homedoor-arrive.ts';
+import { noteHomes } from './seamless/near-homes-drive.ts';
+import { startAhead } from './seamless/near-homes-start.ts';
 import { chooseTrip, keepHomes } from './seamless/tripload-home.ts';
 import { keepOcclusion } from './seamless/threshold.ts';
 import { mayRest, restItems } from './int-homes/play/rest.ts';
@@ -504,7 +506,7 @@ class Homes {
     pl.setLocked(true);
     const shown = lead(this, trip?.kind, hold); if (shown) hold = await shown;
     const cover = trip && this.ready ? this.S.hud?.trip?.(trip) : null;
-    try { await this.fade(1, 0.4); pl.setLocked(false); await measured(this.ctx, fn); await this.wait(hold); }
+    try { await this.fade(1, 0.4); pl.setLocked(false); await measured(this.ctx, fn); if (!cover || trip?.kind !== 'home') await this.wait(hold); }
     catch (e) { console.error('[homes]', e); cover?.cancel(); }
     finally { pl.setLocked(false); free(); await this.fade(0, 0.5); this.busy = false; this.settle(); }
   }
@@ -949,6 +951,8 @@ export default defineModule({
     houseResidents(ctx, G.sites.flatMap((s) => s.estate ?? []));
     keepLawnOffPaving(ctx.services.nature, G.sites.flatMap((s) => s.estate ?? []));
     keepLawnOffFloors(ctx, G.sites.flatMap((s) => s.estate ?? []));
+    startAhead(ctx, G.sites.flatMap((s) => s.estate ?? []));
+    noteHomes(ctx, G.sites.flatMap((s) => (s.estate ? [{ id: s.home.id, home: s.estate }] : [])));
     keepHomes(ctx, G.sites.flatMap((s) => s.estate ?? []));
     routeToDoors(ctx, G.sites.flatMap((s) => s.estate ?? []));
     G.hookRender();

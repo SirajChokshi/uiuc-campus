@@ -1,5 +1,6 @@
 
 
+import type { Slim } from './tripslim.ts';
 
 type Spot = readonly [number, number, number, ...unknown[]];
 type Index = Record<string, Spot>;
@@ -16,6 +17,7 @@ export interface TripHost {
   cached(path: string): boolean;
   moved(): boolean;
   resolve(model: string, uri: string): string;
+  slim?: Slim;
 }
 
 export const TRIP_NET = { more: 6, others: 2, hold: 15000 };
@@ -69,9 +71,9 @@ export class TripFiles {
     const bytes = this.net.host.read(p);
     if (this.net.host.cached(p)) bytes.catch(() => {});
     else {
-      const key = keyOf(e);
-      this.cold = true; this.net.mine.add(key); this.left++;
-      const done = () => { this.net.mine.delete(key); if (--this.left === 0) this.net.host.pump(0); };
+      const keys = this.net.host.slim?.keys(p) ?? [keyOf(e)];
+      this.cold = true; for (const k of keys) this.net.mine.add(k); this.left++;
+      const done = () => { for (const k of keys) this.net.mine.delete(k); if (--this.left === 0) this.net.host.pump(0); };
       bytes.then(done, done);
     }
     this.held.set(p, { bytes, taken: false });

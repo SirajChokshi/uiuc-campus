@@ -82,8 +82,6 @@
 .gct-row { display: flex; align-items: center; gap: 0.75em; height: 2.4em; margin-bottom: 0.5em; }
 .gct-label { flex: 1; color: #d5dce8; font: 600 1.3em/1.2 var(--display); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gct-meter.over .gct-label { color: #fff; }
-.gct-skip { flex: none; margin: 0 0.6em 0 0.5em; }
-.gct-skip .gc-hint { color: #c3cddc; font-size: 0.95em; gap: 0.45em; }
 .gct-pct { font: italic 800 2.2em/1 var(--display); font-variant-numeric: tabular-nums; }
 .gct-track { position: relative; height: 3px; overflow: hidden; background: rgba(190, 210, 240, 0.16); }
 .gct-fill { height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--k) 55%, #300), var(--k) 70%, color-mix(in srgb, var(--k) 45%, #fff)); transform: translateX(-100%); }

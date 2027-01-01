@@ -13,6 +13,8 @@ import { borrowers } from './steady-gi-borrow.js';
 import { hookPlan as hook } from './boot-hook.js';
 import { coarseOf, I, keyer, pick, sceneOf } from './boot-pick.js';
 import { nearPlan } from './mqnear.js';
+import { bootGap } from './near-boot.js';
+import { closeBoot } from './near-boot-plan.js';
 import { cut, instances, matsIn, tagsOf } from './boot-piece.js';
 import { coverCut, coverDone, coverTags } from './steady-cover-split-plan.js';
 import { withDeps } from './scale-survey.js';
@@ -34,6 +36,8 @@ export function bootPlan(cfg, H) {
   let raised = false;
   let spareNext = 0, spareEnd = 0, sid = 0, busy = 0, queue = [], fly = { tex: 0, geo: 0, cell: 0 };
   const stat = { coarse: 0, filled: 0, stands: 0, held: 0, ahead: 0 };
+  const close = closeBoot(H, view.lod || 1);
+  stat.close = close.st;
   const borrow = cfg.steadygi ? borrowers(H.acquire, (c) => trimmed.has(c)) : null;
   if (borrow) stat.borrowed = borrow.stats;
 
@@ -94,7 +98,8 @@ export function bootPlan(cfg, H) {
     }
     if (!roaming) return fill.plan(list, FILL);
     for (const e of roaming.around()) if (!coarse.has(e.src)) list.push({ src: e.src, rank: e.rank + 200 });
-    for (const t of coarse) if (t.bgoal !== 0 || t.kind !== 'color' || t.len <= 96 * 1024) add(t, 600);
+    const sharp = close.textures();
+    for (const t of coarse) if (t.bgoal !== 0 || t.kind !== 'color' || t.len <= 96 * 1024) add(t, sharp.get(t) ?? 600);
     for (const m of partial) m.levels.forEach((l, k) => { if (!m.bgot?.has(k)) add(l, 100); });
     fill.plan(list, FILL_LAID);
   }
@@ -102,7 +107,7 @@ export function bootPlan(cfg, H) {
   const byCell = new Map(), byModel = new Map();
   function choose() {
     const had = R && { cells: new Set([...R.cells.keys()].map((c) => c.key)), levels: new Set([...R.levels].flatMap(([m, ks]) => [...ks].map((k) => m.levels[k].key))) };
-    const next = pick(scene, { ...view, eyes, had });
+    const next = pick(scene, { ...view, eyes, had, close: closeAt() });
     if (R) {
       for (const [c, v] of R.cells) { const n = next.cells.get(c); if (!n) next.cells.set(c, v); else for (const m of v.models) n.models.add(m); }
       for (const [m, ks] of R.levels) { const n = next.levels.get(m); if (!n) next.levels.set(m, ks); else for (const k of ks) n.add(k); }
@@ -196,6 +201,7 @@ export function bootPlan(cfg, H) {
   const sweep = () => { for (const t of [...stands.values()]) if (covered(t)) dropStand(t); };
 
   const dist = (x, z) => { const [ex, ez] = H.eye(); return Math.hypot(x - ex, z - ez); };
+  const wallDist = (c) => (c.walls || c.wallBoxes ? bootGap(c, ...H.eye()) : Math.max(0, dist(c.x, c.z0) - c.half));
   let landTimer = 0;
   function later(kind, rank, run, at) { queue.push({ kind, rank, run, at }); }
   function pump() {
@@ -232,7 +238,7 @@ export function bootPlan(cfg, H) {
     phase = 'done'; copies.clear(); for (const id of [...ahead.keys()]) forget(id); fill.phase(H.governed ? 'play' : 'off');
     for (const c of H.cells) { c.binst = c.stands = c.allModels = c.sc = null; c.bqueued = false; }
     for (const t of H.texs) { t.blow = null; t.bspots = t.bfrom = null; }
-    borrow?.clear(); scene = R = null; byCell.clear(); byModel.clear();
+    close.end(); borrow?.clear(); scene = R = null; byCell.clear(); byModel.clear();
     for (const m of H.models) { m.bgot = m.sc = m.bseen = null; m.bkeep = false; }
     H.emit({ op: 'boot-done' });
     H.ended();
@@ -342,9 +348,10 @@ export function bootPlan(cfg, H) {
     loadLevels(m, ks, () => { busy--; m.bmore = false; if (m.bgot?.size === m.levels.length) partial.delete(m); placeInsts(); sweep(); topModel(m); H.changed(); });
   }
 
-  let early = false;
+  let early = false, nearAt = null;
+  const closeAt = () => nearAt ?? view.near ?? view.close ?? [eyes[0][0], eyes[0][2]];
   const near = nearPlan(H, {
-    trimmed, partial, lod: view.lod,
+    trimmed, partial, lod: view.lod, close,
     reads: cfg.near && nearReads(H, { scene: () => scene, eyes: () => eyes, view, partial, reads: (list, o) => { if (planned) fill.plan(list, o); else parked.push(() => { if (phase === 'hold') fill.plan(list, o); }); } }),
     top(c, ids, done) {
       if (!trimmed.has(c) || !c.allModels) return done();
@@ -390,9 +397,11 @@ export function bootPlan(cfg, H) {
   const B = {
     get holding() { return phase === 'hold'; },
     get active() { return phase !== 'done'; },
-    stats: () => ({ phase, ...stat, left: queue.length, near: { ...near.st, left: near.on ? near.left : near.st.left ?? 0, layers: near.on ? near.layers() : near.st.layers ?? {} } }),
+    stats: () => ({ phase, ...stat, close: { ...close.st, left: close.left(), gone: close.gone() }, left: queue.length, near: { ...near.st, left: near.on ? near.left : near.st.left ?? 0, layers: near.on ? near.layers() : near.st.layers ?? {} } }),
     allow: (ms) => near.allow(ms),
-    near(x, z, id, ms) { if (phase === 'hold' && H.governed) near.begin(x, z, id, ms); else near.st.seq = id; },
+    near(x, z, id, ms) {
+      if (phase === 'hold' && H.governed) { nearAt = [x, z]; close.choose(x, z); near.begin(x, z, id, ms); } else near.st.seq = id;
+    },
     init(layers) {
       scene = sceneOf(layers, index, K);
       const same = (a, b) => a && a.len === b.len;
@@ -403,7 +412,7 @@ export function bootPlan(cfg, H) {
           byKey ??= new Map(H.cells.map((q) => [keyOf(q), q]));
           real = byKey.get(c.key);
         }
-        if (real) { c.real = real; real.sc = c; }
+        if (real) { c.real = real; real.sc = c; if (c.walls) { real.walls = c.walls; real.wallsRank = c.wallsRank; } if (c.wallBoxes) real.wallBoxes = c.wallBoxes; }
       });
       scene.models.forEach((m, i) => { const real = H.models[i]; if (real && real.levels.length === m.levels.length) { m.real = real; real.sc = m; } });
       scene.cells = scene.cells.filter((c) => c.real);
@@ -422,15 +431,19 @@ export function bootPlan(cfg, H) {
       }
       if (H.governed) { const L = lookahead(H, withDeps(scene, index), I); fill.expectSoon(L.soon); if (wide) { roaming = L; L.within(index.box, cfg.focal); fill.foresee(L.likely, L.keep); } else fill.widen(L.near); }
       spareNext = H.models.length; spareEnd = H.models.length + 1024;
+      close.init(scene);
+      close.choose(...closeAt().slice(0, 2));
       choose();
     },
-    hurry: () => fill.hurry(),
+    hurry: () => { close.lift(); fill.hurry(); },
     uses: (c) => roaming?.uses(c) ?? null,
+    escape: () => fill.escape?.(),
     land: {
       low: (t) => roaming?.low.add(t),
       tight: (on) => { fill.tight(on); if (on) fill.narrow(); },
       plan: (list, o) => { if (roaming && phase === 'fill') fill.plan(list, o, true); },
       around: (at, only) => roaming?.around(at, only) ?? [],
+      wake: () => fill.wake(),
       owes: (c) => phase === 'fill' && (c.levels ? partial.has(c) : trimmed.has(c) || !!c.freedEnd || !!c.bafter),
       start(o, done) {
         const q = phase === 'fill' && queue.find((e) => e.at === o);
@@ -448,8 +461,9 @@ export function bootPlan(cfg, H) {
       expected = { x, z, until: performance.now() + 12000 };
       return true;
     },
-    before() { if (phase !== 'hold') near.follow(...H.eye()); if (roaming && phase === 'done' && roaming.moved() > 30) fill.defer(); },
+    before() { if (phase !== 'hold') { near.follow(...H.eye()); close.follow(...H.eye()); } if (roaming && phase === 'done' && roaming.moved() > 30) fill.defer(); },
     after(jump) {
+      close.lift();
       if (cfg.near && H.governed && phase === 'hold' && !early) { early = true; near.early(...H.eye()); }
       if (!roaming) return;
       roaming.track(jump);
@@ -459,6 +473,7 @@ export function bootPlan(cfg, H) {
       else fill.resume();
     },
     take(src, owner, done) {
+      if (src.afterLand && owner !== src) owner.afterLand = true;
       fill.tight(!!H.land?.on);
       if (phase === 'done' && !H.governed) return null;
       if (src.bsame) src = src.bsame;
@@ -472,8 +487,11 @@ export function bootPlan(cfg, H) {
       });
       return h;
     },
-    wants: (c) => phase === 'hold' && byCell.has(c) && !!c.stands,
-    keeps: (c) => phase !== 'done' && !!c.lends,
+    wants: (c) => close.has(c) || (phase === 'hold' && byCell.has(c) && !!c.stands),
+    keeps: (c) => close.has(c) || (phase !== 'done' && !!c.lends),
+    prio: (c) => close.prio(c),
+    close,
+
     ahead: (c) => near.ahead(c),
     rank: (c) => (phase === 'hold' ? near.rank(c) : -1),
     holds(c) { return c.state === IDLE && (phase === 'hold' ? !byCell.has(c) && !near.has(c) : phase === 'fill' && !!c.bqueued); },
@@ -565,10 +583,10 @@ export function bootPlan(cfg, H) {
       c.freedEnd?.(); c.freedEnd = null; near.stopped(c);
       for (const t of [...stands.values()]) if (t.c === c || t.coarse === c || t.fine === c) dropStand(t);
     },
-    capped: (c) => phase === 'hold' && !byCell.has(c) && near.capped(c),
+    capped: (c) => phase === 'hold' && !byCell.has(c) && !close.has(c) && near.capped(c),
     pending() {
       if (phase === 'done') return 0;
-      return busy + (phase === 'fill' ? queue.length + fly.tex + fly.geo + fly.cell : near.owed());
+      return busy + (phase === 'fill' ? queue.length + fly.tex + fly.geo + fly.cell : Math.max(near.owed(), near.on && close.left() ? 1 : 0));
     },
     look(more) {
       if (phase !== 'hold') return;
@@ -582,21 +600,22 @@ export function bootPlan(cfg, H) {
     release() {
       if (phase !== 'hold') return;
       near.end();
+      close.release();
       phase = 'fill';
       fill.phase('fill');
       const rank = new Map();
       const mark = (o, d) => rank.set(o, Math.min(rank.get(o) ?? Infinity, d));
       const where = new Map();
       for (const c of H.cells) {
-        const d = Math.max(0, dist(c.x, c.z0) - c.half);
+        const d = wallDist(c);
         for (const g of c.list) mark(H.texs[g], d);
         for (const id of c.allModels ?? []) { const m = H.models[id]; where.set(m, Math.min(where.get(m) ?? Infinity, d)); for (const g of m.tex) mark(H.texs[g], d); }
       }
       for (const t of stands.values()) {
-        if (t.kind === 'group') mark(t.fine, -1000 + dist(t.exact[0], t.exact[1]));
-        else mark(t.fine.m, -1000 + dist(t.c.x, t.c.z0));
+        if (t.kind === 'group') mark(t.fine, -1000 + (t.fine.walls || t.fine.wallBoxes ? wallDist(t.fine) : dist(t.exact[0], t.exact[1])));
+        else mark(t.fine.m, -1000 + wallDist(t.c));
       }
-      if (H.governed) { for (const c of H.cells) if (c.state === IDLE && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) { stat.held++; later('none', Math.max(0, dist(c.x, c.z0) - c.half) + 200, (end) => end(), c); } }
+      if (H.governed) { for (const c of H.cells) if (c.state === IDLE && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) { stat.held++; later('none', close.has(c) ? -1000 + wallDist(c) : wallDist(c) + 200, (end) => end(), c); } }
       else for (const c of H.cells) {
         if (c.state !== IDLE || byCell.has(c)) continue;
         const d = Math.max(0, dist(c.x, c.z0) - c.half);
@@ -608,7 +627,7 @@ export function bootPlan(cfg, H) {
         }, c);
       }
       for (const m of partial) later('geo', rank.get(m) ?? (where.get(m) ?? 500) + 100, (end) => fillModel(m, end), m);
-      for (const c of trimmed) later('geo', dist(c.x, c.z0) + 300, (end) => fillCell(c, end), c);
+      for (const c of trimmed) later('geo', wallDist(c) + 300, (end) => fillCell(c, end), c);
       for (const t of coarse) {
         if (H.governed && H.moves(t)) { later('none', 300, (end) => end(), t); continue; }
         const gain = t.bgoal ?? H.kept(t), d = t.bspots ? 2000 / (1 + demand(t) * 20) : rank.get(t) ?? 400;

@@ -212,6 +212,7 @@ export class Sim {
   get count() { return this.agents.length + this.far.n; }
   everyone(): readonly Agent[] { return this.far.everyone(); }
   get populating() { return !!this.filling; }
+  hurried = 0;
 
   reset() {
     this.far.wakeAll();
@@ -306,7 +307,7 @@ export class Sim {
   private spend(job: Generator<void>) {
     const ms = this.budget.slice;
     if (!ms) { while (!job.next().done); return true; }
-    const end = this.began + ms * clamp(this.dt * 60, 1, 3);
+    const end = this.began + Math.max(this.hurried, ms * clamp(this.dt * 60, 1, 3));
     if (this.slices++ && performance.now() > end) return false;
     while (!job.next().done) if (performance.now() > end) return false;
     return true;

@@ -86,6 +86,8 @@ export const boxesIn = (v: unknown): BulkBox[] => (Array.isArray(v) ? v : [])
 
 const I = new THREE.Matrix4(), BOX = new THREE.Box3(), ALL = new THREE.Box3(), V = new THREE.Vector3();
 
+const plain = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined) => (a && (a as THREE.BufferAttribute).isBufferAttribute && !a.normalized ? (a.array as ArrayLike<number>) : null);
+
 interface Piece { mesh: THREE.Mesh; m: THREE.Matrix4 }
 
 function furniture(level: THREE.Object3D) {
@@ -139,11 +141,13 @@ export class Survey {
       const p = this.pieces[this.at];
       if (!p) { B.finish(this.covered); this.end(); break; }
       const g = p.mesh.geometry, pos = g.attributes.position, idx = g.index, e = p.m.elements, lo = B.y0, hi = B.top;
-      const count = pos?.array?.length && (!idx || idx.array?.length) ? (idx ?? pos).count - 2 : 0, stop = Math.min(count, this.k + 3 * 4000);
+      const count = pos?.array?.length && (!idx || idx.array?.length) ? (idx ?? pos).count - 2 : 0, stop = Math.min(count, this.k + 3 * 1000);
+      const raw = plain(pos), ids = idx && plain(idx) ? idx.array : null, size = pos?.itemSize ?? 3;
       let k = this.k;
       for (; k < stop; k += 3) {
         for (let v = 0; v < 3; v++) {
-          const i = idx ? idx.getX(k + v) : k + v, x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          const i = ids ? ids[k + v] : idx ? idx.getX(k + v) : k + v;
+          const x = raw ? raw[i * size] : pos.getX(i), y = raw ? raw[i * size + 1] : pos.getY(i), z = raw ? raw[i * size + 2] : pos.getZ(i);
           q[v * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; q[v * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; q[v * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
         }
         const ax = q[0], ay = q[1], az = q[2], by = q[4], cy = q[7];

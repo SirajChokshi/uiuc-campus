@@ -4,6 +4,7 @@
 
 
 import { capOf } from './boot-cap.js';
+import { markLandmarkWalls, wallGap } from './near-walls.js';
 
 const CLOSE = 40;
 export const TRIP = 15000;
@@ -33,7 +34,14 @@ export function tripClock(now = () => performance.now()) {
 
 export function landSide(app, cfg, L) {
   if (!cfg.roam || app.glLoad) return;
-  let from = 0, armed = false, done = null, seq = 0, gone = false, full = 0;
+  let from = 0, armed = false, done = null, seq = 0, gone = false, full = 0, walls = null;
+  const landmarks = (g) => {
+    if (walls?.g === g) return walls.cells;
+    const cells = Array.from({ length: g.length / 4 }, (_, i) => ({ x: g[i * 4], z0: g[i * 4 + 1], half: g[i * 4 + 2] }));
+    markLandmarkWalls(app.layers, cells);
+    walls = { g, cells };
+    return cells;
+  };
   const left = () => (armed ? clock.left() : Math.min(clock.left(), capOf(app).left));
   const clock = tripClock();
   const ready = (i) => (app.levelReady ? app.levelReady(i) : app.cover?.ready ? app.cover.ready(i) : L.live(i));
@@ -96,10 +104,11 @@ export function landSide(app, cfg, L) {
     lacks(x, z) {
       const g = L.geo();
       if (!g) return false;
+      const cells = landmarks(g);
       for (let i = 0, o = 0; o < g.length; i++, o += 4) {
         if (L.live(i)) continue;
         const dx = Math.max(Math.abs(x - g[o]) - g[o + 2], 0), dz = Math.max(Math.abs(z - g[o + 1]) - g[o + 2], 0);
-        if (dx * dx + dz * dz < CLOSE * CLOSE && L.inside(i, x, z)) return true;
+        if ((dx * dx + dz * dz < CLOSE * CLOSE || (cells[i].walls && wallGap(cells[i], x, z) < CLOSE)) && L.inside(i, x, z)) return true;
       }
       return false;
     },

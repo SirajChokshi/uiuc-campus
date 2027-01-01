@@ -12,6 +12,7 @@ import { installMelee, type Melee } from './melee/index.ts';
 import { ledStep } from './njack/lead.ts';
 import * as THREE from 'three/webgpu';
 import { asHop, HOP } from '../../core/indoors-hop.ts';
+import { settleFor } from '../../core/seamless/tripflow-land.ts';
 import { Headway } from './buginwalk/headway.ts';
 import { watchPatient } from './nsave/recovery.ts';
 import { steerWay } from '../../core/hillclimb/walkin-way.ts';
@@ -427,7 +428,7 @@ export class Player implements PlayerService {
       }
     };
     try {
-      await (hop ? asHop(() => this.ctx.chunks.settle(x, z)) : this.ctx.chunks.settle(x, z));
+      await settleFor(this.ctx, x, z, intent, hop, () => (hop ? asHop(() => this.ctx.chunks.settle(x, z)) : this.ctx.chunks.settle(x, z)));
     } finally {
       if (id === this.ticket) { this.moving = 0; resolve(); }
     }
@@ -961,7 +962,9 @@ export class Player implements PlayerService {
           if (this.wading.deep && !this.wading.swimming) sprint = false;
         }
       } else { this.stick.reset(); const out = this.cam.outdoorView.step; if (out.going && this.swing < 0) { this.wishX = out.x; this.wishZ = out.z; this.wishSpeed = out.speed; } }
+      if (!away) {
       if (this.stroll.going && this.stroll.step(this.position, dt, !f && !r && this.swing < 0 && !input.pressed('jump') && (!input.pressed('attack') || !fightsAllowed()))) { this.wishX = this.stroll.x; this.wishZ = this.stroll.z; this.wishSpeed = this.stroll.speed; }
+      }
       if (input.pressed('jump')) this.jumpBuffer = BUFFER;
       if (!this.wading.swimming && (input.pressed('attack') || (input.held('attack') && this.swing < 0))) this.attack();
     } else if (input.pressed('jump') && this.mode === 'foot' && !this.act.playing && !this.bail && !this.climber.move && this.knocked <= 0 && this.rising <= 0 && this.stun < 0.25) {

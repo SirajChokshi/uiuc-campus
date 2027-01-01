@@ -2,6 +2,7 @@
 
 import { open as openParts, spotsFor } from './scale-survey.js';
 import { wallShift } from './steady-latefade-walls-first.js';
+import { bootWalls, closeWalls } from './near-boot.js';
 
 export const G = 16, I = 7;
 const SEEN = 1, CASTS = 2, FADES = 4, INF = 1e9;
@@ -16,6 +17,7 @@ const SHADE = 160;
 const farOf = (v) => (v > 0 && v < 1e8 ? v : INF);
 const gap = (e, x0, y0, z0, x1, y1, z1) => Math.hypot(Math.max(x0 - e.x, 0, e.x - x1), Math.max(y0 - e.y, 0, e.y - y1), Math.max(z0 - e.z, 0, e.z - z1));
 const same = (a, b) => Math.abs(a - b) < 0.05;
+const eyes0 = (view, i) => view.eyes[0]?.[i] ?? Infinity;
 
 function sight(view) {
   const lod = view.lod || 1, fade = view.fade ?? 0.1, fadeAll = !!view.fadeAll;
@@ -66,8 +68,12 @@ export function pick(scene, view) {
 
   const want = new Set(), opts = new Map();
   const need = (c) => want.add(c);
+  const at = view.close ?? view.near ?? [eyes0(view, 0), eyes0(view, 2)];
+  const close = closeWalls(scene.wallUnits ?? [], at[0], at[1], view.lod > 1 ? view.lod : view.closeLod || 1);
+  for (const c of close.keys()) need(c);
   for (const c of live) {
     if (!c.s) { need(c); continue; }
+    if (close.has(c)) continue;
     const g = c.s.g;
     let scrap = 0;
     if (c.s.i) {
@@ -194,7 +200,7 @@ export function pick(scene, view) {
       stands.push({ kind: 'inst', c: st.c, i: st.i / I, fine: st, coarse: n });
     }
   }
-  return { cells, levels, stands: stands.filter((t) => t.kind !== 'group' || !cells.has(t.fine)), bytes };
+  return { cells, levels, stands: stands.filter((t) => t.kind !== 'group' || !cells.has(t.fine)), bytes, close };
 }
 
 export function texKeys(K, L, e) {
@@ -235,5 +241,7 @@ export function sceneOf(layers, index, K) {
     for (const m of L.models ?? []) models.push({ L, levels: (m.levels ?? []).filter((l) => l.len > 0).map((l) => { const k = K.of(L, l); return { ...k, len: l.len, raw: l.raw, near: l.near ?? 0, far: l.far ?? 1e9, s: index.levels[k.key] }; }) });
     for (const c of L.cells ?? []) if (c.len > 0) { const k = K.of(L, c); cells.push({ ...k, L, e: c, len: c.len, x: c.x, z: c.cz ?? c.z, half: (c.size ?? 128) / 2, reach: c.reach ?? 400, modelBase, nModel, s: index.cells[k.key] }); }
   }
-  return { cells, models };
+  const scene = { cells, models };
+  bootWalls(layers, scene);
+  return scene;
 }

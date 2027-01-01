@@ -1,6 +1,7 @@
 
 
 import * as THREE from 'three/webgpu';
+import { carry, rushing } from '../../core/seamless/tripcalm.ts';
 import { hideBeside, type Beside } from '../../core/occlusion.ts';
 import { pacingOf, type Pacing } from '../../core/pipelines.ts';
 import { enteredWalls } from '../../core/seamless/outlook-arrival.ts';
@@ -183,6 +184,7 @@ export class HomeSight implements Beside {
   private away: Away | null;
   private stop: (() => void) | null = null;
   private slice = SLICE;
+  private carried = false;
   private levels: readonly SightLevel[] = [];
   private on = false;
   private view = new Depth();
@@ -222,6 +224,15 @@ export class HomeSight implements Beside {
       if (this.ctx.config?.capture) this.work(true);
     }
     if (this.job) this.work(false);
+    if (!this.carried && (this.job || this.stop) && rushing()) {
+      const m = this.model;
+      this.carried = true;
+      carry((ms) => {
+        if (this.model !== m || !this.on) return false;
+        if (this.job) this.work(false, ms);
+        return this.job ? true : this.stop ? 'wait' : false;
+      }, () => { this.carried = false; });
+    }
     if (this.wait > 0) this.wait--;
   }
 
@@ -284,13 +295,13 @@ export class HomeSight implements Beside {
     this.ready(m);
   }
 
-  work(all: boolean) {
+  work(all: boolean, ms?: number) {
     const t = performance.now();
     try {
       while (this.job) {
         const job = this.job;
         if (job.next().done && this.job === job) this.job = null;
-        if (!all && performance.now() - t > this.slice) break;
+        if (!all && performance.now() - t > (ms ?? this.slice)) break;
       }
     } catch (e) { console.warn('[homes] wall culling off', e); this.job = null; if (this.model) this.model.ready = false; }
     if (all) this.wait = 0;

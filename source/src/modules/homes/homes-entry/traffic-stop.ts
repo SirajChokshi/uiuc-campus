@@ -2,6 +2,7 @@
 import type { Prop, Road, WorldData, XZ } from '../../../core/data.ts';
 import type { Motion } from '../../../core/preload-approach.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { gettingOut, parked } from '../seamless/near-homes-park.ts';
 import type {} from '../../traffic/api.ts';
 import type { Vehicle } from '../../vehicles/api.ts';
 import type {} from '../../world/api.ts';
@@ -200,7 +201,7 @@ export function leaderOf(ctx: World, v: Vehicle, x: number, z: number, fx: numbe
 }
 
 export class TrafficStop {
-  private list: Approach[] | null = null;
+  private list: Approach[] | null = null; private wide: Approach[] | null = null;
   private drove = false; private spent = false;
   private kind: StopKind | null = null;
   private on: Approach | null = null;
@@ -208,7 +209,18 @@ export class TrafficStop {
   private t = -Infinity; private v = 0; private decel = 0;
   private fx = 0; private fz = 0;
 
+  named = false;
+
   get why() { return this.kind; }
+
+  get over() { return this.spent; }
+
+  ahead(ctx: World, m: Motion, r: number, x: number, z: number, reach: number) {
+    const v = ctx.services.player?.vehicle, fx = typeof v?.yaw === 'number' ? -Math.sin(v.yaw) : m.vx / (m.speed || 1), fz = typeof v?.yaw === 'number' ? -Math.cos(v.yaw) : m.vz / (m.speed || 1);
+    if (this.named) return false;
+    this.wide ??= approachesNear(ctx.data, x, z, reach);
+    return !!approachAt(this.wide, m.x, m.z, fx, fz, r);
+  }
 
   drop() { this.kind = this.on = null; this.spent = false; this.t = -Infinity; this.decel = 0; this.fx = this.fz = 0; }
 
@@ -234,7 +246,7 @@ export class TrafficStop {
     else if (m.speed > 1) { this.fx = m.vx / m.speed; this.fz = m.vz / m.speed; }
     const { fx, fz } = this;
     if ((!this.kind && !asked) || (!fx && !fz)) return false;
-    if (speed < -0.5) return this.end();
+    if (speed < -0.5 || gettingOut(ctx)) return this.end();
 
     const list = this.list ?? [];
     const decel = Math.max(this.decel, braking >= EASY * 0.6 ? braking : EASY);
@@ -260,6 +272,7 @@ export class TrafficStop {
         if (this.kind === 'stop' && !lead && !approachAt(list, m.x, m.z, fx, fz, 4)) return this.end();
       }
     } else if (Math.hypot(m.x - this.sx, m.z - this.sz) > CREEP) return this.end();
+    if (this.stood && speed < 1 && parked(ctx, this.on, m.x, m.z, fx, fz, !!lead, this.named)) return this.end();
     const light = this.on?.kind === 'signal' ? ctx.services.world?.signal?.(this.on.node, this.on.road) : 'none';
     const over = !lead && (this.kind === 'queue' || light === 'green' || (this.kind === 'signal' && !this.on) || (this.kind === 'stop' && !here));
     if (!over) this.clear = -1;

@@ -18,22 +18,22 @@ import { indoorAt, measures, settleAt } from './measured.ts';
 import { Meter } from './meter.ts';
 import { Motion, type Moves } from './motion.ts';
 import { TripScreen, type Scene } from './screen.ts';
-import { Skip } from './skip.ts';
-import { arc, cruise, dash, DOOR_PATIENCE, FAR, Gauge, GIVE_UP, holdFor, isBrisk, lengths, NEAR, overdue, PATIENCE, PAUSE, sensible, WORDS, type Pt, type Trip, type TripCover, type Words } from './trip.ts';
+import { isTrip, tripFade, TripFlow } from '../seamless/tripflow-pace.ts';
+import { arc, cruise, dash, DOOR_PATIENCE, FAR, Gauge, GIVE_UP, isBrisk, lengths, NEAR, overdue, PATIENCE, PAUSE, sensible, WORDS, type Pt, type Trip, type TripCover, type Words } from './trip.ts';
 
 type Fade = (to: number, sec?: number) => Promise<void>;
 interface Badge { el: HTMLElement; g: Moves; meter: Meter; since: number;   load?: { gauge: Gauge; read: () => number | null; poll: number } }
 type Described = Trip & { spot?: Spot;   guessed?: boolean };
 interface Held {
   trip: Described; from: XZ; fromName: string;
-  linger: boolean;
+  described: boolean;
   brisk: boolean; later: XZ | null; due: number; shown: number;
-  skipped: boolean;
+  flow: TripFlow | null;
   cancelled: boolean;
   since: number; changed: number;
   started: number;
   gauge: Gauge; screen: TripScreen | null; badge: Badge | null;
-  release: (() => void) | null; until: number;
+  release: (() => void) | null;
   lifting: boolean;
   lifted: Promise<void>; lifts: () => void;
 }
@@ -74,16 +74,14 @@ export class Covers {
   private floating: Badge[] = [];
   private tips?: Tip[];
   private seen = { bust: -99 };
-  private skip: Skip;
 
   constructor(app: App, host: HTMLElement, where: () => string) {
     this.app = app; this.ctx = app.ctx; this.host = host; this.where = where;
     const { capture, params } = this.ctx.config, ev = this.ctx.events;
     this.m = new Motion(capture);
     this.waits = !params.has('perf');
-    this.skip = new Skip(this.ctx.input);
     ev.on('game:ready', () => { this.ready = true; this.watch(); });
-    ev.on('activity:end', ({ success }) => { const c = this.now; if (!success && c?.trip.kind === 'mission' && !c.trip.guessed) { c.cancelled = true; this.skip.disarm(); c.release?.(); } });
+    ev.on('activity:end', ({ success }) => { const c = this.now; if (!success && c?.trip.kind === 'mission' && !c.trip.guessed) { c.cancelled = true; c.release?.(); } });
     ev.on('police:busted', () => { this.seen.bust = this.ctx.time; });
     ev.on('police:released', () => { this.seen.bust = -99; });
     ev.on('portal:start', (c) => { this.crossing = true; safely(() => this.enter(c), undefined); });
@@ -95,9 +93,9 @@ export class Covers {
   trip(t: Described): TripCover | null {
     if (!this.ready || !t) return null;
     return safely<TripCover | null>(() => {
-      const held = (this.next = this.make(t, !isBrisk(t) && t.kind !== 'rest'));
+      const held = (this.next = this.make(t, true));
       setTimeout(() => { if (this.next === held) { this.next = null; held.lifts(); } }, 250);
-      return { progress: (f) => { held.gauge.set(f); held.changed = this.m.now(); }, cancel: () => { held.cancelled = true; if (this.now === held) this.skip.disarm(); held.release?.(); }, lifting: held.lifted };
+      return { progress: (f) => { held.gauge.set(f); held.changed = this.m.now(); }, cancel: () => { held.cancelled = true; held.release?.(); }, lifting: held.lifted };
     }, null);
   }
 
@@ -108,33 +106,40 @@ export class Covers {
   wrap(raw: Fade): Fade {
     this.raw = raw;
     return (to, sec = 0.4) => {
-      const v = Number(to) || 0, len = Math.max(0, Number(sec) || 0), id = ++this.seq;
+      const v = Number(to) || 0, id = ++this.seq;
+      let len = Math.max(0, Number(sec) || 0);
       const prev = this.now;
       prev?.release?.();
       if (v >= 0.9) {
         safely(() => this.close(len), undefined);
+        const c = this.now;
+        if (c?.flow?.trip) sec = len = tripFade(c.trip.kind, true, len);
         const p = raw(to, sec);
-        return this.now && !this.now.brisk && len > 0 && this.waits && !this.m.stepped ? p.then(() => (this.seq === id ? painted() : undefined)) : p;
+        return c && !c.brisk && len > 0 && this.waits && !this.m.stepped ? p.then(() => (this.seq === id ? painted() : undefined)) : p;
       }
       this.next = null;
       if (!prev) return raw(to, sec);
-      const wait = safely(() => this.open(prev, len), 0);
-      if (wait <= 0) { prev.lifts(); return raw(to, sec); }
+      if (prev.flow?.trip) sec = len = tripFade(prev.trip.kind, false, len);
+      safely(() => this.open(prev, len), undefined);
+      const wait = prev.flow ? safely(() => prev.flow!.ready(prev.cancelled || len <= 0), null) : null;
+      if (!wait) { prev.flow?.over(); prev.lifts(); return raw(to, sec); }
       return new Promise<void>((res) => {
         let gone = false;
         const go = () => {
           if (gone) return;
-          gone = true; clearTimeout(backstop);
+          gone = true;
           prev.release = null; prev.lifting = true;
-          this.skip.disarm();
+          prev.flow?.over();
           prev.lifts();
           if (this.seq === id) void raw(to, sec).then(res); else res();
         };
-        const backstop = this.m.stepped ? 0 : setTimeout(go, wait * 1000);
-        prev.release = go; prev.until = this.m.now() + wait;
+        prev.release = go;
+        void wait.then(go, go);
       });
     };
   }
+
+  get hurried() { return !!this.now?.flow?.trip && !this.m.stepped; }
 
   tick(dt: number) {
     this.m.step(dt);
@@ -157,8 +162,7 @@ export class Covers {
       if ((this.poll -= dt) <= 0) { this.poll = 0.2; if (!c.lifting && !c.gauge.exact) this.sample(c); if (this.m.stepped) this.watchdog(); }
       const full = !!c.screen && !c.lifting && !this.host.hidden && Number(this.host.style.opacity) >= 0.99;
       if (full !== this.full) { this.full = full; this.ctx.ui.classList.toggle('gct-covering', full); }
-      if (c.release) { if (this.m.now() >= c.until) c.release(); }
-      else if (!c.lifting) {
+      if (!c.release && !c.lifting) {
         if (c.later && this.m.now() >= c.due) { const to = c.later; c.later = null; this.show(c, to, 0, true); }
         (c.screen?.meter ?? c.badge?.meter)?.update(c.gauge, dt);
         c.screen?.paint(4);
@@ -168,11 +172,11 @@ export class Covers {
   }
 
 
-  private make(trip: Described, linger: boolean): Held {
+  private make(trip: Described, described: boolean): Held {
     const from = isXZ(trip.from) ? trip.from : this.app.me();
     let lifts = () => {};
     const lifted = new Promise<void>((ok) => { lifts = ok; });
-    return { lifted, lifts, trip, from, fromName: trip.fromName ?? (String(this.where() || '').split(' · ')[0] || ''), linger: linger && this.waits, brisk: isBrisk(trip), later: null, due: 0, shown: 0, skipped: false, cancelled: false, since: 0, changed: 0, release: null, until: 0, started: 0, gauge: new Gauge(), screen: null, badge: null, lifting: false };
+    return { lifted, lifts, trip, from, fromName: trip.fromName ?? (String(this.where() || '').split(' · ')[0] || ''), described, brisk: isBrisk(trip), flow: null, later: null, due: 0, shown: 0, cancelled: false, since: 0, changed: 0, release: null, started: 0, gauge: new Gauge(), screen: null, badge: null, lifting: false };
   }
 
   private close(len: number) {
@@ -183,16 +187,15 @@ export class Covers {
     this.clear();
     const c = (this.now = asked ?? this.make(this.guess(), false));
     c.since = c.changed = this.beat = this.m.now();
+    if (this.waits && c.trip.kind !== 'rest') c.flow = new TripFlow(this.ctx, isTrip(c.trip.kind, c.described), c.described && isXZ(c.trip.to) ? c.trip.to : undefined);
     c.gauge.exact = measures(streamFor(this.ctx), this.ctx.chunks);
     this.poll = 0;
     if (c.trip.kind !== 'rest') {
+      if (c.flow?.trip) len = tripFade(c.trip.kind, true, len);
       c.due = c.since + len + PATIENCE;
       if (isXZ(c.trip.to) && dist(c.from, c.trip.to) > NEAR) {
         if (c.brisk) c.later = c.trip.to;
-        else {
-          this.show(c, c.trip.to, len);
-          if (c.linger && !c.cancelled) this.skip.arm(() => this.skipHold(c));
-        }
+        else this.show(c, c.trip.to, len);
       }
       if (!c.screen && !c.later) {
         c.badge = this.badge(labelFor(c.trip), len + PATIENCE);
@@ -202,33 +205,22 @@ export class Covers {
     if (!this.m.stepped) this.guard ||= setInterval(() => this.watchdog(), 1000);
   }
 
-  private skipHold(c: Held) {
-    c.skipped = true;
-    c.release?.();
-  }
-
   private open(c: Held, len: number) {
     const now = this.m.now();
     c.lifting = true;
     c.later = null;
-    if (c.cancelled || len <= 0) this.skip.disarm();
     if (c.brisk && c.screen && now - c.shown < 0.15) { c.screen.dispose(); c.screen = null; }
-    if (!c.screen) { if (c.badge && now < c.badge.since) { this.drop(c.badge); c.badge = null; } return 0; }
-    if (c.cancelled || len <= 0) return 0;
-    if (!c.linger || c.skipped) { this.skip.disarm(); c.screen.arrive(Math.min(0.3, len)); return 0; }
-    const { hold, move } = holdFor(now - c.since, c.screen.progress);
-    c.screen.arrive(move);
-    c.lifting = false;
-    if (c.trip.kind === 'travel') safely(() => { this.ctx.services.audio?.play('objective', { volume: 0.3 }); if (this.ctx.input.usingPad) this.ctx.input.rumble(0.15, 80); }, undefined);
-    return hold;
+    if (!c.cancelled && len > 0 && c.described && c.trip.kind === 'travel') safely(() => { this.ctx.services.audio?.play('objective', { volume: 0.3 }); if (this.ctx.input.usingPad) this.ctx.input.rumble(0.15, 80); }, undefined);
+    if (!c.screen) { if (c.badge && now < c.badge.since) { this.drop(c.badge); c.badge = null; } return; }
+    if (c.cancelled || len <= 0) return;
+    c.screen.arrive(Math.min(0.2, len));
   }
 
   private clear() {
     const c = this.now;
     if (!c) return;
     this.now = null;
-    this.skip.disarm();
-    c.release?.(); c.lifts();
+    c.flow?.over(); c.release?.(); c.lifts();
     c.screen?.dispose();
     this.full = false; this.ctx.ui.classList.remove('gct-covering');
     if (c.badge) { c.badge.g.stop(); c.badge.el.remove(); }
@@ -243,7 +235,7 @@ export class Covers {
     this.beat = t;
     if (!overdue(t - c.since, t - c.changed)) return;
     console.warn('[hud] lifting a cover that was never lifted');
-    this.seq++; this.skip.disarm(); c.later = null; c.release?.(); c.lifting = true;
+    this.seq++; c.flow?.over(); c.later = null; c.release?.(); c.lifting = true;
     void this.raw(0, 0.4);
   }
 
@@ -322,10 +314,9 @@ export class Covers {
       arrives: t.arrives ?? (t.kind === 'travel' || t.kind === 'home' ? env?.time : undefined), still: t.arrives === undefined,
       note: t.note ? { ...t.note, text: gist(t.note.text, 190) } : lively ? this.noteFor(t, to, title) : undefined,
       icon: t.kind === 'mission' ? missionIcon(t.icon) : t.icon,
-      skippable: c.linger,
       outline: spot?.cat === 'building' || spot?.cat === 'landmark' ? spot.building?.polygon : undefined,
     };
-    const pace = c.linger ? cruise(Math.min(lead, 0.2), 1.7) : dash(late ? 0.3 : 0.1, 1.1);
+    const pace = c.described && !c.brisk && this.waits ? cruise(Math.min(lead, 0.2), 1.7) : dash(late ? 0.3 : 0.1, 1.1);
     try { c.screen = new TripScreen(this.app, this.m, scene, pace, this.host, !late ? 0 : c.brisk ? 0.01 : 0.25); c.shown = this.m.now(); }
     catch (e) { this.host.querySelector('.gct')?.remove(); this.host.hidden = !(Number(this.host.style.opacity) > 0.001); throw e; }
     if (c.badge) { c.badge.g.stop(); c.badge.el.remove(); c.badge = null; }
@@ -357,7 +348,7 @@ export class Covers {
     const report = (f: number) => { c.gauge.settled(f); c.changed = this.m.now(); };
     chunks.onProgress = report;
     c.started++;
-    try { await inner(x, z); }
+    try { const done = inner(x, z); await (c.flow ? c.flow.loads(dist(c.from, [x, z]), done) : done); }
     catch (e) { c.cancelled = true; throw e; }
     finally { c.started--; if (chunks.onProgress === report) chunks.onProgress = undefined; c.gauge.end(); }
   }

@@ -4,6 +4,7 @@ import { guardEvents, refuse, refuseRide, sparedKind } from './peaceful-impact/b
 import { idleSigns } from './memcap/idle-signs.ts';
 import { underfoot } from '../../core/paved-floors.ts';
 import { inTransit } from '../../core/seamless/lock.ts';
+import { streetFiller } from '../../core/seamless/tripflow-street.ts';
 import * as THREE from 'three/webgpu';
 import { waitLean } from '../characters/animseat/waiting.ts';
 import { spawnGuard } from '../../core/spawn-guard.ts';
@@ -218,6 +219,12 @@ export class Fleet implements VehiclesService, Host {
     keepOwnCar(ctx, this.all, this.promptAt, () => this.target, (v) => this.life.label(v), (v) => this.life.board(v));
     this.customers = new FuelCustomers(ctx, this.parked, (v, a, why, line) => this.life.people.adopt(v, a, why, line));
     ctx.events.on('player:teleport', () => { this.parkT = 0; this.scanT = 0; });
+    const fleet = this;
+    streetFiller(ctx, {
+      downloads: true,
+      get filling() { const p = ctx.services.player.position; return fleet.parkT <= 0 || Math.hypot(p.x - fleet.parkX, p.z - fleet.parkZ) >= 15 || !fleet.parkingReady(p.x, p.z, 40); },
+      hurry(ms) { if (ms) fleet.parkT = fleet.scanT = 0; },
+    });
     ctx.services.spareGlass = { ...spareGlass, throwing: (v) => this.durable.throwing(v as Car), holding: (v) => this.hits.heaves.dragOn(v) }; ctx.events.on('vehicle:repaired', (e) => mendGlass(e.vehicle));
     ctx.events.on('player:died', () => this.exit());
     ctx.events.on('traffic:handover', (e) => { const v = e.vehicle as Car; if (v.signalled) { v.indicator = null; v.signalled = false; } });

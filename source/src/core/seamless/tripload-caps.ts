@@ -46,6 +46,7 @@ export function unpack(rows: number[]) {
 let table: Table = BAKED_HOMES;
 const memory = new Map<string, Known>();
 export function useTable(t: Table) { table = t; memory.clear(); }
+export function offerKnown(path: string, k: unknown) { if (valid(k as Known)) table = { ...table, [path]: k as Known }; }
 
 const valid = (k: Known | null | undefined): k is Known => !!k && typeof k.check === 'string' && Array.isArray(k.buffers) && Array.isArray(k.images) && Array.isArray(k.sizes);
 

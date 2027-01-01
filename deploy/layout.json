@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-CYumhCzO.js",
-  "assets/index-DlLkbNqz.js",
+  "assets/gl-engine-CfbPBFPs.js",
+  "assets/index-Dzcaj-Gr.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -31,7 +31,7 @@
    "inline": true
   },
   {
-   "file": "assets/bounce-worker-D0QjHzWA.js",
+   "file": "assets/bounce-worker-C0qiBxfc.js",
    "inline": true
   },
   {
@@ -215,7 +215,7 @@
    "inline": true
   },
   {
-   "file": "assets/preload-light-worker-C6yzqELO.js",
+   "file": "assets/preload-light-worker-D6WnDP7H.js",
    "inline": true
   },
   {
@@ -276,6 +276,10 @@
   },
   {
    "file": "assets/tripload-worker-a_FAMvhp.js",
+   "inline": true
+  },
+  {
+   "file": "assets/tripslim-worker-YNTco_K9.js",
    "inline": true
   },
   {
@@ -432,6 +436,6 @@
   }
  ],
  "packed": {
-  "assets/index-BFqL9fNE.js": "https://origin.invalid"
+  "assets/index-BjytMIhY.js": "https://origin.invalid"
  }
 }

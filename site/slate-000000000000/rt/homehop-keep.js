@@ -5,6 +5,7 @@
 // whenever the scenery in use needs the room.
 
 import { CLASSES, classOf } from './format.js';
+import { hurryWaking } from './land-wake.js';
 import { SPOT, spotDemand } from './roam-demand.js';
 
 const IDLE = 0, LIVE = 2;
@@ -186,7 +187,7 @@ export function keeper(G, H, B, cfg, K) {
     /** True when the acquisition was handled here. */
     acquire(r, prio, then) {
       if (r.parked) { wake(r, prio, then); return true; }
-      if (r.waking) { r.refs++; if (prio < r.prio) r.prio = prio; r.waking.push(then); return true; }
+      if (r.waking) { r.refs++; hurryWaking(r, prio, H.texs); r.waking.push(then); return true; }
       return false;
     },
     /** True when the release was handled here. */

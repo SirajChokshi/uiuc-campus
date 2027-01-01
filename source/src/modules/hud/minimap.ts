@@ -1,5 +1,6 @@
 import type { XZ } from '../../core/data.ts';
 import { wrapAngle } from '../../core/geo.ts';
+import { onTrip, paced } from '../../core/seamless/tripcalm.ts';
 import type { App } from './app.ts';
 import { drawFloor, MAP } from './atlas.ts';
 import { h } from './dom.ts';
@@ -34,10 +35,19 @@ export class Minimap {
   constructor(app: App) {
     this.app = app;
     this.legs = indoorLegs(app, () => this.marks);
+    onTrip((trip) => (ms) => this.prepare(trip.x, trip.z, ms));
     new ResizeObserver(([e]) => { this.w = e.contentRect.width; this.hh = e.contentRect.height; }).observe(this.el);
   }
 
   invalidate() { this.refresh = 0; this.stale = true; }
+
+  private prepare(x: number, z: number, ms: number) {
+    const { w, hh, app } = this;
+    if (!w || !hh) return false;
+    const dpr = Math.min(devicePixelRatio || 1, 2), reach = Math.hypot(w / 2, hh * (app.settings.rotate ? 0.58 : 0.5)) * dpr + 2;
+    return app.atlas.prepare(x, z, reach * 1.3, (w / 2 / 95) * dpr, ms) || app.atlas.prepare(x, z, reach * 1.3, (w / 2 / 105) * dpr, ms)
+      || app.atlas.prepare(x, z, reach, (w / 2 / 32) * dpr, ms);
+  }
 
   draw(dt: number) {
     const { w, hh, g, app } = this, { ctx } = app, S = ctx.services, pl = S.player;
@@ -77,7 +87,7 @@ export class Minimap {
     g.setTransform(1, 0, 0, 1, ox * dpr, oy * dpr);
     g.rotate(rot);
     const reach = Math.hypot(w / 2, oy) * dpr + 2;
-    this.stale = !app.atlas.draw(g, me[0], me[1], reach, reach, k * dpr, app.tileBudget);
+    this.stale = !app.atlas.draw(g, me[0], me[1], reach, reach, k * dpr, paced(app.tileBudget, app.tileBudget * 4));
     if (floor) {
       g.fillStyle = 'rgba(10,12,16,.6)'; g.fillRect(-reach, -reach, reach * 2, reach * 2);
       g.scale(k * dpr, k * dpr); g.translate(-me[0], -me[1]);

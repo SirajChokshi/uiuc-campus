@@ -61,7 +61,6 @@ export const DOOR_PATIENCE = 0.75;
 export const GIVE_UP = 30;
 export const GIVE_UP_MAX = 75;
 export const NEAR = 25, FAR = 150;
-export const LINGER = 1.5, BEAT = 0.4;
 
 export const isBrisk = (t: Trip) => !!t.brisk || t.kind === 'recover';
 
@@ -99,11 +98,6 @@ export function finish(from: number, length: number): Pace {
 
 export const dash = (lead: number, run: number): Pace => pace(lead + run, (t) => smooth((t - lead) / run));
 
-export function holdFor(shown: number, progress: number) {
-  const move = Math.min(0.9, 0.18 + (1 - progress) * 0.9);
-  const hold = Math.max(BEAT, Math.min(LINGER, LINGER - shown), move + 0.15);
-  return { hold, move: Math.min(hold - 0.15, Math.max(move, hold - 0.35)) };
-}
 
 
 export class Gauge {

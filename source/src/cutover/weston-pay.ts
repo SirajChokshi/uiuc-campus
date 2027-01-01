@@ -1,4 +1,5 @@
 import type { Any } from './api.ts';
+import { tripcalm } from './tripcalm-hooks.ts';
 import type { Known } from './weston-known.ts';
 
 
@@ -156,6 +157,7 @@ export class Approach {
       const homes = this.homes() ?? [];
       this.at = nearest(homes, p.x, p.z);
       const a = this.at;
+      if (a && tripcalm.leaving?.(a.home, a.d, speed > 0.5 && a.d > AT && (vx * (a.x - p.x) + vz * (a.z - p.z)) / (speed * a.d) >= 0.5)) { this.pace = null; return; }
       if (a && a.d <= NEAR && this.near) { const q = this.queue(); if (payable(q)) this.near(q, homes, a.home, a.x, a.z); }
       this.pace = a ? paceFor(a.d, a.x - p.x, a.z - p.z, vx, vz, this.still > 0.5) : null;
       this.due = a && speed > 0.5 ? a.d / speed : Infinity;

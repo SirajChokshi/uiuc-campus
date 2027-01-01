@@ -57,6 +57,7 @@ import { restorePrefs } from './nsave/prefs.ts';
 import { walkWithPhone } from './ninput/phonewalk.ts';
 import { clamp, distance, dist, isXZ, money } from './util.ts';
 import { covers } from './travelui/cover.ts';
+import { FadeClock } from './seamless/tripflow-pace.ts';
 import { UpdateNotice } from './update.ts';
 import { Vista } from './vista.ts';
 import { PadHold } from './move-popin/hold.ts';
@@ -83,19 +84,20 @@ function create(ctx: Ctx) {
   const me = (): XZ => (S.player ? [S.player.position.x, S.player.position.z] : ctx.data.manifest.spawn.at);
 
   let fadeV = 0, fadeFrom = 0, fadeTo = 0, fadeT = 0, fadeLen = 0, fadeDone: (() => void)[] = [];
+  const clock = new FadeClock();
   const paintFade = () => { fadeEl.style.opacity = fadeV.toFixed(3); fadeEl.hidden = fadeV <= 0.001; setCurtain(fadeV); };
   paintFade();
   const endFade = () => { fadeV = fadeTo; paintFade(); const d = fadeDone; fadeDone = []; d.forEach((f) => f()); };
   const plainFade = (to: number, sec = 0.4) => new Promise<void>((res) => {
     fadeDone.push(res);
-    fadeFrom = fadeV; fadeTo = clamp(Number(to) || 0, 0, 1); fadeT = 0; fadeLen = Math.max(0, Number(sec) || 0);
+    fadeFrom = fadeV; fadeTo = clamp(Number(to) || 0, 0, 1); fadeT = 0; fadeLen = Math.max(0, Number(sec) || 0); clock.start();
     if (!fadeLen || Math.abs(fadeTo - fadeFrom) < 0.001) endFade();
   });
   const shut = lockFades(ctx, plainFade);
   let fade = shut;
   const tickFade = (dt: number) => {
     if (!fadeDone.length) return;
-    fadeT += dt;
+    fadeT += dressed?.hurried ? clock.step(dt) : dt;
     if (fadeT >= fadeLen - 1e-6) return endFade();
     const t = fadeT / fadeLen;
     fadeV = fadeFrom + (fadeTo - fadeFrom) * t * t * (3 - 2 * t);

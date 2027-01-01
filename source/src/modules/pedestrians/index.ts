@@ -30,6 +30,7 @@ import { approachable, connect, promptFor } from './reactions/bridge.ts';
 import { Courts } from './courts.ts';
 import { Hurry } from './popin/fill-hurry.ts';
 import { installFill } from './popin/fill.ts';
+import { streetFiller } from '../../core/seamless/tripflow-street.ts';
 import { tooBusy } from './ncol1/hush.ts';
 import { House } from './entry-lend/lodgers.ts';
 import { Sim } from './sim.ts';
@@ -144,6 +145,7 @@ export default defineModule({
     sim.cameraRoom = new CameraRoom(sim, ctx.camera.position);
     sim.classChange.doors.sight = cameraSight(ctx, sim);
     opening = installFill(ctx, sim, view, syncFocus, hurry);
+    streetFiller(ctx, { get filling() { return sim.populating || view.dressing; }, hurry(ms) { sim.hurried = view.hurried = ms; if (ms) view.refresh(); } });
     installDoorways(ctx, sim, view);
     veilAisles(ctx, view);
     const svc: PedestriansService = {

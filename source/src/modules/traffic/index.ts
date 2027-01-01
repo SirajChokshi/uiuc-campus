@@ -19,6 +19,7 @@ import { LifeHost } from './behavior/host.ts';
 import { Curbs } from './ncrowd/curbside.ts';
 import { guideOf } from './behavior/foresight.ts';
 import { obstacle, type Obstacle } from './hillclimb/sctraffic.ts';
+import { streetFiller } from '../../core/seamless/tripflow-street.ts';
 import { Sim, type Agent, type Body, type Limits } from './sim.ts';
 import { hobble, hobbling } from './drive-jams/hobble.ts';
 import { hooks } from './drive-hooks/index.ts';
@@ -213,6 +214,7 @@ export default defineModule({
       take: (a, v) => { v.owner = 'traffic'; bind(a, v, true, { driver: 'none', kinematic: false }); },
       drop: (v) => { const c = cars.get(v)!; unbind(c); v.driver = 'none'; },
     });
+    streetFiller(ctx, { get filling() { return sim.filling; }, hurry(ms) { sim.hurried = ms; } });
     ctx.services.traffic = {
       curbside,
       chauffeur: chauffeur(ctx, sim, { cars, wrecks, crew, fit, bind, surface }),

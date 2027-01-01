@@ -1,4 +1,5 @@
 import { exitwarm } from '../core/exitwarm.ts';
+import { tripcalm, type WayOut } from './tripcalm-hooks.ts';
 import { codeLength } from '../core/hillclimb/sweep/sweep-heap-shaders.ts';
 import { pacingOf } from '../core/pipelines.ts';
 import { indoorView, type IndoorView } from '../core/seamless/indoor-view.ts';
@@ -15,9 +16,11 @@ import { Payer, type Moment } from './exitwarm-pay.ts';
 
 
 export const BOOT = 5000, TRIP = 2000;
+const AHEAD = 20000;
 const TURN = 30, HURRY = 3, SLICE = 3, CALM = 1;
 const EASE = { rest: [3, 60], move: [8, 250] } as const;
 const LOOK = 1, SETTLE = 0.5;
+const DRIVEN = 6;
 
 const nap = (ms: number) => new Promise<void>((ok) => { setTimeout(ok, ms); });
 
@@ -54,6 +57,7 @@ export class ExitWarm {
     this.b = new Builder(this.r, ctx.scene, ctx.camera);
     this.shared = cut.notes.doorprep ? ledger : null;
     this.pay = new Payer(this.r.backend, this.shared);
+    tripcalm.way = this.way;
   }
 
   get report() { return { hold: this.stats, build: this.b.stats, pay: this.pay.stats }; }
@@ -74,7 +78,12 @@ export class ExitWarm {
   private gather() {
     const home = homeOf(this.ctx.scene);
     if (!home && !this.fresh) { this.todo = []; return; }
-    const list = wanted(this.ctx, { home, fresh: this.fresh, lingers: this.lingers(home), crowds: exitwarm.crowds ?? [] });
+    let list = wanted(this.ctx, { home, fresh: this.fresh, lingers: this.lingers(home), crowds: exitwarm.crowds ?? [] });
+    if (home && tripcalm.widens?.() && tripcalm.widen) {
+      const own = new Set(list.map((w) => w.m));
+      list = tripcalm.widen(list, home);
+      this.extra = list.filter((w) => !own.has(w.m));
+    }
     this.todo = list.filter((w) => (w.inside ? this.done.in : this.done.out).get(w.m) !== w.m.material);
   }
 
@@ -85,8 +94,17 @@ export class ExitWarm {
     return this.view;
   }
 
+  private gone: ((rank: number) => boolean) | null = null;
+  private extra: Want[] = [];
+  private spared = new WeakSet<object>();
+
   private found = (p: Any, rank: number) => {
     if (this.off || this.shared?.known(p)) return;
+    if (this.gone?.(rank)) { if (this.b.made(p)) this.spared.add(p); return; }
+    if (this.spared.has(p)) {
+      if (!tripcalm.drives?.()) return;
+      this.spared.delete(p);
+    }
     const f = this.shared ? this.b.fit(p) ?? this.shared.fit(p) : this.b.made(p) ? this.b.fit(p) : null;
     if (f) this.pay.want(p, codeLength(p.vertexProgram) + codeLength(p.fragmentProgram), f, rank);
   };
@@ -135,6 +153,28 @@ export class ExitWarm {
     return this.work(ms, hidden);
   }
 
+  ahead(like: Any, going: () => boolean): void {
+    this.join();
+    if (this.holding || !this.free() || !going()) return;
+    try {
+      const list = wanted(this.ctx, { home: like, fresh: false, lingers: this.lingers(like), crowds: [] });
+      this.todo = list.filter((w) => (w.inside ? this.done.in : this.done.out).get(w.m) !== w.m.material);
+    } catch (e) { this.fail(e); return; }
+    if (!this.todo.length) return;
+    this.early = this.work(AHEAD, going).finally(() => { this.todo = []; this.early = null; });
+  }
+  private early: Promise<void> | null = null;
+
+  holdAfter(ms: number, hidden: () => boolean): Promise<void> | undefined {
+    if (!this.early) return this.hold(ms, hidden);
+    const t0 = performance.now();
+    this.todo = [];
+    return Promise.race([this.early, nap(ms)]).then(() => {
+      const left = ms - (performance.now() - t0);
+      return !this.early && left > 0 && hidden() ? this.hold(left, hidden) : undefined;
+    });
+  }
+
   private async work(ms: number, hidden: () => boolean) {
     const t0 = performance.now(), end = t0 + ms;
     this.holding = true; this.stats.holds++;
@@ -154,11 +194,35 @@ export class ExitWarm {
     }
   }
 
+  get way(): WayOut {
+    const pay = this.pay, self = this;
+    const safely = <T>(f: () => T, or: T): T => { if (this.off) return or; try { return f(); } catch (e) { this.fail(e); return or; } };
+    return {
+      look: () => safely(() => { self.join(); if (self.holding || !self.free()) return false; if (tripcalm.widens?.()) self.gone = null; self.gather(); return true; }, false),
+      push: (ms) => safely(() => {
+        if (self.holding) return;
+        if (self.free() && self.todo.length) self.build(performance.now() + ms, DRIVEN, false);
+        void pay.tick('covered', true);
+      }, undefined),
+      get busy() { return self.holding; },
+      owes: () => !self.off && (self.todo.length > 0 || self.b.flight.size > 0 || pay.working),
+      get flying() { return pay.flying; },
+      drop: (which) => {
+        if (!self.holding) self.todo = self.todo.filter((w) => !which(w.rank));
+        self.gone = which;
+        const gone = pay.drop(which);
+        for (const p of gone) if (self.b.made(p)) self.spared.add(p);
+        if (gone.length || self.b.flight.size) for (const w of self.extra) if (which(w.rank)) (w.inside ? self.done.in : self.done.out).delete(w.m);
+      },
+      owe: (p, chars, fit, rank) => { if (!self.off && !self.shared?.known(p)) pay.want(p, chars, fit, rank); },
+    };
+  }
+
   private last = 0;
   private tick() {
     const now = performance.now(), dt = this.last ? Math.min(0.25, (now - this.last) / 1000) : 0;
     this.last = now;
-    if (this.off || this.holding) return;
+    if (this.off || this.holding || (this.env.within && tripcalm.drives?.())) return;
     if (!this.env.within) {
       this.fresh = false;
       if (this.todo.length || this.pay.working) { this.todo = []; this.pay.drop(); this.done = { out: new WeakMap(), in: new WeakMap() }; }

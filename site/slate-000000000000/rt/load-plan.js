@@ -45,73 +45,15 @@ var __bcr=[],__bcu=(function bootCode(idle, most, started) {
     return u;
   };
 })(10000,3,__bcr);
-var __bc0=__bcu("load-plan/boot-keep",17,()=>[],{get COARSE$1(){return COARSE$1},get BUILDINGS(){return BUILDINGS},get farOf$2(){return farOf$2},get I$2(){return I$2},get gap$3(){return gap$3}},"__bck",`function rankOf$1(c){
+var __bc0=__bcu("load-plan/boot-keep",1,()=>[],{get COARSE$1(){return COARSE$1},get BUILDINGS$1(){return BUILDINGS$1}},"__bck",`function rankOf$1(c){
 	const L = c.sc?.L?.name ?? "", tier = c.sc?.e?.tier ?? "", hangs = /furn|sign|prop|detail|dayfront/.test(L);
 	if (/road|ground/.test(L)) return 0;
 	if (__bcl.COARSE$1.test(tier)) return hangs ? 1.5 : 1;
-	if (__bcl.BUILDINGS.test(L) && !hangs) return 2;
+	if (__bcl.BUILDINGS$1.test(L) && !hangs) return 2;
 	if (/tree/.test(L)) return 2.5;
 	return hangs ? 3 : 4;
 }
-const orderOf=(c,d,ahead)=>{return (ahead ? 600 + Math.min(d, 400) : rankOf$1(c) * 100 + Math.min(1, d / 250) * 99
-)};
-function showing(S,each,into = /* @__PURE__ */ new Map()){
-	const s = [0, 0];
-	each((m, x, z, near, far) => {
-		const L = m.levels;
-		let ks = into.get(m);
-		if (!ks) into.set(m, ks = /* @__PURE__ */ new Set());
-		if (L.length < 2) {
-			if (L.length) ks.add(0);
-			return;
-		}
-		S(x, z, s);
-		let best = 0, off = 1e400;
-		for (let k = 0; k < L.length; k++) {
-			const a = Math.max(near || 0, L[k].near || 0), b = Math.min((0,__bcl.farOf$2)(far), (0,__bcl.farOf$2)(L[k].far));
-			if (!(b > a)) continue;
-			const o = s[1] < a ? a - s[1] : s[0] >= b ? s[0] - b + .001 : 0;
-			if (!o) ks.add(k);
-			if (o < off) {
-				off = o;
-				best = k;
-			}
-		}
-		ks.add(best);
-	});
-	return into;
-}
-function surveyed(scene,c,f){
-	const a = c.s?.i;
-	if (a) {
-		for (let i = 0; i < a.length; i += __bcl.I$2) if (a[i] < c.nModel) {
-			const m = scene.models[c.modelBase + a[i]];
-			if (m) f(m, a[i + 1], a[i + 3], a[i + 5], a[i + 6]);
-		}
-	}
-}
-function around(cells,x,z,levels,due){
-	const set = /* @__PURE__ */ new Set(), d = (c) => (0,__bcl.gap$3)(c.x, c.z0 ?? c.z, c.half, x, z);
-	for (const c of cells) {
-		if (d(c) > 250) continue;
-		set.add(c);
-		const same = levels(c);
-		if (same) {
-			for (const o of same) if (d(o) <= 290) set.add(o);
-		}
-	}
-	const out = [];
-	for (const c of set) {
-		const whole = !!levels(c), now = due(c, d(c));
-		if (now || whole) out.push({
-			c,
-			whole,
-			order: orderOf(c, d(c), !now)
-		});
-	}
-	return out.sort((a, b) => a.order - b.order);
-}
-return [rankOf$1,orderOf,showing,surveyed,around];`,5,[0],"COARSE$1,BUILDINGS,farOf$2,I$2,gap$3");
+return [rankOf$1];`,1,[0],"COARSE$1,BUILDINGS$1");
 var __bc1=__bcu("load-plan/format",7,()=>[],{get FAMILY(){return FAMILY},get NO_TEX(){return NO_TEX}},"__bck",`function packMaterial(m,out,row,tex){
 	const f = new Float32Array(out.buffer, out.byteOffset + row * 64, 16), u = new Uint32Array(out.buffer, out.byteOffset + row * 64, 16);
 	const c = m.color ?? [
@@ -147,7 +89,7 @@ var __bc1=__bcu("load-plan/format",7,()=>[],{get FAMILY(){return FAMILY},get NO_
 	u[15] = m.param ?? 0;
 }
 return [packMaterial];`,1,[0],"FAMILY,NO_TEX");
-var __bc2=__bcu("load-plan/load-plan",60,()=>[locate,keyOf,note,spotsOf,atlases,packMaterial,materials],{get fileIds(){return fileIds},get files(){return files},get cfg(){return cfg},set cfg(v){cfg=v},get matTex(){return matTex},set matTex(v){matTex=v},get models(){return models},get SLOTS(){return SLOTS},get USE(){return USE},get KIND(){return KIND},get texs(){return texs},get classOf(){return classOf},get IDLE(){return IDLE},get NO_TEX(){return NO_TEX},get READS_MASK(){return READS_MASK},get coded(){return coded},get tables(){return tables},get codecOf(){return codecOf},get emit(){return emit},set emit(v){emit=v},get cells(){return cells},get kept(){return kept},get CLASSES(){return CLASSES},get plainRoom(){return plainRoom}},"__bck,locate,keyOf,note,spotsOf,atlases,packMaterial,materials",`function file(url){
+var __bc2=__bcu("load-plan/load-plan",60,()=>[locate,keyOf$1,note,spotsOf,atlases,packMaterial,materials],{get fileIds(){return fileIds},get files(){return files},get cfg(){return cfg},set cfg(v){cfg=v},get matTex(){return matTex},set matTex(v){matTex=v},get models(){return models},get SLOTS(){return SLOTS},get USE(){return USE},get KIND(){return KIND},get texs(){return texs},get classOf(){return classOf},get IDLE(){return IDLE},get NO_TEX(){return NO_TEX},get READS_MASK(){return READS_MASK},get coded(){return coded},get tables(){return tables},get codecOf(){return codecOf},get emit(){return emit},set emit(v){emit=v},get cells(){return cells},get kept(){return kept},get CLASSES(){return CLASSES},get plainRoom(){return plainRoom}},"__bck,locate,keyOf$1,note,spotsOf,atlases,packMaterial,materials",`function file(url){
 	let i = __bcl.fileIds.get(url);
 	if (i === void 0) {
 		__bcl.fileIds.set(url, i = __bcl.files.length);
@@ -183,7 +125,7 @@ function build(layers){
 		const map = (L.textures ?? []).map((t, i) => {
 			const q = __bck.cfg.lib && t.lib ? locate(__bck.cfg.lib, t) : null;
 			const [f, off] = q ? [file(q[0]), q[1]] : where(t.src ?? L.pack ?? "pack.bin", t.off, t.len, L.dir), len = q ? q[2] : t.len ?? -1, kind = __bcl.KIND[t.kind] ?? guess[i] ?? "color";
-			const key = keyOf(t, \`\${f}:\${off ?? 0}:\${len}:\${kind}\`, kind);
+			const key = keyOf$1(t, \`\${f}:\${off ?? 0}:\${len}:\${kind}\`, kind);
 			let g = byKey.get(key);
 			if (!g) {
 				const edge = Math.max(t.w ?? 0, t.h ?? 0);
@@ -331,7 +273,7 @@ function build(layers){
 	};
 }
 return [file,wantOf,where,build];`,4,[0],"fileIds,files,models,SLOTS,USE,KIND,texs,classOf,IDLE,NO_TEX,READS_MASK,coded,tables,codecOf,cells,kept,CLASSES,plainRoom");
-var __bc3=__bcu("load-plan/mips-plan",4,()=>[],{get alias(){return alias},get SLOTS$1(){return SLOTS$1}},"__bck",`function keyOf(t,key,kind){
+var __bc3=__bcu("load-plan/mips-plan",4,()=>[],{get alias(){return alias},get SLOTS$1(){return SLOTS$1}},"__bck",`function keyOf$1(t,key,kind){
 	let k = __bcl.alias.get(key);
 	if (k === void 0) __bcl.alias.set(key, k = t.mips?.same ? \`=\${t.mips.same}:\${kind}\` : key);
 	return k;
@@ -364,7 +306,7 @@ function spotsOf(w){
 	}
 	return o ? out.subarray(0, o) : null;
 }
-return [keyOf,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
+return [keyOf$1,materials,spotsOf];`,3,[0],"alias,SLOTS$1");
 var __bc4=__bcu("load-plan/roam-plan",5,()=>[],{get CLASSES(){return CLASSES}},"__bck",`const chain$1=(c,plain)=>{
 	let n = 0;
 	for (let e = __bcl.CLASSES[c]; e >= 1; e >>= 1) n += plain ? e * e * 4 : Math.max(1, e >> 2) ** 2 * 16;
@@ -396,7 +338,7 @@ function locate(table,t){
 const codecOf=(L,p)=>{return (L.codec && p.codec !== null ? String(L.codec) : ""
 )};
 return [chain$1,guessGeo,libOf,locate,codecOf];`,5,[0],"CLASSES");
-var __bc5=__bcu("load-plan/scale-survey",84,()=>[sight$1,wallShift],{get I$1(){return I$1},get STEPS$1(){return STEPS$1},get read$1(){return read$1},get farOf$1(){return farOf$1},get KEEP$1(){return KEEP$1},get SCRAP_FROM(){return SCRAP_FROM},get SCRAP(){return SCRAP},get SEEN(){return SEEN},get INF$1(){return INF$1},get HOP(){return HOP}},"__bck,sight$1,wallShift",`function unpackInsts(q){
+var __bc5=__bcu("load-plan/scale-survey",84,()=>[sight$1,closeWalls,wallShift,bootWalls],{get I$1(){return I$1},get STEPS$1(){return STEPS$1},get read$1(){return read$1},get eyes0(){return eyes0},get farOf$1(){return farOf$1},get KEEP$1(){return KEEP$1},get SCRAP_FROM(){return SCRAP_FROM},get SCRAP(){return SCRAP},get SEEN(){return SEEN},get INF$1(){return INF$1},get HOP(){return HOP}},"__bck,sight$1,closeWalls,wallShift,bootWalls",`function unpackInsts(q){
 	const n = q[0].length, a = new Float64Array(n * __bcl.I$1);
 	for (let k = 0; k < __bcl.I$1; k++) {
 		const col = q[k], s = __bcl.STEPS$1[k];
@@ -554,11 +496,15 @@ function pick$1(scene,view){
 	}
 	const want = /* @__PURE__ */ new Set(), opts = /* @__PURE__ */ new Map();
 	const need = (c) => want.add(c);
+	const at = view.close ?? view.near ?? [(0,__bcl.eyes0)(view, 0), (0,__bcl.eyes0)(view, 2)];
+	const close = closeWalls(scene.wallUnits ?? [], at[0], at[1], view.lod > 1 ? view.lod : view.closeLod || 1);
+	for (const c of close.keys()) need(c);
 	for (const c of live) {
 		if (!c.s) {
 			need(c);
 			continue;
 		}
+		if (close.has(c)) continue;
 		const g = c.s.g;
 		let scrap = 0;
 		if (c.s.i) {
@@ -757,7 +703,8 @@ function pick$1(scene,view){
 		cells,
 		levels,
 		stands: stands.filter((t) => t.kind !== "group" || !cells.has(t.fine)),
-		bytes
+		bytes,
+		close
 	};
 }
 function texKeys(K,L,e){
@@ -806,12 +753,14 @@ function sceneOf(layers,index,K){
 			});
 		}
 	}
-	return {
+	const scene = {
 		cells,
 		models
 	};
+	bootWalls(layers, scene);
+	return scene;
 }
-return [unpackInsts,open$1,depsOf,withDeps,boxOf,hashOf,spotsFor,gap$1,same,pick$1,texKeys,coarseOf,sceneOf];`,13,[0],"I$1,STEPS$1,read$1,farOf$1,KEEP$1,SCRAP_FROM,SCRAP,SEEN,INF$1,HOP");
+return [unpackInsts,open$1,depsOf,withDeps,boxOf,hashOf,spotsFor,gap$1,same,pick$1,texKeys,coarseOf,sceneOf];`,13,[0],"I$1,STEPS$1,read$1,eyes0,farOf$1,KEEP$1,SCRAP_FROM,SCRAP,SEEN,INF$1,HOP");
 var __bc6=__bcu("load-plan/steady-cover-index",55,()=>[grid],{get WORDS(){return WORDS},get SHADE$2(){return SHADE$2},get PART(){return PART}},"__bck,grid",`const wordRank=(w)=>{
 	if (w in __bcl.WORDS) return __bcl.WORDS[w];
 	const m = /^(?:lod|l)(\\d+)$/.exec(w);
@@ -1064,7 +1013,7 @@ const MOUNTS = {
 };
 /** Folders under those that belong to the client build. */
 const CLIENT = ["cutover/stall/", "cutover/boot/files.bin"];
-const GAP$1 = 131072, MOST$2 = 16 << 20, KEEP$2 = 48 << 20, WAIT = 8, STREAMS = 8;
+const GAP$2 = 131072, MOST$5 = 16 << 20, KEEP$2 = 48 << 20, WAIT = 8, STREAMS = 8;
 const TYPES = {
 	json: "application/json",
 	webp: "image/webp",
@@ -1196,7 +1145,7 @@ function store(urls, get, stats, wait = 0, slot = gate$1(stats)) {
 		let g = null;
 		for (const q of list) {
 			const [u, at, n] = q.c;
-			if (g && g.u === u && at - g.hi <= GAP$1 && at + n - g.lo <= MOST$2) {
+			if (g && g.u === u && at - g.hi <= GAP$2 && at + n - g.lo <= MOST$5) {
 				g.hi = Math.max(g.hi, at + n);
 				g.m.push(q);
 			} else runs.push(g = {
@@ -1243,7 +1192,7 @@ const mounted = (root) => {
 	return (href) => mounts.some((m) => href.startsWith(m)) && !own.some((m) => href.startsWith(m));
 };
 const rangeOf = (input, init) => /^bytes=(\d+)-(\d*)$/.exec(new Headers(init?.headers ?? (typeof input === "object" ? input.headers : void 0)).get("range") ?? "");
-const CELL = 7, ROW$1 = 4, SUMLEN = 10;
+const CELL$1 = 7, ROW$1 = 4, SUMLEN = 10;
 /** Whole numbers below 2^31 take four bytes; anything else takes eight. */
 const column = (list) => list.every((v) => (v | 0) === v) ? Int32Array.from(list) : Float64Array.from(list);
 const usual = (s) => typeof s === "string" && s.length === SUMLEN;
@@ -1312,7 +1261,7 @@ function view(F) {
 	names.forEach((f, i) => at.set(f, i));
 	keys.forEach((k, i) => lat.set(k, i));
 	const cell = (i) => {
-		const o = i * CELL;
+		const o = i * CELL$1;
 		return [
 			C[o],
 			C[o + 1],
@@ -1343,7 +1292,7 @@ function view(F) {
 	const find = (k, lo) => {
 		let a = first[k], b = first[k + 1];
 		while (a < b) {
-			const m = a + b >> 1, o = m * CELL;
+			const m = a + b >> 1, o = m * CELL$1;
 			if (C[o] + C[o + 4] <= lo) a = m + 1;
 			else b = m;
 		}
@@ -1355,20 +1304,20 @@ function view(F) {
 		/** Cells of `f` that reach into [lo, hi). */
 		span(f, lo, hi) {
 			const k = at.get(f), out = [];
-			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL] < hi; i++) out.push(cell(i));
+			for (let i = find(k, lo), e = first[k + 1]; i < e && C[i * CELL$1] < hi; i++) out.push(cell(i));
 			return out;
 		},
 		/** [address, offset] of one plain cell holding all of [off, off + len), or null. */
 		place(f, off, len) {
 			const k = at.get(f);
 			if (k === void 0 || !(len > 0)) return null;
-			const i = find(k, off), o = i * CELL;
+			const i = find(k, off), o = i * CELL$1;
 			if (i >= first[k + 1] || codecs[C[o + 5]] || off < C[o] || off + len > C[o] + C[o + 4]) return null;
 			return [C[o + 6], C[o + 2] + off - C[o]];
 		},
 		/** Calls `file` and `lib` for every plain cell and library range, keeping no copy of them. */
 		plain(file, lib) {
-			for (let o = 0; o < C.length; o += CELL) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
+			for (let o = 0; o < C.length; o += CELL$1) if (!codecs[C[o + 5]]) file(C[o + 6], C[o + 2], C[o + 3]);
 			for (let o = 0; o < L.length; o += ROW$1) lib(L[o + 2], L[o + 3], L[o + 1]);
 		},
 		lib(key) {
@@ -1398,10 +1347,10 @@ function view(F) {
 		back(n) {
 			const by = Array.from({ length: n }, () => []), total = first[names.length];
 			const owner = new Int32Array(total + lfirst[keys.length]);
-			const A = (j) => j < total ? C[j * CELL + 2] : L[(j - total) * ROW$1 + 3], N = (j) => j < total ? C[j * CELL + 3] : L[(j - total) * ROW$1 + 1];
-			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL + 5]]) {
+			const A = (j) => j < total ? C[j * CELL$1 + 2] : L[(j - total) * ROW$1 + 3], N = (j) => j < total ? C[j * CELL$1 + 3] : L[(j - total) * ROW$1 + 1];
+			for (let k = 0; k < names.length; k++) for (let i = first[k]; i < first[k + 1]; i++) if (!codecs[C[i * CELL$1 + 5]]) {
 				owner[i] = k;
-				by[C[i * CELL + 6]].push(i);
+				by[C[i * CELL$1 + 6]].push(i);
 			}
 			for (let k = 0; k < keys.length; k++) for (let i = lfirst[k]; i < lfirst[k + 1]; i++) {
 				owner[total + i] = k;
@@ -1434,7 +1383,7 @@ function view(F) {
 							sumAt(sums, j),
 							"",
 							names[owner[j]],
-							C[j * CELL]
+							C[j * CELL$1]
 						] : [
 							from[i],
 							len[i],
@@ -1587,7 +1536,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 			to = Math.max(to, x1);
 		}
 		const url = urls[addrs[a][0]];
-		if (to - from <= MOST$2 || list.length < 2) {
+		if (to - from <= MOST$5 || list.length < 2) {
 			const b = await slot(() => checked(get, url, from, to, list, stats));
 			if (lo === from && hi === to && b.byteLength === b.buffer.byteLength) return b.buffer;
 			const out = b.buffer.slice(b.byteOffset + lo - from, b.byteOffset + hi - from);
@@ -1596,7 +1545,7 @@ function serve(table, get = globalThis.fetch.bind(globalThis), stats = tally(), 
 		}
 		const runs = [];
 		let g = null;
-		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$2)) {
+		for (const x of list) if (g && (x[0] < g.hi || x[0] + x[1] - g.lo <= MOST$5)) {
 			g.hi = Math.max(g.hi, x[0] + x[1]);
 			g.list.push(x);
 		} else runs.push(g = {
@@ -1793,9 +1742,15 @@ function coverJob(c) {
 }
 /** The tags cell `c` is drawn with. */
 const coverTags = (c) => c.coverTagged ?? c.tagged;
+let decoded = null;
+/** fn(c, parts) sees every cell decoded. */
+function coverDecoded(fn) {
+	decoded = fn;
+}
 function coverDone(c, r) {
 	c.coverTagged = r.cover?.tagged ?? null;
 	c.coverSeen = r.parts;
+	decoded?.(c, r.parts);
 	if (r.cover) {
 		coverStats$1.cells++;
 		coverStats$1.ms += r.cover.ms;
@@ -1846,7 +1801,7 @@ function readTier(a0){return (__bc6.h=1,__bc6.c[1])(a0)}
 /** Tiers of one layer: tier -> { chain, rank, part, shade }. */
 function tiersOf(a0){return (__bc6.h=1,__bc6.c[2])(a0)}
 const median = (a0)=>{return (__bc6.h=1,__bc6.c[3])(a0)};
-const GRID$1 = 128;
+const GRID$2 = 128;
 const gkey = (a0,a1)=>{return (__bc6.h=1,__bc6.c[4])(a0,a1)};
 function grid(list) {
 	const g = /* @__PURE__ */ new Map(), wide = [];
@@ -1855,7 +1810,7 @@ function grid(list) {
 			wide.push(c);
 			continue;
 		}
-		for (let i = Math.floor((c.x - c.h) / GRID$1); i <= Math.floor((c.x + c.h) / GRID$1); i++) for (let j = Math.floor((c.z - c.h) / GRID$1); j <= Math.floor((c.z + c.h) / GRID$1); j++) {
+		for (let i = Math.floor((c.x - c.h) / GRID$2); i <= Math.floor((c.x + c.h) / GRID$2); i++) for (let j = Math.floor((c.z - c.h) / GRID$2); j <= Math.floor((c.z + c.h) / GRID$2); j++) {
 			const k = gkey(i, j), l = g.get(k);
 			if (l) l.push(c);
 			else g.set(k, [c]);
@@ -1863,7 +1818,7 @@ function grid(list) {
 	}
 	const at = (x, z) => {
 		const out = [];
-		for (const c of g.get(gkey(Math.floor(x / GRID$1), Math.floor(z / GRID$1))) ?? []) if (Math.abs(c.x - x) <= c.h && Math.abs(c.z - z) <= c.h) out.push(c);
+		for (const c of g.get(gkey(Math.floor(x / GRID$2), Math.floor(z / GRID$2))) ?? []) if (Math.abs(c.x - x) <= c.h && Math.abs(c.z - z) <= c.h) out.push(c);
 		for (const c of wide) if (Math.abs(c.x - x) <= c.h && Math.abs(c.z - z) <= c.h) out.push(c);
 		return out;
 	};
@@ -1873,7 +1828,7 @@ function grid(list) {
 		if (c.h > 512) {
 			for (const o of list) if (hit(o)) out.add(o);
 		} else {
-			for (let i = Math.floor((c.x - c.h) / GRID$1); i <= Math.floor((c.x + c.h) / GRID$1); i++) for (let j = Math.floor((c.z - c.h) / GRID$1); j <= Math.floor((c.z + c.h) / GRID$1); j++) for (const o of g.get(gkey(i, j)) ?? []) if (hit(o)) out.add(o);
+			for (let i = Math.floor((c.x - c.h) / GRID$2); i <= Math.floor((c.x + c.h) / GRID$2); i++) for (let j = Math.floor((c.z - c.h) / GRID$2); j <= Math.floor((c.z + c.h) / GRID$2); j++) for (const o of g.get(gkey(i, j)) ?? []) if (hit(o)) out.add(o);
 			for (const o of wide) if (hit(o)) out.add(o);
 		}
 		return [...out];
@@ -2258,7 +2213,7 @@ function lastReady(I, id, is, inReach) {
 	return true;
 }
 // steady-cover-plan.js
-const LIVE$12 = 2;
+const LIVE$15 = 2;
 let I$3 = null, ready = null, gen = null;
 const st = { kept: 0 };
 function coverBegin(layers, on) {
@@ -2300,14 +2255,14 @@ function coverLast(id, live, inReach) {
 /** Wraps the eviction of the governor. `eye` gives [x, z], `reach` the reach of a cell. */
 function coverGuard(cells, stop, eye, reach) {
 	if (!I$3) return stop;
-	const live = (k) => cells[k]?.state === LIVE$12;
+	const live = (k) => cells[k]?.state === LIVE$15;
 	const inReach = (k) => {
 		const c = cells[k], e = eye();
 		const dx = Math.max(Math.abs(e[0] - c.x) - c.half, 0), dz = Math.max(Math.abs(e[1] - c.z0) - c.half, 0);
 		return Math.hypot(dx, dz) < reach(c);
 	};
 	const guard = (c) => {
-		if (c.state === LIVE$12 && coverLast(c.id, live, inReach)) {
+		if (c.state === LIVE$15 && coverLast(c.id, live, inReach)) {
 			st.kept++;
 			return false;
 		}
@@ -2399,9 +2354,9 @@ function readPiece(buf) {
 /** Packs one material description into the 64-byte GPU row. tex(i) maps a layer-local texture index to a texRef. */
 function packMaterial(a0,a1,a2,a3){return (__bc1.h=1,__bc1.c[0])(a0,a1,a2,a3)}
 // boot-keep.js
-const IDLE$11 = 0, LOADING$10 = 1, LIVE$11 = 2, FAILED$3 = 3;
+const IDLE$14 = 0, LOADING$14 = 1, LIVE$14 = 2, FAILED$6 = 3;
 /** Seconds and metres looked ahead for reads that may join a batch. */
-const LOOK$2 = 10, FURTHEST$3 = 240, AROUND$2 = 24;
+const LOOK$3 = 10, FURTHEST$3 = 240, AROUND$2 = 24;
 /** Ranges up to this size stay in memory after their span goes; larger ones only until read. */
 const TINY = 49152, SPARE = 1048576;
 /**
@@ -2466,14 +2421,14 @@ function lookahead(H, scene, I) {
 	/** What cells on their way and queued raises will read next. */
 	const soon = () => {
 		const out = [];
-		for (const c of H.active) if (c.state === LOADING$10 && deps.has(c)) for (const [src, r] of deps.get(c)) {
-			if (r.state === LIVE$11 || r.state === FAILED$3) continue;
-			if (r.type === "tex" ? r.state === IDLE$11 && unread(r) : r.state === IDLE$11) out.push({
+		for (const c of H.active) if (c.state === LOADING$14 && deps.has(c)) for (const [src, r] of deps.get(c)) {
+			if (r.state === LIVE$14 || r.state === FAILED$6) continue;
+			if (r.type === "tex" ? r.state === IDLE$14 && unread(r) : r.state === IDLE$14) out.push({
 				src,
 				owner: c
 			});
 		}
-		for (const t of H.texs) if (t.mp?.busy && t.state === LIVE$11 && unread(t)) out.push({
+		for (const t of H.texs) if (t.mp?.busy && t.state === LIVE$14 && unread(t)) out.push({
 			src: t.bsame ?? t,
 			owner: t
 		});
@@ -2483,7 +2438,7 @@ function lookahead(H, scene, I) {
 		const l = by.get(f);
 		if (!l) return [lo, hi];
 		const [x, z] = H.eye(), reach = 131072 * (1 + pressure), dense = .6 - .2 * pressure, soon = 116;
-		const wanted = (e) => !has(e.off, e.len) && e.cs.some((c) => c.state === IDLE$11 && Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0)) < c.reach + soon);
+		const wanted = (e) => !has(e.off, e.len) && e.cs.some((c) => c.state === IDLE$14 && Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0)) < c.reach + soon);
 		let i = 0, j = l.length;
 		while (i < j) {
 			const m = i + j >> 1;
@@ -2539,7 +2494,7 @@ function lookahead(H, scene, I) {
 		const d = deps.get(c);
 		if (!d) return;
 		out.push(c);
-		for (const [src, r] of d) if (r.state === IDLE$11 && (r.type !== "tex" || unread(r))) out.push(src);
+		for (const [src, r] of d) if (r.state === IDLE$14 && (r.type !== "tex" || unread(r))) out.push(src);
 	};
 	/** Whether t's spots ask for more than the smallest class somewhere along (ax, az). Spots are 7 numbers each. */
 	const rises = (t, x, z, ax, az) => {
@@ -2556,10 +2511,10 @@ function lookahead(H, scene, I) {
 	const likely = () => {
 		const out = [];
 		if (!H.room()) return out;
-		const [x, z] = H.eye(), v = Math.hypot(vx, vz), far = v > 1 ? Math.min(FURTHEST$3, v * LOOK$2) : 0;
+		const [x, z] = H.eye(), v = Math.hypot(vx, vz), far = v > 1 ? Math.min(FURTHEST$3, v * LOOK$3) : 0;
 		const ux = far ? vx / v : 0, uz = far ? vz / v : 0, steps = Math.ceil(far / 24);
 		for (const c of deps.keys()) {
-			if (c.state !== IDLE$11) continue;
+			if (c.state !== IDLE$14) continue;
 			const edge = c.reach + 16, d = gapTo(c, x, z);
 			if (d >= edge + far + AROUND$2) continue;
 			let hit = d < edge + AROUND$2;
@@ -2570,7 +2525,7 @@ function lookahead(H, scene, I) {
 			if (hit) ranges(c, out);
 		}
 		for (const t of low) {
-			if (t.state !== LIVE$11 || t.had > 0) {
+			if (t.state !== LIVE$14 || t.had > 0) {
 				low.delete(t);
 				continue;
 			}
@@ -2583,14 +2538,14 @@ function lookahead(H, scene, I) {
 		const out = [];
 		for (const [c, d] of deps) {
 			const far = gapTo(c, x, z);
-			if (far >= c.reach + 16 || c.state !== IDLE$11 && c.state !== LOADING$10 || only && !only(c)) continue;
+			if (far >= c.reach + 16 || c.state !== IDLE$14 && c.state !== LOADING$14 || only && !only(c)) continue;
 			const rank = Math.max(0, far - c.reach * .5);
-			if (c.state === IDLE$11) out.push({
+			if (c.state === IDLE$14) out.push({
 				src: c,
 				rank,
 				of: c
 			});
-			for (const [src, r] of d) if ((r.state === IDLE$11 || r.state === LOADING$10 && r.type === "tex") && (r.type !== "tex" || unread(r))) out.push({
+			for (const [src, r] of d) if ((r.state === IDLE$14 || r.state === LOADING$14 && r.type === "tex") && (r.type !== "tex" || unread(r))) out.push({
 				src,
 				rank,
 				of: c
@@ -2618,12 +2573,12 @@ function lookahead(H, scene, I) {
 			const r = e.r, was = !!read?.has(e.off);
 			if (r?.type === "tex") {
 				if (H.cached(r)) continue;
-				if (!was && (r.state !== LIVE$11 || r.had < r.cls)) out.push([
+				if (!was && (r.state !== LIVE$14 || r.had < r.cls)) out.push([
 					e.off,
 					e.len,
 					e.len <= TINY
 				]);
-				else if (e.len <= TINY && r.state !== LIVE$11) out.push([
+				else if (e.len <= TINY && r.state !== LIVE$14) out.push([
 					e.off,
 					e.len,
 					true
@@ -2633,7 +2588,7 @@ function lookahead(H, scene, I) {
 				e.len,
 				!e.cell
 			]);
-			else if (!was && (r ? r.state !== LIVE$11 : e.cs.some((c) => c.state !== LIVE$11))) out.push([
+			else if (!was && (r ? r.state !== LIVE$14 : e.cs.some((c) => c.state !== LIVE$14))) out.push([
 				e.off,
 				e.len,
 				false
@@ -2667,9 +2622,9 @@ const AGAIN = 20;
 /** Metres beyond WIDE that the other half of a split level may lie, and that fine levels are kept. */
 const SLACK$3 = 40;
 /** Milliseconds between looks for cells not started, and looks without progress before those are left to play. */
-const LOOK$1 = 250, TRIES = 6;
-const IDLE$10 = 0, LOADING$9 = 1, LIVE$10 = 2;
-const BUILDINGS = /facade|hero|landmark/;
+const LOOK$2 = 250, TRIES$1 = 6;
+const IDLE$13 = 0, LOADING$13 = 1, LIVE$13 = 2;
+const BUILDINGS$1 = /facade|hero|landmark/;
 const LEVELS$1 = /* @__PURE__ */ new Set([
 	"full",
 	"close",
@@ -2686,7 +2641,7 @@ function levelsOf(cells) {
 	const groups = /* @__PURE__ */ new Map(), of = /* @__PURE__ */ new Map();
 	for (const c of cells) {
 		const L = c.sc?.L?.name, e = c.sc?.e;
-		if (!L || !e || !BUILDINGS.test(L) || !LEVELS$1.has(e.tier)) continue;
+		if (!L || !e || !BUILDINGS$1.test(L) || !LEVELS$1.has(e.tier)) continue;
 		const keys = [];
 		for (const [k] of [...e.objects ?? [], ...e.iobjects ?? []]) {
 			const key = `${L}|${String(k).replace(/^o:/, "")}|${e.id ?? e.tier}`;
@@ -2748,7 +2703,7 @@ function nearPlan(H, K) {
 		flyingOf.add(w);
 		return () => flyingOf.delete(w);
 	};
-	const alive = ({ o, gen, bgen }) => o.levels ? o.refs !== 0 && o.state !== IDLE$10 && o.bgen === bgen : o.state === LIVE$10 && o.gen === gen;
+	const alive = ({ o, gen, bgen }) => o.levels ? o.refs !== 0 && o.state !== IDLE$13 && o.bgen === bgen : o.state === LIVE$13 && o.gen === gen;
 	const whole = (id, some) => {
 		const m = H.models[id];
 		if (!m) return;
@@ -2771,7 +2726,7 @@ function nearPlan(H, K) {
 		topped.set(c, c.gen ?? 0);
 		const end = fly(c);
 		K.top(c, ids, () => {
-			if (at && c.state === LIVE$10) for (const id of ids) whole(id, some);
+			if (at && c.state === LIVE$13) for (const id of ids) whole(id, some);
 			end();
 			H.changed();
 		});
@@ -2781,10 +2736,10 @@ function nearPlan(H, K) {
 	const count = () => {
 		for (const w of flyingOf) if (!alive(w)) flyingOf.delete(w);
 		let n = flyingOf.size, idle = 0;
-		for (const c of cells) if (c.state === LOADING$9) n++;
-		else if (c.state === IDLE$10) {
+		for (const c of cells) if (c.state === LOADING$13) n++;
+		else if (c.state === IDLE$13) {
 			if (due(c)) idle++;
-		} else if (c.state === LIVE$10 && fresh(c)) n++;
+		} else if (c.state === LIVE$13 && fresh(c)) n++;
 		return {
 			n,
 			idle
@@ -2799,14 +2754,14 @@ function nearPlan(H, K) {
 		look = 0;
 		if (!at || capped) return;
 		const { n, idle } = count();
-		for (const c of cells) if (c.state === LIVE$10 && fresh(c)) top(c);
+		for (const c of cells) if (c.state === LIVE$13 && fresh(c)) top(c);
 		if (idle) {
 			H.plan();
 			const now = count();
 			if (now.n || !now.idle) {
 				tries = 0;
 				refused = false;
-			} else if (++tries >= TRIES && !refused) {
+			} else if (++tries >= TRIES$1 && !refused) {
 				refused = true;
 				st.refused = now.idle;
 				H.changed();
@@ -2816,13 +2771,13 @@ function nearPlan(H, K) {
 			refused = false;
 		}
 		if (n || idle) {
-			look = setTimeout(again, LOOK$1);
+			look = setTimeout(again, LOOK$2);
 			look.unref?.();
 		}
 	}
 	const watch = () => {
 		if (!look && at && !capped) {
-			look = setTimeout(again, LOOK$1);
+			look = setTimeout(again, LOOK$2);
 			look.unref?.();
 		}
 	};
@@ -2843,7 +2798,7 @@ function nearPlan(H, K) {
 		},
 		/** While the opening set loads: fetches the neighbourhood's bytes behind its own. */
 		early(x, z) {
-			if (!at && K.reads) K.reads.foresee(x, z, levels ??= levelsOf(H.cells), 1e3);
+			if (!at && K.reads) K.reads.foresee(x, z, levels ??= levelsOf(H.cells), 1e3, K.close?.map);
 		},
 		begin(x, z, id, patience = PATIENCE$2) {
 			st.seq = id;
@@ -2868,13 +2823,17 @@ function nearPlan(H, K) {
 					}
 				}
 				for (const c of cells) if (levels(c) && H.due && !H.due(c)) ahead.add(c);
+				for (const c of K.close?.map.keys() ?? []) {
+					cells.add(c);
+					ahead.delete(c);
+				}
 				st.cells = cells.size;
 				st.ahead = ahead.size;
 				st.refused = 0;
 				tries = 0;
 				refused = false;
-				K.reads?.foresee(x, z, levels);
-				for (const c of cells) if (c.state === LIVE$10) top(c);
+				K.reads?.foresee(x, z, levels, void 0, K.close?.map);
+				for (const c of cells) if (c.state === LIVE$13) top(c);
 			}
 			H.plan();
 			watch();
@@ -2894,10 +2853,10 @@ function nearPlan(H, K) {
 		layers() {
 			const out = {};
 			for (const c of cells) {
-				if (!due(c) && c.state === IDLE$10) continue;
+				if (!due(c) && c.state === IDLE$13) continue;
 				const r = out[c.sc?.L?.name ?? ""] ??= [0, 0];
 				r[1]++;
-				if (c.state === LIVE$10 && !fresh(c)) r[0]++;
+				if (c.state === LIVE$13 && !fresh(c)) r[0]++;
 			}
 			return out;
 		},
@@ -2927,7 +2886,7 @@ function nearPlan(H, K) {
 			return n;
 		},
 		/** Whether `c` is still loading after the wait ran out. */
-		capped: (c) => capped && c.state === LOADING$9 && cells.has(c),
+		capped: (c) => capped && c.state === LOADING$13 && cells.has(c),
 		get left() {
 			const { n, idle } = count();
 			return n + idle;
@@ -2954,6 +2913,4793 @@ function nearPlan(H, K) {
 		}
 	};
 }
+// near-walls-table.js
+const HULLS = {
+	"athletics_bielfeldt": [
+		-422.4,
+		1259.2,
+		-464,
+		1248,
+		-462,
+		1238,
+		-431,
+		1221,
+		-425,
+		1221,
+		-402,
+		1231,
+		-402,
+		1292,
+		-422,
+		1297,
+		-435,
+		1297
+	],
+	"athletics_demirjian": [
+		-120.9,
+		1370.5,
+		-148,
+		1298,
+		-135,
+		1298,
+		-106,
+		1336,
+		-106,
+		1400,
+		-121,
+		1416,
+		-133,
+		1416,
+		-148,
+		1400
+	],
+	"athletics_irwin": [
+		-599.9,
+		759,
+		-638,
+		745,
+		-635,
+		722,
+		-629,
+		708,
+		-601,
+		703,
+		-589,
+		703,
+		-561,
+		706,
+		-560,
+		814,
+		-627,
+		816,
+		-628,
+		815,
+		-638,
+		796
+	],
+	"burnham_310": [
+		-643.5,
+		-613.4,
+		-687,
+		-629,
+		-686,
+		-640,
+		-668,
+		-640,
+		-600,
+		-604,
+		-600,
+		-588,
+		-604,
+		-587,
+		-650,
+		-585,
+		-671,
+		-588,
+		-678,
+		-591,
+		-686,
+		-596,
+		-687,
+		-604
+	],
+	"c7_garage": [
+		-309.1,
+		-142.1,
+		-335,
+		-161,
+		-298,
+		-162,
+		-292,
+		-162,
+		-283,
+		-155,
+		-283,
+		-122,
+		-335,
+		-122
+	],
+	"campus_circle": [
+		394.7,
+		-1054.7,
+		313,
+		-1062,
+		320,
+		-1101,
+		324,
+		-1105,
+		333,
+		-1105,
+		359,
+		-1101,
+		404,
+		-1085,
+		474,
+		-1052,
+		478,
+		-1036,
+		478,
+		-1004,
+		456,
+		-1004,
+		423,
+		-1005,
+		324,
+		-1043,
+		321,
+		-1045,
+		313,
+		-1058
+	],
+	"campustown_north_bay_court": [
+		-504.9,
+		-475.4,
+		-528,
+		-494,
+		-525,
+		-496,
+		-502,
+		-497,
+		-485,
+		-497,
+		-482,
+		-494,
+		-481,
+		-476,
+		-482,
+		-457,
+		-485,
+		-454,
+		-503,
+		-453,
+		-525,
+		-454,
+		-528,
+		-456
+	],
+	"campustown_north_red_hoods": [
+		-444.8,
+		-469,
+		-460,
+		-480,
+		-430,
+		-480,
+		-427,
+		-458,
+		-430,
+		-455,
+		-457,
+		-457,
+		-460,
+		-458
+	],
+	"campustown_north_wolfe_school": [
+		-509,
+		-412.9,
+		-524,
+		-424,
+		-520,
+		-425,
+		-495,
+		-425,
+		-494,
+		-401,
+		-523,
+		-401
+	],
+	"carle_north": [
+		999.5,
+		-1098.4,
+		921,
+		-1131,
+		983,
+		-1187,
+		988,
+		-1190,
+		998,
+		-1190,
+		1076,
+		-1188,
+		1078,
+		-1120,
+		1073,
+		-1044,
+		1069,
+		-1014,
+		1065,
+		-1009,
+		1036,
+		-1006,
+		996,
+		-1008,
+		992,
+		-1013,
+		931,
+		-1108,
+		921,
+		-1127
+	],
+	"carle_pavilion": [
+		1360.9,
+		397,
+		1356,
+		393,
+		1359,
+		387,
+		1362,
+		387,
+		1366,
+		393,
+		1366,
+		401,
+		1362,
+		407,
+		1359,
+		407,
+		1356,
+		401
+	],
+	"cattle_bank": [
+		-971.5,
+		-997.8,
+		-976,
+		-1004,
+		-968,
+		-1005,
+		-961,
+		-1005,
+		-961,
+		-992,
+		-976,
+		-991
+	],
+	"champaign_city_building": [
+		-1352.6,
+		-998.8,
+		-1382,
+		-992,
+		-1380,
+		-1008,
+		-1376,
+		-1010,
+		-1361,
+		-1010,
+		-1328,
+		-999,
+		-1324,
+		-996,
+		-1327,
+		-990,
+		-1334,
+		-988,
+		-1376,
+		-987,
+		-1381,
+		-988
+	],
+	"chateau_east": [
+		-499,
+		-740.5,
+		-507,
+		-752,
+		-494,
+		-753,
+		-491,
+		-753,
+		-491,
+		-728,
+		-507,
+		-728
+	],
+	"chateau_west": [
+		-518.7,
+		-739.9,
+		-527,
+		-736,
+		-526,
+		-752,
+		-511,
+		-752,
+		-511,
+		-728,
+		-527,
+		-727
+	],
+	"christ_scientist_church": [
+		1183.9,
+		32,
+		1178,
+		18,
+		1188,
+		11,
+		1190,
+		11,
+		1193,
+		42,
+		1193,
+		43,
+		1189,
+		46,
+		1179,
+		46
+	],
+	"csl": [
+		37.8,
+		-825.2,
+		4,
+		-829,
+		23,
+		-864,
+		52,
+		-864,
+		53,
+		-828,
+		53,
+		-787,
+		23,
+		-786,
+		4,
+		-821
+	],
+	"delta_upsilon": [
+		-570,
+		198.1,
+		-581,
+		204,
+		-580,
+		187,
+		-574,
+		186,
+		-562,
+		186,
+		-559,
+		193,
+		-559,
+		205,
+		-564,
+		210,
+		-579,
+		210
+	],
+	"demirjian_golf": [
+		-83.2,
+		1532.1,
+		-108,
+		1559,
+		-100,
+		1497,
+		-96,
+		1489,
+		-76,
+		1479,
+		-73,
+		1479,
+		-59,
+		1491,
+		-57,
+		1497,
+		-57,
+		1502,
+		-72,
+		1535,
+		-101,
+		1584,
+		-108,
+		1581
+	],
+	"europa_house_north": [
+		778.5,
+		-47.2,
+		763,
+		-56,
+		798,
+		-56,
+		798,
+		-55,
+		797,
+		-39,
+		763,
+		-39
+	],
+	"fiesta_cafe": [
+		-961.5,
+		-807.5,
+		-975,
+		-814,
+		-973,
+		-817,
+		-950,
+		-817,
+		-948,
+		-814,
+		-948,
+		-801,
+		-950,
+		-798,
+		-974,
+		-798,
+		-975,
+		-801
+	],
+	"hampton_inn": [
+		211.6,
+		-1063.6,
+		177,
+		-1083,
+		204,
+		-1083,
+		246,
+		-1065,
+		246,
+		-1044,
+		205,
+		-1032,
+		190,
+		-1032,
+		178,
+		-1042,
+		177,
+		-1044
+	],
+	"hero_alma_mater": [
+		-102.1,
+		-268.3,
+		-106,
+		-269,
+		-102,
+		-272,
+		-101,
+		-272,
+		-99,
+		-269,
+		-103,
+		-265,
+		-104,
+		-266
+	],
+	"hero_altgeld": [
+		-101.2,
+		-201.5,
+		-127,
+		-225,
+		-104,
+		-233,
+		-98,
+		-233,
+		-86,
+		-231,
+		-76,
+		-223,
+		-76,
+		-209,
+		-77,
+		-184,
+		-81,
+		-172,
+		-120,
+		-172,
+		-127,
+		-210
+	],
+	"hero_alumni_center": [
+		621.4,
+		-54.2,
+		581,
+		-68,
+		612,
+		-92,
+		625,
+		-92,
+		653,
+		-71,
+		654,
+		-51,
+		644,
+		-26,
+		632,
+		-24,
+		610,
+		-27,
+		581,
+		-53
+	],
+	"hero_arc": [
+		-754.5,
+		746.1,
+		-859,
+		737,
+		-855,
+		725,
+		-822,
+		688,
+		-816,
+		686,
+		-763,
+		677,
+		-738,
+		677,
+		-680,
+		684,
+		-652,
+		690,
+		-649,
+		694,
+		-649,
+		768,
+		-651,
+		800,
+		-655,
+		802,
+		-854,
+		802
+	],
+	"hero_armory": [
+		-405.1,
+		304,
+		-484,
+		290,
+		-480,
+		261,
+		-477,
+		257,
+		-400,
+		257,
+		-340,
+		258,
+		-333,
+		260,
+		-331,
+		302,
+		-332,
+		347,
+		-344,
+		349,
+		-470,
+		350,
+		-477,
+		348,
+		-484,
+		318
+	],
+	"hero_beckman": [
+		-28.2,
+		-910.5,
+		-102,
+		-916,
+		-91,
+		-929,
+		-72,
+		-945,
+		-12,
+		-950,
+		73,
+		-948,
+		76,
+		-916,
+		5,
+		-853,
+		-29,
+		-852,
+		-98,
+		-879,
+		-102,
+		-897
+	],
+	"hero_bif": [
+		-320.2,
+		434.9,
+		-360,
+		462,
+		-357,
+		388,
+		-280,
+		388,
+		-278,
+		403,
+		-275,
+		426,
+		-278,
+		480,
+		-293,
+		480,
+		-350,
+		476,
+		-355,
+		474,
+		-358,
+		470
+	],
+	"hero_black_dog": [
+		-1113.6,
+		-1159.4,
+		-1130,
+		-1134,
+		-1126,
+		-1149,
+		-1117,
+		-1175,
+		-1105,
+		-1201,
+		-1094,
+		-1197,
+		-1094,
+		-1185,
+		-1102,
+		-1162,
+		-1115,
+		-1127,
+		-1121,
+		-1120,
+		-1123,
+		-1120
+	],
+	"hero_brewlab": [
+		-400.5,
+		-345.8,
+		-407,
+		-349,
+		-405,
+		-355,
+		-391,
+		-354,
+		-390,
+		-348,
+		-390,
+		-344,
+		-394,
+		-343,
+		-405,
+		-343,
+		-406,
+		-344
+	],
+	"hero_busey_hall": [
+		387.4,
+		208.8,
+		360,
+		193,
+		373,
+		187,
+		400,
+		187,
+		413,
+		193,
+		418,
+		198,
+		418,
+		201,
+		409,
+		222,
+		405,
+		226,
+		368,
+		226,
+		364,
+		222,
+		360,
+		205
+	],
+	"hero_caffe_paradiso": [
+		654,
+		205,
+		636,
+		209,
+		655,
+		184,
+		666,
+		184,
+		671,
+		188,
+		672,
+		196,
+		671,
+		221,
+		649,
+		222,
+		637,
+		221
+	],
+	"hero_chipotle": [
+		-297,
+		-323.6,
+		-300,
+		-339,
+		-293,
+		-339,
+		-293,
+		-319,
+		-299,
+		-319,
+		-300,
+		-320
+	],
+	"hero_cif": [
+		-91.8,
+		-551,
+		-135,
+		-570,
+		-126,
+		-571,
+		-52,
+		-572,
+		-52,
+		-542,
+		-56,
+		-534,
+		-60,
+		-532,
+		-124,
+		-531,
+		-135,
+		-531
+	],
+	"hero_davenport": [
+		85.2,
+		31.6,
+		52,
+		13,
+		54,
+		-4,
+		87,
+		-27,
+		103,
+		-27,
+		116,
+		14,
+		116,
+		52,
+		103,
+		91,
+		87,
+		91,
+		54,
+		71,
+		52,
+		37
+	],
+	"hero_david_kinley": [
+		-102.7,
+		431.7,
+		-118,
+		424,
+		-107,
+		384,
+		-89,
+		384,
+		-84,
+		391,
+		-82,
+		429,
+		-82,
+		434,
+		-85,
+		472,
+		-88,
+		479,
+		-106,
+		479,
+		-118,
+		439
+	],
+	"hero_dunkin": [
+		-235.4,
+		-289.6,
+		-242,
+		-301,
+		-236,
+		-303,
+		-229,
+		-303,
+		-228,
+		-277,
+		-242,
+		-277
+	],
+	"hero_eceb": [
+		-88.8,
+		-825.3,
+		-144,
+		-829,
+		-135,
+		-859,
+		-131,
+		-862,
+		-45,
+		-863,
+		-40,
+		-860,
+		-30,
+		-830,
+		-29,
+		-821,
+		-39,
+		-775,
+		-59,
+		-774,
+		-123,
+		-772,
+		-137,
+		-773,
+		-144,
+		-809
+	],
+	"hero_engineering_hall": [
+		18.8,
+		-378.3,
+		-12,
+		-382,
+		7,
+		-401,
+		32,
+		-401,
+		51,
+		-381,
+		55,
+		-360,
+		51,
+		-356,
+		21,
+		-352,
+		17,
+		-352,
+		-12,
+		-356
+	],
+	"hero_english_building": [
+		-81.6,
+		-6.5,
+		-131,
+		-27,
+		-111,
+		-38,
+		-56,
+		-40,
+		-51,
+		-28,
+		-50,
+		10,
+		-55,
+		23,
+		-87,
+		29,
+		-101,
+		29,
+		-106,
+		25,
+		-117,
+		8,
+		-131,
+		-23
+	],
+	"hero_everitt": [
+		-90.2,
+		-378.6,
+		-126,
+		-364,
+		-123,
+		-402,
+		-115,
+		-405,
+		-93,
+		-406,
+		-60,
+		-404,
+		-50,
+		-395,
+		-55,
+		-361,
+		-57,
+		-354,
+		-92,
+		-351,
+		-123,
+		-354
+	],
+	"hero_foellinger": [
+		2,
+		171.1,
+		-35,
+		181,
+		-33,
+		167,
+		-27,
+		134,
+		-25,
+		132,
+		-4,
+		122,
+		7,
+		122,
+		28,
+		132,
+		29,
+		174,
+		24,
+		195,
+		16,
+		212,
+		-30,
+		222,
+		-32,
+		222,
+		-35,
+		211
+	],
+	"hero_funk_library": [
+		176.3,
+		517.9,
+		145,
+		515,
+		148,
+		506,
+		172,
+		494,
+		180,
+		494,
+		185,
+		497,
+		213,
+		525,
+		214,
+		541,
+		172,
+		542,
+		148,
+		530,
+		146,
+		523
+	],
+	"hero_gameday": [
+		-290.1,
+		-290.6,
+		-302,
+		-291,
+		-297,
+		-300,
+		-291,
+		-301,
+		-284,
+		-300,
+		-283,
+		-299,
+		-284,
+		-280,
+		-293,
+		-277,
+		-302,
+		-277
+	],
+	"hero_grainger": [
+		28.8,
+		-548.8,
+		-20,
+		-562,
+		-18,
+		-566,
+		34,
+		-566,
+		78,
+		-562,
+		81,
+		-550,
+		81,
+		-543,
+		78,
+		-531,
+		-20,
+		-531
+	],
+	"hero_gregory_hall": [
+		-77.1,
+		201.4,
+		-125,
+		208,
+		-111,
+		180,
+		-102,
+		178,
+		-42,
+		180,
+		-39,
+		183,
+		-28,
+		208,
+		-28,
+		211,
+		-42,
+		224,
+		-63,
+		227,
+		-91,
+		227,
+		-124,
+		226
+	],
+	"hero_harker_hall": [
+		45.3,
+		-188.6,
+		30,
+		-194,
+		33,
+		-207,
+		40,
+		-209,
+		51,
+		-209,
+		58,
+		-207,
+		70,
+		-160,
+		67,
+		-156,
+		60,
+		-152,
+		32,
+		-152
+	],
+	"hero_henry_admin": [
+		-88.4,
+		-97.7,
+		-130,
+		-107,
+		-122,
+		-127,
+		-59,
+		-129,
+		-45,
+		-110,
+		-45,
+		-99,
+		-54,
+		-68,
+		-65,
+		-66,
+		-111,
+		-65,
+		-122,
+		-67,
+		-130,
+		-99
+	],
+	"hero_huff_hall": [
+		-474.2,
+		436.6,
+		-516,
+		438,
+		-505,
+		391,
+		-453,
+		389,
+		-443,
+		390,
+		-436,
+		470,
+		-436,
+		474,
+		-443,
+		480,
+		-454,
+		482,
+		-494,
+		483,
+		-506,
+		480
+	],
+	"hero_ice_arena": [
+		-455,
+		181.3,
+		-484,
+		186,
+		-483,
+		181,
+		-468,
+		151,
+		-466,
+		150,
+		-456,
+		149,
+		-425,
+		150,
+		-423,
+		158,
+		-423,
+		206,
+		-425,
+		213,
+		-471,
+		220,
+		-482,
+		220,
+		-483,
+		212
+	],
+	"hero_igb": [
+		198.1,
+		301.3,
+		170,
+		332,
+		192,
+		249,
+		214,
+		249,
+		226,
+		280,
+		227,
+		301,
+		227,
+		344,
+		212,
+		353,
+		170,
+		353
+	],
+	"hero_ikenberry": [
+		-683.2,
+		430.5,
+		-743,
+		423,
+		-737,
+		389,
+		-639,
+		382,
+		-625,
+		382,
+		-623,
+		390,
+		-622,
+		401,
+		-623,
+		457,
+		-626,
+		467,
+		-699,
+		471,
+		-716,
+		470,
+		-742,
+		446,
+		-743,
+		443
+	],
+	"hero_illini_pantry": [
+		-255,
+		-394,
+		-264,
+		-400,
+		-247,
+		-400,
+		-246,
+		-398,
+		-246,
+		-391,
+		-247,
+		-388,
+		-262,
+		-387,
+		-264,
+		-388
+	],
+	"hero_illini_tower": [
+		-440,
+		116.6,
+		-470,
+		85,
+		-455,
+		84,
+		-430,
+		84,
+		-419,
+		93,
+		-418,
+		99,
+		-419,
+		139,
+		-435,
+		145,
+		-454,
+		145,
+		-466,
+		136,
+		-470,
+		112
+	],
+	"hero_illini_union": [
+		-4.5,
+		-210.9,
+		-51,
+		-248,
+		-46,
+		-263,
+		-23,
+		-268,
+		19,
+		-270,
+		42,
+		-264,
+		45,
+		-262,
+		46,
+		-228,
+		26,
+		-158,
+		23,
+		-149,
+		-26,
+		-149,
+		-44,
+		-156,
+		-51,
+		-239
+	],
+	"hero_illinois_terminal": [
+		-1188.8,
+		-922,
+		-1212,
+		-893,
+		-1210,
+		-922,
+		-1206,
+		-934,
+		-1195,
+		-952,
+		-1188,
+		-954,
+		-1172,
+		-950,
+		-1168,
+		-944,
+		-1166,
+		-907,
+		-1169,
+		-899,
+		-1193,
+		-887
+	],
+	"hero_japan_house": [
+		789.3,
+		1632.8,
+		775,
+		1626,
+		780,
+		1613,
+		782,
+		1612,
+		790,
+		1616,
+		802,
+		1642,
+		796,
+		1649,
+		792,
+		1650,
+		788,
+		1649,
+		784,
+		1643
+	],
+	"hero_jupiters": [
+		-1206.5,
+		-1153.8,
+		-1216,
+		-1139,
+		-1206,
+		-1172,
+		-1204,
+		-1172,
+		-1196,
+		-1170,
+		-1196,
+		-1169,
+		-1207,
+		-1136,
+		-1208,
+		-1134,
+		-1216,
+		-1137
+	],
+	"hero_kams": [
+		-944,
+		-326,
+		-955,
+		-339,
+		-934,
+		-339,
+		-933,
+		-338,
+		-933,
+		-312,
+		-953,
+		-312,
+		-955,
+		-314
+	],
+	"hero_krannert": [
+		379.8,
+		-57.8,
+		300,
+		-80,
+		304,
+		-143,
+		368,
+		-159,
+		408,
+		-159,
+		460,
+		-143,
+		468,
+		-82,
+		468,
+		-33,
+		460,
+		30,
+		400,
+		44,
+		375,
+		44,
+		304,
+		30,
+		300,
+		-32
+	],
+	"hero_lclb": [
+		87.4,
+		135.4,
+		49,
+		161,
+		52,
+		118,
+		73,
+		103,
+		82,
+		102,
+		130,
+		117,
+		131,
+		159,
+		124,
+		160,
+		53,
+		162
+	],
+	"hero_legends": [
+		-340.7,
+		-339.8,
+		-349,
+		-361,
+		-348,
+		-366,
+		-341,
+		-370,
+		-334,
+		-366,
+		-333,
+		-319,
+		-348,
+		-318,
+		-349,
+		-319
+	],
+	"hero_lincoln_hall": [
+		-83.7,
+		98.8,
+		-124,
+		99,
+		-116,
+		62,
+		-67,
+		51,
+		-63,
+		51,
+		-52,
+		61,
+		-38,
+		84,
+		-36,
+		114,
+		-51,
+		135,
+		-61,
+		139,
+		-66,
+		139,
+		-115,
+		136
+	],
+	"hero_main_library": [
+		-152.4,
+		308.7,
+		-217,
+		312,
+		-215,
+		292,
+		-178,
+		264,
+		-138,
+		260,
+		-84,
+		261,
+		-84,
+		360,
+		-141,
+		360,
+		-183,
+		354,
+		-215,
+		328
+	],
+	"hero_mcdonalds": [
+		-221.5,
+		-325.6,
+		-227,
+		-332,
+		-192,
+		-333,
+		-189,
+		-332,
+		-188,
+		-320,
+		-222,
+		-319,
+		-225,
+		-319,
+		-227,
+		-320
+	],
+	"hero_mcfarland": [
+		.8,
+		518.5,
+		-10,
+		509,
+		-2,
+		501,
+		3,
+		501,
+		11,
+		510,
+		11,
+		526,
+		3,
+		534,
+		-2,
+		534,
+		-10,
+		526
+	],
+	"hero_memorial_stadium": [
+		-747,
+		914.4,
+		-856,
+		866,
+		-855,
+		831,
+		-813,
+		817,
+		-788,
+		812,
+		-668,
+		809,
+		-651,
+		810,
+		-644,
+		858,
+		-642,
+		961,
+		-649,
+		994,
+		-705,
+		1023,
+		-734,
+		1028,
+		-785,
+		1024,
+		-852,
+		995,
+		-854,
+		955
+	],
+	"hero_mia_zas": [
+		-172.8,
+		-293.5,
+		-176,
+		-302,
+		-170,
+		-302,
+		-169,
+		-301,
+		-169,
+		-284,
+		-176,
+		-284
+	],
+	"hero_murphys": [
+		-248.4,
+		-321.3,
+		-265,
+		-323,
+		-256,
+		-343,
+		-248,
+		-349,
+		-244,
+		-349,
+		-234,
+		-342,
+		-233,
+		-320,
+		-234,
+		-318,
+		-265,
+		-318
+	],
+	"hero_natural_history": [
+		99.8,
+		-221.2,
+		66,
+		-221,
+		79,
+		-263,
+		95,
+		-267,
+		105,
+		-267,
+		121,
+		-263,
+		129,
+		-247,
+		129,
+		-234,
+		123,
+		-179,
+		99,
+		-173,
+		92,
+		-173,
+		80,
+		-178,
+		66,
+		-209
+	],
+	"hero_noodles": [
+		-287.1,
+		-328.7,
+		-293,
+		-341,
+		-284,
+		-346,
+		-283,
+		-345,
+		-282,
+		-324,
+		-288,
+		-318,
+		-292,
+		-319,
+		-293,
+		-320
+	],
+	"hero_noyes": [
+		94.6,
+		-103.8,
+		50,
+		-110,
+		62,
+		-140,
+		72,
+		-147,
+		113,
+		-147,
+		126,
+		-140,
+		128,
+		-102,
+		126,
+		-68,
+		113,
+		-62,
+		72,
+		-62,
+		62,
+		-68,
+		50,
+		-98
+	],
+	"hero_observatory": [
+		97.7,
+		257.1,
+		78,
+		251,
+		80,
+		248,
+		95,
+		242,
+		115,
+		245,
+		117,
+		266,
+		115,
+		270,
+		103,
+		270,
+		80,
+		262
+	],
+	"hero_psychology": [
+		-234.9,
+		2.6,
+		-259,
+		-14,
+		-257,
+		-41,
+		-228,
+		-43,
+		-216,
+		-42,
+		-214,
+		25,
+		-242,
+		27,
+		-255,
+		25,
+		-258,
+		13
+	],
+	"hero_round_barns": [
+		200.4,
+		1506.8,
+		187,
+		1491,
+		200,
+		1488,
+		317,
+		1478,
+		325,
+		1501,
+		325,
+		1508,
+		319,
+		1514,
+		262,
+		1534,
+		260,
+		1534,
+		193,
+		1520,
+		187,
+		1514
+	],
+	"hero_siebel_cs": [
+		203.1,
+		-725.2,
+		140,
+		-710,
+		146,
+		-759,
+		148,
+		-770,
+		254,
+		-771,
+		261,
+		-716,
+		254,
+		-682,
+		243,
+		-680,
+		140,
+		-682
+	],
+	"hero_siebel_design": [
+		-449.6,
+		530.3,
+		-511,
+		507,
+		-495,
+		498,
+		-437,
+		498,
+		-399,
+		508,
+		-396,
+		514,
+		-394,
+		540,
+		-408,
+		556,
+		-490,
+		559,
+		-499,
+		559,
+		-506,
+		554,
+		-511,
+		527
+	],
+	"hero_smith_hall": [
+		92.8,
+		198.3,
+		60,
+		186,
+		76,
+		178,
+		116,
+		174,
+		124,
+		175,
+		129,
+		192,
+		129,
+		205,
+		124,
+		221,
+		121,
+		226,
+		109,
+		225,
+		76,
+		219,
+		60,
+		208
+	],
+	"hero_spurlock": [
+		546.9,
+		-13.9,
+		522,
+		-3,
+		523,
+		-17,
+		534,
+		-37,
+		540,
+		-44,
+		564,
+		-44,
+		572,
+		-27,
+		572,
+		0,
+		548,
+		17,
+		529,
+		17
+	],
+	"hero_state_farm_center": [
+		-742.2,
+		1244.6,
+		-845,
+		1232,
+		-790,
+		1193,
+		-757,
+		1178,
+		-727,
+		1178,
+		-694,
+		1193,
+		-664,
+		1216,
+		-642,
+		1244,
+		-642,
+		1254,
+		-664,
+		1281,
+		-693,
+		1304,
+		-727,
+		1319,
+		-757,
+		1319,
+		-798,
+		1299,
+		-845,
+		1264
+	],
+	"hero_taco_bell": [
+		-363,
+		-340,
+		-371,
+		-361,
+		-369,
+		-364,
+		-361,
+		-366,
+		-356,
+		-364,
+		-355,
+		-361,
+		-355,
+		-320,
+		-365,
+		-318,
+		-371,
+		-319
+	],
+	"hero_target": [
+		-252.7,
+		-283.2,
+		-264,
+		-286,
+		-263,
+		-299,
+		-262,
+		-300,
+		-244,
+		-302,
+		-243,
+		-298,
+		-242,
+		-263,
+		-262,
+		-262,
+		-264,
+		-263
+	],
+	"hero_the_dean": [
+		-246.9,
+		-261.5,
+		-264,
+		-301,
+		-242,
+		-300,
+		-232,
+		-276,
+		-231,
+		-269,
+		-231,
+		-223,
+		-245,
+		-222,
+		-262,
+		-225,
+		-263,
+		-226
+	],
+	"hero_tower_at_third": [
+		-653.4,
+		-201.7,
+		-688,
+		-218,
+		-654,
+		-224,
+		-651,
+		-223,
+		-638,
+		-213,
+		-634,
+		-202,
+		-638,
+		-191,
+		-644,
+		-181,
+		-688,
+		-180
+	],
+	"hero_underground_library": [
+		2.5,
+		310,
+		-41,
+		293,
+		-39,
+		277,
+		-19,
+		269,
+		22,
+		269,
+		34,
+		277,
+		42,
+		296,
+		41,
+		323,
+		34,
+		343,
+		22,
+		350,
+		-19,
+		350,
+		-39,
+		343,
+		-41,
+		326
+	],
+	"hero_uni_high": [
+		165.3,
+		-625.9,
+		153,
+		-629,
+		154,
+		-646,
+		157,
+		-653,
+		163,
+		-658,
+		167,
+		-658,
+		173,
+		-654,
+		175,
+		-648,
+		175,
+		-603,
+		174,
+		-599,
+		168,
+		-594,
+		163,
+		-594,
+		157,
+		-599,
+		154,
+		-603
+	],
+	"hero_vinnys": [
+		-1091,
+		-335,
+		-1100,
+		-325,
+		-1096,
+		-344,
+		-1087,
+		-345,
+		-1085,
+		-344,
+		-1083,
+		-326,
+		-1084,
+		-324,
+		-1092,
+		-322,
+		-1096,
+		-322
+	],
+	"hero_virginia_theater": [
+		-1563.9,
+		-1054.7,
+		-1585,
+		-1074,
+		-1566,
+		-1079,
+		-1549,
+		-1078,
+		-1542,
+		-1075,
+		-1541,
+		-1072,
+		-1542,
+		-1038,
+		-1543,
+		-1035,
+		-1582,
+		-1035,
+		-1585,
+		-1060
+	],
+	"hero_watsons_neil": [
+		-1424,
+		-1137,
+		-1444,
+		-1136,
+		-1442,
+		-1140,
+		-1418,
+		-1143,
+		-1406,
+		-1143,
+		-1404,
+		-1141,
+		-1403,
+		-1135,
+		-1404,
+		-1133,
+		-1442,
+		-1134
+	],
+	"hero_wesley": [
+		193.7,
+		-261,
+		159,
+		-280,
+		164,
+		-292,
+		172,
+		-294,
+		188,
+		-292,
+		226,
+		-280,
+		227,
+		-267,
+		182,
+		-235,
+		169,
+		-235,
+		162,
+		-242,
+		159,
+		-249
+	],
+	"hero_wymer": [
+		-395,
+		440.3,
+		-414,
+		412,
+		-389,
+		400,
+		-376,
+		400,
+		-372,
+		455,
+		-372,
+		465,
+		-375,
+		472,
+		-380,
+		479,
+		-386,
+		482,
+		-414,
+		477
+	],
+	"ihotel": [
+		-817.4,
+		1535.4,
+		-912,
+		1502,
+		-833,
+		1476,
+		-826,
+		1476,
+		-733,
+		1534,
+		-725,
+		1565,
+		-788,
+		1582,
+		-894,
+		1582,
+		-904,
+		1565,
+		-907,
+		1557
+	],
+	"lake_house": [
+		1454.2,
+		-1197.4,
+		1445,
+		-1210,
+		1453,
+		-1214,
+		1460,
+		-1212,
+		1463,
+		-1206,
+		1465,
+		-1190,
+		1464,
+		-1184,
+		1454,
+		-1186,
+		1449,
+		-1192
+	],
+	"lar_lounge": [
+		609,
+		373.4,
+		591,
+		364,
+		610,
+		357,
+		623,
+		354,
+		627,
+		355,
+		628,
+		372,
+		627,
+		392,
+		610,
+		391,
+		591,
+		383
+	],
+	"lofts_54": [
+		-1084.9,
+		68.7,
+		-1104,
+		44,
+		-1066,
+		44,
+		-1064,
+		57,
+		-1064,
+		75,
+		-1066,
+		93,
+		-1102,
+		93,
+		-1104,
+		58
+	],
+	"morrow_plots": [
+		90.9,
+		317.8,
+		61,
+		279,
+		63,
+		278,
+		120,
+		278,
+		121,
+		280,
+		121,
+		356,
+		117,
+		358,
+		61,
+		358
+	],
+	"ncsa": [
+		187.3,
+		-813.5,
+		144,
+		-837,
+		198,
+		-838,
+		229,
+		-838,
+		230,
+		-803,
+		169,
+		-789,
+		145,
+		-789
+	],
+	"neil_abbott_plant": [
+		-1271.1,
+		308.3,
+		-1332,
+		360,
+		-1320,
+		286,
+		-1306,
+		244,
+		-1304,
+		243,
+		-1249,
+		240,
+		-1238,
+		243,
+		-1237,
+		260,
+		-1236,
+		337,
+		-1236,
+		362,
+		-1253,
+		374,
+		-1274,
+		374,
+		-1330,
+		370
+	],
+	"neil_champaign_library": [
+		-1595.1,
+		-420.8,
+		-1642,
+		-425,
+		-1639,
+		-449,
+		-1577,
+		-449,
+		-1553,
+		-427,
+		-1550,
+		-416,
+		-1550,
+		-404,
+		-1552,
+		-402,
+		-1577,
+		-388,
+		-1614,
+		-388,
+		-1641,
+		-392
+	],
+	"neil_ncsa_petascale": [
+		-1264.5,
+		1359.2,
+		-1284,
+		1305,
+		-1245,
+		1304,
+		-1240,
+		1402,
+		-1241,
+		1418,
+		-1255,
+		1418,
+		-1284,
+		1414
+	],
+	"neil_thirty_two_green": [
+		-1156.1,
+		-332.8,
+		-1186,
+		-355,
+		-1126,
+		-355,
+		-1126,
+		-322,
+		-1127,
+		-310,
+		-1185,
+		-310,
+		-1186,
+		-322
+	],
+	"old_sipyard": [
+		1540,
+		-578.5,
+		1535,
+		-594,
+		1541,
+		-594,
+		1542,
+		-561,
+		1541,
+		-560,
+		1536,
+		-560
+	],
+	"orpheum_champaign": [
+		-1308.7,
+		-1331.6,
+		-1339,
+		-1332,
+		-1330,
+		-1349,
+		-1295,
+		-1339,
+		-1282,
+		-1332,
+		-1288,
+		-1314,
+		-1292,
+		-1314,
+		-1301,
+		-1316,
+		-1336,
+		-1327
+	],
+	"residence_halls_alpha_tau_omega": [
+		403,
+		822.7,
+		378,
+		808,
+		402,
+		801,
+		411,
+		802,
+		419,
+		808,
+		419,
+		815,
+		410,
+		839,
+		390,
+		839,
+		378,
+		826
+	],
+	"residence_halls_gregory_102": [
+		-931.4,
+		361,
+		-961,
+		356,
+		-902,
+		356,
+		-902,
+		367,
+		-961,
+		367
+	],
+	"residence_halls_illini_grove_shelter": [
+		602.6,
+		721.3,
+		597,
+		716,
+		608,
+		716,
+		608,
+		729,
+		598,
+		729
+	],
+	"sidney_lu_meb": [
+		210.6,
+		-389.2,
+		158,
+		-421,
+		201,
+		-422,
+		262,
+		-382,
+		264,
+		-372,
+		264,
+		-355,
+		246,
+		-354,
+		165,
+		-356,
+		162,
+		-357,
+		159,
+		-388
+	],
+	"sigma_alpha_epsilon": [
+		-723,
+		-17.1,
+		-735,
+		-18,
+		-734,
+		-26,
+		-724,
+		-33,
+		-722,
+		-33,
+		-712,
+		-26,
+		-711,
+		-18,
+		-717,
+		-4,
+		-729,
+		-4
+	],
+	"st_johns_chapel": [
+		-242.2,
+		192.1,
+		-253,
+		177,
+		-248,
+		172,
+		-236,
+		172,
+		-232,
+		178,
+		-231,
+		209,
+		-237,
+		217,
+		-247,
+		217,
+		-252,
+		209
+	],
+	"st_patrick_urbana": [
+		873.5,
+		-798.3,
+		844,
+		-782,
+		845,
+		-815,
+		846,
+		-816,
+		863,
+		-815,
+		892,
+		-808,
+		899,
+		-805,
+		904,
+		-800,
+		904,
+		-797,
+		898,
+		-790,
+		855,
+		-778,
+		846,
+		-779
+	],
+	"swanlund": [
+		-241.9,
+		-147.6,
+		-254,
+		-160,
+		-230,
+		-160,
+		-229,
+		-138,
+		-236,
+		-137,
+		-254,
+		-137
+	],
+	"talbot_lab": [
+		-91.8,
+		-482.3,
+		-128,
+		-488,
+		-124,
+		-515,
+		-59,
+		-515,
+		-57,
+		-496,
+		-56,
+		-483,
+		-59,
+		-457,
+		-64,
+		-448,
+		-73,
+		-449,
+		-124,
+		-457,
+		-128,
+		-483
+	],
+	"unitarian_universalist_urbana": [
+		1349.3,
+		-326.2,
+		1324,
+		-323,
+		1328,
+		-341,
+		1334,
+		-342,
+		1371,
+		-337,
+		1373,
+		-331,
+		1373,
+		-317,
+		1369,
+		-311,
+		1339,
+		-311,
+		1325,
+		-312
+	],
+	"urbana_first_methodist": [
+		1597.6,
+		-313.7,
+		1574,
+		-323,
+		1575,
+		-324,
+		1608,
+		-346,
+		1622,
+		-346,
+		1622,
+		-282,
+		1621,
+		-281,
+		1606,
+		-281,
+		1574,
+		-309
+	],
+	"urbana_free_library": [
+		1510.6,
+		-423,
+		1474,
+		-439,
+		1544,
+		-440,
+		1547,
+		-438,
+		1548,
+		-423,
+		1547,
+		-413,
+		1526,
+		-400,
+		1520,
+		-399,
+		1474,
+		-409
+	]
+};
+const WAS = {
+	"athletics_bielfeldt": [43.2],
+	"athletics_demirjian": [
+		47.2,
+		-142,
+		1350,
+		-114,
+		1368,
+		-127,
+		1414
+	],
+	"athletics_irwin": [68.6],
+	"burnham_310": [51.5],
+	"c7_garage": [32.6],
+	"campus_circle": [
+		95.8,
+		458,
+		-1005,
+		458,
+		-1005
+	],
+	"campustown_north_bay_court": [30.1],
+	"campustown_north_red_hoods": [27],
+	"campustown_north_wolfe_school": [
+		21.1,
+		-509,
+		-424,
+		-509,
+		-424
+	],
+	"carle_north": [
+		121.5,
+		992,
+		-1048,
+		1030,
+		-1073
+	],
+	"carle_pavilion": [10],
+	"cattle_bank": [
+		7.2,
+		-975,
+		-996,
+		-975,
+		-996
+	],
+	"champaign_city_building": [
+		52.4,
+		-1355,
+		-992,
+		-1355,
+		-992
+	],
+	"chateau_east": [14.3],
+	"chateau_west": [15.8],
+	"christ_scientist_church": [
+		15.8,
+		1184,
+		15,
+		1192,
+		42
+	],
+	"csl": [
+		41.5,
+		23,
+		-826,
+		23,
+		-826
+	],
+	"delta_upsilon": [17.2],
+	"demirjian_golf": [57.2],
+	"europa_house_north": [18.6],
+	"fiesta_cafe": [15.8],
+	"hampton_inn": [
+		39.5,
+		200,
+		-1032,
+		200,
+		-1032
+	],
+	"hero_alma_mater": [
+		0,
+		-102,
+		-269,
+		-102,
+		-268
+	],
+	"hero_altgeld": [
+		39,
+		-119,
+		-227,
+		-101,
+		-231,
+		-90,
+		-227,
+		-79,
+		-216,
+		-78,
+		-213,
+		-79,
+		-185,
+		-91,
+		-172,
+		-102,
+		-172,
+		-115,
+		-174,
+		-116,
+		-181,
+		-119,
+		-216
+	],
+	"hero_alumni_center": [
+		30,
+		583,
+		-64,
+		618,
+		-84,
+		621,
+		-85,
+		628,
+		-85,
+		647,
+		-66,
+		649,
+		-60,
+		632,
+		-38,
+		626,
+		-32,
+		620,
+		-32,
+		587,
+		-60
+	],
+	"hero_arc": [
+		114,
+		-854,
+		752,
+		-846,
+		734,
+		-832,
+		712,
+		-814,
+		693,
+		-811,
+		690,
+		-803,
+		687,
+		-759,
+		680,
+		-747,
+		680,
+		-683,
+		685,
+		-651,
+		693,
+		-651,
+		758,
+		-652,
+		783,
+		-669,
+		798,
+		-694,
+		802,
+		-836,
+		802,
+		-854,
+		786
+	],
+	"hero_armory": [
+		85,
+		-478,
+		304,
+		-471,
+		269,
+		-469,
+		261,
+		-342,
+		260,
+		-333,
+		281,
+		-332,
+		303,
+		-332,
+		328,
+		-342,
+		347,
+		-468,
+		348,
+		-470,
+		340
+	],
+	"hero_beckman": [
+		83,
+		-100,
+		-899,
+		-99,
+		-915,
+		-98,
+		-918,
+		-67,
+		-945,
+		-26,
+		-947,
+		-12,
+		-947,
+		28,
+		-946,
+		42,
+		-944,
+		55,
+		-938,
+		72,
+		-929,
+		74,
+		-923,
+		-1,
+		-858,
+		-22,
+		-858,
+		-93,
+		-889,
+		-99,
+		-893
+	],
+	"hero_bif": [
+		61,
+		-357,
+		416,
+		-355,
+		395,
+		-347,
+		390,
+		-327,
+		389,
+		-291,
+		391,
+		-281,
+		395,
+		-280,
+		397,
+		-276,
+		406,
+		-276,
+		424,
+		-280,
+		466,
+		-286,
+		475,
+		-348,
+		471,
+		-357,
+		467
+	],
+	"hero_black_dog": [
+		31,
+		-1128,
+		-1135,
+		-1125,
+		-1150,
+		-1122,
+		-1159,
+		-1108,
+		-1193,
+		-1104,
+		-1200,
+		-1100,
+		-1192,
+		-1098,
+		-1184,
+		-1097,
+		-1177,
+		-1101,
+		-1166,
+		-1116,
+		-1132,
+		-1122,
+		-1125
+	],
+	"hero_brewlab": [
+		101,
+		-406,
+		-348,
+		-405,
+		-354,
+		-396,
+		-352,
+		-397,
+		-349,
+		-400,
+		-344,
+		-406,
+		-344
+	],
+	"hero_busey_hall": [
+		33,
+		365,
+		215,
+		367,
+		198,
+		375,
+		190,
+		389,
+		190,
+		400,
+		191,
+		417,
+		198,
+		405,
+		213,
+		396,
+		216
+	],
+	"hero_caffe_paradiso": [
+		19,
+		637,
+		215,
+		654,
+		187,
+		664,
+		183,
+		670,
+		194,
+		672,
+		199,
+		670,
+		217,
+		646,
+		217
+	],
+	"hero_chipotle": [
+		0,
+		-299,
+		-330,
+		-297,
+		-337,
+		-296,
+		-337,
+		-296,
+		-319,
+		-298,
+		-320
+	],
+	"hero_cif": [
+		42,
+		-126,
+		-558,
+		-120,
+		-567,
+		-92,
+		-568,
+		-59,
+		-567,
+		-55,
+		-549,
+		-63,
+		-538,
+		-70,
+		-533,
+		-100,
+		-533,
+		-118,
+		-537,
+		-126,
+		-549
+	],
+	"hero_davenport": [
+		57,
+		55,
+		11,
+		56,
+		-1,
+		57,
+		-2,
+		88,
+		-23,
+		103,
+		-21,
+		113,
+		15,
+		116,
+		26,
+		116,
+		35,
+		115,
+		51,
+		103,
+		88,
+		95,
+		91,
+		56,
+		70,
+		55,
+		35
+	],
+	"hero_david_kinley": [
+		49,
+		-116,
+		427,
+		-115,
+		424,
+		-106,
+		402,
+		-101,
+		391,
+		-93,
+		389,
+		-87,
+		391,
+		-85,
+		438,
+		-87,
+		469,
+		-89,
+		472,
+		-93,
+		473,
+		-101,
+		473,
+		-116,
+		438
+	],
+	"hero_dunkin": [
+		10,
+		-242,
+		-300,
+		-235,
+		-302,
+		-232,
+		-302,
+		-232,
+		-300,
+		-234,
+		-278,
+		-240,
+		-278,
+		-241,
+		-287
+	],
+	"hero_eceb": [
+		54,
+		-136,
+		-779,
+		-135,
+		-819,
+		-130,
+		-858,
+		-120,
+		-861,
+		-55,
+		-861,
+		-48,
+		-859,
+		-43,
+		-854,
+		-36,
+		-816,
+		-40,
+		-775,
+		-101,
+		-775,
+		-122,
+		-777
+	],
+	"hero_engineering_hall": [
+		38,
+		-22,
+		-358,
+		-13,
+		-375,
+		15,
+		-392,
+		24,
+		-392,
+		53,
+		-374,
+		51,
+		-358,
+		48,
+		-352,
+		5,
+		-352
+	],
+	"hero_english_building": [
+		41,
+		-112,
+		-23,
+		-104,
+		-33,
+		-93,
+		-37,
+		-70,
+		-39,
+		-65,
+		-39,
+		-51,
+		-33,
+		-46,
+		-10,
+		-52,
+		8,
+		-65,
+		23,
+		-89,
+		22,
+		-99,
+		20,
+		-109,
+		17
+	],
+	"hero_everitt": [
+		40,
+		-123,
+		-364,
+		-122,
+		-395,
+		-117,
+		-403,
+		-98,
+		-404,
+		-90,
+		-404,
+		-63,
+		-403,
+		-62,
+		-402,
+		-57,
+		-394,
+		-56,
+		-389,
+		-56,
+		-364,
+		-65,
+		-355,
+		-77,
+		-351,
+		-105,
+		-351
+	],
+	"hero_foellinger": [
+		40,
+		-33,
+		209,
+		-32,
+		170,
+		-18,
+		134,
+		-11,
+		128,
+		-4,
+		126,
+		6,
+		124,
+		19,
+		132,
+		21,
+		134,
+		22,
+		154,
+		19,
+		180,
+		18,
+		187,
+		17,
+		192,
+		16,
+		195,
+		13,
+		199,
+		-27,
+		218
+	],
+	"hero_funk_library": [
+		22,
+		156,
+		518,
+		158,
+		507,
+		164,
+		502,
+		168,
+		501,
+		177,
+		499,
+		190,
+		504,
+		194,
+		508,
+		204,
+		519,
+		210,
+		526,
+		213,
+		535,
+		182,
+		537,
+		169,
+		535,
+		164,
+		534,
+		158,
+		529
+	],
+	"hero_gameday": [
+		13,
+		-297,
+		-285,
+		-295,
+		-294,
+		-292,
+		-301,
+		-290,
+		-301,
+		-283,
+		-298,
+		-283,
+		-290,
+		-284,
+		-284,
+		-285,
+		-283,
+		-292,
+		-282,
+		-294,
+		-283
+	],
+	"hero_grainger": [
+		52,
+		-23,
+		-541,
+		-22,
+		-551,
+		-19,
+		-561,
+		-18,
+		-564,
+		22,
+		-565,
+		34,
+		-565,
+		69,
+		-562,
+		77,
+		-561,
+		79,
+		-548,
+		71,
+		-531,
+		65,
+		-531,
+		-10,
+		-532,
+		-17,
+		-533,
+		-19,
+		-534
+	],
+	"hero_gregory_hall": [
+		41,
+		-113,
+		203,
+		-112,
+		199,
+		-103,
+		191,
+		-76,
+		185,
+		-41,
+		189,
+		-40,
+		207,
+		-41,
+		213,
+		-59,
+		221,
+		-73,
+		226,
+		-83,
+		226,
+		-113,
+		224
+	],
+	"hero_harker_hall": [
+		10,
+		32,
+		-194,
+		41,
+		-208,
+		45,
+		-209,
+		50,
+		-209,
+		54,
+		-201,
+		67,
+		-156,
+		58,
+		-154,
+		41,
+		-154,
+		40,
+		-157
+	],
+	"hero_henry_admin": [
+		30,
+		-122,
+		-118,
+		-103,
+		-124,
+		-68,
+		-128,
+		-59,
+		-119,
+		-47,
+		-104,
+		-59,
+		-76,
+		-66,
+		-69,
+		-107,
+		-68,
+		-122,
+		-75
+	],
+	"hero_huff_hall": [
+		55,
+		-510,
+		437,
+		-502,
+		399,
+		-500,
+		396,
+		-486,
+		391,
+		-476,
+		391,
+		-456,
+		392,
+		-444,
+		397,
+		-443,
+		399,
+		-440,
+		472,
+		-447,
+		480,
+		-462,
+		482,
+		-483,
+		482,
+		-500,
+		480,
+		-505,
+		472
+	],
+	"hero_ice_arena": [
+		43,
+		-484,
+		187,
+		-483,
+		185,
+		-467,
+		157,
+		-465,
+		155,
+		-457,
+		150,
+		-437,
+		151,
+		-426,
+		155,
+		-424,
+		157,
+		-424,
+		199,
+		-426,
+		211,
+		-440,
+		213,
+		-473,
+		217,
+		-481,
+		217
+	],
+	"hero_igb": [
+		44,
+		170,
+		332,
+		193,
+		261,
+		203,
+		249,
+		214,
+		249,
+		226,
+		286,
+		227,
+		302,
+		227,
+		339,
+		225,
+		342,
+		209,
+		353,
+		172,
+		353,
+		170,
+		343
+	],
+	"hero_ikenberry": [
+		68,
+		-738,
+		435,
+		-737,
+		397,
+		-725,
+		392,
+		-632,
+		384,
+		-624,
+		390,
+		-623,
+		402,
+		-623,
+		452,
+		-624,
+		461,
+		-626,
+		465,
+		-696,
+		469,
+		-712,
+		468,
+		-727,
+		457,
+		-734,
+		446,
+		-738,
+		437
+	],
+	"hero_illini_pantry": [
+		102,
+		-264,
+		-400,
+		-250,
+		-400,
+		-246,
+		-395,
+		-246,
+		-391,
+		-264,
+		-388
+	],
+	"hero_illini_tower": [
+		33,
+		-468,
+		104,
+		-465,
+		91,
+		-458,
+		90,
+		-443,
+		89,
+		-432,
+		90,
+		-426,
+		91,
+		-421,
+		118,
+		-421,
+		131,
+		-429,
+		136,
+		-444,
+		145,
+		-459,
+		136,
+		-468,
+		121
+	],
+	"hero_illini_union": [
+		70,
+		-50,
+		-244,
+		-39,
+		-259,
+		-37,
+		-261,
+		-19,
+		-263,
+		13,
+		-263,
+		33,
+		-262,
+		37,
+		-260,
+		42,
+		-248,
+		42,
+		-245,
+		23,
+		-166,
+		19,
+		-161,
+		11,
+		-153,
+		-5,
+		-153,
+		-29,
+		-157,
+		-38,
+		-159,
+		-41,
+		-173
+	],
+	"hero_illinois_terminal": [
+		37,
+		-1208,
+		-903,
+		-1205,
+		-924,
+		-1203,
+		-931,
+		-1192,
+		-950,
+		-1189,
+		-951,
+		-1178,
+		-949,
+		-1173,
+		-945,
+		-1171,
+		-936,
+		-1168,
+		-904,
+		-1168,
+		-903,
+		-1195,
+		-890,
+		-1205,
+		-893
+	],
+	"hero_japan_house": [
+		0,
+		780,
+		1623,
+		782,
+		1615,
+		793,
+		1626,
+		801,
+		1641,
+		797,
+		1649,
+		792,
+		1648,
+		782,
+		1636,
+		780,
+		1627
+	],
+	"hero_jupiters": [
+		15,
+		-1216,
+		-1139,
+		-1205,
+		-1172,
+		-1199,
+		-1171,
+		-1198,
+		-1170,
+		-1197,
+		-1168,
+		-1197,
+		-1167,
+		-1207,
+		-1136,
+		-1210,
+		-1135,
+		-1211,
+		-1135,
+		-1216,
+		-1138
+	],
+	"hero_kams": [
+		17,
+		-952,
+		-336,
+		-949,
+		-339,
+		-938,
+		-339,
+		-933,
+		-329,
+		-937,
+		-313,
+		-941,
+		-312,
+		-951,
+		-313,
+		-952,
+		-326
+	],
+	"hero_krannert": [
+		105,
+		303,
+		-67,
+		317,
+		-100,
+		327,
+		-111,
+		374,
+		-152,
+		400,
+		-152,
+		435,
+		-131,
+		462,
+		-112,
+		462,
+		-45,
+		448,
+		6,
+		434,
+		16,
+		393,
+		37,
+		380,
+		37,
+		328,
+		14,
+		314,
+		1,
+		303,
+		-44
+	],
+	"hero_lclb": [
+		29,
+		51,
+		161,
+		53,
+		127,
+		76,
+		108,
+		81,
+		104,
+		120,
+		124,
+		130,
+		139,
+		130,
+		151,
+		121,
+		155,
+		102,
+		163,
+		51,
+		163
+	],
+	"hero_legends": [
+		0,
+		-344,
+		-361,
+		-342,
+		-369,
+		-335,
+		-361,
+		-334,
+		-357,
+		-333,
+		-321,
+		-336,
+		-319,
+		-343,
+		-319,
+		-344,
+		-320
+	],
+	"hero_lincoln_hall": [
+		49,
+		-116,
+		90,
+		-115,
+		72,
+		-113,
+		64,
+		-100,
+		63,
+		-55,
+		63,
+		-53,
+		72,
+		-52,
+		88,
+		-52,
+		114,
+		-54,
+		131,
+		-59,
+		132,
+		-72,
+		134,
+		-102,
+		135,
+		-112,
+		135,
+		-114,
+		133,
+		-116,
+		104
+	],
+	"hero_main_library": [
+		77,
+		-216,
+		310,
+		-215,
+		304,
+		-178,
+		274,
+		-168,
+		268,
+		-160,
+		265,
+		-135,
+		263,
+		-85,
+		261,
+		-85,
+		359,
+		-146,
+		359,
+		-169,
+		354,
+		-215,
+		325
+	],
+	"hero_mcdonalds": [
+		29,
+		-226,
+		-321,
+		-225,
+		-327,
+		-219,
+		-329,
+		-191,
+		-329,
+		-191,
+		-321,
+		-200,
+		-320,
+		-219,
+		-319,
+		-226,
+		-320
+	],
+	"hero_mcfarland": [
+		0,
+		-4,
+		505,
+		5,
+		506,
+		6,
+		517,
+		3,
+		530,
+		-4,
+		528
+	],
+	"hero_memorial_stadium": [
+		142,
+		-846,
+		857,
+		-844,
+		839,
+		-842,
+		829,
+		-810,
+		819,
+		-781,
+		812,
+		-726,
+		811,
+		-658,
+		810,
+		-653,
+		817,
+		-650,
+		854,
+		-649,
+		888,
+		-648,
+		946,
+		-648,
+		967,
+		-650,
+		984,
+		-662,
+		994,
+		-715,
+		1024,
+		-745,
+		1026,
+		-753,
+		1026,
+		-827,
+		997,
+		-842,
+		987,
+		-844,
+		968,
+		-845,
+		920
+	],
+	"hero_mia_zas": [
+		0,
+		-176,
+		-301,
+		-175,
+		-302,
+		-173,
+		-302,
+		-173,
+		-287,
+		-176,
+		-295
+	],
+	"hero_murphys": [
+		106,
+		-263,
+		-321,
+		-249,
+		-341,
+		-237,
+		-336,
+		-234,
+		-320,
+		-235,
+		-318,
+		-255,
+		-318,
+		-260,
+		-319
+	],
+	"hero_natural_history": [
+		47,
+		72,
+		-210,
+		79,
+		-257,
+		87,
+		-262,
+		103,
+		-262,
+		117,
+		-258,
+		122,
+		-248,
+		124,
+		-224,
+		124,
+		-220,
+		123,
+		-199,
+		117,
+		-183,
+		113,
+		-179,
+		96,
+		-176,
+		91,
+		-179,
+		80,
+		-190
+	],
+	"hero_noodles": [
+		104,
+		-291,
+		-339,
+		-284,
+		-341,
+		-284,
+		-324,
+		-285,
+		-322,
+		-288,
+		-319,
+		-290,
+		-319,
+		-291,
+		-320
+	],
+	"hero_noyes": [
+		47,
+		60,
+		-104,
+		63,
+		-132,
+		73,
+		-140,
+		112,
+		-140,
+		120,
+		-132,
+		127,
+		-104,
+		113,
+		-76,
+		112,
+		-75,
+		98,
+		-69,
+		73,
+		-68,
+		63,
+		-76
+	],
+	"hero_observatory": [
+		6,
+		79,
+		252,
+		88,
+		249,
+		105,
+		249,
+		115,
+		252,
+		116,
+		265,
+		113,
+		265,
+		92,
+		263,
+		88,
+		260
+	],
+	"hero_psychology": [
+		46,
+		-256,
+		-37,
+		-219,
+		-39,
+		-216,
+		-23,
+		-215,
+		0,
+		-215,
+		11,
+		-216,
+		18,
+		-221,
+		22,
+		-228,
+		25,
+		-240,
+		25,
+		-247,
+		20,
+		-255,
+		12,
+		-256,
+		-15
+	],
+	"hero_round_barns": [
+		111,
+		187,
+		1502,
+		188,
+		1485,
+		315,
+		1479,
+		322,
+		1492,
+		323,
+		1500,
+		323,
+		1509,
+		316,
+		1513,
+		263,
+		1528,
+		254,
+		1529,
+		189,
+		1520
+	],
+	"hero_siebel_cs": [
+		64,
+		142,
+		-702,
+		149,
+		-745,
+		151,
+		-755,
+		157,
+		-762,
+		254,
+		-754,
+		257,
+		-718,
+		247,
+		-697,
+		236,
+		-686,
+		154,
+		-685,
+		144,
+		-685,
+		142,
+		-701
+	],
+	"hero_siebel_design": [
+		55,
+		-505,
+		510,
+		-468,
+		503,
+		-454,
+		503,
+		-440,
+		504,
+		-425,
+		509,
+		-408,
+		518,
+		-400,
+		524,
+		-404,
+		547,
+		-411,
+		548,
+		-487,
+		551,
+		-501,
+		546
+	],
+	"hero_smith_hall": [
+		22,
+		59,
+		198,
+		63,
+		188,
+		79,
+		181,
+		119,
+		175,
+		129,
+		198,
+		118,
+		225,
+		110,
+		225,
+		80,
+		220
+	],
+	"hero_spurlock": [
+		29,
+		523,
+		-12,
+		534,
+		-37,
+		552,
+		-37,
+		564,
+		-36,
+		567,
+		-13,
+		564,
+		1,
+		552,
+		6,
+		539,
+		9,
+		524,
+		10,
+		523,
+		-7
+	],
+	"hero_state_farm_center": [
+		104,
+		-839,
+		1236,
+		-805,
+		1204,
+		-791,
+		1196,
+		-760,
+		1181,
+		-753,
+		1180,
+		-729,
+		1181,
+		-723,
+		1182,
+		-716,
+		1185,
+		-686,
+		1199,
+		-670,
+		1212,
+		-669,
+		1213,
+		-660,
+		1232,
+		-652,
+		1249,
+		-668,
+		1284,
+		-669,
+		1285,
+		-686,
+		1299,
+		-717,
+		1313,
+		-724,
+		1316,
+		-729,
+		1317,
+		-753,
+		1316,
+		-762,
+		1315,
+		-767,
+		1313,
+		-801,
+		1297,
+		-839,
+		1255
+	],
+	"hero_taco_bell": [
+		18,
+		-371,
+		-356,
+		-369,
+		-370,
+		-366,
+		-370,
+		-358,
+		-364,
+		-355,
+		-331,
+		-357,
+		-320,
+		-362,
+		-319,
+		-369,
+		-319,
+		-371,
+		-322
+	],
+	"hero_target": [
+		18,
+		-263,
+		-287,
+		-261,
+		-295,
+		-253,
+		-300,
+		-250,
+		-301,
+		-243,
+		-301,
+		-250,
+		-267,
+		-262,
+		-266,
+		-263,
+		-266
+	],
+	"hero_the_dean": [
+		42,
+		-262,
+		-300,
+		-248,
+		-300,
+		-237,
+		-276,
+		-232,
+		-263,
+		-236,
+		-223,
+		-239,
+		-223,
+		-245,
+		-224,
+		-249,
+		-225,
+		-257,
+		-228,
+		-261,
+		-234,
+		-262,
+		-262
+	],
+	"hero_tower_at_third": [
+		27,
+		-686,
+		-197,
+		-683,
+		-208,
+		-681,
+		-213,
+		-652,
+		-215,
+		-648,
+		-215,
+		-640,
+		-212,
+		-638,
+		-208,
+		-637,
+		-202,
+		-640,
+		-191,
+		-650,
+		-183,
+		-653,
+		-182,
+		-665,
+		-182,
+		-682,
+		-186
+	],
+	"hero_underground_library": [
+		56,
+		-40,
+		301,
+		-32,
+		282,
+		-18,
+		270,
+		20,
+		271,
+		33,
+		283,
+		41,
+		308,
+		38,
+		324,
+		34,
+		339,
+		19,
+		348,
+		-13,
+		346,
+		-25,
+		342,
+		-32,
+		338,
+		-40,
+		328
+	],
+	"hero_uni_high": [
+		33,
+		155,
+		-647,
+		165,
+		-656,
+		174,
+		-651,
+		174,
+		-601,
+		166,
+		-599,
+		165,
+		-599,
+		156,
+		-601,
+		155,
+		-624
+	],
+	"hero_vinnys": [
+		9,
+		-1097,
+		-326,
+		-1091,
+		-344,
+		-1087,
+		-344,
+		-1085,
+		-327,
+		-1085,
+		-325,
+		-1094,
+		-325
+	],
+	"hero_virginia_theater": [
+		29,
+		-1582,
+		-1074,
+		-1561,
+		-1077,
+		-1560,
+		-1077,
+		-1546,
+		-1074,
+		-1543,
+		-1070,
+		-1543,
+		-1047,
+		-1545,
+		-1039,
+		-1579,
+		-1039,
+		-1582,
+		-1051
+	],
+	"hero_watsons_neil": [
+		15,
+		-1443,
+		-1135,
+		-1442,
+		-1137,
+		-1433,
+		-1140,
+		-1416,
+		-1141,
+		-1414,
+		-1141,
+		-1405,
+		-1140,
+		-1404,
+		-1137,
+		-1404,
+		-1134,
+		-1405,
+		-1133,
+		-1442,
+		-1134
+	],
+	"hero_wesley": [
+		38,
+		159,
+		-272,
+		168,
+		-290,
+		178,
+		-291,
+		216,
+		-279,
+		226,
+		-274,
+		225,
+		-271,
+		224,
+		-270,
+		181,
+		-239,
+		173,
+		-238,
+		160,
+		-253
+	],
+	"hero_wymer": [
+		30,
+		-414,
+		431,
+		-412,
+		422,
+		-409,
+		415,
+		-388,
+		400,
+		-381,
+		400,
+		-376,
+		407,
+		-375,
+		456,
+		-378,
+		471,
+		-379,
+		472,
+		-388,
+		478,
+		-404,
+		479,
+		-407,
+		477,
+		-414,
+		447
+	],
+	"ihotel": [
+		104.3,
+		-823,
+		1495,
+		-763,
+		1542
+	],
+	"lake_house": [17.2],
+	"lar_lounge": [26],
+	"lofts_54": [
+		31.2,
+		-1101,
+		69,
+		-1101,
+		69
+	],
+	"morrow_plots": [
+		49.8,
+		63,
+		279,
+		117,
+		279,
+		111,
+		358
+	],
+	"ncsa": [45.3],
+	"neil_abbott_plant": [74.3],
+	"neil_champaign_library": [52.4],
+	"neil_ncsa_petascale": [58.6],
+	"neil_thirty_two_green": [
+		36.3,
+		-1133,
+		-310,
+		-1133,
+		-310
+	],
+	"old_sipyard": [5.8],
+	"orpheum_champaign": [
+		32,
+		-1337,
+		-1331,
+		-1310,
+		-1324
+	],
+	"residence_halls_alpha_tau_omega": [22.2],
+	"residence_halls_gregory_102": [30.2],
+	"residence_halls_illini_grove_shelter": [11.5],
+	"sidney_lu_meb": [
+		62.9,
+		208,
+		-357,
+		208,
+		-357
+	],
+	"sigma_alpha_epsilon": [18.6],
+	"st_johns_chapel": [31.8],
+	"st_patrick_urbana": [37],
+	"swanlund": [29.9],
+	"talbot_lab": [
+		46.6,
+		-59,
+		-485,
+		-59,
+		-485
+	],
+	"unitarian_universalist_urbana": [28.3],
+	"urbana_first_methodist": [
+		39.9,
+		1600,
+		-327,
+		1600,
+		-327
+	],
+	"urbana_free_library": [
+		40,
+		1523,
+		-417,
+		1523,
+		-417
+	]
+};
+// near-walls-shape.js
+/** Metres from its center beyond which a texture spot of a landmark is ignored. */
+const MOST$4 = 150;
+/** Metres beyond its farthest wall that the finest level of a hero reaches. */
+const BEYOND = 90;
+/** Share of the radius of a code-built landmark that its reaches hold. */
+const MARK = .7, 
+/** Farthest reach of a code-built landmark: metres per metre of its size, and the least and most of that part. */
+LOW$1 = 1260, HIGH$1 = 3360;
+/** Share of the estimated radius that a guessed circle takes. */
+const ROUND = .75;
+/** Share of the radius of a texture spot that a guess covers around it, and the directions it is measured in. */
+const SPREAD = .5, DIRS = 32;
+/** Metres a texture spot or the estimated radius must move out before an outline is widened. */
+const GREW = 2;
+/** Most metres an outline is widened. */
+const GROWTH = 60;
+const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+/** Convex hull of flat points, counterclockwise. Fewer than three corners when they lie on one line. */
+function convex(flat) {
+	const p = [];
+	for (let i = 0; i + 1 < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+	p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	if (p.length < 3) return p.flat();
+	const lo = [], up = [];
+	for (const q of p) {
+		while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop();
+		lo.push(q);
+	}
+	for (let i = p.length - 1; i >= 0; i--) {
+		const q = p[i];
+		while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop();
+		up.push(q);
+	}
+	lo.pop();
+	up.pop();
+	return lo.concat(up).flat();
+}
+/** Convex outline of a row [cx, cz, x1, z1, ...], or null when the row is unusable. */
+function outlineOf(row) {
+	if (!Array.isArray(row) || row.length < 8 || row.length % 2) return null;
+	for (const v of row) if (!Number.isFinite(v)) return null;
+	const h = convex(row.slice(2));
+	return h.length >= 6 ? h : null;
+}
+/** Metres from (x, z) to a convex outline of any winding, 0 inside it. Takes outlines of one or two corners. */
+function gapTo(h, x, z) {
+	let best = 1e400, pos = false, neg = false;
+	for (let i = 0, j = h.length - 2; i < h.length; j = i, i += 2) {
+		const ax = h[j], az = h[j + 1], dx = h[i] - ax, dz = h[i + 1] - az, px = x - ax, pz = z - az;
+		const side = dx * pz - dz * px;
+		if (side > 0) pos = true;
+		else if (side < 0) neg = true;
+		const l = dx * dx + dz * dz, t = l > 0 ? Math.max(0, Math.min(1, (px * dx + pz * dz) / l)) : 0;
+		best = Math.min(best, Math.hypot(px - dx * t, pz - dz * t));
+	}
+	return h.length < 6 || pos && neg ? best : 0;
+}
+/** Whether (x, z) lies in a counterclockwise convex outline. */
+function within(h, x, z) {
+	for (let i = 0, j = h.length - 2; i < h.length; j = i, i += 2) if ((h[i] - h[j]) * (z - h[j + 1]) - (h[i + 1] - h[j + 1]) * (x - h[j]) < 0) return false;
+	return true;
+}
+/** Centers of the spots of textures that only this landmark uses, flat. */
+function ownSpots(g, L, users, radii = null) {
+	const out = [], seen = /* @__PURE__ */ new Set();
+	for (const t of g.tex) {
+		if (users.get(t) !== 1) continue;
+		const w = L.textures?.[t]?.where;
+		if (!Array.isArray(w) || !Array.isArray(w[0])) continue;
+		for (const s of w) {
+			if (!Array.isArray(s) || !Number.isFinite(s[0]) || !Number.isFinite(s[2])) continue;
+			if (Math.hypot(s[0] - g.cx, s[2] - g.cz) >= MOST$4) continue;
+			const k = `${s[0]},${s[2]},${s[3]}`;
+			if (seen.has(k)) continue;
+			seen.add(k);
+			out.push(s[0], s[2]);
+			radii?.push(Number.isFinite(s[3]) ? Math.max(0, s[3]) : 0);
+		}
+	}
+	return out;
+}
+/** Whether the baker built this landmark from code. */
+const codeBuilt = (g) => !/^hero_/.test(g.id) && !g.list.some((e) => /^(o:)?h:hero_/.test(e.objects?.[0]?.[0] ?? ""));
+/** Radius of a landmark that its baked reaches tell. */
+function reachRadius(g) {
+	const far = g.far;
+	if (codeBuilt(g) && far >= LOW$1 && far <= 3465) {
+		const r = far < 1288 ? (far - LOW$1) / MARK : far > 3374 ? (far - HIGH$1) / MARK : far / 63.7;
+		return Math.min(MOST$4, Math.max(0, r));
+	}
+	return Math.min(MOST$4, Math.max(0, g.reach - BEYOND));
+}
+/** { shape, r } of a landmark without an outline. `shape` is a convex outline or null. */
+function guess(g, L, users) {
+	const radii = [], spots = ownSpots(g, L, users, radii);
+	let r = 0, top = 0;
+	for (let i = 0; i < spots.length; i += 2) {
+		const d = Math.hypot(spots[i] - g.cx, spots[i + 1] - g.cz);
+		if (d > r) {
+			r = d;
+			top = i;
+		}
+	}
+	const told = reachRadius(g);
+	if (codeBuilt(g)) {
+		let far = 0;
+		for (let i = 0; i < radii.length; i++) far = Math.max(far, Math.hypot(spots[i * 2] - g.cx, spots[i * 2 + 1] - g.cz) + radii[i] * SPREAD);
+		return {
+			shape: null,
+			r: Math.min(MOST$4, Math.max(far, told * ROUND))
+		};
+	}
+	if (!(r > 0)) return {
+		shape: null,
+		r: told * ROUND
+	};
+	const out = [g.cx, g.cz];
+	for (let k = 0; k < DIRS; k++) {
+		const dx = Math.cos(2 * Math.PI * k / DIRS), dz = Math.sin(2 * Math.PI * k / DIRS);
+		let best = -1e400, bx = 0, bz = 0;
+		for (let i = 0; i < radii.length; i++) {
+			const x = spots[i * 2] - g.cx, z = spots[i * 2 + 1] - g.cz, e = radii[i] * SPREAD;
+			let u = x + dx * e, v = z + dz * e;
+			const l = Math.sqrt(u * u + v * v);
+			if (l > r) {
+				u *= r / l;
+				v *= r / l;
+			}
+			const d = u * dx + v * dz;
+			if (d > best) {
+				best = d;
+				bx = u;
+				bz = v;
+			}
+		}
+		out.push(g.cx + bx, g.cz + bz);
+	}
+	out.push(spots[top], spots[top + 1]);
+	return {
+		shape: convex(out),
+		r
+	};
+}
+/** `h` pushed out by `d` metres. */
+function push(h, d) {
+	const out = [];
+	for (let i = 0; i < h.length; i += 2) for (let k = 0; k < 8; k++) {
+		const a = k * Math.PI / 4, e = d / Math.cos(Math.PI / 8);
+		out.push(h[i] + Math.cos(a) * e, h[i + 1] + Math.sin(a) * e);
+	}
+	return convex(out);
+}
+/**
+* `h` widened over what a later bake added. `was` is [radius the reaches told, ...outline of the texture spots] of the
+* bake that `h` was made from.
+*/
+function widen(h, was, g, L, users) {
+	if (!was) return h;
+	const spots = ownSpots(g, L, users), more = [];
+	let before = null;
+	for (let i = 0; i < spots.length; i += 2) {
+		if (within(h, spots[i], spots[i + 1])) continue;
+		before ??= convex(h.concat(was.slice(1)));
+		const d = gapTo(before, spots[i], spots[i + 1]);
+		if (d > GREW && d <= GROWTH) more.push(spots[i], spots[i + 1]);
+	}
+	const out = more.length ? convex(h.concat(more)) : h;
+	const grew = reachRadius(g) - was[0];
+	return grew > GREW && grew <= GROWTH && !more.length ? push(out, grew) : out;
+}
+// near-walls.js
+const LANDMARK$1 = /hero|landmark/;
+/** Metres the baked center may move before the outline of a landmark is no longer trusted. */
+const MOVED = 3;
+const LEVEL = {
+	full: 0,
+	close: 1,
+	near: 2,
+	mid: 3,
+	middle: 3,
+	far: 4,
+	distant: 5
+};
+const square$3 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** Metres from (x, z) to a convex outline [x1, z1, x2, z2, ...], 0 inside it. */
+function outlineGap(h, x, z) {
+	let best = 1e400, pos = false, neg = false;
+	for (let i = 0, j = h.length - 2; i < h.length; j = i, i += 2) {
+		const ax = h[j], az = h[j + 1], dx = h[i] - ax, dz = h[i + 1] - az, px = x - ax, pz = z - az;
+		const side = dx * pz - dz * px;
+		if (side > 0) pos = true;
+		else if (side < 0) neg = true;
+		const l = dx * dx + dz * dz, t = l > 0 ? Math.max(0, Math.min(1, (px * dx + pz * dz) / l)) : 0;
+		best = Math.min(best, Math.hypot(px - dx * t, pz - dz * t));
+	}
+	return pos && neg ? best : 0;
+}
+/** Metres from (x, z) to the walls of the landmark that cell `c` belongs to, or to the edge of any other cell. */
+function wallGap(c, x, z) {
+	const w = c.walls, d = square$3(c, x, z);
+	if (!w) return d;
+	if (w.x === x && w.z === z) return Math.min(d, w.d);
+	w.x = x;
+	w.z = z;
+	w.d = w.hull ? outlineGap(w.hull, x, z) : w.guess ? gapTo(w.guess, x, z) : Math.max(0, Math.hypot(w.cx - x, w.cz - z) - w.r);
+	return Math.min(d, w.d);
+}
+const stemOf = (e) => /^(.+)\.[^.]+$/.exec(String(e.id ?? ""))?.[1] ?? String(e.id ?? "");
+const rowOf = (t, id) => t && Object.hasOwn(t, id) ? t[id] : null;
+/** The outline baked with the landmark, else the one of the table widened over later growth, else null. */
+function outline(g, L, users) {
+	const baked = rowOf(L.outlines, g.id), own = outlineOf(baked);
+	if (own && (Math.hypot(baked[0] - g.cx, baked[1] - g.cz) <= MOVED || outlineGap(own, g.cx, g.cz) <= MOVED)) return own;
+	const row = rowOf(HULLS, g.id);
+	if (!row || !(Math.hypot(row[0] - g.cx, row[1] - g.cz) <= MOVED)) return null;
+	const h = outlineOf(row);
+	return h && widen(h, rowOf(WAS, g.id), g, L, users);
+}
+/**
+* Gives every landmark cell `walls` and `wallsRank`, 0 for the finest level. `cells` are the loader's, in the order
+* of the layers. Returns the landmarks: { id, levels: [[cell, ...], ...] } with the finest level first.
+*/
+function markLandmarkWalls(layers, cells) {
+	const out = [];
+	let i = 0;
+	for (const L of layers ?? []) {
+		const groups = /* @__PURE__ */ new Map(), users = /* @__PURE__ */ new Map();
+		for (const e of L.cells ?? []) {
+			if (!(e.len > 0)) continue;
+			const c = cells[i++];
+			if (!c || !LANDMARK$1.test(L.name ?? "") || e.id === void 0) continue;
+			const id = stemOf(e);
+			let g = groups.get(id);
+			if (!g) groups.set(id, g = {
+				id,
+				cx: c.x,
+				cz: c.z0,
+				list: [],
+				cells: [],
+				tex: /* @__PURE__ */ new Set(),
+				reach: 1e400,
+				far: 0
+			});
+			g.list.push(e);
+			g.cells.push(c);
+			if (e.tier in LEVEL) {
+				g.reach = Math.min(g.reach, e.reach ?? 400);
+				g.far = Math.max(g.far, e.reach ?? 400);
+			}
+			for (const t of e.tex ?? []) if (!g.tex.has(t)) {
+				g.tex.add(t);
+				users.set(t, (users.get(t) ?? 0) + 1);
+			}
+		}
+		for (const g of groups.values()) {
+			const hull = outline(g, L, users), guess0 = hull ? null : guess(g, L, users);
+			const walls = {
+				id: g.id,
+				cx: g.cx,
+				cz: g.cz,
+				hull,
+				guess: guess0?.shape ?? null,
+				r: guess0?.r ?? 0,
+				x: NaN,
+				z: NaN,
+				d: 0
+			};
+			const tiers = [...new Set(g.list.map((e) => LEVEL[e.tier]).filter((v) => v !== void 0))].sort((a, b) => a - b);
+			const levels = tiers.map(() => []);
+			walls.levels = tiers.length;
+			g.cells.forEach((c, k) => {
+				c.walls = walls;
+				c.wallsRank = tiers.indexOf(LEVEL[g.list[k].tier]);
+				if (c.wallsRank >= 0) levels[c.wallsRank].push(c);
+			});
+			out.push({
+				id: g.id,
+				walls,
+				levels
+			});
+		}
+	}
+	return out;
+}
+/** Metres from the walls within which nearby road goes first. */
+const STREET$3 = 40;
+/** Priority of close buildings, ahead of every read of the governor (-20.02). */
+const FIRST$3 = -20.9;
+const G$1 = 16, SEEN$1 = 1;
+const BUILDINGS = /facade|hero|landmark|bldg|build/;
+const HANGS = /furn|sign|prop|detail|dayfront/;
+const RANK$1 = {
+	full: 0,
+	close: 1,
+	near: 2,
+	mid: 3,
+	middle: 3,
+	far: 4,
+	distant: 5,
+	impostor: 6
+};
+const square$2 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs((c.z0 ?? c.z) - z) - c.half, 0));
+const isBuilding = (L) => !!L && !HANGS.test(L.name ?? "") && (!!L.bldg || BUILDINGS.test(L.name ?? ""));
+const keysOf$1 = (e) => [...new Set([...e.objects ?? [], ...e.iobjects ?? []].map(([k]) => String(k).replace(/^o:/, "")))];
+/** Boxes [x0, z0, x1, z1, ...] of what a surveyed cell shows. */
+function boxesOf(s) {
+	const g = s?.g ?? [], out = [];
+	for (let o = 0; o < g.length; o += G$1) if (g[o + 12] & SEEN$1) out.push(g[o + 6], g[o + 8], g[o + 9], g[o + 11]);
+	return out.length ? out : null;
+}
+/** Marks the cells of `scene` (boot-pick.js) and returns the buildings they hold. */
+function bootWalls(layers, scene) {
+	const list = scene.cells.map((c) => ({
+		x: c.x,
+		z0: c.z,
+		half: c.half
+	}));
+	const marks = markLandmarkWalls(layers, list);
+	const by = new Map(list.map((w, i) => [w, scene.cells[i]]));
+	const units = [];
+	list.forEach((w, i) => {
+		if (w.walls) {
+			scene.cells[i].walls = w.walls;
+			scene.cells[i].wallsRank = w.wallsRank;
+		}
+	});
+	for (const m of marks) {
+		const levels = m.levels.map((l) => l.map((w) => by.get(w)));
+		if (levels.length) units.push({
+			landmark: true,
+			cell: levels[0][0],
+			levels
+		});
+	}
+	const groups = /* @__PURE__ */ new Map();
+	for (const c of scene.cells) {
+		if (c.walls || !isBuilding(c.L) || !(c.e?.tier in RANK$1)) continue;
+		const keys = keysOf$1(c.e);
+		if (!keys.length) continue;
+		c.wallBoxes = boxesOf(c.s);
+		for (const k of keys) {
+			const id = `${c.L.name}|${k}`;
+			let u = groups.get(id);
+			if (!u) groups.set(id, u = /* @__PURE__ */ new Map());
+			const r = RANK$1[c.e.tier];
+			if (!u.has(r)) u.set(r, []);
+			u.get(r).push(c);
+		}
+	}
+	for (const u of groups.values()) {
+		const levels = [...u.keys()].sort((a, b) => a - b).map((r) => u.get(r));
+		units.push({
+			landmark: false,
+			cell: levels[0][0],
+			levels
+		});
+	}
+	scene.wallUnits = units;
+	return units;
+}
+/** Metres to the walls of the buildings in cell `c`, or to the edge of any other cell. `c` is a loader or scene cell. */
+function bootGap(c, x, z) {
+	if (c.walls) return wallGap(c.z0 === void 0 ? {
+		x: c.x,
+		z0: c.z,
+		half: c.half,
+		walls: c.walls
+	} : c, x, z);
+	const b = c.wallBoxes ?? c.sc?.wallBoxes;
+	if (!b) return square$2(c, x, z);
+	let d = 1e400;
+	for (let i = 0; i < b.length; i += 4) {
+		const e = Math.hypot(Math.max(b[i] - x, 0, x - b[i + 2]), Math.max(b[i + 1] - z, 0, z - b[i + 3]));
+		if (e < d) d = e;
+		if (!d) break;
+	}
+	return d;
+}
+/** Whether the baked band of cell `c` can show from (x, z). The renderer measures that band from the center. */
+function shows$1(c, x, z, lod) {
+	const g = c.s?.g;
+	if (!g?.length) return true;
+	for (let o = 0; o < g.length; o += G$1) {
+		if (!(g[o + 12] & SEEN$1)) continue;
+		const d = Math.hypot(Math.max(g[o] - x, 0, x - g[o + 2]), Math.max(g[o + 1] - z, 0, z - g[o + 3])) * lod;
+		if (Math.hypot(Math.max(Math.abs(x - g[o]), Math.abs(x - g[o + 2])), Math.max(Math.abs(z - g[o + 1]), Math.abs(z - g[o + 3]))) * lod >= g[o + 4] && (d < g[o + 5] || !(g[o + 5] > 0))) return true;
+	}
+	return false;
+}
+/**
+* The cells of the finest level that shows from (x, z) of every building whose walls are within `close` metres.
+* Returns Map(cell -> metres to the walls).
+*/
+function closeWalls(units, x, z, lod = 1, close = 50) {
+	const out = /* @__PURE__ */ new Map();
+	for (const u of units) {
+		const d = Math.min(...u.levels[0].map((c) => bootGap(c, x, z)));
+		if (d > close) continue;
+		const l = u.levels.find((q) => q.some((c) => shows$1(c, x, z, lod)));
+		if (!l) continue;
+		for (const c of l) if (!(out.get(c) <= d)) out.set(c, d);
+	}
+	return out;
+}
+/** Priority of a close building cell. */
+const closePrio = (d) => -20.599999999999998 + .4 * Math.min(d, 50) / 50;
+/** Priority of nearby road, ahead of close buildings, or null. */
+function streetPrio(c, x, z) {
+	const L = c.L ?? c.sc?.L;
+	if (!L || !(L.ground || /road|ground/.test(L.name ?? ""))) return null;
+	const d = square$2(c, x, z);
+	return d <= STREET$3 ? FIRST$3 + .2 * d / STREET$3 : null;
+}
 /** Opening cameras further off than this are not followed. */
 const FURTHEST$2 = 160;
 /** Share by which cross-fades widen a band, with some room. */
@@ -2970,7 +7716,8 @@ const INF$2 = 1e9;
 const farOf$2 = (v) => v > 0 && v < 1e8 ? v : INF$2;
 const gap$3 = (cx, cz, half, x, z) => Math.hypot(Math.max(Math.abs(cx - x) - half, 0), Math.max(Math.abs(cz - z) - half, 0));
 /** Order of a cell: its layer's rank in mqnear.js, then distance. Levels loaded ahead come last. */
-const orderOf = (a0,a1,a2)=>{return (__bc0.h=1,__bc0.c[1])(a0,a1,a2)};
+const orderOf = (c, d, ahead, close = false) => close ? 20 + d : ahead ? 600 + Math.min(d, 400) : rankOf$1(c) * 100 + Math.min(1, d / 250) * 99;
+const wall = (c, x, z) => bootGap(c.sc ?? c, x, z);
 /** Where the camera may be: around (x, z) and on the way there from each of `eyes`. */
 function sight$2(x, z, eyes = [], lod = 1, fade = 0) {
 	const ways = [];
@@ -3000,11 +7747,81 @@ function sight$2(x, z, eyes = [], lod = 1, fade = 0) {
 * Levels of each model that can show. `each(f)` calls f(model, x, z, near, far) for every instance. Every model
 * met keeps the level nearest to showing. Returns Map(model -> Set of level indices).
 */
-function showing(a0,a1,b0=void 0){return (__bc0.h=1,__bc0.c[2])(a0,a1,b0)}
+function showing(S, each, into = /* @__PURE__ */ new Map()) {
+	const s = [0, 0];
+	each((m, x, z, near, far) => {
+		const L = m.levels;
+		let ks = into.get(m);
+		if (!ks) into.set(m, ks = /* @__PURE__ */ new Set());
+		if (L.length < 2) {
+			if (L.length) ks.add(0);
+			return;
+		}
+		S(x, z, s);
+		let best = 0, off = 1e400;
+		for (let k = 0; k < L.length; k++) {
+			const a = Math.max(near || 0, L[k].near || 0), b = Math.min(farOf$2(far), farOf$2(L[k].far));
+			if (!(b > a)) continue;
+			const o = s[1] < a ? a - s[1] : s[0] >= b ? s[0] - b + .001 : 0;
+			if (!o) ks.add(k);
+			if (o < off) {
+				off = o;
+				best = k;
+			}
+		}
+		ks.add(best);
+	});
+	return into;
+}
 /** Calls f for each surveyed instance of scene cell `c`. */
-function surveyed(a0,a1,a2){return (__bc0.h=1,__bc0.c[3])(a0,a1,a2)}
+function surveyed(scene, c, f) {
+	const a = c.s?.i;
+	if (a) {
+		for (let i = 0; i < a.length; i += I$2) if (a[i] < c.nModel) {
+			const m = scene.models[c.modelBase + a[i]];
+			if (m) f(m, a[i + 1], a[i + 3], a[i + 5], a[i + 6]);
+		}
+	}
+}
 /** The cells mqnear.js completes around (x, z), in order: [{ c, order, whole }]. `whole` marks building levels. */
-function around(a0,a1,a2,a3,a4){return (__bc0.h=1,__bc0.c[4])(a0,a1,a2,a3,a4)}
+function around(cells, x, z, levels, due, close = null) {
+	const set = /* @__PURE__ */ new Set(), d = (c) => wall(c, x, z), edge = (c) => gap$3(c.x, c.z0 ?? c.z, c.half, x, z);
+	for (const c of cells) {
+		if (edge(c) > 250) continue;
+		set.add(c);
+		const same = levels(c);
+		if (same) {
+			for (const o of same) if (edge(o) <= 290) set.add(o);
+		}
+	}
+	if (close) for (const c of close.keys()) set.add(c);
+	const out = [];
+	for (const c of set) {
+		const whole = !!levels(c), now = due(c, edge(c));
+		if (close?.has(c)) {
+			out.push({
+				c,
+				whole,
+				order: orderOf(c, close.get(c), false, true)
+			});
+			continue;
+		}
+		if (now && close?.size && streetPrio(c.sc ?? c, x, z) !== null) {
+			out.push({
+				c,
+				whole,
+				order: edge(c) * .5
+			});
+			continue;
+		}
+		if (now || whole) out.push({
+			c,
+			whole,
+			order: orderOf(c, d(c), !now)
+		});
+	}
+	return out.sort((a, b) => a.order - b.order);
+}
 /**
 * Planner side of the above, for nearPlan. H: { cells, models, texs, texOf, due }.
 * K: { scene(), eyes(), view, partial, reads(list, o) }.
@@ -3027,7 +7844,7 @@ function nearReads(H, K) {
 		look,
 		levels,
 		/** Fetches what the neighbourhood around (x, z) will read, behind reads ranked below `after`. */
-		foresee(x, z, groups, after = 0) {
+		foresee(x, z, groups, after = 0, close = null) {
 			look(x, z);
 			const list = [], seen = /* @__PURE__ */ new Set();
 			const add = (src, rank) => {
@@ -3047,7 +7864,7 @@ function nearReads(H, K) {
 				if (m) for (const g of H.texOf(o, m, /* @__PURE__ */ new Set())) tex(g, r);
 			};
 			const [ex, ez] = H.eye(), moved = Math.hypot(ex - x, ez - z) > 1;
-			for (const { c, whole, order } of around(H.cells, x, z, groups, (c, d) => moved ? d < c.reach + (K.view.margin ?? 16) : H.due(c))) {
+			for (const { c, whole, order } of around(H.cells, x, z, groups, (c, d) => moved ? d < c.reach + (K.view.margin ?? 16) : H.due(c), close)) {
 				if (c.state > 2) continue;
 				if (c.state === 0) {
 					add(c, order);
@@ -3068,30 +7885,103 @@ function nearReads(H, K) {
 		}
 	};
 }
+// near-land-after-read.js
+/** Bytes of a read under way that a hurried read does not wait for. */
+const LONG$1 = 786432;
+const GAP$1 = 65536, BESIDE$2 = 2;
+const mine = (w) => !w.dead && !!w.owner?.afterLand && w.owner.prio < -20.32 && w.owner.prio > -20.45;
+const long = (s, w) => !s.buf && !s.after && (!s.begun || !s.hurried && s.hi - s.lo > Math.max(LONG$1, 3 * w.len));
+/** K: { make(f, lo, hi, rank), start(s), join(s, w), spans, on() } */
+function afterReads(K) {
+	const waiting = [];
+	let busy = [], timer = 0;
+	const soon = () => {
+		if (!timer) {
+			timer = setTimeout(next, 10);
+			timer.unref?.();
+		}
+	};
+	function next() {
+		timer = 0;
+		busy = busy.filter((s) => !s.buf && !s.gone && s.begun);
+		if (busy.length >= BESIDE$2) {
+			soon();
+			return;
+		}
+		const list = waiting.filter((w) => !w.dead).sort((a, b) => a.owner.prio - b.owner.prio);
+		waiting.length = 0;
+		if (!list.length) return;
+		const head = list[0];
+		let lo = head.off, hi = head.off + head.len;
+		const take = [head], rest = [];
+		for (const w of list.slice(1)) {
+			const a = Math.min(lo, w.off), b = Math.max(hi, w.off + w.len);
+			if (w.f === head.f && b - a <= LONG$1 && w.off - hi <= GAP$1 && lo - w.off - w.len <= GAP$1) {
+				lo = a;
+				hi = b;
+				take.push(w);
+			} else rest.push(w);
+		}
+		waiting.push(...rest);
+		const s = K.make(head.f, lo, hi, 0);
+		s.after = s.loose = true;
+		s.wait = take;
+		busy.push(s);
+		K.start(s);
+		if (rest.length) soon();
+	}
+	const leave = (s, w) => {
+		const got = (K.spans.get(w.f) ?? []).find((o) => o !== s && (o.buf || o.after) && w.off >= o.lo && w.off + w.len <= o.hi);
+		if (got) return got;
+		waiting.push(w);
+		soon();
+		return null;
+	};
+	return {
+		/** The span `w` goes to: `s`, another one, or null where it reads on its own. */
+		leaves(s, w) {
+			if (!mine(w) || !long(s, w) || !K.on()) return s;
+			return leave(s, w);
+		},
+		/** Takes hurried reads out of long reads. */
+		escape() {
+			if (!K.on()) return;
+			for (const l of K.spans.values()) for (const s of l.slice()) {
+				if (s.buf || s.after || !s.wait.some((w) => mine(w) && long(s, w))) continue;
+				s.wait = s.wait.filter((w) => {
+					if (!mine(w) || !long(s, w)) return true;
+					const o = leave(s, w);
+					if (o) K.join(o, w);
+					return false;
+				});
+			}
+		}
+	};
+}
 // roam-landmarks.js
-const IDLE$9 = 0, LOADING$8 = 1, LIVE$9 = 2, FAILED$2 = 3;
+const IDLE$12 = 0, LOADING$12 = 1, LIVE$12 = 2, FAILED$5 = 3;
 /** Bands of priority: behind the landing order of mqlod-land.js and ahead of every read of the governor (-20.02). */
-const ROAD = -20.9, COARSE = -20.8, MID = -20.3, OVERDUE = -20.95, LANDED = -21;
+const ROAD = -20.9, COARSE = -20.8, MID$2 = -20.3, OVERDUE = -20.95, LANDED = -21;
 const LANDMARK = /hero|landmark/, LEVELS = [
 	"near",
 	"mid",
 	"far"
 ];
 /** Metres of nearby road. */
-const STREET$1 = 100;
+const STREET$2 = 100;
 /** Seconds of waiting that outweigh the whole spread of distances. */
 const AGE = 3;
 /** Seconds a landmark waits before it goes ahead of nearby road as well. */
 const LONG = 8, 
 /** Mid levels hurried at once, their bytes, seconds looked ahead, metres at most, and seconds between grants. */
 MID_BYTES = 25e5;
-const LOOK = 12, FURTHEST$1 = 350, GAP = .4;
+const LOOK$1 = 12, FURTHEST$1 = 350, GAP = .4;
 /** Bytes a second of the link that mid levels may take, and the share of its reach a mid level may lie aside. */
 const MID_RATE = 3e5, ASIDE = .6;
 /** Bytes between two landmark reads that travel together, bytes of one such read, and bytes not worth cutting off. */
 const BRIDGE = 65536, SHORT = 786432, CRUMB = 32768;
 const gap$2 = (c, x, z) => Math.hypot(Math.max(Math.abs(x - c.x) - c.half, 0), Math.max(Math.abs(z - c.z0) - c.half, 0));
-const on = (c) => c.state === LOADING$8 || c.state === LIVE$9;
+const on = (c) => c.state === LOADING$12 || c.state === LIVE$12;
 const hurried = (w) => !w.dead && w.owner?.prio > LANDED && w.owner.prio < -20.05 && (w.owner.prio > -20.84 || w.owner.prio < -20.93);
 /**
 * The part of span `s` that hurried landmarks need, around the most urgent of them, and what is left on either
@@ -3207,8 +8097,8 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		1e9,
 		1e9
 	];
-	const ready = (c) => c.state === LIVE$9 && (!I || coverReady(c.id));
-	const failed = (c) => c.state === FAILED$2 || c.state === LIVE$9 && !ready(c) && c.list.some((t) => texs[t].state === FAILED$2);
+	const ready = (c) => c.state === LIVE$12 && (!I || coverReady(c.id));
+	const failed = (c) => c.state === FAILED$5 || c.state === LIVE$12 && !ready(c) && c.list.some((t) => texs[t].state === FAILED$5);
 	const whole = (l) => l.every(ready);
 	const bare = (b) => !b.levels.some(whole);
 	const rootOf = (b) => b.levels.find((l) => !l.some(failed)) ?? null;
@@ -3299,7 +8189,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		credit = Math.min(MID_BYTES, credit + Math.max(0, now - paid) * MID_RATE);
 		paid = now;
 		const speed = Math.min(Math.hypot(vx, vz), B.speed ?? 35), moving = !o.hold && speed > 3 && o.lead > 0;
-		const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0, far = Math.min(Math.max(speed, 15) * LOOK, FURTHEST$1);
+		const ux = moving ? vx / speed : 0, uz = moving ? vz / speed : 0, far = Math.min(Math.max(speed, 15) * LOOK$1, FURTHEST$1);
 		for (const b of list) {
 			const l = rootOf(b);
 			if (!l || !shows(b, l, x, z)) {
@@ -3362,7 +8252,7 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		owed.sort((p, q) => p.score - q.score);
 		owed.forEach(({ b, l, age }, i) => {
 			const p = !i && age > LONG ? OVERDUE : COARSE + .4 * i / owed.length;
-			for (const c of l) if (c.state !== LIVE$9) {
+			for (const c of l) if (c.state !== LIVE$12) {
 				prio.set(c, p);
 				extra.add(c);
 			}
@@ -3370,9 +8260,9 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		st.owed = owed.length;
 		st.fell = owed.filter(({ b, l }) => l !== b.levels[0]).length;
 		if (owed.length || mids.length) for (const c of roads) {
-			if (c.state === LIVE$9 || c.state === FAILED$2) continue;
+			if (c.state === LIVE$12 || c.state === FAILED$5) continue;
 			const d = Math.min(gap$2(c, x, z), gap$2(c, x + ux * speed * 2, z + uz * speed * 2));
-			if (d < STREET$1) prio.set(c, ROAD + .05 * d / STREET$1);
+			if (d < STREET$2) prio.set(c, ROAD + .05 * d / STREET$2);
 		}
 		mids.sort((p, q) => granted.has(q.b) - granted.has(p.b) || p.score - q.score);
 		let n = 0, bytes = 0;
@@ -3386,8 +8276,8 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 				credit -= w;
 				st.mids++;
 			}
-			for (const c of mid) if (c.state !== LIVE$9) {
-				prio.set(c, MID + .1 * n);
+			for (const c of mid) if (c.state !== LIVE$12) {
+				prio.set(c, MID$2 + .1 * n);
 				extra.add(c);
 			}
 			n++;
@@ -3416,14 +8306,14 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 		const r = plan(px, py, pz, vx, vz, t, o);
 		const t1 = performance.now();
 		for (const [c, p] of prio) {
-			if (c.state === IDLE$9 && extra.has(c) && !O?.holds?.(c)) {
+			if (c.state === IDLE$12 && extra.has(c) && !O?.holds?.(c)) {
 				c.d = gap$2(c, x, z);
 				c.prio = O?.prio?.(c) ?? p;
 				c.est = c.g.slice();
 				H.start(c);
 				st.forced++;
 			}
-			if (c.state === LOADING$8) {
+			if (c.state === LOADING$12) {
 				lift(c);
 				H.hurry(c);
 			}
@@ -3436,10 +8326,9 @@ const landmarks = (govern, clock = () => performance.now() / 1e3) => (H, B, cfg,
 	return G;
 };
 // boot-read.js
-const K = 1024, 
 /** Requests in the last minute between which this reader trades bytes and waiting for fewer requests. */
-CALM$2 = 100;
-const CACHE = 64 << 20, STORE = 24 << 20, AHEAD$2 = 96 << 20, EARLY = 128 << 20;
+const K = 1024, CALM$2 = 100;
+const CACHE = 64 << 20, STORE = 24 << 20, AHEAD$3 = 96 << 20, EARLY = 128 << 20;
 /** Over a laid-out scenery part of the cache holds single ranges saved from dropped spans, so that small ones
 * and those fetched ahead outlive the bytes around them. */
 const SAVED = 32 << 20, SPANS = 40 << 20;
@@ -3833,7 +8722,24 @@ function reader(H, base) {
 			pump();
 		});
 	}
+	const after = afterReads({
+		make,
+		start: (s) => start(s),
+		join: (s, w) => join(s, w),
+		spans,
+		on: () => phase !== "hold" && !tight
+	});
+	const joinWhole = join;
+	join = (s, w) => {
+		if (w.owner?.afterLand && !s.buf) {
+			const o = after.leaves(s, w);
+			if (!o) return;
+			if (o !== s) return join(o, w);
+		}
+		joinWhole(s, w);
+	};
 	function pump() {
+		after.escape();
 		while (reading < P.reads + beside && queue.length) {
 			let best = -1, top = 1e400;
 			for (let i = 0; i < queue.length; i++) {
@@ -3846,7 +8752,7 @@ function reader(H, base) {
 					continue;
 				}
 				if (tight && !s.jump && !s.wait.some((w) => !w.owner?.ride && (w.owner?.prio ?? 0) < -21)) continue;
-				if (!s.wait.length && (unread > AHEAD$2 && !(s.jump && unread < EARLY) || s.loose)) {
+				if (!s.wait.length && (unread > AHEAD$3 && !(s.jump && unread < EARLY) || s.loose)) {
 					if (s.loose) {
 						drop(s);
 						queue.splice(i--, 1);
@@ -3988,6 +8894,10 @@ function reader(H, base) {
 			tight = on;
 			if (!on) beside = 0;
 		},
+		/** Sends reads held back for a landing that have become urgent since. */
+		wake() {
+			if (tight && queue.length) pump();
+		},
 		/** Lets go of long spans not begun, so that a landing reads only what it needs. */
 		narrow() {
 			const moved = [];
@@ -4018,6 +8928,8 @@ function reader(H, base) {
 			roam = true;
 			worth = keep ?? null;
 		},
+		/** Lets the reads hurried after a landing leave long reads. */
+		escape: () => after.escape(),
 		/** f() lists [{ src, owner }] that will be read shortly. */
 		expectSoon(f) {
 			more = f;
@@ -4266,7 +9178,7 @@ function relocate(T, base, H, layers) {
 	for (const t of H.texs) if (!t.was) move(t);
 }
 // steady-gi-borrow.js
-const LOADING$7 = 1, LIVE$8 = 2;
+const LOADING$11 = 1, LIVE$11 = 2;
 /** `acquire(m, prio, then)` claims a model. `open(c)`: whether `c` still has models it has not claimed. */
 function borrowers(acquire, open) {
 	const users = /* @__PURE__ */ new Map();
@@ -4284,12 +9196,12 @@ function borrowers(acquire, open) {
 		},
 		/** Before `m` is released. */
 		before(m) {
-			if (m.type === "tex" || m.refs !== 1 || m.state !== LIVE$8) return;
+			if (m.type === "tex" || m.refs !== 1 || m.state !== LIVE$11) return;
 			const s = users.get(m.id);
 			if (!s) return;
 			users.delete(m.id);
 			for (const c of s) {
-				if (c.state !== LIVE$8 && c.state !== LOADING$7 || !open(c) || c.models.includes(m.id)) continue;
+				if (c.state !== LIVE$11 && c.state !== LOADING$11 || !open(c) || c.models.includes(m.id)) continue;
 				c.models = c.models.concat(m.id);
 				acquire(m, m.prio, () => {});
 				st.kept++;
@@ -4301,7 +9213,7 @@ function borrowers(acquire, open) {
 	};
 }
 // boot-hook.js
-const IDLE$8 = 0, LOADING$6 = 1, LIVE$7 = 2;
+const IDLE$11 = 0, LOADING$10 = 1, LIVE$10 = 2;
 /**
 * F: the coordinator's functions. H: what bootPlan needs, plus `up()`, `active` and `matTex()`.
 * Returns the wrapped functions, `begin(layers)` and `message(m)`.
@@ -4321,12 +9233,12 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 	host.stop = (c) => W.stopCell(c);
 	host.emit = (c, ...b) => F.emit(c, ...b);
 	host.resettle = (t) => {
-		if (t.mp && t.state === LIVE$7) H.up().settle(t);
+		if (t.mp && t.state === LIVE$10) H.up().settle(t);
 	};
 	W.read = (src, owner, done) => B && src.len !== 0 && B.take(src, owner, done) || F.read(src, owner, done);
 	W.release = (r) => {
 		B?.borrow?.(r);
-		if (B && r.refs <= 1 && r.state !== LOADING$6) B.gone(r);
+		if (B && r.refs <= 1 && r.state !== LOADING$10) B.gone(r);
 		return F.release(r);
 	};
 	W.startTex = (t, again) => {
@@ -4352,7 +9264,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		}
 	};
 	W.loadPiece = (src, owner, done, split, known) => {
-		if (!B || src.modelBase === void 0 || src.state !== LOADING$6 || src.piece) return F.loadPiece(src, owner, done, split, known);
+		if (!B || src.modelBase === void 0 || src.state !== LOADING$10 || src.piece) return F.loadPiece(src, owner, done, split, known);
 		const c = src, gen = c.gen;
 		return F.loadPiece(src, owner, (r, e) => {
 			if (gen !== c.gen || !B.active) return done(r, e);
@@ -4376,7 +9288,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		if (B && cmd.op === "cell" && !cmd.more) {
 			const c = H.cells[cmd.id];
 			queueMicrotask(() => {
-				if (c.state === LIVE$7) B.landed(c);
+				if (c.state === LIVE$10) B.landed(c);
 			});
 		}
 	};
@@ -4385,7 +9297,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		if (!B) return F.flush();
 		if (H.land?.on && H.land.booting()) {
 			H.S.opening = B.stats();
-			const was = [...H.active].filter((c) => c.state === LOADING$6), up = H.gov.pending, owed = H.gov.homehop?.owed;
+			const was = [...H.active].filter((c) => c.state === LOADING$10), up = H.gov.pending, owed = H.gov.homehop?.owed;
 			const n = H.land.pending();
 			if (!n) H.land.settleAll();
 			for (const c of was) H.active.delete(c);
@@ -4412,7 +9324,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 			for (const c of past) H.active.add(c);
 		}
 	};
-	const owed = { state: LOADING$6 };
+	const owed = { state: LOADING$10 };
 	W.plan = () => {
 		if (B && H.gov) {
 			const n = H.gov.stats.jumps;
@@ -4424,7 +9336,7 @@ function hookPlan$1(bootPlan, cfg, F, H) {
 		}
 		if (!B?.active) return F.plan();
 		const moved = [];
-		for (const c of H.cells) if (c.state === IDLE$8) {
+		for (const c of H.cells) if (c.state === IDLE$11) {
 			if (B.holds(c)) {
 				moved.push(c, c.reach);
 				c.reach = -1e12;
@@ -4589,6 +9501,7 @@ const SHADE$1 = 160;
 const farOf$1 = (v) => v > 0 && v < 1e8 ? v : INF$1;
 const gap$1 = (a0,a1,a2,a3,a4,a5,a6)=>{return (__bc5.h=1,__bc5.c[7])(a0,a1,a2,a3,a4,a5,a6)};
 const same = (a0,a1)=>{return (__bc5.h=1,__bc5.c[8])(a0,a1)};
+const eyes0 = (view, i) => view.eyes[0]?.[i] ?? 1e400;
 function sight$1(view) {
 	const lod = view.lod || 1, fade = view.fade ?? .1, fadeAll = !!view.fadeAll;
 	const eyes = view.eyes.map(([x, y, z, dx, dz, half]) => {
@@ -4700,6 +9613,126 @@ function keyer(base, moved) {
 }
 /** The scene `pick` reads, from layer descriptions. */
 function sceneOf(a0,a1,a2){return (__bc5.h=1,__bc5.c[12])(a0,a1,a2)}
+const IDLE$10 = 0, LOADING$9 = 1, FAILED$4 = 3;
+/** Milliseconds between looks for close cells not started, and looks without progress before those are left to play. */
+const LOOK = 250, TRIES = 8;
+function closeBoot(H, lod = 1) {
+	let units = [], close = /* @__PURE__ */ new Map(), street = /* @__PURE__ */ new Map(), at = null, tries = 0, timer = 0, over = false;
+	const st = {
+		cells: 0,
+		ids: [],
+		left: 0,
+		failed: 0,
+		refused: 0
+	};
+	const owed = (c) => c.state === IDLE$10 || c.state === LOADING$9;
+	function choose(x, z) {
+		at = [x, z];
+		tries = 0;
+		over = false;
+		close = /* @__PURE__ */ new Map();
+		for (const [c, d] of closeWalls(units, x, z, lod)) if (c.real) close.set(c.real, d);
+		street = /* @__PURE__ */ new Map();
+		for (const c of H.cells) {
+			const p = c.sc && streetPrio(c.sc, x, z);
+			if (p !== null) street.set(c, p);
+		}
+		st.cells = close.size;
+		st.ids = [...close.keys()].map((c) => c.id);
+	}
+	function follow(x, z) {
+		if (!at) return;
+		for (const c of close.keys()) if (bootGap(c, x, z) > 60) close.delete(c);
+		if (!units.length && ![...close.keys()].some(owed)) close.clear();
+		if (!close.size) street.clear();
+		st.ids = [...close.keys()].map((c) => c.id);
+	}
+	const idle = () => {
+		let n = 0;
+		for (const c of close.keys()) if (c.state === IDLE$10) n++;
+		return n;
+	};
+	function again() {
+		timer = 0;
+		const n = idle();
+		if (!n) {
+			tries = 0;
+			return;
+		}
+		H.plan();
+		const left = idle();
+		if (left && left >= n) tries++;
+		else tries = 0;
+		if (tries >= TRIES) {
+			over = true;
+			st.refused = left;
+			H.changed();
+			return;
+		}
+		if (left) watch();
+	}
+	function watch() {
+		if (timer || over) return;
+		timer = setTimeout(again, LOOK);
+		timer.unref?.();
+	}
+	return {
+		st,
+		init(scene) {
+			units = scene.wallUnits ?? [];
+		},
+		choose,
+		follow,
+		/** Restores the lead of close cells that the governor ranked again. */
+		lift() {
+			for (const [c, d] of close) {
+				if (c.state !== LOADING$9 || !(c.prio > closePrio(d))) continue;
+				c.prio = closePrio(d);
+				for (const i of c.tex ?? []) {
+					const t = H.texs[i];
+					if (t && t.prio > c.prio) t.prio = c.prio;
+				}
+			}
+		},
+		get map() {
+			return close;
+		},
+		has: (c) => close.has(c),
+		prio(c) {
+			if (close.has(c)) return closePrio(close.get(c));
+			return street.get(c) ?? null;
+		},
+		/** Close cells still on their way. */
+		left() {
+			let n = 0, f = 0;
+			for (const c of close.keys()) if (c.state === LOADING$9 || c.state === IDLE$10 && !over) n++;
+			else if (c.state === FAILED$4) f++;
+			if (idle()) watch();
+			st.left = n;
+			st.failed = f;
+			return n;
+		},
+		/** Close cells that will not come before play. */
+		gone() {
+			return [...close].filter(([c]) => c.state === FAILED$4 || over && c.state === IDLE$10).map(([c]) => c.id);
+		},
+		release() {
+			street = /* @__PURE__ */ new Map();
+		},
+		/** Rank of each texture of a close building in the fill. */
+		textures() {
+			const out = /* @__PURE__ */ new Map();
+			for (const [c, d] of close) for (const t of c.tex?.length ? c.tex : c.list ?? []) {
+				const r = H.texs[t], k = 100 + d;
+				if (r && !(out.get(r) <= k)) out.set(r, k);
+			}
+			return out;
+		},
+		end() {
+			units = [];
+		}
+	};
+}
 // boot-piece.js
 /**
 * A copy of the clusters of `p` that `choose(f, u, o)` accepts. `choose` returns the new [near, far] or null.
@@ -4787,7 +9820,7 @@ function matsIn(p) {
 }
 const instances = (u32) => readPiece(writePiece({ inst: u32 }));
 // boot-plan.js
-const IDLE$7 = 0, LOADING$5 = 1, LIVE$6 = 2;
+const IDLE$9 = 0, LOADING$8 = 1, LIVE$9 = 2;
 const TEX_FLY = 64, GEO_FLY = 16, CELL_FLY = 64;
 const farOf = (v) => v > 0 && v < 1e8 ? v : 1e9;
 function bootPlan(cfg, H) {
@@ -4813,6 +9846,8 @@ function bootPlan(cfg, H) {
 		held: 0,
 		ahead: 0
 	};
+	const close = closeBoot(H, view.lod || 1);
+	stat.close = close.st;
 	const borrow = cfg.steadygi ? borrowers(H.acquire, (c) => trimmed.has(c)) : null;
 	if (borrow) stat.borrowed = borrow.stats;
 	const keyOf = (s) => {
@@ -4913,7 +9948,7 @@ function bootPlan(cfg, H) {
 		});
 		const tex = (g, rank) => {
 			const t = H.texs[g];
-			if (t && (t.state === IDLE$7 || fill.waits(t)) && !texs.has(t)) {
+			if (t && (t.state === IDLE$9 || fill.waits(t)) && !texs.has(t)) {
 				texs.add(t);
 				add(t.bsame ?? t, rank);
 			}
@@ -4923,7 +9958,7 @@ function bootPlan(cfg, H) {
 		};
 		const model = (id, rank) => {
 			const m = H.models[id];
-			if (!m || models.has(m) || m.state !== IDLE$7 && !partial.has(m)) return;
+			if (!m || models.has(m) || m.state !== IDLE$9 && !partial.has(m)) return;
 			models.add(m);
 			m.levels.forEach((l, k) => {
 				if (!m.bgot?.has(k)) {
@@ -4936,7 +9971,7 @@ function bootPlan(cfg, H) {
 			if (!(H.governed && r.bgoal === 0)) add(r, rank);
 		} else if (r.levels) model(r.id, rank);
 		else {
-			if (r.state === IDLE$7 || H.governed && r.state === LOADING$5) {
+			if (r.state === IDLE$9 || H.governed && r.state === LOADING$8) {
 				add(r, rank);
 				mats(r, r.sc?.s?.m, rank);
 			}
@@ -4950,7 +9985,8 @@ function bootPlan(cfg, H) {
 			src: e.src,
 			rank: e.rank + 200
 		});
-		for (const t of coarse) if (t.bgoal !== 0 || t.kind !== "color" || t.len <= 98304) add(t, 600);
+		const sharp = close.textures();
+		for (const t of coarse) if (t.bgoal !== 0 || t.kind !== "color" || t.len <= 98304) add(t, sharp.get(t) ?? 600);
 		for (const m of partial) m.levels.forEach((l, k) => {
 			if (!m.bgot?.has(k)) add(l, 100);
 		});
@@ -4965,7 +10001,8 @@ function bootPlan(cfg, H) {
 		const next = pick$1(scene, {
 			...view,
 			eyes,
-			had
+			had,
+			close: closeAt()
 		});
 		if (R) {
 			for (const [c, v] of R.cells) {
@@ -4987,7 +10024,7 @@ function bootPlan(cfg, H) {
 		for (const s of next.stands) addStand(s);
 		for (const s of [...stands.values()]) if (covered(s)) dropStand(s);
 	}
-	const covered = (s) => s.kind === "group" ? s.fine.state === LIVE$6 && wallsWhole(s.fine, LIVE$6, s.wallKeys) : !!s.fine.m.bgot?.has(s.fine.k) || s.fine.m.state === LIVE$6 && !partial.has(s.fine.m);
+	const covered = (s) => s.kind === "group" ? s.fine.state === LIVE$9 && wallsWhole(s.fine, LIVE$9, s.wallKeys) : !!s.fine.m.bgot?.has(s.fine.k) || s.fine.m.state === LIVE$9 && !partial.has(s.fine.m);
 	function addStand(s) {
 		const key = s.kind === "group" ? `g${s.id}:${s.near}` : `i${s.c.real.id}:${s.i}`;
 		if (stands.has(key)) return;
@@ -5025,7 +10062,7 @@ function bootPlan(cfg, H) {
 		if (t.kind === "group") {
 			t.coarse.stands = [...t.coarse.stands ?? [], t];
 			t.coarse.lends = (t.coarse.lends ?? 0) + 1;
-			if (t.coarse.state === LIVE$6 || t.coarse.piece) {
+			if (t.coarse.state === LIVE$9 || t.coarse.piece) {
 				busy++;
 				H.loadPiece(t.coarse, { prio: -20 }, (r) => {
 					if (r) {
@@ -5087,7 +10124,7 @@ function bootPlan(cfg, H) {
 				continue;
 			}
 			const src = t.c.binst, m = t.coarse.m, l = m.levels[t.coarse.k];
-			if (!src || m.state !== LIVE$6) continue;
+			if (!src || m.state !== LIVE$9) continue;
 			const copy = copies.get(l);
 			if (!copy) {
 				if (!l.breading) {
@@ -5182,6 +10219,7 @@ function bootPlan(cfg, H) {
 		const [ex, ez] = H.eye();
 		return Math.hypot(x - ex, z - ez);
 	};
+	const wallDist = (c) => c.walls || c.wallBoxes ? bootGap(c, ...H.eye()) : Math.max(0, dist(c.x, c.z0) - c.half);
 	let landTimer = 0;
 	function later(kind, rank, run, at) {
 		queue.push({
@@ -5222,7 +10260,7 @@ function bootPlan(cfg, H) {
 		if (cells) H.plan();
 		if (!queue.length && !fly.tex && !fly.geo && !fly.cell && !busy) {
 			if (H.governed && !raised) {
-				if (H.cells.some((c) => c.state === LOADING$5)) {
+				if (H.cells.some((c) => c.state === LOADING$8)) {
 					if (!pump.gap) {
 						pump.gap = true;
 						busy++;
@@ -5236,13 +10274,13 @@ function bootPlan(cfg, H) {
 				}
 				raised = true;
 				busy++;
-				const list = [...coarse].filter((t) => t.state === LIVE$6 && H.moves(t));
+				const list = [...coarse].filter((t) => t.state === LIVE$9 && H.moves(t));
 				for (const t of list) {
 					coarse.delete(t);
 					roaming?.low.add(t);
 				}
 				H.raise(list, () => {
-					for (const t of list) if (t.kind !== "color" && t.state === LIVE$6 && t.had === 0 && !t.mp.busy) {
+					for (const t of list) if (t.kind !== "color" && t.state === LIVE$9 && t.had === 0 && !t.mp.busy) {
 						coarse.add(t);
 						later("tex", 0, (end) => fillTex(t, end));
 					}
@@ -5267,6 +10305,7 @@ function bootPlan(cfg, H) {
 			t.blow = null;
 			t.bspots = t.bfrom = null;
 		}
+		close.end();
 		borrow?.clear();
 		scene = R = null;
 		byCell.clear();
@@ -5285,14 +10324,14 @@ function bootPlan(cfg, H) {
 			rising.get(t).push(end);
 			return;
 		}
-		if (!coarse.has(t) || t.state !== LIVE$6) return end();
+		if (!coarse.has(t) || t.state !== LIVE$9) return end();
 		H.unplace?.(t);
 		coarse.delete(t);
 		rising.set(t, [end]);
 		H.startTex(t, () => {
 			const w = rising.get(t) ?? [];
 			rising.delete(t);
-			if (t.state === LIVE$6) H.resettle?.(t);
+			if (t.state === LIVE$9) H.resettle?.(t);
 			for (const f of w) f();
 		});
 	}
@@ -5307,7 +10346,7 @@ function bootPlan(cfg, H) {
 		return most;
 	}
 	function fillModel(m, end) {
-		if (partial.has(m) && (m.state === LOADING$5 || m.bmore)) {
+		if (partial.has(m) && (m.state === LOADING$8 || m.bmore)) {
 			const was = m.bafter;
 			m.bafter = () => {
 				was?.();
@@ -5315,7 +10354,7 @@ function bootPlan(cfg, H) {
 			};
 			return;
 		}
-		if (!partial.has(m) || m.state !== LIVE$6) return end();
+		if (!partial.has(m) || m.state !== LIVE$9) return end();
 		loadLevels(m, m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k)), () => {
 			partial.delete(m);
 			sweep();
@@ -5323,11 +10362,11 @@ function bootPlan(cfg, H) {
 		});
 	}
 	function fillCell(c, end) {
-		if (trimmed.has(c) && c.state === LOADING$5) {
+		if (trimmed.has(c) && c.state === LOADING$8) {
 			c.bafter = () => fillCell(c, end);
 			return;
 		}
-		if (!trimmed.has(c) || c.state !== LIVE$6) return end();
+		if (!trimmed.has(c) || c.state !== LIVE$9) return end();
 		trimmed.delete(c);
 		if (H.governed && !H.room()) {
 			const have = new Set(c.models);
@@ -5345,7 +10384,7 @@ function bootPlan(cfg, H) {
 		c.freedEnd = end;
 		const done = () => {
 			if (c.freedEnd === end) c.freedEnd = null;
-			if (H.filled && c.state === LIVE$6 && c.models === now) H.filled(c);
+			if (H.filled && c.state === LIVE$9 && c.models === now) H.filled(c);
 			end();
 		};
 		const now = c.models;
@@ -5378,11 +10417,11 @@ function bootPlan(cfg, H) {
 			let n = tex.length + 1;
 			const one = () => {
 				if (--n) return;
-				if (gen !== m.bgen || (first ? !m.refs : m.state !== LIVE$6)) {
+				if (gen !== m.bgen || (first ? !m.refs : m.state !== LIVE$9)) {
 					for (const g of tex) H.release(H.texs[g]);
 					if (first) {
 						m.tex = [];
-						m.state = IDLE$7;
+						m.state = IDLE$9;
 						m.wait = [];
 						m.bgot = null;
 						partial.delete(m);
@@ -5408,7 +10447,7 @@ function bootPlan(cfg, H) {
 					size: levels.reduce((s, l) => s + l.piece.buf.byteLength, 0),
 					tex: m.tex.slice()
 				}, ...levels.map((l) => l.piece.buf));
-				if (first) H.settle(m, LIVE$6);
+				if (first) H.settle(m, LIVE$9);
 				done();
 			};
 			for (const g of tex) H.acquire(H.texs[g], first ? m.prio : w.prio, one);
@@ -5424,7 +10463,7 @@ function bootPlan(cfg, H) {
 	/** Adds what a later look chose to things already loaded. */
 	function topCell(c) {
 		const w = byCell.get(c);
-		if (!w || !trimmed.has(c) || c.state !== LIVE$6) return;
+		if (!w || !trimmed.has(c) || c.state !== LIVE$9) return;
 		for (const id of w) if (!c.models.includes(id)) {
 			c.models = c.models.concat(id);
 			busy++;
@@ -5435,12 +10474,12 @@ function bootPlan(cfg, H) {
 		}
 	}
 	function topModel(m) {
-		if (m.bafter && m.state !== LOADING$5 && !m.bmore) {
+		if (m.bafter && m.state !== LOADING$8 && !m.bmore) {
 			const f = m.bafter;
 			m.bafter = null;
 			return f();
 		}
-		if (phase !== "hold" || !partial.has(m) || m.state !== LIVE$6 || m.bmore) return;
+		if (phase !== "hold" || !partial.has(m) || m.state !== LIVE$9 || m.bmore) return;
 		const ks = [...byModel.get(m) ?? []].filter((k) => !m.bgot.has(k));
 		if (!ks.length) return;
 		busy++;
@@ -5455,11 +10494,13 @@ function bootPlan(cfg, H) {
 			H.changed();
 		});
 	}
-	let early = false;
+	let early = false, nearAt = null;
+	const closeAt = () => nearAt ?? view.near ?? view.close ?? [eyes[0][0], eyes[0][2]];
 	const near = nearPlan(H, {
 		trimmed,
 		partial,
 		lod: view.lod,
+		close,
 		reads: cfg.near && nearReads(H, {
 			scene: () => scene,
 			eyes: () => eyes,
@@ -5489,7 +10530,7 @@ function bootPlan(cfg, H) {
 			const gen = c.gen;
 			const fin = () => {
 				if (--left) return;
-				if (H.filled && c.state === LIVE$6 && gen === c.gen && !c.freedEnd) H.filled(c);
+				if (H.filled && c.state === LIVE$9 && gen === c.gen && !c.freedEnd) H.filled(c);
 				if (phase !== "done" && stands.size) sweep();
 				done();
 			};
@@ -5505,11 +10546,11 @@ function bootPlan(cfg, H) {
 				m.bnear.push(done);
 				return;
 			}
-			if (m.bmore || m.state === LOADING$5) {
-				const was = m.bafter, first = m.state === LOADING$5;
+			if (m.bmore || m.state === LOADING$8) {
+				const was = m.bafter, first = m.state === LOADING$8;
 				m.bafter = () => {
 					was?.();
-					if (first && !was && phase === "fill" && partial.has(m) && m.state === LIVE$6) {
+					if (first && !was && phase === "fill" && partial.has(m) && m.state === LIVE$9) {
 						later("geo", 0, (end) => fillModel(m, end));
 						pump();
 					}
@@ -5517,7 +10558,7 @@ function bootPlan(cfg, H) {
 				};
 				return;
 			}
-			if (!partial.has(m) || m.state !== LIVE$6) return done();
+			if (!partial.has(m) || m.state !== LIVE$9) return done();
 			const ks = m.levels.map((_, k) => k).filter((k) => !m.bgot.has(k) && (!want || want.has(k)));
 			if (!ks.length) return done();
 			m.bnearKs = new Set(ks);
@@ -5546,6 +10587,11 @@ function bootPlan(cfg, H) {
 		stats: () => ({
 			phase,
 			...stat,
+			close: {
+				...close.st,
+				left: close.left(),
+				gone: close.gone()
+			},
 			left: queue.length,
 			near: {
 				...near.st,
@@ -5555,8 +10601,11 @@ function bootPlan(cfg, H) {
 		}),
 		allow: (ms) => near.allow(ms),
 		near(x, z, id, ms) {
-			if (phase === "hold" && H.governed) near.begin(x, z, id, ms);
-			else near.st.seq = id;
+			if (phase === "hold" && H.governed) {
+				nearAt = [x, z];
+				close.choose(x, z);
+				near.begin(x, z, id, ms);
+			} else near.st.seq = id;
 		},
 		init(layers) {
 			scene = sceneOf(layers, index, K);
@@ -5571,6 +10620,11 @@ function bootPlan(cfg, H) {
 				if (real) {
 					c.real = real;
 					real.sc = c;
+					if (c.walls) {
+						real.walls = c.walls;
+						real.wallsRank = c.wallsRank;
+					}
+					if (c.wallBoxes) real.wallBoxes = c.wallBoxes;
 				}
 			});
 			scene.models.forEach((m, i) => {
@@ -5612,10 +10666,16 @@ function bootPlan(cfg, H) {
 			}
 			spareNext = H.models.length;
 			spareEnd = H.models.length + 1024;
+			close.init(scene);
+			close.choose(...closeAt().slice(0, 2));
 			choose();
 		},
-		hurry: () => fill.hurry(),
+		hurry: () => {
+			close.lift();
+			fill.hurry();
+		},
 		uses: (c) => roaming?.uses(c) ?? null,
+		escape: () => fill.escape?.(),
 		/** What a landing (mqlod-land.js) needs of the fill. */
 		land: {
 			low: (t) => roaming?.low.add(t),
@@ -5627,6 +10687,7 @@ function bootPlan(cfg, H) {
 				if (roaming && phase === "fill") fill.plan(list, o, true);
 			},
 			around: (at, only) => roaming?.around(at, only) ?? [],
+			wake: () => fill.wake(),
 			owes: (c) => phase === "fill" && (c.levels ? partial.has(c) : trimmed.has(c) || !!c.freedEnd || !!c.bafter),
 			/** Starts the queued fill of `o` now. False when none is queued. */
 			start(o, done) {
@@ -5664,10 +10725,14 @@ function bootPlan(cfg, H) {
 		},
 		/** Around the governor's planning. After a jump everything in reach is planned at once. */
 		before() {
-			if (phase !== "hold") near.follow(...H.eye());
+			if (phase !== "hold") {
+				near.follow(...H.eye());
+				close.follow(...H.eye());
+			}
 			if (roaming && phase === "done" && roaming.moved() > 30) fill.defer();
 		},
 		after(jump) {
+			close.lift();
 			if (cfg.near && H.governed && phase === "hold" && !early) {
 				early = true;
 				near.early(...H.eye());
@@ -5684,6 +10749,7 @@ function bootPlan(cfg, H) {
 		},
 		/** Serves a read, from bytes fetched ahead where there are any. */
 		take(src, owner, done) {
+			if (src.afterLand && owner !== src) owner.afterLand = true;
 			fill.tight(!!H.land?.on);
 			if (phase === "done" && !H.governed) return null;
 			if (src.bsame) src = src.bsame;
@@ -5705,12 +10771,14 @@ function bootPlan(cfg, H) {
 			return h;
 		},
 		/** Cells out of their own reach that stand in for something nearer. */
-		wants: (c) => phase === "hold" && byCell.has(c) && !!c.stands,
-		keeps: (c) => phase !== "done" && !!c.lends,
+		wants: (c) => close.has(c) || phase === "hold" && byCell.has(c) && !!c.stands,
+		keeps: (c) => close.has(c) || phase !== "done" && !!c.lends,
+		prio: (c) => close.prio(c),
+		close,
 		ahead: (c) => near.ahead(c),
 		rank: (c) => phase === "hold" ? near.rank(c) : -1,
 		holds(c) {
-			return c.state === IDLE$7 && (phase === "hold" ? !byCell.has(c) && !near.has(c) : phase === "fill" && !!c.bqueued);
+			return c.state === IDLE$9 && (phase === "hold" ? !byCell.has(c) && !near.has(c) : phase === "fill" && !!c.bqueued);
 		},
 		cellTex: (c) => phase === "hold" && c.sc?.s && !near.has(c) ? [] : c.list,
 		/** Called once a cell's geometry is decoded. Returns the models to wait for. */
@@ -5758,13 +10826,13 @@ function bootPlan(cfg, H) {
 		startTex(t) {
 			if (phase !== "hold") return false;
 			if (!t.blow) return false;
-			t.state = LOADING$5;
+			t.state = LOADING$8;
 			t.gen = (t.gen ?? 0) + 1;
 			H.read(t.blow, t, (bytes) => {
 				const whole = () => {
 					t.blow = null;
 					if (!t.refs) {
-						t.state = IDLE$7;
+						t.state = IDLE$9;
 						t.wait = [];
 						return;
 					}
@@ -5790,7 +10858,7 @@ function bootPlan(cfg, H) {
 						return whole();
 					}
 					if (!t.refs) {
-						t.state = IDLE$7;
+						t.state = IDLE$9;
 						t.wait = [];
 						return;
 					}
@@ -5811,7 +10879,7 @@ function bootPlan(cfg, H) {
 						buf: r.buf,
 						offs: r.offs
 					}, r.buf);
-					H.settle(t, LIVE$6);
+					H.settle(t, LIVE$9);
 					if (phase === "fill" && !(H.governed && !raised && H.moves(t))) {
 						later("tex", 0, (end) => fillTex(t, end));
 						pump();
@@ -5846,7 +10914,7 @@ function bootPlan(cfg, H) {
 			}
 			const ks = near.model(m.id) ? new Set(near.some(m.id) ? [...byModel.get(m) ?? [], ...near.some(m.id)] : m.levels.keys()) : byModel.get(m);
 			if (!ks) return false;
-			m.state = LOADING$5;
+			m.state = LOADING$8;
 			m.tex = [];
 			m.bgot = /* @__PURE__ */ new Set();
 			m.bseen = null;
@@ -5886,10 +10954,10 @@ function bootPlan(cfg, H) {
 			near.stopped(c);
 			for (const t of [...stands.values()]) if (t.c === c || t.coarse === c || t.fine === c) dropStand(t);
 		},
-		capped: (c) => phase === "hold" && !byCell.has(c) && near.capped(c),
+		capped: (c) => phase === "hold" && !byCell.has(c) && !close.has(c) && near.capped(c),
 		pending() {
 			if (phase === "done") return 0;
-			return busy + (phase === "fill" ? queue.length + fly.tex + fly.geo + fly.cell : near.owed());
+			return busy + (phase === "fill" ? queue.length + fly.tex + fly.geo + fly.cell : Math.max(near.owed(), near.on && close.left() ? 1 : 0));
 		},
 		/** The real opening cameras. */
 		look(more) {
@@ -5904,13 +10972,14 @@ function bootPlan(cfg, H) {
 		release() {
 			if (phase !== "hold") return;
 			near.end();
+			close.release();
 			phase = "fill";
 			fill.phase("fill");
 			const rank = /* @__PURE__ */ new Map();
 			const mark = (o, d) => rank.set(o, Math.min(rank.get(o) ?? 1e400, d));
 			const where = /* @__PURE__ */ new Map();
 			for (const c of H.cells) {
-				const d = Math.max(0, dist(c.x, c.z0) - c.half);
+				const d = wallDist(c);
 				for (const g of c.list) mark(H.texs[g], d);
 				for (const id of c.allModels ?? []) {
 					const m = H.models[id];
@@ -5918,15 +10987,15 @@ function bootPlan(cfg, H) {
 					for (const g of m.tex) mark(H.texs[g], d);
 				}
 			}
-			for (const t of stands.values()) if (t.kind === "group") mark(t.fine, -1e3 + dist(t.exact[0], t.exact[1]));
-			else mark(t.fine.m, -1e3 + dist(t.c.x, t.c.z0));
+			for (const t of stands.values()) if (t.kind === "group") mark(t.fine, -1e3 + (t.fine.walls || t.fine.wallBoxes ? wallDist(t.fine) : dist(t.exact[0], t.exact[1])));
+			else mark(t.fine.m, -1e3 + wallDist(t.c));
 			if (H.governed) {
-				for (const c of H.cells) if (c.state === IDLE$7 && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) {
+				for (const c of H.cells) if (c.state === IDLE$9 && !byCell.has(c) && (near.ahead(c) || dist(c.x, c.z0) - c.half * 1.5 < c.reach + cfg.margin)) {
 					stat.held++;
-					later("none", Math.max(0, dist(c.x, c.z0) - c.half) + 200, (end) => end(), c);
+					later("none", close.has(c) ? -1e3 + wallDist(c) : wallDist(c) + 200, (end) => end(), c);
 				}
 			} else for (const c of H.cells) {
-				if (c.state !== IDLE$7 || byCell.has(c)) continue;
+				if (c.state !== IDLE$9 || byCell.has(c)) continue;
 				const d = Math.max(0, dist(c.x, c.z0) - c.half);
 				if (d >= c.reach + cfg.margin) continue;
 				stat.held++;
@@ -5935,7 +11004,7 @@ function bootPlan(cfg, H) {
 					c.bqueued = false;
 					c.freedEnd = end;
 					queueMicrotask(() => {
-						if (c.state !== LOADING$5) {
+						if (c.state !== LOADING$8) {
 							c.freedEnd = null;
 							end();
 						}
@@ -5943,7 +11012,7 @@ function bootPlan(cfg, H) {
 				}, c);
 			}
 			for (const m of partial) later("geo", rank.get(m) ?? (where.get(m) ?? 500) + 100, (end) => fillModel(m, end), m);
-			for (const c of trimmed) later("geo", dist(c.x, c.z0) + 300, (end) => fillCell(c, end), c);
+			for (const c of trimmed) later("geo", wallDist(c) + 300, (end) => fillCell(c, end), c);
 			for (const t of coarse) {
 				if (H.governed && H.moves(t)) {
 					later("none", 300, (end) => end(), t);
@@ -5958,7 +11027,7 @@ function bootPlan(cfg, H) {
 				queue = queue.filter((q) => q.kind !== "none");
 				fill.defer();
 				H.plan();
-				foresee(known.filter(([r]) => r.type === "tex" || r.levels || r.state !== IDLE$7));
+				foresee(known.filter(([r]) => r.type === "tex" || r.levels || r.state !== IDLE$9));
 			} else foresee(known);
 			pump();
 		}
@@ -5995,7 +11064,7 @@ const pick = (texels, full) => Math.min(full, classOf(texels));
 // mips-plan.js
 const alias = /* @__PURE__ */ new Map();
 /** Dedupe key of a texture entry. Entries of one source always stay together. */
-function keyOf(a0,a1,a2){return (__bc3.h=1,__bc3.c[0])(a0,a1,a2)}
+function keyOf$1(a0,a1,a2){return (__bc3.h=1,__bc3.c[0])(a0,a1,a2)}
 /** Records the plan of entry `t` on loader texture `g`. */
 function note(g, t) {
 	if (g.cls < 0) return;
@@ -6124,6 +11193,473 @@ function promoter(H) {
 			H.changed();
 		}
 	};
+}
+const TILE$1 = 8, STRAY$2 = 300, GRID$1 = 128, LIVE$8 = 2, FAILED$3 = 3;
+const square$1 = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+const boxGap = (b, x, z) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
+const grow = (b, x, z) => {
+	if (x < b[0]) b[0] = x;
+	if (z < b[1]) b[1] = z;
+	if (x > b[2]) b[2] = x;
+	if (z > b[3]) b[3] = z;
+};
+const empty = () => [
+	1e400,
+	1e400,
+	-1e400,
+	-1e400
+];
+/** Whether the landing added `c` as a middle level. */
+const isLandMid = (c) => !!c.landMid;
+const ordinary = (c) => !!c && c.layer.owns && c.layer.kind === "buildings" && !c.layer.named && !c.layer.empty && !c.part && !c.side && c.role === "level";
+/** key -> { box, tiles } of the buildings of a decoded cell. Stray triangles are left out. */
+function wallsIn(parts, objects) {
+	const of = [], out = /* @__PURE__ */ new Map();
+	for (const [k, a, n] of objects ?? []) for (let i = a; i < a + n; i++) of[i] = k;
+	let first = 0;
+	for (const p of parts ?? []) {
+		const n = p.cluster?.count ?? 0;
+		if (!n || !p.buf?.byteLength) {
+			first += n;
+			continue;
+		}
+		const cf = new Float32Array(p.buf, p.cluster.off, n * 12), cu = new Uint32Array(p.buf, p.cluster.off, n * 12);
+		const vf = new Float32Array(p.buf, p.vert.off, p.vert.count * 8), I = new Uint32Array(p.buf, p.index.off, p.index.count);
+		for (let k = 0; k < n; k++) {
+			const key = of[first + k], t = k * 12;
+			if (key === void 0 || (cu[t + 7] & 3) === 3) continue;
+			let w = out.get(key);
+			if (!w) out.set(key, w = {
+				box: empty(),
+				tiles: /* @__PURE__ */ new Map()
+			});
+			const ax = cf[t + 10], az = cf[t + 11];
+			for (let j = cu[t + 4], end = j + cu[t + 5]; j < end; j += 3) {
+				const b = empty();
+				for (let v = 0; v < 3; v++) {
+					const a = (cu[t + 6] + I[j + v]) * 8;
+					grow(b, vf[a], vf[a + 2]);
+				}
+				const x = (b[0] + b[2]) / 2, z = (b[1] + b[3]) / 2;
+				if (!(Math.hypot(x - ax, z - az) < STRAY$2)) continue;
+				const q = Math.floor(x / TILE$1) * 4096 + Math.floor(z / TILE$1);
+				let tile = w.tiles.get(q);
+				if (!tile) w.tiles.set(q, tile = empty());
+				grow(tile, b[0], b[1]);
+				grow(tile, b[2], b[3]);
+				grow(w.box, b[0], b[1]);
+				grow(w.box, b[2], b[3]);
+			}
+		}
+		first += n;
+	}
+	return new Map([...out].filter(([, w]) => w.tiles.size).map(([k, w]) => [k, {
+		box: w.box,
+		tiles: [...w.tiles.values()]
+	}]));
+}
+/** Metres to the walls of a building, or Infinity beyond `most`. */
+function buildingGap(w, x, z, most = 1e400) {
+	if (boxGap(w.box, x, z) > most) return 1e400;
+	let d = 1e400;
+	for (const b of w.tiles) {
+		const g = boxGap(b, x, z);
+		if (g < d) d = g;
+	}
+	return d > most ? 1e400 : d;
+}
+const seen = /* @__PURE__ */ new WeakMap();
+let learned = 0;
+coverDecoded((c, parts) => {
+	const k = coverOf()?.cells[c.id];
+	if (!ordinary(k) || k.coarse.length) return;
+	try {
+		seen.set(c, wallsIn(parts, c.coverTagged?.objects ?? c.tagged?.objects ?? k.e.objects));
+	} catch {
+		seen.set(c, /* @__PURE__ */ new Map());
+	}
+	learned++;
+});
+/** I: the cover index. cells: the loader's cells. */
+function landMids(I, cells) {
+	const grid = /* @__PURE__ */ new Map(), mids = /* @__PURE__ */ new Set(), roots = /* @__PURE__ */ new Set();
+	for (const o of I.ownerKeys.values()) {
+		const ranks = /* @__PURE__ */ new Map();
+		for (const id of o.cells) {
+			const c = I.cells[id];
+			if (!ordinary(c) || !cells[id]) continue;
+			if (!ranks.has(c.rank)) ranks.set(c.rank, []);
+			ranks.get(c.rank).push(cells[id]);
+		}
+		const levels = [...ranks.keys()].sort((a, b) => a - b).map((r) => ranks.get(r));
+		if (levels.length < 3) continue;
+		const b = {
+			key: o.key,
+			fine: levels[0],
+			mid: levels[1],
+			roots: levels.at(-1)
+		};
+		for (const c of b.mid) mids.add(c);
+		for (const c of b.roots) roots.add(c);
+		const seen = /* @__PURE__ */ new Set();
+		for (const c of b.fine) {
+			const reach = c.half + 75 + 80;
+			for (let i = Math.floor((c.x - reach) / GRID$1); i <= Math.floor((c.x + reach) / GRID$1); i++) for (let j = Math.floor((c.z0 - reach) / GRID$1); j <= Math.floor((c.z0 + reach) / GRID$1); j++) {
+				const k = i * 4096 + j;
+				if (seen.has(k)) continue;
+				seen.add(k);
+				if (!grid.has(k)) grid.set(k, []);
+				grid.get(k).push(b);
+			}
+		}
+	}
+	function gap(b, x, z) {
+		let w = 1e400, known = false;
+		for (const c of b.roots) {
+			const walls = seen.get(c)?.get(b.key);
+			if (!walls) continue;
+			known = true;
+			w = Math.min(w, buildingGap(walls, x, z, 75));
+		}
+		if (known) return w;
+		if (b.roots.some((c) => c.state !== FAILED$3 && c.state !== LIVE$8 && !seen.has(c))) return 1e400;
+		let d = 1e400;
+		for (const c of b.fine) {
+			const w = c.wallBoxes;
+			if (!w?.length) {
+				d = Math.min(d, square$1(c, x, z));
+				continue;
+			}
+			for (let i = 0; i < w.length; i += 4) d = Math.min(d, boxGap([
+				w[i],
+				w[i + 1],
+				w[i + 2],
+				w[i + 3]
+			], x, z));
+		}
+		return d;
+	}
+	const added = /* @__PURE__ */ new WeakMap();
+	let on = null, seenAt = 0, longAt = "";
+	const seenNow = () => {
+		let n = learned;
+		for (const c of roots) if (c.state === FAILED$3) n++;
+		return n;
+	};
+	const longOf = (long, x, z) => long ? new Set(long.landing(x, z).keys()) : /* @__PURE__ */ new Set();
+	/** Adds to `close` the middle levels of generated buildings near (x, z) that nothing waits for. */
+	function add(close, x, z, due, skip, had, coarse) {
+		const want = /* @__PURE__ */ new Map();
+		for (const b of grid.get(Math.floor(x / GRID$1) * 4096 + Math.floor(z / GRID$1)) ?? []) {
+			if (b.fine.every((c) => close.has(c) || skip.has(c.id) || c.state === LIVE$8)) continue;
+			if (b.mid.some((c) => c.state === FAILED$3 || !due(c))) continue;
+			const d = gap(b, x, z);
+			if (d > 75) continue;
+			for (const c of b.mid) if (!close.has(c) && !coarse?.has(c) && !skip.has(c.id) && !(want.get(c) <= d)) want.set(c, d);
+		}
+		const more = [...want.keys()].sort((a, b) => want.get(a) - want.get(b)).slice(0, Math.max(0, 4 - had.length));
+		for (const c of more) close.add(c);
+		return more;
+	}
+	const mark = (list) => {
+		for (const c of mids) c.landMid = false;
+		for (const c of list) c.landMid = true;
+	};
+	return {
+		/** [building, metres from its walls] of the generated buildings near (x, z). */
+		around: (x, z) => (grid.get(Math.floor(x / GRID$1) * 4096 + Math.floor(z / GRID$1)) ?? []).map((b) => [b, gap(b, x, z)]).filter(([, d]) => d <= 75),
+		/** Adds the middle levels to the landing set `close`. `long` is the wait for long buildings, where there is one. */
+		of: (close) => added.get(close)?.list ?? [],
+		add(close, x, z, due, long, coarse) {
+			const skip = longOf(long, x, z), list = add(close, x, z, due, skip, [], coarse);
+			added.set(close, {
+				list,
+				due,
+				x,
+				z,
+				long,
+				coarse,
+				seenAt: seenNow(),
+				longAt: [...skip].join()
+			});
+			mark(on ? [...on.list, ...list] : list);
+			return list;
+		},
+		/** The landing that waits for `close` began. */
+		begin(close, st) {
+			on = added.get(close) ?? null;
+			if (!on) return;
+			on.close = close;
+			mark(on.list);
+			for (const c of on.list) if (!st.ids.includes(c.id)) st.ids.push(c.id);
+			seenAt = on.seenAt;
+			longAt = on.longAt;
+			st.mids = on.list.length;
+		},
+		/** Takes in walls learned since. Cells that long buildings took in are left to them. Returns whether it changed. */
+		follow(close, set, st) {
+			if (!on || on.close !== close) return false;
+			const skip = longOf(on.long, on.x, on.z), key = [...skip].join();
+			const now = seenNow();
+			if (seenAt === now && longAt === key) return false;
+			seenAt = now;
+			longAt = key;
+			const own = on.list.filter((c) => !skip.has(c.id));
+			const more = add(close, on.x, on.z, on.due, skip, own, on.coarse);
+			for (const c of more) {
+				set.push(c);
+				st.ids.push(c.id);
+			}
+			on.list = on.list.concat(more);
+			mark(on.list);
+			st.close = close.size;
+			st.mids = on.list.length;
+			return more.length > 0;
+		}
+	};
+}
+/** Behind landmarks with nothing drawn, and ahead of the governor's own order. */
+const FIRST$2 = -20.39, LAST = -20.34;
+/** The same behind the choices of near-arrive.js, inside its shared band. */
+const SHARED = -20.43, SHARED_LAST = -20.405;
+/** Metres within which trees, props and road are hurried too, and how many of their cells go first. */
+const STREET$1 = 60, AHEAD$2 = 6, IDLE$8 = 0, LOADING$7 = 1, LIVE$7 = 2, FAILED$2 = 3;
+const SCENERY = /trees|furn|detail|signs|prop|veg|shrub|plant/;
+const square = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** `landing()` is the landing of mqlod-land.js. */
+const landAfter = (govern, landing, clock = () => performance.now() / 1e3) => (H, B, cfg, opening = () => null) => {
+	const I = coverOf();
+	if (H.mqkeep || !I || !cfg.homehop?.layers) return govern(H, B, cfg, opening);
+	const { cells, texs } = H, prio = /* @__PURE__ */ new Map(), done = /* @__PURE__ */ new Set(), got = /* @__PURE__ */ new Set(), st = {
+		hurried: 0,
+		ready: 0,
+		flying: 0,
+		ids: [],
+		ahead: [],
+		ms: 0
+	};
+	const street = I.cells.filter((c) => !c.shade && !c.layer.owns && (c.layer.ground || SCENERY.test(c.layer.name ?? ""))).map((c) => cells[c.id]).filter(Boolean);
+	const X = landMids(I, cells);
+	let n = 0, at = null, since = 0, timer = 0, planned = 0, lifted = /* @__PURE__ */ new Map(), owedAny = false;
+	const ready = (c) => c.state === LIVE$7 && coverReady(c.id);
+	const live = () => !!at && !H.booting() && !landing()?.on && !opening()?.holding;
+	const lift = (c) => {
+		const p = prio.get(c);
+		if (p !== void 0 && p < c.prio && live()) c.prio = p;
+	};
+	const marked = /* @__PURE__ */ new Set();
+	const mark = (c) => {
+		if (G.stats.arrive) return;
+		for (const o of [
+			c,
+			...(c.list ?? []).map((i) => texs[i]),
+			...(c.tex ?? []).map((i) => texs[i])
+		]) if (o) {
+			o.afterLand = true;
+			marked.add(o);
+			if (o.earlyBy) {
+				o.earlyBy.afterLand = true;
+				marked.add(o.earlyBy);
+			}
+		}
+	};
+	const views = /* @__PURE__ */ new WeakMap(), NONE = {};
+	function view() {
+		const O = opening();
+		if (!prio.size || !live()) return O;
+		const k = O ?? NONE;
+		let v = views.get(k);
+		if (!v) {
+			v = Object.create(k);
+			v.prio = (c) => {
+				const a = O?.prio?.(c) ?? null, b = live() ? prio.get(c) : void 0;
+				return b === void 0 ? a : a === null ? b : Math.min(a, b);
+			};
+			views.set(k, v);
+		}
+		return v;
+	}
+	const again = () => {
+		if (timer || !cfg.homehop.plan) return;
+		timer = setTimeout(() => {
+			timer = 0;
+			if (!at) return;
+			if (clock() - planned > .25) cfg.homehop.plan();
+			else again();
+		}, 300);
+		timer.unref?.();
+	};
+	const G = govern({
+		...H,
+		start(c) {
+			lift(c);
+			if (prio.has(c)) mark(c);
+			const r = H.start(c);
+			if (prio.has(c)) {
+				lift(c);
+				H.hurry(c);
+				mark(c);
+			}
+			return r;
+		},
+		hurry(c) {
+			lift(c);
+			return H.hurry(c);
+		}
+	}, B, cfg, view);
+	G.stats.after = st;
+	const inner = G.nearPrio;
+	G.nearPrio = (c) => {
+		const a = inner?.(c), b = live() ? prio.get(c) : void 0;
+		return a === void 0 ? b : b === void 0 ? a : Math.min(a, b);
+	};
+	const { plan, ready: landed } = G;
+	G.ready = (c) => {
+		landed(c);
+		if (prio.has(c)) again();
+	};
+	function settle() {
+		const now = /* @__PURE__ */ new Map();
+		const mark = (o, p) => {
+			if (o && (o.state === LOADING$7 || o.state === void 0) && !(now.get(o) <= p)) now.set(o, p);
+		};
+		for (const [c, p] of prio) {
+			if (c.state !== LOADING$7) continue;
+			const q = Math.min(p, c.prio);
+			for (const i of c.list ?? []) {
+				mark(texs[i], q);
+				mark(texs[i]?.earlyBy, q);
+			}
+			for (const i of c.tex ?? []) mark(texs[i], q);
+		}
+		for (const o of marked) if (!now.has(o) && !prio.has(o)) {
+			o.afterLand = false;
+			marked.delete(o);
+		}
+		for (const [o, p] of lifted) if (o.state !== LIVE$7 && Math.abs(o.prio - p) < 1e-6) {
+			const q = now.get(o) ?? -20;
+			if (q > o.prio) o.prio = q;
+		}
+		for (const [o, p] of now) if (o.prio > p) o.prio = p;
+		for (const c of prio.keys()) mark(c);
+		lifted = now;
+	}
+	function letGo() {
+		for (const [c, p] of prio) if (c.state === LOADING$7 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
+		prio.clear();
+		settle();
+		at = null;
+		st.flying = 0;
+		st.ids = [];
+		st.ahead = [];
+	}
+	function choose(x, z) {
+		const O = opening(), shared = !!G.stats.arrive, from = shared ? SHARED : FIRST$2, to = shared ? SHARED_LAST : LAST;
+		const list = X.around(x, z).filter(([, d]) => d <= 75).sort((a, b) => a[1] - b[1]);
+		prio.clear();
+		let flying = 0;
+		owedAny = false;
+		for (const [b, d] of list) {
+			if (b.fine.every(ready)) {
+				for (const c of b.fine) if (done.has(c) && !got.has(c)) {
+					got.add(c);
+					st.ready++;
+				}
+				continue;
+			}
+			if (b.fine.some((c) => c.state === FAILED$2 || G.nearYields?.(c) || O?.holds?.(c))) continue;
+			if (!b.fine.every((c) => c.state !== IDLE$8 || G.wants(c, x, z))) continue;
+			const owed = b.fine.filter((c) => !ready(c) && !prio.has(c));
+			if (!owed.length) continue;
+			const fresh = owed.filter((c) => !done.has(c));
+			if (flying >= (shared ? 2 : 3) || fresh.length && done.size + fresh.length > 6) continue;
+			const p = from + (to - from) * d / 75;
+			for (const c of owed) {
+				if (!done.has(c)) {
+					done.add(c);
+					st.hurried++;
+				}
+				prio.set(c, p);
+				if (c.state !== LIVE$7) flying++;
+				owedAny = true;
+			}
+		}
+		st.flying = flying;
+		const ids = [...prio.keys()].map((c) => c.id);
+		st.ids = ids;
+		if (!owedAny || shared) return;
+		const near = [];
+		for (const c of street) {
+			if (c.state === LIVE$7 || c.state === FAILED$2) continue;
+			const d = square(c, x, z);
+			if (d <= STREET$1 && G.wants(c, x, z)) near.push([c, d]);
+		}
+		near.sort((a, b) => a[1] - b[1]);
+		const ahead = [];
+		near.forEach(([c, d], i) => {
+			prio.set(c, (i < AHEAD$2 ? -20.42 : -20.33) + .02 * d / STREET$1);
+			if (i < AHEAD$2) ahead.push(c.id);
+			else st.ids.push(c.id);
+		});
+		st.ids = ahead.concat(st.ids);
+	}
+	G.plan = (px, py, pz, vx, vz, t, o) => {
+		const L = landing();
+		if (L?.on || H.booting()) {
+			if (at) letGo();
+			return plan(px, py, pz, vx, vz, t, o);
+		}
+		const now = clock();
+		if ((L?.st.landings ?? 0) > n) {
+			n = L.st.landings;
+			at = [px, pz];
+			since = now;
+			done.clear();
+			got.clear();
+		}
+		if (!at) return plan(px, py, pz, vx, vz, t, o);
+		if (now - since > 15 || Math.hypot(px - at[0], pz - at[1]) > 60) {
+			letGo();
+			return plan(px, py, pz, vx, vz, t, o);
+		}
+		const t0 = performance.now();
+		planned = now;
+		const was = new Map(prio);
+		choose(px, pz);
+		for (const [c, p] of was) if (!prio.has(c) && c.state === LOADING$7 && Math.abs(c.prio - p) < 1e-6) c.prio = -20;
+		const t1 = performance.now();
+		const r = plan(px, py, pz, vx, vz, t, o);
+		const t2 = performance.now();
+		for (const c of prio.keys()) if (c.state === LOADING$7) {
+			lift(c);
+			H.hurry(c);
+		}
+		const ahead = [];
+		for (const c of H.active) if (c.state !== IDLE$8 && !prio.has(c) && !ready(c) && (c.prio < -20.43 || c.prio < -20.39 && !G.stats.arrive || c.prio <= -19.97 && G.stats.arrive)) ahead.push(c.id);
+		st.ahead = ahead;
+		settle();
+		if (owedAny) opening()?.escape?.();
+		if (owedAny) again();
+		else letGo();
+		st.ms += t1 - t0 + performance.now() - t2;
+		return r;
+	};
+	return G;
+};
+/** Wraps the governor that `wrap` makes. */
+const afterLandings = (wrap, landing) => (make, ...rest) => wrap(landAfter(make, landing), ...rest);
+/** The decode queue to serve next. Textures of hurried buildings go ahead of geometry that can wait. */
+function decodeSoon(geoQ, texQ) {
+	if (!geoQ.length) return texQ;
+	if (!texQ.length) return geoQ;
+	let t = 1e400;
+	for (const j of texQ) if (j.owner.prio < t) t = j.owner.prio;
+	if (!(t < -20.05)) return geoQ;
+	let mine = false;
+	for (const j of texQ) if (j.owner.afterLand && j.owner.prio <= t) mine = true;
+	if (!mine) return geoQ;
+	for (const j of geoQ) if (j.owner.prio <= t) return geoQ;
+	return texQ;
 }
 const OPEN = 1e9;
 const SLOTS$1 = [
@@ -6393,7 +11929,7 @@ function fitPlan(P, base, texs, tell) {
 	};
 }
 // scale-index.js
-const IDLE$6 = 0;
+const IDLE$7 = 0;
 /** Furthest the planner looks ahead, and how far the eye may move before the candidates are gathered again. */
 const AHEAD$1 = 400, DRIFT = 128;
 /** Below this many cells a plain scan is as good. */
@@ -6429,9 +11965,9 @@ function nearby(cells, active, margin) {
 	return (x, z, O) => {
 		if (!(Math.abs(x - ax) < DRIFT && Math.abs(z - az) < DRIFT)) gather(x, z);
 		extra.length = 0;
-		for (const c of active) if (c.slot !== void 0 && !mark[c.slot] && c.state !== IDLE$6) extra.push(c.slot);
+		for (const c of active) if (c.slot !== void 0 && !mark[c.slot] && c.state !== IDLE$7) extra.push(c.slot);
 		if (O?.holding) {
-			for (let i = 0; i < n; i++) if (!mark[i] && cells[i].state === IDLE$6 && O.wants?.(cells[i])) extra.push(i);
+			for (let i = 0; i < n; i++) if (!mark[i] && cells[i].state === IDLE$7 && O.wants?.(cells[i])) extra.push(i);
 		}
 		if (!extra.length) return list;
 		const key = extra.join();
@@ -6593,7 +12129,7 @@ function keeper$1(find, models) {
 	return K;
 }
 // roam-plan.js
-const IDLE$5 = 0, LOADING$4 = 1, LIVE$5 = 2;
+const IDLE$6 = 0, LOADING$6 = 1, LIVE$6 = 2;
 /** Share of each geometry arena filled; the rest absorbs fragmentation. */
 const FILL = .9;
 /** Share of the texture budget planned for, and the share below which trimming ends. */
@@ -6610,9 +12146,9 @@ const PATIENCE$1 = 10, CALM$1 = .9;
 /** Extra demand taken when a texture is raised, so that it is raised less often. */
 const AHEAD = 1.3;
 /** Raises under way at once, and raises and bytes per second. */
-const FLYING$1 = 16, RATE$1 = 120, FLOW = 8e7;
+const FLYING$2 = 16, RATE$1 = 120, FLOW = 8e7;
 /** Seconds between looks at demand, and metres moved before one is due. */
-const EVERY$1 = 1, STEP = 5;
+const EVERY$2 = 1, STEP = 5;
 /** Steps by which level distances are drawn in when geometry runs short, before any cell is given up. */
 const LODS = [
 	1,
@@ -6817,7 +12353,7 @@ function govern$1(H, B, cfg, opening) {
 		return s;
 	};
 	const clsOf = (t) => t.cls < 0 ? -1 : Math.min(t.cls, t.mp.to);
-	const held = (t) => t.refs > 0 || t.state === LOADING$4;
+	const held = (t) => t.refs > 0 || t.state === LOADING$6;
 	const need = (t, s = 1) => B.fixed || t.whole ? t.cls : Math.min(t.cls, classOf(want[t.id] * focal * s));
 	/** How much it would show to give up class c of a texture. */
 	const shows = (t, c) => (t.whole || pin.own(t) ? 8 : Math.min(6, want[t.id] * focal / CLASSES[c - 1])) * vis[t.id];
@@ -6843,7 +12379,7 @@ function govern$1(H, B, cfg, opening) {
 		n.fill(0);
 		extra = 0;
 		for (const c of active) {
-			if (c.state !== LOADING$4 && c.state !== LIVE$5) continue;
+			if (c.state !== LOADING$6 && c.state !== LIVE$6) continue;
 			const e = c.est ??= [
 				0,
 				0,
@@ -6851,7 +12387,7 @@ function govern$1(H, B, cfg, opening) {
 				0
 			];
 			for (let i = 0; i < 4; i++) geo[i] += e[i] = gOf(c, i);
-			if (c.state === LOADING$4 && !c.piece && c.uses) for (const m of c.uses) {
+			if (c.state === LOADING$6 && !c.piece && c.uses) for (const m of c.uses) {
 				const M = models[m];
 				if (!M.refs && M.mark !== mark) {
 					M.mark = mark;
@@ -6893,7 +12429,7 @@ function govern$1(H, B, cfg, opening) {
 	const reachAt$1 = (c, s) => fixed ? reachAt(c, s, fixed) : s === 1 ? c.reach : Math.min(c.reach, c.ends === void 0 ? c.reach / s : c.ends / s + c.past);
 	const R = (c) => reachAt$1(c, lods[li]);
 	const rank = (c) => pin.has(c) ? 0 : c.d / Math.max(R(c), 1);
-	const on = (c) => c.state === LOADING$4 || c.state === LIVE$5;
+	const on = (c) => c.state === LOADING$6 || c.state === LIVE$6;
 	function endsOf(c) {
 		if (!c.band) return;
 		let f = c.band.far;
@@ -6943,7 +12479,7 @@ function govern$1(H, B, cfg, opening) {
 		seen.fill(0);
 		const [x, y, z] = eye;
 		for (const c of active) {
-			if (!c.rows || c.state !== LOADING$4 && c.state !== LIVE$5) continue;
+			if (!c.rows || c.state !== LOADING$6 && c.state !== LIVE$6) continue;
 			if (c.ix?.R !== c.rows) c.ix = index(c.rows);
 			const I = c.ix, b = I.b;
 			const d = Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - z, 0, z - b[3]));
@@ -6992,7 +12528,7 @@ function govern$1(H, B, cfg, opening) {
 		move(t, c, to);
 		t.mp.to = to;
 		t.mp.since = -1;
-		if (t.state !== LIVE$5) return;
+		if (t.state !== LIVE$6) return;
 		st.lowered++;
 		if (H.lower) {
 			t.had = to;
@@ -7004,10 +12540,10 @@ function govern$1(H, B, cfg, opening) {
 		queue.push(t);
 	}
 	function pump() {
-		const most = H.booting() ? 48 : FLYING$1;
+		const most = H.booting() ? 48 : FLYING$2;
 		while (flying < most && queue.length) {
 			const t = queue.shift();
-			if (t.state !== LIVE$5 || t.had === clsOf(t) || coarse(t)) {
+			if (t.state !== LIVE$6 || t.had === clsOf(t) || coarse(t)) {
 				t.mp.busy = false;
 				continue;
 			}
@@ -7073,7 +12609,7 @@ function govern$1(H, B, cfg, opening) {
 		const free = full <= budget * (k < 1 && !hard ? LOOSE$1 : HIGH);
 		m.fill(0);
 		for (const t of live) {
-			const p = t.mp, c = clsOf(t), res = t.state === LIVE$5 || t.state === LOADING$4 && !p.waiting;
+			const p = t.mp, c = clsOf(t), res = t.state === LIVE$6 || t.state === LOADING$6 && !p.waiting;
 			p.res = res ? c : -1;
 			let g = p.need;
 			if (res && c > g && !hard) g = Math.min(c, need(t, STICK));
@@ -7125,11 +12661,11 @@ function govern$1(H, B, cfg, opening) {
 		const ups = [], idle = [];
 		for (const t of live) {
 			const p = t.mp, c = clsOf(t), goal = p.goal;
-			if (t.state === LOADING$4) {
+			if (t.state === LOADING$6) {
 				if (goal < c && !p.waiting) lower(t, goal);
 				continue;
 			}
-			if (t.state !== LIVE$5 || p.busy || coarse(t)) continue;
+			if (t.state !== LIVE$6 || p.busy || coarse(t)) continue;
 			if (p.hold > now && goal > c) continue;
 			const due = t.whole ? goal : Math.min(goal, classOf(here[t.id] * focal * .7));
 			if (!hard && c < due) {
@@ -7266,7 +12802,7 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** The renderer stored another class than asked. */
 		kept(t, c) {
-			if (t.state === LIVE$5) {
+			if (t.state === LIVE$6) {
 				t.had = t.mp.to = c;
 				t.mp.hold = now + 10;
 				st.refused = (st.refused ?? 0) + 1;
@@ -7274,11 +12810,11 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** The renderer could not lower a texture in place. */
 		again(t) {
-			if (t.state === LIVE$5 && !t.mp.busy) {
+			if (t.state === LIVE$6 && !t.mp.busy) {
 				t.had = -1;
 				ask(t);
 				pump();
-			} else if (t.state === LIVE$5) t.had = -1;
+			} else if (t.state === LIVE$6) t.had = -1;
 		},
 		/** A cell's geometry is in. */
 		measured(c, r) {
@@ -7346,7 +12882,7 @@ function govern$1(H, B, cfg, opening) {
 				return false;
 			}
 			if (!over()) return true;
-			const V = [...active].filter((v) => v !== c && (v.state === LOADING$4 || v.state === LIVE$5) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+			const V = [...active].filter((v) => v !== c && (v.state === LOADING$6 || v.state === LIVE$6) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
 			while (V.length && over()) {
 				for (let j = 0; j < 4 && V.length; j++) {
 					const v = V.shift();
@@ -7385,7 +12921,7 @@ function govern$1(H, B, cfg, opening) {
 		fresh: (c) => !c.own,
 		/** Chooses the shared scale before held-back textures load. */
 		survey() {
-			for (const c of active) if (c.state === LOADING$4 && c.inst?.length) rowsOf(c);
+			for (const c of active) if (c.state === LOADING$6 && c.inst?.length) rowsOf(c);
 			look();
 			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3);
 			for (const t of live) weigh(t);
@@ -7425,7 +12961,7 @@ function govern$1(H, B, cfg, opening) {
 		},
 		/** `survey` before the geometry is in, over what is held and `more`. Returns the textures it chose for. */
 		foresee(more) {
-			for (const c of active) if (c.state === LOADING$4 && c.inst?.length) rowsOf(c);
+			for (const c of active) if (c.state === LOADING$6 && c.inst?.length) rowsOf(c);
 			look();
 			const live = texs.filter((t) => t.refs > 0 && t.cls >= 0 && t.state !== 3), set = new Set(live), out = [];
 			for (const t of more) if (!set.has(t) && t.cls >= 0 && t.state !== 3) {
@@ -7436,7 +12972,7 @@ function govern$1(H, B, cfg, opening) {
 			for (const t of live) weigh(t);
 			if (!B.fixed) {
 				trim(live, true);
-				for (const t of live) if (t.mp.waiting || t.state === IDLE$5 || t.parked) {
+				for (const t of live) if (t.mp.waiting || t.state === IDLE$6 || t.parked) {
 					t.mp.surveyed = true;
 					out.push(t);
 				}
@@ -7449,7 +12985,7 @@ function govern$1(H, B, cfg, opening) {
 			count();
 			look(true);
 			if (k < 1) {
-				for (const t of texs) if (t.refs > 0 && t.state === LIVE$5 && t.cls >= 0 && !(t.lsoft && t.raw === void 0)) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
+				for (const t of texs) if (t.refs > 0 && t.state === LIVE$6 && t.cls >= 0 && !(t.lsoft && t.raw === void 0)) t.mp.cut = Math.max(t.mp.cut, need(t) - clsOf(t));
 			}
 			choose(true, k < 1);
 			count();
@@ -7492,7 +13028,7 @@ function govern$1(H, B, cfg, opening) {
 			const O = opening();
 			let some = around(x, z, O);
 			if (pin.on) {
-				const more = [...pin.cells.keys()].filter((c) => c.state === IDLE$5 && !some.includes(c));
+				const more = [...pin.cells.keys()].filter((c) => c.state === IDLE$6 && !some.includes(c));
 				if (more.length) some = some.concat(more);
 			}
 			for (let i = 0; i < some.length; i++) {
@@ -7500,7 +13036,7 @@ function govern$1(H, B, cfg, opening) {
 				const pinned = pin.has(c);
 				if (!pinned && O?.holds?.(c)) continue;
 				const wanted = pinned || !!O?.wants?.(c);
-				if (!wanted && c.state === IDLE$5 && !O?.ahead?.(c) && (Math.abs(x - c.x) - c.half >= edge + most || Math.abs(z - c.z0) - c.half >= edge + most)) continue;
+				if (!wanted && c.state === IDLE$6 && !O?.ahead?.(c) && (Math.abs(x - c.x) - c.half >= edge + most || Math.abs(z - c.z0) - c.half >= edge + most)) continue;
 				const d = c.d = dist$2(c, x, z);
 				let near = d, hit = d < edge || wanted ? 0 : -1, lag = 0;
 				if (moving && d < edge + most) {
@@ -7512,12 +13048,12 @@ function govern$1(H, B, cfg, opening) {
 						if (hit < 0 && q < edge) hit = a;
 					}
 				}
-				if (hit < 0 && O?.ahead?.(c) && (c.state === IDLE$5 || li === 0 && reach === 1)) hit = 0;
+				if (hit < 0 && O?.ahead?.(c) && (c.state === IDLE$6 || li === 0 && reach === 1)) hit = 0;
 				if (hit >= 0) {
 					c.prio = d < far ? -20 + rank(c) : moving ? (hit + cfg.margin) / pace - lag : .5;
-					if (c.state === IDLE$5) start.push(c);
-					else if (c.state === LOADING$4) H.hurry(c);
-				} else if (c.state !== IDLE$5) {
+					if (c.state === IDLE$6) start.push(c);
+					else if (c.state === LOADING$6) H.hurry(c);
+				} else if (c.state !== IDLE$6) {
 					const along = (c.x - x) * ux + (c.z0 - z) * uz;
 					let keep = cfg.margin + (moving && along < 0 ? cfg.behind : cfg.keep);
 					if (roomy) keep = Math.max(keep, cfg.margin + Math.max(LINGER, far * LINGER_SHARE));
@@ -7546,13 +13082,13 @@ function govern$1(H, B, cfg, opening) {
 			}
 			if (O?.prio) for (const c of start) c.prio = O.prio(c) ?? c.prio;
 			start.sort((a, b) => a.prio - b.prio);
-			const due = jump || now - looked > EVERY$1 || Math.hypot(x - lx, z - lz) > STEP || (dirty || owed) && now - looked > .3;
+			const due = jump || now - looked > EVERY$2 || Math.hypot(x - lx, z - lz) > STEP || (dirty || owed) && now - looked > .3;
 			const hard = jump;
 			const load = () => Math.max(sum(geo) / space, geo[3] / room[3]);
 			while (over() && shed());
 			while (over() && coarsen());
 			if (over()) {
-				const V = [...active].filter((c) => c.state === LOADING$4 || c.state === LIVE$5).sort((p, q) => rank(q) - rank(p));
+				const V = [...active].filter((c) => c.state === LOADING$6 || c.state === LIVE$6).sort((p, q) => rank(q) - rank(p));
 				let i = 0;
 				while (load() > .97 && i < V.length) {
 					for (let j = 0; j < 4 && i < V.length; j++, i++) if (H.stop(V[i]) !== false) {
@@ -7569,7 +13105,7 @@ function govern$1(H, B, cfg, opening) {
 				easedG = now - 2;
 			} else if (li > 0 && reach === 1 && now - lodAt > 5 && shown === lods[li]) {
 				let more = 0;
-				for (const c of some) if (c.state === IDLE$5) {
+				for (const c of some) if (c.state === IDLE$6) {
 					if (dist$2(c, x, z) < reachAt$1(c, lods[li - 1]) + cfg.margin) more += sum(cost(c));
 				}
 				if (sum(geo) + more < space * .92) {
@@ -7609,7 +13145,7 @@ function govern$1(H, B, cfg, opening) {
 				if (!fits(cost(c), share)) {
 					if (must || !O?.ahead?.(c)) st.held++;
 					if (must && c.d < R(c)) {
-						const V = [...active].filter((v) => (v.state === LOADING$4 || v.state === LIVE$5) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
+						const V = [...active].filter((v) => (v.state === LOADING$6 || v.state === LIVE$6) && rank(v) * SWAP > rank(c)).sort((p, q) => rank(q) - rank(p));
 						if (!V.length) {
 							reach = Math.max(.1, Math.min(reach, rank(c)));
 							easedG = now;
@@ -7650,11 +13186,11 @@ function govern$1(H, B, cfg, opening) {
 			st.reach = +reach.toFixed(2);
 			if (shown > lods[li]) {
 				let wait = false;
-				for (const c of active) if (c.state === LOADING$4 && c.d < R(c)) {
+				for (const c of active) if (c.state === LOADING$6 && c.d < R(c)) {
 					wait = true;
 					break;
 				}
-				if (!wait && !start.some((c) => c.state === IDLE$5 && c.d < R(c))) show(lods[li]);
+				if (!wait && !start.some((c) => c.state === IDLE$6 && c.d < R(c))) show(lods[li]);
 			}
 			if (due && !hold) {
 				if (start.length) count();
@@ -8709,9 +14245,18 @@ new URL("../decode/decode.js", import.meta.url).href, Object.assign(() => {
 const codecOf = (a0,a1)=>{return (__bc4.h=1,__bc4.c[4])(a0,a1)};
 /** Metres for cells that no coarser level can stand in for. */
 const BARE = 100;
+/** Metres from the walls of a landmark within which its mid level is waited for. */
+const MID = 100;
+/** Metres from the walls within which the finest level of a landmark is always waited for. */
+const BESIDE = 25;
 const gap = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
+/** Metres to the walls of a landmark, or to the edge of any other cell. */
+const nearGap = wallGap;
+/** Whether `c` is the mid level of a landmark, which stands in while its finest level loads. */
+const midLevel = (c) => c.wallsRank > 0 && c.wallsRank < c.walls.levels - 1;
 /** The shared index, or one of its own where the rule is off. */
-function landingIndex(layers) {
+function landingIndex(layers, cells = []) {
+	if (cells.length) markLandmarkWalls(layers, cells);
 	const I = coverOf() ?? coverIndex(layers);
 	const halves = /* @__PURE__ */ new Map(), of = [];
 	for (const c of I.cells) {
@@ -8725,8 +14270,22 @@ function landingIndex(layers) {
 		root: I.root,
 		owners: I.owners,
 		halves: (id) => halves.get(of[id]) ?? [],
-		ground: (id) => !!I.cells[id]?.layer.ground
+		ground: (id) => !!I.cells[id]?.layer.ground,
+		mids: cells.length ? landMids(I, cells) : null
 	};
+}
+/** The landmark whose walls are nearest to (x, z). */
+function nearestLandmark$1(cells, x, z, due) {
+	let best = null, far = 1e400;
+	for (const c of cells) {
+		if (!c.walls || c.wallsRank !== 0 || !due(c)) continue;
+		const d = wallGap(c, x, z);
+		if (d < far) {
+			far = d;
+			best = c.walls;
+		}
+	}
+	return best;
 }
 /**
 * The cells a landing at (x, z) waits for. `due(c)`: whether `c` is in its own reach.
@@ -8738,8 +14297,10 @@ function landingSet(cells, index, x, z, due) {
 		const c = cells[id];
 		if (c && due(c)) coarse.add(c);
 	};
+	const nearest = nearestLandmark$1(cells, x, z, due);
+	const fine = (c, d) => gap(c, x, z) <= 50 || d <= BESIDE || c.walls === nearest || c.walls.levels < 3;
 	for (const c of cells) {
-		const d = gap(c, x, z);
+		const d = wallGap(c, x, z);
 		if (d > 250 || !due(c)) continue;
 		const role = index.role(c.id);
 		if (role === "level") {
@@ -8747,14 +14308,180 @@ function landingSet(cells, index, x, z, due) {
 			for (const id of roots) add(id);
 			if (!roots.length || roots.includes(c.id) || !index.on && d <= BARE) coarse.add(c);
 		} else if (role === "alone" && d <= BARE) coarse.add(c);
-		if (d <= 50) close.add(c);
+		if (c.walls && !midLevel(c) && !fine(c, d)) continue;
+		if (d <= 50 || d <= MID && midLevel(c)) close.add(c);
 	}
 	for (const c of [...close]) for (const id of index.owners(c.id)) for (const r of index.root(id)) add(r);
 	for (const set of [coarse, close]) for (const c of [...set]) for (const id of index.halves(c.id)) if (due(cells[id])) set.add(cells[id]);
+	index.mids?.add(close, x, z, due, index.long, coarse);
 	for (const c of coarse) close.delete(c);
 	return {
 		coarse,
 		close
+	};
+}
+// land-wake.js
+const LOADING$5 = 1;
+/** Whether `r` is on its way: loading, or kept and waking. */
+const coming = (r) => !!r && (r.state === LOADING$5 || !!r.waking);
+function tex(t, p) {
+	if (!coming(t)) return 0;
+	let n = 0;
+	if (p < t.prio) {
+		t.prio = p;
+		n++;
+	}
+	if (t.earlyBy && p < t.earlyBy.prio) {
+		t.earlyBy.prio = p;
+		n++;
+	}
+	return n;
+}
+/** Gives waking model or texture `r`, and the textures it waits for, priority `p`. Returns how many it raised. */
+function hurryWaking(r, p, texs) {
+	if (!r?.waking) return 0;
+	if (r.type === "tex") return tex(r, p);
+	let n = 0;
+	if (p < r.prio) {
+		r.prio = p;
+		n++;
+	}
+	for (const g of r.tex ?? []) n += tex(texs[g], p);
+	return n;
+}
+/** Hurries the waking models and textures of cell `c`. */
+function hurryCell(c, p, texs, models) {
+	let n = 0;
+	for (const g of c.tex ?? []) n += tex(texs[g], p);
+	for (const id of c.models ?? []) {
+		const m = models[id];
+		if (!m) continue;
+		if (m.waking) n += hurryWaking(m, p, texs);
+		else if (m.state === LOADING$5) for (const g of m.tex ?? []) n += tex(texs[g], p);
+	}
+	return n;
+}
+/** Priority of those raises, behind the coarse level and beside the nearest detail. */
+const PRIO = -30;
+const IDLE$5 = 0, LOADING$4 = 1, LIVE$5 = 2;
+/** The cells of the landmark nearest to (x, z) among `set`, its finest level first. */
+function nearestLandmark(set, x, z) {
+	let best = null, d = 1e400;
+	for (const c of set) {
+		if (c.wallsRank !== 0) continue;
+		const w = wallGap(c, x, z);
+		if (w < d) {
+			d = w;
+			best = c.walls;
+		}
+	}
+	if (!best) return [];
+	return [...set].filter((c) => c.walls === best && c.wallsRank >= 0 && c.wallsRank < best.levels - 1).sort((a, b) => a.wallsRank - b.wallsRank);
+}
+/** K: { soft, back(t), uses(), waits() }. `back` returns a copy left behind to the usual raises. `soft` holds the copies that the landing keeps small. */
+function sharpFirst(H, K) {
+	let cells = [], timer = 0, flying = 0, owed = false, away = 60;
+	const tried = /* @__PURE__ */ new Set(), hurried = /* @__PURE__ */ new Map(), freed = /* @__PURE__ */ new Set();
+	const copy = (t) => t.state === LIVE$5 && t.lsoft && t.raw === void 0;
+	function textures() {
+		const out = /* @__PURE__ */ new Set(), uses = K.uses();
+		for (const c of cells) {
+			for (const g of c.tex ?? []) out.add(H.texs[g]);
+			for (const g of c.list ?? []) out.add(H.texs[g]);
+			for (const r of uses?.(c) ?? []) if (r.type === "tex") out.add(r);
+		}
+		return [...out].filter(copy).sort((a, b) => (b.kind === "color") - (a.kind === "color"));
+	}
+	const fineOwed = () => cells.some((c) => c.wallsRank === 0 && (c.state === LOADING$4 || c.state === IDLE$5 && K.waits(c)));
+	function clear() {
+		clearTimeout(timer);
+		timer = 0;
+		cells = [];
+		owed = false;
+		for (const [t, was] of hurried) if (t.prio === PRIO) t.prio = was;
+		for (const t of freed) if (t.kind !== "color" && copy(t)) K.back?.(t);
+		tried.clear();
+		hurried.clear();
+		freed.clear();
+	}
+	/** Whether the player is still beside the landmark. */
+	function here() {
+		if (!cells.length) return false;
+		const [x, z] = H.eye();
+		if (wallGap(cells[0], x, z) <= away) return true;
+		clear();
+		return false;
+	}
+	function look() {
+		timer = 0;
+		if (!here() || !H.gov?.refresh) return;
+		const list = textures();
+		if (!list.length) return;
+		if (fineOwed()) {
+			if (cells.some((c) => c.wallsRank === 0 && c.state === LOADING$4)) soon();
+			return;
+		}
+		let now = false;
+		for (const t of list) {
+			if (K.soft.delete(t)) {
+				H.opening()?.land?.low(t);
+				freed.add(t);
+				now = true;
+			}
+			if (t.prio > PRIO) {
+				hurried.set(t, t.prio);
+				t.prio = PRIO;
+			}
+		}
+		if (now || owed) {
+			owed = false;
+			H.gov.refresh();
+		}
+		for (const t of list) {
+			if (flying >= 8) break;
+			if (t.mp.busy || tried.has(t) || !copy(t)) continue;
+			if (!cells.some((c) => c.state === LIVE$5 && c.tex?.includes(t.id))) continue;
+			tried.add(t);
+			t.mp.busy = true;
+			flying++;
+			H.reload(t, () => {
+				flying--;
+				t.mp.busy = false;
+				if (t.state === LIVE$5) H.gov.settle(t);
+				if (copy(t) && t.kind !== "color") K.back?.(t);
+				soon();
+				H.changed();
+			});
+		}
+		if (list.some((t) => !tried.has(t)) && cells.some((c) => c.state === LOADING$4)) soon();
+	}
+	function soon() {
+		if (timer || !cells.length) return;
+		timer = setTimeout(look, 100);
+		timer.unref?.();
+	}
+	return {
+		set(list, x, z) {
+			clear();
+			cells = list;
+			if (!cells.length) return;
+			away = Math.max(60, wallGap(cells[0], x, z) + 30);
+			owed = true;
+			soon();
+		},
+		clear,
+		/** A copy arrived or a cell of the landing was planned. */
+		soon() {
+			if (here()) soon();
+		},
+		/** Puts the nearest landmark's copies at the head of `later`. */
+		lead(later) {
+			if (!here()) return;
+			for (const t of freed) if (t.kind !== "color" && copy(t) && !t.mp.busy && !later.includes(t)) later.push(t);
+			const mine = new Set(textures());
+			const head = later.filter((t) => mine.has(t)), rest = later.filter((t) => !mine.has(t));
+			later.splice(0, later.length, ...head, ...rest);
+		}
 	};
 }
 /** Metres from the opening point beyond which a settle leaves the opening load (boot-side.js). */
@@ -8801,9 +14528,9 @@ function landing(H) {
 	for (const L of H.layers ?? []) for (const c of L.cells ?? []) if (c.len > 0) names.push(L.name ?? "");
 	let coarse = /* @__PURE__ */ new Set(), close = /* @__PURE__ */ new Set(), set = [], ended = -1e9, began = -1e9, fills = /* @__PURE__ */ new Set(), asked = false, root = [0, 0];
 	const near = (c) => coarse.has(c) || close.has(c);
-	const pick = (x, z) => landingSet(H.cells, index ??= landingIndex(H.layers), x, z, (c) => gap(c, x, z) < c.reach + H.margin);
+	const pick = (x, z) => landingSet(H.cells, index ??= landingIndex(H.layers, H.cells), x, z, (c) => gap(c, x, z) < c.reach + H.margin);
 	const order = (c, x, z, first = coarse) => {
-		const d = gap(c, x, z), kind = index.ground(c.id) ? 0 : /facade|hero/.test(names[c.id]) ? .5 : /trees/.test(names[c.id]) ? 1 : 1.5;
+		const d = nearGap(c, x, z), kind = index.ground(c.id) ? 0 : /facade|hero/.test(names[c.id]) ? .5 : /trees/.test(names[c.id]) ? 1 : 1.5;
 		return (first.has(c) ? d <= STREET ? -40 : -34 : d <= 20 ? -37 : -30) + kind + Math.min(.9, d / 250);
 	};
 	let inner = null, full = false;
@@ -8814,7 +14541,7 @@ function landing(H) {
 		get active() {
 			return !!inner?.active;
 		},
-		holds: (c) => c.state === IDLE$4 && (!near(c) || !opened && close.has(c) && gap(c, at[0], at[1]) > 20) || !!inner?.holds?.(c),
+		holds: (c) => c.state === IDLE$4 && (!near(c) || !opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) || !!inner?.holds?.(c),
 		wants: (c) => !!inner?.wants?.(c),
 		keeps: (c) => !!inner?.keeps?.(c),
 		ahead: (c) => !!inner?.ahead?.(c),
@@ -8862,6 +14589,15 @@ function landing(H) {
 			});
 		}
 	}
+	const sharp = sharpFirst(H, {
+		soft,
+		back: (t) => {
+			if (!later.includes(t)) later.push(t);
+			if (!at) sharpen();
+		},
+		uses: () => H.opening()?.uses,
+		waits: (c) => !!at && !over && wanted(c)
+	});
 	function hand() {
 		for (const t of soft) {
 			if (t.state !== LIVE$4 || t.raw !== void 0) continue;
@@ -8870,6 +14606,7 @@ function landing(H) {
 			fresh = true;
 		}
 		soft.clear();
+		sharp.lead(later);
 	}
 	const wanted = (c) => H.gov?.wants ? H.gov.wants(c, at[0], at[1]) : gap(c, at[0], at[1]) < c.reach;
 	const owes = (c) => c.state === LOADING$3 || fills.has(c) || c.state === LIVE$4 && !!c.models?.some((id) => fills.has(H.models[id]));
@@ -8879,7 +14616,7 @@ function landing(H) {
 		let held = 0, due = 0;
 		for (const c of set) {
 			if (c.state !== IDLE$4 || !wanted(c)) continue;
-			if (!opened && close.has(c) && gap(c, at[0], at[1]) > 20) {
+			if (!opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) {
 				held++;
 				continue;
 			}
@@ -8913,6 +14650,12 @@ function landing(H) {
 		}
 		return n;
 	}
+	const mids = () => {
+		if (at && index.mids?.follow(close, set, st)) {
+			asked = false;
+			H.plan();
+		}
+	};
 	const done = () => {
 		owed--;
 		H.changed();
@@ -8930,6 +14673,7 @@ function landing(H) {
 				for (const g of m.tex) raise(H.texs[g]);
 			}
 		}
+		hurryCell(c, p, H.texs, H.models);
 	}
 	/** Has the opening fill complete `o` now, under the fill's own rules. */
 	function start(F, o) {
@@ -8997,7 +14741,7 @@ function landing(H) {
 				coarse,
 				close
 			} : pick(x, z);
-			const list = around([x, z], (c) => want.coarse.has(c) || want.close.has(c) && gap(c, x, z) <= 20).map((e) => e.of ? {
+			const list = around([x, z], (c) => want.coarse.has(c) || want.close.has(c) && (nearGap(c, x, z) <= 20 || midLevel(c) || isLandMid(c))).map((e) => e.of ? {
 				src: e.src,
 				rank: order(e.of, x, z, want.coarse) + e.rank * .001
 			} : e);
@@ -9082,6 +14826,7 @@ function landing(H) {
 						H.gov.refresh();
 						sharpen();
 					}
+					sharp.soon();
 				});
 			});
 			return true;
@@ -9096,11 +14841,13 @@ function landing(H) {
 			const now0 = performance.now(), shared = (at && !tail || now0 - ended < SAME$2) && Math.hypot(x - root[0], z - root[1]) < AREA;
 			at = [x, z];
 			({coarse, close} = pick(x, z));
+			sharp.set(nearestLandmark(close, x, z), x, z);
 			opened = [...coarse].filter((c) => c.state !== LIVE$4 || index.on && !coverReady(c.id)).length <= coarse.size * .15;
 			set = [...coarse, ...close];
 			st.coarse = coarse.size;
 			st.close = close.size;
-			st.ids = [...coarse].map((c) => c.id);
+			st.ids = [...coarse, ...[...close].filter((c) => c.wallsRank >= 0)].map((c) => c.id);
+			index.mids?.begin(close, st);
 			asked = false;
 			if (again && !tail) return;
 			if (again && now0 - ended < SAME$2) {
@@ -9139,7 +14886,15 @@ function landing(H) {
 			}, 2e3).unref?.();
 			const soon = H.soon ?? 6e3, longest = H.longest ?? 11e3;
 			const watch = () => {
+				mids();
 				const now = performance.now(), n = left(), spent = now - began;
+				if (n) {
+					for (const c of set) if (c.state === LOADING$3) {
+						c.prio = Math.min(c.prio, order(c, at[0], at[1]));
+						hurry(c);
+					}
+					H.opening()?.land?.wake?.();
+				}
 				for (const c of fills) if (c.state === LIVE$4 && !c.levels) hurry(c);
 				const bare = st.coarseLeft > 0 || [...coarse].some((c) => c.state === IDLE$4 && wanted(c));
 				if (!opened && (st.coarseLeft <= coarse.size * .3 || spent > 1500)) {
@@ -9166,7 +14921,12 @@ function landing(H) {
 		},
 		/** After the governor planned. */
 		planned() {
+			sharp.soon();
 			if (!at) return;
+			if (at && index.mids?.follow(close, set, st)) {
+				asked = false;
+				setTimeout(() => H.plan(), 0);
+			}
 			if (tail) {
 				const [x, z] = H.eye();
 				if (Math.hypot(x - at[0], z - at[1]) > 60) {
@@ -9184,7 +14944,9 @@ function landing(H) {
 				if (c.state !== LOADING$3) continue;
 				c.prio = order(c, at[0], at[1]);
 				H.hurry(c);
+				hurryCell(c, Math.min(-25, c.prio), H.texs, H.models);
 			}
+			H.opening()?.land?.wake?.();
 			const O = H.opening(), F = O?.active && O.land;
 			if (F) {
 				if (planned !== turn) {
@@ -9209,6 +14971,7 @@ function landing(H) {
 		/** What the settle still waits for. */
 		pending() {
 			if (over) return 0;
+			mids();
 			const n = left();
 			st.left = n;
 			st.most = Math.max(st.most, n);
@@ -9221,6 +14984,7 @@ function landing(H) {
 			clearTimeout(timer);
 			ended = performance.now();
 			opened = true;
+			sharp.soon();
 			if (over && left()) {
 				tail = true;
 				const until = performance.now() + TAIL;
@@ -9632,7 +15396,7 @@ function keeper(G, H, B, cfg, K) {
 			}
 			if (r.waking) {
 				r.refs++;
-				if (prio < r.prio) r.prio = prio;
+				hurryWaking(r, prio, H.texs);
 				r.waking.push(then);
 				return true;
 			}
@@ -10708,6 +16472,7 @@ function decode(job, owner, done) {
 	dispatch();
 }
 function take(q) {
+	if (q === geoQ && !booting) q = decodeSoon(geoQ, texQ);
 	let b = 0;
 	for (let i = 1; i < q.length; i++) if (q[i].owner.prio < q[b].owner.prio) b = i;
 	const j = q[b];
@@ -11402,7 +17167,7 @@ function govern(layers) {
 		}
 	};
 	cfg.homehop = {
-		wrap: homehop,
+		wrap: afterLandings(homehop, () => land),
 		layers,
 		plan: () => {
 			if (!frozen) plan();

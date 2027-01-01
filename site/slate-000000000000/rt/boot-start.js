@@ -87,7 +87,9 @@ export function bootStart({ index, base, world, layers, Q, device, get, tally = 
     const filled = index.scale ? (O.filled = fillScene(index.scale, scene, base, view.eyes, tally).then((ok) => { if (!ok) O?.skip(); })) : null;
     O.skip = () => { ahead?.terminate(); ahead = null; O = null; data.fill(); };
     O.released = () => { data.fill(); };
-    if (!opening.indoors && (world.district ?? world.ultra?.district) && Q.get('roam') !== '0' && Q.get('boot') !== 'hold') view.near = [...(opening.at ? [opening.at.x, opening.at.z] : [view.eyes[0][0], view.eyes[0][2]]), +Q.get('e.lod') || view.lod];
+    if (opening.at) view.close = [opening.at.x, opening.at.z];
+    view.closeLod = +Q.get('e.lod') || view.lod;
+    if (!opening.indoors && (world.district ?? world.ultra?.district) && Q.get('roam') !== '0' && Q.get('boot') !== 'hold') view.near = [...(view.close ?? [view.eyes[0][0], view.eyes[0][2]]), +Q.get('e.lod') || view.lod];
     if (plain && Q.get('ahead') !== '0') begin = () => {
       const dirs = on('r-mat') ? index.overlays ?? [] : [];
       Promise.all(dirs.map(async (d) => [d, await (await data.get(d + 'overlay.json')).json()])).then(async (overlays) => {

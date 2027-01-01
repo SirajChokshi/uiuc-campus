@@ -13,6 +13,7 @@ import { settleLeave } from './steady-drive-settle.js';
 import { CLASSES, NO_TEX, texRef } from './format.js';
 import { hitchCalm } from './hitch-room.js';
 import { applyPlan, watcher } from './mips.js';
+import { soonUploads } from './near-land-after-queue.js';
 import { softLandmarks } from './steady-exit-switch.js';
 import { openProbe } from './probe.js';
 
@@ -70,6 +71,7 @@ export async function createLoader(app) {
   const formats = {};
   const handles = [], modelH = new Map(), slots = new Map();
   let q = [], qi = 0, qBytes = 0, debt = 0, took = 0;
+  const afterUp = soonUploads(app);
   let closed = false, fittings = new Map();
   let seq = 0, ack = 0, remote = 0, st = {}, booting = true, frozen = false, booted = false, jumped = false;
   let sx = 0, sz = 0, stime = 0, sentAt = 0, lastUpdate = 0, idleTimer = 0, waiters = [];
@@ -372,6 +374,7 @@ export async function createLoader(app) {
       if (awaited && m.ack >= awaited) { for (const c of m.cmds) { q.push(c); qBytes += c.size ?? 0; } m.cmds = []; dropDead(); }
       ack = m.ack; remote = m.pending; st = m.stats;
       for (const c of m.cmds) { q.push(c); qBytes += c.size ?? 0; }
+      if (!booting && !awaited && st.roam?.after?.ids.length && !st.roam.ordinary) afterUp(q, qi, st.roam.after.ids, eye[0], eye[2], st.roam.after.ahead);
       if (booting || (jumped && !frozen)) { drain(true); check(); }
       else {
         if (qi < q.length && !idleTimer && !frozen) idleTimer = setTimeout(idle, 300);

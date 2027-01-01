@@ -2,8 +2,11 @@
 
 
 
-import { WIDE, gap, landingIndex, landingSet } from './mqlod-cover.js';
+import { isLandMid } from './near-land-mid.js';
+import { WIDE, gap, landingIndex, landingSet, midLevel, nearGap } from './mqlod-cover.js';
+import { hurryCell } from './land-wake.js';
 import { coverReady } from './steady-cover-plan.js';
+import { nearestLandmark, sharpFirst } from './near-land-sharp.js';
 
 export const LONGEST = 11000, SOON = 6000;
 const AWAY = 80;
@@ -26,9 +29,9 @@ export function landing(H) {
   for (const L of H.layers ?? []) for (const c of L.cells ?? []) if (c.len > 0) names.push(L.name ?? '');
   let coarse = new Set(), close = new Set(), set = [], ended = -1e9, began = -1e9, fills = new Set(), asked = false, root = [0, 0];
   const near = (c) => coarse.has(c) || close.has(c);
-  const pick = (x, z) => landingSet(H.cells, (index ??= landingIndex(H.layers)), x, z, (c) => gap(c, x, z) < c.reach + H.margin);
+  const pick = (x, z) => landingSet(H.cells, (index ??= landingIndex(H.layers, H.cells)), x, z, (c) => gap(c, x, z) < c.reach + H.margin);
   const order = (c, x, z, first = coarse) => {
-    const d = gap(c, x, z), kind = index.ground(c.id) ? 0 : /facade|hero/.test(names[c.id]) ? 0.5 : /trees/.test(names[c.id]) ? 1 : 1.5;
+    const d = nearGap(c, x, z), kind = index.ground(c.id) ? 0 : /facade|hero/.test(names[c.id]) ? 0.5 : /trees/.test(names[c.id]) ? 1 : 1.5;
     return (first.has(c) ? (d <= STREET ? -40 : -34) : d <= 20 ? -37 : -30) + kind + Math.min(0.9, d / WIDE);
   };
 
@@ -36,7 +39,7 @@ export function landing(H) {
   const view = {
     get holding() { return !!inner?.holding; },
     get active() { return !!inner?.active; },
-    holds: (c) => (c.state === IDLE && (!near(c) || (!opened && close.has(c) && gap(c, at[0], at[1]) > 20))) || !!inner?.holds?.(c),
+    holds: (c) => (c.state === IDLE && (!near(c) || (!opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)))) || !!inner?.holds?.(c),
     wants: (c) => !!inner?.wants?.(c),
     keeps: (c) => !!inner?.keeps?.(c),
     ahead: (c) => !!inner?.ahead?.(c),
@@ -75,6 +78,7 @@ export function landing(H) {
       H.reload(t, () => { sharpening--; t.mp.busy = false; if (t.state === LIVE) H.gov.settle(t); sharpen(); H.changed(); });
     }
   }
+  const sharp = sharpFirst(H, { soft, back: (t) => { if (!later.includes(t)) later.push(t); if (!at) sharpen(); }, uses: () => H.opening()?.uses, waits: (c) => !!at && !over && wanted(c) });
   function hand() {
     for (const t of soft) {
       if (t.state !== LIVE || t.raw !== undefined) continue;
@@ -83,6 +87,7 @@ export function landing(H) {
       fresh = true;
     }
     soft.clear();
+    sharp.lead(later);
   }
 
   const wanted = (c) => (H.gov?.wants ? H.gov.wants(c, at[0], at[1]) : gap(c, at[0], at[1]) < c.reach);
@@ -92,7 +97,7 @@ export function landing(H) {
     let held = 0, due = 0;
     for (const c of set) {
       if (c.state !== IDLE || !wanted(c)) continue;
-      if (!opened && close.has(c) && gap(c, at[0], at[1]) > 20) { held++; continue; }
+      if (!opened && close.has(c) && nearGap(c, at[0], at[1]) > 20 && !midLevel(c) && !isLandMid(c)) { held++; continue; }
       if (O?.holds?.(c)) held++; else if (!short) due++;
     }
     return [held, due];
@@ -110,12 +115,14 @@ export function landing(H) {
     }
     return n;
   }
+  const mids = () => { if (at && index.mids?.follow(close, set, st)) { asked = false; H.plan(); } };
   const done = () => { owed--; H.changed(); };
   function hurry(c) {
     const p = Math.min(-25, c.prio);
     const raise = (r) => { if (r.state === LOADING && r.prio > p) r.prio = p; };
     for (const g of c.tex) raise(H.texs[g]);
     for (const id of c.models) { const m = H.models[id]; if (m.state === LOADING) { raise(m); for (const g of m.tex) raise(H.texs[g]); } }
+    hurryCell(c, p, H.texs, H.models);
   }
   function start(F, o) {
     if (!F.owes(o) || fills.has(o)) return;
@@ -147,7 +154,7 @@ export function landing(H) {
     ahead(around, x, z, usual) {
       if (!at && !this.takes(x, z)) return [around([x, z]), usual];
       const want = at ? { coarse, close } : pick(x, z);
-      const list = around([x, z], (c) => want.coarse.has(c) || (want.close.has(c) && gap(c, x, z) <= 20)).map((e) => (e.of ? { src: e.src, rank: order(e.of, x, z, want.coarse) + e.rank * 0.001 } : e));
+      const list = around([x, z], (c) => want.coarse.has(c) || (want.close.has(c) && (nearGap(c, x, z) <= 20 || midLevel(c) || isLandMid(c)))).map((e) => (e.of ? { src: e.src, rank: order(e.of, x, z, want.coarse) + e.rank * 0.001 } : e));
       return this.leanAt(x, z) ? [list.map((e) => ({ src: this.source(e.src), rank: e.rank })), TIGHT] : [list, TIGHT];
     },
     view(O) { if (!at) return O; inner = O; return view; },
@@ -170,6 +177,7 @@ export function landing(H) {
           H.emit({ op: 'tex', id: t.id, cls: 0, low: true, kind: t.kind, users: (t.packed ??= Int32Array.from(t.users)), size: r.size, format: r.format, buf: r.buf, offs: r.offs }, r.buf);
           H.settle(t, LIVE);
           if (!at || tail) { hand(); fresh = false; H.gov.refresh(); sharpen(); }
+          sharp.soon();
         });
       });
       return true;
@@ -183,10 +191,12 @@ export function landing(H) {
       const now0 = performance.now(), shared = ((at && !tail) || now0 - ended < SAME) && Math.hypot(x - root[0], z - root[1]) < AREA;
       at = [x, z];
       ({ coarse, close } = pick(x, z));
+      sharp.set(nearestLandmark(close, x, z), x, z);
       opened = [...coarse].filter((c) => c.state !== LIVE || (index.on && !coverReady(c.id))).length <= coarse.size * 0.15;
       set = [...coarse, ...close];
       st.coarse = coarse.size; st.close = close.size;
-      st.ids = [...coarse].map((c) => c.id);
+      st.ids = [...coarse, ...[...close].filter((c) => c.wallsRank >= 0)].map((c) => c.id);
+      index.mids?.begin(close, st);
       asked = false;
       if (again && !tail) return;
       if (again && now0 - ended < SAME) { tail = false; over = true; clearTimeout(timer); return; }
@@ -199,7 +209,9 @@ export function landing(H) {
       setTimeout(() => { if (at && !over) H.openGate(); }, 2000).unref?.();
       const soon = H.soon ?? SOON, longest = H.longest ?? LONGEST;
       const watch = () => {
+        mids();
         const now = performance.now(), n = left(), spent = now - began;
+        if (n) { for (const c of set) if (c.state === LOADING) { c.prio = Math.min(c.prio, order(c, at[0], at[1])); hurry(c); } H.opening()?.land?.wake?.(); }
         for (const c of fills) if (c.state === LIVE && !c.levels) hurry(c);
         const bare = st.coarseLeft > 0 || [...coarse].some((c) => c.state === IDLE && wanted(c));
         if (!opened && (st.coarseLeft <= coarse.size * 0.3 || spent > 1500)) { opened = true; H.plan(); return watch(); }
@@ -210,7 +222,9 @@ export function landing(H) {
       timer.unref?.();
     },
     planned() {
+      sharp.soon();
       if (!at) return;
+      if (at && index.mids?.follow(close, set, st)) { asked = false; setTimeout(() => H.plan(), 0); }
       if (tail) {
         const [x, z] = H.eye();
         if (Math.hypot(x - at[0], z - at[1]) > 60) { clearTimeout(timer); finish(); return; }
@@ -221,7 +235,9 @@ export function landing(H) {
         if (c.state !== LOADING) continue;
         c.prio = order(c, at[0], at[1]);
         H.hurry(c);
+        hurryCell(c, Math.min(-25, c.prio), H.texs, H.models);
       }
+      H.opening()?.land?.wake?.();
       const O = H.opening(), F = O?.active && O.land;
       if (F) {
         if (planned !== turn) { planned = turn; F.tight(true); F.plan(...L.ahead(F.around, at[0], at[1], TIGHT)); }
@@ -240,6 +256,7 @@ export function landing(H) {
     },
     pending() {
       if (over) return 0;
+      mids();
       const n = left();
       st.left = n; st.most = Math.max(st.most, n);
       if (!n) st.ms = Math.round(performance.now() - t0);
@@ -250,6 +267,7 @@ export function landing(H) {
       clearTimeout(timer);
       ended = performance.now();
       opened = true;
+      sharp.soon();
       if (over && left()) {
         tail = true;
         const until = performance.now() + TAIL;

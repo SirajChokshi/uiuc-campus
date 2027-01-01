@@ -234,6 +234,22 @@ export class Atlas {
     return layer(level);
   }
 
+  private scratch?: CanvasRenderingContext2D;
+
+  prepare(cx: number, cz: number, r: number, scale: number, ms: number) {
+    const level = levelFor(scale), size = TILE / 2 ** level, h = r / scale, until = performance.now() + ms;
+    for (let i = Math.floor((cx - h) / size); i <= Math.floor((cx + h) / size); i++)
+      for (let j = Math.floor((cz - h) / size); j <= Math.floor((cz + h) / size); j++) {
+        if (this.outside(i, j, size) || this.tile(level, i, j, false)) continue;
+        if (performance.now() > until) return true;
+        const t = this.tile(level, i, j, true, until);
+        if (!t) return true;
+        const s = (this.scratch ??= document.createElement('canvas').getContext('2d')!);
+        s.drawImage(t, 0, 0, 1, 1);
+      }
+    return false;
+  }
+
   private ready(level: number, cx: number, cz: number, hx: number, hz: number) {
     const size = TILE / 2 ** level;
     for (let i = Math.floor((cx - hx) / size); i <= Math.floor((cx + hx) / size); i++)

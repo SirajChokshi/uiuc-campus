@@ -258,6 +258,8 @@ export class Sim {
   get ambientCount() { let n = 0; for (const a of this.agents) if (a.ambient) n++; return n; }
   setWeather(w: string, wet: number) { [this.speedK, this.headK, this.bikeK] = weatherFactor(w, wet); }
   refill() { this.fill = true; }
+  get filling() { return this.fill || (this.owed > 0 && this.owedFill); }
+  hurried = 0;
 
 
   zones: Zones | null = null;
@@ -402,7 +404,7 @@ export class Sim {
   }
 
   private populate(all: boolean, more = false) {
-    const slice = this.limits.slice, end = slice ? performance.now() + (all ? slice * 2 : slice) : Infinity;
+    const slice = this.limits.slice, end = slice ? performance.now() + Math.max(this.hurried, all ? slice * 2 : slice) : Infinity;
     if (!more && (all || this.time - this.surveyed > 2 || this.surveyedD !== this.density)) { this.survey(); this.surveyed = this.time; this.surveyedD = this.density; }
     const R = this.limits.radius, { x, z } = this.focus;
     let cars = 0, bikes = 0, culled = 0;

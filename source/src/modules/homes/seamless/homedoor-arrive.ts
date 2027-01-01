@@ -8,6 +8,7 @@ import { placing } from '../../../core/spawn-guard.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { covered, prepareCovered } from '../../../core/warmup.ts';
 import type { Place } from '../estate.ts';
+import { prepareWhileLoading } from './tripnow-ahead.ts';
 import { swapsOf } from '../homes-entry/swap.ts';
 import { endCopies, holdCopies } from './trip-copies.ts';
 import { headStart } from './tripload-home.ts';
@@ -45,7 +46,7 @@ type Wait = (x: number, z: number) => Promise<void>;
 export function mayOverlap(ctx: Ctx, e: Destination, x: number, z: number) {
   const c = ctx.chunks, S = ctx.services, pl = S?.player;
   if (!covered() || ctx.config?.capture || e.model || !Array.isArray(c?.alongside) || !c.focus || c.opening || c.settling) return false;
-  if (!pl || pl.dead || pl.vehicle || S.interiors?.inside) return false;
+  if (!pl || pl.vehicle || S.interiors?.inside) return false;
   return Math.hypot(x - c.focus.x, z - c.focus.z) > HOP;
 }
 
@@ -76,6 +77,7 @@ async function arriveAt(ctx: Ctx, e: Destination, t: { on(k: 'load', p: Promise<
     const load = t.on('load', e.prepare());
     const over = load.then(() => {}, () => {});
     let held = false;
+    prepareWhileLoading(ctx, e, { at: [x, z], y });
     const wait: Wait = (u, v) => {
       if (held || Math.hypot(u - x, v - z) > 5) return Promise.resolve();
       held = true;

@@ -57,9 +57,3 @@ export function nameClose(root: HTMLElement) {
   const cap = root.querySelector('.gc-mapkeys > :last-child .gc-kb-only kbd');
   if (cap) cap.textContent = closeCap();
 }
-
-export function skipsNow(R: NonNullable<Input['controls']>, e: KeyboardEvent, plain: boolean) {
-  if (e.repeat || e.ctrlKey || e.metaKey || R.has(e.code)) return false;
-  if (e.altKey && !R.owns('AltLeft') && !R.owns('AltRight')) return false;
-  return plain || R.owns(e.code);
-}

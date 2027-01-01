@@ -33,6 +33,7 @@ export function rankOf(c) {
   if (/tree/.test(L)) return 2.5;
   return hangs ? 3 : 4;
 }
+
 const gap = (c, x, z) => Math.hypot(Math.max(Math.abs(c.x - x) - c.half, 0), Math.max(Math.abs(c.z0 - z) - c.half, 0));
 
 /** Cell -> the cells of the same level of its buildings, itself included. */
@@ -159,7 +160,7 @@ export function nearPlan(H, K) {
     st,
     get on() { return !!at; },
     /** While the opening set loads: fetches the neighbourhood's bytes behind its own. */
-    early(x, z) { if (!at && K.reads) K.reads.foresee(x, z, (levels ??= levelsOf(H.cells)), 1000); },
+    early(x, z) { if (!at && K.reads) K.reads.foresee(x, z, (levels ??= levelsOf(H.cells)), 1000, K.close?.map); },
     begin(x, z, id, patience = PATIENCE) {
       st.seq = id;
       const now = performance.now();
@@ -179,9 +180,10 @@ export function nearPlan(H, K) {
           if (same) for (const o of same) if (gap(o, x, z) <= WIDE + SLACK) cells.add(o);
         }
         for (const c of cells) if (levels(c) && H.due && !H.due(c)) ahead.add(c);
+        for (const c of K.close?.map.keys() ?? []) { cells.add(c); ahead.delete(c); }
         st.cells = cells.size; st.ahead = ahead.size; st.refused = 0;
         tries = 0; refused = false;
-        K.reads?.foresee(x, z, levels);
+        K.reads?.foresee(x, z, levels, undefined, K.close?.map);
         for (const c of cells) if (c.state === LIVE) top(c);
       }
       H.plan();

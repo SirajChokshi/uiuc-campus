@@ -2,7 +2,8 @@ import { keepFacing, noteFacing, takeFacing } from '../render/features/roomsboun
 import { DAY_LEVEL, FloorField, Grid, LAMP_LEVEL, type FieldBox, type FieldLamp, type FieldRoom, type FieldSample, type FieldWindow } from './hifi-field.ts';
 import { LAYERS, srgbToLinear, type BakeSpec, type Encoding, type Layer } from './hifi-spec.ts';
 import type { P3 } from './meta.ts';
-import { sumLight } from './seamless/weston-light.ts';
+import { atOnce } from './seamless/near-homes-steps.ts';
+import { sumSteps } from './seamless/weston-light.ts';
 
 export interface MapPixels { px: Uint8Array | Uint8ClampedArray; w: number; h: number; enc: Encoding; flip: boolean }
 
@@ -62,14 +63,17 @@ function gainOf(B: LightJob['bake'], gains: Map<string, number>, mapped: Set<str
   return { group, source, gain };
 }
 
-export function computeLight({ grid, floors, bake: B, maps, parts }: LightJob): LightDone {
+export const computeLight = (job: LightJob): LightDone => atOnce(lightSteps(job));
+
+export function* lightSteps({ grid, floors, bake: B, maps, parts }: LightJob): Generator<void, LightDone> {
   const G = new Grid(...grid);
-  const fields = floors.map((f) => new FloorField(G, f.y, f.rooms, f.boxes));
+  const fields: FloorField[] = [];
+  for (const f of floors) { fields.push(new FloorField(G, f.y, f.rooms, f.boxes)); yield; }
   if (!B.normalize) {
-    floors.forEach((f, i) => fields[i].light(f.lamps, f.windows, f.fills));
+    for (let i = 0; i < floors.length; i++) { yield* fields[i].lightSteps(floors[i].lamps, floors[i].windows, floors[i].fills); yield; }
     const { gain } = gainOf(B, new Map(), new Set());
-    const sums = sumLight(G, floors, fields, maps, parts, (k) => gain(k, 'map', 0)), baked: number[] = [];
-    fields.forEach((field, i) => { field.measureSums(sums[i].day, 'day'); if (field.measureSums(sums[i].lamp, 'lamp')) baked.push(i); });
+    const sums = yield* sumSteps(G, floors, fields, maps, parts, (k) => gain(k, 'map', 0)), baked: number[] = [];
+    for (let i = 0; i < fields.length; i++) { yield; yield* fields[i].sumSteps(sums[i].day, 'day'); if (yield* fields[i].sumSteps(sums[i].lamp, 'lamp')) baked.push(i); }
     return { grid: G, fields, gains: [], mapped: [], baked };
   }
   const floorAt = (y: number) => { let i = 0; floors.forEach((f, k) => { if (y > f.y - 0.15) i = k; }); return i; };
@@ -80,6 +84,7 @@ export function computeLight({ grid, floors, bake: B, maps, parts }: LightJob): 
     const { pos, index: ix, uv: U, m } = p;
     const tris = (ix ? ix.length : pos.count) / 3, stride = Math.max(1, Math.floor(tris / 20000));
     for (let t = 0; t < tris; t += stride) {
+      if (t % (stride * 64) === 0) yield;
       const a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2;
       for (let k = 0; k < 3; k++) {
         const v = k === 0 ? a : k === 1 ? b : c, x = read(pos, v, 0), y = read(pos, v, 1), z = read(pos, v, 2), w = 1 / (m[3] * x + m[7] * y + m[11] * z + m[15]);
@@ -119,6 +124,7 @@ export function computeLight({ grid, floors, bake: B, maps, parts }: LightJob): 
     let acc = 0; g.sort((a, b) => a[0] - b[0]);
     const at = g.find((e) => (acc += e[1]) >= total * q)![0];
     gains.set(id, TARGET[k] / at);
+    yield;
   }
   if (B.normalize) {
     const flat = new Map<string, { sum: number; w: number }>(), cell = (id: string, r: { x: number; z: number }) => `${id}|${Math.floor(r.x)},${Math.floor(r.z)}`;
@@ -135,23 +141,30 @@ export function computeLight({ grid, floors, bake: B, maps, parts }: LightJob): 
     for (const [id, m] of match) if (m.have > 0 && m.want > 0) gains.set(id, m.want / m.have);
   }
 
-  floors.forEach((f, i) => fields[i].light(f.lamps, f.windows, f.fills));
+  for (let i = 0; i < floors.length; i++) { yield* fields[i].lightSteps(floors[i].lamps, floors[i].windows, floors[i].fills); yield; }
   const samples: FieldSample[][] = floors.map(() => []);
+  let seen = 0;
   for (const r of raw) {
+    if (++seen % 2000 === 0) yield;
     const c = sc(r.c, gain(r.k, r.kind, r.f)), at = { x: r.x, y: r.y, z: r.z, w: r.w }, k = r.k === 'combined' ? fields[r.i].dayShare(r.x, r.z) : 0;
     if (r.k === 'daylight') noteFacing(fields[r.i], r.x, r.y, r.z, r.n, r.w, c);
     samples[r.i].push(r.k === 'daylight' ? { ...at, day: c } : r.k === 'lamps' ? { ...at, lamp: c } : { ...at, day: sc(c, k), lamp: sc(c, 1 - k), whole: true });
   }
   const baked: number[] = [];
-  fields.forEach((field, i) => {
-    const s = samples[i];
-    if (!s.length) return;
-    const day = field.measure(s, 'day'), lamp = field.measure(s, 'lamp');
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i], s = samples[i];
+    if (!s.length) continue;
+    const day = yield* field.measureSteps(s, 'day');
+    yield;
+    const lamp = yield* field.measureSteps(s, 'lamp');
+    yield;
     if (lamp) baked.push(i);
-    if (!B.normalize) return;
+    if (!B.normalize) continue;
     if (lamp) field.balance('lamp');
+    yield;
     if (day) { if (lamp && s.some((q) => q.whole)) field.follow(); else field.balance('day'); }
-  });
+    yield;
+  }
   return { grid: G, fields, gains: [...gains], mapped: [...mapped], baked, facing: fields.map(takeFacing) };
 }
 

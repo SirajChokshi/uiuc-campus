@@ -1,6 +1,7 @@
 
 
 const K = 1024;
+import { afterReads } from './near-land-after-read.js';
 const CALM = 100, TIGHT = 300;
 import { landmarkCut } from './roam-landmarks.js';
 
@@ -220,7 +221,18 @@ export function reader(H, base) {
       for (const x of w) if (!x.dead) x.done(null, e.message);
     }).finally(() => { reading--; pump(); });
   }
+  const after = afterReads({ make, start: (s) => start(s), join: (s, w) => join(s, w), spans, on: () => phase !== 'hold' && !tight });
+  const joinWhole = join;
+  join = (s, w) => {
+    if (w.owner?.afterLand && !s.buf) {
+      const o = after.leaves(s, w);
+      if (!o) return;
+      if (o !== s) return join(o, w);
+    }
+    joinWhole(s, w);
+  };
   function pump() {
+    after.escape();
     while (reading < P.reads + beside && queue.length) {
       let best = -1, top = Infinity;
       for (let i = 0; i < queue.length; i++) {
@@ -305,6 +317,7 @@ export function reader(H, base) {
       pump();
     },
     tight(on) { if (tight && !on) { tight = false; pump(); } tight = on; if (!on) beside = 0; },
+    wake() { if (tight && queue.length) pump(); },
     narrow() {
       const moved = [];
       for (const s of queue) if (s.fresh && performance.now() - s.fresh > 5000) s.fresh = 0;
@@ -325,6 +338,7 @@ export function reader(H, base) {
     },
     hurry() { if (timer && due - performance.now() > P.wait && loose.some((w) => !w.dead && slack(w) <= 2.5)) later(0); },
     foresee(f, keep) { likely = f; roam = true; worth = keep ?? null; },
+    escape: () => after.escape(),
     expectSoon(f) { more = f; },
     widen(f) { near = f; },
     hold(f) { busy = f; },

@@ -7,6 +7,7 @@ import type { Anim, Character } from '../../characters/api.ts';
 import type { CameraPose } from '../../player/api.ts';
 import { clamp, dist } from '../nav.ts';
 import type { Station } from '../stations.ts';
+import { inTransit } from '../../../core/seamless/lock.ts';
 
 export const HOURS = [0, 1, 1.5, 2, 3, 4];
 const LINGER = 0.5, SWING = 1.3, MOST = 7;
@@ -136,6 +137,7 @@ export class Discharge {
     const s = this.now;
     if (!s) return;
     const S = this.ctx.services, P = S.player, p = P.position;
+    if (inTransit(this.ctx)) { s.guard?.ch.update(dt); return; }
     s.t += dt;
     if (P.dead || (S.police?.level ?? 0) > 0 || S.interiors?.inside || dist(p.x, p.z, s.from.x, s.from.z) > 60) { this.end(); return; }
     if (!s.said && s.t > 0.5) {

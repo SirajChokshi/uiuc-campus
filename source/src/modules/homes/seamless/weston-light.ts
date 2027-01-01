@@ -1,4 +1,5 @@
 
+import { atOnce } from './near-homes-steps.ts';
 import type { FloorField, Grid } from '../hifi-field.ts';
 import { srgbToLinear, type Layer } from '../hifi-spec.ts';
 import type { Channel, LightFloor, LightPart, MapPixels } from '../preload-light.ts';
@@ -17,7 +18,9 @@ function add(acc: Float32Array, k: number, r: number, g: number, b: number, w: n
   acc[o] += r * w; acc[o + 1] += g * w; acc[o + 2] += b * w; acc[o + 3] += w;
 }
 
-export function sumLight(G: Grid, floors: LightFloor[], fields: FloorField[], maps: MapPixels[], parts: LightPart[], gain: (k: Layer) => number): Sums[] {
+export const sumLight = (G: Grid, floors: LightFloor[], fields: FloorField[], maps: MapPixels[], parts: LightPart[], gain: (k: Layer) => number): Sums[] => atOnce(sumSteps(G, floors, fields, maps, parts, gain));
+
+export function* sumSteps(G: Grid, floors: LightFloor[], fields: FloorField[], maps: MapPixels[], parts: LightPart[], gain: (k: Layer) => number): Generator<void, Sums[]> {
   const sums = fields.map(() => ({ day: new Float32Array(G.n * 4), lamp: new Float32Array(G.n * 4) }));
   const floorAt = (y: number) => { let i = 0; floors.forEach((f, k) => { if (y > f.y - 0.15) i = k; }); return i; };
   const q3 = new Float64Array(9);
@@ -26,6 +29,7 @@ export function sumLight(G: Grid, floors: LightFloor[], fields: FloorField[], ma
     const src = p.src.map((s) => ({ s, g: gain(s.k), map: 'map' in s ? maps[s.map] : null }));
     const tris = (ix ? ix.length : pos.count) / 3, stride = Math.max(1, Math.floor(tris / 20000));
     for (let t = 0; t < tris; t += stride) {
+      if (t % (stride * 64) === 0) yield;
       const a = ix ? ix[t * 3] : t * 3, b = ix ? ix[t * 3 + 1] : t * 3 + 1, c = ix ? ix[t * 3 + 2] : t * 3 + 2;
       for (let k = 0; k < 3; k++) {
         const v = k === 0 ? a : k === 1 ? b : c, x = at(pos, v, 0), y = at(pos, v, 1), z = at(pos, v, 2), w = 1 / (m[3] * x + m[7] * y + m[11] * z + m[15]);
