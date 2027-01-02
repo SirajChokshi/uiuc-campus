@@ -333,9 +333,10 @@ function eastWall(c: Ctx, w: Wall) {
   bollard(c, f, CORNER_POST[0], CORNER_POST[1], 1.45);
 }
 
+const SLOT = 0.32;
 function slot(c: Ctx, w: Wall) {
   const f = frame(c, w), L = w.e.len;
-  f.paint(JOINT).box(0.05, -0.4, 0, L - 0.75, 4.45, 0.62, BACK | 1, 0.8);
+  f.paint(JOINT).box(0.05, -0.4, 0, L - 0.75, 4.45, SLOT, BACK | 1, 0.8);
 }
 
 const UNITS: [number, number, number, number, number, number][] = [
@@ -441,7 +442,7 @@ const site: Site = {
       k.m.ebox(W.east.e, a - 0.08, a + 0.08, b - 0.2, b + 1.5, o - 0.08, o + 0.08);
       k.m.ebox(W.east.e, -PIER.out, 0, b - 0.4, b + 4.9, -PIER.wide, 0);
     }
-    if (W.west) k.m.ebox(W.west.e, 0.05, W.west.e.len - 0.75, b - 0.4, b + 4.45, 0, 0.62);
+    if (W.west) k.m.ebox(W.west.e, 0.05, W.west.e.len - 0.75, b - 0.4, b + 4.45, 0, SLOT);
   },
 };
 export default site;

@@ -12,6 +12,21 @@
         "color": "#b9b8b2",
         "parapet": 0
       },
+      "entrances": [
+        {
+          "at": [
+            -162.85,
+            -301.55
+          ],
+          "yaw": -0.008,
+          "main": true,
+          "name": "CampusTown Urgent Care",
+          "treatment": "recessed",
+          "width": 1.9,
+          "height": 2.4,
+          "door": "glass"
+        }
+      ],
       "columns": [],
       "signs": [],
       "facade": {

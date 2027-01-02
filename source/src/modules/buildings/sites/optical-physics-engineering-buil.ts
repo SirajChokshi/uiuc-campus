@@ -8,7 +8,7 @@ import { Face, pierce, takeDoor, type Glass, type Rect } from './_optical-physic
 const WHITE = 0xe4e4e0, LEAF = 0xc9c6bd, DEPTH = 0.16, WIDE = 2.5, NARROW = 1.3, TALL = 1.3, LOW = 1.0, HIGH = 3.9, CROWN = 5.8, MULL = 0.025;
 const SILL: Surf = { c: 0xd2d0c9, s: SURF.dressed }, PAD: Surf = { c: 0xa8a59e, s: SURF.concrete };
 
-interface Bay { s: number; w: number; door?: Door; rows: Rect[]; channel: Rect;   single?: boolean;   lone?: boolean }
+interface Bay { s: number; w: number; door?: Door;   listed?: number; rows: Rect[]; channel: Rect;   single?: boolean;   lone?: boolean }
 interface Side { w: Wall; bays: Bay[]; face: 'N' | 'E' | 'S' | 'W' }
 const plans = new WeakMap<Model, Side[]>();
 
@@ -82,10 +82,15 @@ function channel(f: Face, b: Bay, wall: Surf, n: number) {
 
 function door(f: Face, b: Bay, d: Door, wall: Surf) {
   const c = b.channel, y = c.y0, top = y + d.h, a = d.s - d.w / 2, z = d.s + d.w / 2, o = -DEPTH - 0.12;
-  if (f.tier === 3) { f.flat(0xa9a7a0).panel(a, z, y, top, 0.05); return; }
-  craftDoor(f.k, { e: f.e, s0: c.s0, s1: c.s1, y0: y, y1: top + 0.08 }, { kind: 'steel', color: LEAF, frame: 0x8a8984, inside: true, leaves: d.w > 1.4 ? 2 : 1, layout: [{ h: 0.3, glass: true }, { h: 0.7, flush: true }], stile: 0.28, handle: 'lever', kick: true, closer: true, o });
-  f.use(wall, 0.9).reveal(c.s0, c.s1, y, top + 0.08, o - 0.02, b.rows.length ? -DEPTH : 0, false);
-  f.enamel(0x8a8984).panel(c.s0, c.s1, y, top + 0.08, o - 0.02);
+  if (f.tier === 3) { const h = (b.listed ?? d.w) / 2; f.flat(0xa9a7a0).panel(d.s - h, d.s + h, y, top, 0.05); return; }
+  if (a > c.s0 + 0.01) {
+    f.wall({ c: shade(wall.c, 0.95), s: wall.s });
+    for (const [s0, s1] of [[c.s0, a], [z, c.s1]]) f.panel(s0, s1, y, top + 0.08, -DEPTH);
+  }
+  craftDoor(f.k, { e: f.e, s0: a, s1: z, y0: y, y1: top + 0.08 }, { kind: 'steel', color: LEAF, frame: 0x8a8984, inside: true, leaves: d.w > 1.4 ? 2 : 1, layout: [{ h: 0.3, glass: true }, { h: 0.7, flush: true }], stile: 0.28, handle: 'lever', kick: true, closer: true, o });
+  f.use(wall, 0.9).reveal(a, z, y, top + 0.08, o - 0.02, -DEPTH, false);
+  if (!b.rows.length) f.reveal(c.s0, c.s1, y, top + 0.08, -DEPTH, 0, false);
+  f.enamel(0x8a8984).panel(a, z, y, top + 0.08, o - 0.02);
   f.use(PAD).mass(c.s0 - 0.2, c.s1 + 0.2, y - 0.6, y + 0.01, o, 0.5, 17);
   if (!f.near) return;
   const back = b.rows.length ? -DEPTH : 0;
@@ -162,7 +167,10 @@ export default {
       d.seat = -DEPTH - 0.25;
     }
     const p = plan(m);
-    for (const s of p) for (const b of s.bays) pierce(s.w, m.base, b.channel);
+    for (const s of p) for (const b of s.bays) {
+      pierce(s.w, m.base, b.channel);
+      if (b.door && b.channel.s1 - b.channel.s0 <= NARROW + 0.01) { b.listed = b.door.w; b.door.w = b.channel.s1 - b.channel.s0; }
+    }
     plans.set(m, p);
   },
   *draw(k) {

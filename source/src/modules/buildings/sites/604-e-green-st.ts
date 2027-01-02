@@ -534,11 +534,11 @@ function windowBay(f: Face, a: number, b: number) {
     w.use(CREAM);
     w.p.front(0, L1, g, y0, 0, 0.8, 0.9); w.p.front(0, L1, y1, SOF, 0, 0.8);
     w.p.front(0, h.s0, y0, y1, 0, 0.85); w.p.front(h.s1, L1, y0, y1, 0, 0.85);
-    if (f.q) w.flatGlass(h, 0, WHITE, 0.3, 0.06);
-    else {
+    if (!f.q) {
       w.box(0, L1, DADO - 0.04, DADO + 0.08, 0, 0.05, T | B);
-      lights(w, h, 1, WHITE, CREAM, 0, 0.3, -0.08, 0.06);
+      w.reveal(CREAM, h.s0, h.s1, h.y0, h.y1, 0, -0.08);
     }
+    glazed(w, h, 1, -0.08, 0.07, BAY_CLEAR[i]);
   }
 }
 
@@ -607,14 +607,30 @@ function groundPier(f: Face, a: number, b: number, capital: boolean) {
   f.levelJoint(a, b, g + 0.2, DADO - 0.05, 0.14, (g + 0.2 + DADO) / 2, wear(0.6), wear(0.2), joints(JOINT.stone, 4), 4);
 }
 
-function casements(f: Face, h: Hole, n: number) {
-  const fw = 0.065, g = DEEPG;
-  if (!f.q) f.use(RED).ring(h.s0, h.s1, h.y0, h.y1, 0, 0, g, true, 0.95, 0.65, L | R | T, 0.8);
-  const w = f.q ? f.flatGlass(h, 0, WHITE, 0.3, fw) : f.glass(h.s0, h.s1, h.y0, h.y1, g, WHITE, 0.3, 0);
-  f.frame(w, h.s0, h.s1, h.y0, h.y1, fw);
-  const st = (h.s1 - h.s0) / n;
-  for (let i = 1; i < n; i++) f.post(w, h.s0 + st * i, 0.09, h.y0 + 0.05, h.y1 - 0.05);
-  for (let j = 0; j < n; j++) sash(f, w, h.s0 + j * st + (j ? 0.045 : fw), h.s0 + (j + 1) * st - (j < n - 1 ? 0.045 : fw), h.y0 + 0.09, h.y1 - fw, 0.045);
+const PANE_TALL = 1.58;
+const CLEAR = [1, 8, 7, 9, 11], BAY_CLEAR = [5, 10, 6];
+const SASH = paint(0xf6f5f1), SEAL = paint(0x24262a);
+
+function glazed(f: Face, h: Hole, n: number, g: number, fw: number, cell: number) {
+  if (f.q) {
+    const w = f.flatGlass(h, 0, SASH, 0.6, fw, PANE_TALL, cell), st = (h.s1 - h.s0 - 2 * fw) / n;
+    f.use(SASH);
+    for (let i = 1; i < n; i++) f.p.front(h.s0 + fw + st * i - 0.05, h.s0 + fw + st * i + 0.05, h.y1 - fw - PANE_TALL, h.y1 - fw, w.o - 0.005);
+    return;
+  }
+  const head = fw, foot = Math.max(fw * 1.3, h.y1 - h.y0 - head - PANE_TALL), o = g + 0.06, pw = 0.1, seal = 0.018;
+  const a = h.s0 + fw, b = h.s1 - fw, lo = h.y0 + foot, hi = h.y1 - head, st = (b - a) / n;
+  f.glass(a, b, lo, hi, g, SASH, 0.6, 0, undefined, cell);
+  const p = f.use(SASH);
+  p.frame(h.s0, h.s1, h.y0, h.y1, fw, o, g, 1, ALL, foot, true);
+  for (let i = 1; i < n; i++) p.post(a + st * i, pw, lo, hi, o - 0.006, g, 1);
+  f.use(SEAL);
+  for (let j = 0; j < n; j++) f.p.frame(a + st * j + (j ? pw / 2 : 0), a + st * (j + 1) - (j < n - 1 ? pw / 2 : 0), lo, hi, seal, g + 0.015, g, 1, ALL, seal, false);
+}
+
+function casements(f: Face, h: Hole, n: number, cell: number) {
+  if (!f.q) f.use(RED).ring(h.s0, h.s1, h.y0, h.y1, 0, 0, G, true, 1, 0.85, L | R | T, 0.9);
+  glazed(f, h, n, G, 0.1, cell);
 }
 
 function west(f: Face) {
@@ -624,7 +640,7 @@ function west(f: Face) {
   let x = 0;
   NOOKS.forEach(([a, b], i) => { dado(f, x, a); (i ? nook : windowBay)(f, a, b); x = b; });
   dado(f, x, SEAM);
-  lowHoles.forEach((h, i) => casements(f, h, i === 1 ? 4 : 2));
+  lowHoles.forEach((h, i) => casements(f, h, i === 1 ? 4 : 2, CLEAR[i]));
   for (const [a, b] of [[0, 0.5], [3.4, 3.9], [5.6, 6.1], [SEAM - 0.5, SEAM]]) groundPier(f, a, b, true);
   groundPier(f, ENTRY[0], NOOKS[1][0], false); groundPier(f, NOOKS[1][1], ENTRY[1], false);
   if (f.hi) Signs.plaque(Signs.frame(f.k, f.e, 0), 'JSM', 2.3, DADO + 0.7, { kind: 'number', face: 'bold', w: 0.34, h: 0.26 });

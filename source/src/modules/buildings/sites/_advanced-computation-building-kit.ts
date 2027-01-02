@@ -30,7 +30,9 @@ export function quiet(st: Style) {
   st.exact = true; st.door = 'flush'; st.steps = 0;
 }
 
-export function takeOver(model: Model, roof?: (old: RoofPlan, i: number) => RoofPlan) {
+export interface Seat { deep: number; w: number; h: number }
+
+export function takeOver(model: Model, roof?: (old: RoofPlan, i: number) => RoofPlan, seatOf?: (o: Door) => Seat | undefined) {
   model.detail!.forEach((d, i) => {
     for (const w of d.walls) {
       const fit: Fit = { cuts: [{ s0: -1, s1: w.e.len + 1, y0: -1e4, y1: 1e4 }], panels: [], balconies: [], shades: [], crests: [], portals: [], dormers: [], bows: [], bands: [], crossings: [[-1, w.e.len + 1]] };
@@ -40,7 +42,11 @@ export function takeOver(model: Model, roof?: (old: RoofPlan, i: number) => Roof
     delete d.gables;
     d.roof = roof ? roof(d.roof, i) : { ...d.roof, walls: [], eaves: [] };
   });
-  for (const o of model.doors ?? []) { o.kind = 'flush'; o.rise = 0; o.ramp = false; o.seat = 0; delete o.hood; delete o.shade; }
+  for (const o of model.doors ?? []) {
+    const seat = seatOf?.(o);
+    o.kind = 'flush'; o.rise = 0; o.ramp = false; o.seat = seat ? -seat.deep : 0; delete o.hood; delete o.shade;
+    if (seat) { o.w = seat.w; o.h = seat.h; }
+  }
 }
 
 function undoor(k: MassSite) {
@@ -48,7 +54,7 @@ function undoor(k: MassSite) {
   for (const o of k.doors) {
     const e = o.wall.e, a = o.s - o.w / 2 - 0.45, b = o.s + o.w / 2 + 0.65, y0 = o.ground - 1.3, y1 = o.ground + o.rise + o.h + 0.2;
     const inside = (i: number) => {
-      const q = i * 10, dx = f[q] - e.a[0], dz = f[q + 2] - e.a[1], s = dx * e.tx + dz * e.tz, d = dx * e.nx + dz * e.nz, y = f[q + 1];
+      const q = i * 10, dx = f[q] - e.a[0], dz = f[q + 2] - e.a[1], s = dx * e.tx + dz * e.tz, d = dx * e.nx + dz * e.nz - (o.seat ?? 0), y = f[q + 1];
       return s > a && s < b && y > y0 && y < y1 && d > -0.02 && d < 0.7;
     };
     for (let t = m.ni - 3; t >= stop; t -= 3) {

@@ -18,6 +18,7 @@ import { cutWindow, dropWindows, isOuter, outside, roomOf } from '../v2/windows-
 import { noteBaths } from './baths.ts';
 import { blockCuts, cutsOf, face, unhang } from './close.ts';
 import { backDoors, cameFrom, findDoor, setBackDoors, type BackDoor } from './doors.ts';
+import { nameHomes } from './names.ts';
 import { knowHomes, seatHomes } from './homes.ts';
 import { fillOn } from './look.ts';
 import type { More } from './more-spec.ts';
@@ -279,9 +280,10 @@ const pass: Pass = {
   everywhere: true,
   plan(s: Site, P: Plan) {
     const A = asked.get(s.L);
+    if (A) safe('numbers', () => numberRooms(P, A));
+    safe('names', () => nameHomes(P));
     if (!A) return;
     const S = shapedOf(P.floor);
-    safe('numbers', () => numberRooms(P, A));
     if (S?.only) safe('only', () => keepOnly(P, A, S.only!));
     if (S?.drawn) safe('plan', () => holdDrawn(s.L, P, A, S.drawn!));
     if (S && wellsOn(P.floor).length) safe('stairs', () => {

@@ -31,9 +31,9 @@
     {"at": [122.2, -365.1], "yaw": -1.571, "name": "Mathews Avenue entrance", "treatment": "stoop", "width": 2.6, "steps": 7, "height": 3.8, "door": "glass", "ramp": false},
     {"at": [64.9, -365.3], "yaw": 1.571, "name": "West entrance", "treatment": "stoop", "width": 2.6, "steps": 7, "height": 3.8, "door": "glass", "ramp": false},
     {"at": [107.0, -397.4], "yaw": 0, "name": "Northeast ramp entrance", "treatment": "flush", "width": 1.0, "steps": 0, "height": 2.2, "ramp": true, "door": "glass", "doorColor": "#c4c6c2"},
-    {"at": [115.2, -395.5], "yaw": 0, "name": "East wing rear door", "kind": "service", "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "ramp": false},
+    {"at": [111.85, -395.5], "yaw": 0, "name": "East wing rear door", "kind": "service", "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "ramp": false},
     {"at": [86.5, -406.5], "yaw": 0, "name": "Rear annex door", "kind": "service", "treatment": "flush", "width": 1.8, "height": 2.3, "door": "metal", "ramp": false},
-    {"at": [82.5, -394.5], "yaw": 0, "name": "Northwest service door", "kind": "service", "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "ramp": false}
+    {"at": [80.75, -396], "yaw": 0, "name": "Northwest service door", "kind": "service", "treatment": "flush", "width": 1, "height": 2.2, "door": "metal", "ramp": false}
    ]
   }
  }

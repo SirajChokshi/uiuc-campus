@@ -447,9 +447,10 @@ class Shop {
     }
 
     let skipPier = false;
-    const capital = (..._q: unknown[]) => {};
+    const stone = !!exact && !exact.kitWindows, bays = exact;
+    const capital = stone ? (..._q: unknown[]) => {} : stoneCapital;
     const gen = !whole, drawn: Pick<Builder, 'box'> = whole ? { box: () => {} } : b;
-    const shell: Pick<Builder, 'box'> = exact ? { box: (...q) => { if (skipPier) { skipPier = false; return; } drawn.box(...q); } } : drawn;
+    const shell: Pick<Builder, 'box'> = stone ? { box: (...q) => { if (skipPier) { skipPier = false; return; } drawn.box(...q); } } : drawn;
     const signed = this.filled.has('fascia'), offBand = !!ctl.mount && ctl.mount !== 'wall';
     const garage = st.scene === 'garage', away = !!f.carrier || ctl.mount === 'hidden' || ((ctl.mount === 'monument' || ctl.mount === 'pylon') && (!!f.post || this.filled.has('post'))) || (signed && offBand && ctl.mount !== 'canopy'), marquee = st.sign === 'marquee' && (!office || !!st.marquee) && !away && (!ctl.mount || ctl.mount === 'wall');
     const traditional = (st.sign === 'painted' && !/metal|glass|panel/.test(st.wall?.material ?? '')) || this.has(/awning_per_bay/);
@@ -488,7 +489,7 @@ class Shop {
     const wallS = masonryOf(pier, st.wall?.material ?? (clad || (facCol && pier.c === facCol) ? facMat : undefined), !!st.wall);
     if (kits) kits.colors = { frame: hexOf(frame), wall: hexOf(pier), base: st.base ?? hexOf(frame), band: hexOf(band), awning: st.awningColor, sign: fasciaBleed(st), text: st.fg, accent: st.accent };
     const part = (t: PartType, a: number, v0: number, c: number, v1: number, s?: Surface, foot?: Paint) => {
-      if (exact && t === 'pier' && (a === 0 || a === W - pw)) { skipPier = true; return undefined; }
+      if (stone && t === 'pier' && (a === 0 || a === W - pw)) { skipPier = true; return undefined; }
       const q = gen ? kits?.put(t, a, v0, c, v1, s) : undefined;
       if (q && !foot && t === 'bulkhead' && showcase(q.fx.entry)) foot = s?.paint;
       if (q && foot && f.lowY < f.y - 0.02) b.box(foot, a, low, back, c, v0, Math.min(depthOf(q.fx), FRONT), 'bd');
@@ -496,7 +497,7 @@ class Shop {
     };
     for (const a of [0, W - pw]) if ((a || exact || noDoor || !ctl.laid || !takesLeftPier(f, () => this.planBays(opens, pw, dL, dR, W))) && !part('pier', a, 0, a + pw, head, wallS, pier)) shell.box(pier, a, low, back, a ? ext(FRONT) : pw, head, FRONT, 'btd');
     if (exact?.arch && gen) capital(b, exact.arches[exact.arches.length - 1][1], W, head - 0.1, FRONT, wallS.paint);
-    const proj = Math.min(f.clear + 0.6, 3), hem0 = Math.max(0.05, f.hemL ?? 0), hem1 = W - Math.max(0.05, f.hemR ?? 0);
+    const proj = Math.min(f.clear + 0.6, 3), hem0 = Math.max(0.05, f.hemL ?? 0), hem1 = Math.min(W - Math.max(0.05, f.hemR ?? 0), (!f.side && ctl.awningEnd) || W);
     for (const p of this.pins) if (p.fx.partial) { const dc0 = noDoor ? W / 2 : (dL + dR) / 2, u = this.aim(p, dc0, 0)[0]; this.gaps.push([u - p.fx.max[0] - 0.15, u - p.fx.min[0] + 0.15]); }
     const onAwning = (ctl.mount === 'awning' || (!!wrap && ctl.mount === 'canopy' && !f.carrier)) && !garage && !signed, roofName = onAwning && this.filled.has('awning');
     if (roofName) this.named = true;
@@ -508,14 +509,14 @@ class Shop {
     const onBlade = ctl.mount === 'blade' && st.blade !== 'none';
     const moved = away || carried || onAwning || onGlass || onBlade;
     const bandP = bare ? (traditional && !st.wall ? frame : pier) : !chosen && !wrap && (carried || (moved && !st.band)) ? pier : band;
-    const bandK = exact ? undefined : part('fascia_band', 0, head, W, H, bandP === pier ? wallS : masonryOf(bandP, chosen ? st.bandWall!.material : undefined, !!chosen || !!(bandCol && st.observed) || st.chain));
+    const bandK = stone ? undefined : part('fascia_band', 0, head, W, H, bandP === pier ? wallS : masonryOf(bandP, chosen ? st.bandWall!.material : undefined, !!chosen || !!(bandCol && st.observed) || st.chain));
     const bandD = whole ? faceOf(whole, FRONT + 0.04) : bandK ? faceOf(bandK) : FRONT + 0.04;
-    this.bandFace = bare && !bandK && !whole && !exact ? FRONT : bandD;
-    if (exact) {
+    this.bandFace = bare && !bandK && !whole && !stone ? FRONT : bandD;
+    if (stone && exact) {
       for (const a of [0, W - pw]) shell.box(bandP, a, low, back, a + pw, head, FRONT + 0.04, 'btd');
       if (exact.arch && gen) stoneCapital(b, exact.arches[exact.arches.length - 1][1], W, archOf(head, lift).top, FRONT + 0.04, bandP);
     }
-    if (bare && !exact) { if (!bandK) shell.box(bandP, 0, head, back, ext(FRONT), H, FRONT); }
+    if (bare && !stone) { if (!bandK) shell.box(bandP, 0, head, back, ext(FRONT), H, FRONT); }
     else if (!bandK) shell.box(bandP, 0, head, back, ext(FRONT + 0.04), H, FRONT + 0.04);
     if (back < -1) this.block(W / 2, H / 2, whole ? -1 : -1.2, W, H, 2.4);
     const trimRoll = r();
@@ -526,8 +527,8 @@ class Shop {
     this.crown = crownK ? { v: H, top: crownK.v1, d: depthOf(crownK.fx) } : gen && crown ? { v: H, top: H + 0.1, d: FRONT + (traditional ? 0.16 : 0.1) } : undefined;
     if (gen && crown && !crownK) {
       b.box(trim, 0, H, back, ext(FRONT + (traditional ? 0.16 : 0.1)), H + (f.storey || f.height ? 0.06 : 0.1), FRONT + (traditional ? 0.16 : 0.1));
-      if (this.near && !bandK && !exact) b.box(trim, 0, head - 0.02, FRONT, ext(FRONT + 0.08), head + 0.04, FRONT + 0.08, 'bd');
-      if (traditional && this.near && !bandK && !exact) for (const u of [0.04, W - 0.2]) b.box(trim, u, head + 0.1, FRONT, u + 0.16, H, FRONT + 0.14, 'bt');
+      if (this.near && !bandK && !stone) b.box(trim, 0, head - 0.02, FRONT, ext(FRONT + 0.08), head + 0.04, FRONT + 0.08, 'bd');
+      if (traditional && this.near && !bandK && !stone) for (const u of [0.04, W - 0.2]) b.box(trim, u, head + 0.1, FRONT, u + 0.16, H, FRONT + 0.14, 'bt');
     }
 
     if (gen) dressQuality(this, W, H);
@@ -619,7 +620,7 @@ class Shop {
     }
 
     const kickRoll = r();
-    const fixedKick = this.has(/full_height/) || /(^| )f/.test(opens) ? 0.1 : this.has(/high_sill/) || (/(^| )w/.test(opens) && !/(^| )[gf]/.test(opens)) ? clamp(head - 1.5, 0.6, 0.9) : undefined;
+    const fixedKick = (exact?.kitWindows && !greenWestGlazing(f) ? exact.kick : undefined) ?? (this.has(/full_height/) || /(^| )f/.test(opens) ? 0.1 : this.has(/high_sill/) || (/(^| )w/.test(opens) && !/(^| )[gf]/.test(opens)) ? clamp(head - 1.5, 0.6, 0.9) : undefined);
     const gw = gen ? greenWestGlazing(f) : undefined;
     const kick = garage ? 0 : gw?.kick ?? fixedKick ?? (traditional || st.scene === 'bar' ? 0.6 : (!st.observed || !opens) ? [0.45, 0.12, 0.55, 0.35, 0.15, 0.5][look] : kickRoll < 0.6 ? 0.4 : 0.15);
     const bay = gw?.bay ?? (/(^| )f/.test(opens) ? 1.05 : traditional ? 1.5 : sleek ? [2.4, 2.0, 2.8][look % 3] : [1.9, 1.45, 2.3, 1.7, 2.1, 1.6][look]);
@@ -639,6 +640,7 @@ class Shop {
         return [a + i * k + (i ? 0.18 : 0), a + (i + 1) * k - (i < n - 1 ? 0.18 : 0)];
       });
     });
+    if (exact?.kitWindows) this.prisms = tr > 0 && (traditional || look === 5);
     const blank = plan ? -1 : !noDoor && /(^| )s/.test(opens) ? runs.findIndex(([a, c]) => c - a > 1.5 && (/^s/.test(opens) ? a < dL : c > dR)) : -1;
     if (exact?.kick !== undefined) this.treat = this.treatment(exact.kick, head, office);
     const kick0 = exact?.kick ?? kick, treat0 = this.treat;
@@ -648,7 +650,9 @@ class Shop {
     for (const [ri, [a, c]] of (whole ? [] : runs).entries()) {
       const kind = plan?.[ri].k, kick = kind === 'w' ? clamp(head - 1.5, 0.6, 0.9) : kind === 'f' ? 0.1 : kind === 'g' && !fixedKick && exact?.kick === undefined ? Math.min(kick0, 0.45) : kick0;
       this.treat = kind === 'w' && treat0?.[0] === 1 ? undefined : treat0;
-      if (exact && kind === 's' && !(garage && c - a > 2.6)) { b.box(bandP, a, low, back, c, head, FRONT + 0.04, 'btd'); firm(a, c, FRONT + 0.04); continue; }
+      if (stone && kind === 's' && !(garage && c - a > 2.6)) { b.box(bandP, a, low, back, c, head, FRONT + 0.04, 'btd'); firm(a, c, FRONT + 0.04); continue; }
+      {
+      const exact = stone ? bays : undefined;
       if (garage && c - a > 2.6) {
         const n = Math.max(1, Math.floor((c - a) / 3.6)), gw = (c - a) / n;
         for (let i = 0; i < n; i++) {
@@ -672,6 +676,7 @@ class Shop {
       const winK = kind === 'f' || exact ? undefined : part('window_bay', a, kick, c, head, { ...doorS, transom: tr > 0, bar: tr ? tr - kick : undefined });
       firm(a, c, Math.max(cap ? bodyOf(cap) : baseK ? bodyOf(baseK) : GLASS + 0.15, winK ? bodyOf(winK) : GLASS + 0.15));
       if (winK) {
+        pane++;
         this.glaze(winK);
         this.glassD = glassOf(winK); this.barsD = faceOf(winK);
         const bar = winK.fx.kit!.bar;
@@ -685,17 +690,19 @@ class Shop {
       if ((traditional || (!st.base && look === 5)) && this.near && kick > 0.4 && !baseK) { const n = Math.max(1, Math.round((c - a) / 1.3)), k = (c - a) / n; for (let i = 0; i < n; i++) b.box(WOOD(shade(hexOf(base), 0.1)), a + i * k + 0.12, 0.1, GLASS + 0.12, a + (i + 1) * k - 0.12, kick - 0.1, GLASS + 0.145, 'b'); }
       b.box(frame, a, head - 0.08, GLASS, c, head, GLASS + 0.1, 'blrt');
       this.lintel = Math.min(this.lintel, tr || head);
-      this.bays.push(...this.glazing(a, c, kick + 0.06, head - 0.08, frame, tr, exact ? c - a : bay, exact?.room ? ROOM_BACK : GLASS));
-      if (exact && tr) {
-        const n = exact.lights[pane++];
+      const lit = this.glazing(a, c, kick + 0.06, head - 0.08, frame, tr, bays ? c - a : bay, bays?.room ? ROOM_BACK : GLASS);
+      if (!(bays?.kitWindows && kind === 'f')) this.bays.push(...lit);
+      if (bays && tr) {
+        const n = bays.lights[pane++];
         for (let i = 0; i < n; i++) {
           const x0 = a + ((c - a) * i) / n, x1 = x0 + (c - a) / n;
-          if (exact.fill) this.exactTransom(x0, x1, tr, head - 0.06, GLASS, exact.fill, exact.mark, pane * 3 + i);
+          if (bays.fill) this.exactTransom(x0, x1, tr, head - 0.06, GLASS, bays.fill, bays.mark, pane * 3 + i);
           if (i) b.box(frame, x0 - 0.03, tr, GLASS, x0 + 0.03, head - 0.06, GLASS + 0.08, 'btd');
         }
         for (const x of [a, c - 0.04]) b.box(frame, x, kick, GLASS, x + 0.04, head, GLASS + 0.1, 'btd');
       }
       if (this.near) this.spill(a, c);
+      }
     }
     if (gen && !noDoor) darkTowerColumns(this, plan, pw, dL, head, low, FRONT);
     if (this.near && gen) {

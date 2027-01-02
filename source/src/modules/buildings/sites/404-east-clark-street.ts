@@ -18,6 +18,7 @@ const little: Glaze = { w: 0.8, h: 0.9, frame: FRAME, recess: 0.12 };
 const lobby: Glaze = { w: 3.0, h: 2.5, cols: 3, frame: 0x2a2a2c, frameW: 0.06, recess: 0.12, lit: 0.85 };
 const MSILL = { kind: 'metal' as const, h: 0.05, d: 0.06, ext: 0.03, surf: metal(FRAME) };
 const NOTCH: [number, number] = [16.5, 21], DEEP = -1.8, STRIPS: [number, number][] = [[12.5, 16.5], [21, 25]];
+const LEAF = { at: 5.5, w: 1.0, h: 2.6, end: 6.0 };
 
 interface Bay { a: number; b: number; n: number; corner?: -1 | 1; tri?: boolean }
 function bays(side: Face, len: number): Bay[] {
@@ -35,7 +36,10 @@ function arrange(p: Plan) {
   p.each((f) => {
     const len = f.len, bs = bays(f.side, len);
     dropTrimBand(f.w);
-    for (const o of f.doors) o.rise = 0;
+    for (const o of f.doors) {
+      o.rise = 0;
+      if (f.side === 'S' && Math.abs(o.s - LEAF.at) < 1) { o.s = LEAF.at; o.w = LEAF.w; o.h = LEAF.h; }
+    }
     f.coat(0, len, 0, FH, brick);
     for (const b of bs) {
       const y0 = footOf(b);
@@ -170,12 +174,12 @@ export default site({
       const side = faceOf(w.raw.e), len = w.length;
       dress(w, side);
       for (const d of w.doors) {
-        const fit = doorway(w, d, { kind: 'store', leaf: ALU, more: { run: [0.7, d.s1 + 0.06], bay: 1.3, height: 2.6, leaves: 1, width: 1.0, at: d.s1 - 0.5, frameW: 0.04, base: 0.1, mid: 0.4 } });
+        const fit = doorway(w, d, { kind: 'store', leaf: ALU, more: { run: [0.7, LEAF.end + 0.06], bay: 1.3, height: LEAF.h, leaves: 1, width: LEAF.w, at: LEAF.at, frameW: 0.04, base: 0.1, mid: 0.4 } });
         all(w, (g) => {
-          g.use(CHAR).block(0.6, d.s1 + 0.1, -0.6, d.floor, 0, 0.06, 0, 1, T);
+          g.use(CHAR).block(0.6, LEAF.end + 0.1, -0.6, d.floor, 0, 0.06, 0, 1, T);
           if (fit && g.hi) { g.use(ALU); for (const [p, q] of fit.fixed) g.rail(d.floor + 0.4, 0.04, p, q, fit.glass + 0.05, fit.glass); }
         });
-        w.castLight(d.s - 1.2, 2.5, 1.0, { intensity: 2.5, range: 10 });
+        w.castLight(LEAF.end - 2.1, 2.5, 1.0, { intensity: 2.5, range: 10 });
         plate(w, '404', 6.55, 2.1, 0.7, 0.34, '#f2f2ee', 0x3a3d44, 0, true);
         P.intercom(w, 6.5, 1.35, { buttons: 12 });
       }

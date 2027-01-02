@@ -1,9 +1,10 @@
 
 import { FloorLight, type FieldData } from './hero-daylight.ts';
+import { writeFloor } from './hero-layers.ts';
 import type { Joint, LiveLight } from './hero-live.ts';
 import { someOpen, windowsOf } from './hero-open.ts';
 import type { HeroLevel, HeroSpec, HeroWindow } from './hero-spec.ts';
-import { poolNight, poolNightAlone } from './int-interiors/after-dark-light.ts';
+import { poolNight, poolNightAlone, writeNight } from './int-interiors/after-dark-light.ts';
 
 type Gain = { lamps: number; day: number };
 interface Share { floors: FloorLight[]; gain: Gain[]; light: LiveLight | null; spent: [number, number]; alone?: FieldData[] }
@@ -16,6 +17,12 @@ export class PooledLight {
   private blank: FloorLight[] = [];
   private exp = 1;
   private dirty = new Set<number>();
+  private batching = false;
+  private closed = false;
+  private owed = false;
+  private written: FloorLight[] = [];
+  private texels: Uint16Array | null = null;
+  private night: Uint16Array | null = null;
   windows: HeroWindow[];
 
   constructor(spec: HeroSpec, sky: boolean) { this.spec = spec; this.sky = sky; this.windows = spec.windows; }
@@ -47,11 +54,30 @@ export class PooledLight {
       joint,
       attach: (light: LiveLight) => { s.light = light; this.sync(light); },
       drop: () => {
-        if (!this.shares.delete(s)) return;
+        if (this.closed) { this.shares.delete(s); s.light = null; return; }
+        if (!this.shares.has(s)) return;
+        if (this.batching) s.floors.forEach((f, i) => {
+          if (f.measured && this.dirty.has(i) && ![...this.shares].some((o) => o !== s && o.floors[i].measured)) {
+            this.field[i] = this.settled(i); this.dirty.delete(i); this.owed = true;
+          }
+        });
+        this.shares.delete(s);
         s.floors.forEach((f, i) => { if (f.measured && this.lead(i)) this.dirty.add(i); });
-        s.light = null; this.sync();
+        s.light = null;
+        if (!this.batching) this.sync();
       },
     };
+  }
+
+  close() { this.closed = true; this.dirty.clear(); this.written = []; this.texels = this.night = null; }
+
+  batch<T>(letGo: () => T): T {
+    if (this.batching || this.closed) return letGo();
+    this.batching = true;
+    try { return letGo(); } finally {
+      this.batching = false;
+      if (!this.closed && (this.dirty.size || this.owed)) { this.sync(); this.arrive(); }
+    }
   }
 
   private lead(i: number) {
@@ -76,11 +102,24 @@ export class PooledLight {
   }
 
   private sync(fresh?: LiveLight) {
-    const now = this.dirty.size > 0;
+    if (this.closed) return;
+    const now = this.dirty.size > 0 || this.owed;
+    this.owed = false;
     this.blank.forEach((_, i) => { if (!this.field[i] || this.dirty.has(i)) this.field[i] = this.settled(i); });
     this.dirty.clear();
     const lead = this.first;
-    for (const s of this.shares) if (s.light && (now || s.light === fresh)) s.light.refill(this.field, s.light === lead);
+    const texels = this.encode();
+    for (const s of this.shares) if (s.light && (now || s.light === fresh)) s.light.refill(this.field, s.light === lead, texels);
+  }
+
+  private encode() {
+    const G = this.field[0].G, n = this.field.length, day = (this.texels ??= new Uint16Array(G.nx * G.nz * n * 8));
+    this.field.forEach((f, i) => {
+      if (this.written[i] === f) return;
+      writeFloor(day, G, f, i, n);
+      this.written[i] = f; this.night = null;
+    });
+    return { day, night: () => { if (!this.night) writeNight((this.night = new Uint16Array(day.length / 2)), this.field); return this.night; } };
   }
 
   update(l: HeroLevel, at: { x: number; z: number }) { for (const s of this.shares) s.light?.update(l, at); }

@@ -494,9 +494,9 @@ const MULCH = sf(0x45372c, SURF.gravel), TURF = sf(0x5a6c38, SURF.foliage), HOLD
 const BED = 0.42;
 
 type Rect = [number, number, number, number];
-interface Flight { x: number; z: number; dx: number; dz: number; w: number; low: number; n: number; run: number; ramp?: boolean; rails: [boolean, boolean]; cheeks: [boolean, boolean] }
+interface Flight { x: number; z: number; dx: number; dz: number; w: number; low: number; n: number; run: number; ramp?: boolean; rails: [boolean, boolean]; cheeks: [boolean, boolean];   held?: boolean }
 interface Bank { a: XZ; b: XZ; dx: number; dz: number; d: number;   flare: [number, number]; ends: [boolean, boolean];   open?: boolean }
-interface Podium { pavers: Rect[]; walks: Rect[]; skirts: [XZ, XZ][]; guards: XZ[][]; flights: Flight[]; banks: Bank[] }
+interface Podium { pavers: Rect[]; walks: Rect[]; skirts: [XZ, XZ][]; guards: XZ[][]; bankGuards: XZ[][]; flights: Flight[]; banks: Bank[] }
 
 function joined(city: City, id: string) {
   const n = city.models.get(id);
@@ -504,7 +504,7 @@ function joined(city: City, id: string) {
 }
 
 function podium(b: Block, city: City): Podium {
-  const P: Podium = { pavers: [], walks: [], skirts: [], guards: [], flights: [], banks: [] };
+  const P: Podium = { pavers: [], walks: [], skirts: [], guards: [], bankGuards: [], flights: [], banks: [] };
   const g = (x: number, z: number) => city.groundY(x, z) - FLOOR_Y;
   const flight = (x: number, z: number, dx: number, dz: number, w: number, more: Partial<Flight> = {}) => {
     let low = g(x + dx * 2, z + dz * 2), n = 2;
@@ -534,7 +534,11 @@ function podium(b: Block, city: City): Podium {
     edge([-1555.1, -227.9], [AXIS_X, -227.9]);
     edge([EAST_HEAD, N], [-1543.1, N]);
     flight(EAST_HEAD, N + 0.95, 1, 0, 1.5, { cheeks: [false, true] });
-    bank([EAST_WALK, N + 1.8], [EAST_WALK, AXIS_Z - half - 0.2], 1, 0, D);
+    const door = -219.25, hw = 0.9, n0 = N + 1.8, n1 = AXIS_Z - half - 0.2, rail = EAST_WALK - 0.05;
+    bank([EAST_WALK, n0], [EAST_WALK, door - hw - 0.2], 1, 0, D);
+    bank([EAST_WALK, door + hw + 0.2], [EAST_WALK, n1], 1, 0, D);
+    flight(EAST_WALK, door, 1, 0, 2 * hw, { held: true });
+    P.bankGuards.push([[EAST_HEAD, n0 - 0.1], [rail, n0 - 0.1], [rail, door - hw + 0.08]], [[rail, door + hw - 0.08], [rail, n1 + 0.1], [EAST_HEAD, n1 + 0.1]]);
     flight(EAST_HEAD, AXIS_Z - half / 2, 1, 0, half, { rails: [false, true], cheeks: [false, true] });
     seam(NW, [AXIS_X, -227.9], [AXIS_X, AXIS_Z], -1, 0, 8.8);
     seam(SE, [AXIS_X, AXIS_Z], [EAST_HEAD, AXIS_Z], 0, 1, 2);
@@ -624,7 +628,8 @@ function drawFlight(k: MassSite, F: Flight) {
   const host = Rails.frame(k, e, { base: FLOOR_Y });
   for (const i of [0, 1]) if (F.rails[i]) {
     const s = (i ? 1 : -1) * (h - 0.08);
-    Rails.handrail(host, [[s, 0, 0], [s, F.ramp ? F.low : F.low + rise, F.run]], { fill: g.hi ? 'picket' : 'mid', ext: [0.15, 0.2], ends: 'down' });
+    if (F.held && !g.hi) Rails.guard(host, [[s, 0, 0], [s, F.low + rise, F.run]], { kind: 'picket', h: 0.9, gap: 1, pitch: 3 });
+    else Rails.handrail(host, [[s, 0, 0], [s, F.ramp ? F.low : F.low + rise, F.run]], { fill: g.hi ? 'picket' : 'mid', ext: [0.15, 0.2], ends: 'down' });
   }
 }
 
@@ -737,6 +742,7 @@ function* drawPodium(k: MassSite, P: Podium, paver: Surf) {
   for (const F of P.flights) drawFlight(k, F);
   const host = Rails.frame(k, WORLD, { base: FLOOR_Y });
   for (const path of P.guards) Rails.guard(host, path.map(([x, z]): P3 => [x, 0, z]), { kind: 'picket', h: 1.05, gap: k.lod > 0 ? 0.6 : undefined });
+  for (const path of P.bankGuards) Rails.guard(host, path.map(([x, z]): P3 => [x, 0, z]), { kind: 'picket', h: 1.05, gap: k.lod > 0 ? 0.8 : undefined, pitch: k.lod > 0 ? 3 : undefined });
 }
 
 function solidPodium(k: MassSite, P: Podium) {
@@ -751,9 +757,10 @@ function solidPodium(k: MassSite, P: Podium) {
   for (const F of P.flights) {
     const f = pen(k, frameOf(F.x, F.z, F.dx, F.dz), FLOOR_Y), h = F.w / 2;
     f.ramp(-h, h, 0, F.low, 0, F.run + (F.ramp ? 0 : TREAD / 2));
+    if (F.held) for (const d of [-1, 1]) Rails.handrail(Rails.frame(k, frameOf(F.x, F.z, F.dx, F.dz), { base: FLOOR_Y, solid: true }), [[d * (h - 0.08), 0, 0], [d * (h - 0.08), F.low - F.low / F.n, F.run]], { solid: true });
   }
   const host = Rails.frame(k, WORLD, { base: FLOOR_Y, solid: true });
-  for (const path of P.guards) Rails.guard(host, path.map(([x, z]): P3 => [x, 0, z]), { kind: 'picket', h: 1.05 });
+  for (const path of [...P.guards, ...P.bankGuards]) Rails.guard(host, path.map(([x, z]): P3 => [x, 0, z]), { kind: 'picket', h: 1.05 });
 }
 
 

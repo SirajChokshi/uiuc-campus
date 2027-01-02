@@ -633,8 +633,9 @@ function facade(wall: Frame) {
 }
 
 
+
 const SPLIT = 6.56, EAST_G = -0.247, WEST_G = -0.207, GLASS_O = 0.285;
-const BRONZE_FRAME = paintOf(0x3a3330), JAMB = sf(SURF.concrete, 0xd6cbb6);
+const JAMB = sf(SURF.concrete, 0xd6cbb6);
 
 function shopPier(f: Frame, a: number, b: number, g: number, skip = 0) {
   const top = g + 1.0;
@@ -671,19 +672,9 @@ function westShop(f: Frame) {
   if (f.k.lod === 2) f.front(SPLIT - 0.32, b, head, lintel, STAND + 0.012); else f.box(SPLIT - 0.32, b, head, lintel, 0, STAND + 0.012, 2);
   corbel(f, u(0.4), b - 0.08);
   if (f.k.lod === 2) return;
+
   f.paint(JAMB);
-  for (const [x0, x1] of [[3.469, 3.689], [4.778, 4.998]]) f.box(u(x0) - 0.01, u(x1) + 0.005, g - 0.4, head, 0.2, STAND, 3);
-  const e0 = u(1.97), e1 = u(3.469), tr = g + 2.25, o = 0.36;
-  f.paint(BRONZE_FRAME);
-  f.box(e0 - 0.04, e0 + 0.04, g, head, 0.25, o + 0.04, 3);
-  f.box(e0 + 0.5, e0 + 0.56, g, tr, 0.25, o, 3);
-  f.front(e0 + 0.56, e1, g + 0.95, g + 1.03, o);
-  const r0 = u(3.689), r1 = u(4.778);
-  f.paint(paintOf(0x8c8070)).box(r0, r1, tr + 0.04, head, 0.2, 0.42, 14);
-  f.paint(BRONZE_FRAME);
-  f.front(r0, r0 + 0.14, g + 0.1, tr, o); f.front(r1 - 0.14, r1, g + 0.1, tr, o);
-  f.front(r0 + 0.14, r1 - 0.14, g + 0.1, g + 0.35, o); f.front(r0 + 0.14, r1 - 0.14, tr - 0.14, tr + 0.04, o);
-  f.front(r0 + 0.14, r1 - 0.14, g + 1.0, g + 1.08, o);
+  for (const [x0, x1] of [[3.469, 3.689], [4.778, 4.998]]) f.box(u(x0), u(x1), g - 0.4, head, 0.2, STAND, 3);
   susuruSign(Signs.frame(f.k, f.e), (a + b) / 2 + 0.1, lintel + 0.55, STAND);
   if (!f.near) return;
   f.paint(paintOf(0xa8322a)).disc(b - 0.75, lintel + 0.14, STAND + 0.07, 0.09, 10);
@@ -692,7 +683,7 @@ function westShop(f: Frame) {
   f.paint(paintOf(0x3c3a38)).tube([[fc, g + 0.55, STAND], [fc, g + 0.55, STAND + 0.16]], 0.05, 8);
   f.tube([[fc, g + 0.55, STAND + 0.14], [fc, g + 0.55, STAND + 0.19]], 0.075, 8);
   f.disc(fc, g + 0.55, STAND + 0.19, 0.075, 8);
-  Signs.lettering(Signs.frame(f.k, f.e), '621E SUITE-A', (a + e0) / 2, g + 2.72, { o: GLASS_O, style: 'flat', face: 'condensed', color: 0xf2f0ea, w: 1.1, h: 0.2 });
+  Signs.lettering(Signs.frame(f.k, f.e), '621E SUITE-A', (a + u(2.349)) / 2, g + 2.72, { o: GLASS_O, style: 'flat', face: 'condensed', color: 0xf2f0ea, w: 1.1, h: 0.2 });
 }
 
 

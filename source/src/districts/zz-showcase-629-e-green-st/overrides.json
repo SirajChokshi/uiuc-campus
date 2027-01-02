@@ -49,6 +49,11 @@
      }
     }
    },
+   "entrances": [
+    {"at": [-172.8, -301.6], "yaw": 0.005, "main": true, "name": "Mia Za's", "treatment": "awning", "width": 1.1, "inferred": true, "height": 2.4, "door": "glass"},
+    {"at": [-181.085, -301.35], "yaw": 0, "name": "Shawarma Joint", "kind": "storefront", "treatment": "recessed", "width": 0.95, "height": 2.35, "door": "glass", "doorColor": "#2a2a2c"},
+    {"at": [-185.7, -301.5], "yaw": 0.005, "name": "Teamoji", "kind": "storefront", "treatment": "canopy", "width": 1.1, "inferred": true, "height": 2.2, "door": "glass"}
+   ],
    "panels": [
     {
      "side": "N",
@@ -242,6 +247,13 @@
      ]
     }
    ]
+  }
+ },
+ "businesses": {
+  "shawarma-joint": {
+   "detail": {
+    "exactBays": { "openings": "s0.3 g1.415 g1.42 g1.415 d1.05 f0.42 s0.37", "doorH": 2.35, "kick": 0.4, "kitWindows": true }
+   }
   }
  }
 }

@@ -15,7 +15,7 @@ import { clearFill, seatFill } from './seat.ts';
 import { guard, shapedOf, shapeLayout } from './shape.ts';
 import { holdDrawnWalks, walkDrawn } from './walks.ts';
 import { fillOf } from './spec.ts';
-import { fillLayout, fillReturns, governsFill, renumbered, type Travel } from './travel.ts';
+import { aimFill, fillLayout, fillReturns, governsFill, renumbered, type Travel } from './travel.ts';
 
 interface Hosted { spec: HeroSpec; broken: boolean }
 type Ride = { kind: PLink['kind']; at: XZ };
@@ -44,7 +44,10 @@ export function hostFill(ctx: Ctx, svc: object, fit: (ctx: Ctx, svc: object) => 
   const I = svc as Service, was = I.prepare.bind(I), returns = I.returns.bind(I);
   joinMore();
   const stage = I.stage?.bind(I);
-  if (stage) I.stage = (R, f, ...rest) => { if (shapedOf(f)?.drawn) guard(f, true); return stage(R, f, ...rest); };
+  if (stage) I.stage = (R, f, ...rest) => {
+    if (shapedOf(f)?.drawn) guard(f, true);
+    return stage(R, f, ...rest).then((s) => { try { const P = (s as { plan?: Plan } | undefined)?.plan; if (P) aimFill(R.L, P); } catch (err) { console.warn(`[interiors] could not aim the stairs of ${R.b.id}`, err); } return s; });
+  };
   hostStack(ctx, svc);
   hostWells(svc);
   hostRepeats(svc);
@@ -78,6 +81,7 @@ export function hostFill(ctx: Ctx, svc: object, fit: (ctx: Ctx, svc: object) => 
       ride: (level, link) => I.go(() => I.serial(() => (I.live === l ? I.travel(level, { link }) : Promise.resolve())), link.kind === 'elevator' ? 'elevator_ding' : 'door_metal'),
       back: (h, to: Place, s) => I.go(() => I.serial(() => I.enterHero(h, {}, to)), s),
       here: [p.x, p.z],
+      now: () => [p.x, p.z],
     };
   };
   wiring.set(svc, (l) => { clearFill(ctx, l); return governsFill(l); });

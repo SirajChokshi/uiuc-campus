@@ -2,6 +2,7 @@
 import { offsetRing } from '../poly.ts';
 import { brickwork } from '../realism/brickwork.ts';
 import { JOINT, joints } from '../realism/brickwork-kit.ts';
+import { hideGeneratedDoor } from '../realism/mf-craft-doors.ts';
 import { MEMBER, PAINTED, PANE } from '../realism/facades.ts';
 import { ALL, B, L, Pen, R, T, aoLen } from '../realism/facades-mesh.ts';
 import { FIN } from '../realism/roofwork-kit.ts';
@@ -521,7 +522,16 @@ function eave(D: Pass, walls: Wall[]) {
     };
     m.paint(EAVE, FIN.enamel);
     quad(ring, 0, O, 0, -1, 0.55, 0.85);
-    quad(O, 0, O, 0.3, 0, 1);
+    if (D.q === 0) quad(O, 0, O, 0.3, 0, 1);
+    else {
+      quad(O, 0, O, 0.3, 0, 1);
+      m.paint(surf(SURF.plain, 0xd0d3d5), FIN.enamel);
+      quad(O, 0.3, lip, 0.36, 0, 1);
+      m.faceTo([P(lip[i], 0.36), P(lip[j], 0.36), P(I[j], 0.36), P(I[i], 0.36)], 0, 1, 0);
+      m.paint(surf(SURF.plain, 0x9a9c9c));
+      m.faceTo([P(I[i], 0), P(I[j], 0), P(I[j], 0.36), P(I[i], 0.36)], -e.nx, 0, -e.nz);
+      continue;
+    }
     if (D.near) {
       m.paint(surf(SURF.plain, 0xd0d3d5), FIN.enamel);
       quad(O, 0.3, lip, 0.36, 0, 1);
@@ -535,6 +545,7 @@ function eave(D: Pass, walls: Wall[]) {
 
 function glassBox(D: Pass) {
   const b = D.k.mass.box, post = 0.22;
+  for (const o of D.k.doors) hideGeneratedDoor(D.k, o, 0.8);
   const S = edgeAB([b.minX, b.maxZ], [b.maxX, b.maxZ]), E = edgeAB([b.maxX, b.maxZ], [b.maxX, b.minZ]);
   const levels: [number, number, number, number][] = [[0.12, 4.15, 0, 4.6]];
   for (let i = 0; i < 3; i++) levels.push([floor(i) + 0.4, floor(i) + 3.0, floor(i), PITCH]);
@@ -696,6 +707,7 @@ export default {
       for (const w of d.walls) w.fit = { cuts: [{ s0: -1, s1: w.e.len + 1, y0: -1e4, y1: 1e4 }], panels: [], balconies: [], shades: [], crests: [], portals: [], dormers: [], bows: [], bands: [], crossings: [] };
     }
     for (const o of m.doors ?? []) { o.kind = 'store'; o.seat = -0.9; o.rise = 0; o.ramp = false; o.shade = undefined; }
+    for (const o of m.doors ?? []) if (m.masses[o.mass]?.part === 1) o.seat = -0.1;
   },
   draw(k) {
     const D = new Pass(k);

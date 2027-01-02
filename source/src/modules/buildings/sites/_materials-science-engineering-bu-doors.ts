@@ -137,10 +137,12 @@ function lantern(P: Pen, s: number, y: number, d: number) {
 }
 
 export const FRONT_HALF = 4.15, FRONT_PITCH = 2.45;
+export const FRONT_LEAVES = { width: 1.52, height: 2.3, jamb: 0.08, out: 0.1, offsets: [-FRONT_PITCH, 0, FRONT_PITCH], color: WALNUT.c };
+export const SIDE_LEAVES = { width: 1.76, height: 2.3, out: 0.06, color: WHITE.c };
 
 export function mainFront(P: Pen, c: number, y: number, crown: number) {
-  const hw = 0.84, top = crown - 0.98, head = y + 2.3, D = 0.4, H = FRONT_HALF, o = 0.1;
-  const cs = [c - FRONT_PITCH, c, c + FRONT_PITCH];
+  const L = FRONT_LEAVES.width / 2, hw = L + FRONT_LEAVES.jamb, top = crown - 0.98, head = y + FRONT_LEAVES.height, D = 0.4, H = FRONT_HALF, o = FRONT_LEAVES.out;
+  const cs = FRONT_LEAVES.offsets.map((k) => c + k);
   if (P.far) {
     P.on(LIME).front(c - H, c + H, y - 0.3, crown, 0.3);
     for (const x of cs) P.glass(x - hw, x + hw, y, top, 0.4, WALNUT.c, 2, 2);
@@ -150,8 +152,8 @@ export function mainFront(P: Pen, c: number, y: number, crown: number) {
   for (const x of cs) {
     ironwork(P, x - hw, x + hw, y, head, top, 0.21, o);
     if (P.near) P.glass(x - hw + 0.1, x + hw - 0.1, y + 0.4, head - 0.05, o + 0.01, WALNUT.c);
-    leaf(P, x - hw + 0.08, x, y, head - y, o, WALNUT, BRASS, 1, 0.075, true);
-    leaf(P, x, x + hw - 0.08, y, head - y, o, WALNUT, BRASS, -1, 0.075, true);
+    leaf(P, x - L, x, y, head - y, o, WALNUT, BRASS, 1, 0.075, true);
+    leaf(P, x, x + L, y, head - y, o, WALNUT, BRASS, -1, 0.075, true);
     if (P.near) P.on(paint(0x8d8a84, SURF.metal)).lid(x - hw, x + hw, y + 0.012, o, D, 1, 0.8, 1);
   }
   const piers: [number, number][] = [[c - H, cs[0] - hw], [cs[0] + hw, c - hw], [c + hw, cs[2] - hw], [cs[2] + hw, c + H]];
@@ -236,10 +238,10 @@ export function urn(P: Pen, c: number, dir: number, g: number) {
 }
 
 export function sideDoor(P: Pen, c: number, y: number, hw: number, top: number, depth: number) {
-  const head = y + 2.3, keep = P.o0, o = 0.06;
+  const head = y + SIDE_LEAVES.height, keep = P.o0, o = SIDE_LEAVES.out;
   P.o0 = keep - depth;
   if (P.far) { P.o0 = keep; P.on(LIME).front(c - hw - 0.35, c + hw + 0.35, y, top + 0.35, 0.1); P.glass(c - hw, c + hw, y, top, 0.2, IRON.c, 3, 2); return; }
-  const L = 0.88;
+  const L = SIDE_LEAVES.width / 2;
   ironwork(P, c - hw, c + hw, y, head, top, o, o, [c - L - 0.04, c + L + 0.04]);
   if (P.near) P.glass(c - hw + 0.03, c + hw - 0.03, y + 0.3, head - 0.03, o + 0.01, IRON.c);
   leaf(P, c - L, c, y, head - y, o, WHITE, null, 1, 0.14, true);
@@ -269,12 +271,15 @@ export function sideDoor(P: Pen, c: number, y: number, hw: number, top: number, 
   lionKey(P, c, top - 0.12, top + 0.5);
 }
 
-export function serviceDoor(P: Pen, d: Door, hw: number, top: number, fr: Surf = paint(0x8c8478)) {
-  const c = d.s, y = d.ground + d.rise - P.base, head = y + Math.min(2.3, d.h);
+export const SERVICE_LEAF = paint(0x8c8478);
+export const serviceLeaves = (d: Door, hw: number) => ({ width: 2 * hw - 0.1, height: Math.min(2.3, d.h), leaves: d.w > 1.5 ? 2 : 1, out: 0.04 });
+
+export function serviceDoor(P: Pen, d: Door, hw: number, top: number, fr: Surf = SERVICE_LEAF) {
+  const { width, height, leaves: n, out } = serviceLeaves(d, hw), c = d.s, y = d.ground + d.rise - P.base, head = y + height;
   if (P.far) return;
   P.on(fr).front(c - hw, c + hw, y, top, 0.03);
-  const n = d.w > 1.5 ? 2 : 1, w = (2 * hw - 0.1) / n;
-  for (let i = 0; i < n; i++) leaf(P, c - hw + 0.05 + i * w, c - hw + 0.05 + (i + 1) * w, y, head - y, 0.04, fr, null, i ? -1 : 1);
+  const w = width / n;
+  for (let i = 0; i < n; i++) leaf(P, c - hw + 0.05 + i * w, c - hw + 0.05 + (i + 1) * w, y, head - y, out, fr, null, i ? -1 : 1);
   if (top - head > 0.4) {
     P.glass(c - hw + 0.1, c + hw - 0.1, head + 0.1, top - 0.08, 0.05, fr.c, n);
     if (P.near) { P.on(fr).box(c - hw, c + hw, head, head + 0.1, 0.1, 0, 0.03); P.box(c - hw, c + hw, top - 0.08, top, 0.1, 0, 0.03); P.box(c - hw, c - hw + 0.1, head, top, 0.1, 0, 0.03); P.box(c + hw - 0.1, c + hw, head, top, 0.1, 0, 0.03); }
@@ -289,7 +294,8 @@ export function serviceDoor(P: Pen, d: Door, hw: number, top: number, fr: Surf =
 
 export const VESTIBULE = { w: 1.0, h: 2.2, frame: 0.06, depth: 0.12, thick: 0.05, transom: 0.87, inset: 0.1, glass: [0.2, 0.16, 0.8, 0.92] };
 export const VEST_HALF = VESTIBULE.w / 2 + VESTIBULE.frame, VEST_TOP = VESTIBULE.h + 2 * VESTIBULE.frame + VESTIBULE.transom;
-const VEST_LEAF = paint(0xc4c6c2), VEST_FRAME = paint(0xe6e4dc), VEST_PULL = paint(0xb9b8b4, SURF.metal);
+export const VEST_LEAF = paint(0xc4c6c2);
+const VEST_FRAME = paint(0xe6e4dc), VEST_PULL = paint(0xb9b8b4, SURF.metal);
 
 export function vestibuleDoor(P: Pen, c: number, y: number) {
   const { w, h, frame: f, depth, thick, inset, glass: [l, b, r, t] } = VESTIBULE;

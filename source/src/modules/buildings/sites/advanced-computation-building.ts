@@ -65,9 +65,10 @@ function curtain(c: Kit, r: Rect, rows: Row[], deep: number, reveal: Surf, sides
   c.use(FR).frame(a, b, y0, y1, 0.07, z + 0.08, z, 1, sides);
 }
 
-const doorR = (c: Kit, x: number, z: number, w = 1.8, h = 2.4): Rect => { const s = c.s(x, z), y = c.gy(s, 0.6) + 0.03; return [s - w / 2, s + w / 2, y, y + h]; };
+const SIDE = { deep: 0.3, w: 1.8, h: 2.4 };
+const doorR = (c: Kit, x: number, z: number, w = SIDE.w, h = SIDE.h): Rect => { const s = c.s(x, z), y = c.gy(s, 0.6) + 0.03; return [s - w / 2, s + w / 2, y, y + h]; };
 function sideDoor(c: Kit, r: Rect, b: Surf, glass = true) {
-  door(c, r, { glass, frame: FR, leaf: glass ? FR : sf(0x4a4542), reveal: b, deep: 0.3, lite: !glass });
+  door(c, r, { glass, frame: FR, leaf: glass ? FR : sf(0x4a4542), reveal: b, deep: SIDE.deep, lite: !glass });
   pad(c, r[0] - 0.5, r[1] + 0.5, r[2], 1.8);
   wallPack(c, (r[0] + r[1]) / 2, r[3] + 0.6, DARK);
   reader(c, r[1] + 0.3, r[2] + 1.15);
@@ -235,7 +236,7 @@ export default shell('osm:way/142439009', {
     quiet(st); st.parapet = 0; st.wall = index === 1 ? brick2() : brick(); st.trim = { ...COPE };
     st.deck = sf(index === 1 ? 0x4a4a4c : 0xcfcbc2, SURF.membrane); st.roof = { ...st.deck };
   },
-  arrange(_city, model) { takeOver(model, (old) => old); },
+  arrange(_city, model) { takeOver(model, (old) => old, (o) => (o.main ? undefined : SIDE)); },
   draw: build, bare: true,
   collide(c) { generator(c); sign(c); },
 });

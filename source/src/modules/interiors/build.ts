@@ -57,7 +57,9 @@ import { GLASS_MAT } from './v2/stock-atlas.ts';
 import { isGoods, paintingGoods } from './v2/stock-material.ts';
 import { noExitSign } from './v2/tpl-e-exits.ts';
 import { v2Drawing, v2Finish, v2Floor, v2Light } from './v2/run.ts';
+import { fillLeads } from './sc-fill/signed.ts';
 import { fillRuns } from './sc-fill/look.ts';
+import { fillPlate } from './sc-fill/names.ts';
 import { manyOwned, signedRooms } from './v2/claimed.ts';
 import { mirrors } from './v2/tpl-home-mirror-draw.ts';
 import { duskOf, layoutOf, shapes } from './v2/tpl-light-dusk.ts';
@@ -672,6 +674,16 @@ export function* building(o: BuildOpts, ahead?: BuildAhead): Generator<void, Bui
         if (glassDoor(R)) M.box('gloss', 0x20262c, x, 1.2, lz, 0.05, 0.7, 0.2);
       }
       if (!named(door) || (steel && (R.kind === 'stairs' || R.kind === 'elevator'))) continue;
+      const plate = fillPlate(plan, R);
+      if (plate !== undefined) {
+        if (!plate) continue;
+        const pw = Math.min(0.4, 0.16 + plate.length * 0.06), need = pw / 2 + 0.12 + rim, right = w.len - c.t1, left = c.t0;
+        const side = right >= need * 2 ? c.t1 + need : left >= need * 2 ? c.t0 - need : null;
+        const p = at(side ?? mid, -sg * HALF), lid = plan.rooms[door.b].h;
+        sign(atlas.label(plate, 0x3a3632, 0xf2f2f0, 2), p[0], side === null ? Math.min(door.h + 0.08, lid - 0.2) : 1.5, p[1], w.dz * sg, -w.dx * sg, pw, pw / 2);
+        nSigns++;
+        continue;
+      }
       if (storefront(door) || w.len - cw < 1.2) { wide(door, mid, cw); continue; }
       const Q = signableRoom(R), m = Q.src.number ? [Q.label, Q.label.replace(Q.src.number, '').trim(), Q.src.number] : /^(.*?)\s+(B?\d{1,4}[A-Z]?)$/.exec(Q.label);
       const gapT = Math.max(0.38, rim + 0.3), tt = c.t1 + gapT + 0.32 < w.len ? c.t1 + gapT : c.t0 - gapT, p = at(tt, -sg * HALF), uv = m ? atlas.label(m[2], 0x1c2c48, 0xf2f2f0, 2.4, label(m[1] || KINDS[R.kind].label, 20)) : atlas.label(label(Q.label, 20), 0x1c2c48, 0xf2f2f0, 2.6);
@@ -687,7 +699,7 @@ export function* building(o: BuildOpts, ahead?: BuildAhead): Generator<void, Bui
   if (!o.homes.length) clearLeaves(plan, M, trim);
   const here = floorLabel(plan.floor);
   if (!o.homes.length) clearViews(plan, M, trim);
-  const heading = (l: PLink) => (l.up && l.down ? 'Up & down' : l.up ? `Up to ${floorLabel(layout.floors[plan.index + 1])}` : `Down to ${floorLabel(layout.floors[plan.index - 1])}`);
+  const heading = (l: PLink) => (l.up && l.down ? 'Up & down' : l.up ? `Up to ${fillLeads(plan, l, 'up') ?? floorLabel(layout.floors[plan.index + 1])}` : `Down to ${fillLeads(plan, l, 'down') ?? floorLabel(layout.floors[plan.index - 1])}`);
   const faceNear = (r: PRoom, p: XZ, need: number) => {
     let best: { x: number; z: number; n: XZ; d: number } | null = null;
     for (const w of r.walls) {

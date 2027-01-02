@@ -29,6 +29,7 @@ export function findDoor(P: Plan, w: Wanted, taken: readonly XZ[] = [], loose?: 
   const c = P.nearest(w.at[0], w.at[1], 2), r = c < 0 ? undefined : P.rooms[P.cellRoom[c]];
   if (!r || r.h < 2.3 || (!loose && (r.kind === 'stairs' || r.kind === 'elevator'))) return undefined;
   const reach = loose?.reach ?? REACH;
+  const aloft = P.floor.level > 0 && !P.floor.basement && !loose && r.walls.some((q) => (q.left < 0 || q.right < 0) && q.cuts.some((k) => k.kind === 'window'));
   const held = fittedOf(P.floor)?.held ?? [];
   let dx = w.from[0] - w.at[0], dz = w.from[1] - w.at[1];
   const far = Math.hypot(dx, dz) || 1;
@@ -38,7 +39,9 @@ export function findDoor(P: Plan, w: Wanted, taken: readonly XZ[] = [], loose?: 
   for (const wall of new Set(r.walls)) {
     if (wall.gap) continue;
     const sg = wall.left === r.i ? 1 : -1, other = sg > 0 ? wall.right : wall.left;
-    if (other >= 0 && P.rooms[other]?.kind !== 'reserved' && !loose?.inner) continue;
+    const inside = other >= 0 && P.rooms[other]?.kind !== 'reserved';
+    if (inside && !loose?.inner && !(aloft && !/stairs|elevator/.test(P.rooms[other]?.kind ?? ''))) continue;
+    const airy = aloft && other < 0 && wall.cuts.some((k) => k.kind === 'window');
     const e = other < 0 ? 0 : HALF, n: XZ = [-wall.dz * sg, wall.dx * sg], half = wide / 2 + (loose?.wide ? 0.06 : 0.12);
     if (wall.len < 2 * half + 2 * e) continue;
     const on = (t: number, o: number): XZ => [wall.a[0] + wall.dx * t + n[0] * (e + o), wall.a[1] + wall.dz * t + n[1] * (e + o)];
@@ -46,7 +49,7 @@ export function findDoor(P: Plan, w: Wanted, taken: readonly XZ[] = [], loose?: 
     const off = (w.at[0] - wall.a[0]) * n[0] + (w.at[1] - wall.a[1]) * n[1] - e;
     if (off < 0 || off > reach) continue;
     const lo = e + half, hi = wall.len - e - half, mid = wall.len / 2;
-    const tries = [Math.min(hi, Math.max(lo, t0)), ...(wall.len < 4 ? [mid] : []), ...(loose ? [lo, hi, ...Array.from({ length: Math.floor((hi - lo) / 0.5) }, (_, i) => lo + (i + 1) * 0.5)] : [-2.5, -1.5, -0.75, 0.75, 1.5, 2.5].map((d) => t0 + d)).filter((t) => t >= lo && t <= hi)];
+    const tries = [Math.min(hi, Math.max(lo, t0)), ...(wall.len < 4 ? [mid] : []), ...(loose ? [lo, hi, ...Array.from({ length: Math.floor((hi - lo) / 0.5) }, (_, i) => lo + (i + 1) * 0.5)] : (aloft ? [-2.5, -1.5, -0.75, 0.75, 1.5, 2.5, 3.2, -3.2] : [-2.5, -1.5, -0.75, 0.75, 1.5, 2.5]).map((d) => t0 + d)).filter((t) => t >= lo && t <= hi)];
     for (const t of tries) {
       if (wall.cuts.some((k) => k.t0 < t + half && k.t1 > t - half)) continue;
       const at = on(t, 0), stand = on(t, loose?.out ?? 1.1), d = Math.hypot(at[0] - w.at[0], at[1] - w.at[1]);
@@ -57,7 +60,7 @@ export function findDoor(P: Plan, w: Wanted, taken: readonly XZ[] = [], loose?: 
       if (k < 0 || P.cellRoom[k] !== r.i || !P.free(k) || !P.reach[k]) continue;
       const behind = P.frame.toWorld(...on(t, -1.2));
       const home = held.some((p) => inPoly(p, behind[0], behind[1]) || edgeDist(p, behind[0], behind[1]) < 2);
-      const cost = d + 2.5 * (1 + n[0] * dx + n[1] * dz) - (home ? 2 : 0) - (t === mid && wall.len < 4 ? 0.6 : 0);
+      const cost = d + 2.5 * (1 + n[0] * dx + n[1] * dz) - (home ? 2 : 0) - (t === mid && wall.len < 4 ? 0.6 : 0) + (airy && !home ? 8 : 0) + (inside && !loose?.inner ? 1 : 0);
       if (cost >= low) continue;
       low = cost;
       const kind: Kind = w.kind === 'elevator' ? 'elevator' : w.kind === 'stairs' ? 'stairs' : r.kind;

@@ -324,18 +324,6 @@
      "font": "sans"
     },
     {
-     "text": "University of Illinois",
-     "style": "wall_sign",
-     "color": "#22314d",
-     "background": "#ece9e1",
-     "yaw": -3.142,
-     "width": 6.2,
-     "height": 0.42,
-     "mountHeight": 3.8,
-     "lit": true,
-     "at": [-209.6, -320.4]
-    },
-    {
      "text": "Subway",
      "style": "channel_letters",
      "color": "#3fae49",

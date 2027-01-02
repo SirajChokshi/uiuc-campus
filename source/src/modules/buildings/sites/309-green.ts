@@ -94,8 +94,7 @@ function front(P: Pen) {
     P.m.paint(PAVE).faceTo([at(r0, ro), at(r1, ro), at(r1, 0.3), at(r0, 0.3)], 0, 1, 0);
     if (P.near) for (const s of [2.2, 4.4]) downlight(P, s, HEAD, ro / 2);
   }
-  storefront(F, [r0, 2.3, 3.6, 4.3], ro);
-  entry(F, 4.3, r1, ro, 1);
+  storefront(F, [r0, 2.3, 3.6, 4.3, r1], ro);
   if (P.near) {
     roller(P, r0, 2.3, HEAD - 0.1, HEAD - dh - 0.35, ro); roller(P, 2.3, 3.6, HEAD - 0.1, 0.9, ro);
     Signs.mark(sign, { kind: 'square', text: '309', face: 'bold' }, 2.95, y + 1.6, 0.75, { o: ro + 0.01, color: 0xe8701c, color2: 0x2a1a10 });
@@ -121,8 +120,7 @@ function front(P: Pen) {
   storefront(F, [ds - dw, ds + dw + 0.1], go);
   const d0 = B + 0.6, d1 = d0 + 1.25, west = even(ds + dw + 0.1, d0, 2);
   storefront(F, west, go);
-  entry(F, d0, d1, go, 1);
-  storefront(F, [d1, g1], go);
+  storefront(F, [d0, d1, g1], go);
   if (P.near) {
     entryPanel(P, p2, y, go);
     for (const xs of [east, west]) bikeDecal(P, (xs[0] + xs[1]) / 2, y + 1.25, go);
@@ -282,7 +280,7 @@ export default {
       for (const w of k.detail.walls) {
         const P = new Pen(k, w.e);
         if (w.e.nz < -0.9) front(P); else if (w.e.nz > 0.9) south(P); else if (w.e.nx > 0.9) east(P); else west(P);
-        if (w.e.nz < -0.9) curb(P);
+        if (w.e.nz < -0.9) curb(P, (MAIN0 + MAIN1) / 2);
         yield;
       }
       deck(k);
@@ -296,7 +294,7 @@ export default {
     const n = wallFacing(k.model, 0, 0, -1);
     if (n) {
       const P = new Pen(k, n.e), o = k.doors[0] ?? k.model.doors?.[0], y = o ? o.ground + o.rise - P.base : -0.54;
-      curb(P);
+      curb(P, (MAIN0 + MAIN1) / 2);
       P.q(ALU, 0.9, REC1, FOOT, HEAD, -REC); P.flat(ALU, 0.9, REC1, HEAD, -REC, 0, -1); P.flat(ALU, 0.9, REC1, Math.min(y, P.ground(3, -0.6)), -REC, 0.1);
       P.side(ALU, 0.9, FOOT, HEAD, -REC, 0, 1); P.side(ALU, REC1, FOOT, HEAD, -REC, 0, -1);
     }

@@ -199,7 +199,7 @@ export class Face {
   back(s0: number, s1: number, y0: number, y1: number, o: number, ao = 0.85) {
     this.p.quad([s0, y0, o, s1, y0, o, s1, y1, o, s0, y1, o], 0, 0, -1, ao * 0.8, ao);
   }
-  glass(s0: number, s1: number, y0: number, y1: number, g: number, frame: Surf, lit = 0.6, face = 0, pts?: Sec[]): Glass {
+  glass(s0: number, s1: number, y0: number, y1: number, g: number, frame: Surf, lit = 0.6, face = 0, pts?: Sec[], cell?: number): Glass {
     const w = r2(s1 - s0), h = r2(y1 - y0), bay = Math.max(3.6, w + 2 * MARGIN), depth = r2(face - g);
     const own = this.k.detail.style.win;
     const win: Win = {
@@ -210,6 +210,7 @@ export class Face {
     const id = this.k.kit.id(key, win);
     const member = this.q ? 0 : this.k.kit.id(`${key}|m`, { ...win, recess: Math.max(0.03, depth - 0.06), trimBits: PANE | MEMBER });
     const G: Glass = { id, member, bay, du: (this.n++ * 3) * bay + (bay - w) / 2 - s0, dv: SILL - y0, g, o: g + (this.q ? 0.02 : 0.055), frame };
+    if (cell !== undefined) G.du = cell * bay + (bay - w) / 2 - s0;
     const p = this.p;
     p.member = 0; this.m.paint(frame, id, bay);
     p.grid = true; p.du = G.du; p.dv = G.dv;
@@ -236,9 +237,9 @@ export class Face {
   reveal(s: Surf, s0: number, s1: number, y0: number, y1: number, o: number, g: number, sides = ALL) {
     if (!this.q) this.use(s).ring(s0, s1, y0, y1, o, 0, g, true, 0.9, 0.62, sides, 0.8);
   }
-  flatGlass(h: Hole, o: number, frame: Surf, lit: number, fw: number): Glass {
+  flatGlass(h: Hole, o: number, frame: Surf, lit: number, fw: number, tall = Infinity, cell?: number): Glass {
     this.use(frame).front(h.s0, h.s1, h.y0, h.y1, o + 0.02, 0.92);
-    return this.glass(h.s0 + fw, h.s1 - fw, h.y0 + fw, h.y1 - fw, o + 0.04, frame, lit, o + 0.2);
+    return this.glass(h.s0 + fw, h.s1 - fw, Math.max(h.y0 + fw, h.y1 - fw - tall), h.y1 - fw, o + 0.04, frame, lit, o + 0.2, undefined, cell);
   }
   box(s0: number, s1: number, y0: number, y1: number, o0: number, o1: number, sides = ALL, ao = 1) {
     if (this.q) this.blk(s0, s1, y0, y1, o0, o1, 0, sides, ao); else this.p.block(s0, s1, y0, y1, o0, o1, 0, ao, sides);

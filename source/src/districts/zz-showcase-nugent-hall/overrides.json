@@ -3,17 +3,27 @@
     "osm:way/265726376": {
       "confirmed": ["facade"],
       "facade": {
-        "material": "brick_red",
-        "color": "#a65c3a",
+        "weathering": 1.5,
+        "material": "brick_wirecut",
+        "color": "#b0603a",
         "trimMaterial": "cast_stone",
         "trimColor": "#e6dcc8",
         "frameColor": "#d6d8d8",
         "glassColor": "#3c4e58",
         "surround": ["surround", "sill", "transom"],
         "recessDepth": 0.15,
-        "ground": { "material": "brick_red", "color": "#a65c3a", "windowStyle": "paired", "windowWidth": 3.1, "windowHeight": 1.78, "sillHeight": 1.1, "bayWidth": 5.6, "glazing": 0.25, "groupSize": 2, "widthIsGroup": true, "frameColor": "#d6d8d8", "surround": ["surround", "sill", "transom"] },
+        "ground": { "material": "brick_wirecut", "color": "#b0603a", "windowStyle": "paired", "windowWidth": 3.1, "windowHeight": 1.78, "sillHeight": 1.1, "bayWidth": 5.6, "glazing": 0.25, "groupSize": 2, "widthIsGroup": true, "frameColor": "#d6d8d8", "surround": ["surround", "sill", "transom"] },
         "top": { "color": "#e6dcc8", "windowStyle": "punched", "windowWidth": 2.25, "windowHeight": 2.05, "sillHeight": 0.5, "bayWidth": 2.84, "glazing": 0.45, "groupSize": 1, "widthIsGroup": false, "muntins": [2, 3], "frameColor": "#c3c8ca", "surround": [] }
       },
+      "entrances": [
+        {"at": [-822.4, 412.27], "yaw": -3.142, "main": true, "name": "Courtyard main entrance", "treatment": "flush", "width": 1.8, "steps": 0, "height": 2.3, "door": "glass"},
+        {"at": [-788.5, 409.0], "yaw": -1.571, "name": "East courtyard entrance", "treatment": "flush", "width": 1.8, "steps": 0, "height": 2.3, "door": "glass"},
+        {"at": [-822.4, 397.08], "yaw": 0, "name": "Gregory Drive entrance", "treatment": "flush", "width": 1.8, "steps": 0, "height": 2.3, "door": "glass"},
+        {"at": [-866, 405.4], "yaw": 1.571, "name": "West service door", "kind": "service", "treatment": "flush", "width": 3.5, "height": 3.2, "door": "overhead"},
+        {"at": [-866, 410.1], "yaw": 1.571, "name": "West side door", "treatment": "flush", "width": 1.2, "height": 2.2},
+        {"at": [-863.2, 463.3], "yaw": 1.571, "name": "South wing exit", "treatment": "flush", "width": 1.2, "height": 2.2},
+        {"at": [-851.09, 410.06], "yaw": -1.571, "name": "Inner corner door, west side", "treatment": "flush", "width": 1.0, "height": 2.2, "door": "glass"}
+      ],
       "panels": [],
       "bands": []
     }

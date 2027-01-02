@@ -45,19 +45,31 @@ function board(k: SiteKit) {
 }
 
 function stairDoor(k: SiteKit, brick: Surf) {
-  const W = 6.321, HEAD = 3.786, END = W + 0.2;
-  const { F, flat, box } = pen(k, -182.479, -301.033, W, 0.284);
-  const a = 4.95, b = 6.12, face = PIER + 0.09, back = PIER + 0.01;
+  const W = 6.4, HEAD = 3.754, END = W + 0.2;
+  const { F, flat, box } = pen(k, -182.4, -301.034, W, 0.284);
+  const a = 5.03, b = 6.22, face = PIER + 0.09, back = PIER + 0.01;
+  const mid = 5.7, split = 2.75, sill = 0, leaf = 2.29, l0 = mid - 0.46, l1 = mid + 0.46;
+  const TAN = paint(0xb89c70), STEEL = paint(0x2c2725), REVEAL = paint(0x1a1716);
 
   box(DARK, a - 0.1, a, -0.3, HEAD, GLASS, face, NO.bottom | NO.top);
   box(brick, b, END, -0.3, HEAD, 0, face, NO.bottom | NO.top);
   box(brick, W - 0.05, END, HEAD, 4.99, 0, PIER, NO.left | NO.bottom);
 
-  const split = 2.75, leaf = 2.15, l0 = 5.1, l1 = 6.02;
   box(paint(0xd2a06c), a, b, split, HEAD, back, face - 0.03, NO.left | NO.right | NO.top);
-  flat(paint(0xb89c70), a, b, -0.3, split, back, 1, 0.75);
-  flat(paint(0x1a1716), l0 - 0.05, l1 + 0.05, 0, leaf + 0.05, back + 0.005);
-  flat(paint(0x2c2725), l0, l1, 0.1, leaf, back + 0.01);
-  flat(paint(0x6f6a62), l0, l1, 0, 0.1, back + 0.01);
-  if (!F.lite) box(paint(0xc4c7ca, SURF.metal), l0 + 0.06, l0 + 0.2, 1.0, 1.03, back + 0.01, back + 0.06);
+  flat(TAN, a, b, -0.3, split, back, 1, 0.75);
+  flat(REVEAL, l0 - 0.05, l1 + 0.05, 0, leaf + 0.05, back + 0.005);
+  flat(STEEL, l0, l1, sill + 0.1, leaf, back + 0.01);
+  flat(paint(0x6f6a62), l0, l1, sill, sill + 0.1, back + 0.01);
+  box(REVEAL, l0 - 0.05, l0, sill, leaf, back, face - 0.02, NO.bottom | NO.top);
+  box(REVEAL, l1, l1 + 0.05, sill, leaf, back, face - 0.02, NO.bottom | NO.top);
+  box(REVEAL, l0 - 0.05, l1 + 0.05, leaf, leaf + 0.05, back, face - 0.02);
+  if (F.lite) return;
+  box(paint(0xc4c7ca, SURF.metal), l0 + 0.06, l0 + 0.2, sill + 1.0, sill + 1.03, back + 0.01, back + 0.06);
+  for (const [lo, hi] of [[0.4, 0.85], [1.25, 2.05]]) {
+    const x0 = l0 + 0.16, x1 = l1 - 0.16;
+    flat(REVEAL, x0, x1, sill + lo, sill + hi, back + 0.012);
+    flat(paint(0x332d2a), x0 + 0.02, x1 - 0.02, sill + lo + 0.02, sill + hi - 0.02, back + 0.014);
+  }
+  flat(paint(0x8c8f90, SURF.metal), l0 + 0.03, l1 - 0.03, sill + 0.12, sill + 0.26, back + 0.012);
+  box(paint(0xc4c7ca, SURF.metal), l0 + 0.05, l0 + 0.1, sill + 0.94, sill + 1.1, back + 0.01, back + 0.02);
 }

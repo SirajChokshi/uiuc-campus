@@ -201,10 +201,8 @@ export function fitted(id: string, build: (W: Work) => void, style?: (st: Style)
       const W = works.get(k.model);
       if (!W) return;
       for (const f of W.draws.get(k.index) ?? []) f(k, k.m);
-      if (k.index === 0 && k.lod === 0) {
-        for (const s of W.signs) k.signs.push({ ...s });
-        for (const [p, l] of W.lights) k.castLight(p, l);
-      }
+      if (k.index === 0) for (const s of W.signs) k.signs.push({ ...s });
+      if (k.index === 0 && k.lod === 0) for (const [p, l] of W.lights) k.castLight(p, l);
     },
     collide(k) { for (const f of works.get(k.model)?.solids.get(k.index) ?? []) f(k.m); },
     build(k) {
@@ -360,6 +358,7 @@ export function hood(g: Brush, s: number, h: number, look: Surf, w = 0.16) {
 
 export function meters(g: Brush, s: number, ground: number, cols: number, rows: number, rise = 3.2) {
   const p = 0.3, a = s - (cols * p) / 2, z = s + (cols * p) / 2, y0 = ground + 0.9, y1 = y0 + rows * 0.42, grey = paint(0x9b9e9f, S.metal);
+  if (!g.hi) { g.use(grey, 0.9).box(a, z, y0, y1, 0, 0.14, 0, L | R | T); g.box(a - 0.05, z + 0.05, y1 + 0.12, y1 + 0.36, 0, 0.2, 0, L | R | T); return; }
   g.use(grey, 0.9).box(a, z, y0, y1, 0, 0.14, 0.01);
   g.box(a - 0.05, z + 0.05, y1 + 0.12, y1 + 0.36, 0, 0.2, 0.01);
   for (let i = 0; i < cols; i++) {

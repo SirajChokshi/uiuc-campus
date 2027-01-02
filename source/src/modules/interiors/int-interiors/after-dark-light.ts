@@ -106,6 +106,15 @@ export function sharedOwn(lamps: N, from: 'map' | 'vertex' | null, channel: numb
 
 export interface NightOwn { from: 'map' | 'vertex'; t: THREE.Texture | null; k: number; key: string }
 
+export function writeNight(data: Uint16Array, floors: FloorLight[]) {
+  const half = THREE.DataUtils.toHalfFloat;
+  data.fill(0);
+  floors.forEach((f, i) => {
+    const s = beside.get(f);
+    if (s) for (let k = 0; k < f.G.n; k++) for (let c = 0; c < 3; c++) data[(i * f.G.n + k) * 4 + c] = half(s.lamps[k * 3 + c]);
+  });
+}
+
 export class NightRig {
   readonly on: { value: number } = { value: 0 };
   readonly keep: THREE.Vector4;
@@ -128,14 +137,10 @@ export class NightRig {
     this.fill(floors); this.update();
   }
 
-  fill(floors: FloorLight[]) {
+  fill(floors: FloorLight[], same?: () => Uint16Array) {
     if (!this.field) return;
-    const data = this.field.image.data as Uint16Array, half = THREE.DataUtils.toHalfFloat;
-    data.fill(0);
-    floors.forEach((f, i) => {
-      const s = beside.get(f);
-      if (s) for (let k = 0; k < f.G.n; k++) for (let c = 0; c < 3; c++) data[(i * f.G.n + k) * 4 + c] = half(s.lamps[k * 3 + c]);
-    });
+    const data = this.field.image.data as Uint16Array;
+    if (same) data.set(same()); else writeNight(data, floors);
     this.field.needsUpdate = true;
   }
   update() { this.on.value = duskOf(this.ctx.services.env); }

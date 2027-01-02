@@ -65,7 +65,7 @@ export class Movers {
     this.stats.roots = n;
     return n;
   }
-  end() { this.A = null; this.known.clear(); this.spared.clear(); }
+  end() { this.A = null; this.known.clear(); this.spared.clear(); this.held.length = 0; }
 
   spare(needs: (root: Any) => boolean) {
     let n = 0;
@@ -74,6 +74,27 @@ export class Movers {
       if (needs(o)) n++; else this.spared.add(o);
     }
     this.stats.spared += this.spared.size;
+    return n;
+  }
+  hold(ready: (root: Any) => boolean, ahead: (root: Any) => void) {
+    let n = 0;
+    const later: Any[] = [];
+    this.held.length = 0;
+    for (const [o, k] of this.known) {
+      if (!k) continue;
+      if (this.spared.has(o)) later.push(o);
+      else if (ready(o)) n++;
+      else { this.spared.add(o); this.held.push(o); }
+    }
+    for (const o of later) ahead(o);
+    return n;
+  }
+  private held: Any[] = [];
+  withdraw(root: Any) { this.spared.add(root); }
+  admit(ready: (root: Any) => boolean) {
+    let n = 0;
+    for (const o of this.held) if (ready(o)) { this.spared.delete(o); n++; }
+    this.held.length = 0;
     return n;
   }
   twice = (root: Any): boolean => this.has(root) && !this.spared.has(root);

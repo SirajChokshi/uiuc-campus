@@ -1,3 +1,4 @@
+import { craftDoor } from '../realism/mf-craft-doors.ts';
 import { deckOf } from '../terrainfix/basefit/index.ts';
 import type { MassSite, Site } from './_api.ts';
 
@@ -5,7 +6,13 @@ const LIFT = 0.03;
 
 function draw(k: MassSite) {
   const o = k.doors.find((d) => d.main);
-  if (!o || k.lod) return;
+  if (!o) return;
+  if (!k.lod) level(k, o);
+
+  craftDoor(k, o, { kind: 'panel', color: 0x6e3b28, frame: 0xe6e3dc, leaves: 1, latch: 'right', sidelights: 0.8, sideRows: 1, base: 0.42, baseColor: 0x8f8b83, transom: { h: 0.6, lights: 1 }, threshold: false, o: 0.06, solid: false });
+}
+
+function level(k: MassSite, o: MassSite['doors'][number]) {
   const e = o.wall.e, y = o.ground + o.rise, { f, idx } = k.m;
   for (let i = k.m.ni - 3; i >= Math.max(0, k.m.ni - 6000); i -= 3) {
     let lip = true, high = false;

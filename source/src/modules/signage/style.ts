@@ -164,6 +164,7 @@ export interface Detail {
   runs?: { text: string; color?: string; font?: string; scale?: number }[];
   vertical?: boolean | 'rotated'; mark?: 'only' | 'above'; icon?: string; outline?: string; subFont?: string;
   entryW?: number; awningSpan?: 'full' | 'door' | 'bays'; awningDepth?: number;
+  awningEnd?: number;
   fascia?: boolean; exact?: boolean; neon?: boolean; posters?: boolean;
   backing?: boolean | string; bandMaterial?: string; bladeAt?: 'left' | 'right' | number;
   skipFixtures?: boolean | string | string[];

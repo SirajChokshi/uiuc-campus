@@ -400,6 +400,9 @@ export class Parts {
     this.trim();
   }
   private trim() {
+    return this.live ? this.live.batch(() => this.trimNow()) : this.trimNow();
+  }
+  private trimNow() {
     const P = this.plan();
     this.squeezed = null;
     this.unfit = new Set();
@@ -630,7 +633,7 @@ export class Parts {
     if (this.gone) return;
     this.gone = true;
     this.mending?.(); this.mending = null;
-    for (const s of [this.main, ...this.slots]) this.evict(s);
+    this.live?.close(); for (const s of [this.main, ...this.slots]) this.evict(s);
     this.solids.clear();
   }
 

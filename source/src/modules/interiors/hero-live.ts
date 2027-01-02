@@ -239,12 +239,11 @@ export class LiveLight {
     this.rig.night = NightRig.of(ctx, spec, this.floors);
   }
 
-  refill(floors: FloorLight[], lead: boolean) {
+  refill(floors: FloorLight[], lead: boolean, texels: { day: Uint16Array; night: () => Uint16Array }) {
     this.floors = floors; this.leads = lead;
-    const next = new Rig(floors[0].G, floors, this.fillE);
-    (this.rig.field.image.data as Uint16Array).set(next.field.image.data as Uint16Array);
-    this.rig.field.needsUpdate = true; next.dispose();
-    this.rig.night?.fill(floors);
+    (this.rig.field.image.data as Uint16Array).set(texels.day);
+    this.rig.field.needsUpdate = true;
+    this.rig.night?.fill(floors, texels.night);
   }
 
   get surround() { return this.sun ? { floors: this.floors, baked: !this.estimate } : null; }

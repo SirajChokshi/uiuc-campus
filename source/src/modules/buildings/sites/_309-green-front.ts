@@ -38,15 +38,16 @@ export function entryPanel(P: Pen, s: number, y: number, o: number) {
   P.q(DARK, s - 0.04, s + 0.04, y + 1.1, y + 1.26, o + 0.08);
 }
 
-const CURB = 3.9;
-const RUNS: [number, number][] = [[1.6, 12.6], [16.4, 30.8]];
+const CURB = 3.9, RAIL0 = 1.6, RAIL1 = 30.8;
+const WALK = 1.0, RACK0 = 12.6, RACK1 = 16.4;
 const POTS = [31.8, 33.3];
 const POT_H = 0.62, TREE = 36.2;
 
-export function curb(P: Pen) {
+export function curb(P: Pen, door: number) {
   if (P.far) return;
   const H = craft.frame(P.k, P.e);
-  for (const [a, b] of RUNS) craft.guard(H, [[a, P.ground(a, CURB) - 0.03, CURB], [b, P.ground(b, CURB) - 0.03, CURB]], { kind: 'picket', h: 1.0, pitch: 2.6, gap: 0.13, surf: craft.FINISH.iron });
+  const runs: [number, number][] = [[RAIL0, door - WALK], [door + WALK, RACK0], [RACK1, RAIL1]];
+  for (const [a, b] of runs) craft.guard(H, [[a, P.ground(a, CURB) - 0.03, CURB], [b, P.ground(b, CURB) - 0.03, CURB]], { kind: 'picket', h: 1.0, pitch: 2.6, gap: 0.13, surf: craft.FINISH.iron });
   const tub = S(0x4a4d52, SURF.concrete);
   for (const s of POTS) {
     const g = P.ground(s, CURB);

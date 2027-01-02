@@ -95,6 +95,37 @@
      "color": "#e2d3b6",
      "windowStyle": "none"
     }
+   ],
+   "entrances": [
+    {
+     "at": [
+      -192.4,
+      -301.5
+     ],
+     "yaw": 0.008,
+     "main": true,
+     "name": "Mid Summer Lounge",
+     "treatment": "recessed",
+     "width": 1.1,
+     "inferred": true,
+     "height": 2.4,
+     "door": "glass",
+     "doorColor": "#2a2a2c"
+    },
+    {
+     "at": [
+      -198.47,
+      -301.4
+     ],
+     "yaw": 0.008,
+     "name": "Susuru Ramen",
+     "kind": "storefront",
+     "treatment": "flush",
+     "width": 1.1,
+     "inferred": true,
+     "height": 2.2,
+     "door": "glass"
+    }
    ]
   }
  },
@@ -117,7 +148,7 @@
     "wallColor": "#8f5c48",
     "frame": "#3a3330",
     "base": "#3a3330",
-    "openings": "s0.25 g1.4 g1.5 s0.22 g1.09 s0.22 d2.34"
+    "openings": "s0.1587 g1.1283 d1.12 s0.1397 g0.6914 s0.1397 g0.7111"
    }
   },
   "mid-summer-lounge": {

@@ -46,15 +46,19 @@ function flight(g: Pen, s0: number, s1: number, o0: number, run: number, y0: num
   g.use(NOSE).quad([s0, y1, o0 + run, s1, y1, o0 + run, s1, y1 + 0.035, o0 + run, s0, y1 + 0.035, o0 + run], 0, 0, -1);
 }
 
-function retain(g: Pen, s: number, dir: number, o0: number, o1: number, lo: number, hi: (o: number) => number) {
-  const n = g.lod > 1 ? 1 : Math.max(1, Math.ceil((o1 - o0) / 1.5)), back = s - dir * THICK;
+function retain(g: Pen, s: number, dir: number, o0: number, o1: number, lo: number, hi: (o: number) => number, lip = 0, noseFrom = 0) {
+  const n = g.lod > 1 ? 1 : Math.max(1, Math.ceil((o1 - o0) / 1.5)), back = s - dir * THICK, nose = s + dir * lip;
   for (let i = 0; i < n; i++) {
     const a = o0 + ((o1 - o0) * i) / n, b = o0 + ((o1 - o0) * (i + 1)) / n, ya = hi(a) + LIP, yb = hi(b) + LIP;
     g.use(CAST, 0.92).quad([s, lo, a, s, lo, b, s, yb, b, s, ya, a], dir, 0, 0, 0.8, 1);
-    g.use(CAST, 1.05).quad([s, ya, a, s, yb, b, back, yb, b, back, ya, a], 0, 1, 0);
+    g.use(CAST, 1.05).quad([nose, ya, a, nose, yb, b, back, yb, b, back, ya, a], 0, 1, 0);
+    if (lip && b > noseFrom) {
+      const k = Math.max(a, noseFrom), yk = hi(k) + LIP;
+      g.use(CAST, 0.92).quad([nose, yk - 0.12, k, nose, yb - 0.12, b, nose, yb, b, nose, yk, k], dir, 0, 0, 0.9, 1);
+    }
     if (g.lod < 2) g.use(CAST).quad([back, ya - 0.4, a, back, yb - 0.4, b, back, yb, b, back, ya, a], -dir, 0, 0);
   }
-  if (g.lod < 2) { g.use(CAST).front(Math.min(s, back), Math.max(s, back), hi(o1) - 0.4, hi(o1) + LIP, o1); }
+  if (g.lod < 2) { g.use(CAST).front(Math.min(nose, back), Math.max(nose, back), hi(o1) - 0.4, hi(o1) + LIP, o1); }
 }
 
 function head(g: Pen, s0: number, s1: number, o: number, y: number, a: number, b: number) {
@@ -77,8 +81,9 @@ function pave(g: Pen, x0: number, x1: number, z0: number, z1: number, y: number)
   }
 }
 
+const NORTH_WEST = 21.11, NORTH_WEST_END = 5.1;
 export function northEntry(P: Plan, e: Edge, base: number, grade: Grade, lanes: number[]) {
-  const { s0, s1, land, run, n, east } = NORTH, y0 = FLOOR - base, y1 = NORTH.top - base, end = land + run;
+  const { s0, land, run, n, east } = NORTH, s1 = NORTH_WEST, y0 = FLOOR - base, y1 = NORTH.top - base, end = land + run;
   const G = (s: number, o: number) => grade(...pt2(e, s, o)) - base;
   const sides: [number, number, number][] = [[s0, 1, east], [s1, -1, 0]];
   const tops = sides.map(([s, dir]) => { const k = [0, 1, 2, 3, 4, 5, 6].map((i) => G(s - dir * 0.1, (end * i) / 6));
@@ -87,24 +92,21 @@ export function northEntry(P: Plan, e: Edge, base: number, grade: Grade, lanes: 
     };
   });
   const ga = G(s0, end), gb = G(s1, end);
-  const reach = land + run * (1 - 0.75 / (y1 - y0));
   P.add(0, e, (g) => {
     g.use(WALK).flat(s0, s1, y0, -0.1, land);
     if (g.close) { g.use(JOINT); for (let s = s0 + 1.5; s < s1 - 0.5; s += 1.5) g.flat(s - 0.01, s + 0.01, y0 + 0.005, 0, land); }
     flight(g, s0, s1, land, run, y0, y1, n);
     head(g, s0, s1, end, y1, ga, gb);
     sides.forEach(([s, dir, from], i) => {
-      retain(g, s, dir, from, end, y0 - 0.3, tops[i]);
+      retain(g, s, dir, from, end, y0 - 0.3, tops[i], i ? s - NORTH.s1 : 0, NORTH_WEST_END);
       if (g.lod > 1) return;
       const c = s - (dir * THICK) / 2, a = from + 0.1;
-      const z = i ? end - 0.05 : reach;
-      fence(g, [[c, tops[i](a) + LIP, a], [c, tops[i](z) + LIP, z]]);
+      fence(g, [[c, tops[i](a) + LIP, a], [c, tops[i](end - 0.05) + LIP, end - 0.05]]);
     });
     for (const s of lanes) rail(g, [[s, y0, land], [s, y1, end]]);
   });
   for (const s of lanes) P.block(0, e, (g) => screen(g, [s, y0, land], [s, y1, end], 0.95));
-  P.solid(0, e, s0 - THICK, s0, y0 - 0.3, tops[0](east) + 1.1, east, reach);
-  P.solid(0, e, s0 - THICK, s0, y0 - 0.3, y1 + LIP, reach, end);
+  P.solid(0, e, s0 - THICK, s0, y0 - 0.3, Math.max(tops[0](east), y1) + 1.1, east, end);
 }
 
 export function court(P: Plan, base: number, grade: Grade) {

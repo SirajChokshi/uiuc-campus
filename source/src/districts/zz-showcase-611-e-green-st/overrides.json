@@ -5,6 +5,10 @@
     "facade",
     "roof.material"
    ],
+   "entrances": [
+    { "at": [-217.03, -301.38], "yaw": 0.016, "main": true, "name": "Thai Fusion", "treatment": "flush", "width": 1.1, "inferred": true, "height": 2.4, "door": "glass" },
+    { "at": [-223.1, -301.29], "yaw": 0.016, "name": "YGF Malatang", "kind": "storefront", "treatment": "flush", "width": 1.1, "inferred": true, "height": 2.2, "door": "glass" }
+   ],
    "roof": {
     "shape": "flat",
     "material": "membrane_dark",

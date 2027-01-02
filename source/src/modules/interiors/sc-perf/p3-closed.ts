@@ -9,16 +9,17 @@ import { FOREIGN, type Limb } from '../../../core/limbs.ts';
 import { Occlusion } from '../../../core/occlusion.ts';
 import { outlook } from '../../../core/outlook.ts';
 import type { Ctx } from '../../../core/types.ts';
-import { isWalking, landingOf, stairGap, walksOf, type WalkStair } from '../climb/walkstair-spec.ts';
+import { isWalking, landingOf, walkOf, walksOf, type WalkStair } from '../climb/walkstair-spec.ts';
 import { inPoly, inRect, rectOf } from '../geom.ts';
 import { sealedNow, windowsOf } from '../hero-open.ts';
 import { openLevels } from '../hero-outlook.ts';
 import { fittingOf } from '../hero-site.ts';
-import type { HeroLevel, HeroSpec, Place } from '../hero-spec.ts';
+import type { HeroHop, HeroLevel, HeroSpec, Place } from '../hero-spec.ts';
 import { heroCells } from '../intrusion.ts';
 import { hostOf } from '../intrusion-rules.ts';
 
 export const DEEP = 10, CLIMB = 4;
+const AT_WELL = 1.5;
 const THEIRS = /^(vehicles|streetlife|transit|traffic)([.:]|$)/;
 const BEHIND = 0.6, THIN = 0.1;
 const RELIGHT = 120;
@@ -69,24 +70,17 @@ export function openings(spec: Pick<HeroSpec, 'windows' | 'exits'>, shown: reado
   return Float64Array.from(out);
 }
 
-export function stairGaps(stairs: readonly WalkStair[]): Float64Array {
+export function stairGaps(stairs: readonly WalkStair[], shown: readonly HeroLevel[] = []): Float64Array {
   return Float64Array.from(stairs.flatMap((w) => {
-    const b = rectOf([...w.well, ...landingOf(w)]);
-    return [b.x0, Math.min(w.y, w.hop.at.y) - 0.2, b.z0, b.x1, Math.max(w.y, w.hop.at.y) + w.height, b.z1];
+    const b = rectOf([...w.well, ...landingOf(w), w.hop.at.at]), l = shown.find((q) => q.level === w.hop.at.level);
+    let lo = Math.min(w.y, w.hop.at.y) - 0.2, hi = Math.max(w.y, w.hop.at.y) + w.height;
+    if (l) { lo = Math.max(lo, l.y + 0.1); hi = Math.max(lo + 0.5, Math.min(hi, l.y + l.h - 0.1)); }
+    return [b.x0, lo, b.z0, b.x1, hi, b.z1];
   }));
 }
 
-function inSight(cam: THREE.Camera, G: Float64Array, i: number) {
-  const e = cam.matrixWorldInverse.elements, p = cam.projectionMatrix.elements;
-  let out = 0x3f;
-  for (let c = 0; c < 8; c++) {
-    const x = G[i + (c & 1 ? 3 : 0)], y = G[i + 1 + (c & 2 ? 3 : 0)], z = G[i + 2 + (c & 4 ? 3 : 0)];
-    const a = e[0] * x + e[4] * y + e[8] * z + e[12], b = e[1] * x + e[5] * y + e[9] * z + e[13], d = e[2] * x + e[6] * y + e[10] * z + e[14];
-    const u = p[0] * a + p[4] * b + p[8] * d + p[12], v = p[1] * a + p[5] * b + p[9] * d + p[13], w = p[3] * a + p[7] * b + p[11] * d + p[15];
-    out &= (u < -w ? 1 : 0) | (u > w ? 2 : 0) | (v < -w ? 4 : 0) | (v > w ? 8 : 0) | (w <= 0 ? 16 : 0);
-  }
-  return !out;
-}
+const nearBox = (G: Float64Array, i: number, x: number, y: number, z: number) =>
+  x > G[i] - AT_WELL && x < G[i + 3] + AT_WELL && z > G[i + 2] - AT_WELL && z < G[i + 5] + AT_WELL && y > G[i + 1] - AT_WELL && y < G[i + 4] + AT_WELL;
 
 function within(levels: readonly HeroLevel[], x: number, y: number, z: number) {
   for (const l of levels) {
@@ -101,7 +95,7 @@ function lightsUnder(l: Limb, out: THREE.Light[]) {
   for (const k of l.kids) lightsUnder(k, out);
 }
 
-interface Stay { key: string; root: THREE.Object3D; shown: HeroLevel[]; gaps: Float64Array; ways: { x: number; y: number; z: number }[]; stairs: WalkStair[]; wells: Float64Array; on: boolean }
+interface Stay { key: string; root: THREE.Object3D; shown: HeroLevel[]; gaps: Float64Array; ways: { x: number; y: number; z: number; hop?: HeroHop }[]; stairs: WalkStair[]; wells: Float64Array; on: boolean }
 
 export class ClosedView {
   enabled = true;
@@ -110,7 +104,7 @@ export class ClosedView {
   private ctx: Ctx;
   private pipe: Pipe;
   private stay: Stay | null = null;
-  private rev = -1; private of: Stay | null = null; private answer = false;
+  private rev = -1; private walked = 0; private of: Stay | null = null; private answer = false;
   private hid: THREE.Object3D[] = [];
   private lamps = new WeakMap<THREE.Object3D, { at: number; list: THREE.Light[] }>();
   private tick = 0;
@@ -162,18 +156,21 @@ export class ClosedView {
     if (!S.on || !outlook.thin || outlook.parked) return false;
     const p = this.ctx.services.player?.position;
     if (!p) return false;
-    for (const w of S.ways) if (reach(p.x - w.x, p.y - w.y, p.z - w.z) < DEEP) return false;
+    for (const w of S.ways) if (!(w.hop && isWalking(w.hop) && S.stairs.some((q) => q.hop === w.hop)) && reach(p.x - w.x, p.y - w.y, p.z - w.z) < DEEP) return false;
+    let walked = 0;
     for (let i = 0; i < S.stairs.length; i++) {
-      const s = S.stairs[i];
-      if (isWalking(s.hop) && (stairGap(s, p) < DEEP || stairGap(s, cam.position) < DEEP || inSight(cam, S.wells, i * 6))) return false;
+      if (!isWalking(S.stairs[i].hop)) continue;
+      const e = cam.position;
+      if (nearBox(S.wells, i * 6, p.x, p.y, p.z) || nearBox(S.wells, i * 6, e.x, e.y, e.z)) return false;
+      walked = walked * 2 + i + 1;
     }
     const O = this.pipe.occlusion;
     if (!O.enclosed.occupied || (O.enclosed as Any).root !== S.root) return false;
     O.update(cam);
     const room = (O as Any).room as Enclosure | null;
     if (!O.active || !room) return false;
-    if (this.rev === O.revision && this.of === S) return this.answer;
-    this.rev = O.revision; this.of = S;
+    if (this.rev === O.revision && this.of === S && this.walked === walked) return this.answer;
+    this.rev = O.revision; this.of = S; this.walked = walked;
     return (this.answer = this.look(S, O));
   }
 
@@ -184,6 +181,10 @@ export class ClosedView {
     const G = S.gaps;
     for (let i = 0; i < G.length; i += 6) {
       if (!O.outside(G[i], G[i + 1], G[i + 2], G[i + 3], G[i + 4], G[i + 5]) && !O.hidesAt(G, i, -1)) return false;
+    }
+    const W = S.wells;
+    for (let i = 0; i < W.length; i += 6) {
+      if (isWalking(S.stairs[i / 6].hop) && !O.outside(W[i], W[i + 1], W[i + 2], W[i + 3], W[i + 4], W[i + 5]) && !O.hidesAt(W, i, -1)) return false;
     }
     return true;
   }
@@ -217,7 +218,8 @@ function know(e: AssetEntry, spec: HeroSpec): Known {
   if (k) return k;
   const F = fittingOf(spec), open = openLevels(e, spec);
   const out: Place[] = [...spec.exits.flatMap((x) => [x.at, x.inside]), ...spec.hops.filter((h) => h.leave).map((h) => h.at), ...(spec.behind?.ways ?? []).map((w) => w.at), ...(F?.links ?? []).map((k) => k.at)];
-  const ways = out.map((p) => ({ x: p.at[0], y: p.y, z: p.at[1] }));
+  const stairs = new Map(spec.hops.filter((h) => walkOf(h)).map((h) => [h.at, h]));
+  const ways = out.map((p) => ({ x: p.at[0], y: p.y, z: p.at[1], hop: stairs.get(p) }));
   let barred: Set<number> | null = null;
   if (open && !F?.wells?.length) {
     barred = new Set(open);
@@ -240,5 +242,5 @@ export function watchClosed(ctx: Ctx, e: AssetEntry, spec: HeroSpec, root: THREE
   if (h.key === key) return;
   const k = know(e, spec), on = !!k.barred && !shut && !levels.some((q) => k.barred!.has(q.level));
   const stairs = on ? walksOf(spec).filter((w) => levels.some((q) => q.level === w.hop.at.level)) : [];
-  h.set({ key, root, shown: levels, gaps: on ? openings(spec, levels) : new Float64Array(0), ways: k.ways, stairs, wells: stairGaps(stairs), on });
+  h.set({ key, root, shown: levels, gaps: on ? openings(spec, levels) : new Float64Array(0), ways: k.ways, stairs, wells: stairGaps(stairs, levels), on });
 }

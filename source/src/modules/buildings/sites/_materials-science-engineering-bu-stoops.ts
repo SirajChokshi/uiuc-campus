@@ -7,6 +7,7 @@ const BAY = 0.5, LAND = BAY + 1.1;
 const RISER = 0.165, TREAD = 0.32;
 const CHEEK = 0.25, LIP = 0.1;
 const RAIL = 0.9, BAR = 0.05;
+const DOOR = 0.12, LOW = 0.45;
 
 const CONCRETE: Surf = { c: 0xa9a59c, s: SURF.concrete };
 const RISER_FACE: Surf = { c: shade(CONCRETE.c, 0.9), s: SURF.concrete };
@@ -61,7 +62,7 @@ export function stoop(k: MassSite, o: Door) {
       front(s0, s1, end, foot - 0.5, nose(end) + LIP);
     }
     for (const s of rails) {
-      flank(s, s < o.s ? 1 : -1, head, LAND, top + RAIL, top + RAIL, top);
+      flank(s, s < o.s ? 1 : -1, 0, LAND, top + RAIL, top + RAIL, top);
       flank(s, s < o.s ? 1 : -1, LAND, tail, top + RAIL, tailY, top, nose(tail));
     }
     return;
@@ -94,8 +95,10 @@ export function stoop(k: MassSite, o: Door) {
   const bar = (s: number, o0: number, y0: number, o1: number, y1: number) => m.beam(P(s, y0, o0), P(s, y1, o1), BAR);
   const tread = (i: number) => LAND + (i - 0.5) * TREAD, mid = Math.round((n - 1) / 2);
   for (const s of rails) {
+    bar(s, DOOR + BAR / 2, top, DOOR + BAR / 2, top + RAIL);
     bar(s, head, top, head, top + RAIL);
-    bar(s, head - BAR / 2, top + RAIL, LAND, top + RAIL);
+    bar(s, DOOR, top + RAIL, LAND, top + RAIL);
+    bar(s, DOOR, top + LOW, head, top + LOW);
     bar(s, LAND, top + RAIL, tail, tailY);
     bar(s, tread(n - 1), foot + r, tread(n - 1), nose(tread(n - 1)) + RAIL);
     if (!k.fine) continue;

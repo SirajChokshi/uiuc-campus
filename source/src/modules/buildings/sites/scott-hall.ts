@@ -6,6 +6,7 @@ import { MODE, ROOM, SURF, cloneStyle, type Door, type Edge, type MassSite, type
 import { BAY, BOT, CROWN, CX, CZ, DECK, Draw, L, MAT, PITCH, R, RECESS, SILL, SOFFIT, TOP, W, WIN, edge, hash, tone } from './_scott-hall-kit.ts';
 import { acSide, glazing, lounge, ribbon, spandrel } from './_scott-hall-wall.ts';
 import { JAMB, doorway, fittings, names } from './_scott-hall-fit.ts';
+import { declareExits, type DeclaredExit } from './_declared-doors.ts';
 
 const FOOT = -1.6, CAP = SILL + 2 * PITCH + WIN;
 const GN = -6.1 + RECESS / BAY;
@@ -20,6 +21,8 @@ for (let i = -7.5; i <= 7.5; i++) COLUMNS.push([i, -6.1 + 0.3 / BAY]);
 
 const OPEN: number[][] = [[-1.5, 2.8, 1.5, 6.1]];
 for (const sx of [-1, 1]) for (const [a, b, c, e] of [[7.45, 8.88, -3, 3], [5.3, 7.45, -1.6, 1.6]]) OPEN.push([Math.min(sx * a, sx * b), c, Math.max(sx * a, sx * b), e]);
+
+const EXITS: DeclaredExit[] = [{ id: 'main', at: [-781.86, 598.34], off: -0.18 }, { id: 'west', at: [-832.74, 598.34], off: -0.18 }];
 
 function brick(d: Draw, s0: number, s1: number, y0: number, y1: number, shade = 1) {
   if (s1 - s0 < 0.01 || y1 - y0 < 0.01) return;
@@ -239,6 +242,7 @@ export default {
         o.wall = { ...o.wall, style: st };
       }
     });
+    declareExits(model, EXITS);
   },
   draw(k: MassSite) {
     const d = new Draw(k);

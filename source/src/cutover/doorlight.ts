@@ -1,5 +1,6 @@
 import type * as THREE from 'three/webgpu';
 import { outlook } from '../core/outlook.ts';
+import { latecomers } from '../core/seamless/indoor-view.ts';
 import type { Ctx } from '../core/types.ts';
 import { cut, type Any } from './api.ts';
 import { doorExt, type DoorFrame } from './door-ext.ts';
@@ -13,6 +14,7 @@ import { Mixer, even, weightsOf, whole, type Weights } from './doorlight-mix.ts'
 import { Movers, TRAFFIC, type Around } from './doorlight-movers.ts';
 import { Jumps, Occupancy } from './doorlight-occupy.ts';
 import { complete, heroOf, placeOf, type Occupy } from './doorlight-place.ts';
+import { Ready, sourceOf } from './doorlight-ready.ts';
 import { Relief } from './doorlight-relief.ts';
 import { EVERY, Warmer } from './doorlight-warm.ts';
 import { drawsStreet } from './port-street.ts';
@@ -53,6 +55,7 @@ class Core {
   readonly occ: Occupancy;
   readonly link: OutdoorLink;
   readonly movers: Movers;
+  readonly copies: Ready;
   readonly warmer: Warmer;
   private relief: Relief;
   private gates = new Gates();
@@ -96,9 +99,10 @@ class Core {
     const solve = env.solve;
     this.link = new OutdoorLink(env, E.app.envlink, () => solve.call(env), this.occ.owns);
     this.movers = new Movers(ctx.renderer, ctx.scene, ctx.camera);
+    this.copies = new Ready(sourceOf(ctx, env));
     this.warmer = new Warmer(E.app);
     this.relief = new Relief(this.dev);
-    Object.assign(this.stats, { movers: this.movers.stats, warm: this.warmer.stats, mixed: this.mixer.stats, occupy: this.occ.stats, link: this.link.stats, ahead: this.occ.ahead.stats });
+    Object.assign(this.stats, { movers: this.movers.stats, copies: this.copies.stats, warm: this.warmer.stats, mixed: this.mixer.stats, occupy: this.occ.stats, link: this.link.stats, ahead: this.occ.ahead.stats });
 
     wrap(env, 'render', (was) => () => {
       if (!this.view) return was.call(env);
@@ -117,7 +121,7 @@ class Core {
       const draw = () => { if (this.F?.eye === 'inside') this.street(() => was.call(views, h)); else was.call(views, h); };
       if (this.alone || !this.movers.stats.roots) draw(); else this.relief.around(h, draw);
     });
-    wrap(views, 'skips', (was) => (o: Any, pass: string) => (!this.cars && this.views.I.sight.street && TRAFFIC.test(o.name) ? true : pass === 'shadow' && this.occ.place && this.view?.spec.shadows === undefined && !this.views.I.sight.street ? false : was.call(views, o, pass)));
+    wrap(views, 'skips', (was) => (o: Any, pass: string) => (pass === 'main' && this.easing && !this.views.I.sight.street && this.movers.twice(o) && this.recheck(o) && this.views.moved ? true : !this.cars && this.views.I.sight.street && TRAFFIC.test(o.name) ? true : pass === 'shadow' && this.occ.place && this.view?.spec.shadows === undefined && !this.views.I.sight.street ? false : was.call(views, o, pass)));
     doorExt.hooks.unshift({ begin: (f) => this.guard(() => this.begin(f)), around: (f, draw) => this.around(f, draw), end: (f) => this.end(f) });
     door.onRoom((r) => this.adopt(r));
     door.onView((v) => this.follow(v));
@@ -180,6 +184,7 @@ class Core {
       return;
     }
     this.drop();
+    this.copies.end();
     this.F = null; this.sides.clear(); this.A.spec = null as Any; this.A.body = null; this.A.holds = undefined;
     this.link.stop(); this.linked = false;
     this.mixer.free(); this.relief.free();
@@ -238,6 +243,10 @@ class Core {
   private both = (root: THREE.Object3D) => (this.movers.has(root) ? this.movers.twice(root) : this.w!.shared < 1 && this.shares(root));
   private crowds: Any = null;
   private needs = (root: Any) => this.gates.needs(root, this.crowds);
+  private copied = (root: Any) => this.copies.ready(root);
+  private ahead = (root: Any) => this.copies.ahead(root);
+  private admitted = (root: Any) => this.copies.again(root);
+  private keptOut = (root: Any) => this.movers.has(root) && !this.movers.twice(root);
 
   private street(draw: () => void) {
     const I = this.views.I, thin = outlook.thin;
@@ -264,6 +273,7 @@ class Core {
       if (f.onto && !mixing) this.warmer.arm(this.every);
     }
     this.easing = this.alone = false;
+    this.copies.rest();
     if (!this.mixing || w!.street >= 1) return;
     const outside = f.eye === 'outside', m = f.movers, b = f.shared;
     const join = (x: DoorFrame['movers'], y: (o: THREE.Object3D) => boolean) => (x ? (o: THREE.Object3D) => x(o) || y(o) : y);
@@ -285,18 +295,47 @@ class Core {
       this.alone = this.movers.spare(this.needs) === 0;
       this.crowds = null;
     }
+    if (n) {
+      this.copies.begin();
+      const left = this.movers.hold(this.copied, this.ahead), waited = this.copies.waiting;
+      this.copies.step();
+      if (waited) this.alone = left + this.movers.admit(this.admitted) === 0;
+    }
     if (outside) {
       f.movers = join(m, this.alone ? this.moves : this.still);
       if (!this.alone) f.shared = join(b, this.both);
       else if (w!.shared < 1) f.shared = join(b, this.shares);
     } else if (n) {
-      if (this.alone) f.movers = join(m, this.movers.has); else f.shared = join(b, this.movers.has);
+      if (this.alone) f.movers = join(m, this.movers.has);
+      else {
+        f.movers = join(m, this.keptOut);
+        f.shared = join(b, this.movers.twice);
+      }
     } else return;
     this.easing = true;
     if (n) this.movers.stats.frames++;
   }
 
+  private recheck(root: Any) {
+    if (this.copies.still(root)) return false;
+    this.movers.withdraw(root);
+    return true;
+  }
+
   private around(f: DoorFrame, draw: () => void) {
+    const held = latecomers.held;
+    const waits = (o: Any) => held?.(o) === true || (!!this.env.within && this.passer(o));
+    latecomers.held = waits;
+    try { this.mixed(f, draw); } finally { if (latecomers.held === waits) latecomers.held = held; }
+  }
+
+  private passer(o: Any) {
+    const scene = this.ctx.scene;
+    while (o.parent && o.parent !== scene) o = o.parent;
+    return o.parent === scene && o.name === 'character' && o !== (this.ctx.services.player as Any)?.character?.object;
+  }
+
+  private mixed(f: DoorFrame, draw: () => void) {
     const s = f.view.spec;
     if (f === this.F) this.relief.give(f.inlight?.hook);
     if (f !== this.F || !this.want || s.mask) { draw(); return; }
@@ -346,6 +385,7 @@ export const doorlight = {
     const ctx = cut.ctx, h = ctx && heroOf(ctx, key, at);
     return h ? placeOf(ctx!, h, at, level) : null;
   },
+  get waiting() { return !!core?.copies.holds(); },
   get occupied() { return !!core?.occ.place; },
 };
 (globalThis as Any).__doorlight = doorlight;

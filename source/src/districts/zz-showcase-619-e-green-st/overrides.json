@@ -139,6 +139,10 @@
      "trimColor": "#c4b8a2"
     }
    ],
+   "entrances": [
+    {"at": [-205.7, -301.4], "yaw": 0, "main": true, "name": "Cracked", "treatment": "recessed", "width": 1.1, "inferred": true, "height": 2.4, "door": "glass", "doorColor": "#d1b04c"},
+    {"at": [-209.98, -301.4], "yaw": 0, "name": "Kajiken", "kind": "storefront", "treatment": "flush", "width": 1.1, "height": 2.2, "door": "glass"}
+   ],
    "style": "contemporary",
    "yearBuilt": 2012
   }

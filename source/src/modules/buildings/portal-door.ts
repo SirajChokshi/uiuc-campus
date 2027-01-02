@@ -14,7 +14,9 @@ export function drawnDoor(city: City, id: string, at: XZ, from: XZ = at): Drawn 
     const g = Math.min(gap(d.src.at, at), gap(pt2(d.wall.e, d.s, d.seat ?? 0), at));
     if (g < bd) { bd = g; o = d; }
   }
+  if (o?.declared) return { ...o.declared };
   if (!o) return null;
+  if (o.declared) return { ...o.declared };
   const e = o.wall.e, off = (o.seat ?? 0) + 0.1;
   const base = { y: o.ground + o.rise, yaw: yawFromDir(e.nx, e.nz), leaf: o.leaf as string, color: o.color, height: o.h };
   if (o.leaf === 'open' || o.leaf === 'overhead') return { ...base, at: pt2(e, o.s, off), width: o.w };

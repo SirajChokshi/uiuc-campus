@@ -529,7 +529,7 @@
      ],
      "yaw": 0,
      "name": "TownePlace Suites",
-     "treatment": "flush",
+     "treatment": "sliding",
      "width": 1.4,
      "height": 2.3,
      "door": "glass",

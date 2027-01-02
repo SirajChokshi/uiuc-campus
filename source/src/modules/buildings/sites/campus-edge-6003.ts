@@ -560,9 +560,10 @@ function podium(b: Block, city: City): Podium {
     P.walks.push([rx, top, WEST_WALK, AXIS_Z]);
     edge([rx, AXIS_Z], [rx, top]);
     ramp(rx + 0.8, top, 0, -1, 1.5, 8);
-    edge([WEST_WALK, top], [WEST_WALK, top - 8.6], false);
-    P.guards.push([[WEST_WALK, top], [WEST_WALK, top - 8.6]]);
-    bank([WEST_WALK, top - 8.6], [WEST_WALK, N], -1, 0, 2.4, [0, 0], [true, false], true);
+    const bed = top - 9.3;
+    edge([WEST_WALK, top], [WEST_WALK, bed], false);
+    P.guards.push([[WEST_WALK, top], [WEST_WALK, bed]]);
+    bank([WEST_WALK, bed], [WEST_WALK, N], -1, 0, 2.4, [0, 0], [true, false], true);
     bank([WEST_WALK, N], [-1575.1, N], 0, -1, 1.2, [0, 0], [false, true], true);
     seam(NE, [AXIS_X, E], [AXIS_X, AXIS_Z], 1, 0, 8.7);
     seam(SW, [rx, AXIS_Z], [AXIS_X, AXIS_Z], 0, 1, 18.4);
@@ -629,6 +630,14 @@ function drawFlight(k: MassSite, F: Flight) {
 const bankY = (t: number, low: number) => BANK_TOP + (low - BANK_TOP) * (t * t * (3 - 2 * t) * 0.5 + t * 0.5);
 
 const lowOf = (B: Bank, ground: number) => (B.open ? ground + 0.02 : Math.min(-0.5, ground + BANK_LIP - 0.08));
+const OPEN_TOP = -0.05, OPEN_BED = 0.14;
+const topOf = (B: Bank) => (B.open ? OPEN_TOP : BANK_TOP);
+function soilOf(B: Bank, t: number, low: number) {
+  if (!B.open) return bankY(t, low);
+  const k = Math.max(0, (t - BED) / (1 - BED)), f = t < BED ? (OPEN_BED * t) / BED : OPEN_BED + (1 - OPEN_BED) * (k * k * (3 - 2 * k) * 0.5 + k * 0.5);
+  return OPEN_TOP + (low - OPEN_TOP) * f;
+}
+const openRows = (g: Brush) => (g.lod > 1 ? [0, BED, 1] : [0, BED, 0.7, 1]);
 
 function turf(g: Brush, a: P3, b: P3, c: P3, d: P3, n: P3) {
   const v = ([x, y, z]: P3) => {
@@ -640,12 +649,15 @@ function turf(g: Brush, a: P3, b: P3, c: P3, d: P3, n: P3) {
   if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) g.m.q(A, B, C, D); else g.m.q(A, D, C, B);
 }
 
-function turn(k: MassSite, [x, z]: XZ, A: Bank, B: Bank) {
-  const g = pen(k, WORLD, FLOOR_Y), n = g.hi ? 6 : 2, rows = g.hi ? [0, BED * 0.5, BED, 0.7, 1] : [0, BED, 1];
-  const P = (i: number, t: number): P3 => {
+function turnOf(k: MassSite, [x, z]: XZ, A: Bank, B: Bank, n: number) {
+  return (i: number, t: number): P3 => {
     const w = (i / n) * Math.PI / 2, p = Math.cos(w) * A.d, q = Math.sin(w) * B.d, dx = A.dx * p + B.dx * q, dz = A.dz * p + B.dz * q;
-    return [x + dx * t, bankY(t, lowOf(A, k.groundY(x + dx, z + dz) - FLOOR_Y)), z + dz * t];
+    return [x + dx * t, soilOf(A, t, lowOf(A, k.groundY(x + dx, z + dz) - FLOOR_Y)), z + dz * t];
   };
+}
+
+function turn(k: MassSite, [x, z]: XZ, A: Bank, B: Bank) {
+  const g = pen(k, WORLD, FLOOR_Y), n = g.hi ? 6 : 2, rows = openRows(g), P = turnOf(k, [x, z], A, B, n);
   for (let i = 0; i < n; i++) for (let r = 0; r + 1 < rows.length; r++) {
     const a = P(i, rows[r]), b = P(i + 1, Math.max(rows[r], 0.01)), c = P(i + 1, rows[r + 1]), d = P(i, rows[r + 1]);
     if (g.hi && rows[r] >= BED) turf(g, a, b, c, d, [0, 1, 0]);
@@ -662,19 +674,19 @@ function drawBank(k: MassSite, B: Bank) {
     return [B.a[0] + ux * s + B.dx * B.d * t, B.a[1] + uz * s + B.dz * B.d * t];
   };
   const n = g.lod > 1 ? 1 : Math.max(1, Math.round(L / 4.5));
-  const rows = g.lod > 1 ? [0, 1] : g.hi ? [0, BED * 0.5, BED, 0.7, 1] : [0, BED, 1];
+  const rows = B.open ? openRows(g) : g.lod > 1 ? [0, 1] : g.hi ? [0, BED * 0.5, BED, 0.7, 1] : [0, BED, 1];
   const tops: number[] = [], soil: number[] = [];
   for (let i = 0; i <= n; i++) { const [x, z] = at(i / n, 1); soil.push(lowOf(B, ground(x, z))); }
   for (let i = 0; i < n; i++) tops.push(Math.ceil((Math.max(soil[i], soil[i + 1]) + 0.04) / 0.1 - 0.3) * 0.1);
   const inner = B.open ? 1 : (B.d - WALL_T) / B.d, up: P3 = [B.dx * 0.3, 1, B.dz * 0.3];
   for (let i = 0; i < n; i++) {
     const u0 = i / n, u1 = (i + 1) / n, top = tops[i];
-    const P = (u: number, t: number, lift = 0): P3 => { const [x, z] = at(u, t * inner); return [x, bankY(t, soil[u === u0 ? i : i + 1]) + lift, z]; };
+    const P = (u: number, t: number, lift = 0): P3 => { const [x, z] = at(u, t * inner); return [x, soilOf(B, t, soil[u === u0 ? i : i + 1]) + lift, z]; };
     for (let r = 0; r + 1 < rows.length; r++) {
-      g.use(rows[r] < BED && g.lod < 2 ? MULCH : TURF);
+      g.use(rows[r] < BED && (B.open || g.lod < 2) ? MULCH : TURF);
       if (g.hi && rows[r] >= BED) {
         const cells = g.close ? Math.max(1, Math.round(L / n / 1.5)) : 1;
-        const Q = (w: number, t: number): P3 => { const [x, z] = at(u0 + (u1 - u0) * w, t * inner); return [x, bankY(t, soil[i] + (soil[i + 1] - soil[i]) * w), z]; };
+        const Q = (w: number, t: number): P3 => { const [x, z] = at(u0 + (u1 - u0) * w, t * inner); return [x, soilOf(B, t, soil[i] + (soil[i + 1] - soil[i]) * w), z]; };
         for (let c = 0; c < cells; c++) turf(g, Q(c / cells, rows[r]), Q((c + 1) / cells, rows[r]), Q((c + 1) / cells, rows[r + 1]), Q(c / cells, rows[r + 1]), up);
         continue;
       }
@@ -708,10 +720,17 @@ function drawBank(k: MassSite, B: Bank) {
       }
     }
   }
-  cast(g, PLINTH, B.a, B.b, BANK_TOP - 0.1, 0, B.dx, B.dz);
+  cast(g, PLINTH, B.a, B.b, topOf(B) - 0.1, 0, B.dx, B.dz);
   g.use(HOLD);
   for (const i of [0, 1]) if (B.ends[i]) {
     const d = i ? 1 : -1, A = at(i, 0), C = at(i, 1), top = B.open ? soil[i ? n : 0] : tops[i ? n - 1 : 0];
+    if (B.open) {
+      for (let r = 0; r + 1 < rows.length; r++) {
+        const a = at(i, rows[r]), c = at(i, rows[r + 1]);
+        g.q([a[0], FOOT, a[1]], [c[0], FOOT, c[1]], [c[0], soilOf(B, rows[r + 1], top), c[1]], [a[0], soilOf(B, rows[r], top), a[1]], [ux * d, 0, uz * d], 0.8, 1);
+      }
+      continue;
+    }
     g.q([A[0], FOOT, A[1]], [C[0], FOOT, C[1]], [C[0], top, C[1]], [A[0], BANK_TOP, A[1]], [ux * d, 0, uz * d], 0.8, 1);
   }
 }
@@ -730,7 +749,7 @@ function* drawPodium(k: MassSite, P: Podium, paver: Surf) {
   }
   yield;
   for (const B of P.banks) drawBank(k, B);
-  if (P.banks[0]?.open && g.lod < 2) turn(k, P.banks[0].b, P.banks[0], P.banks[1]);
+  if (P.banks[0]?.open) turn(k, P.banks[0].b, P.banks[0], P.banks[1]);
   yield;
   for (const F of P.flights) drawFlight(k, F);
   const host = Rails.frame(k, WORLD, { base: FLOOR_Y });
@@ -740,11 +759,30 @@ function* drawPodium(k: MassSite, P: Podium, paver: Surf) {
 function solidPodium(k: MassSite, P: Podium) {
   const g = pen(k, WORLD, FLOOR_Y);
   for (const [x0, z0, x1, z1] of [...P.pavers, ...P.walks]) g.solid(x0, x1, FOOT, 0, z0, z1);
+  const rows = [0, BED, 0.7, 1];
   for (const B of P.banks) {
     const c: XZ = [B.a[0] + B.dx * B.d, B.a[1] + B.dz * B.d], d: XZ = [B.b[0] + B.dx * B.d, B.b[1] + B.dz * B.d];
+    if (B.open) {
+      const L = Math.hypot(B.b[0] - B.a[0], B.b[1] - B.a[1]), ux = (B.b[0] - B.a[0]) / L, uz = (B.b[1] - B.a[1]) / L;
+      const la = lowOf(B, k.groundY(c[0], c[1]) - FLOOR_Y), lb = lowOf(B, k.groundY(d[0], d[1]) - FLOOR_Y);
+      const Q = (e: XZ, low: number, t: number): P3 => [e[0] + B.dx * B.d * t, soilOf(B, t, low), e[1] + B.dz * B.d * t];
+      for (let r = 0; r + 1 < rows.length; r++) {
+        const t0 = rows[r], t1 = rows[r + 1];
+        g.q(Q(B.a, la, t0), Q(B.b, lb, t0), Q(B.b, lb, t1), Q(B.a, la, t1), [0, 1, 0]);
+        for (const i of [0, 1]) if (B.ends[i]) {
+          const e = i ? B.b : B.a, low = i ? lb : la, s = i ? 1 : -1, a = Q(e, low, t0), b = Q(e, low, t1);
+          g.q([a[0], FOOT, a[2]], [b[0], FOOT, b[2]], b, a, [ux * s, 0, uz * s]);
+        }
+      }
+      continue;
+    }
     const lo = (p: XZ) => (B.open ? 0 : BANK_LIP) + k.groundY(p[0], p[1]) - FLOOR_Y;
     g.q([B.a[0], BANK_TOP, B.a[1]], [B.b[0], BANK_TOP, B.b[1]], [d[0], lo(d), d[1]], [c[0], lo(c), c[1]], [0, 1, 0]);
     if (!B.open) g.q([c[0], FOOT, c[1]], [d[0], FOOT, d[1]], [d[0], lo(d), d[1]], [c[0], lo(c), c[1]], [B.dx, 0, B.dz]);
+  }
+  if (P.banks[0]?.open) {
+    const Q = turnOf(k, P.banks[0].b, P.banks[0], P.banks[1], 4);
+    for (let i = 0; i < 4; i++) for (let r = 0; r + 1 < rows.length; r++) g.q(Q(i, rows[r]), Q(i + 1, rows[r]), Q(i + 1, rows[r + 1]), Q(i, rows[r + 1]), [0, 1, 0]);
   }
   for (const F of P.flights) {
     const f = pen(k, frameOf(F.x, F.z, F.dx, F.dz), FLOOR_Y), h = F.w / 2;

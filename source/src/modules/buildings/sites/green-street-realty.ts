@@ -235,7 +235,8 @@ function wallPack(f: Face, s: number, y: number) {
   if (!p.near) { f.rect(s - 0.17, s + 0.17, y, y + 0.22, 0.1); p.use(LAMP); f.rect(s - 0.13, s + 0.13, y - 0.1, y, 0.1); return; }
   f.box(s - 0.17, s + 0.17, y, y + 0.22, 0, 0.2, NO_BACK);
   f.box(s - 0.19, s + 0.19, y + 0.2, y + 0.24, 0, 0.23, NO_BACK);
-  p.use(LAMP).box(s - 0.14, s + 0.14, y - 0.12, y, 0.02, 0.17, NO_BACK | NO_TOP);
+  p.use(LAMP);
+  f.box(s - 0.14, s + 0.14, y - 0.12, y, 0.02, 0.17, NO_BACK | NO_TOP);
 }
 
 const ENTRY = 0.44, FLOOR = 0.07;

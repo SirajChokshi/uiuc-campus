@@ -26,6 +26,7 @@ export interface Controls {
   sized?: boolean;
   entrance?: boolean;
   awningD?: number;
+  awningEnd?: number;
   mounted?: boolean;
   deferred?: boolean;
   top?: boolean;
@@ -69,6 +70,7 @@ export function controlsOf(b: Business, d: Detail, sideOverride?: Detail | null)
   if ((sideOverride?.h !== undefined || overridden(b, 'detail.h')) && Number(d.h) > 2.8) c.sized = true;
   c.exact = d.exact === true || undefined;
   c.awningD = size(d.awningDepth, 0.4, 6);
+  c.awningEnd = size(d.awningEnd, 0.5, 60);
   const terrace = xz(d.patioAt);
   if (terrace) c.patio = { at: terrace, yaw: Number.isFinite(d.patioYaw) ? d.patioYaw : undefined, w: size(d.patioW, 2, 40) ?? 6, d: size(d.patioD, 2, 30) ?? 3.5, lift: size(d.patioLift, 0.05, 2) ?? 0 };
   if (d.patioGarden) c.garden = gardenOf(d.patioGarden);
@@ -93,4 +95,4 @@ export function extraControls(b: Business, d: Detail & { standIn?: boolean }): C
 
 export const bladeU = (at: NonNullable<Controls['bladeAt']>, width: number, inset: number) => (at === 'left' ? inset : at === 'right' ? width - inset : at);
 
-export const PLACED: (keyof Detail)[] = ['signAt', 'signY', 'signW', 'signH', 'signEdge', 'canopy', 'postAt', 'postYaw', 'entryW', 'mount', 'vertical', 'sideDetail', 'patioAt', 'patioYaw', 'patioW', 'patioD', 'patioLift', 'patioGarden', 'fascia', 'bladeAt', 'extraSigns', 'wrap'];
+export const PLACED: (keyof Detail)[] = ['signAt', 'signY', 'signW', 'signH', 'signEdge', 'canopy', 'postAt', 'postYaw', 'entryW', 'mount', 'vertical', 'sideDetail', 'patioAt', 'patioYaw', 'patioW', 'patioD', 'patioLift', 'patioGarden', 'fascia', 'awningEnd', 'bladeAt', 'extraSigns', 'wrap'];

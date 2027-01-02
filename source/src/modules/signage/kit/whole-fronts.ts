@@ -11,7 +11,7 @@ const EXACT_FACE = 0.49;
 
 const takes = (f: Frontage) => (f.mode === 'full' || f.mode === 'office') && f.style.scene !== 'garage' && (f.back ?? 0.1) < 1;
 
-const exact = (d: Detail | undefined, w: number) => !!d?.exactBays && !!exactBaysOf(d.exactBays, w);
+const exact = (d: Detail | undefined, w: number) => { const x = exactBaysOf(d?.exactBays, w); return !!x && !x.kitWindows; };
 const drawsExact = (f: Frontage) => !f.side && !f.ctl?.wrap && takes(f) && exact(f.detail, f.width);
 
 export function wholeFronts(list: Fixtures): Set<string> {

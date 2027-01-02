@@ -36,7 +36,7 @@ export class WalkinLight implements LightHost {
   private warm: Promise<unknown> | null = null;
   private a: Around = { inside: false, depth: 0, left: Infinity, sunY: 1, deck: 0, leaving: false, bound: false };
 
-  constructor(ctx: Any, find: () => Found) { this.ctx = ctx; this.find = find; this.listen(); }
+  constructor(ctx: Any, find: () => Found) { this.ctx = ctx; this.find = find; this.look.waits = () => !!find().light?.waiting; this.listen(); }
 
   get k() { return this.look.view ? this.look.k : this.inside() ? 1 : 0; }
   get easing() { return this.tail || this.look.easing || this.owes; }

@@ -23,6 +23,7 @@ export interface ExactBays {
   second?: { front: [number, number, number, number]; openings: string; transoms?: number[]; posters?: ExactPoster[][] };
   signX?: number;
   openings: string;
+  kitWindows?: boolean;
   head?: number; doorH?: number; awningLift?: number;
   transomMark?: string;
   kick?: number;
@@ -61,7 +62,7 @@ export function exactBaysOf(e: ExactBays | undefined, W: number) {
     if (open.length) arches.push([open[0].a, open[open.length - 1].c]);
   }
   const posters = e.second && (e.posters || e.second.posters) ? [...Array.from({ length: own }, (_, i) => e.posters?.[i] ?? []), ...(e.second.posters ?? [])] : e.posters;
-  return { handle: e.handle, suite: e.suite, arch: !!e.arch, awningDepth: e.awningDepth ?? 1.2, awningSkirt: e.awningSkirt, signGap: e.signGap, doorPosters: e.doorPosters ?? [], doorRail: e.doorRail ?? DOOR_RAIL, room: e.room, posters, signX: e.signX, arches, pier, door: [bays[d].a, bays[d].c] as [number, number], plan, kick: e.kick, fill: e.transomFill, mark: e.transomMark, head: e.head, doorH: e.doorH, lift: e.awningLift ?? 0, lights: bays.filter((q) => /[gwf]/.test(q.k)).map((q) => q.lights) };
+  return { handle: e.handle, kitWindows: !!e.kitWindows, suite: e.suite, arch: !!e.arch, awningDepth: e.awningDepth ?? 1.2, awningSkirt: e.awningSkirt, signGap: e.signGap, doorPosters: e.doorPosters ?? [], doorRail: e.doorRail ?? DOOR_RAIL, room: e.room, posters, signX: e.signX, arches, pier, door: [bays[d].a, bays[d].c] as [number, number], plan, kick: e.kick, fill: e.transomFill, mark: e.transomMark, head: e.head, doorH: e.doorH, lift: e.awningLift ?? 0, lights: bays.filter((q) => /[gwf]/.test(q.k)).map((q) => q.lights) };
 }
 
 export const exactDoor = (e: ExactBays | undefined, W: number) => {

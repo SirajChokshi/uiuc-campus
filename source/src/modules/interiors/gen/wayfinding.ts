@@ -1,3 +1,4 @@
+import { fillLeads, fillShuts } from '../sc-fill/signed.ts';
 import { wellsOf } from '../climb/sidegrade-well.ts';
 import type { Business, XZ } from '../../../core/data.ts';
 import { leafSpans } from '../v2/doors-leaves.ts';
@@ -5,6 +6,7 @@ import { noExitSign } from '../v2/tpl-e-exits.ts';
 import type { InteriorFloor, InteriorLayout, InteriorRoom } from '../api.ts';
 import { isLiftFront } from '../fix/cores-liftfront.ts';
 import { signable, signableSrc } from '../fix/doorsigns-labels.ts';
+import { fillPlate } from '../sc-fill/names.ts';
 import { clamp, inPoly, polyArea, rCenter, segDist } from '../geom.ts';
 import { signed, upWay } from '../climb/uptenants-names.ts';
 import { KINDS, isCirculation, normKind, type Kind } from '../kinds.ts';
@@ -173,7 +175,8 @@ const floorShort = (f: InteriorFloor | undefined) => {
 const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 const shortFloor = (f: InteriorFloor) => { const n = floorLabel(f), i = ORD.indexOf(n.split(' ')[0]); return i >= 0 && /Floor$/.test(n) ? `Floor ${i + 1}` : n; };
 const heading = (plan: Plan, L: InteriorLayout, l: PLink) => {
-  const up = shortFloor(L.floors[plan.index + 1] ?? plan.floor), down = shortFloor(L.floors[plan.index - 1] ?? plan.floor);
+  const fu = fillLeads(plan, l, 'up'), fd = fillLeads(plan, l, 'down');
+  const up = shortFloor(fu ? { ...plan.floor, name: fu } : L.floors[plan.index + 1] ?? plan.floor), down = shortFloor(fd ? { ...plan.floor, name: fd } : L.floors[plan.index - 1] ?? plan.floor);
   return l.up && l.down ? 'Up & Down' : l.up ? `Up to ${up}` : `Down to ${down}`;
 };
 
@@ -933,6 +936,12 @@ function* layOut(plan: Plan, L: InteriorLayout, opts: WayOpts, memo?: Memo): Gen
       if (okay) plated.add(r.i);
       continue;
     }
+    const plate = fillPlate(plan, r);
+    if (plate !== undefined) {
+      plated.add(r.i);
+      if (plate) mark(besideDoor(d, side, clamp(0.1 + plate.length * 0.07, 0.3, 0.42), 0.18, 1.45) ?? overDoor(d, side, 0.36, 0.18), { kind: 'room', title: plate, sub: '', accent: 0x3a3632, plain: true });
+      continue;
+    }
     if (!num && !name) continue;
     if (num && !name && (SLEEPS.has(r.kind) || (r.src.unit && (r.kind === 'living' || isCirculation(r.kind))))) {
       plated.add(r.i);
@@ -979,7 +988,7 @@ function listing(plan: Plan, L: InteriorLayout, opts: WayOpts, here: { name: str
   for (const p of here.slice(0, own)) { const n = parts(p.r).num; rows.push({ text: p.name, where: !n || p.name.includes(n) ? shortFloor(plan.floor) : n, color: wings.list[wings.of[p.r.i]]?.color }); }
   const names = new Set(rows.map((r) => r.text.toLowerCase()));
   const other = L.floors.flatMap((f, i) => {
-    if (i === plan.index) return [];
+    if (i === plan.index || fillShuts(plan, f)) return [];
     const list = f.rooms.filter((r) => r?.polygon?.[0]?.length > 2 && r.kind !== 'void').map((src) => ({ src, kind: normKind(src.kind, L.kind) })), many = counter(list);
     return list.map((q) => ({ f, i, d: destination(q.src, q.kind, polyArea(q.src.polygon), many, L, opts) })).filter((q) => q.d).sort((a, b) => b.d!.score - a.d!.score).slice(0, 2);
   }).sort((a, b) => b.d!.score - a.d!.score).filter((q) => !names.has(q.d!.name.toLowerCase()) && names.add(q.d!.name.toLowerCase())).slice(0, cap - rows.length).sort((a, b) => b.i - a.i);

@@ -1,11 +1,12 @@
 
+import { yawFromDir } from '../../../core/geo.ts';
 import { bare, fitOf } from '../fixes/foellinger-kit.ts';
 import { seatStoop, stoop, stoopHead } from './_materials-science-engineering-bu-stoops.ts';
 import { course } from '../realism/brickwork-ornament.ts';
 import { claim } from '../realism/mf-craft-entry2-hook.ts';
 import { SURF, cloneStyle, pt2, type City, type Door, type Edge, type MassSite, type Model, type Reg, type Site, type Surf, type Wall, type Win } from './_api.ts';
 import { garland, rosette } from './_materials-science-engineering-bu-carving.ts';
-import { FRONT_HALF, FRONT_PITCH, VESTIBULE, VEST_HALF, VEST_TOP, approach, mainFront, serviceDoor, sideDoor, urn, vestibuleDoor, vestibuleLamp, type Approach } from './_materials-science-engineering-bu-doors.ts';
+import { FRONT_HALF, FRONT_LEAVES, FRONT_PITCH, SERVICE_LEAF, SIDE_LEAVES, VESTIBULE, VEST_HALF, VEST_LEAF, VEST_TOP, approach, mainFront, serviceDoor, serviceLeaves, sideDoor, urn, vestibuleDoor, vestibuleLamp, type Approach } from './_materials-science-engineering-bu-doors.ts';
 import { ASHLAR, BRICK, EAVE, JOINT, LIME, NO, Pen, SLATE, WHITE, centres, erase, hash, joints, layBrick, outside, paint, shortenStep, weather, winOf, type Arch, type Worn, type Erasure, type Q2, type Rect, type Row, type Span } from './_materials-science-engineering-bu-kit.ts';
 import { dormer, eave, plant, plantHouse, plantSolid, stackDormer, vent, type Eave } from './_materials-science-engineering-bu-roof.ts';
 
@@ -69,8 +70,7 @@ function arrange(city: City, m: Model, reg: Reg) {
       const doors = m.doors!.filter((o) => o.wall === w).map((o) => {
         if (!rear) return o;
         claim(o, { draw() {} });
-        if (i === VEST) Object.assign(o, { rise: m.base + FLOOR - o.ground, h: VESTIBULE.h, ramp: false });
-        return { ...o, s: i === 4 ? L / 2 + REAR_SHIFT + REAR_PITCH / 2 : o.s, rise: m.base + FLOOR - o.ground, h: i === VEST ? VESTIBULE.h : 2.2 };
+        return Object.assign(o, { s: i === 4 ? L / 2 + REAR_SHIFT + REAR_PITCH / 2 : o.s, rise: m.base + FLOOR - o.ground, h: i === VEST ? VESTIBULE.h : 2.2, ramp: false });
       });
       const E: Elev = { w, kind: 'plain', top, groups: [], attic: [], gaps: [], beltGaps: [], doors: [], cartouches: [], pipes: [] };
       elevs.push(E);
@@ -171,7 +171,26 @@ function arrange(city: City, m: Model, reg: Reg) {
       }
     }
   });
+  declareDoors(m, plan);
   plans.set(m, plan);
+}
+
+function declareDoors(m: Model, plan: Plan) {
+  const put = (o: Door, id: string, out: number, size: { width: number; height: number; leaves: number; offsets?: number[] }, leaf: string, material: string, color: number, hinge: -1 | 1 = -1) => {
+    const e = o.wall.e, { width, height, leaves, offsets } = size;
+    const record = m.doors!.find((q) => q.src === o.src) ?? o;
+    record.declared = { id, at: pt2(e, o.s, out), y: o.ground + o.rise, yaw: yawFromDir(e.nx, e.nz), width, height, leaves, ...(offsets && { offsets }), leaf, material, color, hinge };
+  };
+  plan.elevs.forEach((elevs, i) => {
+    for (const E of elevs) {
+      if (E.main) put(E.main, 'x0', FRONT_LEAVES.out, { ...FRONT_LEAVES, leaves: 2 }, 'glazed_wood', 'wood', FRONT_LEAVES.color);
+      if (E.side) put(E.side.d, i === 2 ? 'x1' : 'x2', SIDE_LEAVES.out, { ...SIDE_LEAVES, leaves: 2 }, 'glazed_wood', 'painted', SIDE_LEAVES.color);
+      for (const t of E.doors) {
+        if (i === VEST) put(t.d, 'x3', -VESTIBULE.inset, { width: VESTIBULE.w, height: VESTIBULE.h, leaves: 1 }, 'glazed_wood', 'painted', VEST_LEAF.c, 1);
+        else put(t.d, i === 4 ? 'x4' : i === 6 ? 'x5' : 'x6', serviceLeaves(t.d, t.hw).out, serviceLeaves(t.d, t.hw), 'metal', 'painted', (t.own ? PALE : SERVICE_LEAF).c);
+      }
+    }
+  });
 }
 
 

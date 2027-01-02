@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-C9kqpZeu.js",
-  "assets/index-CNuvdNvY.js",
+  "assets/gl-engine-Cqs66iZx.js",
+  "assets/index-1A551uGT.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -311,6 +311,10 @@
    "inline": true
   },
   {
+   "file": "assets/worker-0usTunG1.js",
+   "inline": true
+  },
+  {
    "file": "assets/worker-8tlfNx4H.js",
    "inline": true
   },
@@ -340,10 +344,6 @@
   },
   {
    "file": "assets/worker-CCndwKqp.js",
-   "inline": true
-  },
-  {
-   "file": "assets/worker-CEVBz8l1.js",
    "inline": true
   },
   {
@@ -440,6 +440,6 @@
   }
  ],
  "packed": {
-  "assets/index-CTaRvtf8.js": "https://origin.invalid"
+  "assets/index-gVK8e6qF.js": "https://origin.invalid"
  }
 }

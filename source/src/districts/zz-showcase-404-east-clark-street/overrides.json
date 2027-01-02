@@ -53,9 +53,9 @@
      "yaw": -3.142,
      "main": true,
      "treatment": "flush",
-     "width": 1.8,
+     "width": 1,
      "steps": 0,
-     "height": 2.5,
+     "height": 2.6,
      "door": "glass",
      "doorColor": "#2a2a2c"
     }

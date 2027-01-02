@@ -10,7 +10,7 @@ import { site, type KitWall, type SiteKit } from '../realism/mf-site-kit.ts';
 import { FIN, lathe, tube } from '../realism/roofwork-kit.ts';
 import { MODE, SURF, edgeAB, material, pt2, type City, type Detail, type Door, type Edge, type MassSite, type MeshBuf, type Model, type P3, type Reg, type Surf, type Wall, type Win, type XZ } from './_api.ts';
 import { COURT_DOOR, COURT_Y, Court } from './_temple-hoyne-buell-hall-court.ts';
-import { MAIN_DOOR, MAIN_H, MAIN_W, landing, reseat } from './_temple-hoyne-buell-hall-doors.ts';
+import { MAIN_DOOR, MAIN_H, MAIN_W, PAIR_H, PAIR_W, SOUTH_DOOR, SOUTH_Y, WEST_DOOR, WEST_Y, landing, reseat } from './_temple-hoyne-buell-hall-doors.ts';
 import { Spiral } from './_temple-hoyne-buell-hall-spiral.ts';
 import { Path, Pen, Run, SKIP, cap, curve, flat, post, rnd, tone, type Grid } from './_temple-hoyne-buell-hall-pen.ts';
 
@@ -118,6 +118,10 @@ function storefront(c: Ctx, d: EdgeSpot, o: DoorOpts) {
 }
 function leaves(c: Ctx, D: Entry) {
   storefront(c, { e: D.e, s0: D.s - D.w / 2 - 0.07, s1: D.s + D.w / 2 + 0.07, y0: D.y, y1: D.y + D.h + 0.07 }, { ...ALU, o: D.o });
+}
+function pair(c: Ctx, e: Edge, s: number, y: number, transom: number, run?: [number, number]) {
+  const f = 0.06, a = run?.[0] ?? s - PAIR_W / 2 - f, b = run?.[1] ?? s + PAIR_W / 2 + f;
+  storefront(c, { e, s0: a, s1: b, y0: y, y1: y + PAIR_H + 0.07 + transom + f }, { ...ALU, run, at: s, width: PAIR_W, height: PAIR_H, leaves: 2, bay: 0.8, transom, o: -0.015, frameW: f, threshold: false, closer: false });
 }
 function farFront(c: Ctx, e: Edge, g: Grid, s0: number, s1: number, y0: number, y1: number, at: number, w: number, head: number, bay = 1.5) {
   pane(c, e, g, s0, s1, y0, y1, 0.2);
@@ -360,10 +364,14 @@ function stairTower(B: Build) {
   });
 }
 
-function southEntry(B: Build) {
+function southEntry(B: Build, door: Door | undefined) {
   const w = B.d(LINK).walls.find((q) => q.e.nz > 0.9);
   if (!w) return;
-  const e = w.e, P = Path.of(e), len = e.len, top = 13.2, s = len / 2, y = B.g(...pt2(e, s, 0.6)) + 0.06, head = y + 3.0;
+  const e = w.e, P = Path.of(e), len = e.len, top = 13.2, y = SOUTH_Y - B.Y, head = y + 3.0;
+  const E2 = edgeAB([e.a[0], SOUTH_DOOR[1]], [e.b[0], SOUTH_DOOR[1]]), at = SOUTH_DOOR[0] - e.a[0], s = along(e, SOUTH_DOOR);
+  const back = (x: number) => pt2(e, (x / E2.len) * len)[1] - SOUTH_DOOR[1];
+  if (door) reseat(door, SOUTH_DOOR, 1, 0, SOUTH_Y, PAIR_W, PAIR_H);
+  opening(B, w, 0.12, len - 0.12, y - 0.3, head);
   const S = sheet(B, 0.12, len - 0.12, head + 0.4, top - 0.4, 1.7, { ...CLEAR, frameW: 0.045, seed: 17 }, 4);
   const farG = B.grid(len, 3, { ...DEEP, frameW: 0.01 });
   const bars = [1, 2, 3].map((j) => S.y0 + ((S.y1 - S.y0) * j) / 4);
@@ -371,7 +379,14 @@ function southEntry(B: Build) {
     const r = run(c, P), p = pen(c, e);
     glaze(r, S, c.lod ? 0.06 : 0.03, bars, 0.07, 0.08);
     if (!c.close) farFront(c, e, farG, 0.12, len - 0.12, y, head, s, 1.9, head - 0.7, 0.8);
-    else storefront(c, { e, s0: 0.12, s1: len - 0.12, y0: y, y1: head }, { ...ALU, run: [0.12, len - 0.12], at: s, width: 1.9, leaves: 2, bay: 0.8, transom: 0.62, o: 0.04 });
+    else {
+      pair(c, E2, at, y, head - y - PAIR_H - 0.13, [0.12, E2.len - 0.12]);
+      const q = pen(c, E2).use(WHITE2), a = 0.12, b = E2.len - 0.12, da = back(a), db = back(b);
+      q.poly([[a, y - 0.3, 0], [a, y - 0.3, da + 0.05], [a, head, da + 0.05], [a, head, 0]], 1, 0, 0);
+      q.poly([[b, y - 0.3, 0], [b, y - 0.3, db + 0.05], [b, head, db + 0.05], [b, head, 0]], -1, 0, 0);
+      q.poly([[a, head, 0], [b, head, 0], [b, head, db + 0.05], [a, head, da + 0.05]], 0, -1, 0);
+      q.use(PAVER).poly([[a, y, 0], [b, y, 0], [b, y, 0.15], [a, y, 0.15]], 0, 1, 0);
+    }
     if (c.lod === 2) return;
     p.use(WHITE);
     p.box(0, len, head, head + 0.4, 0, 0.3, SKIP.ends);
@@ -379,11 +394,15 @@ function southEntry(B: Build) {
     p.box(0, 0.12, y - 0.5, top, 0, 0.14, SKIP.caps); p.box(len - 0.12, len, y - 0.5, top, 0, 0.14, SKIP.caps);
     if (c.lod) return;
     p.use(WHITE2).rect(0, len, head + 0.18, head + 0.22, 0.305);
-    p.use(DARK).box(s + 1.0, s + 1.08, y + 1.1, y + 1.24, 0.12, 0.17);
+    pen(c, E2).use(DARK).box(at + 0.91, at + 0.95, y + 1.1, y + 1.24, 0.08, 0.12);
+  });
+  B.solid(LINK, (m, Y) => {
+    const q = new Pen(m, E2, Y, 1), a = 0.12, b = E2.len - 0.12;
+    q.poly([[a, y, 0], [b, y, 0], [b, y, 0.15], [a, y, 0.15]], 0, 1, 0);
   });
   const F = edgeAB([-64.6, 632.9], [-60.7, 632.9]), rows: number[] = [];
   for (let o = 0; o <= 25; o += 2.5) rows.push(o);
-  const hs = rows.map((o) => [0, 1.95, 3.9].map((x) => Math.max(B.g(...pt2(F, x, o)), B.g(...pt2(F, x, o + 1.2)), B.g(...pt2(F, x, o - 1.2))) + 0.02 + 0.06 * Math.min(1, o / 5)));
+  const hs = rows.map((o) => [0, 1.95, 3.9].map((x) => (o ? Math.max(B.g(...pt2(F, x, o)), B.g(...pt2(F, x, o + 1.2)), B.g(...pt2(F, x, o - 1.2))) + 0.02 + 0.06 * Math.min(1, o / 5) : y)));
   const edgeL = (o: number) => (o < 7.5 ? 0 : 0.2), edgeR = (o: number) => (o < 15 ? 3.9 : 3.6);
   B.solid(LINK, (m, Y) => {
     const W = (x: number, h: number, o: number): P3 => { const [px, pz] = pt2(F, x, o); return [px, Y + h, pz]; };
@@ -755,7 +774,7 @@ function entrances(B: Build, doors: Map<string, Door>) {
 }
 
 
-function panelBay(B: Build, C: Path, G: Path, door: Door | undefined) {
+function panelBay(B: Build, C: Path, G: Path, door: Door | undefined, westDoor: Door | undefined) {
   const w = B.wall(BAY, 0, 1, [-92, 576]), e = w.e, P = Path.of(e);
   const X = (x: number) => x + 98, deck = door ? door.ground + door.rise - B.Y : 0;
   const lowG = COURT_Y - B.Y, end = X(-84.1);
@@ -865,17 +884,23 @@ function panelBay(B: Build, C: Path, G: Path, door: Door | undefined) {
     for (const R of rails) Rails.guard(H, R, GUARD);
   });
 
-  const ww = B.wall(BAY, -1, 0, [-98, 572]), we = ww.e, WP = Path.of(we), s = along(we, [-97.9, 569.3]);
-  const gy = Math.max(-0.1, B.g(...pt2(we, s, 0.6)));
-  const WD = entry(we, s, gy, 1.8, 2.5, 0.14);
-  const stripRows = [gy + 2.75, 5.4, 8.1, 10.8];
-  const strip = sheet(B, s - 1.0, s + 1.0, gy, 13.6, 2.0, { ...SHADE, lit: 1.4 }, 5);
+  const ww = B.wall(BAY, -1, 0, [-98, 572]), we = ww.e, WP = Path.of(we), s = along(we, WEST_DOOR);
+  const wy = WEST_Y - B.Y, wh = PAIR_W / 2 + 0.06, wt = wy + 3.0, wd = WEST_DOOR[0] - pt2(we, s)[0] + 0.015;
+  const W2 = edgeAB(pt2(we, s - wh, -wd), pt2(we, s + wh, -wd));
+  if (westDoor) reseat(westDoor, WEST_DOOR, 0, 1, WEST_Y, PAIR_W, PAIR_H);
+  opening(B, ww, s - wh, s + wh, wy - 0.3, wt);
+  const stripRows = [5.4, 8.1, 10.8];
+  const strip = sheet(B, s - 1.0, s + 1.0, wt, 13.6, 2.0, { ...SHADE, lit: 1.4 }, 4);
   const side = sheet(B, 3.4, 7.2, 4.2, 13.2, 1.9, { ...CLEAR }, 4);
+  const apron = landing(we, B.Y, 0, 2.8, wy, (x, o) => B.g(...pt2(we, x, o)), PAVE);
+  B.solid(BAY, (b) => apron(b, true));
   B.on(BAY, (c) => {
     const r = run(c, WP), p = pen(c, we), o = c.lod ? 0.06 : 0.03;
     glaze(r, strip, o, stripRows, 0.1, 0.08);
     glaze(r, side, o, [6.45, 8.7, 10.95], 0.1, 0.1);
-    leaves(c, WD);
+    pair(c, W2, wh, wy, wt - wy - PAIR_H - 0.13);
+    reveal(p, s - wh, s + wh, wy, wt, wd, WHITE2);
+    if (c.lod < 2) apron(c.b);
     if (c.lod === 2) return;
     p.use(WHITE).box(0, 7.95, 8.55, 8.9, 0, 0.5);
     p.pad(3.4, 7.2, 3.85, 4.2, 0, 0.2);
@@ -1004,9 +1029,9 @@ function arrange(city: City, m: Model, reg: Reg) {
     const [x, z] = pt2(o.wall.e, o.s);
     if (o.main) doors.set('main', o);
     else if (o.mass === LOW) court.push(o);
-    else if (o.mass === BAY) doors.set('bay', o);
+    else if (o.mass === BAY) doors.set(o.wall.e.nx < -0.9 ? 'west' : 'bay', o);
     else doors.set(x < -90 ? 'nw' : z > 640 ? 'se' : 'sw', o);
-    if (o.rise > 0.08 && o.mass === BAY) (m.terraces ??= []).push({ at: pt2(o.wall.e, o.s, 1), tx: o.wall.e.tx, tz: o.wall.e.tz, hw: 1.5, hd: 1.5, top: o.ground + o.rise });
+    if (o.rise > 0.08 && o.mass === BAY && o.wall.e.nx > -0.9) (m.terraces ??= []).push({ at: pt2(o.wall.e, o.s, 1), tx: o.wall.e.tx, tz: o.wall.e.tz, hw: 1.5, hd: 1.5, top: o.ground + o.rise });
   }
   court.sort((a, b) => pt2(a.wall.e, a.s)[1] - pt2(b.wall.e, b.s)[1]);
   const C = curtain(B);
@@ -1017,13 +1042,11 @@ function arrange(city: City, m: Model, reg: Reg) {
   for (const w of B.d(SLIVER).walls) hide(w);
   B.d(SLIVER).roof = { ...B.d(SLIVER).roof, faces: [], walls: [], flat: [], ridges: [], eaves: [] };
   stairTower(B);
-  southEntry(B);
-  const stray = doors.get('sw');
-  if (stray) stray.seat = -1.2;
+  southEntry(B, doors.get('sw'));
   monitor(B);
   bars(B);
   entrances(B, doors);
-  panelBay(B, C, G, doors.get('bay'));
+  panelBay(B, C, G, doors.get('bay'), doors.get('west'));
   roofs(B, C);
   layouts.set(m, B.L);
 }

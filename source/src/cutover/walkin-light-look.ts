@@ -23,6 +23,7 @@ export interface Meter { share?: number; offset?: number; bias?: number; insideB
 export interface Doorlight {
   readonly usable: boolean;
   ready?(): Promise<boolean>;
+  readonly waiting?: boolean;
 }
 
 export interface Around {
@@ -54,6 +55,7 @@ export class Look {
   view: DoorView | null = null;
   occupy: Any = null;
   shown = 0;
+  waits: () => boolean = () => false;
   private was: Record<string, Any> = {};
   private drew = false;
   private left = new WeakSet<object>();
@@ -107,7 +109,7 @@ export class Look {
     if (!this.drew) { if (P.inside !== a.inside) this.begin(a.inside); this.drew = on; }
     P.inside = a.inside;
     const d = on ? Math.max(0, dt) : 0;
-    P.step(d, a.left);
+    if (!(this.apart && a.inside && P.t <= 0 && this.lead.v <= 0 && d > 0 && this.waits())) P.step(d, a.left);
     if (this.apart) {
       if (!a.inside && P.t <= 0) this.lead.reset();
       else this.lead.step(d, a.inside, a.depth, a.bound, !!a.away, a.leaving || !!a.over, pace(this.lead.v < 1 ? 1 - this.lead.v : 0, CROSS, a.left));

@@ -29,6 +29,7 @@ const BASE = 0.62, SPRING = 15.9, RISE = 0.65, LINK = 14.5, DECK = 14.9;
 const RAILS = [3.5, 7.05, 7.75, 10.2, 10.9, 11.6, 13.9, 14.55];
 const SPANS: [number, number][] = [[6.3, 7.05]];
 const FLOORS = [6.3];
+const WAY = 2, WAY_TOP = 2.99;
 
 const u01 = (s: number) => ((s - B0) / (B1 - B0)) * 2 - 1;
 const outAt = (s: number) => PROJ + BOW * (1 - u01(s) ** 2);
@@ -88,8 +89,9 @@ function atrium(f: Plan, F: Side) {
   const end = (-743.4 - e.a[1]) / e.tz, brick = f.mass(0).d.style.wall;
   const links = [[a0, a1, head + 0.1, 0], [B1 + 0.12, end - 0.05, BASE, 0.04]];
   for (const [s0, s1, y0] of links) fitOf(F.w).cuts.push({ s0, s1: Math.min(s1, L), y0: Y + y0, y1: Y + LINK });
-  const entry = { e, base: Y, s0: a0, s1: a1, y0: floor, y1: head + 0.1 };
-  const entryLook = { kind: 'storefront' as const, color: ALU, leaves: 2, inside: true, frameW: 0.07, stile: 0.1, bottom: 0.24, rail: 0.08, mid: 1.0, depth: 0.12, o: 0.02, handle: 'none' as const };
+  const entry = { e, base: Y, s0: a0, s1: a1, y0: floor, y1: head + 0.1 }, leafH = WAY_TOP - floor;
+  const entryLook = { kind: 'storefront' as const, color: ALU, leaves: 2, inside: true, frameW: 0.07, stile: 0.1, bottom: 0.24, rail: 0.08, mid: 1.0, depth: 0.12, o: 0.02, handle: 'none' as const,
+    width: WAY, height: leafH, at: mid, run: [a0, a1] as [number, number], base: 0.24, transom: { h: head + 0.1 - WAY_TOP - 0.14, whole: true, lights: 2 } };
 
   (f.m.terraces ??= []).push({ at: pt2(e, (d0 + d1) / 2, 1), tx: e.tx, tz: e.tz, hw: 2, hd: 2, top: Y + floor });
   court(f, F.i, Y + floor + 0.005);
@@ -173,7 +175,7 @@ function atrium(f: Plan, F: Side) {
         b.cyl(x, Y + floor + 0.75, z, 0.018, 0.018, 0.8, close ? 8 : 4);
         if (close) for (const y of [0.85, 1.45]) b.ebox(e, s - 0.012, s + 0.012, Y + floor + y - 0.012, Y + floor + y + 0.012, fit2.glass + 0.02, fit2.glass + 0.12);
       }
-      glazingBar(b, ALU, e, fit2.s0, fit2.s1, Y + fit2.head, Y + fit2.head + 0.07, 0, 0.16);
+      glazingBar(b, ALU, e, fit2.s0, fit2.s1, Y + fit2.y1 - 0.07, Y + fit2.y1, 0, 0.16);
       if (close) {
         const n = (fit2.s + fit2.b) / 2, y = Y + floor + 1.45, o = fit2.glass + 0.012;
         b.paint(paint(0xd8d8d2)).wall(e, n - 0.08, n + 0.08, y, y + 0.16, 0, 0, o);

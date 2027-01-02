@@ -1,5 +1,6 @@
 import { isBandTower } from '../../core/band-tower-id.ts';
 import { BAND_TOWER_DOOR } from '../../core/band-tower-walk.ts';
+import type { Drawn } from '../../core/portal-doors.ts';
 import { share } from './hillclimb/mem-bheap-share.ts';
 import { around } from './ncol4/handrails.ts';
 import { openHalls, type DriveHall } from './gameplay/garage-halls.ts';
@@ -96,6 +97,7 @@ export interface Door {
   room?: [number, number];
   fit?: PorchFit;
     through?: DriveHall;
+    declared?: Drawn;
 }
 export interface Colonnade { src: Columns; kind: string; mass: number; wall: Wall;   at: number[]; y0: number; h: number; r: number; out: number; order: string; surf: Surf; pediment: boolean; door?: Door;   arc?: { o: [number, number, number]; out: number[] };   path?: Feet;   under?: boolean }
 

@@ -103,6 +103,10 @@ export class FadeDraws {
       const ro = r._objects.get(o, m, s, cam, lights, r._currentRenderContext, mark, id);
       self.keep(o, ro);
       if (self.failed(ro)) return paced.call(r, o, m, s, cam, lights, group, clip, pass);
+      if (self.pace?.pacing && self.webgpu && !r._pipelines.isReady(ro) && self.person(o, s) && !self.prepare(o, m, s, cam, lights, group, mark, id, true)) {
+        if (Math.abs(h.code) < 0.5) paced.call(r, o, m, s, cam, lights, group, clip, pass);
+        return;
+      }
       direct.call(r, o, m, s, cam, lights, group, mark, id);
     };
   }
@@ -140,6 +144,11 @@ export class FadeDraws {
 
   private built(o: Any, m: Any, s: Any, cam: Any, lights: Any, clip: Any, pass: Any) {
     return this.made.has(o) && !!this.r._objects.get(o, m, s, cam, lights, this.r._currentRenderContext, clip, pass)._nodeBuilderState;
+  }
+
+  private person(o: Any, s: Any) {
+    while (o.parent && o.parent !== s) o = o.parent;
+    return o.name === 'character';
   }
 
   private failed(ro: Any) {

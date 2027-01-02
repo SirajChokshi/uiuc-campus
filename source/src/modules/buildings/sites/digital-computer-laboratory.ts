@@ -15,19 +15,22 @@ const CLAD = S(0x8f9aa5), MEMBRANE = S(0x3c3d40, SURF.membrane), INFILL = 4.2;
 const UNIT = S(0xb4b6b3, SURF.metal), UNITD = S(0x5d6163, SURF.louver), GLOW = S(0xffd6a0, SURF.lamp);
 
 const VX0 = 9.45, VX1 = 111.7, VZ0 = -616.05, VZ1 = -610.55, VZM = (VZ0 + VZ1) / 2, EAVE = 13.3;
+const PAIRS = { west: -613.8, east: -614.1, aside: 1.05, width: 1.8 };
+const EAST = { recess: 3.9, sill: 1.65, height: 2.3 }, JAMB = 0.06;
 const W = 2.25, H = 2.15, Y2 = 4.9, PITCH = 4.15, GW = 1.05, GH = 1.2, GY = 1.0;
 
 const plans = new WeakMap<Model, Layout>();
-interface VaultEnd { lights?: unknown; kit?: { sheet?: { id: number; foot: number; top: [number, number][]; gaps: { s0: number; s1: number; y0: number; y1: number }[] } } }
+interface VaultEnd { lights?: unknown; kit?: { sheet?: { id: number; s0: number; s1: number; cols: number; foot: number; top: [number, number][]; gaps: { s0: number; s1: number; y0: number; y1: number }[] } } }
 
 function arrange(city: City, m: Model, reg: Reg) {
   if (m.masses.length !== 3 || m.masses.some((q, i) => q.part !== i)) return;
   const L = new Layout(city, m, reg, m.detail![0].style.win);
   const brick = { ...m.detail![0].style.wall };
   const prof: Q2[] = Array.from({ length: 13 }, (_, i): Q2 => { const t = (i / 12) * Math.PI; return [-2.75 * Math.cos(t), EAVE + 1.9 * Math.sin(t)]; });
+
   for (const g of (m.detail![2].gables ?? []) as VaultEnd[]) {
     const sh = g.kit?.sheet;
-    if (sh) g.kit = { ...g.kit, sheet: { ...sh, id: 0, gaps: [{ s0: -1, s1: 7, y0: -1e4, y1: 1e4 }], top: sh.top.map(([s]): [number, number] => [s, sh.foot]) } };
+    if (sh) g.kit = { ...g.kit, sheet: { ...sh, id: 0, s1: sh.s0, cols: 1, gaps: [], top: sh.top.map(([s]): [number, number] => [s, sh.foot]) } };
     else g.lights = undefined;
   }
 
@@ -375,6 +378,7 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
   const o = E.doors[0];
   if (!o) return;
   o.kind = 'store';
+  if (clipped) { o.rise = EAST.sill - o.ground; o.h = EAST.height + 0.1; }
   const base = L.m.base, fy = o.ground + o.rise - base, dt = fy + o.h;
   const c = E.s(VZM), full0 = c - 2.75, full1 = c + 2.75, back = -0.5, J = 0.13;
   const vx = E.dir === 'W' ? VX0 : VX1, lean = Math.max(off(E.e, vx, VZ0), off(E.e, vx, VZ1)), G = Math.max(0.7, lean + 0.1);
@@ -391,7 +395,10 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
   const [p0, p1] = strip;
   E.coat(p0, p1, 0, E.crown, JOINT);
   const ground = Math.min(E.ground(c, 0.5), 0);
-  const R = l0, Q = clipped ? l1 : g1, count = clipped ? 2 : 4;
+  const pairs = E.s(clipped ? PAIRS.east : PAIRS.west), reach = PAIRS.aside + PAIRS.width / 2 + 0.07;
+  const R = clipped ? pairs - EAST.recess / 2 : g0, Q = clipped ? pairs + EAST.recess / 2 : Math.max(g1, pairs + reach), count = 2;
+  const bury = clipped ? JAMB : 0;
+  o.s = pairs; o.w = clipped ? EAST.recess : 4 * PAIRS.aside;
 
   L.on(E.i, (k) => {
     const P = new Pen(k, E.e), U = g0 - 2, V = fy - 1;
@@ -406,8 +413,7 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
       P.glassPoly(fCap, cut(l0, l1), G, l0, EAVE); P.glassPoly(fCapE, cut(g0, l0), G, g0, EAVE); P.glassPoly(fCapE, cut(l1, g1), G, l1, EAVE);
     } else { glass(g0, g1, ceil, EAVE); P.glassPoly(gl, cap, G, U, V); }
     if (!P.far) hideGeneratedDoor(k, o, 0.8);
-    glass(g0, R, fy + 0.1, ceil);
-    glass(Q, g1, fy + 0.1, ceil);
+    if (R > g0 + 0.05) glass(g0, R, fy + 0.1, ceil);
     if (P.far) P.on(NAVY).front(R, Q, fy, ceil, 0.1);
     if (P.near) {
       const O = 0.12;
@@ -422,7 +428,10 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
     const F = G + 0.12;
     P.on(NAVY);
     P.box(clipped ? g0 - J : full0 - 0.06, g0, ground - 0.5, clipped ? heightOn(head, g0 - J) : EAVE, F, NO.bottom | (clipped ? 0 : NO.top), -0.05);
-    P.box(g1, full1 + 0.06, ground - 0.5, EAVE, F, NO.bottom | NO.top, -0.05);
+    if (Q > g1) {
+      P.box(g1, full1 + 0.06, ceil, EAVE, F, NO.top, -0.05);
+      P.box(Q, Q + 0.12, ground - 0.5, ceil + 0.12, F, NO.bottom, -0.05);
+    } else P.box(g1, full1 + 0.06, ground - 0.5, EAVE, F, NO.bottom | NO.top, -0.05);
     if (!clipped) P.box(full0 - 0.4, full0 + 0.05, E.crown - 0.3, EAVE + 0.8, F - 0.05, 0, back);
     P.box(full1 - 0.05, full1 + 0.4, E.crown - 0.3, EAVE + 0.8, F - 0.05, 0, back);
     const outer: Q2[] = head.map(([s, y]): Q2 => [c + (s - c) * 1.025, y + 0.07]);
@@ -445,13 +454,13 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
       mull(s - w, s + w, inRecess ? ceil : fy + 0.1, heightOn(inner, s) + 0.03, M + 0.012);
     }
     for (const s of [(l0 + mid) / 2, (mid + l1) / 2]) mull(s - w, s + w, ceil, T, M);
-    for (const [x0, x1] of [[g0, R], [Q, g1]]) if (x1 - x0 > 0.05) {
-      P.on(CAP); mull(x0, x1, fy + 1.0, fy + 1.08, M);
-      P.on(NAVY).box(x0, x1, ground - 0.5, fy + 0.14, G + 0.07, NO.bottom);
+    if (R > g0 + 0.05) {
+      P.on(CAP); mull(g0, R, fy + 1.0, fy + 1.08, M);
+      P.on(NAVY).box(g0, R, ground - 0.5, fy + 0.14, G + 0.07, NO.bottom);
     }
 
     const line = (s: number, dir: number) => {
-      const x = s + dir * 0.01, p = pt2(E.e, x, 0), q = pt2(E.e, x, G), C = new Pen(k, dir > 0 ? edge(q, p) : edge(p, q));
+      const x = s + dir * (clipped ? 0 : 0.01), p = pt2(E.e, x, 0), q = pt2(E.e, x, G), C = new Pen(k, dir > 0 ? edge(q, p) : edge(p, q));
       const rail = fy + 1.5;
       C.glass(gl, 0, G, rail, ceil, 0, 3, 1);
       C.on(NAVY).front(0, G, ground - 0.5, rail, 0);
@@ -466,13 +475,12 @@ function entry(L: Layout, E: Elev, a: number, b: number, prof: Q2[], strip: Span
     P.on(S(0xaab1b8)).lid(R, Q, ceil, 0, G + 0.1, -1, 1, 1.1);
     P.solid(CONC, R - 0.02, Q + 0.02, ground - 0.5, fy + 0.01, -0.02, G + 0.1, 1);
     P.on(NAVY).front(R, Q, fy, ceil, 0.01);
-    P.on(ALU).box(g0, g1, ceil, ceil + 0.12, G + 0.1, NO.left | NO.right, G - 0.1);
-    if (R > g0 + 0.01) P.box(R - 0.04, R + 0.04, ground - 0.5, ceil, G + 0.1, NO.bottom, G - 0.08);
-    if (Q < g1 - 0.01) P.box(Q - 0.04, Q + 0.04, ground - 0.5, ceil, G + 0.1, NO.bottom, G - 0.08);
-    const fit = craftDoor(k, o, { kind: 'storefront', color: LEAF, frame: ALU, leaves: count, frameW: 0.06, depth: 0.12, stile: 0.09, bottom: 0.22, o: 0.03, keep: true,
-      run: [R, Q], width: clipped ? 1.9 : Q - R - 0.12, at: clipped ? o.s : (R + Q) / 2, base: 0.14, bay: 1.2, height: o.h - 0.1, transom: 0.42, threshold: S(0x8a8f94) });
+    P.on(ALU).box(g0, Q, ceil, ceil + 0.12, G + 0.1, NO.left | NO.right, G - 0.1);
+    if (R > g0 + 0.05) P.box(R - 0.08, R, ground - 0.5, ceil, G + 0.1, NO.bottom, G - 0.08);
+    const fits = [-1, 1].map((side) => craftDoor(k, o, { kind: 'storefront', color: LEAF, frame: ALU, leaves: count, frameW: JAMB, depth: 0.12, stile: 0.09, bottom: 0.22, o: 0.03, keep: true,
+      run: side < 0 ? [R - bury, pairs] : [pairs, Q + bury], width: PAIRS.width, at: pairs + side * PAIRS.aside, base: 0.14, bay: 1.2, height: o.h - 0.1, transom: 0.42, threshold: S(0x8a8f94) }));
     if (!P.near) return;
-    if (fit) notices(P, fit.a, fit.b, fy, count, fit.glass + 0.008);
+    for (const fit of fits) if (fit) notices(P, fit.a, fit.b, fy, count, fit.glass + 0.008);
     P.on(GLOW);
     for (const u of [0.3, 0.7]) { const s = R + (Q - R) * u; P.lid(s - 0.12, s + 0.12, ceil - 0.01, G * 0.45, G * 0.45 + 0.16, -1, 1, 1); }
     k.castLight(P.p(o.s, ceil - 0.1, G + 0.6), { intensity: 2.5, range: 10 });

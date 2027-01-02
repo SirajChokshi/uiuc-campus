@@ -6,13 +6,13 @@ import { laidOn, meets } from '../climb/walkstair-plan.ts';
 import { beyond } from '../climb/walkstair-spec.ts';
 import { partOf } from '../gen/apartments.ts';
 import { clamp, inset, rectOf, segDist } from '../geom.ts';
-import { HALF, type Cut, type Door, type Plan, type PRoom, type Wall } from '../plan.ts';
+import { HALF, type Cut, type Door, type Plan, type PLink, type PRoom, type Wall } from '../plan.ts';
 import { tidiedOf } from '../v2/doors-plan.ts';
 
 const CLEAR = 0.36 + HALF * 0.6;
 
-const wanted = new WeakMap<InteriorLayout, { floors: ReadonlySet<number>; ids: ReadonlySet<string>; ways: readonly { level: number; at: XZ }[] }>();
-export const askClosed = (L: InteriorLayout, floors: ReadonlySet<number>, ids: ReadonlySet<string>, ways: readonly { level: number; at: XZ }[] = []) => { if (ids.size) wanted.set(L, { floors, ids, ways }); };
+const wanted = new WeakMap<InteriorLayout, { floors: ReadonlySet<number>; ids: ReadonlySet<string>; ways: readonly { level: number; at: XZ; kind?: string }[] }>();
+export const askClosed = (L: InteriorLayout, floors: ReadonlySet<number>, ids: ReadonlySet<string>, ways: readonly { level: number; at: XZ; kind?: string }[] = []) => { if (ids.size) wanted.set(L, { floors, ids, ways }); };
 
 function entries(P: Plan, ways: readonly XZ[]) {
   const m = fittedOf(P.floor), out: number[] = [];
@@ -53,6 +53,7 @@ export function closeRooms(L: InteriorLayout, P: Plan) {
       if (named.has(i)) console.warn(`[interiors] fill: room ${named.get(i)} stays open, since a walkable stair lands there`);
       named.delete(i);
     }
+    const cores = retireCores(P, named, w.ways.some((q) => q.level === P.floor.level && q.kind === 'elevator'), walked.cells);
     for (const i of named.keys()) {
       if (seen.has(i)) continue;
       const group = [i];
@@ -67,9 +68,44 @@ export function closeRooms(L: InteriorLayout, P: Plan) {
         const rest = left.filter((id) => !shut(P, new Set(group.filter((k) => named.get(k) === id)), own, walked.cells));
         more = rest.length < left.length; left = rest;
       }
-      for (const id of left) console.warn(`[interiors] fill: room ${id} stays open, since other rooms or ways depend on it`);
+      for (const id of left) if (!cores.has(id)) console.warn(`[interiors] fill: room ${id} stays open, since other rooms or ways depend on it`);
     }
+    for (const [i, id] of named) if (cores.has(id) && P.rooms[i].reached) asHall(P, P.rooms[i]);
+    const left = tidiedOf(P)?.shut;
+    if (left) for (let k = left.length - 1; k >= 0; k--) if (cores.has(named.get(left[k].behind.i) ?? '') && !P.rooms[left[k].behind.i].reached) left.splice(k, 1);
   } catch (err) { console.warn('[interiors] fill could not close rooms', err); }
+}
+
+const isCore = (r: PRoom) => r.kind === 'stairs' || r.kind === 'elevator';
+
+function retireCores(P: Plan, named: Map<number, string>, lifts: boolean, walked: readonly number[]) {
+  const out = new Set<string>(), R = P.cellRoom, inCore = (l: PLink, i: number) => l.room === i || R[P.grid.idx(l.spot[0], l.spot[1])] === i;
+  const cores = [...named.keys()].filter((i) => isCore(P.rooms[i]));
+  if (!cores.length) return out;
+  for (const i of cores) {
+    const mine = P.links.filter((l) => inCore(l, i)), rest = P.links.filter((l) => !mine.includes(l) && !cores.includes(l.room));
+    const body = P.flood([P.grid.idx(P.rooms[i].spot[0], P.rooms[i].spot[1])]);
+    const serves = (o: PLink) => !!body[P.grid.idx(o.spot[0], o.spot[1])];
+    const walks = walked.some((k) => body[k]) && laidOn(P).some((w) => meets(P, w.w));
+    const twin = (l: PLink) => (walks && (l.kind !== 'elevator' || !lifts)) || rest.some((o) => serves(o) && ((o.kind === 'elevator') === (l.kind === 'elevator') || (l.kind === 'elevator' && !lifts)));
+    if (!mine.every(twin)) continue;
+    P.links = P.links.filter((l) => !mine.includes(l));
+    out.add(named.get(i)!);
+  }
+  return out;
+}
+
+function asHall(P: Plan, r: PRoom) {
+  r.kind = 'corridor'; r.label = 'Hallway';
+  r.src = { ...r.src, kind: 'corridor', name: 'Hallway' };
+  delete r.src.furnishingSet; delete r.src.furnishings; delete r.src.furniture; delete r.src.space; delete r.src.finish;
+  for (const d of r.doors) {
+    if (d.b < 0) continue;
+    const c = cutOf(d);
+    if (!c) continue;
+    d.kind = c.kind = 'open';
+    d.h = c.y1 = Math.min(r.h, P.rooms[across(d, r.i)].h);
+  }
 }
 
 export function cutsOf(P: Plan, d: Door): [Wall, Cut][] {
@@ -89,7 +125,7 @@ export function cutsOf(P: Plan, d: Door): [Wall, Cut][] {
 function shut(P: Plan, gone: Set<number>, own: readonly number[], landings: readonly number[]) {
   const rooms = [...gone].map((i) => P.rooms[i]), G = P.grid, R = P.cellRoom, cell = (p: XZ) => G.idx(p[0], p[1]);
   if (rooms.every((r) => !r.reached)) return true;
-  if (rooms.some((r) => r.kind === 'stairs' || r.kind === 'elevator' || r.src.home)) return false;
+  if (rooms.some((r) => r.src.home)) return false;
   if (P.links.some((l) => gone.has(l.room) || gone.has(R[cell(l.spot)])) || P.exits.some((e) => gone.has(e.door.a))) return false;
   const doors = [...new Set(rooms.flatMap((r) => r.doors))].filter((d) => d.b >= 0 && !(gone.has(d.a) && gone.has(d.b)));
   const cuts = doors.flatMap((d) => cutsOf(P, d));

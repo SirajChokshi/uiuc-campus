@@ -306,6 +306,8 @@ function sideDoor(C: Ctx, W: Side, o: Door, rise = 0, hood = false, land = 1.4, 
 
 
 const FLOOR = 1.25, CEIL = 4.1, DECK = 5.0, HALF = 3.5;
+const ROOF = 3.62, ROOF_TOP = 3.86, ROOF_OUT = 3.85, ROOF_HALF = 3.1;
+const PIER = 2.55, PIER_W = 0.4, PIER_O = 3.1;
 
 function entrance(C: Ctx, W: Side, o: Door) {
   const { f } = C, c = o.s, head = FLOOR + o.h;
@@ -313,10 +315,10 @@ function entrance(C: Ctx, W: Side, o: Door) {
   const g0 = c - 2.4, g1 = c + 1.41, px = c + 1.96;
   f.plainDoor(o, FRAME);
   f.raise(o, FLOOR - (o.ground - f.m.base));
-  f.coat(W, c - 2.5, c + 2.5, 0, CEIL, PALE);
+  f.coat(W, c - 2.5, c + 2.5, 0, ROOF, PALE);
   const deckSurf = paint(0xb9b3a8, SURF.concrete);
   const low = f.ground(W.e, c, DECK + 1.4);
-  const r0 = c + HALF, r1 = r0 + 4.6, q0 = 2.6, q1 = 4.2, mid = FLOOR - 0.2, foot = 11.2, end = f.ground(W.e, r1 + 0.8, foot);
+  const r0 = c + HALF, r1 = r0 + 4.6, q0 = 2.25, q1 = 3.85, mid = FLOOR - 0.2, foot = 11.2, end = f.ground(W.e, r1 + 0.8, foot);
   const binY = f.ground(W.e, c, DECK + 1.8);
   f.on(W.i, W.e, (g) => {
     const a = c - HALF, b = c + HALF;
@@ -325,51 +327,46 @@ function entrance(C: Ctx, W: Side, o: Door) {
     g.slopeS(r0, r1, FLOOR, mid, q0, q1, FLOOR - 2);
     g.deck(r1, r1 + 1.6, mid, q0, q1, FLOOR - 2);
     g.slopeO(r1, r1 + 1.6, mid, end - 0.02, q1, foot, FLOOR - 2);
-    const i = 0.08, rail = { kind: 'picket' as const, h: 1.0, pitch: g.hi ? 1.8 : 3, gap: 0.16, round: true, surf: RAIL, infill: PICKET };
-    g.railing([[a + i, FLOOR, 0.1], [a + i, FLOOR, DECK - i], [c - sw, FLOOR, DECK - i]], rail);
-    g.railing([[b - i, FLOOR, 0.1], [b - i, FLOOR, q0 + i], [r1 + 1.6 - i, mid, q0 + i], [r1 + 1.6 - i, mid, q1], [r1 + 1.6 - i, end, foot]], rail);
-    g.railing([[c + sw, FLOOR, DECK - i], [b - i, FLOOR, DECK - i], [b - i, FLOOR, q1 - i], [r1 + i, mid, q1 - i], [r1 + i, end, foot]], rail);
-    if (g.hi) {
-      const grip = { surf: RAIL, h: 0.86, wall: -0.08, ext: 0.15, pitch: 1.8 };
-      g.handrail([[b + 0.1, FLOOR - 0.004, q0 + i + 0.08], [r1 + 1.6 - i - 0.08, mid, q0 + i + 0.08], [r1 + 1.6 - i - 0.08, mid, q1], [r1 + 1.6 - i - 0.08, end + 0.02, foot - 0.2]], grip);
-      g.handrail([[r1 + i + 0.08, end + 0.02, foot - 0.2], [r1 + i + 0.08, mid, q1 - i - 0.08], [b + 0.1, FLOOR - 0.004, q1 - i - 0.08]], grip);
-    }
-    for (const x of [c - sw + 0.05, c + sw - 0.05]) g.handrail([[x, FLOOR, DECK - i], [x, low, se + 0.34]], { surf: RAIL, fill: g.hi ? 'mid' : 'none', ends: g.hi ? ['loop', 'loop'] : ['post', 'post'], ext: 0.3 });
+    const i = 0.08, rail = { kind: 'picket' as const, h: 1.0, pitch: g.hi ? 1.8 : 3, gap: 0.18, round: true, surf: RAIL, infill: PICKET };
+    const edge = q1 - i, outer = PIER + PIER_W + 0.02, inner = PIER - PIER_W - 0.02, toe = foot - 0.06;
+    g.railing([[a + i, FLOOR, 0.1], [a + i, FLOOR, edge], [c - outer, FLOOR, edge]], rail);
+    g.railing([[c - inner, FLOOR, edge], [c - sw + 0.04, FLOOR, DECK - i]], rail);
+    g.railing([[c + sw - 0.04, FLOOR, DECK - i], [c + inner, FLOOR, edge]], rail);
+    g.railing([[b - i, FLOOR, 0.1], [b - i, FLOOR, q0 + i], [r1, mid, q0 + i], [r1 + 1.6 - i, mid, q0 + i], [r1 + 1.6 - i, mid, q1], [r1 + 1.6 - i, end, toe]], rail);
+    g.railing([[c + outer, FLOOR, edge], [b, FLOOR, edge], [r1 + i, mid, edge], [r1 + i, end, toe]], rail);
+    for (const x of [c - sw + 0.04, c + sw - 0.04]) g.handrail([[x, FLOOR, DECK - i], [x, low, se + 0.34]], { surf: RAIL, h: 0.985, fill: g.hi ? 'mid' : 'none', ends: ['join', g.hi ? 'loop' : 'post'], ext: [0, 0.3] });
     for (const d of [-1, 1]) bin(g, c + d * 2.3, DECK + 1.8, binY);
     g.use(C.brick);
     for (const d of [-1, 1]) {
-      const x = c + d * 2.75;
-      g.free(x - 0.4, x + 0.4, FLOOR, CEIL, DECK - 1.4, DECK - 0.7, SIDES);
-      g.mass(x - 0.25, x + 0.25, FLOOR, CEIL, 0, 1.8, SIDES);
+      const x = c + d * PIER;
+      g.free(x - PIER_W, x + PIER_W, FLOOR, ROOF, PIER_O, PIER_O + 0.65, SIDES);
+      g.mass(c + d * 2.75 - 0.25, c + d * 2.75 + 0.25, FLOOR, ROOF, 0, 1.5, SIDES);
     }
-    if (g.col) { g.solid(a - 0.3, b + 0.3, CEIL, CEIL + 0.6, 0, DECK + 0.3); return; }
-    const top = CEIL + 0.62, ca = a - 0.3, cb = b + 0.3, co = DECK + 0.3;
-    g.use(CAST).block(ca, cb, CEIL, top, 0, co, 0, 1, SIDES);
+    const ca = c - ROOF_HALF, cb = c + ROOF_HALF, co = ROOF_OUT, top = ROOF_TOP;
+    if (g.col) { g.solid(ca, cb, ROOF, top, 0, co); return; }
+    g.use(CAST).block(ca, cb, ROOF, top, 0, co, 0, 1, SIDES);
     g.lid(ca, cb, top, 0, co);
-    soffit(g, ca, cb, CEIL, co);
+    soffit(g, ca, cb, ROOF, co);
     if (g.lod > 1) return;
     g.use(paint(0x6c6a68, SURF.membrane)).lid(ca + 0.15, cb - 0.15, top + 0.01, 0, co - 0.15);
-    g.use(ALU, 0.9).wrap(ca, cb, co, [[0, top - 0.06], [0.03, top - 0.06], [0.03, top + 0.03], [0, top + 0.03]]);
+    g.use(ALU, 0.9).wrap(ca, cb, co, [[0, top - 0.04], [0.03, top - 0.04], [0.03, top + 0.02], [0, top + 0.02]]);
     if (g.hi) {
       g.use(deckSurf, 1.04);
       for (const [u, v] of [[a - 0.03, c - sw], [c + sw, b + 0.03]]) g.cube(u, v, FLOOR - 0.12, FLOOR + 0.002, DECK - 0.05, DECK + 0.03, 0.01);
       g.cube(a - 0.03, a + 0.05, FLOOR - 0.12, FLOOR + 0.002, 0, DECK - 0.05, 0.01);
+      g.cube(b - 0.05, b + 0.03, FLOOR - 0.12, FLOOR + 0.002, q1, DECK - 0.05, 0.01);
       g.use(deckSurf, 0.7);
       for (const x of [c - 1.75, c, c + 1.75]) g.lid(x - 0.008, x + 0.008, FLOOR + 0.004, 0, DECK - 0.02);
       for (const q of [1.8, 3.4]) g.lid(a + 0.02, b - 0.02, FLOOR + 0.005, q - 0.008, q + 0.008);
       g.use(CAST, 0.72);
-      g.front(ca, cb, CEIL + 0.1, CEIL + 0.115, co + 0.004);
-      for (let k = 1; k < 6; k++) { const x = ca + ((cb - ca) * k) / 6; g.front(x - 0.008, x + 0.008, CEIL + 0.02, top - 0.07, co + 0.004); }
-      for (let k = 1; k < 4; k++) { const q = (co * k) / 4; g.side(ca - 0.004, CEIL + 0.02, top - 0.07, q - 0.008, q + 0.008, -1); g.side(cb + 0.004, CEIL + 0.02, top - 0.07, q - 0.008, q + 0.008, 1); }
-      g.use(CAST, 0.95);
-      g.cube(ca, cb, CEIL - 0.08, CEIL, co - 0.3, co, 0, B | SIDES);
-      for (const x of [ca, cb - 0.3]) g.cube(x, x + 0.3, CEIL - 0.08, CEIL, 0, co - 0.3, 0, B | SIDES);
-      for (const d of [-1.4, 1.4]) for (const q of [2.2, 3.8]) downlight(g, c + d, CEIL, q);
+      for (let k = 1; k < 5; k++) { const x = ca + ((cb - ca) * k) / 5; g.front(x - 0.008, x + 0.008, ROOF + 0.02, top - 0.05, co + 0.004); }
+      for (let k = 1; k < 3; k++) { const q = (co * k) / 3; g.side(ca - 0.004, ROOF + 0.02, top - 0.05, q - 0.008, q + 0.008, -1); g.side(cb + 0.004, ROOF + 0.02, top - 0.05, q - 0.008, q + 0.008, 1); }
+      for (const d of [-1.2, 1.2]) for (const q of [1.4, 2.8]) downlight(g, c + d, ROOF, q);
     }
-    leaves(g, o, ALU, { ...SLIM, run: [g0, g1], bay: 1.0, base: 0.3, baseColor: KICK, transom: { h: CEIL - head - 0.2, lights: 4, whole: true }, closer: true, handle: 'pull' });
-    g.use(ASHLAR).block(c - 2.5, g1, CEIL - 0.1, CEIL + 0.02, 0, 0.03, 0, 1, B);
-    g.use(ASHLAR, 0.72).front(g1, c + 2.5, FLOOR, CEIL, 0.02);
-    const rows = 5, rh = (CEIL - FLOOR) / rows;
+    leaves(g, o, ALU, { ...SLIM, run: [g0, g1], bay: 1.0, base: 0.3, baseColor: KICK, closer: true, handle: 'pull' });
+    g.use(ASHLAR).block(c - 2.5, g1, head + 0.06, ROOF + 0.02, 0, 0.03, 0, 1, B);
+    g.use(ASHLAR, 0.72).front(g1, c + 2.5, FLOOR, ROOF, 0.02);
+    const rows = 4, rh = (ROOF - FLOOR) / rows;
     for (let k = 0; k < rows; k++) {
       const y0 = FLOOR + k * rh, cut = k % 2 ? px + 0.08 : g1;
       for (const [u, v] of cut > g1 ? [[g1, cut], [cut, c + 2.5]] : [[g1, c + 2.5]]) {
@@ -386,7 +383,7 @@ function entrance(C: Ctx, W: Side, o: Door) {
       Signs.lettering(Signs.frame(g.k, W.e), [{ text: 'DANIELS' }, { text: 'HALL' }, { text: '1010', size: 0.85, gap: 0.3 }], px, py, { face: 'bold', style: 'flat', h: 0.085, w: 0.58, box: 0.38, track: 0.06, lead: 1.45, color: 0xf2e6c8, o: 0.066 });
     }
     reader(g, px, FLOOR, 0.03);
-    g.k.castLight(g.W(c, CEIL - 0.7, DECK + 0.4), { color: 0xffc890, intensity: 4.5, range: 16 });
+    g.k.castLight(g.W(c, ROOF - 0.5, ROOF_OUT + 0.2), { color: 0xffc890, intensity: 4.5, range: 16 });
   }, true);
 }
 
@@ -550,7 +547,7 @@ function build(f: Lay) {
   columns(C, lW, z0 + 10 * P, 1, 2.2, 2, 3, { ledge: true, under: 0.08, w: 1.3 });
   columns(C, lE, z0, 11, P, 2, 3, { ledge: true, under: 0.08 });
   const gy0 = FLOOR + 0.15, gy1 = CEIL - 0.25;
-  for (const [w, spans] of [[lW, [[-403.6, -399.2], [-398.2, -393.6], [-392.6, -387.8], [-380.2, -377.6], [-376.6, -373.2]]], [lE, [[-403.6, -399.2], [-398.2, -393.6], [-392.6, -388], [-387, -382.4], [-381.4, -376.8], [-375.8, -372.4]]]] as [Side, number[][]][]) {
+  for (const [w, spans] of [[lW, [[-403.6, -387.8], [-380.2, -373.2]]], [lE, [[-403.6, -399.2], [-398.2, -393.6], [-392.6, -388], [-387, -382.4], [-381.4, -376.8], [-375.8, -372.4]]]] as [Side, number[][]][]) {
     const ss = spans.map(([a, b]) => w.span(a, b)).sort((p, q) => p[0] - q[0]);
     for (const [a, b] of ss) ribbon(C, w, a, b, gy0, gy1);
     for (let i = 0; i + 1 < ss.length; i++) {

@@ -108,7 +108,7 @@ export function slides(b: Pick<Building, 'kind' | 'name'>, e: Partial<Entrance>,
   return (b.kind === 'hospital' || b.kind === 'hotel') && !!e.main;
 }
 
-export interface Drawn { at: XZ; y: number;   yaw: number; width: number; height: number; leaf?: string; color?: number; leaves?: number;   hinge?: -1 | 1; recess?: number }
+export interface Drawn { at: XZ; y: number;   yaw: number; width: number; height: number; leaf?: string; color?: number; leaves?: number;   hinge?: -1 | 1; recess?: number;   id?: string;   material?: string;   offsets?: number[] }
 
 export function applySpec(d: PortalDoor, s: PortalSpec | undefined, outward = false, from?: XZ): PortalDoor {
   if (!s) return d;
@@ -164,17 +164,18 @@ export function streetDoor(b: Pick<Building, 'kind' | 'name'>, e: Entrance, y: n
   const open = leaf === 'open' || leaf === 'overhead';
   const finish: DoorFinish = (FINISHES as readonly string[]).includes(leaf) ? (leaf as DoorFinish) : open ? 'metal' : guessFinish(b, rec, t);
   const w0 = drawn?.width ?? num(rec.width) ?? (rec.main ? 1.8 : 1.1);
-  const slide = !open && slides(b, rec, t) && w0 >= 1.4;
-  const { width, leaves } = fit(slide ? Math.max(w0, 1.8) : w0, finish, slide ? 2 : drawn?.leaves);
+  const slide = !open && !drawn?.offsets && slides(b, rec, t) && w0 >= 1.4;
+  const fitted = fit(slide ? Math.max(w0, 1.8) : w0, finish, slide ? 2 : drawn?.leaves), leaves = fitted.leaves;
+  const width = drawn?.id ? w0 : fitted.width;
   const h0 = drawn?.height ?? num(rec.height) ?? 2.3;
   const d: PortalDoor = {
     at: drawn ? [drawn.at[0], drawn.at[1]] : [e.at[0], e.at[1]], y: drawn?.y ?? model?.y ?? y, yaw: yawFromDir(...(yawForward((drawn?.yaw ?? e.yaw) + Math.PI))),
-    width: open ? clamp(w0, 1.4, 3) : width, height: clamp(!drawn && !model?.height && h0 >= 2.55 && !open ? 2.2 : h0, 2.0, 3.2),
+    width: open && !drawn?.id ? clamp(w0, 1.4, 3) : width, height: drawn?.id ? h0 : clamp(!drawn && !model?.height && h0 >= 2.55 && !open ? 2.2 : h0, 2.0, 3.2),
     kind: open ? 'open' : slide ? 'sliding' : kindFor(finish, leaves), finish, leaves,
     color: drawn?.color ?? hexOf(rec.doorColor) ?? TONE[finish], hinge: drawn?.hinge ?? -1,
-    recess: drawn?.recess ?? 0, exact: !!drawn && !slide && Math.abs(drawn.width - width) < 0.15,
+    recess: drawn?.recess ?? 0, exact: !!drawn && (!slide || !!drawn.id) && Math.abs(drawn.width - width) < 0.15,
   };
-  const r = applySpec(d, spec, false, from);
+  const r = applySpec(d, drawn?.offsets ? { offsets: drawn.offsets, ...spec } : spec, false, from);
   if (r !== d && (r.kind !== d.kind || r.width !== d.width || r.height !== d.height || r.leaves !== d.leaves)) r.exact = false;
   return r;
 }

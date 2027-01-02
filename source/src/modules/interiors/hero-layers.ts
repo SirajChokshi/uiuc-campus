@@ -22,6 +22,15 @@ export interface Layered {
   night?: NightOwn;
 }
 
+export function writeFloor(data: Uint16Array, G: Plan2, f: FloorLight, i: number, n: number) {
+  const half = THREE.DataUtils.toHalfFloat, off = G.nx * G.nz * n * 4;
+  for (let k = 0; k < G.n; k++) {
+    const a = (i * G.n + k) * 4, b = a + off;
+    for (let c = 0; c < 3; c++) { data[a + c] = half(f.lamps[k * 3 + c]); data[b + c] = half(f.day[k * 3 + c]); }
+    data[a + 3] = half(f.flow[k * 2]); data[b + 3] = half(f.flow[k * 2 + 1]);
+  }
+}
+
 let serial = 0;
 export class Rig {
   readonly id = ++serial;
@@ -44,14 +53,8 @@ export class Rig {
     ({ day: this.day, sun: this.sun, depth: this.depth } = this.now);
     this.fits = shareable(floors.length);
     this.fill = T.vec3(fill * 1.03, fill, fill * 0.95);
-    const h = G.nz * floors.length, data = new Uint16Array(G.nx * h * 8), half = THREE.DataUtils.toHalfFloat;
-    floors.forEach((f, i) => {
-      for (let k = 0; k < G.n; k++) {
-        const a = (i * G.n + k) * 4, b = a + G.nx * h * 4;
-        for (let c = 0; c < 3; c++) { data[a + c] = half(f.lamps[k * 3 + c]); data[b + c] = half(f.day[k * 3 + c]); }
-        data[a + 3] = half(f.flow[k * 2]); data[b + 3] = half(f.flow[k * 2 + 1]);
-      }
-    });
+    const h = G.nz * floors.length, data = new Uint16Array(G.nx * h * 8);
+    floors.forEach((f, i) => writeFloor(data, G, f, i, floors.length));
     this.field = new THREE.DataTexture(data, G.nx, h * 2, THREE.RGBAFormat, THREE.HalfFloatType);
     this.field.magFilter = this.field.minFilter = THREE.LinearFilter;
     this.field.needsUpdate = true;

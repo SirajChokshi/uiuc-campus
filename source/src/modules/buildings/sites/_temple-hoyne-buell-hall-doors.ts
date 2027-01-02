@@ -5,6 +5,10 @@ import { edgeAB, pt2, type Door, type Edge, type MeshBuf, type P3, type Surf, ty
 export const MAIN_DOOR: XZ = [-62.05, 566.6];
 export const MAIN_W = 2.68, MAIN_H = 2.54;
 
+export const WEST_DOOR: XZ = [-97.75, 569.2], WEST_Y = 8.6;
+export const SOUTH_DOOR: XZ = [-62.55, 632.75], SOUTH_Y = 8.92;
+export const PAIR_W = 1.8, PAIR_H = 2.4;
+
 export function reseat(o: Door, at: XZ, tx: number, tz: number, y: number, w: number, h: number) {
   const reach = w / 2 + 0.3;
   const e = edgeAB([at[0] - tx * reach, at[1] - tz * reach], [at[0] + tx * reach, at[1] + tz * reach]);

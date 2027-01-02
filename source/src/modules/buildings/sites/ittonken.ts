@@ -1,7 +1,9 @@
 import { site, type KitWall, type Surf, type P3, type XZ, type KitDoor, SiteKit } from '../realism/mf-site-kit.ts';
-import { SURF, at, shade } from './_api.ts';
+import { yawFromDir } from '../../../core/geo.ts';
+import { SURF, at, pt2, shade } from './_api.ts';
 import { craftDoor, type DoorOpts } from '../realism/mf-craft-doors.ts';
-import { hideDoorLamp } from '../realism/mf-parts-core.ts';
+import { bareEntry } from '../realism/mf-craft-entry2.ts';
+import { hideDoorLamp, part } from '../realism/mf-parts-core.ts';
 import { carve } from '../realism/mf-craft-windows-core.ts';
 import { SIGN_GLOW } from '../realism/mf-craft-signs-glow.ts';
 import * as CW from '../realism/mf-craft-windows.ts';
@@ -12,7 +14,7 @@ import * as R from '../realism/mf-craft-rails.ts';
 import * as Lights from '../realism/mf-craft-lights2.ts';
 
 const SPLIT = 3.7, GREY = 0x55606b, WHITE = 0xe6e7e4, DOOR = 7.0, WINS = [2.5, 11.2, 16.2];
-const BAY0 = 3.2, BAY1 = 13.2;
+const BAY0 = 3.2, BAY1 = 13.2, BAY_DEPTH = 1.7, BAY_DOOR = 1.6;
 const pick = (k: SiteKit, hi: string, lo: string) => (deep(k) && k.close ? hi : lo);
 
 function kanji(w: KitWall, ch: string, x: number, y: number, h: number, color: number, o: number) {
@@ -93,6 +95,10 @@ function clad(k: SiteKit, w: KitWall, a: number, b: number, holes: Hole[], fine:
   if (k.lod === 2) { if (grey) w.face(paint(GREY), [a, b, SPLIT, T], 0.03, OVER); return; }
   const near = fine ? 13 : -1, cut = Math.min(b, Math.max(a, near));
   const band = (c: Surf, y0: number, y1: number) => { if (cut > a) crag(k, w, c, a, cut, y0, y1, holes, true); if (b > cut) crag(k, w, c, cut, b, y0, y1, holes, false); };
+  if (grey && shell(k)) {
+    const B = k.raw.model.base, top = T - 0.26, ys = [SPLIT, ...holes.map((h) => h[3]).filter((y) => y > SPLIT && y < top), top].sort((p, q) => p - q);
+    for (let i = 0; i < ys.length - 1; i++) for (const [p, q] of clearOf(a, b, ys[i], ys[i + 1], holes)) carve(k.raw.m, w.raw.e, { s0: p, s1: q, y0: ys[i] + B, y1: ys[i + 1] + B }, -0.005, 0.005);
+  }
   band(rw, -0.3, 1.1);
   smooth(k, w, sw, a, b, 1.1, 3.1, holes, fine);
   band(rw, 3.1, SPLIT);
@@ -144,15 +150,16 @@ function signboard(k: SiteKit, w: KitWall, x0: number, y: number) {
   if (k.lod === 2) { w.face(paint(0xeeeeee), [tx, tx + tw, y - 0.1, y + 0.7], 0.1, OVER); return; }
   Signs.lettering(w, 'Ittonken', tx + tw / 2, y + 0.35, { ...opt, style: 'channel', color: 0xffffff, side: 0x1b1d22, depth: 0.14, gap: 0.03, lit: true, o: 0.04, on: GREY, over: true });
   const bar = pill(tx - 0.05, tx + tw, y - 0.62, y - 0.2);
-  w.face(dark, pill(tx - 0.08, tx + tw + 0.03, y - 0.65, y - 0.17), 0.14, { depth: 0.12, over: true });
-  Signs.shape(w, bar, { color: 0xf4f4f2, o: deep(k) ? 0.146 : 0.17, lit: true, over: true });
-  const b = art(k, w, deep(k) ? 0.152 : 0.2);
+  const back = shell(k) ? 0.1 : 0.14, face = deep(k) ? (shell(k) ? 0.155 : 0.146) : 0.17;
+  w.face(dark, pill(tx - 0.08, tx + tw + 0.03, y - 0.65, y - 0.17), back, { depth: shell(k) ? 0.08 : 0.12, over: true });
+  Signs.shape(w, bar, { color: 0xf4f4f2, o: face, lit: true, over: true });
+  const b = art(k, w, deep(k) ? (shell(k) ? 0.185 : 0.152) : 0.2);
   b.text('RAMEN . BBQ . STIR-FRY', tx + 1.25 + (tw - 1.45) / 2, y - 0.41, { face: 'bold', w: tw - 1.5, h: 0.22, color: 0x1b1d22, keep: 0.15 });
   if (k.close) [...'一豚軒'].forEach((ch, i) => kanji(w, ch, tx + 0.35 + i * 0.32, y - 0.41, 0.29, 0x1b1d22, b.o));
   const cx = x0 + 0.95, cy = y + 0.05;
-  emblem(k, w, EMB_B, cx, cy, 0.14);
-  if (deep(k)) returns(k, w, EMB_S, cx, cy, 0.03, 0.14, 0x1b1d22);
-  emblem(k, w, pick(k, EMB, EMB_M), cx, cy, deep(k) ? 0.146 : 0.18, true);
+  emblem(k, w, EMB_B, cx, cy, back);
+  if (deep(k)) returns(k, w, EMB_S, cx, cy, 0.03, back, 0x1b1d22);
+  emblem(k, w, pick(k, EMB, EMB_M), cx, cy, deep(k) ? face : 0.18, true);
 }
 
 function canopy(k: SiteKit, w: KitWall, c: number) {
@@ -209,12 +216,28 @@ function hoodOver(k: SiteKit, w: KitWall, c: number, side: number) {
 
 function bay(k: SiteKit, e: KitWall, door?: KitDoor) {
   const P2 = (u: number, o: number): XZ => { const p = e.at(u, 0, o); return [p[0], p[2]]; };
-  const A = BAY0, B = BAY1, D = 1.7, CH = 1.1, SILL = 0.8, HEAD = 2.95, TOP = 6.5;
+  const A = BAY0, B = BAY1, D = BAY_DEPTH, CH = 1.1, SILL = 0.8, HEAD = 2.95, TOP = 6.5;
   const ring: [number, number][] = [[A, 0], [A + CH, D], [B - CH, D], [B, 0]];
   const rw = k.surf('split_face_block', '#d6d7d4'), fr = paint(0xe4e6e6), sh = paint(0x34363a, SURF.shingle), trim = paint(0xd8dadb);
-  const gap: [number, number] | null = door ? [door.s - 0.8, door.s + 0.8] : null;
+  const gap: [number, number] | null = door ? [door.s - BAY_DOOR / 2, door.s + BAY_DOOR / 2] : null;
   const base = (r: [number, number][]) => k.prism(rw, r.map(([u, o]) => P2(u, o)), -0.8, SILL, { solid: true, over: true });
   if (gap) { base([ring[0], ring[1], [gap[0], D], [gap[0], 0]]); base([[gap[1], 0], [gap[1], D], ring[2], ring[3]]); } else base(ring);
+  if (gap && door) {
+    const [a, b] = gap, top = door.floor, land = 0.45, run = 0.9, flare = 0.5, c = paint(0xa9a59c, SURF.concrete);
+    const foot = Math.min(top - 0.02, ground(k, e, door.s, D + run) - 0.02), low = Math.min(foot, ground(k, e, door.s, D) - 0.03), l = D + land, end = D + run;
+    const flares: [P3[], P3][] = [[a, -1], [b, 1]].flatMap(([u, sg]): [P3[], P3][] => {
+      const v = u + sg * flare;
+      return [[[[u, top, D], [u, top, l], [v, low, l], [v, low, D]], [sg * 0.3, 1, 0]], [[[u, top, l], [u, foot, end], [v, low, end], [v, low, l]], [sg * 0.3, 1, 0.1]]];
+    });
+    part(e, [a - flare, b + flare, low - 0.6, HEAD, 0, end], OVER, (g) => {
+      if (k.lod === 2) return;
+      g.use(c).cheek([[0, low - 0.6], [end, low - 0.6], [end, foot], [l, top], [0, top]], a, b);
+      for (const [q, n] of flares) g.face(q, n);
+    }, (g) => {
+      g.solid(a, b, low - 0.6, HEAD, 0, D + 0.1); g.solid(a, b, low - 0.6, top, D + 0.1, l); g.ramp(a, b, top, foot, l, end);
+      for (const [q, n] of flares) g.face(q, n);
+    });
+  }
   for (let i = 0; i < 3; i++) {
     const f = span(e, P2(...ring[i]), P2(...ring[i + 1])), L = f.length, x0 = ring[i][0];
     const runs: [number, number][] = gap && i === 1 ? [[0, gap[0] - x0], [gap[1] - x0, L]] : [[0, L]];
@@ -251,6 +274,16 @@ export default site({
   id: 'osm:way/546424241',
   far: true,
   noPosters: true,
+  arrange(_, m) {
+
+    for (const o of m.doors ?? []) {
+      if (o.wall.e.nx <= 0.9) continue;
+      const e = o.wall.e;
+      o.seat = BAY_DEPTH;
+      bareEntry(m, o);
+      o.declared = { at: pt2(e, o.s, BAY_DEPTH + 0.1), y: o.ground + o.rise, yaw: yawFromDir(e.nx, e.nz), width: BAY_DOOR, height: o.h, leaf: o.leaf, color: o.color, leaves: 2, hinge: -1 };
+    }
+  },
   build(k) {
     const e0 = k.wall('E'), n0 = k.wall('N'), w0 = k.wall('W'), s0 = k.wall('S');
     if (!e0 || !n0 || !w0 || !s0) return;
@@ -279,8 +312,9 @@ export default site({
       if (!deep(k)) return;
       if (fit) {
         if (k.close) emblem(k, n, POST, d.s, F, fit.glass + 0.004);
-        n.face(paint(0x14161c), [d.s + 0.28, d.s + 0.72, F + 1.5, F + 1.7], fit.glass + 0.004, OVER);
-        emblem(k, n, OPEN, d.s + 0.5, F + 1.6, fit.glass + 0.01, true);
+        const off = shell(k) ? 0.016 : 0.004;
+        n.face(paint(0x14161c), [d.s + 0.28, d.s + 0.72, F + 1.5, F + 1.7], fit.glass + off, OVER);
+        emblem(k, n, OPEN, d.s + 0.5, F + 1.6, fit.glass + off + (shell(k) ? 0.016 : 0.006), true);
         for (const sg of [-1, 1]) {
           const u = d.s + sg * 0.11, iron = paint(0x262628);
           n.box(iron, u - 0.016, u + 0.016, F + 0.8, F + 1.4, fit.glass + 0.07, fit.glass + 0.1, OVER);
@@ -456,6 +490,7 @@ function plane(w: KitWall, d = 0): KitWall {
   return Object.assign(Object.create(Object.getPrototypeOf(w)) as KitWall, w, { raw: { ...w.raw, e: { ...e, a: mv(e.a), b: mv(e.b) } }, keep: [], storefronts: [] });
 }
 const deep = (k: SiteKit) => k.lod === 0 && k.fine;
+const shell = (k: SiteKit) => k.lod === 0 && !k.close && !k.raw.col;
 function open(k: SiteKit, w: KitWall, s0: number, s1: number, y0: number, y1: number, reach = 0.2) {
   if (!deep(k) || k.raw.col) return;
   const B = k.raw.model.base;

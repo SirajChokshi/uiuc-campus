@@ -7,6 +7,7 @@ export const FLOOR = 0.05, SILL = 0.6, HEAD = 2.4, REVEAL = 0.22, FALL = 0.03;
 export const WIN_W = 3.8, WIN_AT = 4.35;
 export const ENTRY_HALF = 1.35, DEPTH = 0.95, MOUTH = 2.52;
 const DOOR_H = 2.15, PIER_HALF = 0.27, PIER_OUT = 0.14;
+export const LEAF_W = ENTRY_HALF - PIER_HALF, LEAF_AT = PIER_HALF + LEAF_W / 2;
 export const AWN_LO = 2.6, AWN_HI = 3.42, AWN_OUT = 0.85;
 export const COURSE = 0.18, COURSE_OUT = 0.06, UP_REVEAL = 0.2, ARRIS = 0.012, UP_ARRIS = 0.01;
 

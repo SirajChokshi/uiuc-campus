@@ -2,6 +2,7 @@ import { fitOf } from '../fixes/foellinger-kit.ts';
 import { AED, pavilion, platform, PORCH, portico, surround, type Look } from './_clark-hall-front.ts';
 import { arc, box, DARK, Fr, FRAME, frameAt, front, GRANITE, lantern, mid, PIPE, poly, rail, rel, ribbon, slab, tone, WHITE, WHITE_DIM, type Pen, type Q } from './_clark-hall-kit.ts';
 import * as G from './_clark-hall-plan.ts';
+import { declareExits } from './_declared-doors.ts';
 import { MODE, ROOM, SURF, TRIM, type City, type Door, type MassSite, type Model, type Site, type Wall, type Win } from './_api.ts';
 
 const { C } = G;
@@ -143,6 +144,8 @@ function arrange(city: City, m: Model) {
   const glass = (k: MassSite, F: Fr) => (a: number, c: number, h0: number, h1: number, o: number) => k.pane(F.e, F.s0 + a, F.s0 + c, base + h0, base + h1, o, lit.win);
   for (const { o, F, fl, g } of doors) {
     if (o.main) {
+      const e = o.wall.e;
+      declareExits(m, [{ id: 'front', at: o.src.at, off: 0.17, leaves: 1, color: WHITE.c, hinge: e.nz * e.tx - e.nx * e.tz > 0 ? 1 : -1 }]);
       B.draws.push((P, k) => { platform(P, F, fl, g); portico(P, F, fl, o.w, o.h, glass(k, F)); });
       B.solids.push((P) => {
         platform(P, F, fl, g, true);

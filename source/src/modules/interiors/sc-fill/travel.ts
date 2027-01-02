@@ -22,8 +22,11 @@ import { noteBack } from '../hero-survey.ts';
 import { floorLabel, type PLink, type Plan } from '../plan.ts';
 import { askClosed } from './close.ts';
 import { askDoors, backDoor, cameFrom, type Wanted } from './doors.ts';
+import { signLeads } from './signed.ts';
 import { askMore, isShaped, keptCore, keptLanding } from './keep.ts';
+import { numberIn } from './names.ts';
 import { markFloors } from './look.ts';
+import { neighbours, once } from './once.ts';
 import { fillOf, floorOf, genLevel, type Fill } from './spec.ts';
 
 interface Hosted { spec: HeroSpec; broken: boolean }
@@ -34,6 +37,7 @@ interface Ride { kind: PLink['kind']; at: XZ }
 
 const NEAR = 25;
 const TWIN = 12;
+const BESIDE = 5;
 
 const sites = new WeakMap<InteriorLayout, Site>();
 const repeats = new WeakMap<PLink, { up: boolean; down: boolean }>();
@@ -54,7 +58,7 @@ export function fillLayout(L: InteriorLayout, hosts: readonly Hosted[]) {
       if (c.kind) { r.kind = c.kind; delete r.furnishingSet; delete r.furnishings; delete r.furniture; delete r.space; delete r.finish; delete r.floorMaterial; delete r.wallMaterial; delete r.wallColor; delete r.ceilingMaterial; }
       if (c.name) {
         r.name = c.name;
-        const n = /^(\d{2,4}[A-Z]?)\b/.exec(c.name)?.[1];
+        const n = /^(\d{2,4}[A-Z]?)\b/.exec(c.name)?.[1] ?? numberIn(c.name);
         if (r.number && n) r.number = n;
       }
     }
@@ -62,7 +66,7 @@ export function fillLayout(L: InteriorLayout, hosts: readonly Hosted[]) {
   const S: Site = { h, spec: h.spec, fill, open, ways: h.spec.hops.filter((k) => k.leave && open.has(k.to.level)), shared: !!fittingOf(h.spec)?.only, visiting: false };
   sites.set(L, S);
   markFloors(L, fill);
-  askClosed(L, open, new Set(fill.rooms.filter((c) => c.close).map((c) => c.id)), S.ways.map((k) => ({ level: k.to.level, at: k.to.at })));
+  askClosed(L, open, new Set(fill.rooms.filter((c) => c.close).map((c) => c.id)), S.ways.map((k) => ({ level: k.to.level, at: k.to.at, kind: k.kind })));
   if (fill.more) askMore(L, h.spec.id, fill.more, S.ways, (k) => climbs(S.spec, k));
   askDoors(L, (P) => {
     if (!open.has(P.floor.level) || isShaped(P)) return [];
@@ -190,6 +194,21 @@ export function stairStops(stops: readonly Stop[], from: number, up: boolean, do
   return { up: up || u?.back || (!d && !down) ? u : undefined, down: down || d?.back || (!u && !up) ? d : undefined };
 }
 
+export function aimFill(L: InteriorLayout, P: Plan) {
+  const S = siteOf(L), from = P.floor.level;
+  if (!S || S.shared || !S.open.has(from)) return;
+  const to = new Map<PLink, { up?: string; down?: string }>();
+  for (const l of P.links) {
+    const stops = stopsFrom(S, L, from, { kind: l.kind, at: P.frame.toWorld(l.at[0], l.at[1]) }, never);
+    const u = stops.find((s) => s.level > from), d = stops.findLast((s) => s.level < from);
+    const s = l.kind === 'elevator' ? { up: u, down: d } : stairStops(stops, from, l.up, l.down);
+    if (!s.up && !s.down) continue;
+    l.up = !!s.up; l.down = !!s.down;
+    to.set(l, { up: s.up?.label, down: s.down?.label });
+  }
+  signLeads(P, to, new Set(L.floors.map((f) => f.level).filter((n) => !S.open.has(n))));
+}
+
 export interface Travel<H> {
   add(q: Interaction): () => void;
   on(): boolean;
@@ -197,6 +216,7 @@ export interface Travel<H> {
   ride(level: number, link: Ride): void;
   back(h: H, to: Place, sound: string): void;
   here: XZ;
+  now?: () => XZ;
 }
 
 const sound = (kind: string) => (kind === 'elevator' ? 'elevator_ding' : 'door_metal');
@@ -205,13 +225,16 @@ export const governsFill = (l: Live) => !!on(l.R.L, l.plan.floor.level);
 
 interface Home { way: HeroHop; to: Place; label: string }
 
-function wireFill<H extends Hosted>(S: Site<H>, l: Live, T: Travel<H>, homes: Map<PLink, Home>) {
+const sides = <H extends Hosted>(T: Travel<H>) => ({ stairs: neighbours(T.now ?? (() => T.here), BESIDE), elevator: neighbours(T.now ?? (() => T.here), BESIDE) });
+
+function wireFill<H extends Hosted>(S: Site<H>, l: Live, T: Travel<H>, homes: Map<PLink, Home>, beside = sides(T)) {
   const P = l.plan, from = P.floor.level, W = (p: XZ) => { const [x, z] = P.frame.toWorld(p[0], p[1]); return { x, y: l.y, z }; };
   const walks = S.ways.filter((k) => k.to.level === from && wellFor(P.floor, k));
   for (const k of P.links) {
     const link: Ride = { kind: k.kind, at: P.frame.toWorld(k.at[0], k.at[1]) }, home = homes.get(k);
     const go = (s: Stop) => () => (s.back ? T.back(S.h, s.back, sound(k.kind)) : T.ride(s.level, link));
-    const offer = linkPrompts(P, k, l.y, T), at = W(k.spot);
+    const one = once(T.add, T.now ?? (() => T.here), (to) => linkPrompts(P, k, l.y, to)), at = W(k.spot);
+    const offer = (q: Interaction) => one(beside[k.kind === 'elevator' ? 'elevator' : 'stairs'](k, q));
     const back = (radius: number, action: Interaction['action']) => home && l.off.push(offer({ label: home.label, at, radius, priority: 1, action, enabled: T.on, run: () => T.back(S.h, home.to, sound(k.kind)) }));
     if (k.kind === 'elevator' && T.menu) {
       const stops = stopsFrom(S, l.R.L, from, link);
@@ -269,34 +292,48 @@ export function fillReturns<H extends Hosted>(l: Live, landed: HeroHop | undefin
   if (!S) return false;
   const P = l.plan, level = P.floor.level, spots: XZ[] = [], wells: XZ[] = [];
   const note = (at: XZ, label: string, to: Place) => noteBack(l.info.survey, S.h as never, { at, radius: 2.3, label, to });
+  const beside = sides(T);
   const offer = (k: HeroHop, at: XZ, well = false) => {
     if (!well && !coreDoor(k) && spots.some((o) => gap(o, at) < 3)) at = P.frame.toWorld(...aside(P, P.frame.toLocal(...at), spots.map((o) => P.frame.toLocal(...o)), k.label));
     (well ? wells : spots).push(at);
     const to = backThrough(k), label = returnLabel(S.h.spec, entry, k, to, level);
     note(at, label, to);
-    l.off.push(T.add({ label, at: { x: at[0], y: l.y, z: at[1] }, radius: 2.3, priority: 1, enabled: () => T.on() && !isWalking(k), run: () => T.back(S.h, to, sound(k.kind)) }));
+    l.off.push(T.add(beside[k.kind === 'elevator' ? 'elevator' : 'stairs'](k, { label, at: { x: at[0], y: l.y, z: at[1] }, radius: 2.3, priority: 1, enabled: () => T.on() && !isWalking(k), run: () => T.back(S.h, to, sound(k.kind)) })));
   };
-  const homes = new Map<PLink, Home>();
+  const homes = new Map<PLink, Home>(), backs: { at: XZ; label: string; c: number; to: Place }[] = [];
+  const again = (label: string, at: XZ, c: number, to: Place) => backs.some((b) => b.label === label && gap(b.at, at) < BESIDE && b.to.level === to.level && gap(b.to.at, to.at) < BESIDE && !!P.flood([b.c])[c]);
   const mine = S.ways.filter((k) => k.to.level === level).sort((a, b) => +!!coreDoor(b) - +!!coreDoor(a) || +(b === landed) - +(a === landed));
   for (const k of mine) {
     const core = coreStand(P, k);
-    if (core) { offer(k, P.frame.toWorld(...core), !!wellFor(P.floor, k)); continue; }
+    if (core) {
+      const at = P.frame.toWorld(...core), to = backThrough(k);
+      backs.push({ at, label: returnLabel(S.h.spec, entry, k, to, level), c: P.grid.idx(core[0], core[1]), to });
+      offer(k, at, !!wellFor(P.floor, k)); continue;
+    }
     const w = wellFor(P.floor, k);
     if (w) { offer(k, standOf(w), true); continue; }
     const c = coreFor(P, k, S.spec), ride = c && { kind: c.kind, at: P.frame.toWorld(c.at[0], c.at[1]) };
     const stop = ride && stopsFrom(S, l.R.L, level, ride, never).find((s) => s.level === genLevel(S.fill, k.at.level));
     if (c && stop?.back) {
       if (homes.has(c)) continue;
-      const a = arrival(P, c).at, to = backThrough(k), label = returnLabel(S.h.spec, entry, k, to, level);
+      const a = arrival(P, c).at, to = backThrough(k), label = returnLabel(S.h.spec, entry, k, to, level), stand = P.frame.toWorld(a[0], a[1]);
+      const cell = P.grid.idx(a[0], a[1]);
+      if (again(label, stand, cell, to)) continue;
+      backs.push({ at: stand, label, c: cell, to });
       homes.set(c, { way: k, to, label });
       note(P.frame.toWorld(a[0], a[1]), label, to);
       continue;
     }
     const d = keptLanding(P, k) ?? backDoor(P, k), q = P.frame.toLocal(k.to.at[0], k.to.at[1]), s = d?.at ?? (k === landed ? undefined : P.spotAt(q[0], q[1], 40));
     const at = s ? P.frame.toWorld(s[0], s[1]) : k === landed ? T.here : undefined;
-    if (at) offer(k, at);
+    if (!at) continue;
+    const to = backThrough(k), label = returnLabel(S.h.spec, entry, k, to, level);
+    const q2 = P.frame.toLocal(at[0], at[1]), cell = P.grid.idx(q2[0], q2[1]);
+    if (again(label, at, cell, to)) continue;
+    backs.push({ at, label, c: cell, to });
+    offer(k, at);
   }
-  wireFill(S, l, T, homes);
+  wireFill(S, l, T, homes, beside);
   if (!homes.size && !spots.length && !wells.length && S.ways[0]) {
     const k = S.ways[0], q = P.frame.toLocal(k.to.at[0], k.to.at[1]);
     const s = backSpot(P, k, P.links[0]?.spot ?? P.spotAt(q[0], q[1], 60) ?? P.pt(Math.max(0, P.root)), false);

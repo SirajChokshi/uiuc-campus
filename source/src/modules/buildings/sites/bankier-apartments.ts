@@ -5,7 +5,7 @@ import { L, R } from '../realism/mf-parts-core.ts';
 import { site, type SiteKit } from '../realism/mf-site-kit.ts';
 import { FIN } from '../realism/roofwork-kit.ts';
 import { MODE, SURF, at, cloneStyle, material, shade, type Detail, type Edge, type MassSite, type P3, type Wall } from './_api.ts';
-import { ARRIS, DEPTH, ENTRY_HALF, FALL, FLOOR, HEAD, MOUTH, SILL, UP_ARRIS, WIN_AT, WIN_W, awning, courses, entry, plate, sashWindow, shopWindow } from './_bankier-apartments-front.ts';
+import { ARRIS, DEPTH, ENTRY_HALF, FALL, FLOOR, HEAD, LEAF_AT, LEAF_W, MOUTH, SILL, UP_ARRIS, WIN_AT, WIN_W, awning, courses, entry, plate, sashWindow, shopWindow } from './_bankier-apartments-front.ts';
 import { BAYS, WALL_DORMERS, WEST_HALF, backWindow, boards, dormer, downspout, type Back, type Dormer } from './_bankier-apartments-house.ts';
 import { GASKET, GRAIN, IRON, Pen, WHITE, colorAt, drop, laid, sf } from './_bankier-apartments-pen.ts';
 import { SHINGLE, cap, caps, normalOf, shingles } from './_bankier-apartments-roof.ts';
@@ -196,7 +196,8 @@ export default site({
     ];
     Object.assign(recess, { s0: c - ENTRY_HALF - 0.02, s1: c + ENTRY_HALF + 0.02, y1: Y + MOUTH + ARRIS + 0.04, depth: -DEPTH - 0.15 });
     recess.holes = [{ s0: recess.s0 - 1, s1: recess.s1 + 1, y0: -1e4, y1: 1e4 }];
-    for (const o of model.doors ?? []) if (o.wall === w) Object.assign(o, { s: c, kind: 'store', seat: -DEPTH - 0.7, rise: FLOOR });
+
+    for (const o of model.doors ?? []) if (o.wall === w) Object.assign(o, { s: c + LEAF_AT, w: LEAF_W, kind: 'store', seat: -DEPTH - 0.7, rise: FLOOR });
 
     const hi2 = model.masses.findIndex((q) => q.part === 1), h = model.detail![hi2];
     if (!h) return;

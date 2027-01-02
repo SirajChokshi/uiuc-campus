@@ -466,9 +466,29 @@ function blind(p: Pen, host: CW.Host, s0: number, s1: number, y0: number, y1: nu
   CW.fineBlind(host, { s0, s1, y0, y1 }, { drop: Math.min(1, drop), surf: BLINDS[tone % BLINDS.length], o: 0.008 - depth });
 }
 
+function westJoint(A: Arranger) {
+  const Y = A.m.base, w = -233.45, e = -233.25, front = -320.18, rear = -361.4, step = -337.9, foot = Y - 1;
+  const high = Y + CROWN, low = 4.1;
+  A.out.draws.push((k) => {
+    const b = k.m, across = (z: number, y1: number, d: number) => b.faceTo([[w, foot, z], [e, foot, z], [e, y1, z], [w, y1, z]], 0, 0, d);
+    const top = (z0: number, z1: number, y: number) => b.faceTo([[w, y, z0], [e, y, z0], [e, y, z1], [w, y, z1]], 0, 1, 0);
+    b.paint(BRICK, 0, Y);
+    across(front, Y + FRIEZE, 1);
+    b.paint(STONE, 0, Y);
+    b.faceTo([[w, Y + FRIEZE, front], [e, Y + FRIEZE, front], [e, high, front], [w, high, front]], 0, 0, 1);
+    b.paint(dim(SIDE, 0.9), 0, Y);
+    across(rear, low, -1);
+    across(step, high, -1);
+    top(front, step, high);
+    top(step, rear, low);
+  });
+  A.out.solids.push((_p, k) => k.m.faceTo([[w, foot, front], [e, foot, front], [e, high, front], [w, high, front]], 0, 0, 1));
+}
+
 const officeWindow = (reveal: Surf): CW.WindowOpts => ({ mount: 'open', frame: FRAME, frameW: 0.06, mullion: 0.07, depth: 0.16, sill: false, reveal, glass: GLASS, lit: 0.6, lights: [0, 1].map(() => ({ stack: [{ kind: 'fixed' as const }, { kind: 'fixed' as const }], bar: 0.07 })) });
 
 function podium(A: Arranger, d: Detail) {
+  westJoint(A);
   const office = (w: number, n = 2) => A.glaze({ w, h: HEAD - SILL, sill: 0.2, floorH: HEAD - SILL + 0.4, cols: n, rows: 2, frame: FRAME, frameW: 0.065, recess: 0.16, room: ROOM.office, lit: 0.45, base: A.m.base, trim: STONE.c });
 
   for (const w of d.walls) {
@@ -911,19 +931,22 @@ function storeyLines(p: Pen, s0: number, s1: number, wall: Surf, y: number) {
 
 function eastReturn(p: Pen) {
   const L = p.e.len, a = 3.6, d = 0.45, lo = GYMTOP - 0.1, Y = p.Y;
-  if (p.lod > 1) return;
-  const sec = ENTAB.slice(0, -1).map(([o, y]): XZ => [o ? o + d : 0, y + (o ? 0.03 : 0)]);
-  sec.push([0, CTOP + 0.13]);
-  if (!p.fine) { p.use(BAY).box(a, L, lo, BED, 0, d, 14); p.mould(a - 0.14, L, sec); return; }
   const cuts: number[] = [];
   for (let r = 2; r < ROWS; r++) cuts.push(Y + REVEAL + r * FL);
+  const corner = () => {
+    p.on(FIELD); post(p.f, a - 0.8, a, Y + lo, Y + BED, 0.012, 1, 0.88, 1, 0.6);
+    for (const c of cuts) joint(p.f, 0.02, a, c, 0.02);
+  };
+  if (p.lod > 1) { p.use(BAY).box(a, L, lo, CTOP + 0.1, 0, d, 14); corner(); return; }
+  const sec = ENTAB.slice(0, -1).map(([o, y]): XZ => [o ? o + d : 0, y + (o ? 0.03 : 0)]);
+  sec.push([0, CTOP + 0.13]);
+  if (!p.fine) { p.use(BAY).box(a, L, lo, BED, 0, d, 14); p.mould(a - 0.14, L, sec); corner(); return; }
   const f = p.on(BAY);
   f.o0 = d;
   panelled(f, a, L, Y + lo, Y + BED + 0.04, cuts, 77);
   f.o0 = 0;
   slope(f, [a, Y + lo, d], [a, Y + BED + 0.04, d], [a, Y + BED + 0.04, 0], [a, Y + lo, 0], -1, 0, 0, 0.98, 0.9, 1, 0.7);
-  p.on(FIELD); post(f, a - 0.8, a, Y + lo, Y + BED, 0.012, 1, 0.88, 1, 0.6);
-  for (const c of cuts) joint(f, 0.02, a, c, 0.02);
+  corner();
   p.on(PIER); p.run(a - 0.14, L, sec, 1);
 }
 
@@ -1103,6 +1126,57 @@ function rooftop(A: Arranger) {
   });
 }
 
+const PANEL = {
+  wall: 50.4, south: 4.4, north: 14.4, step: 8, foot: 11.45, head: 27.3,
+  shaded: { north: 12.4, top: 26.5, low: [[137, 137, 133, 129], [139, 137, 135, 129]], high: [[149, 147, 145, 183], [155, 153, 149, 183]] },
+  corner: { south: 7.2, foot: 11.4, top: 26.36, low: [[139, 137, 135, 165], [121, 119, 117, 129]], high: [[149, 149, 145, 195], [131, 131, 127, 153]] },
+  joint: [134, 133, 130, 216],
+};
+
+function shellShade(b: MeshBuf, v: number, want: number[]) {
+  const ao = Math.min(1, Math.max(0, (want[3] / 255 - 0.25) / 0.75)), gain = 0.98 * (0.55 + 0.45 * ao);
+  const lin = [0, 1, 2].map((j) => { const c = Math.min(1, want[j] / 255); return (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) / gain; });
+  const y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  for (let j = 0; j < 3; j++) b.c[v * 4 + j] = Math.round(255 * Math.min(1, Math.max(0, y + (lin[j] - y) / 0.85)) ** (1 / 2.2));
+  const k = (0.5 + 0.5 * ao) / Math.hypot(b.f[v * 10 + 3], b.f[v * 10 + 4], b.f[v * 10 + 5]);
+  for (let j = 3; j < 6; j++) b.f[v * 10 + j] *= k;
+}
+
+function shadePanel(k: MassSite) {
+  const b = k.m, { wall, south, north, step, foot, head, shaded, corner } = PANEL;
+  if (k.col || k.close || b.facade?.whole) return;
+  const unit = (t: number) => Math.min(1, Math.max(0, t));
+  const blend = (g: { low: number[][]; high: number[][] }, s: number, t: number) => g.low[0].map((_, j) => {
+    const lo = g.low[0][j] + (g.low[1][j] - g.low[0][j]) * s, hi = g.high[0][j] + (g.high[1][j] - g.high[0][j]) * s;
+    return lo + (hi - lo) * t;
+  });
+  const at = (v: number) => { const [u, n] = local([b.f[v * 10], b.f[v * 10 + 2]]); return [u, n, b.f[v * 10 + 1] - k.model.base]; };
+  const on = (v: number) => {
+    const l = Math.hypot(b.f[v * 10 + 3], b.f[v * 10 + 4], b.f[v * 10 + 5]);
+    if (b.c[v * 4 + 3] !== FIELD.s || b.f[v * 10 + 9] !== 0 || b.f[v * 10 + 3] < 0.95 * l) return false;
+    const [u, n, y] = at(v);
+    return u > wall - 0.008 && u < wall + 0.03 && n > south - 0.1 && n < north + 0.1 && y > foot - 0.2 && y < head + 0.2;
+  };
+  const bare = [FIELD.c >> 16 & 255, FIELD.c >> 8 & 255, FIELD.c & 255], walls = new Set<number>(), strips = new Set<number>(), seams = new Set<number>();
+  for (let i = 0; i + 2 < b.ni; i += 3) {
+    const vs = [b.idx[i], b.idx[i + 1], b.idx[i + 2]];
+    if (!vs.every(on)) continue;
+    const q = vs.map(at), us = q.map((c) => c[0]), ns = q.map((c) => c[1]), ys = q.map((c) => c[2]), h = Math.max(...ys) - Math.min(...ys);
+    if (Math.max(...us) < wall + 0.008) {
+      if (Math.min(...ns) > step) continue;
+      if (vs.some((v) => Math.hypot(b.f[v * 10 + 3], b.f[v * 10 + 4], b.f[v * 10 + 5]) < 0.98 || bare.some((c, j) => Math.abs(b.c[v * 4 + j] - c) > 3))) return;
+      for (const v of vs) walls.add(v);
+    } else if (Math.max(...ns) <= step + 0.05) {
+      if (h > 5) for (const v of vs) strips.add(v);
+      else if (h < 0.2) for (const v of vs) seams.add(v);
+    }
+  }
+  if (!walls.size) return;
+  for (const v of walls) { const [, n, y] = at(v); shellShade(b, v, blend(shaded, (n - south) / (shaded.north - south), (y - foot) / (shaded.top - foot))); }
+  for (const v of strips) { const [, n, y] = at(v); shellShade(b, v, blend(corner, unit((n - corner.south) / (step - corner.south)), unit((y - corner.foot) / (corner.top - corner.foot)))); }
+  for (const v of seams) shellShade(b, v, PANEL.joint);
+}
+
 const built = new WeakMap<Model, Built>();
 const pen = new Pen();
 
@@ -1132,11 +1206,13 @@ export default site({
     built.set(m, A.out);
   },
   *draw(k) {
-    if (k.index !== 0) return;
     const b = built.get(k.model);
     if (!b) return;
-    const own = new Pen();
-    for (const f of b.draws) { f(k, own); yield; }
+    if (k.index === 0) {
+      const own = new Pen();
+      for (const f of b.draws) { f(k, own); yield; }
+    }
+    if (k.mass.kind === 'upper') shadePanel(k);
   },
   collide(k) { if (k.index === 0) for (const f of built.get(k.model)?.solids ?? []) f(pen, k); },
   build() {},

@@ -1,4 +1,5 @@
 
+import { yawFromDir } from '../../../core/geo.ts';
 import { albedo } from '../fixes/brick-albedo.ts';
 import { ALL, B, L, R, T } from '../realism/facades-mesh.ts';
 import * as Signs from '../realism/mf-craft-signs.ts';
@@ -855,6 +856,7 @@ export default {
       if (W.nz > -0.99 || Math.abs(along(e, x, z) - DOOR) > 1 || Math.abs(outOf(e, x, z)) > 0.1) continue;
       o.s = along(W, ...pt2(e, DOOR));
       o.seat = -INSET - 0.7; o.rise = 0; o.ramp = false; o.shade = undefined;
+      o.declared = { id: 'alcove', at: pt2(e, DOOR, -INSET + 0.09), y: model.base + SILL, yaw: yawFromDir(e.nx, e.nz), width: 1.4, height: 2.3, leaf: 'glass', material: 'glass', color: o.color, leaves: 2, hinge: -1 };
       fitOf(o.wall).portals.push({ s0: o.s - NOOK, s1: o.s + NOOK, top: model.base + CEIL, arch: false, trim: false, vault: 0 });
     }
   },

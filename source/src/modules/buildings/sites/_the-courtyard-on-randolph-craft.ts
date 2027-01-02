@@ -1,13 +1,23 @@
 import * as CW from '../realism/mf-craft-windows.ts';
 import { FIN, poly } from '../realism/roofwork-kit.ts';
-import { SURF as S, type MeshBuf, type P3, type Surf } from './_api.ts';
-import { B, L, LAMP, R, T, paint, type Brush, type Face, type Opening, type Work } from './_the-courtyard-on-randolph-kit.ts';
+import { SURF as S, mixc, type MeshBuf, type P3, type Surf } from './_api.ts';
+import { B, L, LAMP, R, T, brush, paint, type Brush, type Face, type Opening, type Work } from './_the-courtyard-on-randolph-kit.ts';
 
 export const hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export function refit(F: Face, list: Opening[], o: (w: Opening) => CW.WindowOpts) {
   const fits = list.map((w): [Opening, CW.WindowOpts] => [w, { frame: w.win.frame, lit: w.win.lit, ...o(w) }]);
-  F.on((k) => { if (k.lod === 0) for (const [w, opts] of fits) CW.refit(CW.on(k, F.w), { s0: w.s0, s1: w.s1, y0: w.h0, y1: w.h1 }, opts); });
+  F.on((k, b) => {
+    if (k.lod === 0) { for (const [w, opts] of fits) CW.refit(CW.on(k, F.w), { s0: w.s0, s1: w.s1, y0: w.h0, y1: w.h1 }, opts); return; }
+    const g = brush(k, b, F);
+    for (const [w, opts] of fits) {
+      const lights = typeof opts.lights === 'object' ? opts.lights : [], l = lights.find((q) => typeof q === 'object' && q.blinds);
+      const drop = typeof l === 'object' ? Math.min(1, l.blinds ?? 0) : 0;
+      if (drop < 0.05) continue;
+      const top = w.h1 - 0.055, y = top - (w.h1 - w.h0 - 0.11) * drop;
+      g.use(paint(mixc(typeof opts.blindSurf === 'number' ? opts.blindSurf : 0xb8b2a2, 0x4a5258, 0.3)), 0.8).front(w.s0 + 0.055, w.s1 - 0.055, y, top, 0.02);
+    }
+  });
 }
 
 export function fence(g: Brush, a: [number, number], z: [number, number], h0: number, h1: number, look: Surf, seed: number) {
@@ -18,13 +28,17 @@ export function fence(g: Brush, a: [number, number], z: [number, number], h0: nu
     side(t0, t1, y0, y1, d, 0.9); side(t0, t1, y0, y1, -d, 0.9);
     g.q(P(t0, y1, -d), P(t1, y1, -d), P(t1, y1, d), P(t0, y1, d), [0, 1, 0]);
   };
+  if (!g.hi) {
+    g.use(look, 0.95);
+    side(0, len, h0, h1, 0.015, 0.8); side(0, len, h0, h1, -0.015, 0.8);
+    g.use(look, 1.03).q(P(0, h1, -0.07), P(len, h1, -0.07), P(len, h1, 0.07), P(0, h1, 0.07), [0, 1, 0]);
+    return;
+  }
   if (!g.close) {
     g.use(look, 0.95);
     side(0, len, h0, h1, 0.015, 0.8); side(0, len, h0, h1, -0.015, 0.8);
-    if (g.hi) {
-      const n = Math.max(1, Math.round(len / 0.7));
-      for (let i = 0; i < n; i += 2) { g.use(look, 0.88 + 0.05 * hash(seed, i)); for (const d of [0.022, -0.022]) side((i * len) / n, ((i + 1) * len) / n, h0, h1, d, 0.8); }
-    }
+    const n = Math.max(1, Math.round(len / 0.7));
+    for (let i = 0; i < n; i += 2) { g.use(look, 0.88 + 0.05 * hash(seed, i)); for (const d of [0.022, -0.022]) side((i * len) / n, ((i + 1) * len) / n, h0, h1, d, 0.8); }
   } else {
     g.use(look, 0.6); side(0, len, h0, h1, 0.002); side(0, len, h0, h1, -0.002);
     const n = Math.max(1, Math.round(len / 0.14)), w = len / n;
@@ -37,14 +51,18 @@ export function fence(g: Brush, a: [number, number], z: [number, number], h0: nu
     }
   }
   g.use(look, 1.03); slab(-0.03, len + 0.03, h1, h1 + 0.045, 0.07);
-  if (g.hi) g.q(P(-0.03, h1, -0.07), P(len + 0.03, h1, -0.07), P(len + 0.03, h1, 0.07), P(-0.03, h1, 0.07), [0, -1, 0], 0.7);
+  g.q(P(-0.03, h1, -0.07), P(len + 0.03, h1, -0.07), P(len + 0.03, h1, 0.07), P(-0.03, h1, 0.07), [0, -1, 0], 0.7);
   g.use(look, 0.97).bar(P(len, h0 - 0.2, 0), P(len, h1, 0), 0.1, 0.1);
 }
 
 export function deck(g: Brush, a: number, z: number, y: number, D: number, frame: Surf, floor: Surf, rich: boolean) {
   g.use(frame, 0.95);
-  if (!g.hi) { g.box(a, z, y - 0.24, y, 0, D, 0); return; }
-  g.box(a, z, y - 0.26, y - 0.03, D - 0.07, D, 0.006);
+  if (!g.hi) {
+    g.block(a, z, y - 0.24, y, 0, D, 0, 1, L | R | B);
+    g.use(floor).q([a, y, 0], [z, y, 0], [z, y, D], [a, y, D], [0, 1, 0]);
+    return;
+  }
+  g.box(a, z, y - 0.26, y - 0.03, D - 0.07, D, 0.006, L | R | B);
   for (const s of [a, z - 0.06]) g.box(s, s + 0.06, y - 0.24, y - 0.03, 0, D - 0.07, 0, L | R | B);
   g.use(frame, 0.78);
   g.q([a + 0.06, y - 0.03, 0], [z - 0.06, y - 0.03, 0], [z - 0.06, y - 0.03, D - 0.07], [a + 0.06, y - 0.03, D - 0.07], [0, -1, 0], 0.5, 0.6);
@@ -68,23 +86,57 @@ export function guard(g: Brush, a: [number, number], z: [number, number], h: num
   const P = (t: number, y: number): P3 => [a[0] + (z[0] - a[0]) * t, h + y, a[1] + (z[1] - a[1]) * t];
   const ns = -(z[1] - a[1]) / len, no = (z[0] - a[0]) / len;
   g.use(look);
-  if (!g.hi) {
-    for (const [y0, y1] of [[tall - 0.08, tall], [0.08, 0.14]]) for (const d of [1, -1]) g.q(P(0, y0), P(1, y0), P(1, y1), P(0, y1), [ns * d, 0, no * d]);
-  } else { g.bar(P(0, tall - 0.03), P(1, tall - 0.03), 0.13, 0.05); g.bar(P(0, 0.11), P(1, 0.11), 0.07, 0.06); }
-  const gap = !g.hi ? 0.7 : g.close || rich ? 0.17 : 0.3, n = Math.max(1, Math.round(len / gap));
-  for (let j = 0; j < n; j++) {
-    const p = P((j + 0.5) / n, 0);
-    if (g.close && rich) g.bar([p[0], h + 0.13, p[2]], [p[0], h + tall - 0.05, p[2]], Math.abs(no) > 0.5 ? 0.025 : 0.09, Math.abs(no) > 0.5 ? 0.09 : 0.025, 0.95);
-    else g.strip(p[0], h + 0.13, h + tall - 0.05, p[2], !g.hi ? 0.16 : gap > 0.2 ? 0.15 : 0.1, ns, no);
+  if (g.close) {
+    g.bar(P(0, tall - 0.03), P(1, tall - 0.03), 0.13, 0.05); g.bar(P(0, 0.11), P(1, 0.11), 0.07, 0.06);
+    const n = Math.max(1, Math.round(len / 0.17));
+    for (let j = 0; j < n; j++) {
+      const p = P((j + 0.5) / n, 0);
+      if (rich) g.bar([p[0], h + 0.13, p[2]], [p[0], h + tall - 0.05, p[2]], Math.abs(no) > 0.5 ? 0.025 : 0.09, Math.abs(no) > 0.5 ? 0.09 : 0.025, 0.95);
+      else g.strip(p[0], h + 0.13, h + tall - 0.05, p[2], 0.1, ns, no);
+    }
+    return;
   }
+  const n = Math.max(1, Math.round(len / (g.hi ? (rich ? 0.17 : 0.25) : 0.75))), w = (0.58 / n) * 0.5;
+  const sheet = (t0: number, t1: number, y0: number, y1: number) => {
+    g.q(P(t0, y0), P(t1, y0), P(t1, y1), P(t0, y1), [ns, 0, no]);
+    if (g.hi || Math.abs(ns) > 0.5) g.q(P(t0, y0), P(t1, y0), P(t1, y1), P(t0, y1), [-ns, 0, -no]);
+  };
+  if (g.hi) { g.bar(P(0, tall - 0.03), P(1, tall - 0.03), 0.13, 0.05); g.bar(P(0, 0.11), P(1, 0.11), 0.07, 0.06); }
+  else { sheet(0, 1, tall - 0.08, tall); sheet(0, 1, 0.08, 0.14); }
+  for (let j = 0; j < n; j++) { const t = (j + 0.5) / n; sheet(t - w, t + w, 0.13, tall - 0.05); }
+}
+
+export function afar(g: Brush, a: number, z: number, up: number[], D: number, look: Surf, floor: Surf, patio: number) {
+  const cheek = (s: number, k: number, y0: number, y1: number) => g.q([s, y0, 0], [s, y0, D], [s, y1, D], [s, y1, 0], [k, 0, 0]);
+
+  for (const f of up) {
+    g.use(look, 0.94).front(a, z, f - 0.24, f + 0.6, D);
+    cheek(a, -1, f - 0.24, f + 0.55);
+    cheek(z, 1, f - 0.24, f + 0.55);
+    g.use(floor).q([a, f, 0], [z, f, 0], [z, f, D], [a, f, D], [0, 1, 0]);
+  }
+  g.use(look, 0.94).front(a, z, patio - 0.1, patio + 0.6, D);
 }
 
 const CLOTH = [0x8a3b32, 0x3d5a78, 0xc9b48a, 0x5d6e4a, 0xd8d4c8, 0x6b4a6e].map((c) => paint(c));
 
-export function clutter(g: Brush, a: number, z: number, y: number, D: number, seed: number) {
+export function clutter(g: Brush, a: number, z: number, y: number, D: number, seed: number, flat = false, patio = false) {
   const r = (i: number) => hash(seed * 1.37, i * 2.9), flip = r(0) < 0.5, X = (u: number) => (flip ? z - u : a + u);
-  const box = (u: number, w: number, h0: number, h1: number, o0: number, o1: number) => g.cube(X(u) - w / 2, X(u) + w / 2, y + h0, y + h1, o0, o1, 0, L | R | T);
-  const kind = Math.floor(r(1) * 6), c = CLOTH[Math.floor(r(2) * CLOTH.length)];
+  const box = (u: number, w: number, h0: number, h1: number, o0: number, o1: number) => {
+    if (g.close) g.cube(X(u) - w / 2, X(u) + w / 2, y + h0, y + h1, o0, o1, 0, L | R | T);
+    else g.box(X(u) - w / 2, X(u) + w / 2, y + h0, y + h1, o0, o1, 0, L | R | T);
+  };
+  const drawn = Math.floor(r(1) * 6), kind = patio && drawn === 3 ? 0 : drawn, c = CLOTH[Math.floor(r(2) * CLOTH.length)];
+  if (flat || !g.hi) {
+    const W = z - a, sheet = (u: number, w: number, h: number, o: number) => g.front(X(u) - w / 2, X(u) + w / 2, y + 0.14, y + h, o);
+    if (kind === 0) { g.use(c); sheet(0.6, 0.5, 0.85, 0.5); sheet(1.4, 0.5, 0.85, 0.5); }
+    else if (kind === 1) { g.use(paint(0x3c4a5c)); sheet(0.6, 0.7, 0.72, 0.55); g.use(c); sheet(1.35, 0.6, 0.38, 0.55); }
+    else if (kind === 2) { g.use(paint(0x4d6a35, S.foliage)); sheet(0.4, 0.4, 0.74, 0.5); g.use(paint(0xd6d4cc)); sheet(1.3, 0.5, 0.85, 0.5); }
+    else if (kind === 3) return;
+    else if (kind === 4) { g.use(paint(0x2e3032)); sheet(0.7, 0.9, 1.12, 0.7); g.use(c); sheet(W - 0.7, 0.5, 0.85, 0.5); }
+    else { g.use(c); sheet(0.45, 0.36, 0.45, 0.7); sheet(1.75, 0.36, 0.45, 0.7); }
+    return;
+  }
   const chair = (u: number, o: number, look: Surf) => {
     g.use(look); box(u, 0.5, 0.38, 0.44, o, o + 0.48); box(u, 0.5, 0.44, 0.85, o, o + 0.06);
     g.use(paint(0x2c2c2c));
@@ -120,9 +172,10 @@ export function clutter(g: Brush, a: number, z: number, y: number, D: number, se
   }
 }
 
-export function lantern(g: Brush, s: number, h: number) {
+export function lantern(g: Brush, s: number, h: number, flat = false) {
+  if (flat || !g.hi) { g.use(LAMP).front(s - 0.08, s + 0.08, h - 0.13, h + 0.13, 0.18); return; }
   g.use(paint(0x2a2a2a)).box(s - 0.07, s + 0.07, h - 0.16, h + 0.16, 0, 0.04, 0);
-  g.use(LAMP).box(s - 0.08, s + 0.08, h - 0.13, h + 0.13, 0.04, 0.18, 0);
+  g.use(LAMP).box(s - 0.08, s + 0.08, h - 0.13, h + 0.13, 0.04, 0.18, 0, L | R | B);
   g.use(paint(0x2a2a2a)).box(s - 0.1, s + 0.1, h + 0.13, h + 0.17, 0.03, 0.2, 0);
 }
 
@@ -131,7 +184,7 @@ export function rakes(W: Work) {
     const list = d.roof.eaves.filter((e) => e.rake).map((e) => e.q), trim = d.style.trim;
     if (!list.length) return;
     W.on((k, b) => {
-      if (k.lod || !k.fine) return;
+      if (k.lod > 1 || !k.fine) return;
       for (const [A, Bq, C, D] of list) {
         const ox = D[0] - A[0], oz = D[2] - A[2], over = Math.hypot(ox, oz), nx = ox / over, nz = oz / over;
         const at = (p: P3, drop: number): P3 => [p[0] + nx * 0.035, p[1] - drop, p[2] + nz * 0.035];
@@ -165,4 +218,53 @@ export function condenser(g: Brush, s: number, h: number, o: number, seed: numbe
   g.use(body).cube(s - w - 0.015, s + w + 0.015, y + t, y + t + 0.05, o - w - 0.015, o + w + 0.015, 0);
   g.use(paint(0x2a2c2d)).lathe(s, o, [[w * 0.75, y + t + 0.06], [0, y + t + 0.06]], 8);
   if (g.close) { g.use(body); for (const u of [-1, 1]) for (const v of [-1, 1]) g.bar([s + u * w, y, o + v * w], [s + u * w, y + t, o + v * w], 0.06); }
+}
+
+export function joinWalls(W: Work) {
+  for (const F of W.faces) F.on((k, b) => {
+    if (k.lod < 2) return;
+    const { e } = F, f = b.f, c = b.c, idx = b.idx, wall = F.wall, E = 0.005;
+    const sOf = (v: number) => (f[v * 10] - e.a[0]) * e.tx + (f[v * 10 + 2] - e.a[1]) * e.tz;
+    const flat = (v: number) => Math.abs((f[v * 10] - e.a[0]) * e.nx + (f[v * 10 + 2] - e.a[1]) * e.nz) < E && f[v * 10 + 3] * e.nx + f[v * 10 + 5] * e.nz > 0.9;
+    const brick = (v: number) => f[v * 10 + 9] === 0 && c[v * 4 + 3] === wall.s && ((c[v * 4] << 16) | (c[v * 4 + 1] << 8) | c[v * 4 + 2]) === wall.c;
+    const quads: { i: number; v: number; s0: number; s1: number; y0: number; y1: number; brick: boolean }[] = [];
+    for (let i = 0; i + 5 < b.ni; i += 3) {
+      const v = idx[i];
+      if (idx[i + 1] !== v + 1 || idx[i + 2] !== v + 2 || idx[i + 3] !== v || idx[i + 4] !== v + 2 || idx[i + 5] !== v + 3) continue;
+      if (!flat(v) || !flat(v + 1) || !flat(v + 2) || !flat(v + 3)) continue;
+      const s0 = sOf(v), s1 = sOf(v + 1), y0 = f[v * 10 + 1], y1 = f[v * 10 + 21];
+      if (Math.abs(f[v * 10 + 11] - y0) > E || Math.abs(f[v * 10 + 31] - y1) > E || Math.abs(sOf(v + 2) - s1) > E || Math.abs(sOf(v + 3) - s0) > E) continue;
+      if (s0 < -E || s1 > e.len + E || s1 <= s0 || y1 <= y0 || y1 > F.q.y1 + E) continue;
+      quads.push({ i, v, s0, s1, y0, y1, brick: brick(v) && brick(v + 2) });
+      i += 3;
+    }
+    const base = quads.filter((q) => q.brick);
+    if (base.length < 3) return;
+    const first = base.reduce((p, q) => (q.s1 - q.s0 > p.s1 - p.s0 ? q : p)), { s0, s1 } = first;
+    const along = quads.filter((q) => q.s0 > s0 - E && q.s1 < s1 + E), y1 = Math.max(...along.map((q) => q.y1));
+    const whole = (y: number) => Math.abs(along.reduce((t, q) => t + (q.s1 - q.s0) * Math.max(0, q.y1 - Math.max(q.y0, y)), 0) - (s1 - s0) * (y1 - y)) < 0.05;
+    const y0 = [...new Set(along.map((q) => q.y0))].sort((p, q) => p - q).find(whole);
+    if (y0 === undefined) return;
+    const inside = along.filter((q) => q.y1 > y0 + E);
+    const sheet = inside.find((q) => q.brick && q.y0 > y0 - E);
+    if (!sheet) return;
+    const u = f[sheet.v * 10 + 6] - sheet.s0, w = f[sheet.v * 10 + 7] - sheet.y0;
+    const gone = new Set<number>();
+    for (const q of inside) {
+      if (!q.brick || q === sheet) continue;
+      if (q.y0 > y0 - E) { gone.add(q.i); continue; }
+      for (const v of [q.v + 2, q.v + 3]) { f[v * 10 + 1] = y0; f[v * 10 + 7] = y0 + w; }
+    }
+    [[s0, y0], [s1, y0], [s1, y1], [s0, y1]].forEach(([t, y], j) => {
+      const q = (sheet.v + j) * 10;
+      f[q] = e.a[0] + e.tx * t - e.nx * 0.08; f[q + 1] = y; f[q + 2] = e.a[1] + e.tz * t - e.nz * 0.08;
+      f[q + 6] = t + u; f[q + 7] = y + w;
+    });
+    let n = 0;
+    for (let i = 0; i < b.ni; i++) {
+      if (gone.has(i)) { i += 5; continue; }
+      idx[n++] = idx[i];
+    }
+    b.ni = n;
+  });
 }
