@@ -53,9 +53,20 @@ export function clearGuests(people: Loose) {
   for (const l of people.leaving ?? []) stopActor(l?.a);
 }
 
+const named = new WeakMap<object, { keys: string[]; left: number }>();
+
+function namedKeys(flow: object) {
+  let k = named.get(flow);
+  if (!k || k.left-- <= 0) named.set(flow, (k = { keys: Object.keys(flow).filter((q) => NAMED.test(q)), left: 60 }));
+  return k.keys;
+}
+
+export const forgetNamed = (flow: object) => { named.delete(flow); };
+
 export function clearNamed(flow: Loose) {
-  for (const [k, v] of Object.entries<Loose>(flow)) {
-    if (!NAMED.test(k) || !isSet(v)) continue;
+  for (const k of namedKeys(flow)) {
+    const v = flow[k];
+    if (!isSet(v)) continue;
     if (Array.isArray(v)) { for (const q of v.splice(0)) letGo(q); continue; }
     if (v instanceof Map || v instanceof Set) { for (const q of [...v.values()]) letGo(q); v.clear(); continue; }
     letGo(v);
@@ -63,7 +74,8 @@ export function clearNamed(flow: Loose) {
   }
 }
 
-export function clearFlow(flow: Loose) {
+export function clearFlow(flow: Loose, all = true) {
+  if (all) forgetNamed(flow);
   clearGuide(flow.outings);
   clearBuddy(flow.company);
   clearGuests(flow.people);

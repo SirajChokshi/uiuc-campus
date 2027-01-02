@@ -15,6 +15,7 @@ import { dropLook, noteLook, spareLevel } from './chain.ts';
 import { passengerExit } from './climb/carin/passenger.ts';
 import { carVariants } from './climb/carin/variants.ts';
 import { keepHands } from './climb/hands/life.ts';
+import { readIdles } from './climb/npcidle/clips.ts';
 import { bindDetail, jawShare } from './detail/bind.ts';
 import { followLegs } from './animdeform/hems.ts';
 import { lineCloth } from './animdeform/lining.ts';
@@ -22,7 +23,7 @@ import { relabel } from './animdeform/labels.ts';
 import { readHeld } from './held.ts';
 import { playerLead } from './climb/player/lead.ts';
 import { takeFit } from './lanes/mix/fitaway.ts';
-import { restoreKnees } from './climb/pose/deform/knees.ts';
+import { settleJoints as restoreKnees } from './climb/pose/deform/settled.ts';
 import { withHomeClips } from './climb/home/load.ts';
 import { jackClips } from './climb/jack/clips.ts';
 import { loadedPeople } from './hillclimb/mem-folk.ts';
@@ -49,6 +50,7 @@ import { shareMask } from './climb/player/masks.ts';
 import { dressHeroEyes } from './climb/face/hero-eyes.ts';
 import { settleFace } from './climb/shade/face-form.ts';
 import { tuneLife as tuneFace } from './climb/pose/authored.ts';
+import { tuneLife } from './climb/life/tune.ts';
 import { dressBody, type Dressing } from './spec-surface.ts';
 import { addSurface } from './surface.ts';
 import { canTint, readTint, type Tinting } from './tint.ts';
@@ -97,6 +99,7 @@ export async function loadClips(assets: Assets, rig: Rig): Promise<Clip[]> {
     const h = Humanoid.read(clone(g.scene)); if (!h) return;
     const meta = (e.extra?.clips ?? {}) as Record<string, ClipMeta>;
     const used = new Set<THREE.AnimationClip>();
+    for (const c of readIdles(h, g.animations, meta, rig)) found.set(c.name, c);
     for (const [name, names] of Object.entries(ALIASES)) {
       if (found.has(name)) continue;
       const clip = names.map((n) => g.animations.find((c) => c.name.toLowerCase() === n && !used.has(c))).find(Boolean);
@@ -411,6 +414,7 @@ export class Wardrobe {
           }).then(async (pieces) => {
             if (pieces) tuneFace(pieces[0].geometry, e.extra?.face_life);
             if (pieces && spec) await settleFace(pieces.map((q) => q.geometry));
+            if (pieces) tuneLife(pieces[0].geometry, e);
             const path = pieces && tint?.mask(level), target = pieces?.find((q) => q.material.name === tint?.material) ?? (pieces?.length === 1 ? pieces[0] : undefined);
             const tex = path && target && (await assets.texture(path));
             if (tex && target) {

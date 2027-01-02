@@ -22,7 +22,7 @@ export class Locomotion extends Footing {
   private a!: Animator;
   private table!: Float32Array;
   private setOff = new SetOff();
-  private t = 0; private broke = 0; private afoot = false; private placed = false;
+  private t = 0; protected broke = 0; private afoot = false; private placed = false;
   yielding = false; private loose = false;
   private astray = 0;
   joined = false;

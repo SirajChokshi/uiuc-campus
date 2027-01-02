@@ -1,5 +1,6 @@
 import type { XZ } from '../../../core/data.ts';
 import { allows } from '../../../core/peaceful.ts';
+import { storyHosts } from '../free-roam/arrival-hosts.ts';
 import { laterIds } from '../free-roam/kept.ts';
 import type { ActivitiesService } from '../api.ts';
 import { handOff, type Invite } from '../nhome/turns.ts';
@@ -98,7 +99,8 @@ export function storyPort(h: PackHost, chapters: readonly { id: string }[], plac
   };
 }
 
-export function linkStory(h: PackHost, chapters: readonly { id: string; host?: string; invite?: string }[], bases: readonly { stop: { name: string } }[]) {
+export function linkStory(h: PackHost, chapters: readonly { id: string; host?: string; invite?: string }[], bases: readonly { stop: { name: string }; at?: XZ; host?: XZ }[]) {
+  storyHosts(h.ctx, chapters, bases, (who) => (CAST as Record<string, { name: string }>)[who]?.name);
   try { link().port = storyPort(h, chapters, bases.map((b) => b.stop.name)) ?? undefined; } catch (e) { console.warn('[story] phone', e); link().port = undefined; }
   const port = link().port, c = port?.chapters[0];
   if (!port || !c || port.ctx !== h.ctx) return;

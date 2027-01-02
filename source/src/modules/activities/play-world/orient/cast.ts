@@ -2,6 +2,8 @@ import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { Appearance } from '../../../characters/api.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
+import { arriving } from '../../free-roam/arrival.ts';
+import { hostArrives, hostStays } from '../../free-roam/arrival-hosts.ts';
 import { hostsPack } from '../../nmission/hosts.ts';
 import { Person, type Outing } from '../../packs/explore/outing.ts';
 import { PIP } from '../../play-remix/orient/lines.ts';
@@ -54,6 +56,7 @@ export class Troupe {
   private set: QuestSet | null = null;
   private ready = false;
   private clock = 0;
+  private asks = 0; private queued = false;
   private held = new Set<Person>();
 
   constructor(h: PackHost, a: Activity, key: string, host: () => Part, mate: () => Part | null) {
@@ -130,14 +133,27 @@ export class Troupe {
       if (!names.has(n) && o.post) { o.post = null; o.gone = false; }
     }
     if (again || away(this.ctx, this.a.id) || this.h.indoors) return;
+    let comes = true;
+    if (arriving(this.ctx)) {
+      const there = want.some(([p]) => set.get<One>(p.name)) || !!this.greeters?.live.has(this.a.id);
+      if (there) hostStays(this.ctx, this.a.id);
+      else if (want.length) comes = this.arrives();
+    }
     for (const [p, i] of want) {
       const had = set.get<One>(p.name), at = this.post(i);
       if (had) { if (!had.post && !had.gone && gap(xz(had.a), at) < 70) had.post = at; continue; }
+      if (!comes) continue;
       const o = set.keep(p.name, this.entry(p, at, this.a.at, at, true));
       if (!o) continue;
       all.set(p.name, o); this.free(o);
       if (!set.held) { set.release(p.name); o.t = LINGER; }
     }
+  }
+
+  private arrives() {
+    const lead = (this.lead ??= this.host()), comes = hostArrives(this.ctx, this.a.id, this.a.at, this.post(this.greeters ? 1 : 0), lead.name);
+    this.queued = !comes; this.asks = 0.4;
+    return comes;
   }
 
   private free(o: One) {
@@ -169,14 +185,19 @@ export class Troupe {
   }
 
   tick(dt: number) {
-    if ((this.clock -= dt) > 0) return;
-    this.clock = 1;
+    const due = (this.clock -= dt) <= 0;
+    if (!due && (!this.queued || (this.asks -= dt) > 0)) return;
+    this.queued = false;
+    if (due) this.clock = 1;
     this.setup();
-    if (this.waited >= 0) this.linger();
+    if (due && this.waited >= 0) this.linger();
     if (this.h.active) return;
     let set = this.w.find(this.key);
     const d = gap(this.h.here, this.a.at);
-    if (!set && this.open()) { set = this.w.take(this.opts); this.muster(set); set.done(); }
+    if (!set && this.open()) {
+      if (arriving(this.ctx) && !this.retrying && !away(this.ctx, this.a.id) && !this.greeters?.live.has(this.a.id) && !this.arrives()) return;
+      set = this.w.take(this.opts); this.muster(set); set.done();
+    }
     else if (set && !set.held) {
       if (d < GO) this.muster(set);
       else for (const [n, o] of (set.data.all ?? []) as Map<string, One>) if (!o.out && o.post) { o.post = null; set.release(n, 'leave'); }

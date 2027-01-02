@@ -1,5 +1,6 @@
 import type { Ctx } from '../../../../core/types.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
+import { storyHostArrives } from '../../free-roam/arrival-hosts.ts';
 
 export const AWAY = 45;
 
@@ -9,11 +10,17 @@ export interface Post {
   id(a: Actor): string;
 }
 
-interface Book { posts: Post[]; until: Map<string, number> }
+interface Book { posts: Post[]; until: Map<string, number>; story?: { now(): unknown; name(id: string): string | undefined } }
 const books = new WeakMap<Ctx, Book>();
 const book = (ctx: Ctx) => { let b = books.get(ctx); if (!b) books.set(ctx, (b = { posts: [], until: new Map() })); return b; };
 
 export function away(ctx: Ctx, id: string, watched?: () => boolean) {
+  if (struck(ctx, id, watched)) return true;
+  const story = watched && books.get(ctx)?.story;
+  return !!story && !story.now() && !storyHostArrives(ctx, id, story.name(id));
+}
+
+function struck(ctx: Ctx, id: string, watched?: () => boolean) {
   const u = books.get(ctx)?.until;
   if (!u?.size) return false;
   const t = u.get(id);
@@ -34,6 +41,7 @@ export function watchHosts(ctx: Ctx, owner: object) {
 export function watchStoryHost(ctx: Ctx, now: () => { id: string; spot: readonly [number, number] } | null, name: (id: string) => string | undefined, forget: () => void) {
   const keeps = (a: Actor) => { const w = now(); return !!w && !!a.ped?.name && a.ped.name === name(w.id) && Math.hypot(a.position.x - w.spot[0], a.position.z - w.spot[1]) < 15; };
   book(ctx).posts.push({ keeps, id: () => now()?.id ?? '', release: forget });
+  book(ctx).story = { now, name };
 }
 
 export function excuse(ctx: Ctx, a: Actor, send: () => boolean) {

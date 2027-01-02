@@ -4,7 +4,11 @@ import { riseFade } from './animcrowd/rise.ts';
 import { SEATS, gaitFor, type Baked } from './anims.ts';
 import { modestOf } from './animdeform/modest.ts';
 import type { Anim, OneShotOptions } from './api.ts';
-import { Controls } from './motionfx/controls.ts';
+import { Controls, WORLD } from './motionfx/controls.ts';
+import type { PlayerSet } from './climb/motion/clips.ts';
+import { Shifts, isRecorded, shiftsFor } from './climb/idle/recorded.ts';
+import { QuietFidget } from './climb/idle/quiet.ts';
+import { PlayerStride } from './climb/motion/stride.ts';
 import { Flight } from './motionfx/air.ts';
 import type { Carry } from './animcarry/carry.ts';
 import { crossesDoor } from './animcarin/handoff.ts';
@@ -20,6 +24,7 @@ import { onGround } from './traverse/grounded.ts';
 import { carriedWeight, carryOn, givesWay, type Carried } from './animplayer/carryon.ts';
 import { floorFor } from './climb/sit/floor.ts';
 import { postureOf, resettle, shared } from './climb/sit/postures.ts';
+import { IdleTurn, hasIdles, idleClip, idlePace, idleStart, isIdleClip, isListening } from './climb/npcidle/clips.ts';
 
 const fit = (c: Baked) => (c.clip.name === 'drive' || c.clip.door || c.clip.name.startsWith('ride') ? 1 : 0);
 const inCar = (c: Baked) => c.clip.name === 'drive' || !!c.clip.door;
@@ -47,7 +52,7 @@ const rooted = (c: Baked) => c.clip.name === 'down' || !!c.clip.door || c.clip.n
 const GESTURES = new Set<string>(['wave', 'talk', 'interact', 'cheer', 'hit', 'punch', 'punch2']);
 export interface Layer { clip: Baked; at: number; row: number; w: number; rate: number; length: number; carried?: Carried }
 
-export interface ClipSet { clips: Map<string, Baked>; gaits: Baked[] }
+export interface ClipSet { clips: Map<string, Baked>; gaits: Baked[];   player?: PlayerSet }
 
 export interface GaitMix { a: Baked; b: Baked; k: number; stride: number }
 
@@ -106,19 +111,32 @@ export class Animator {
   private fidgeting = false;
   private loose = false;
   private stance: Baked | null = null;
+  private own: PlayerStride | null = null;
+  private shifts: Shifts | null = null;
+  private turns = 0; private hears = 0; private heeds = 0; private idleTurn: IdleTurn | null = null;
 
   constructor(set: ClipSet, seed: number, lively = true) {
     this.set = set; this.seed = seed; this.phase = seed; this.lively = lively;
     this.cur = this.from = this.clipFor('idle');
-    this.time = seed * 6;
+    this.time = isIdleClip(this.cur) ? idleStart(this.cur, seed, 0) : seed * 6;
     this.update(0);
   }
 
-  adopt(o: Animator, carried = true) { Object.assign(this, { ...o, scale: this.scale, fitted: this.fitted, gaits: null, layer: o.layer && { ...o.layer }, ctl: null, reverse: false, carried, cut: 0 }); }
+  adopt(o: Animator, carried = true) { Object.assign(this, { ...o, scale: this.scale, fitted: this.fitted, gaits: null, layer: o.layer && { ...o.layer }, ctl: null, own: null, shifts: null, reverse: false, carried, cut: 0 }); if (this.fidget instanceof QuietFidget) this.fidget.body = this; }
+  dropOwn() {
+    const end = this.set.player?.from ?? Infinity;
+    if (this.cur.start < end && this.from.start < end) return;
+    this.own = null; this.gaits = null;
+    if (this.cur.start >= end) {
+      if (this.cur.clip.stride) { this.cur = this.gaitNear(this.cur.clip.speed!); this.gait = this.set.gaits.indexOf(this.cur); }
+      else { this.cur = this.clipFor('idle'); this.time = 0; }
+    }
+    this.cutIn();
+  }
   flying() { return (this.flight ??= new Flight()); }
   clip(name: string) { return this.set.clips.get(name); }
   standing() { return this.clipFor('idle'); }
-  gaitNear(speed: number) { let best = this.set.gaits[0]; for (const g of this.set.gaits) if (g.clip.speed! <= speed + 0.3) best = g; return best; }
+  gaitNear(speed: number) { const G = this.own?.ladder(this.scale) ?? this.set.gaits; let best = G[0]; for (const g of G) if (g.clip.speed! <= speed + 0.3) best = g; return best; }
   get faded() { return this.from; }
   controls() { return (this.ctl ??= new Controls()); }
 
@@ -133,7 +151,7 @@ export class Animator {
       if (!rooted(c)) { this.lead = false; this.start('idle'); }
     }
     if (!c || rooted(c) || onSeat(c) || (this.lead && !this.shot)) return 0;
-    const clip = anim === 'punch' ? this.clipFor(anim) : c, { dur, loop } = clip.clip;
+    const clip = anim === 'punch' ? this.clipFor(anim) : (this.lively && idleClip(this.set.clips, anim, this.seed, this.turns)) || c, { dur, loop } = clip.clip;
     const length = opts.seconds !== undefined && opts.seconds > 0 && Number.isFinite(opts.seconds) ? Math.min(opts.seconds, 60) : dur;
     const rate = loop ? 1 : dur / length;
     const upper = opts.upper ?? (isGait(this.anim) && this.speed > 0.3 && (!!clip.clip.upper || GESTURES.has(clip.clip.name)));
@@ -157,12 +175,25 @@ export class Animator {
     this.time = 0; this.gaits = null; this.gait = -1;
   }
   private endShot(prev = this.anim) { if (this.shot) { const exit = this.clock && this.clock() === null ? this.leaves : undefined; this.clock = null; this.shot = 0; this.lead = this.fidgeting = false; this.start(prev); if (exit !== undefined && this.gaits) this.phase = exit; } }
-  enliven() { this.fidget ??= new Fidget(this.seed, !this.lively); }
+  enliven() { this.fidget ??= this.lively ? new Fidget(this.seed, false) : new QuietFidget(this.seed, this); }
+  get breakDue() { return this.fidget && !this.ctl?.look ? this.fidget.due : Infinity; }
   private idleBreak(f: Fidget, dt: number) {
-    const next = f.update(dt, this.anim === 'idle' && !this.lead && !this.layer && !this.ctl?.look, this.moving ? this.speed : 0, this.set.clips);
+    const still = this.anim === 'idle' && !this.lead && !this.layer && !this.ctl?.look && this.hears <= 0;
+    const next = this.lively && hasIdles(this.set.clips) ? (this.idleTurn ??= new IdleTurn(this.seed)).update(dt, still, this.cur, this.set.clips, this.time) : f.update(dt, still, this.moving ? this.speed : 0, this.set.clips);
     if (!next) return;
     if (next.seconds) this.beginShot(next.clip, 'idle', next.seconds, 1, 0.4, true);
-    else if (next.clip !== this.cur) { this.stance = next.clip; this.enter(next.clip, 0.7); this.time = 0; }
+    else if (next.clip !== this.cur) { this.stance = next.clip; this.enter(next.clip, 0.7); this.time = isIdleClip(next.clip) ? idleStart(next.clip, this.seed, ++this.turns) : 0; }
+  }
+  private listen(dt: number) {
+    if (this.anim !== 'idle' || this.lead) { this.heeds = 0; if (this.anim !== 'idle') this.hears = 0; return; }
+    const was = this.hears > 0;
+    if (this.ctl?.near && (this.ctl.look || this.ctl.partner)) { this.heeds += dt; if (this.heeds > 0.4) this.hears = 2.5; } else this.heeds = 0;
+    if (this.hears > 0) this.hears -= dt;
+    const now = this.hears > 0;
+    if (now === was && now === isListening(this.cur)) return;
+    if (!idleClip(this.set.clips, 'listen', this.seed)) { this.hears = 0; return; }
+    const next = this.clipFor('idle');
+    if (next !== this.cur) { this.enter(next, 0.6); this.time = idleStart(next, this.seed, this.turns); }
   }
   play(anim: Anim, speed?: number) {
     if (!isGait(anim) && !this.set.clips.has(anim)) anim = isSeatActivity(anim) ? 'sit' : isIndoor(anim) ? 'interact' : isHome(anim) ? homeStandIn(anim) : 'idle';
@@ -199,6 +230,7 @@ export class Animator {
   swap(c: Baked) { this.cur = c; this.update(0); }
   cutIn() { this.from = this.cur; this.fade = 1; this.update(0); }
   get hero() { return !this.lively; }
+  get ownClips() { return !!this.own && !(this.gaits && this.running); }
   get leaving() { return this.fade < 1 ? this.from : null; }
   holdSeat(on: boolean) {
     if (on === this.alighting || (!on && !inCar(this.cur))) return;
@@ -209,14 +241,17 @@ export class Animator {
   get held() { if (performing(this)) return heldInParade(this); if (this.carry?.live) return this.carry.shown; const L = this.layer; return (L && L.w > 0.5 && (!this.lively || this.anim === 'sit') ? L.clip.clip.held : undefined) ?? this.cur.clip.held ?? null; }
 
   private clipFor(anim: Anim) {
+    if (this.hears > 0 && anim === 'idle') { const l = idleClip(this.set.clips, 'listen', this.seed, this.turns); if (l) return l; }
     if (this.fitted?.clip.name === anim) return this.fitted;
+    if (anim === 'idle' && this.own?.set.idle) return this.own.set.idle;
     if (anim === 'idle' && this.stance) return this.stance;
     let name: string = anim;
     if (this.lively && (anim === 'sit' || anim === 'sit_ground')) { const own = this.set.clips.get(anim); if (own && postureOf(own, this.seed) !== own) return postureOf(own, this.seed); }
     if (anim === 'dance' && this.lively) { const d = danceFor(this.set.clips); if (d) return d; }
     if (anim === 'punch' && this.combo++ % 2) name = 'punch2';
     else if (anim === 'phone' && this.lively && (this.seed * 331) % 1 < 0.3) name = 'phone_call';
-    else if (anim === 'sit_ground' && this.lively) name = ['sit_ground', 'sit_ground2', 'sit_ground3'][Math.floor(this.seed * 613) % 3];
+    if (this.lively) { const idle = idleClip(this.set.clips, name, this.seed, anim === 'talk' ? this.turns : 0); if (idle) return idle; }
+    if (anim === 'sit_ground' && this.lively) name = ['sit_ground', 'sit_ground2', 'sit_ground3'][Math.floor(this.seed * 613) % 3];
     else if (anim === 'idle' && this.lively) name = idleFor(this.seed);
     else if (anim === 'cheer' && this.lively) name = cheerFor(this.seed);
     const c = pickReact(this.set.clips, name, !this.lively, this.cur?.clip.name ?? '') ?? this.set.clips.get(name) ?? this.set.clips.get(anim)!;
@@ -238,12 +273,15 @@ export class Animator {
       if (c && fl && (prev === 'jump' || prev === 'fall')) this.phase = (c.start[fl.side] + c.len[fl.side] * 0.15) % 1;
     } else {
       const soft = !this.lively && anim === 'jump_land' && this.flight?.on && this.flight.fall < 9.5;
+      if (this.lively) { if (anim === 'talk') this.turns++; if (prev === 'talk' && anim === 'idle' && !this.fresh && idleClip(this.set.clips, 'listen', this.seed)) this.hears = 4; else if (anim !== 'idle') this.hears = 0; }
       const next = this.clipFor(soft ? 'idle' : anim), brisk = !this.lively;
       this.meant = 0; this.cling = 0;
       if (brisk && prev !== 'down' && (/^(idle|jump|fall|jump_land|walk|run|sprint)$/.test(prev) && /^(idle|jump|fall|jump_land)$/.test(anim))) this.enter(next, anim === 'jump' ? 0.07 : prev === 'jump' || prev === 'fall' ? (soft ? 0.14 : 0.1) : anim === 'idle' && (isGait(prev) || prev === 'jump_land') ? (isGait(prev) && this.running ? 0.22 : 0.18) : next.clip.fade ?? 0.25);
       else this.enter(next, prev === 'down' ? 0.9 : isGait(prev) && anim === 'idle' ? this.running && this.cur.clip.stride ? 0.36 : 0.28 : next.clip.fade ?? 0.25);
-      this.time = next.clip.loop && next.clip.dur > 2 ? this.seed * 6 : 0;
+      this.time = next === this.own?.set.idle ? this.own.begin(next) : next.clip.loop && next.clip.dur > 2 ? this.seed * 6 : 0;
+      if (next === this.own?.set.idle && isGait(prev)) this.cutDur = Math.max(this.cutDur, 0.38);
       this.gaits = null;
+      if (isIdleClip(next)) this.time = idleStart(next, this.seed, this.turns);
     }
     if (this.lively && !isGait(anim) && this.cur.clip.dur <= 2) this.time = joinAt(this.cur.clip, this.seed);
     if (this.fresh) this.update(0);
@@ -257,6 +295,7 @@ export class Animator {
   private rate(c: Baked) {
     if (c.clip.stride) return (this.vel / this.scale / c.clip.stride) * c.frames;
     if (this.shot && c === this.cur) return (c.frames / c.clip.dur) * this.shotRate;
+    if (isIdleClip(c)) return (c.frames / c.clip.dur) * idlePace(this.seed);
     if (this.haste !== 1 && c === this.cur && onSeat(c)) return (c.frames / c.clip.dur) * this.haste;
     return (c.frames / c.clip.dur) * (c.clip.name === 'ride' && c.clip.dur < 2 ? Math.min(this.speed / 4, 1.6) : this.lively && c.clip.loop ? tempoOf(c.clip, this.seed) : 1);
   }
@@ -272,7 +311,7 @@ export class Animator {
     this.cur = modestOf(this, next);
   }
   private pickGait(prev?: Anim) {
-    const v = Math.max(this.vel, this.ctl?.intent?.brace ?? 0) / this.scale, G = this.set.gaits, was = !!this.cur.clip.stride && this.gait >= 0;
+    const v = Math.max(this.vel, this.ctl?.intent?.brace ?? 0) / this.scale, G = this.own?.ladder(this.scale) ?? this.set.gaits, was = !!this.cur.clip.stride && this.gait >= 0;
     const brisk = !this.lively && prev !== 'down';
     if (this.meant && (v >= this.meant || this.time > 0.5 || (this.push < 0 && this.time > 0.1))) this.meant = 0;
     const aim = Math.max(this.meant, v + (Math.min(this.speed, 12) / this.scale - v) * 0.8 + Math.max(0, this.push - (brisk ? 18 : 12)) * (brisk ? 0.3 : 0.1));
@@ -281,7 +320,7 @@ export class Animator {
     const hold = brisk && was && this.running && this.cling > 0;
     if (v > (was ? (hold ? 0 : 0.2) : 0.3)) {
 
-      const kind = !was ? gaitFor(aim).run : this.push < -12 || hold ? this.running : aim > (this.running ? 2.1 : 2.4) ? 1 : 0;
+      const kind = !was ? gaitFor(aim).run : this.push < -12 || hold || (this.running && this.ctl?.intent?.keepRun) ? this.running : aim > (this.running ? 2.1 : 2.4) ? 1 : 0;
       let lo = -1, hi = -1;
       let R = this.rungs;
       if (R?.of !== G || R.n !== G.length) R = this.rungs = rungsOf(G);
@@ -302,7 +341,7 @@ export class Animator {
     const next = i < 0 ? this.clipFor('idle') : G[i];
     if (next !== this.cur) {
       if (prev === undefined && was && i >= 0 && this.fade < 0.5 && gaitFor(this.cur.clip.speed!).run === this.running) { this.cur = next; this.gait = i; return; }
-      this.enter(next, prev === 'down' || prev === 'sit_ground' ? 0.8 : prev === undefined ? 0.24 : !this.lively ? 0.12 : 0.18);
+      this.enter(next, prev === 'down' || prev === 'sit_ground' ? 0.8 : prev === undefined ? (this.own && !this.running ? 0.36 : 0.24) : !this.lively ? (this.own && this.anim === 'walk' ? 0.25 : 0.12) : 0.18);
     }
     this.gait = i;
   }
@@ -317,12 +356,57 @@ export class Animator {
     if (this.cur.clip.name === 'sit') this.time = 0;
   }
 
+  private steerOwn() {
+    const on = (this.ctl?.intent?.left ?? 0) > 0 && !WORLD.scripted;
+    if (on === !!this.own) return;
+    this.own = on ? new PlayerStride(this.set.player!, this.seed) : null;
+    if (this.lead) return;
+    if (this.cur.clip.stride) {
+      const G = this.own?.ladder(this.scale) ?? this.set.gaits, v = this.cur.clip.speed!;
+      let i = 0;
+      for (let k = 1; k < G.length; k++) if (Math.abs(G[k].clip.speed! - v) < Math.abs(G[i].clip.speed! - v)) i = k;
+      this.enter(G[i], 0.25); this.cut++; this.cutDur = 0.25; this.gait = i; this.pickGait();
+    }
+    else if (this.cur.clip.name === 'idle') { const c = this.clipFor('idle'); if (c !== this.cur) { this.enter(c, 0.3); this.time = this.own ? this.own.begin(c) : this.seed * 6; } }
+  }
+  private shiftWeight(dt: number) {
+    const idle = this.own!.set.idle, list = shiftsFor(idle);
+    if (!idle || !list?.length) return;
+    const S = (this.shifts ??= new Shifts(this.seed));
+    if (this.cur !== idle) {
+      if (!isRecorded(this.cur) || this.lead) { S.settle(); return; }
+      if (this.anim !== 'idle') { this.glide(idle, 0.4, S.back); return; }
+      if (this.time >= this.cur.clip.dur - 0.8) this.glide(idle, 0.8, S.back);
+      return;
+    }
+    if (this.anim !== 'idle' || this.lead || this.layer || this.ctl?.look || this.fade < 1) return;
+    const c = S.next(list, dt);
+    if (c) { S.back = this.time % idle.clip.dur; this.glide(c, 0.8, 0); }
+  }
+  private glide(next: Baked, dur: number, at: number) {
+    this.from = this.cur; this.fromAt = this.at(this.cur); this.fromRate = this.rate(this.cur); this.fade = 0; this.fadeDur = dur;
+    this.cur = next; this.time = at;
+  }
+  get shifting() { return this.fade < 1 && isRecorded(this.cur) && isRecorded(this.from); }
+  private nextStride(by: number) {
+    const g = this.gaits!, was = this.own!.ladder(this.scale);
+    if (!was) return;
+    const a = was.indexOf(g.a), b = was.indexOf(g.b);
+    if (a < 0 || b < 0) return;
+    this.own!.advance(by);
+    const G = this.own!.ladder(this.scale)!;
+    g.a = G[a]; g.b = G[b];
+    if (this.gait >= 0) this.cur = G[this.gait];
+  }
+
   update(dt: number) {
     if (this.carried && dt > 0) { this.carried = false; if (dt > 0.5) { dt = 0; this.cut = 0; } }
     if (dt > 0) { this.fresh = false; this.quiet += dt; }
     if (this.lively && dt > 0) keepSteady(this, dt, !this.lead);
     if (this.ctl && this.ctl.steered > 0) this.ctl.steered -= dt;
+    if (this.set.player && !this.lively) this.steerOwn();
     if (this.ctl?.intent && this.ctl.intent.left > 0) this.ctl.intent.left -= dt;
+    if (this.lively && dt > 0 && (this.hears > 0 || this.ctl?.near)) this.listen(dt);
     if (this.fidget && dt > 0) this.idleBreak(this.fidget, dt);
     if (dt > 0) this.carry?.age(dt, this);
     if (this.clock) { const u = this.clock(); if (u === null) this.endShot(); else this.time = Math.min(Math.max(u, 0), 1) * this.cur.clip.dur - dt * this.shotRate; }
@@ -335,6 +419,7 @@ export class Animator {
       L.w = L.carried ? carriedWeight(L.carried, L.at, L.length) : w * w * (3 - 2 * w);
       if (L.at >= L.length) this.layer = null;
     }
+    if (this.own && dt > 0) this.shiftWeight(dt);
     if (this.lively) varyGreeting(this.set.clips, this, dt);
     if (this.lively && !this.lead && this.anim === 'dance') { const d = nextDance(this.set.clips, this, dt); if (d) this.enter(d, DANCE_CHANGE); }
     if (this.crossing >= 0) this.cross(dt);
@@ -352,7 +437,11 @@ export class Animator {
         this.vel += (target - this.vel) * easeVel;
       }
       this.pickGait();
-      if (this.gaits) this.phase = (1 + this.phase + ((Math.max(Math.min(this.speed, 12) / this.scale, !this.lively && this.cling > 0 && this.running ? 1.6 : 0)) * dt * (this.reverse ? -1 : 1)) / this.gaits.stride) % 1;
+      if (this.gaits) {
+        const to = this.phase + ((Math.max(Math.min(this.speed, 12) / this.scale, !this.lively && this.cling > 0 && this.running ? 1.6 : 0)) * dt * (this.reverse ? -1 : 1)) / this.gaits.stride;
+        this.phase = (1 + to) % 1;
+        if (this.own && Math.floor(to)) this.nextStride(Math.floor(to));
+      }
     }
     this.time += this.cur.clip.stride ? dt : (this.rate(this.cur) * dt * this.cur.clip.dur) / this.cur.frames;
     if (this.anim === 'sit' && this.lively && !this.lead && dt > 0 && dt < 0.5) { const n = resettle(this.set.clips.get('sit'), this.cur, this.seed, this.time, dt); if (n) this.enter(n, 1.2); }

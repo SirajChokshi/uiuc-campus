@@ -17,6 +17,7 @@ import { offerTakes } from './jumpb/takes.ts';
 import type { Ground } from './live.ts';
 import { onTread } from './ncol4/treads.ts';
 import { awake } from './motionfx/awake.ts';
+import { hearInput } from './climb/look/surround.ts';
 import { extend, type MotionExtension } from './motionfx/registry.ts';
 import { standIn } from './hillclimb/walkin-folk-stand.ts';
 import { underfoot } from './animcrowd/footing.ts';
@@ -31,6 +32,7 @@ import { HandItems } from './held.ts';
 import { pipesAhead } from './hillclimb/fzdrive-pipes.ts';
 import { codePeople, notePeople } from './hillclimb/mem-folk.ts';
 import { compactVertices } from './perf/compact.ts';
+import { loadPlayerClips, playerRows } from './climb/motion/clips.ts';
 import { prepareMoves } from './locoroot/index.ts';
 import { capLooks } from './memcap/index.ts';
 import { Stances } from './rendering/contact/stance.ts';
@@ -121,6 +123,7 @@ export default defineModule({
     wardrobe.images = store && new LevelImages(ctx.assets, store, rig);
     if (!ctx.config.capture) notePeople();
     followLight = () => { const sun = ctx.services.env?.sunDirection; if (sun && sun.y > 0) keyLight.value.copy(sun); followNight(ctx.services.env); };
+    const own = generated ? null : loadPlayerClips(ctx.assets, rig).catch((e) => { console.warn('characters: player clips', e); return null; });
     const [clips] = generated ? [ALL_CLIPS] : await Promise.all([loadClips(ctx.assets, rig).catch((e) => { console.warn('characters: animations', e); return ALL_CLIPS; }), wardrobe.init(wardrobe.images?.assets ?? ctx.assets, rig, BUDGETS[ctx.config.quality]?.models ?? tier.models, tier.hero, 'summer')]);
     wardrobe.images?.attach(wardrobe);
     rebindOffThread(!ctx.config.capture);
@@ -128,7 +131,7 @@ export default defineModule({
     const items = new HandItems();
     if (!generated) await items.init(ctx.assets, motions.flatMap((c) => (c.held ? [c.held.item] : []))).catch((e) => console.warn('characters: held items', e));
     if (!generated) offerTakes(ctx.assets, body.meta.joints);
-    roster = new Roster(body, rig, motions, wardrobe, items);
+    roster = new Roster(body, rig, motions, wardrobe, items, playerRows(await own, rig));
     spareTables(ctx.renderer, roster.tables);
     roster.people.saved = new Saved(wardrobe, ctx.assets.find('characters'));
     prepareCrossings(generated ? null : ctx.assets, body.meta.joints);
@@ -222,6 +225,6 @@ export default defineModule({
     if (!ctx.config.capture) { const off = ctx.events.on('game:ready', () => { off(); codePeople(ctx.renderer); }); }
     if (!ctx.config.capture) standIn(roster, ground, ctx.scene, crowds, (g) => { ground = g; });
   },
-  update(dt, ctx) { for (const c of singles) c.idle(dt); },
+  update(dt, ctx) { hearInput(); for (const c of singles) c.idle(dt); },
   lateUpdate() { roster.lineup?.settle(); },
 });

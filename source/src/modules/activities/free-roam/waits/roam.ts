@@ -1,3 +1,4 @@
+import { hushed } from '../arrival.ts';
 import { newcomer, openingAhead, openingSeen, STORY_AFTER, TURNS } from './state.ts';
 
 interface World { time?: number; config?: { params?: URLSearchParams }; state?: { flags?: Record<string, unknown> }; services?: { activities?: unknown } }
@@ -39,7 +40,7 @@ export class RoamStart {
     return true;
   }
   opened() { this.over = true; this.eco?.set(TURNS, 1); }
-  holds(roamed: number) { return this.began && roamed < STORY_AFTER && owed.get(this.ctx)?.() === true; }
+  holds(roamed: number) { return this.began && (roamed < STORY_AFTER || hushed(this.ctx)) && owed.get(this.ctx)?.() === true; }
 }
 
 const owed = new WeakMap<object, () => boolean>();

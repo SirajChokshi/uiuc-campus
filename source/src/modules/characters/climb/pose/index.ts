@@ -4,6 +4,8 @@ import type { Poser } from '../../detail/pose.ts';
 import type { ExpressionState } from '../../express/driver.ts';
 import type { Animator } from '../../motion.ts';
 import { NB, type Rig } from '../../rig.ts';
+import { withIdle } from '../idle/lane.ts';
+import { bindLife, forgetLife, poseLife } from '../life/index.ts';
 import type { Frame, N } from './lane.ts';
 import { LANES } from './lanes.ts';
 import { FIRST, TOTAL } from './slots.ts';
@@ -12,6 +14,7 @@ const bound = new WeakMap<DetailRig, N[]>();
 
 export function bindPose(D: DetailRig, rig: Rig, parts: Part[], skins: THREE.SkinnedMesh[], set: Place) {
   const b = { D, rig, parts, skins, set };
+  for (const l of LANES) if (l.name === 'relax') withIdle(l);
   bound.set(D, LANES.map((l) => {
     let got: N = null;
     try { got = l.bind(b); } catch (err) { console.warn(`characters: pose lane ${l.name}`, err); }
@@ -20,6 +23,7 @@ export function bindPose(D: DetailRig, rig: Rig, parts: Part[], skins: THREE.Ski
     }
     return got;
   }));
+  try { bindLife(b); } catch (err) { console.warn('characters: living face', err); }
 }
 
 export function packPose(g: THREE.BufferGeometry) {
@@ -54,9 +58,10 @@ export function poseLanes(D: DetailRig, P: Poser, rig: Rig, anim: Animator, stat
     if (B[i] == null) continue;
     try { LANES[i].pose(F, B[i], S[i]); } catch (err) { console.warn(`characters: pose lane ${LANES[i].name}`, err); B[i] = null; }
   }
+  poseLife(D, P, rig, anim, state, table, src, out, w, dt, jumped, hero);
 }
 
-export function forgetPose(P: Poser) { states.delete(P); }
+export function forgetPose(P: Poser) { states.delete(P); forgetLife(P); }
 
 export function restLanes(table: Float32Array, out: number) {
   for (let k = FIRST; k < TOTAL; k++) {

@@ -15,6 +15,7 @@ export class Intent {
   left = 0;
   speed = 0; turn = 0;
   brace = 0;
+  keepRun = false;
 
   steer(speed: number | null, turn?: number) {
     if (source) { const go = source; source = null; go(); }

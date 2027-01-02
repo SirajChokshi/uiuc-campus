@@ -4,6 +4,7 @@ import type { Ctx } from '../../../core/types.ts';
 import { covered } from '../../../core/warmup.ts';
 import type { Actor } from '../../pedestrians/api.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../vehicles/api.ts';
+import { admits, arriving, AT_ONCE, setReach } from '../free-roam/arrival.ts';
 import { spare, unspare } from '../nrace/spared.ts';
 import type { PackHost } from '../packs.ts';
 import type { Activity, Plan } from '../plan.ts';
@@ -247,6 +248,7 @@ export class World implements QuestWorld {
   private curtain = 0;
   private last: XZ | null = null;
   private fresh = true;
+  private held = false;
   private tally = { builtInView: 0, droppedInView: 0 };
   private left = new Set<Vehicle>();
   private n = 0;
@@ -577,14 +579,20 @@ export class World implements QuestWorld {
   private stage(me: XZ, now: boolean) {
     if (!this.host) return;
     let built = 0;
+    const paced = !this.run && arriving(this.ctx);
+    if (paced) this.held = true;
     for (const [f, slot] of this.fixtures) {
       const live = slot.s && this.all.get(slot.s.key) === slot.s ? slot.s : null;
       if (!live && this.all.get(f.key)?.held) continue;
-      if (!live && gap(f.area, me) >= this.reach.load) { slot.since = -1; continue; }
+      if (!live && gap(f.area, me) >= (this.run ? this.reach.load : setReach(this.ctx, this.reach.load, (w) => gap(f.area, w)))) { slot.since = -1; continue; }
       const want = safely(f.key, () => f.open?.(this.host!) ?? true, false);
       if (live) { if (!want && !live.held) { this.shelve(live); slot.s = null; } continue; }
       if (!want) { slot.since = -1; continue; }
-      if (!now) {
+      if (paced) {
+        const d = gap(f.area, me), w = this.ctx.state?.waypoint;
+        if (!admits(this.ctx, 'set', f.key, d, w && gap(f.area, w) < 10 ? w : middle(f.area))) continue;
+        if (built && d > AT_ONCE) continue;
+      } else if (!now && !this.held) {
         if (built) continue;
         if (slot.since < 0) slot.since = this.now;
         if (!this.all.has(f.key) && this.now - slot.since < (f.patience ?? PATIENCE) && this.seen(middle(f.area), Math.min(f.area.r, 30))) continue;
@@ -596,6 +604,7 @@ export class World implements QuestWorld {
       q.done(false);
       slot.s = q; slot.since = -1; built++;
     }
+    if (!paced && !built) this.held = false;
   }
 
   private tend() {

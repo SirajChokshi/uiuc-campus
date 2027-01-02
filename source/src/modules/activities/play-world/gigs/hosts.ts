@@ -4,6 +4,8 @@ import { yawForward } from '../../../../core/geo.ts';
 import type { Anim, Appearance, CharactersService } from '../../../characters/api.ts';
 import { hostOf, regular } from '../../missions/regulars.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
+import { arriving } from '../../free-roam/arrival.ts';
+import { hostArrives, hostChosen, hostStays } from '../../free-roam/arrival-hosts.ts';
 import { dist } from '../../graph.ts';
 import type { PackHost } from '../../packs.ts';
 import type { Activity } from '../../plan.ts';
@@ -142,21 +144,37 @@ export function keepHosts<T extends object>(h: PackHost, owner: T): T {
       if (l.who.state === 'removed') { o.live.delete(l.a.id); continue; }
       if (k.far(d)) { o.live.delete(l.a.id); l.who.remove(); continue; }
       if (!open || !o.offered(l.a)) { o.leave(l); continue; }
+      hostStays(h.ctx, l.a.id);
       o.tend(l, here, d, step);
     }
     if (!open || !S.pedestrians?.spawnActor) return;
     const near = h.activities.filter((a) => !o.live.has(a.id) && dist(a.at, here) < COME && o.offered(a)).sort((a, b) => dist(a.at, here) - dist(b.at, here));
     let made = 0;
+    const paced = arriving(h.ctx);
+    const arrives = (a: Activity, post: Post) => {
+      const off = k.off.get(a.id);
+      if (off && off.l.who.state !== 'removed') { hostStays(h.ctx, a.id); return true; }
+      return hostArrives(h.ctx, a.id, a.at, post.at);
+    };
     for (const a of near) {
       if (none.has(a.id)) continue;
       if (o.live.size >= MOST) {
         let far: Live | undefined, most = dist(a.at, here) + 30;
-        for (const l of o.live.values()) { const g = dist(l.a.at, here); if (g > most && !noticed(h.ctx, xz(l.who))) { most = g; far = l; } }
-        if (!far || !o.post(a)) return;
-        o.live.delete(far.a.id); far.who.remove();
+        const chosen = paced && hostChosen(h.ctx, a.at, o.post(a)?.at);
+        if (chosen) most = -1;
+        for (const l of o.live.values()) {
+          const g = dist(l.a.at, here);
+          if (g > most && !noticed(h.ctx, xz(l.who)) && !(paced && hostChosen(h.ctx, l.a.at, l.post.at))) { most = g; far = l; }
+        }
+        if (!far || !o.post(a)) {
+          if (!chosen) { if (paced) continue; return; }
+        } else {
+          if (!arrives(a, o.post(a)!)) continue;
+          o.live.delete(far.a.id); far.who.remove();
+        }
       }
       const post = o.post(a);
-      if (!post) continue;
+      if (!post || !arrives(a, post)) continue;
       const idle = o.clip(post.role.idle, 'idle');
       const look = hostLook(S.characters, a, post.look);
       post.look = look;

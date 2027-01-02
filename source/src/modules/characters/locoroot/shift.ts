@@ -57,7 +57,12 @@ const DROP = 0, LEAN = 1, LEAD = 2, BANK = 3, SURGE = 4, OPEN = 5, PUMP = 6, FLI
 
 export class Shift {
   kind: ShiftKind | null = null;
-  readonly tune = { calmStop: 1, linger: 1, trail: 0.75, spread: 1, skid: 1, corner: 1, stepOut: 0, crouch: 1, halt: 0 };
+  readonly tune = { calmStop: 1, linger: 1, trail: 0.75, spread: 1, skid: 1, corner: 1, stepOut: 0, crouch: 1, halt: 0, cutWear: 1, plant: 0.35, plantAt: 0.3, roundOut: 0 };
+  weave = 0;
+  balanced = false; supX = 0; supZ = 0;
+  braceX = 0; braceZ = 0;
+  exitWait = 0;
+  get bracing() { return this.kind === 'pivot' && this.moving0 ? this.leg : -1; }
   busy = false;
   cut = false;
   private f = [new Shoe(), new Shoe()];
@@ -71,7 +76,7 @@ export class Shift {
   private leg = 0; private p = 0; private z0 = 0; private drawn = false; private lingered = 0; private pace = 0;
   private was = false; private armed = true; private power = 0; private peak = 0; private speed = 0;
   private vx = 0; private vz = 0; private cool = 0; private known = false;
-  private brakeStep = false; private halting = 0; private dt = 0; private peak0 = 0;
+  private brakeStep = false; private halting = 0; private dt = 0; private peak0 = 0; private haltDir = 1; private haltTurn = 0; private haltDone = 0; private whole = 0;
   private x = 0; private z = 0; private face = 0; private cs = 1; private sn = 0; private S = 1;
   private lend: Baked | null = null;
   private pick: Choice | null = null; private round = false; private cx = 0; private cz = 0; private heftC = 0; private starts = 0;
@@ -92,6 +97,7 @@ export class Shift {
     return this.gate && !this.kind ? Math.max(0, this.pace - this.after * 12) : 0;
   }
   get wearing() { return this.now[BORROW] > 0.2 && this.take ? this.take.clip.clip.name : this.cornerK > 0.2 && this.cutTake ? this.cutTake.clip.clip.name : null; }
+  get haltingNow() { return this.halting > 0 || (this.kind === 'pivot' && this.peak0 > 0 && this.moving0 && this.speed > 0.6 && this.vx * this.ix + this.vz * this.iz > 0); }
   get carving() { return this.corner > 0 && this.cornerT < 0.3; }
   spot(s: number, out: Vector3) { return out.copy(this.f[s].at); }
   keeps(s: number) { return this.f[s].kept; }
@@ -101,8 +107,8 @@ export class Shift {
   ask(P: Poise) {
     const t = this.t + 0.02, K = this.weight, A = this.amp;
     if (this.form === 'pivot') {
-      const on = (this.kind ? 1 : 1 - ease(0.08, 0.42, this.after)) * A;
-      const live = this.kind ? 1 : 1 - ease(0, 0.16, this.after);
+      const on = (this.kind ? 1 : 1 - ease(0.08, 0.42, this.after)) * A * (1 - this.weave);
+      const live = (this.kind ? 1 : 1 - ease(0, 0.16, this.after)) * (1 - this.weave);
       const into = gather(t, 0.13, 9, 10) * (this.moving0 ? 1 : 0.8);
       const mid = Math.atan2(-this.ox, -this.oz) + this.dir * (Math.PI / 2 - this.total * 0.4);
       const hold = into * live * (1 - 0.5 * ease(0.6, 1.2, this.spun / Math.max(1, this.total)));
@@ -117,7 +123,7 @@ export class Shift {
     }
     const cT = this.cornerT + 0.02;
     if (this.corner && !this.kind && cT < 0.7) {
-      const C2 = this.tune.corner, env = gather(cT, 0.1 * C2, 0.2 * C2, 0.55 * C2) * this.corner * (1 - 0.6 * (this.gate?.chop ?? 0));
+      const C2 = this.tune.corner, env = gather(cT, 0.1 * C2, 0.2 * C2, 0.55 * C2) * this.corner * (1 - 0.6 * (this.gate?.chop ?? 0)) * (1 - 0.7 * this.weave);
       P.lean(this.cx, this.cz, mix(0.27, 0.3, this.heftC) * env);
       P.cut = this.cornerDir * env; P.dip = Math.max(P.dip, 0.035 * env); P.flare = Math.max(P.flare, 0.17 * env);
     }
@@ -127,7 +133,7 @@ export class Shift {
     this.kind = this.form = null; this.busy = this.cut = this.was = this.known = false; this.armed = true; this.onset.reset();
     this.halting = this.peak0 = this.power = this.peak = this.speed = this.vx = this.vz = this.cool = this.lower = 0;
     this.lend = this.take = this.gone = this.cutTake = null; this.goneK = this.cornerK = this.corner = this.wxp = this.wzp = 0; this.cornerT = 9; this.now.fill(0); this.to.fill(0);
-    this.f = [new Shoe(), new Shoe()]; this.held = false; this.gate = null; this.lag = 0; this.pick = null; this.round = false; this.starts = 0;
+    this.f = [new Shoe(), new Shoe()]; this.held = false; this.weave = 0; this.gate = null; this.lag = 0; this.pick = null; this.round = false; this.starts = 0;
   }
 
   private frame(x: number, z: number, face: number, S: number) { this.x = x; this.z = z; this.face = face; this.cs = Math.cos(face); this.sn = Math.sin(face); this.S = S; }
@@ -161,13 +167,14 @@ export class Shift {
     for (const f of this.f) if (f.down) this.local(f.at, f.ax, f.az);
     this.lag = lag; this.gate = gate;
     if (!on) {
-      this.held = false; this.halting = 0;
-      this.end(0.1); this.form = null; this.corner = 0; this.armed = false;
+      this.held = false;
+      this.end(0.1); this.form = null; this.corner = this.halting = 0; this.armed = false;
       if (ctl.left > 0) this.power = ctl.speed;
       return;
     }
     this.cornerT += dt;
     if (this.kind) { this.spun += drawn * this.dir; this.meant += turned * this.dir; }
+    if (this.halting) { this.haltDone += turned * this.haltDir; if (ctl.speed < 2.4 || !moving) this.halting = 0; }
     this.heard(a, rig, data, moving, was, ctl.speed, ctl.turn, sp);
     if (this.kind === 'stop') this.settle(moving);
     else if (this.kind) { if (moving && this.steps) this.stride(a, rig, data, this.steps, sp); else this.end(0.1); }
@@ -183,23 +190,34 @@ export class Shift {
       if (!moving) return;
       const again = this.kind === 'pivot' ? this.t > 0.2 && this.meant > 1.5 : this.cool <= 0 || wide > 2.4;
       const H = this.tune.halt;
-      if (H && wide > 2.07 && !this.kind && was && sp > 3.2 && this.halting < 0.3) {
-        if (!this.halting) this.peak0 = this.peak;
+
+      if (this.weave > 0.5) {
+        this.halting = 0;
+        if (this.kind === 'pivot' && this.moving0) this.end(0.16);
+        if (!this.kind) { this.power = want; this.armed = false; return; }
+      }
+      if (H && !this.kind && was && (this.halting ? this.halting < 0.25 && this.brakeLeft(sp) > this.tune.plantAt : wide > 2.07 && sp > 3.2)) {
+        if (!this.halting) { this.peak0 = Math.max(this.peak, sp); this.haltDir = turn > 0 ? 1 : -1; this.haltTurn = wide; this.haltDone = 0; }
         this.halting += this.dt; this.power = want; this.armed = false;
         a.phase = (a.phase + this.dt * 0.5 * ease(0, 0.1, this.halting)) % 1;
         return;
       }
       const halted = this.halting > 0;
       this.halting = 0;
-      if (!halted) this.peak0 = 0;
-      if (wide > 2.07 && (again || halted) && (!this.gate || this.gate.allow('pivot'))) {
-        const had = was ? Math.max(this.peak, halted ? this.peak0 : 0) : 0;
+      if (!halted && !this.kind) this.peak0 = 0;
+      if (halted && (!this.gate || this.gate.allow('pivot'))) {
+        const had = Math.max(this.peak, this.peak0), rest = Math.max(0.5, this.haltTurn - this.haltDone);
+        this.whole = this.haltTurn;
+        this.begin(a, rig, data, 'pivot', want, heft(Math.max(had, want - 1)), had > 2 ? size(had) : 0.8, this.haltDir, rest);
+        this.whole = 0;
+      } else if (wide > 2.07 && again && (!this.gate || this.gate.allow('pivot'))) {
+        const had = was ? this.peak : 0;
         this.begin(a, rig, data, 'pivot', want, heft(Math.max(had, want - 1)), had > 2 ? size(had) : 0.8, turn > 0 ? 1 : -1, wide);
       } else if (this.armed && !pushing && sp < 3.6 && this.power < 2.4) {
         if (this.gate && !this.gate.allow('start')) { if (this.kind === 'stop') this.quit(0.16); }
         else if (wide < (this.gate && !was ? 1.1 : 1.3)) this.begin(a, rig, data, 'start', want, heft(want), size(want), 1, 0);
         else if (this.gate && wide <= 2.07 && !was && sp < 3) this.begin(a, rig, data, 'pivot', want, heft(want - 1), 0.75, turn > 0 ? 1 : -1, wide);
-        else { this.end(0.1); if (wide < 2.07 && this.cornerT > 0.4) this.carve(a, turn, want); }
+        else { if (this.balanced && this.kind === 'stop') this.quit(0.16); else this.end(0.1); if (wide < 2.07 && this.cornerT > 0.4) this.carve(a, turn, want); }
       } else if (this.kind === 'start' && wide > 1.2) this.end(0.1);
       else if (!this.kind && wide > 0.65 && wide <= 2.07 && was && this.peak > 2.8 && this.cool <= 0 && (this.cornerT > 0.35 || (this.cornerT > 0.12 && turn * this.cornerDir < 0))) this.carve(a, turn, want);
       this.armed = false;
@@ -218,8 +236,10 @@ export class Shift {
     }
   }
 
+  private brakeLeft(sp: number) { return (sp * sp) / (2 * (this.tune.halt + 2.2 * Math.max(this.peak0, this.peak, 2))); }
+
   private choose(a: Animator, kind: ShiftKind, fast: boolean, foot = -1) {
-    const L = Library.now, pace = fast ? 'sprint' : 'run', turn = this.dir * this.total, phase = a.phase;
+    const L = Library.now, pace = fast ? 'sprint' : 'run', turn = this.dir * (this.whole || this.total), phase = a.phase;
     if (kind !== 'pivot') return L.pick({ kind, pace, foot, phase });
     const from = this.moving0 ? (Math.max(this.peak, this.tune.halt ? this.peak0 : 0) > 5.6 ? 'sprint' : 'run') : 'run';
     return (this.moving0 ? null : L.pick({ kind: 'start', pace: 'run', turn: this.dir * Math.max(this.total, 1.3), foot }))
@@ -239,7 +259,7 @@ export class Shift {
     this.t = this.after = this.spun = this.meant = this.p = 0; this.owed = -this.lag * dir; this.drawn = false; this.busy = true; this.lingered = 0;
     const A = this.f[0], B = this.f[1], sp = this.speed, vl = Math.hypot(this.vx, this.vz);
         this.drop();
-    this.moving0 = kind !== 'start' && this.peak > 2 && vl > 1;
+    this.moving0 = kind !== 'start' && Math.max(this.peak, this.tune.halt ? this.peak0 : 0) > 2 && vl > 1;
     this.round = !!this.gate && kind === 'pivot' && !this.moving0;
     if (this.round) this.pace = total <= 2.07 ? 0 : Math.min(this.pace, 3);
     const fast = weight > 0.5 || want > 5.8;
@@ -262,21 +282,22 @@ export class Shift {
       }
       case 'pivot': {
         const whole = dir * total - this.lag, goal = this.face + whole, half = whole / 2, outer = dir > 0 ? 1 : 0;
-        const reachOut = this.moving0 ? (this.tune.halt ? 0.1 : mix(0.13, 0.12, weight) * this.tune.spread) : 0;
-        const back2 = this.tune.halt && this.moving0 ? 0.04 : 0.12;
-        this.rest(at, this.tune.halt ? Math.min(0.5, (sp * sp) / (2 * (this.tune.halt + 2.2 * Math.max(this.peak0, this.peak)))) : Math.min(0.25, (0.9 * sp * sp) / (110 + 12 * sp)), -Math.sin(goal) * back2 + this.ix * reachOut, -Math.cos(goal) * back2 + this.iz * reachOut);
+        const reachOut = this.moving0 ? (this.tune.halt ? (this.balanced ? clamp(Math.hypot(this.supX, this.supZ), 0.16, 0.3) : this.tune.plant) : mix(0.13, 0.12, weight) * this.tune.spread) : 0;
+        const back2 = this.tune.halt && this.moving0 ? 0 : 0.12;
+        this.rest(at, this.tune.halt ? Math.min(0.5, this.brakeLeft(sp)) : Math.min(0.25, (0.9 * sp * sp) / (110 + 12 * sp)), -Math.sin(goal) * back2 + this.ix * reachOut, -Math.cos(goal) * back2 + this.iz * reachOut);
+        if (this.balanced && this.moving0) { this.local(v, this.braceX, this.braceZ); at.x = mix(at.x, v.x, 0.6); at.z = mix(at.z, v.z, 0.6); }
         const mx = at.x, mz = at.z - 0.03;
         let best = Infinity, px = 0, pz = 0;
         for (const s of SIDES) {
-          const f = this.f[s], o = sx(s) * (this.gate ? (this.moving0 ? 0.17 * this.tune.spread : 0.14) : 0.06);
+          const f = this.f[s], o = sx(s) * (this.gate ? (this.moving0 ? (this.tune.halt ? (this.balanced ? 0.1 : 0.16) : 0.17 * this.tune.spread) : 0.14) : 0.06);
           let tx = mx + o * Math.cos(half), tz = mz - o * Math.sin(half);
           const d = this.far(s, tx, tz), near = f.down && d < (this.round ? 0.4 : 0.15);
           if (near) { tx = f.at.x; tz = f.at.z; }
           const cost = (near ? -0.2 : d) + f.at.y * 0.4 + (s === outer ? 0 : take ? 5 : 0.7);
           if (cost < best) { best = cost; this.leg = s; px = tx; pz = tz; }
         }
-        if (this.tune.halt && this.moving0) { const far2 = Math.hypot(px, pz); if (far2 > 0.45) { px *= 0.45 / far2; pz *= 0.45 / far2; } }
-        this.pin(this.leg, px, pz, (clamp(0.045 + this.far(this.leg, px, pz) * 0.08, 0.05, 0.1) + (this.f[this.leg].down ? 0.02 : 0)) * (this.gate ? 1.3 : 1) * (this.tune.halt && this.moving0 ? 1.3 : 1));
+        if (this.tune.halt && this.moving0) { const far2 = Math.hypot(px, pz), most2 = this.balanced ? 0.24 : 0.32; if (far2 > most2) { px *= most2 / far2; pz *= most2 / far2; } }
+        this.pin(this.leg, px, pz, (clamp(0.045 + this.far(this.leg, px, pz) * 0.08, 0.05, 0.1) + (this.f[this.leg].down ? 0.02 : 0)) * (this.gate ? 1.3 : 1) * (this.tune.halt && this.moving0 ? mix(0.9, 1.2, ease(0.3, 0.6, this.far(this.leg, px, pz))) : 1));
         const o2 = 1 - this.leg, lead2 = this.f[o2];
         this.brakeStep = !!this.tune.halt && this.moving0 && this.f[this.leg].at.z > 0 && lead2.at.z < this.f[this.leg].at.z - 0.1;
         break;
@@ -301,7 +322,10 @@ export class Shift {
       o.goal.copy(o.at); o.gait = 0; o.go('free', this.gate ? (kind === 'start' ? 0.16 : this.tune.halt && this.moving0 ? 0.24 : 0.19) : kind === 'start' ? 0.13 : 0.15, 0);
       if (kind === 'pivot' && this.brakeStep) {
         const s2 = 1 - this.leg;
-        this.pin(s2, sx(s2) * 0.12, clamp(o.at.z - 0.1, -0.4, -0.2), 0.1);
+        if (this.balanced) {
+          const r2 = dir * 0.45, lx = sx(s2) * 0.12, lz = clamp(o.at.z - 0.05, -0.3, -0.15);
+          this.pin(s2, lx * Math.cos(r2) + lz * Math.sin(r2), lz * Math.cos(r2) - lx * Math.sin(r2), 0.07);
+        } else this.pin(s2, sx(s2) * 0.12, clamp(o.at.z - 0.1, -0.4, -0.2), 0.07);
       } else this.brakeStep = false;
       this.cut = true;
     }
@@ -335,7 +359,7 @@ export class Shift {
     this.p = Math.max(this.p, start ? clamp((v.z - this.z0) / Math.max(0.2, 0.36 - this.z0)) : clamp(this.spun / Math.max(this.round ? 0.8 : 1.4, this.total + this.owed - 0.3)));
     const out = this.tune.stepOut && this.moving0;
     const through = out ? ease(0.05, 0.85, this.p) : ease(0, 1.1, this.p * 0.85 + (this.p > 0.9 ? clamp((v.z - 0.1) / 1.2) : 0));
-    a.phase = (c.start[s] + (start ? mix(c.len[s] * 0.55, gap - 0.12, this.p) : mix(c.len[s] * 0.5, gap - (out ? 0.02 : 0.06), through)) + 1) % 1;
+    a.phase = (c.start[s] + (start ? mix(c.len[s] * 0.55, gap - 0.12, this.p) : mix(c.len[s] * 0.5, gap - (out ? 0.02 + this.exitWait : 0.06), through)) + 1) % 1;
     if (this.brakeStep && (this.t > 0.2 || (f.pinned && this.t > 0.14))) {
       this.brakeStep = false;
       const o = this.f[1 - s]; o.goal.copy(o.at); o.gait = 0; o.go('free', 0.16, 0);
@@ -344,7 +368,9 @@ export class Shift {
     const done = start
       ? v.z >= rear || far > 0.5 || Math.abs(this.spun) > 0.7 || v.x * sx(s) < -0.1 || this.t > 0.3 || (this.t > 0.16 && sp < 0.4)
       : far > (bracing ? this.tune.trail : this.gate ? 0.48 : this.p > 0.5 ? 0.6 : 0.55) || v.x * sx(s) < (bracing ? -0.3 : -0.16) || this.t > 0.6 || (this.p >= 1 && (v.z > mix(0.4, 0.42, this.weight) || this.t > 0.42));
-    if (!done) return;
+    const off2 = !!this.tune.roundOut && this.round && (this.total > 2.07 ? ((far > this.tune.roundOut && this.t > 0.04) || this.t > 0.16) : this.balanced && ((far > 0.26 && this.t > 0.04) || this.t > 0.18));
+    const wide2 = this.balanced && this.moving0 && this.kind === 'pivot' && v.x * sx(s) > 0.34;
+    if (!done && !off2 && !wide2) return;
     this.cool = start ? 0 : 0.15;
     this.kind = null; this.after = 0;
     f.go('follow', start ? 0.16 : 0.2, 0.05); this.f[1 - s].go('follow', 0.1, 0);
@@ -393,6 +419,7 @@ export class Shift {
         T[OPEN] = 0.32 * turn * (1 - ease(0.5, 1, this.p)) * (rec ? 0.85 : 1);
         T[NOD] = -0.16 * Math.max(turn, go);
         T[BORROW] = rec ? (this.round ? ease(0, 0.22, t) : swell(t, 0.1, 9, 10)) * (this.kind ? 1 : 1 - ease(0.04, 0.3, this.after)) : 0.6 * Math.max(turn, go) * ease(0, 0.12, t);
+        if (this.tune.halt && this.moving0 && rec) T[BORROW] *= 1 - 0.6 * ease(0.5, 1, this.p);
         if (!this.kind && this.after > 0.42) this.form = null;
         break;
       }
@@ -402,7 +429,7 @@ export class Shift {
         T[DROP] = mix(0.1, 0.12, K) * swell(t, 0.11 * Z2, 0.22 * Z2 + L, 0.52 * Z2 + L) * A * this.tune.calmStop * (rec ? mix(1, 0.35, arms) : 1);
         T[LEAN] = (-mix(0.3, 0.42, K) * brake + mix(0.14, 0.18, K) * carry) * (rec ? mix(1, 0.5, arms) : 1);
         T[SURGE] = 0.06 * brake;
-        T[OPEN] = mix(0.32, 0.42, K) * wide * G; T[FLING] = mix(0.35, 0.5, K) * wide * (rec ? 0.6 : 1);
+        T[OPEN] = mix(0.32, 0.42, K) * wide * G; T[FLING] = mix(0.35, 0.5, K) * wide * (rec ? 0.6 : 1) * this.tune.calmStop;
         T[TWIST] = out * 0.16 * wide * G;
         T[NOD] = 0.1 * carry;
         T[BORROW] = rec ? swell(t, 0.11 * Z2, 0.4 + L, 0.66 * Z2 + L) * this.tune.calmStop : 0;
@@ -416,13 +443,20 @@ export class Shift {
     if (this.gate && this.form === 'pivot') {
       T[LEAD] *= 0.5; T[OPEN] *= 0.5; T[RESIST] *= 0.5; T[PUSH] *= 0.5; T[DROP] *= 0.6;
     }
+    if (this.balanced && this.form === 'pivot' && this.moving0) {
+      T[BORROW] = 0; T[RESIST] = 0; T[PUSH] = 0; T[OPEN] = 0; T[DROP] = 0;
+    }
+    if (this.balanced && this.form === 'stop') {
+      T[BORROW] *= 0.5; T[DROP] *= 0.2; T[LEAN] *= 0.4; T[SURGE] *= 0.5;
+    }
+    if (this.weave > 0) { T[BORROW] *= 1 - this.weave; T[DROP] *= 1 - this.weave; T[OPEN] *= 1 - this.weave; }
     const m = damp((this.form ? mix(30, 22, ease(0.1, 0.3, t)) : 16) * (this.gate ? 1 - 0.5 * this.gate.chop : 1), dt);
     const cT = this.cornerT + 0.012, C2 = this.tune.corner, cn = this.corner && !this.kind && cT < 0.55 * C2 ? swell(cT, 0.09 * C2, (this.gate ? 0.2 : 0.15) * C2, (this.gate ? 0.52 : 0.42) * C2) * this.corner : 0;
     if (cn > 0 && !this.gate) {
       T[BANK] -= this.cornerDir * 0.17 * cn; T[DROP] += (this.cutTake ? 0.02 : 0.04) * cn; T[LEAD] += this.cornerDir * (this.cutTake ? 0.25 : 0.6) * cn * (1 - ease(0.1, 0.3, cT));
       T[OPEN] += 0.12 * cn;
     }
-    this.cornerK += ((this.cutTake ? Math.min(1, cn) * (this.gate ? 0.75 : 0.6) : 0) - this.cornerK) * damp(this.gate ? 15 : 18, dt);
+    this.cornerK += ((this.cutTake ? Math.min(1, cn) * (this.gate ? 0.75 : 0.6) * this.tune.cutWear * (1 - this.weave) : 0) - this.cornerK) * damp(this.gate ? 15 : 18, dt);
     const soft = damp(18, dt);
     let sum = this.goneK + this.cornerK + Math.abs(this.wxp) + Math.abs(this.wzp);
     for (let i = 0; i < COUNT; i++) { C[i] += (T[i] - C[i]) * m; sum += Math.abs(C[i]); }
@@ -627,13 +661,21 @@ export class Shift {
       f.pitch = mix(-0.6, -0.2, p); f.gait = ease(0.35, 1.1, p);
     } else if (this.gate) {
       const left = clamp(this.total + this.owed - this.spun, 0, 1.5) * this.dir;
-      const reachOut = this.round ? mix(0.2, 0.36, p) : mix(0.27, 0.42, ease(0, 0.8, p)) * this.tune.spread;
+      const reachOut = this.round ? mix(0.2, 0.36, p) : mix(0.27, 0.42, ease(0, 0.8, p)) * (this.tune.halt ? 0.85 : this.tune.spread);
       const gz = -Math.cos(left) * reachOut;
       const gx = sx(s) * Math.max((-Math.sin(left) * reachOut + sx(s) * 0.1) * sx(s), 0.12);
       f.goal.set(gx, mix(this.round ? 0.12 : mix(0.13, 0.16, K), 0.11, ease(0.3, 0.9, p)), gz);
+      if (this.tune.roundOut && this.round && this.total > 2.07) f.goal.set(sx(s) * 0.16, 0.16, -0.18);
+      else if (this.balanced && this.round) { f.goal.x = sx(s) * clamp(f.goal.x * sx(s), 0.1, 0.2); f.goal.y += 0.06; }
       f.pitch = mix(-0.35, -0.1, p); f.gait = ease(0.55, 1, p) * 0.8;
       if (this.tune.stepOut && this.moving0) {
         const u = clamp(this.p / 0.85);
+        const wide = this.tune.halt ? 1 - ease(0.3, 0.7, u) : 0;
+        if (wide > 0) {
+          const ox = this.ox * this.cs - this.oz * this.sn, oz = this.ox * this.sn + this.oz * this.cs;
+          f.goal.x = mix(f.goal.x, ox * 0.18 + sx(s) * 0.12, wide); f.goal.z = mix(f.goal.z, oz * 0.18, wide);
+        }
+        if (this.tune.halt) f.goal.x = sx(s) * clamp(f.goal.x * sx(s), 0.08, 0.22);
         f.goal.y = 0.1 + 0.1 * Math.sin(Math.PI * u);
         f.gait = ease(0.45, 1, u);
       }

@@ -71,6 +71,8 @@ let gripFor: Rig | null = null;
 
 export function watchGrasp(fn: ((g: Grasp) => void) | null) { watch = fn; seen = null; }
 
+export const graspWatched = () => !!watch;
+
 export function noteGrasp(r: Rig, f: PoseFrame) {
   if (watch && f.animator.hero) { seen = f; body = r; poseEating(r, f); }
 }

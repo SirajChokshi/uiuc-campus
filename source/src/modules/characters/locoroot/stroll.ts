@@ -13,6 +13,9 @@ export class Stroll {
   private now = blank(); private was = blank();
   private held = 0; private idle = 9; private since = 9; private prior = 0; private left = 0; private starts = 0;
 
+  armsK = 0.8;
+  wearK = 1;
+
   reset() { this.now = blank(); this.was = blank(); this.held = this.prior = this.left = this.starts = 0; this.idle = this.since = 9; }
   get wearing() { return this.now.c && this.now.k > 0.2 ? this.now.c.take.clip.clip.name : null; }
 
@@ -63,8 +66,8 @@ export class Stroll {
       const O = L.c.flip ? flipUpper(spare) : spare;
       untwist(O, L.c.take);
       if (L.total) { O.local[NECK].slerp(R.local[NECK], 0.5); O.local[HEAD].slerp(R.local[HEAD], 0.6); }
-      const k = L.k * arms;
-      wear(R, O, k, k * 0.8);
+      const k = L.k * arms * this.wearK;
+      wear(R, O, k, k * this.armsK);
       any = true;
     }
     if (any) R.fk();

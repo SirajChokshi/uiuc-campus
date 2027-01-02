@@ -14,6 +14,8 @@ export class Carriage {
   lag = 0; turned = 0;
   heft = 1;
   most = Infinity; push = Infinity;
+  hardAt = Infinity;
+  early = 0;
   stride = 0.4; strideMost = 0.6;
   private spin = 0;
   readonly stance: Stance;
@@ -34,6 +36,8 @@ export class Carriage {
     this.on = this.warm = this.calm = false; this.stance.reset(); this.gate.reset(); this.inertia.clear(); this.poise.reset(); this.stroll.reset();
   }
   get wearing() { return this.stroll.wearing; }
+  set strollArms(k: number) { this.stroll.armsK = k; }
+  set strollWear(k: number) { this.stroll.wearK = k; }
 
   follow(ctl: Intent, moves: Moves, facing: number, yaw: number, turned: number, dt: number, pace: number, on: boolean, calm = false) {
     this.on = on; this.calm = calm; this.moves = moves;
@@ -54,8 +58,10 @@ export class Carriage {
     const n = Math.ceil(dt / (1 / 120) - 1e-6), h = dt / n;
     let did = 0;
     for (let i = 0; i < n; i++) {
-      const d = -this.lag, far = Math.abs(d), cap = Math.min(this.most, top + (3 * ease(0.9, 1.8, far) + 5 * ease(1.8, 2.4, far)) * Math.max(this.heft, 0.85));
-      const rest = d * meant > 0 && Math.abs(meant) < 3.4 ? Math.abs(meant) * ease(0.1, 0.5, Math.abs(meant)) : 0, whole = far + rest;
+      const ahead2 = this.early > 0 && Math.abs(meant) < 3.4 ? clamp(meant, -this.early, this.early) : 0;
+      const d = ahead2 - this.lag, far = Math.abs(d), cap = Math.min(this.most, top + (3 * ease(0.9, 1.8, far) + 5 * ease(1.8, 2.4, far)) * Math.max(this.heft, 0.85));
+      const left2 = meant - ahead2;
+      const rest = d * left2 > 0 && Math.abs(meant) < 3.4 ? Math.abs(left2) * ease(0.1, 0.5, Math.abs(left2)) : 0, whole = far + rest;
       const stop = Math.sign(d) * Math.min(whole * gain, Math.sqrt(2 * acc * 0.7 * whole));
       const goal = clamp(this.slow * (1 - ease(0, 0.6, rest)) + stop, -cap, cap);
       this.spin += clamp(goal - this.spin, -acc * h, acc * h);
@@ -65,8 +71,9 @@ export class Carriage {
     this.turned = did;
     this.face = facing + this.lag;
     this.left = clamp(meant - this.lag, -3.4, 3.4);
-    this.ahead += (clamp(-this.lag * this.stride, -this.strideMost, this.strideMost) - this.ahead) * damp(14, dt);
-    this.pressed += (ease(2.5, 7, Math.abs(this.spin)) - this.pressed) * damp(Math.abs(this.spin) > 4 ? 30 : 6, dt);
+    this.ahead += (clamp(mix(-this.lag, this.left, clamp(this.early)) * this.stride, -this.strideMost, this.strideMost) - this.ahead) * damp(this.early > 0 ? 8 : 14, dt);
+    const hard = Math.abs(this.spin) * (this.hardAt < Infinity ? 6 / this.hardAt : 1);
+    this.pressed += (ease(2.5, 7, hard) - this.pressed) * damp(hard > 4 ? 30 : 6, dt);
   }
   get lead() { return this.on ? this.ahead : 0; }
   get hot() { return this.pressed; }

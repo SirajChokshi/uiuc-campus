@@ -1,6 +1,7 @@
 import type { XZ } from '../../../../core/data.ts';
 import { yawForward } from '../../../../core/geo.ts';
 import type { Ctx } from '../../../../core/types.ts';
+import { admits, setReach } from '../../free-roam/arrival.ts';
 import { dist } from '../../graph.ts';
 import { GERALD } from '../../packs/story/cast.ts';
 import type { Script } from '../../packs/story/chapter.ts';
@@ -63,9 +64,10 @@ export class Openings {
     if (!next || h.active) { if (h.active) this.done = ''; return; }
     const d = dist(next.at, h.here);
     if (d > LOAD + 100) { this.done = ''; return; }
-    if (this.done === next.id || d > LOAD || !rehearsable(next.id)) return;
+    if (this.done === next.id || d > setReach(h.ctx, LOAD, (p) => dist(p, next.at)) || !rehearsable(next.id)) return;
     if (stands(w, next.id)) { this.done = next.id; return; }
     if (w.seen(next.at, 20)) return;
+    if (!admits(h.ctx, 'set', `story:${next.id}`, d, next.at)) return;
     if (!this.known.has(next.id)) this.known.set(next.id, attempt(() => openingOf(next.script().setup, h.sites, next.at)) ?? null);
     this.done = next.id;
     const o = this.known.get(next.id);

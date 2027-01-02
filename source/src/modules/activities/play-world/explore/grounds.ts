@@ -2,6 +2,8 @@ import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
 import type { Anim, Appearance } from '../../../characters/api.ts';
 import type { ActivityInfo } from '../../api.ts';
+import { admits } from '../../free-roam/arrival.ts';
+import { hostChosen } from '../../free-roam/arrival-hosts.ts';
 import type { Person } from '../../packs/explore/outing.ts';
 import { Props, type Prop, type PropKind } from '../../packs/explore/props.ts';
 import type { PackHost, Session } from '../../packs.ts';
@@ -81,7 +83,12 @@ const optsOf = (m: Meeting): SetOpts => ({ key: m.key, area: { at: m.at, r: 6 },
 export function meeting(h: PackHost, m: Meeting) {
   host = h; meetings.set(m.activity, m);
   const w = questWorld(h.ctx);
-  return w.fixture({ ...optsOf(m), activity: m.activity, stage: (set) => Grounds.on(w, h, set).gather(m) });
+  const open = () => {
+    if (w.find(m.key)) { admits(h.ctx, 'set', m.key, 0); return true; }
+    const wp = h.ctx.state?.waypoint;
+    return admits(h.ctx, 'set', m.key, Math.max(0, gap(m.at, h.here) - 6), wp && hostChosen(h.ctx, m.start, m.at) ? wp : m.at);
+  };
+  return w.fixture({ ...optsOf(m), activity: m.activity, open, stage: (set) => Grounds.on(w, h, set).gather(m) });
 }
 export function forgetMeetings(h: PackHost) { host = h; meetings.clear(); pending.clear(); }
 

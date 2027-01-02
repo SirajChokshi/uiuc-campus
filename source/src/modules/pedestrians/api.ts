@@ -13,6 +13,7 @@ export interface Ped {
   readonly id: number; readonly position: V3;
   readonly state: string;
   readonly yaw?: number;
+  readonly anim?: Anim;
   readonly velocity?: V3;
   readonly name?: string;
   readonly gender?: Gender;

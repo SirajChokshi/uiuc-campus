@@ -13,6 +13,10 @@ import { Bystanders } from './climb/bystand/table.ts';
 import { keepFootDown } from './climb/carin/footing.ts';
 import { AFTER_TURN, begunFall, carriesOn, heldYaw, showBlow, turnsAfter } from './climb/react/blows.ts';
 import { dodging, joltShare, settle, unlooking } from './climb/react/settle.ts';
+import { sampleIdle } from './climb/npcidle/clips.ts';
+import { IdleFlow } from './climb/npcidle/flow.ts';
+import { idleLayer } from './climb/npcidle/layer.ts';
+import { IdleWeight } from './climb/npcidle/weight.ts';
 import { cue } from './express/cues.ts';
 import type { Animator } from './motion.ts';
 import { Additive, layerUpper } from './motionfx/additive.ts';
@@ -28,6 +32,9 @@ import { Paddle } from './animseat/paddle.ts';
 import { gestureOver } from './animcrowd/handover.ts';
 import { Rider } from './motionfx/rider.ts';
 import { Physical } from './climb/motion/body.ts';
+import { Gaze } from './climb/look/gaze.ts';
+import { Idler } from './climb/idle/idle.ts';
+import { carrying } from './climb/idle/carried.ts';
 import { Bridge } from './mocap/seat.ts';
 import { keepEar, noteEar } from './animcrowd/ear.ts';
 import { carriage } from './motionfx/variety.ts';
@@ -70,6 +77,7 @@ export class Live {
   private next: Rig; private shown: Rig; private snap: Rig;
   private fade = 1; private fadeDur = 0.2; private cuts = 0;
   private loco: Physical | null = null;
+  private gaze: Gaze | null = null; private idler: Idler | null = null;
   private bridge: Bridge | null = null;
   private bystand: Bystand | null = null;
   private paddle: Paddle | null = null;
@@ -78,7 +86,7 @@ export class Live {
   private air = 0; private sink = 0; private plant = 0; private y = 0; private fallV = 0; private rise = 0; private heading = 0; private style = 0; private sinceBlow = 9; private grade = 0;
   private incline: Incline | null = null;
   private walked = false; private cut = false; private direct = false; private leaned = false; private flt: Flight | null = null; private pace = 0; private whirl = 0;
-  private hooks = makeHooks(); private frame: PoseFrame = { animator: null!, dt: 0, x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+  private weight = new IdleWeight(); private hooks = [...makeHooks(), idleLayer(this.weight)]; private flow = new IdleFlow(); private frame: PoseFrame = { animator: null!, dt: 0, x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
   private dyn = new Dynamics(); private footing = new Footing(); private contact: Contacts = { start: [0, 0], len: [0, 0] };
   private feet: Foot[] = [0, 1].map(() => ({ yaw: 0, from: 0, to: 0, t: 1, lift: 0, drop: 0, nx: 0, nz: 0, cx: NaN, cy: 0, cz: NaN, age: 0, c: { y: 0, nx: 0, ny: 1, nz: 0 }, found: false, edge: 0 }));
 
@@ -86,13 +94,14 @@ export class Live {
 
   constructor(joints: ArrayLike<number>) { this.joints = joints; this.rig = new Rig(joints); this.next = new Rig(joints); this.shown = new Rig(joints); this.snap = new Rig(joints); }
   reset() { this.seen = false; this.yaw = 0; this.easing = false; }
+  carry() { carrying(); }
   succeed(o: Live, aboard: boolean) {
     this.reset();
     (this.handoff ??= new Handoff(this.joints)).begin(o.rig, aboard ? 0.2 : 0.3); this.easing = true;
     if (aboard && o.rider) (this.rider ??= new Rider()).copy(o.rider); else this.rider?.reset();
   }
 
-  private setOff: SetOff | null = null;
+  private setOff: SetOff | null = null; private under: Rig | null = null;
   update(a: Animator, data: Float32Array, dt: number, x: number, y: number, z: number, facing: number, ground: Ground | null) {
     if (unseen(a, dt)) { this.reset(); reappear(a, data, this.next, x, z, facing, (t) => (this.update(a, data, t, x, y, z, facing, ground), this.loco?.shift)); return; }
     this.setOff?.keep(this.rig);
@@ -133,12 +142,15 @@ export class Live {
     by?.sample(a, N, this.facing + this.yaw, x, z, jump, dt);
     const moving = !!(g && a.moving);
     this.cut = false;
+    if (a.shifting && !flt && !moving && !a.clock) N.blend((this.under ??= new Rig(this.joints)).read(data, a.rowA), 1 - a.mix);
     if (ctl) (this.setOff ??= new SetOff(this.joints)).see(ctl.left > 0, !jump && a.cut !== this.cuts, moving && !jump, this.walked);
     dancePose(a, N);
     greetPose(a, N, x, z);
+    if (!moving) sampleIdle(a.cur, a.rowB, N);
+    if (this.flow.apply(N, a, dt, jump, this.shown)) { this.fade = 1; this.cuts = a.cut; }
     if (jump) {
       this.yaw = this.lead = this.grade = this.heading = this.air = this.sink = this.fallV = 0; this.fade = 1; this.turning = this.off = this.direct = false;
-      this.plant = planted(a) ? 1 : 0; this.add.reset(); this.dyn.reset(a.moving ? a.vel : 0); this.footing.reset(); if (!this.easing) this.rider?.reset();
+      this.plant = planted(a) ? 1 : 0; this.add.reset(); this.gaze?.reset(); this.idler?.reset(); this.dyn.reset(a.moving ? a.vel : 0); this.footing.reset(); if (!this.easing) this.rider?.reset();
       if (WORLD.alive && a.hero) WORLD.hurt = null;
       if (WORLD.alive && (a.hero || WORLD.rich)) { a.enliven(); (this.mind ??= new Attention(a.whim)).reset(); }
       this.pace = a.moving ? a.speed : 0; this.whirl = 0;
@@ -185,6 +197,7 @@ export class Live {
     if (dt > 0) this.move(a, dt, turned, facing, moving ? this.heading : 0);
     if (moving) a.reverse = this.dyn.backward;
     R.fk();
+    this.weight.apply(R, a, dt, jump);
     if (!direct) this.aim(R);
     if (Math.abs(this.dyn.drift) > 0.005) {
       q.setFromAxisAngle(UP, this.dyn.drift);
@@ -193,13 +206,14 @@ export class Live {
     }
     if ((this.leaned = this.dyn.apply(R)) || this.dyn.moved) R.fk();
     if (L?.shape(R, N)) this.leaned = true;
+    if (a.hero && (this.idler || WORLD.alive) && (this.idler ??= new Idler(R, a.whim)).apply(a, R, dt, facing + this.yaw, L, !!flt || !!this.jumps?.aloft || !!B?.busy, !!this.gaze?.eyes)) this.leaned = true;
     const ride = WORLD.riding;
     if (ride && a.hero && a.cur.clip.name.startsWith('ride') && Math.hypot(ride.x - x, ride.z - z) < 1.5) (this.rider ??= new Rider()).apply(R, ride, dt, a.cur.clip.name === 'ride_stand', clamp(y - ride.y, -0.4, 0.4));
     if (ride && a.hero && a.cur.clip.name.startsWith('ride') && Math.hypot(ride.x - x, ride.z - z) < 1.5) (this.paddle ??= new Paddle()).apply(R, ride, dt, turned, a.cur.clip.name === 'ride_stand', clamp(y - ride.y, -0.4, 0.4));
     noteEar(R, a, dt);
     let watched: V3 | null = null, jolt: { k: number } | null | undefined, dealt = false;
     if (a.ctl || this.mind) {
-      const c = a.ctl, face = facing + this.yaw, name = a.cur.clip.name, at = c?.target() ?? null;
+      const c = a.ctl, face = facing + this.yaw, name = a.cur.clip.name, at = c?.target() ?? c?.partner ?? null;
       const glance = this.mind?.target(dt, x, y, z, face, a.hero, name, moving ? a.speed : 0) ?? null;
       const own = c?.blow, held = a.pivot > 0 || name in SEATS || !!a.held || !!a.layer;
       this.sinceBlow = own ? 0 : Math.min(9, this.sinceBlow + dt);
@@ -207,8 +221,14 @@ export class Live {
       if (a.hero && WORLD.hurt) { if (!blow && this.sinceBlow > 0.25) blow = WORLD.hurt; WORLD.hurt = null; }
       watched = at ?? glance; jolt = blow; dealt = !!own || a.hero;
       if (blow) { this.add.knock(blow.x, blow.z, blow.k, x, z, face); if (c) c.blow = null; }
-      if (name !== 'down' && name !== 'roll' && !name.startsWith('tumble_')) this.add.apply(R, at ?? glance, dt, x, y, z, face, a.size, UNLOOKING.has(name) ? 0 : (at ? 1 : 0.85) * (1 - (a.layer?.w ?? 0) * 0.7), held ? 0 : 1);
+      const G = a.hero && !name.startsWith('tumble_') && (this.gaze ??= new Gaze(a.whim)).takes(a) ? this.gaze : null;
+      if (G) {
+        this.add.apply(R, null, dt, x, y, z, face, a.size, 0, held ? 0 : 1);
+        G.apply(a, R, at, UNLOOKING.has(name) ? 0 : 1 - (a.layer?.w ?? 0) * 0.7, dt, x, y, z, face, this.yaw, L, !!flt || !!this.jumps?.aloft);
+        watched = at ?? G.eyes;
+      } else if (name !== 'down' && name !== 'roll' && !name.startsWith('tumble_')) this.add.apply(R, at ?? glance, dt, x, y, z, face, a.size, UNLOOKING.has(name) ? 0 : (at ? 1 : 0.85) * (1 - (a.layer?.w ?? 0) * 0.7), held ? 0 : 1);
     }
+    if (a.hero) this.idler?.arms(R);
     cue(a, dt, jump, a.hero, watched, jolt, dealt, x, y + a.pivot * (1 - a.size), z, facing + this.yaw, a.size);
     keepEar(R);
     if (a.cur.clip.door) keepFootDown(a, R, y, a.size);
@@ -219,7 +239,7 @@ export class Live {
     if (this.loose || (this.landing >= 0 && this.landing < 0.1)) this.rise = 0;
     fitToSurface(R, a, x, y, z);
     this.stand(a, R, jump ? -1 : dt, x, y, z, facing + this.yaw, ground, moved);
-    L?.finish(R, this.feet, this.plant);
+    L?.finish(R, this.feet, this.plant); this.idler?.ground(this.feet);
     if (this.crossings) { if (jump) this.crossings.drop(); else this.crossings.after(R, a, dt, x, y, z, facing + this.yaw); }
     if (by && !jump) by.plant(a, R, x, z, facing + this.yaw, dt);
     this.jumps?.after(a, data, R, dt, x, y, z, facing + this.yaw);
@@ -279,6 +299,7 @@ export class Live {
     const c = a.ctl && a.ctl.steered > 0 ? a.ctl : null, on = planted(a);
     const vel = a.moving ? a.speed : 0;
     if (!on && !c) this.dyn.calm();
+    this.dyn.bankK = this.loco?.on ? this.loco.bankK : 1;
     this.dyn.update(dt, this.grade, turned, vel, a.moving, free ? this.lead : null, c ? c.turn : 0, c ? c.accel : 0, !!c, heading);
     if (a.shown === 'jump' || a.shown === 'fall' || this.flt?.on) this.air += dt;
     else if (this.air > 0) {

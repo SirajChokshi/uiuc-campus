@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { attribute, uniform } from 'three/tsl';
 import { makeRng } from '../../core/load.ts';
 import { stillCranks } from './animseat/still.ts';
+import { bakeApart, type playerRows } from './climb/motion/clips.ts';
 import { bakeClips, rideClip, type Baked, type Clip } from './anims.ts';
 import type { Model, Piece, Wardrobe } from './authored.ts';
 import type { Anim, Appearance, RideFit } from './api.ts';
@@ -112,16 +113,16 @@ export class Roster {
   private slot = uniform(0).onObjectUpdate(({ object }) => (object?.userData.slot as number) ?? 0);
   private inst = attribute('aSlot', 'float');
 
-  constructor(body: Body, rig: Rig, clips: Clip[], wardrobe: Wardrobe, items = new HandItems()) {
+  constructor(body: Body, rig: Rig, clips: Clip[], wardrobe: Wardrobe, items = new HandItems(), player?: ReturnType<typeof playerRows> | null) {
     this.cabins = new Cabins(body, () => this.mesh(1));
     this.items = items; this.shape = new Shape(body); this.wardrobe = wardrobe; this.rig = rig;
     const baked = bakeClips(rig, clips, 25 * 12);
     this.addClip = baked.add;
     this.clips = baked.set;
-    this.tables = makeTables(body, baked.data, baked.rows, this.data);
+    this.poses = bakeApart(player, baked.set, rig, baked.data, baked.rows);
+    this.tables = makeTables(body, this.poses === baked.data ? baked.data : this.poses.subarray(0, baked.data.length), baked.rows, this.data);
     joinBatchLook(batchLookFor(body.meta.joints));
-    this.poses = baked.data;
-    keepGreets(baked.data, baked.set.clips, rig);
+    keepGreets(this.poses, baked.set.clips, rig);
     for (let i = 3; i < this.livePoses.length; i += 8) this.livePoses[i] = 1;
     const d = this.detail;
     this.solo = { ...this.tables, poses: d ? floatTex(d.table, NB * 2, d.rows) : floatTex(this.livePoses, NB * 2, LIVE_ROWS), live: true, blocks: d ? LIVE_ROWS : undefined };

@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
 import { turnBy } from '../motionfx/additive.ts';
-import { addBend, clamp, ease } from '../motionfx/pose.ts';
+import { addBend, clamp, ease, mix } from '../motionfx/pose.ts';
 import { yawOf, type Take } from './take.ts';
 import { CHEST, HEAD, HIPS, NECK, SPINE, type Rig, fore, sx, upper } from '../rig.ts';
 
@@ -47,6 +47,8 @@ class Ease {
 export class Poise {
   ax = 0; az = 0; dip = 0; flare = 0;
   cut = 0;
+  leanK = 1; leadK = 1; dipK = 1; flareK = 1;
+  hinge = 0;
   private lx = new Ease(); private lz = new Ease(); private low = new Ease(); private out = new Ease(); private side = new Ease();
   private chest = new Ease(); private head = new Ease();
   private all = [this.lx, this.lz, this.low, this.out, this.side, this.chest, this.head];
@@ -59,13 +61,13 @@ export class Poise {
 
   apply(R: Rig, dt: number, face: number, left: number, trust: number, arms: number) {
     const share = 0.5 + 0.5 * arms;
-    const wx = this.lx.to(this.ax * share, 17, dt), wz = this.lz.to(this.az * share, 17, dt);
-    const low = this.low.to(this.dip, 18, dt), out = this.out.to(this.flare * arms, 14, dt);
+    const wx = this.lx.to(this.ax * share * this.leanK, 17, dt), wz = this.lz.to(this.az * share * this.leanK, 17, dt);
+    const low = this.low.to(this.dip * this.dipK, 18, dt), out = this.out.to(this.flare * arms * this.flareK, 14, dt);
     this.side.to(this.cut, 16, dt);
     const ahead = left * (0.35 + 0.65 * ease(0.05, 0.4, Math.abs(left)));
     const had = clamp(yawOf(R.world[HEAD]), -1, 1) * 0.8 * ease(0.1, 0.6, Math.abs(left));
     const goal = clamp(soft(ahead * 0.8, 0.95) - had, -0.7, 0.7) * trust;
-    const c = this.chest.to(clamp(goal * 0.45, -0.36, 0.36) * share, 16, dt), h = this.head.to(goal, 22, dt);
+    const c = this.chest.to(clamp(goal * 0.45, -0.36, 0.36) * share * this.leadK, 16, dt), h = this.head.to(goal * mix(1, this.leadK, 0.5), 22, dt);
     const m = Math.hypot(wx, wz);
     if (m + Math.abs(low) + Math.abs(out) + Math.abs(c) + Math.abs(h) < 0.003) return false;
 
@@ -75,11 +77,12 @@ export class Poise {
       const hip = R.at[HIPS], top = R.at[HEAD];
       right = spared(right, (top.x - hip.x) / 0.66, 0.33 + 0.06 * Math.min(1, Math.abs(this.side.x)));
       fwd = spared(fwd, (hip.z - top.z - 0.16) / 0.66, 0.5);
-      R.root.x += right * TALL * 0.62; R.root.z -= fwd * TALL * 0.4;
-      R.root.y -= low + m * 0.08;
-      tip(R, HIPS, right * 0.7, fwd * 0.5);
-      tip(R, SPINE, right * 0.2, fwd * 0.3);
-      tip(R, CHEST, right * 0.12, fwd * 0.2);
+      const G = this.hinge;
+      R.root.x += right * TALL * 0.62 * (1 - 0.7 * G); R.root.z -= fwd * TALL * 0.4;
+      R.root.y -= low + m * 0.08 * this.dipK;
+      tip(R, HIPS, right * mix(0.7, 0.25, G), fwd * 0.5);
+      tip(R, SPINE, right * mix(0.2, 0.5, G), fwd * 0.3);
+      tip(R, CHEST, right * mix(0.12, 0.3, G), fwd * 0.2);
       tip(R, NECK, -right * 0.2, -fwd * 0.25);
       tip(R, HEAD, -right * 0.25, -fwd * 0.3);
     }

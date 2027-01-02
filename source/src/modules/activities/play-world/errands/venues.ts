@@ -8,12 +8,14 @@ import { ERRAND_SEEDS, knownOf } from '../../play-story/people.ts';
 import { roleAmong } from '../../persona.ts';
 import type { Actor } from '../../../pedestrians/api.ts';
 import type { SpawnOpts, Vehicle, VehicleKind } from '../../../vehicles/api.ts';
+import { admits, arriving, setReach } from '../../free-roam/arrival.ts';
 import { dist } from '../../graph.ts';
 import { hostsPack } from '../../nmission/hosts.ts';
 import { hosted } from '../../nmission/quietmark.ts';
 import type { Person, Stage } from '../../packs/errands/stage.ts';
 import type { PackHost, PlanScript, Session } from '../../packs.ts';
 import { kit, type Plan } from '../../plan.ts';
+import { gap as edge } from '../area.ts';
 import { offered } from '../hooks.ts';
 import type { Area, QuestSet, QuestWorld, SetOpts } from '../index.ts';
 import { isProbe, layer, memberOf, Scene, spotKey, xz, type Cast, type Member } from './scene.ts';
@@ -76,7 +78,8 @@ interface Entry { id: string; l: Layout; traffic?: number; crowd?: number; local
 const layouts = new WeakMap<object, Entry>();
 const byScript = new WeakMap<PlanScript, Entry>();
 
-export const optsOf = (v: Venue): SetOpts => ({ key: `errands:${v.id.replace('errands-', '')}`, area: v.area ?? { at: v.at, r: 30 }, layout: `venue@${spotKey(v.at)}` });
+const keyOf = (v: Venue) => `errands:${v.id.replace('errands-', '')}`;
+export const optsOf = (v: Venue): SetOpts => ({ key: keyOf(v), area: v.area ?? { at: v.at, r: 30 }, layout: `venue@${spotKey(v.at)}` });
 
 export function addVenue(v: Venue) { venues.set(v.id, v); }
 
@@ -171,14 +174,22 @@ function standIn(h: PackHost, w: QuestWorld) {
   }
   const mark = hosted.at;
   hosted.at = (x, z) => {
+    let acts: typeof h.activities | undefined;
     for (const v of venues.values()) {
-      const a = h.activities.find((q) => q.id === v.id);
-      if (!a || a.at[0] !== x || a.at[1] !== z) continue;
-      const m = w.find(optsOf(v).key)?.get<Member>('host');
-      if (m && dist(xz(m.a.position), a.at) < 25) return m.a.position;
+      const m = w.find(keyOf(v))?.get<Member>('host');
+      if (!m || Math.hypot(m.a.position.x - x, m.a.position.z - z) >= 25) continue;
+      const a = (acts ??= h.activities).find((q) => q.id === v.id);
+      if (a && a.at[0] === x && a.at[1] === z) return m.a.position;
     }
     return mark?.(x, z);
   };
+}
+
+function arrives(ctx: Ctx, o: SetOpts, at: XZ, me: XZ, d: number) {
+  const off = (p: XZ) => edge(o.area, p), reach = setReach(ctx, 260, (p) => Math.min(off(p), dist(p, at)));
+  if (!arriving(ctx)) return d < reach;
+  const w = ctx.state?.waypoint;
+  return off(me) < reach && admits(ctx, 'set', o.key, off(me), w && off(w) < 10 ? w : at);
 }
 
 export function tendVenues(dt: number) {
@@ -192,10 +203,11 @@ export function tendVenues(dt: number) {
   if (L.last && dist(L.last, me) > 60) L.fresh = 1.5;
   L.last = me;
   if (h.active || h.indoors) return;
+  const paced = arriving(h.ctx);
   for (const v of venues.values()) {
     const o = optsOf(v), d = dist(v.at, me);
     let set = w.find(o.key);
-    if (!set && L.fresh > 0 && d < 260 && isOpen(v, h) && h.activities.some((a) => a.id === v.id)) {
+    if (!set && (L.fresh > 0 || paced) && d < 260 && isOpen(v, h) && h.activities.some((a) => a.id === v.id) && arrives(h.ctx, o, v.at, me, d)) {
       set = w.take(o); (set as { fixed?: boolean }).fixed = true;
       raise(v, set, h); set.done(false);
     } else if (set && !set.held && !isOpen(v, h) && !w.seen(v.at, 30)) {

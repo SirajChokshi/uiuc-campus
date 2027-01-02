@@ -13,9 +13,13 @@ import { layoutOf } from '../play-world/tours/keep.ts';
 import { courseOf } from '../play-world/tours/opening.ts';
 import { colorOf, iconOf } from '../session.ts';
 import { rngFrom } from '../sites.ts';
+import { reuseAnswers } from './answers.ts';
 import { opening, RESUME_OPENING, START_OPENING } from './api.ts';
+import { beginArrival, endArrival, tendArrival } from './arrival.ts';
+import { paceMarks } from './arrival-marks.ts';
 import { WaitingCasey, type Post } from './casey.ts';
 import { dropWish, holdOpening, spendWish, wished } from './gate.ts';
+import { lazySpots } from './prompt-spots.ts';
 import { CASEY_SAVE, waitingSpot } from './spot.ts';
 import { dropStory, keepStory } from './story.ts';
 import { keepWaiting } from './waiting.ts';
@@ -95,6 +99,7 @@ export function freeRoam(h: PackHost, saved: (a: Activity) => Plan | null): Roam
   ctx.interactions.add(prompt);
 
   if (A.launch) over<Fn>(A, 'launch', (f) => (x: Activity, travel: boolean) => {
+    endArrival(ctx);
     if (x.id !== ID) return f()?.call(A, x, travel);
     const I = ctx.interactions, was = I.using;
     if (!beside && was && isStart(was.label ?? labelOf(was.item))) I.using = null;
@@ -103,17 +108,25 @@ export function freeRoam(h: PackHost, saved: (a: Activity) => Plan | null): Roam
       if (handing) { handing = false; casey.untag(); }
     }
   });
+  reuseAnswers(ctx, A);
+  lazySpots(A, ctx.interactions);
+  let marking = false;
+  if (!wished(A)) beginArrival(ctx);
+  if (A.fx) paceMarks(ctx, A.fx, () => marking);
   if (A.fx) over<Fn>(A.fx, 'end', (f) => () => {
     const range = A.range?.[0] ?? 150, at = where();
-    if (!h.indoors && offered() && dist(at, h.here) < range) A.fx!.marker(at[0], at[1], colorOf(ID), iconOf(ID), false, range);
+    marking = true;
+    try { if (!h.indoors && dist(at, h.here) < range && offered()) A.fx!.marker(at[0], at[1], colorOf(ID), iconOf(ID), false, range); } finally { marking = false; }
     return f()?.call(A.fx);
   });
 
   ctx.events.on('game:ready', () => {
-    if (wished(A) && !h.completions(ID) && idAllowed(ID)) A.introAt = ctx.time + 1.5;
+    if (wished(A) && !h.completions(ID) && idAllowed(ID)) { endArrival(ctx); A.introAt = ctx.time + 1.5; }
+    else if (wished(A)) beginArrival(ctx);
     else spendWish(A);
   });
   ctx.events.on('activity:start', ({ activity }) => {
+    endArrival(ctx);
     if (wished(A) || ctx.config.params.has(ID)) dropWish();
     spendWish(A);
     if (activity.id !== ID) { stale = true; return; }
@@ -133,6 +146,7 @@ export function freeRoam(h: PackHost, saved: (a: Activity) => Plan | null): Roam
 
   return {
     update(dt) {
+      tendArrival(ctx, dt);
       if (A.run?.a.id === ID) return;
       if (h.completions(ID) || !idAllowed(ID)) { casey.drop(); return; }
       const at = spot();

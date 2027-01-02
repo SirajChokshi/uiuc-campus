@@ -14,6 +14,9 @@ import { walkHome } from './home.ts';
 import type { QuestSet } from '../../play-world/api.ts';
 import { SPECTATOR } from './hosts.ts';
 import { clamp } from './rules.ts';
+import { arriving } from '../../free-roam/arrival.ts';
+import { hostArrives, hostStays } from '../../free-roam/arrival-hosts.ts';
+import { crewGame } from '../../play-real/sweep/pastimes.ts';
 import { toLocal, toWorld, type Frame } from './venues.ts';
 
 const NEAR = 95, GONE = 120, EARLY = 200;
@@ -161,6 +164,14 @@ export class Crew {
   get host() { return this.roles[0]?.who?.name; }
   get any() { return this.made > 0; }
   get full() { return this.made >= this.roles.length; }
+  arrives(ctx: Ctx, sites: Sites) {
+    if (!arriving(ctx)) return true;
+    const game = crewGame(this), id = game ?? `pastimes:${Math.round(this.centre[0])},${Math.round(this.centre[1])}`;
+    if (this.any) { hostStays(ctx, id); return true; }
+    const q = this.homes(ctx, sites).find((s) => !!s), post = q ? toWorld(this.frame, q[0], q[1]) : this.centre;
+    const start = (game && ctx.services.activities?.list?.find((a) => a.id === game)?.at) || this.centre;
+    return hostArrives(ctx, id, start, post);
+  }
 
   borrow(ctx: Ctx, sites: Sites, set: QuestSet) { this.guard(set); this.fill(ctx, sites, true); this.busy = true; return this.mates; }
   giveBack() {
@@ -208,10 +219,10 @@ export function tend(dt: number, ctx: Ctx, sites: Sites, here: XZ, crews: readon
     const dx = here[0] - c.centre[0], dz = here[1] - c.centre[1], d2 = dx * dx + dz * dz;
     if (seen) {
       if (d2 > EARLY * EARLY * 1.44) { if (c.any) c.empty(); continue; }
-      if (d2 < EARLY * EARLY && !c.full && !ctx.services.player?.vehicle && (d2 < 50 * 50 || c.any || !seen(c.centre, 15))) c.fill(ctx, sites, d2 < 50 * 50);
+      if (d2 < EARLY * EARLY && !c.full && !ctx.services.player?.vehicle && (d2 < 50 * 50 || c.any || !seen(c.centre, 15)) && c.arrives(ctx, sites)) c.fill(ctx, sites, d2 < 50 * 50);
     } else {
       if (d2 > GONE * GONE) { if (c.any) c.empty(); continue; }
-      if (d2 < NEAR * NEAR && !c.full && !ctx.services.player?.vehicle) c.fill(ctx, sites, d2 < 50 * 50);
+      if (d2 < NEAR * NEAR && !c.full && !ctx.services.player?.vehicle && c.arrives(ctx, sites)) c.fill(ctx, sites, d2 < 50 * 50);
     }
     if (c.mates.length) c.live(dt, ctx, here);
   }

@@ -7,7 +7,7 @@ type Target = V3 | (() => V3 | null | undefined);
 const ok = (p: V3 | null | undefined): p is V3 => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z);
 const num = (v: number | undefined, d: number) => (v !== undefined && Number.isFinite(v) ? v : d);
 
-export interface Happening { id: number; x: number; y: number; z: number; until: number; reach: number; alarm: boolean; follow?: V3; hit?: { x: number; z: number; k: number } }
+export interface Happening { id: number; x: number; y: number; z: number; until: number; reach: number; alarm: boolean; follow?: V3; up?: number; hit?: { x: number; z: number; k: number } }
 export const WORLD = {
   alive: false, time: 0, count: 0,
   rich: true,
@@ -24,6 +24,8 @@ export class Controls {
   steered = 0;
   intent: Intent | null = null;
   look: Target | null = null;
+  near = false;
+  partner: V3 | null = null;
   blow: { x: number; z: number; k: number } | null = null;
 
   lean(turn: number, accel?: number) {

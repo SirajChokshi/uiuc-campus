@@ -268,6 +268,7 @@ export class Single implements Character {
         const live = (this.live ??= new Live(R.joints));
         if (this.across) live.crossings = this.across;
         if (!this.posed || this.owed > 1) live.reset();
+        if (a.hero && this.object.children.length > 1) live.carry();
         if (this.jumps) live.jumps = this.jumps;
         const loose = hero ? looseFor(this.object) : undefined; loose?.before(live);
         live.update(a, R.poses, this.owed, at.x, at.y, at.z, yaw, busGround(this.object, ground)); carryThrow(this.object, live, this.owed);
@@ -406,6 +407,7 @@ export class Horde implements Crowd {
     if (id >= this.max) return -1;
     const m = this.R.create(a, Math.floor(this.seed() * 2 ** 31));
     if (!m) return -1;
+    m.anim.dropOwn();
     this.free.pop();
     this.all[id] = { m, x: 0, y: 0, z: 0, yaw: 0, d: NaN, owed: null, rests: false };
     return id;

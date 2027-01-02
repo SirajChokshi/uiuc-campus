@@ -15,6 +15,7 @@ const loose = new WeakMap<object, { o: Object3D; what: string; name: string }[]>
 export const held = (m: object) => holds.get(m)?.held === true;
 export const crewName = (crew: object) => games.get(crew)?.who ?? '';
 export const nameCrew = (crew: object, id: string, who: string) => { games.set(crew, { id, who }); };
+export const crewGame = (crew: object): string | undefined => games.get(crew)?.id;
 
 export const mateRole = (id: string, first: boolean): Role => (!first ? 'extra' : id === 'pastimes-disc' ? 'ally' : 'host');
 

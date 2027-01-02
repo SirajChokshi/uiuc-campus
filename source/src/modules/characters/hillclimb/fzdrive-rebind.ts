@@ -5,6 +5,7 @@ import { laying } from '../climb/pose/folds/layout.ts';
 import type { Rig } from '../rig.ts';
 import { isHair, pixels, supplyPixels } from '../surface.ts';
 import { layoutOf } from '../kit/layout.ts';
+import { deferEvening, evenBuffers, finishEvening, type EvenJob, type Evened } from '../lanes/mix/evenaway.ts';
 import { keepFit } from '../lanes/mix/fitaway.ts';
 import { NONE, UNSENT, flat, send, surface, type Attr, type Job, type Posed, type Px, type SentMesh } from './fzdrive-repose.ts';
 
@@ -40,13 +41,14 @@ function lane(): Lane | null {
   } catch { fail(); return null; }
 }
 
-const onWorker: Runner = (job, moved) => new Promise((done) => {
+const onWorker: Runner = (job, moved) => post(job, moved);
+const post = (job: Job | null, moved: ArrayBuffer[], even?: EvenJob): Promise<Posed[] | null> => new Promise((done) => {
   const l = lane();
   if (!l) { done(null); return; }
   clearTimeout(timer);
   const id = next++, late = awakeTimeout(() => done(null), PATIENCE);
   l.jobs.set(id, (d) => { late(); done(d); });
-  try { l.w.postMessage({ id, job }, moved); } catch { late(); l.jobs.delete(id); done(null); }
+  try { l.w.postMessage({ id, job, even }, moved); } catch { late(); l.jobs.delete(id); done(null); }
 });
 
 export function rebindOffThread(on: boolean | Runner) { runner = typeof on === 'function' ? on : on ? onWorker : null; }
@@ -105,6 +107,18 @@ function jobOf(p: Pass, rig: Rig, dress: boolean) {
 function during<T>(p: Pass, f: () => T) { pass = p; try { return f(); } finally { pass = null; } }
 
 export async function rebindAway<T>(bind: () => T, rig: Rig, dress: boolean): Promise<T> {
+  const made = await rebound(() => deferEvening(bind), rig, dress);
+  const pieces = (made as { pieces?: { geometry: THREE.BufferGeometry }[] } | null)?.pieces;
+  if (pieces) await finishEvening(pieces, evening);
+  return made;
+}
+
+async function evening(job: EvenJob): Promise<Evened[] | null> {
+  if (runner !== onWorker) return null;
+  return (await post(null, evenBuffers(job.meshes), job)) as unknown as Evened[] | null;
+}
+
+async function rebound<T>(bind: () => T, rig: Rig, dress: boolean): Promise<T> {
   if (!runner) return bind();
   const p: Pass = { asked: [], jaw: 1, at: 0 };
   const none = during(p, bind);

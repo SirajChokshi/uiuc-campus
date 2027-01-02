@@ -66,7 +66,16 @@ const guarded = new WeakSet<object>();
 const answers = new WeakMap<object, (id: string) => boolean>();
 
 export const missionOpen = (m: Mission | string): boolean =>
-  allows('mission') || (idAllowed(typeof m === 'string' ? m : m.id) && (typeof m === 'string' || missionAllowed(m)));
+  allows('mission') || (idAllowed(typeof m === 'string' ? m : m.id) && (typeof m === 'string' || wordsOpen(m)));
+
+const said = new WeakMap<object, { id: string; kind?: string; name?: string; description?: string; ok: boolean }>();
+function wordsOpen(m: Mission) {
+  const s = said.get(m), { id, kind, name, description } = m;
+  if (s && s.id === id && s.kind === kind && s.name === name && s.description === description) return s.ok;
+  const ok = missionAllowed(m);
+  if (typeof id === 'string' && [kind, name, description].every((w) => w === undefined || typeof w === 'string')) said.set(m, { id, kind, name, description, ok });
+  return ok;
+}
 
 export function exposeAllowed(director: unknown) {
   const d = director as Guarded | null | undefined;

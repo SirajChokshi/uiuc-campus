@@ -29,6 +29,8 @@ export class WeightedDrive extends Drive {
 
   resume() { this.reset(); this.landed = 9; this.phase = 1; this.spent = 0; }
 
+  foresee() { this.reset(); this.landed = 9; }
+
   protected override launch(sp: number) { return mix(sp, Math.max(0.3, sp * WEIGHT.launch), this.k); }
 
   protected override gather(a: number, dt: number) {

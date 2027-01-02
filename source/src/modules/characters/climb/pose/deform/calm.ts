@@ -51,6 +51,8 @@ function unlike(p: Part, i: number, j: number) {
   return 2 - 2 * same;
 }
 
+let recording: WeakMap<Part, number[]>[] = [];
+export const recordTrims = (to: WeakMap<Part, number[]> | null) => { if (!to) recording = []; else if (!recording.includes(to)) recording.push(to); };
 export function seatTrims(parts: Part[], also: string[] = []) {
   for (const p of parts) {
     if (p.kind !== 'body') continue;
@@ -99,6 +101,7 @@ export function seatTrims(parts: Part[], also: string[] = []) {
         if (d < reach && u < 0.6 && d + u * 0.05 < least) { least = d + u * 0.05; best = j; }
       });
       if (best < 0) continue;
+      for (const r of recording) { let l = r.get(p); if (!l) r.set(p, (l = [])); for (const i of piece) l.push(i, best); }
       for (const A of all) {
         if (A === C && (!(C[first * 4 + 2] > 0) || C[first * 4 + 3] > LIMB - 4 || C[best * 4 + 3] > LIMB - 4)) continue;
         for (const i of piece) A.copyWithin(i * 4, best * 4, best * 4 + 4);

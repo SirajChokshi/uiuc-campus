@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-DTkaeqo9.js",
-  "assets/index-DiUeBWfM.js",
+  "assets/gl-engine-dzDFuLde.js",
+  "assets/index-B751ql4R.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -95,11 +95,11 @@
    "inline": true
   },
   {
-   "file": "assets/fzdrive-repose-worker-BGmt2KTs.js",
+   "file": "assets/fzdrive-repose-worker-CWDOvUn_.js",
    "inline": true
   },
   {
-   "file": "assets/fzdrive-repose-worker-CFJyNaY2.js",
+   "file": "assets/fzdrive-repose-worker-DYyd0NpE.js",
    "inline": true
   },
   {
@@ -315,15 +315,15 @@
    "inline": true
   },
   {
-   "file": "assets/worker-B9XyZyZ7.js",
-   "inline": true
-  },
-  {
    "file": "assets/worker-BAS-FLSn.js",
    "inline": true
   },
   {
    "file": "assets/worker-BYpWpGip.js",
+   "inline": true
+  },
+  {
+   "file": "assets/worker-Bg1jhsr5.js",
    "inline": true
   },
   {
@@ -351,6 +351,10 @@
    "inline": true
   },
   {
+   "file": "assets/worker-COnvi9u6.js",
+   "inline": true
+  },
+  {
    "file": "assets/worker-CceCucXp.js",
    "inline": true
   },
@@ -360,10 +364,6 @@
   },
   {
    "file": "assets/worker-ChZtb596.js",
-   "inline": true
-  },
-  {
-   "file": "assets/worker-CssmBefb.js",
    "inline": true
   },
   {
@@ -440,6 +440,6 @@
   }
  ],
  "packed": {
-  "assets/index-W8JcBMBv.js": "https://origin.invalid"
+  "assets/index-D5l4CUpG.js": "https://origin.invalid"
  }
 }

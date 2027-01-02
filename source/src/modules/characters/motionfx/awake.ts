@@ -1,4 +1,5 @@
 import type { Ctx } from '../../../core/types.ts';
+import { surround } from '../climb/look/surround.ts';
 import { listen } from '../express/cues.ts';
 import { feelCrashes } from '../animseat/jolt.ts';
 import { WORLD, type Happening, type V3 } from './controls.ts';
@@ -17,10 +18,11 @@ function note(ctx: Ctx, x: number, y: number, z: number, reach: number, alarm: b
 export function awake(ctx: Ctx) {
   feelCrashes(ctx);
   listen(ctx);
-  WORLD.refresh = () => { if (WORLD.time !== ctx.time) notice(ctx); };
+  const around = surround(ctx);
+  WORLD.refresh = () => { if (WORLD.time !== ctx.time) { notice(ctx); around(); } };
   WORLD.alive = true; WORLD.rich = ctx.config.quality !== 'low'; WORLD.happenings.length = 0; WORLD.hurt = null;
   const hero = (): V3 | undefined => ctx.services.player?.position;
-  ctx.events.on('ped:say', (e) => note(ctx, e.x, e.y - 0.35, e.z, e.kind === 'chatter' ? 3.5 : e.kind === 'panic' ? 14 : 8, e.kind === 'panic' || e.kind === 'pain', { follow: e.ped?.position }));
+  ctx.events.on('ped:say', (e) => note(ctx, e.x, e.y - 0.35, e.z, e.kind === 'chatter' ? 3.5 : e.kind === 'panic' ? 14 : 8, e.kind === 'panic' || e.kind === 'pain', { follow: e.ped?.position, up: e.ped?.position && e.y - 0.35 - e.ped.position.y }));
   ctx.events.on('ped:hit', (e) => {
     const from = e.vehicle?.position ?? (e.byPlayer ? hero() : undefined), at = e.ped?.position;
     if (at) note(ctx, at.x, at.y + 1.2, at.z, 16, true, { follow: at, hit: from ? { x: from.x, z: from.z, k: 0.8 } : undefined });

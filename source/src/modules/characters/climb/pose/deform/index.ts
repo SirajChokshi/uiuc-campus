@@ -2,7 +2,7 @@
 
 
 
-import { BufferAttribute, Quaternion, Vector3 } from 'three/webgpu';
+import { BufferAttribute, Quaternion, Vector3, type BufferGeometry } from 'three/webgpu';
 import * as TSL from 'three/tsl';
 import type { Part } from '../../../detail/bind.ts';
 import { CHEST, HIPS, NB, SPINE, clav, fing, foot, fore, hand, shin, sx, thigh, toe, upper, type Rig } from '../../../rig.ts';
@@ -10,10 +10,12 @@ import { deformOf, marksOf } from '../authored.ts';
 import type { Binding, Frame, Lane, N, Vertex } from '../lane.ts';
 import { specOf } from '../drape/data.ts';
 import { flareOf, hangOf } from '../runtime/hang.ts';
+import { evenHere, eveningDeferred, inSlices, keepEvening } from '../../../lanes/mix/evenaway.ts';
 import { RANGE } from '../slots.ts';
 import { isSwung, holds, read } from '../store.ts';
-import { calmFolds, calmSway, seatTrims, unevenFolds } from './calm.ts';
+import { calmFolds, calmSway, recordTrims, seatTrims, unevenFolds } from './calm.ts';
 import { FIT, driveFit, fitVertex, layFit, type Fit, type HipHold } from './fit.ts';
+import { evenCopies, evenLater, evenNow } from './even.ts';
 import { keepKnees, trousered } from './knees.ts';
 
 const T: N = TSL;
@@ -119,6 +121,11 @@ export function hangs(R: Vector3[], p: Part) {
 interface Bound { pivots: Vector3[]; gain: number; count: number; fit: Fit }
 
 export function lay(rig: Rig, parts: Part[], U = TUNE, hanging = hangs) {
+  const steps = laySteps(rig, parts, U, hanging);
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
+}
+
+function* laySteps(rig: Rig, parts: Part[], U: typeof TUNE, hanging: typeof hangs): Generator<void, number, void> {
   const R = rig.rest, share = new Float32Array(NB), h: Hold = { f: 0, g: 0, k: 0, push: 0 };
   let count = 0;
   for (const p of parts) {
@@ -126,6 +133,7 @@ export function lay(rig: Rig, parts: Part[], U = TUNE, hanging = hangs) {
     const top = hanging(R, p), A = [new Float32Array(p.n * 4), new Float32Array(p.n * 4)];
     const S = p.g.attributes.aSurf;
     for (let i = 0; i < p.n; i++) {
+      if (i % 500 === 0) yield;
       const kind = S ? Math.round(S.getX(i)) : p.S[i];
       if (kind >= 8) continue;
       share.fill(0);
@@ -216,6 +224,41 @@ export const hipHold: HipHold = (p, i, s, out) => {
   return false;
 };
 
+const seats = new WeakMap<Part, number[]>();
+function reseat(p: Part) {
+  const l = seats.get(p);
+  if (l) for (const nm of [ATTR, MORE]) {
+    const A = p.g.attributes[nm]?.array as Float32Array | undefined;
+    if (A) for (let k = 0; k < l.length; k += 2) A.copyWithin(l[k] * 4, l[k + 1] * 4, l[k + 1] * 4 + 4);
+  }
+}
+const laid = new WeakMap<object, { rig: Rig; again: () => Generator<void, void, void> }>();
+export function refitJoints(geos: BufferGeometry[]) {
+  for (const g of geos) {
+    const W = g.attributes.aWeights?.array, l = W && laid.get(W);
+    if (!l) continue;
+    for (const o of geos) if (o.attributes.aWeights) laid.delete(o.attributes.aWeights.array);
+    if (!eveningDeferred()) {
+      evenNow(geos, l.rig);
+      for (const steps = l.again(); !steps.next().done;);
+      return;
+    }
+    const joints = l.rig.rest.flatMap((v) => [v.x, v.y, v.z]);
+    const later = async (away: Parameters<Parameters<typeof keepEvening>[1]>[0]) => {
+      const list = evenCopies(geos), job = { joints, meshes: list.map((c) => c.mesh) };
+      let done = await away(job);
+      if (!done) done = await inSlices(evenHere({ joints, meshes: list.map((c) => ({ ...c.mesh, bones: (c.p.g.attributes.aBones.array as Float32Array).slice(), wts: (c.p.g.attributes.aWeights.array as Float32Array).slice() })) }));
+      list.forEach(({ p }, i) => {
+        (p.g.attributes.aBones.array as Float32Array).set(done![i].bones);
+        (p.g.attributes.aWeights.array as Float32Array).set(done![i].wts);
+      });
+      await inSlices(l.again());
+    };
+    for (const o of geos) if (o.attributes.aWeights) keepEvening(o.attributes.aWeights.array, later);
+    return;
+  }
+}
+
 export const deform: Lane<Bound> = {
   own: true, name: 'deform', attrs: [ATTR, MORE, FIT], bodyOnly: true,
   bind(b: Binding) {
@@ -227,6 +270,7 @@ export const deform: Lane<Bound> = {
     b.parts.forEach((p, m) => { if (own[m] && trousered(b.rig.rest, p)) keepKnees(b.rig, p); });
     const count = lay(b.rig, b.parts, own.some(Boolean) ? TROUSER_TUNE : TUNE, over), fit = layFit(b.rig, b.parts, over, undefined, hipHold, loose ? undefined : marksOf(b.parts, b.skins));
     if (!count && !fit.count) return null;
+    const freeSwing = () => {
     for (const p of b.parts) if (isSwung(p.g)) {
       const C = p.g.attributes.aCloth.array as Float32Array;
       for (const nm of [ATTR, MORE]) {
@@ -234,6 +278,18 @@ export const deform: Lane<Bound> = {
         for (let i = 0; i < p.n; i++) if (C[i * 4 + 2] > 0 && C[i * 4 + 3] < 10 && A[i * 4] >= 1 && TABLE[Math.floor(A[i * 4] / 2) - 1].kind === HIP) A.fill(0, i * 4, i * 4 + 4);
       }
     }
+    };
+    freeSwing();
+    const tops = new Set(b.parts.filter((p) => over(b.rig.rest, p))), parts = b.parts;
+    const again = function* (): Generator<void, void, void> {
+      yield* laySteps(b.rig, parts, own.some(Boolean) ? TROUSER_TUNE : TUNE, (_, p) => tops.has(p));
+      freeSwing();
+      yield;
+      for (const p of parts) reseat(p);
+    };
+    for (const p of parts) laid.set(p.W, { rig: b.rig, again });
+    evenLater(b.rig, parts, b.skins);
+    recordTrims(seats);
     unevenFolds(b.parts);
     calmSway(b.D);
     seatTrims(b.parts, [ATTR, MORE, FIT]);

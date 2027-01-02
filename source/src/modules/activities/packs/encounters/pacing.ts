@@ -1,4 +1,5 @@
 
+import { holdEncounters } from '../../free-roam/arrival-encounters.ts';
 import { guardEncounters } from '../../peaceful-encounters/guard.ts';
 import { encounterAllowed } from '../../peaceful-encounters/rules.ts';
 import { Encounters, KINDS } from './index.ts';
@@ -21,7 +22,7 @@ export class Pacer {
   recent: string[] = [];
   private rng: () => number;
 
-  constructor(rng: () => number) { this.rng = rng; this.wait = this.span(PACING.first); guardEncounters(Encounters.prototype, KINDS); }
+  constructor(rng: () => number) { this.rng = rng; this.wait = this.span(PACING.first); guardEncounters(Encounters.prototype, KINDS); holdEncounters(Encounters.prototype); }
 
   private span([a, b]: readonly [number, number]) { return a + (b - a) * this.rng(); }
 

@@ -5,8 +5,9 @@ export class Idle {
   weight = 0;
   breath = 0; effort = 0;
   glance = 0; nod = 0; roll = 0; shrug = 0;
+  get aim() { return this.look; }
   private r: number;
-  private side = -1; private hold = 1.0; private goal = -0.9; private look = 0; private lookHold = 0.8; private dip = 0;
+  private side = -1; private hold = 0.4; private goal = -0.6; private look = 0; private lookHold = 0.8; private dip = 0;
   private w = new Mass(); private g = new Mass(); private n = new Mass(); private s = new Mass();
   private phase = 0; private t = 0; private fidget = 0; private next = 5;
 
@@ -33,15 +34,16 @@ export class Idle {
       this.side = -this.side;
       this.goal = this.side * (0.6 + 0.4 * this.rand());
       if (this.rand() < 0.1) this.goal *= 0.4;
-      this.hold = 2 + 2.6 * this.rand();
+      this.hold = 1.4 + 1.6 * this.rand();
     }
-    this.weight = this.w.step(this.goal, 3.8, 0.9, dt);
+    const drift = 0.45 * Math.sin(this.t * 1.2 + 0.5) + 0.2 * Math.sin(this.t * 2.1 + 1);
+    this.weight = this.w.step(this.goal + drift, 3.2, 1, dt);
 
     this.lookHold -= dt;
     if (this.lookHold <= 0) {
       this.look = this.rand() < 0.35 ? 0 : (this.rand() * 2 - 1);
       this.dip = this.rand() * 1.4 - 0.5;
-      this.lookHold = 1.6 + 2.8 * this.rand();
+      this.lookHold = 1.2 + 2 * this.rand();
     }
     this.glance = this.g.step(this.look, 4.5, 0.95, dt);
     this.nod = this.n.step(this.dip, 4, 1, dt);

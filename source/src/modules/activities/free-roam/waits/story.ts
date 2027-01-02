@@ -1,5 +1,6 @@
 import type { XZ } from '../../../../core/data.ts';
 import type { Invite } from '../../nhome/turns.ts';
+import { hushed } from '../arrival.ts';
 import { oweStory, watchRoam } from './roam.ts';
 import { openingAhead, openingSeen, STORY_AFTER } from './state.ts';
 
@@ -32,7 +33,7 @@ export function inviteRoamer(s: StorySide) {
     if (!s.guided()) return true;
     if (openingAhead(s.ctx) || !s.calm()) { calm = 0; return true; }
     t += dt; calm += dt;
-    if (calm < 3 || t < (lost || openingSeen(s.ctx) ? AFTER_OPENING : STORY_AFTER) || !s.allowed()) return true;
+    if (hushed(s.ctx) || calm < 3 || t < (lost || openingSeen(s.ctx) ? AFTER_OPENING : STORY_AFTER) || !s.allowed()) return true;
     settle();
     lost = false; t = 0; calm = 0;
     s.send();

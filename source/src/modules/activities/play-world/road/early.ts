@@ -1,5 +1,6 @@
 import { missionAllowed } from '../../peaceful-missions/index.ts';
 import type { XZ } from '../../../../core/data.ts';
+import { hushed } from '../../free-roam/arrival.ts';
 import { dist } from '../../graph.ts';
 import type { PackHost } from '../../packs.ts';
 import type { Env, Kind } from '../../packs/encounters/common.ts';
@@ -36,6 +37,7 @@ function coming(sc: { spot: XZ }, at: XZ, yaw: number, car: boolean) {
 }
 
 export function prepare(host: PackHost, pacer: Pacer, kinds: readonly Kind<any>[], env: () => Env | null, dt: number, forced = '') {
+  if (!forced && hushed(host.ctx)) { pacer.wait = Math.max(pacer.wait, 1); return; }
   kinds = kinds.filter((k) => missionAllowed(`encounters-${k.id}`));
   if (forced && !missionAllowed(`encounters-${forced}`)) forced = '';
   if (!inWorld(host.ctx)) return;

@@ -9,6 +9,7 @@ export class Dynamics {
   drift = 0;
   backward = false;
   crisp = false;
+  bankK = 1;
   private grace = 0;
   moved = false;
 
@@ -58,7 +59,7 @@ export class Dynamics {
     const carve = moving && this.grace <= 0 ? 1 - ease(0.35, 0.8, away) : 0;
     const rate = Math.sign(this.spin) * Math.max(0, Math.abs(this.spin) - 0.4);
     const bank = clamp(Math.atan((vel * clamp(rate, -7, 7)) / 9.81) * 0.3, -0.14, 0.14) * carve;
-    this.roll.step(dt, 16, 1, steered ? turn * 0.16 : bank);
+    this.roll.step(dt, 16, 1, steered ? turn * 0.16 : bank * this.bankK);
     const drive = clamp(this.accel * 0.005, -0.07, 0.11) * (1 - ease(0.6, 1.2, away));
     this.pitch.step(dt, 16, 0.9, steered ? push * 0.14 : clamp(drive + (moving ? clamp(grade * 0.2, -0.05, 0.08) : 0), -0.14, 0.18));
     const brake = moving ? clamp((-this.accel - 10) / 20) * ease(2.5, 6, this.peak) : 0;

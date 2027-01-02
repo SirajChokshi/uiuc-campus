@@ -1,0 +1,1 @@
+import{n}from"./wall-cut-walk-C0u_S-U0.js";import{T_ as t}from"./index-B751ql4R.js";var e=(n,t)=>n.length?(e,r,i)=>n.some(n=>n.has(e,r+1,i))?null:t(e,r,i):t,r=e=>t(e).flatMap(t=>n(t)??[]);export{e as outsideRecesses,r as recessWays};

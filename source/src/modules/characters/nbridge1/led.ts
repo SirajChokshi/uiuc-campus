@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three/webgpu';
+import type { Locomotion } from '../locoroot/locomotion.ts';
 import type { Stance } from '../locoroot/stance.ts';
 import { clamp, ease, wrap } from '../motionfx/pose.ts';
 import { type Rig, foot, shin, thigh, toe } from '../rig.ts';
@@ -27,11 +28,12 @@ export class LedFeet {
   private down = [true, true];
   private floor: number; private leg: number;
   private drop = 0;
+  private rest = [new Vector3(), new Vector3()]; private nudged = [new Vector3(), new Vector3()]; private twist = [0, 0];
   private x = 0; private z = 0; private cs = 1; private sn = 0; private S = 1; private face = 0;
 
   constructor(R: Rig) {
     this.floor = R.rest[toe(0)].y; this.leg = R.len(thigh(0), shin(0)) + R.len(shin(0), foot(0));
-    for (let s = 0; s < 2; s++) { this.F[s].home.copy(R.rest[toe(s)]); this.F[s].off.subVectors(R.rest[foot(s)], R.rest[toe(s)]); }
+    for (let s = 0; s < 2; s++) { this.F[s].home.copy(R.rest[toe(s)]); this.F[s].off.subVectors(R.rest[foot(s)], R.rest[toe(s)]); this.rest[s].copy(this.F[s].off); }
   }
 
   get on() { return left > 0; }
@@ -52,9 +54,9 @@ export class LedFeet {
   private begin(sh: Shuffle, stance: Stance, ball: Vector3[]) {
     this.now = sh; this.plan = []; this.drop = 0;
     for (let s = 0; s < 2; s++) {
-      const F = this.F[s], m = stance.lost ? ball[s] : stance.at(s);
+      const F = this.F[s], m = v.copy(stance.lost ? ball[s] : stance.at(s)).add(this.nudged[s]);
       F.x = this.x + (m.x * this.cs + m.z * this.sn) * this.S; F.z = this.z + (m.z * this.cs - m.x * this.sn) * this.S;
-      F.yaw = this.face + F.relYaw; F.y = Math.max(0, m.y - ball[s].y);
+      F.yaw = this.face + F.relYaw + this.twist[s]; F.y = Math.max(0, m.y - ball[s].y);
     }
     const A = sh.at(0), B = sh.at(1), dx = B.x - A.x, dz = B.z - A.z;
     const across = (dx * Math.cos(A.yaw) - dz * Math.sin(A.yaw)) / (Math.hypot(dx, dz) || 1);
@@ -74,6 +76,16 @@ export class LedFeet {
   see(ankle: Vector3[], ball: Vector3[], sole: Quaternion[]) {
     if (left > 0 || Math.abs(ball[0].z - ball[1].z) > 0.2 || ball[0].y > this.floor + 0.03 || ball[1].y > this.floor + 0.03) return;
     for (let s = 0; s < 2; s++) { const F = this.F[s]; F.home.copy(ball[s]); F.off.subVectors(ankle[s], ball[s]); F.rel.copy(sole[s]); F.relYaw = headingOf(sole[s]); }
+  }
+
+  idle(feet: ((R: Rig, ankle: Vector3[], sole: Quaternion[], loco: Locomotion) => void) | null | undefined, R: Rig, ankle: Vector3[], sole: Quaternion[], loco: Locomotion) {
+    if (left <= 0 || !shuffle) { feet?.(R, ankle, sole, loco); return; }
+    for (let s = 0; s < 2; s++) { this.nudged[s].copy(this.rest[s]).applyQuaternion(sole[s]).sub(ankle[s]); this.twist[s] = headingOf(sole[s]); }
+    feet?.(R, ankle, sole, loco);
+    for (let s = 0; s < 2; s++) {
+      this.nudged[s].sub(v.copy(this.rest[s]).applyQuaternion(sole[s]).sub(ankle[s])).setY(0);
+      this.twist[s] = wrap(headingOf(sole[s]) - this.twist[s]);
+    }
   }
 
   step(R: Rig, stance: Stance, ankle: Vector3[], ball: Vector3[], sole: Quaternion[], x: number, z: number, face: number, S: number, dt: number, on: boolean) {

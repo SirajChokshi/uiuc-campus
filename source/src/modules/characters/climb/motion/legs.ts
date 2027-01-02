@@ -13,13 +13,16 @@ const cyc = (x: number) => ((x % 1) + 1) % 1;
 class Leg {
   ox = 0; oz = 0; fx = 0; fz = 0; tx = 0; tz = 0; down = true;
   knee = new Vector3(0, 0, -1); known = false;
-  floor = 0; nx = 0; nz = 0; roll = 0; free = 0; tuck = 0;
+  floor = 0; nx = 0; nz = 0; roll = 0; free = 0; tuck = 0; fold = 0; lift = 0; reach = 0;
 }
 
 export class Legs {
   private L = [new Leg(), new Leg()];
   private len: number;
   private drop = 0;
+  private rough = 0;
+  soften = 0;
+  extend = 0;
   private off = [new Vector3(), new Vector3()];
 
   constructor(R: Rig) {
@@ -37,7 +40,7 @@ export class Legs {
       ball[s].x += F.ox; ball[s].z += F.oz + F.tuck; ankle[s].x += F.ox; ankle[s].z += F.oz + F.tuck;
     }
   }
-  rest() { this.drop = 0; for (const F of this.L) { F.known = false; F.free = 0; } }
+  rest() { this.drop = this.rough = 0; for (const F of this.L) { F.known = false; F.free = 0; } }
 
   plan(ankle: Vector3[], ball: Vector3[], c: Contacts | null, phase: number, back: boolean, px: number, pz: number, tuck: number, wide: number, dt: number, k: number) {
     for (let s = 0; s < 2; s++) {
@@ -58,11 +61,21 @@ export class Legs {
         const m = damp(10, Math.max(dt, 0));
         F.ox -= F.ox * m; F.oz -= F.oz * m; F.tx = F.ox; F.tz = F.oz; F.down = true;
       }
-      const near = !c ? 0 : ball[s].z < 0 ? -ball[s].z * tuck * k : -Math.max(0, ball[s].z - 0.25) * tuck * 2.5 * k * ease(0.12, 0.35, ball[s].y);
-      F.tuck += (near - F.tuck) * (F.down ? 0 : damp(near < F.tuck ? 10 : 25, Math.max(dt, 0)));
+      const near = !c ? 0 : -Math.min(0, ball[s].z) * tuck * k;
+      F.tuck += (near - F.tuck) * (F.down ? 0 : damp(near < F.tuck ? 6 : 20, Math.max(dt, 0)));
       if (!c) F.tuck -= F.tuck * damp(10, Math.max(dt, 0));
       ball[s].x += F.ox; ball[s].z += F.oz + F.tuck; ankle[s].x += F.ox; ankle[s].z += F.oz + F.tuck;
     }
+  }
+
+  fold(s: number, ankle: Vector3, ball: Vector3, swing: number, k: number, dt: number) {
+    const F = this.L[s];
+    const want = swing > 0 && swing < 1 ? ease(0, 0.18, swing) * (1 - ease(0.36, 0.64, swing)) * k : 0;
+    F.fold += (want - F.fold) * damp(k <= 0 && swing > 0 ? 8 : 25, Math.max(dt, 0));
+    if (F.fold < 1e-3) return;
+    if (swing > 0) F.lift = 0.05 * (1 - ease(0.15, 0.35, swing)) - 0.06 * ease(0.25, 0.45, swing);
+    const up = F.lift * F.fold;
+    ankle.z -= 0.3 * F.fold; ankle.y += up; ball.z -= 0.3 * F.fold; ball.y += up;
   }
 
   heel(R: Rig, s: number, ankle: Vector3, soleQ: Quaternion, held: boolean, rest: number, dt: number) {
@@ -98,6 +111,9 @@ export class Legs {
     need = clamp(need, 0, 0.08) * k;
     this.drop += (need - this.drop) * (dt < 0 ? 1 : damp(need > this.drop ? 14 : 5, t));
     if (this.drop > 1e-4) { R.root.y -= this.drop; R.fk(); }
+    let rough = 0;
+    for (const G of floor) if (Math.abs(G.nx) + Math.abs(G.nz) < 0.1) rough = Math.max(rough, ease(0.04, 0.12, Math.abs(G.drop)));
+    this.rough += (rough - this.rough) * damp(rough > this.rough ? 12 : 3, t);
     for (let s = 0; s < 2; s++) this.leg(R, s, targets[s], soles[s], t, k, s ? held1 : held0);
   }
 
@@ -124,7 +140,7 @@ export class Legs {
 
   private leg(R: Rig, s: number, target: Vector3, rot: Quaternion, dt: number, k: number, held: boolean) {
     const F = this.L[s], a = thigh(s), b = shin(s), c = foot(s), o = R.at[a];
-    F.free += ((held ? 0 : 1) - F.free) * damp(held ? 30 : 12, dt);
+    F.free += ((held ? 0 : 1) - F.free) * damp(held ? 30 : 20, dt);
     const l1 = R.len(a, b), l2 = R.len(b, c);
     dir.subVectors(R.at[c], o).normalize();
     side.subVectors(R.at[b], o); side.addScaledVector(dir, -side.dot(dir));
@@ -132,8 +148,15 @@ export class Legs {
     A.subVectors(target, o);
     const full = l1 + l2;
     let d = clamp(A.length(), 0.15, full * 0.998);
-    const knee = full * 0.975, room = full * 0.998 - knee;
-    if (d > knee) d = mix(d, knee + room * (1 - Math.exp(-(d - knee) / room)), F.free * k);
+    const knee = full * 0.955, room = full * 0.995 - knee;
+    if (d > knee) d = mix(d, knee + room * (1 - Math.exp(-(d - knee) / room)), Math.max(F.free, 0.6) * k * (1 - 0.7 * this.extend));
+    const bendMost = full * mix(1, 0.95, this.soften * k * F.free * ease(0.1, 0.4, target.z - o.z));
+    if (this.soften > 1e-3 && d > bendMost - 0.04) d = mix(d, bendMost - 0.04 + 0.04 * (1 - Math.exp(-(d - bendMost + 0.04) / 0.04)), ease(0, 0.3, this.soften));
+    if (F.known && dt > 0 && this.rough > 0.01) {
+      const most = (held ? 0.5 : 0.35) * dt + 2.5 * dt * (1 - ease(0.85, 0.95, d / full));
+      d = mix(d, clamp(d, F.reach - most, F.reach + most), this.rough * k);
+    }
+    F.reach = d;
     A.normalize();
     pole.set(sx(s) * 0.12, 0, -1).applyQuaternion(rot); pole.y *= 0.3;
     pole.addScaledVector(A, -pole.dot(A)).normalize();

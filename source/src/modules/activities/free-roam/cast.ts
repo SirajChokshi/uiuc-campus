@@ -159,12 +159,17 @@ export function guardRepo(proto: Loose) {
 const isActor = (k: Loose) => typeof k?.walkTo === 'function' && typeof k.stop === 'function' && typeof k.follow === 'function' && !!k.position && !k.mode && !k.hold;
 const guess = (k: Loose) => (typeof k.stand === 'function' ? (k.who ? story : outing) : k.hold && typeof k.stop === 'function' ? errand : null);
 
+const KEPT = ['', 'c', 'p', 'a', 'f', 'actor', 'who'], kept = new Set<Loose>();
+
 export function settleWorld(world: Loose) {
   for (const set of world?.sets ?? []) for (const i of set?.items?.values?.() ?? []) {
     const it = i?.it;
     if (!it || typeof it !== 'object') continue;
-    for (const k of new Set<Loose>([it, it.c, it.p, it.a, it.f, it.actor, it.who])) {
-      if (!k || typeof k !== 'object') continue;
+    kept.clear();
+    for (const key of KEPT) {
+      const k = key ? it[key] : it;
+      if (!k || typeof k !== 'object' || kept.has(k)) continue;
+      kept.add(k);
       const kind = known.get(k);
       if (kind) { settle(k, kind); continue; }
       if (isActor(k)) {
@@ -182,4 +187,5 @@ export function settleWorld(world: Loose) {
       if ('escort' in k) safely(() => { k.escort = null; });
     }
   }
+  kept.clear();
 }

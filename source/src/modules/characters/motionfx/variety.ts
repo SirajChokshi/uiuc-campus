@@ -32,6 +32,7 @@ export class Fidget {
     const c = clips.get(pick(FIDGETS, this.rand()));
     return c ? { clip: c, seconds: c.clip.loop ? 5 : c.clip.dur } : null;
   }
+  get due() { return this.wait - this.still; }
   private delay(min: number) { this.still = 0; this.wait = min + this.rand() * 10; }
 }
 

@@ -4,6 +4,8 @@ import type { Road, XZ } from '../../../core/data.ts';
 import type { Anim, Appearance } from '../../characters/api.ts';
 import { hostLook } from '../packs/hosts/look.ts';
 import type { Actor } from '../../pedestrians/api.ts';
+import { arriving } from '../free-roam/arrival.ts';
+import { hostArrives, hostChosen, hostStays } from '../free-roam/arrival-hosts.ts';
 import { dist } from '../graph.ts';
 import { watchHosts } from '../play-real/justice/absence.ts';
 import { keepHosts } from '../play-world/gigs/hosts.ts';
@@ -157,14 +159,16 @@ export class Hosts {
       if (l.who.state === 'removed') { this.live.delete(l.a.id); continue; }
       if (d > GO || h.indoors) { this.live.delete(l.a.id); l.who.remove(); continue; }
       if (!open || !this.offered(l.a)) { this.leave(l); continue; }
+      hostStays(h.ctx, l.a.id);
       this.tend(l, here, d, step);
     }
-    if (!open || this.live.size >= MOST || !S.pedestrians?.spawnActor) return;
+    const paced = arriving(h.ctx);
+    if (!open || (this.live.size >= MOST && !paced) || !S.pedestrians?.spawnActor) return;
     const near = h.activities.filter((a) => roleOf(a) && !this.live.has(a.id) && dist(a.at, here) < COME && this.offered(a))
       .sort((a, b) => dist(a.at, here) - dist(b.at, here));
     for (const a of near) {
       const post = this.post(a);
-      if (!post) continue;
+      if (!post || (this.live.size >= MOST && !hostChosen(h.ctx, a.at, post.at)) || !hostArrives(h.ctx, a.id, a.at, post.at)) continue;
       const d = dist(post.at, here);
       const shy = this.fresh <= 0 && d < 60 && this.seen(post.at);
       const cast = spawned(personLook(post.look, {}, S.characters));
