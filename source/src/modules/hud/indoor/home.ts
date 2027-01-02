@@ -1,6 +1,7 @@
 import type { Interior, Polygon, XZ } from '../../../core/data.ts';
 import { boundsOf, wrapAngle, yawForward } from '../../../core/geo.ts';
 import type { HomeSpot } from '../../homes/api.ts';
+import { boardAt, homeStops, stopsFrom } from '../../homes/int-homes/elevator/stops.ts';
 import { dist, isXZ } from '../util.ts';
 import { settleLabel, type Built } from './hero.ts';
 import { across, addWay, pruneWindows, quad, around, blank, Grid, makeRoom, nearPoly, union, type FloorPlan, type Storey } from './plan.ts';
@@ -73,6 +74,7 @@ export function estateSource(src: HomeSource): Built {
     return { from: num(s.from, 0), to: num(s.to, 0), yaw: t, mid: W((a + c) / 2, (b + e) / 2), poly: [[W(a, b), W(c, b), W(c, e), W(a, e)]] as Polygon,
       foot: own ? past(path[0], path[1]) : ([A[0] - fx * 0.5, A[1] - fz * 0.5] as XZ), head: own ? past(path[path.length - 1], path[path.length - 2]) : ([B[0] - fx * 0.5, B[1] - fz * 0.5] as XZ) };
   });
+  const lifts = homeStops(x);
   const floorOf = (l: number) => (src.layout.floors ?? []).find((f) => f?.level === l);
   const storeys: Storey[] = floors.map((f) => ({ level: f.level, name: src.name(f.level), y: f.y, exit: doors.some((q) => under(q.y) === f), rooms: (floorOf(f.level)?.rooms ?? []).map((r) => r.polygon) }));
 
@@ -106,6 +108,12 @@ export function estateSource(src: HomeSource): Built {
       seeds.push({ at: land, y }); extra.push(s.poly);
       if (!p.flights.some((q) => dist(q.poly[0][0], s.poly[0][0]) < 0.3)) p.flights.push({ poly: s.poly, yaw: s.yaw });
       addWay(p.ways, { kind: 'stairs', at: s.mid, land, name: 'Stairs', up, down: !up, to: [up ? s.to : s.from] });
+    }
+    for (const s of lifts) {
+      if (s.level !== level) continue;
+      const land = W(...boardAt(s)), to = stopsFrom(lifts, s);
+      seeds.push({ at: land, y });
+      addWay(p.ways, { kind: 'elevator', at: s.cab ? land : W(...s.at), land, name: 'Elevator', up: to.some((l) => l > level), down: to.some((l) => l < level), to, stops: true });
     }
     if (level === homeLevel && spawn) seeds.push({ at: xz(spawn), y });
     const rise = floors[i + 1] ? Math.min(1.3, (floors[i + 1].y - y) / 2) : 0.6;

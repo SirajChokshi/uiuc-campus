@@ -4,6 +4,7 @@ import { levelOff } from '../hillclimb/walkin-dh-seat2-hook.ts';
 import * as THREE from 'three/webgpu';
 import type { XZ } from '../../../core/data.ts';
 import { wrapAngle, yawForward } from '../../../core/geo.ts';
+import { wakeMatrix } from '../../../core/matrices.ts';
 import { RAPIER, refreshQueries, type V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { MenuItem } from '../../hud/api.ts';
@@ -11,6 +12,9 @@ import { levelStop } from '../climb/stack-label.ts';
 import { beyondBank, prepareBeyond } from '../climb/stack-lift.ts';
 import { gap, levelOf, roomIn, type HeroHop, type HeroLevel, type HeroRoom, type HeroSpec, type Place } from '../hero-spec.ts';
 import { floorLabel } from '../plan.ts';
+import { across, depth, floorMenu, MENU, rideTime, spot, TAKE } from './elevator-links.ts';
+
+export { across, depth, spot };
 
 export interface ElevatorStopSpec {
   shaft: string;
@@ -34,6 +38,7 @@ const CALL = 2.4;
 const BANK = 4;
 const CLEAR = 0.36;
 const BODY = 0.3;
+const PASS = 0.7, DOORWAY = 0.4;
 const PATIENCE = 20, STUCK = 15;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -67,9 +72,6 @@ export function readStops(raw: unknown, spec: Pick<HeroSpec, 'origin' | 'levels'
   return out;
 }
 
-export const across = (s: Stop, x: number, z: number) => (x - s.x) * s.rx + (z - s.z) * s.rz;
-export const depth = (s: Stop, x: number, z: number) => -((x - s.x) * s.ox + (z - s.z) * s.oz);
-export const spot = (s: Stop, a: number, d: number): XZ => [s.x + s.rx * a - s.ox * d, s.z + s.rz * a - s.oz * d];
 const level = (s: Stop, y: number) => y > s.y - 0.8 && y < s.y + 1.5;
 export const inCab = (s: Stop, p: V3) => {
   const d = depth(s, p.x, p.z);
@@ -102,6 +104,11 @@ function extent(s: Stop, o: THREE.Object3D) {
 
 function hang(s: Stop, root: THREE.Object3D, warn: (m: string) => void, split: boolean): Panel[] | null {
   const found = s.panels.map((n) => find(root, n));
+  for (const o of found) if (o) {
+    o.userData.static = false; o.matrixAutoUpdate = true; wakeMatrix(o);
+    if (o.userData.shut) o.position.copy(o.userData.shut); else o.userData.shut = o.position.clone();
+    o.updateMatrix(); o.updateMatrixWorld(true);
+  }
   if (split && found.every((o) => !o)) return null;
   const got = found.map((o, i) => {
     const e = o?.parent && o !== root ? extent(s, o) : null;
@@ -196,6 +203,11 @@ export interface ElevatorHost {
   fade(h: HeroHop): void;
   ahead?(level: number, at?: [number, number]): Promise<() => void>;
   holds?(level: number, at?: [number, number]): boolean;
+  solid?: boolean;
+  tag?: string;
+  menu?(title: string, items: MenuItem[]): void;
+  item?(level: number): Partial<MenuItem>;
+  hold?(): () => void;
 }
 
 class Cab {
@@ -206,6 +218,8 @@ class Cab {
   home: number;
   broken = false;
   bar: RAPIER.Collider | null = null;
+  gate: RAPIER.Collider | null = null;
+  gated = false;
   private posed: Panel[] | undefined;
   private shown = -1;
   constructor(s: Stop, home: number) { this.s = s; this.home = home; }
@@ -213,12 +227,16 @@ class Cab {
     if (!P || (P === this.posed && this.shown === this.open)) return;
     this.posed = P; this.shown = this.open;
     const k = ease(this.open);
-    for (const q of P) q.o.position.copy(q.rest).addScaledVector(q.slide, k);
+    for (const q of P) {
+      q.o.matrixAutoUpdate = true; wakeMatrix(q.o);
+      q.o.position.copy(q.rest).addScaledVector(q.slide, k);
+      q.o.updateMatrix(); q.o.updateMatrixWorld(true);
+    }
   }
 }
 
 type Phase = 'closing' | 'riding' | 'moving' | 'arrived';
-interface Ride { from: Cab; to: Cab; phase: Phase; t: number; loaded: boolean; failed: boolean; done?: () => void; at?: Place; rung?: boolean }
+interface Ride { from: Cab; to: Cab; phase: Phase; t: number; loaded: boolean; failed: boolean; done?: () => void; at?: Place; rung?: boolean; free?: () => void }
 export interface Choice { level: number; cab?: Cab; hop?: HeroHop; label?: string }
 
 const stem = (id: string) => id.replace(/[\W_]*(m|n|-)?\d+$/, '');
@@ -248,11 +266,19 @@ export class Elevators {
       if (H.spec.partial) { this.lone.add(this.cabs[i]); continue; }
       this.warn(`${nameOf(this.cabs[i].s)}: leads nowhere`); this.cabs.splice(i, 1);
     }
+    if (H.solid) {
+      for (const c of this.cabs) {
+        const s = c.s;
+        c.gate = H.ctx.physics.addBox({ x: s.x, y: s.y + s.height / 2, z: s.z }, { x: s.width + 0.1, y: s.height, z: 0.1 }, s.yaw, { kind: this.H.tag ?? 'interior', id: H.spec.b.id, ref: H.spec.b.id });
+        c.gated = true;
+      }
+      refreshQueries(H.ctx.physics);
+    }
     for (const c of this.cabs) {
       for (const h of H.spec.hops) if (this.near(c.s, h)) this.taken.add(h);
       const s = c.s, [x, z] = spot(s, 0, c.home);
       this.off.push(H.ctx.interactions.add({
-        label: 'Take elevator', at: { x, y: s.y, z }, radius: Math.max(3, s.cabWidth, s.cabDepth) + 0.5, reach: false, priority: 2,
+        label: TAKE, at: { x, y: s.y, z }, radius: Math.max(3, s.cabWidth, s.cabDepth) + 0.5, reach: false, priority: 2,
         enabled: () => this.offers(c), run: () => this.ask(c),
       }));
     }
@@ -282,6 +308,15 @@ export class Elevators {
     return [...new Set([...own, ...bank, ...hops.filter(same)])];
   }
 
+  passing(shaft: string) {
+    const r = this.ride;
+    if (!r || r.from.s.shaft !== shaft) return null;
+    const a = r.from.s.level, b = r.to.s.level, way = this.H.spec.levels.map((l) => l.level).filter((l) => (l - a) * (l - b) <= 0).sort((u, v) => (u - v) * Math.sign(b - a));
+    const k = r.phase === 'closing' ? 0 : r.phase === 'riding' ? Math.min(1, r.t / rideTime(a, b)) : 1;
+    return { at: way[Math.round(k * (way.length - 1))] ?? a, to: b };
+  }
+  blocks(c: Cab) { return !!c.bar || c.gated; }
+
   choices(c: Cab): Choice[] {
     const out = new Map<number, Choice>();
     for (const o of this.cabs) if (o !== c && o.s.shaft === c.s.shaft) out.set(o.s.level, { level: o.s.level, cab: o });
@@ -307,10 +342,10 @@ export class Elevators {
   ask(c: Cab) {
     if (!this.offers(c)) return;
     const list = this.choices(c), hud = this.H.ctx.services.hud;
-    if (!hud?.menu) { if (list[0]) this.choose(c, list[0]); return; }
-    const lines = list.map((q) => ({ n: q.level, item: { label: q.label ?? (q.hop?.leave && this.H.spec.partial ? levelStop(this.H.spec, q.hop) : this.label(q.level)), run: () => this.choose(c, q) } as MenuItem }));
-    lines.push({ n: c.s.level, item: { label: this.label(c.s.level), detail: 'You are here', disabled: true, run: () => {} } });
-    hud.menu('Elevator', lines.sort((a, b) => b.n - a.n).map((q) => q.item));
+    if (!hud?.menu && !this.H.menu) { if (list[0]) this.choose(c, list[0]); return; }
+    const lines = list.map((q) => ({ level: q.level, item: { label: q.label ?? (q.hop?.leave && this.H.spec.partial ? levelStop(this.H.spec, q.hop) : this.label(q.level)), run: () => this.choose(c, q), ...this.H.item?.(q.level) } as MenuItem }));
+    const items = floorMenu(c.s.level, this.label(c.s.level), lines);
+    if (this.H.menu) this.H.menu(MENU, items); else hud.menu(MENU, items);
   }
 
   choose(c: Cab, q: Choice) {
@@ -319,7 +354,7 @@ export class Elevators {
     if (c.broken || q.cab.broken) { this.H.fade(this.plain(c, q.cab)); return; }
     const r: Ride = (this.ride = { from: c, to: q.cab, phase: 'closing', t: 0, loaded: !this.H.ahead, failed: false });
     this.H.ahead?.(q.cab.s.level, [q.cab.s.x, q.cab.s.z]).then((done) => { if (this.ride === r) { r.done = done; r.loaded = true; } else done(); }, (err) => { this.warn(`${err}`); r.failed = true; });
-    try { this.shut(c); } catch (err) { this.warn(`${err}`); this.end(); }
+    try { r.free = this.H.hold?.(); if (!this.H.solid) this.shut(c); } catch (err) { this.warn(`${err}`); this.end(); }
   }
 
   private plain(c: Cab, to: Cab): HeroHop {
@@ -333,7 +368,7 @@ export class Elevators {
 
   private shut(c: Cab) {
     const s = c.s, ph = this.H.ctx.physics, [x, z] = spot(s, 0, -0.05), id = this.H.spec.b.id;
-    c.bar ??= ph.addBox({ x, y: s.y + s.height / 2, z }, { x: s.width + 0.2, y: s.height, z: 0.1 }, s.yaw, { kind: 'interior', id, ref: id });
+    c.bar ??= ph.addBox({ x, y: s.y + s.height / 2, z }, { x: s.width + 0.2, y: s.height, z: 0.1 }, s.yaw, { kind: this.H.tag ?? 'interior', id, ref: id });
     refreshQueries(ph);
     if (c.want && c.open > 0) this.sound('elevator_door', c, 0.7);
     c.want = false;
@@ -348,6 +383,8 @@ export class Elevators {
     if (!r) return;
     this.ride = null;
     this.free(r.from); this.free(r.to);
+    r.free?.();
+    if (this.H.solid) this.fresh = true;
     r.done?.();
   }
 
@@ -389,18 +426,20 @@ export class Elevators {
     if (r.phase === 'arrived') {
       if (!inCab(to.s, p)) return this.end();
       if (!r.rung && r.t > 0.25) { r.rung = true; this.H.ctx.services.audio?.play('elevator_ding'); }
-      if (r.t > 0.55) { this.end(); to.want = true; to.linger = LINGER; }
+      if (r.t > 0.55) { this.end(); if (this.H.solid) this.fresh = false; to.want = true; to.linger = LINGER; }
       return;
     }
     if (!inCab(from.s, p)) return this.end();
     if (r.failed || r.t > PATIENCE) { this.end(); this.H.ctx.services.hud?.toast?.("The elevator isn't moving."); return; }
     if (r.phase === 'closing') {
+      if (this.H.solid && this.H.ctx.camera && !me.cameraShotActive && depth(from.s, this.H.ctx.camera.position.x, this.H.ctx.camera.position.z) < 0 && r.t < 1) { from.want = true; return; }
+      if (this.H.solid && !from.bar) this.shut(from);
       if (from.open <= 0) { next('riding'); me.cameraAccent?.({ up: 0.02 * Math.sign(to.s.y - from.s.y), seconds: 0.6 }); }
       return;
     }
-    const floors = Math.abs(to.s.level - from.s.level), lens = this.H.ctx.camera?.position;
+    const lens = this.H.ctx.camera?.position;
     const inside = !lens || me.cameraShotActive || depth(from.s, lens.x, lens.z) > -0.05 || r.t > 4;
-    if (r.loaded && r.t >= clamp(1 + floors * 0.3, 1.3, 2.5) && inside && me.grounded !== false) this.go(r);
+    if (r.loaded && r.t >= rideTime(from.s.level, to.s.level) && inside && me.grounded !== false) this.go(r);
   }
 
   update(dt: number, p: V3) {
@@ -425,13 +464,32 @@ export class Elevators {
         if (this.fresh) c.open = c.want ? 1 : 0;
         else if (c.want) c.open = Math.min(1, Math.max(c.open + dt / OPENS, this.hurry(c, p)));
         else c.open = Math.max(0, c.open - dt / CLOSES);
+        if (c.gate && !held && this.inWay(c, p) && c.open < 1) { c.want = true; c.linger = LINGER; c.open = Math.max(c.open, 0.5); }
         c.pose(P);
+        this.bar(c, p);
       }
       this.fresh = false;
     } catch (err) {
       this.warn(`${err}`);
       this.end();
+      if (this.H.solid) for (const c of this.cabs) if (inCab(c.s, p) || this.inWay(c, p)) {
+        c.open = 1; c.want = true; c.linger = LINGER;
+        try { c.pose(this.panels(c)); } catch {   }
+        this.bar(c, p);
+      }
     }
+  }
+
+  private inWay(c: Cab, p: V3) {
+    const s = c.s;
+    return level(s, p.y) && Math.abs(depth(s, p.x, p.z)) < DOORWAY && Math.abs(across(s, p.x, p.z)) < s.width / 2 + BODY;
+  }
+  private bar(c: Cab, p: V3) {
+    if (!c.gate) return;
+    const on = c.open < PASS && !this.inWay(c, p) && !(c.want && inCab(c.s, p) && c.open >= 0.5);
+    if (on === c.gated) return;
+    c.gated = on; c.gate.setEnabled(on);
+    refreshQueries(this.H.ctx.physics);
   }
 
   private hurry(c: Cab, p: V3) {
@@ -451,7 +509,11 @@ export class Elevators {
   dispose() {
     this.end(); this.over = true;
     for (const f of this.off) f();
-    for (const c of this.cabs) { c.open = 0; c.want = false; this.free(c); c.pose(this.panels(c)); }
+    for (const c of this.cabs) {
+      c.open = 0; c.want = false; this.free(c); c.pose(this.panels(c));
+      if (c.gate) { this.H.ctx.physics.remove(c.gate); c.gate = null; c.gated = false; }
+    }
+    if (this.H.solid) refreshQueries(this.H.ctx.physics);
     if (running.get(this.H.spec.levels) === this) running.delete(this.H.spec.levels);
   }
 }

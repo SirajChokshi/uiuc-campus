@@ -205,6 +205,7 @@ export class HomeSight implements Beside {
   constructor(ctx: World, extra?: unknown, away: Away | null = ctx.config?.capture ? null : sightAway()) { this.ctx = ctx; this.extra = extra; this.away = away; }
 
   get occupied() { return this.on; }
+  get root() { return this.model?.root ?? null; }
   get tris() { return this.on && this.built && this.model?.ready ? this.view.tris : 0; }
 
   update(root: THREE.Object3D | null, inside: object | null | undefined, levels: readonly SightLevel[], leaves: readonly SightLeaf[]) {

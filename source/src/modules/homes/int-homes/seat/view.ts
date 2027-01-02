@@ -13,14 +13,24 @@ const EYES = 1.2, PIVOT = 1.25;
 const REACH = 2.2, GAP = 0.25, ROOMY = 1.3, CLOSE = 0.75;
 const NECK = 1.9;
 const IN = 0.5, OUT = 0.35;
+const FILL = 0.38, NARROWEST = 34;
+const SCREEN = 0.6;
+const AWAY = 0.25, LET_GO = 0.6;
+
+export function watchFov(height: number, far: number, usual: number) {
+  return Math.min(usual, Math.max(NARROWEST, (2 * Math.atan(height / (2 * FILL * Math.max(far, 0.5)))) / RAD));
+}
 
 export interface SeatPlace {
   at: V3; yaw: number;
   tv?: V3 | null;
+  screen?: Screen | null;
   found?: V3 | null;
   inside: (x: number, z: number) => boolean;
   top: number;
 }
+
+export interface Screen { at: V3; height: number }
 
 export function bounds(u: { f: Frame2; y: number; h: number; estate?: Estate }, room: string | undefined): Pick<SeatPlace, 'inside' | 'top'> {
   const e = u.estate;
@@ -57,6 +67,9 @@ export class SeatLook {
   private drew = true;
   private m = new THREE.Matrix4();
   private v = new THREE.Vector3();
+  private lens: { usual: number; set: number } | null = null;
+  private fromFov = 0;
+  private fov = 0;
 
   constructor(ctx: Ctx) { this.ctx = ctx; }
 
@@ -66,30 +79,53 @@ export class SeatLook {
     this.pivot.set(p.x, p.y + PIVOT, p.z);
     this.first = !!this.ctx.services.player.firstPerson;
     this.frame();
+    this.fromFov = cam.fov;
     const far = cam.position.distanceTo(this.pos);
     this.begin(cam.position, cam.quaternion, far > 7 || this.blocked(cam.position, this.pos) ? 0 : clamp(0.35 + far * 0.08, 0.4, 0.7));
   }
 
-  watch(tv: V3) {
+  watch(tv: V3, screen: Screen | null = null) {
     if (!this.place) return;
-    this.place = { ...this.place, tv, found: null };
+    this.place = { ...this.place, tv, screen, found: null };
     const pos = this.pos.clone(), rot = this.rot.clone();
     this.frame();
+    this.fromFov = this.ctx.camera.fov;
     this.begin(pos, rot, this.blocked(pos, this.pos) ? 0 : IN);
   }
 
   stand(cut = false) {
-    if (!this.place) return;
+    if (!this.place) { if (cut) this.release(); return; }
     this.place = null;
     const cam = this.ctx.camera;
     this.fromPos.copy(cam.position); this.fromRot.copy(cam.quaternion);
     this.leaving = !cut; this.k = 0; this.time = OUT;
+    this.fromFov = cam.fov;
+    if (cut) this.open();
     this.restore();
   }
+
+  release() { if (!this.place) { this.leaving = false; this.open(); } }
 
   private begin(pos: THREE.Vector3, rot: THREE.Quaternion, time: number) {
     this.fromPos.copy(pos); this.fromRot.copy(rot);
     this.time = time; this.k = time > 0 ? 0 : 1;
+  }
+
+  private usual() {
+    const fov = this.ctx.camera.fov;
+    return this.lens && Math.abs(fov - this.lens.set) < 1e-6 ? this.lens.usual : fov;
+  }
+  private setFov(fov: number, usual: number) {
+    const cam = this.ctx.camera;
+    this.lens = { usual, set: fov };
+    if (Math.abs(cam.fov - fov) < 1e-3) { this.lens.set = cam.fov; return; }
+    cam.fov = fov; cam.updateProjectionMatrix();
+  }
+  private open() {
+    if (!this.lens) return;
+    const cam = this.ctx.camera, fov = this.usual();
+    this.lens = null;
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
 
   private restore() {
@@ -131,15 +167,18 @@ export class SeatLook {
     if (this.first) {
       const e = this.eyes();
       if (tv) {
-        this.yaw = s.yaw + clamp(wrapAngle(yawFromDir(tv.x - e.x, tv.z - e.z) - s.yaw), -NECK, NECK);
-        this.pitch = clamp(Math.atan2(e.y - tv.y, Math.hypot(tv.x - e.x, tv.z - e.z)), -0.6, 0.6);
+        const to = s.screen?.at ?? tv;
+        this.yaw = s.yaw + clamp(wrapAngle(yawFromDir(to.x - e.x, to.z - e.z) - s.yaw), -NECK, NECK);
+        this.pitch = clamp(Math.atan2(e.y - to.y, Math.hypot(to.x - e.x, to.z - e.z)), -0.6, 0.6);
       } else { this.yaw = s.yaw; this.pitch = 0.08; }
+      this.home = this.yaw;
+      this.fov = tv ? watchFov(s.screen?.height ?? SCREEN, Math.hypot(tv.x - e.x, tv.y - e.y, tv.z - e.z), 180) : 0;
       this.pose(); return;
     }
     const o = this.pivot, ahead = tv ? yawFromDir(tv.x - o.x, tv.z - o.z) : s.yaw;
     const [fx, fz] = yawForward(s.yaw);
     if (tv) this.aim.set(tv.x, tv.y, tv.z); else this.aim.set(o.x + fx * 1.5, o.y - 0.2, o.z + fz * 1.5);
-    this.reach = REACH; this.lean = tv ? 0.55 : 0.25;
+    this.reach = REACH; this.lean = tv ? 0.55 : 0.25; this.fov = 0;
     let want = 40, weight = 1 / 90;
     if (s.found && !tv) {
       const f = s.found, flat = Math.hypot(f.x - o.x, f.z - o.z);
@@ -202,6 +241,8 @@ export class SeatLook {
       y = (clamp(i.lookY || 0, -most, most) * 0.0024 + sy * curve * 2.2 * dt) * gain * (i.invertY ? -1 : 1);
     }
     if (this.first) {
+      const slow = this.lens ? this.lens.set / this.lens.usual : 1;
+      x *= slow; y *= slow;
       this.yaw = s.yaw + clamp(wrapAngle(this.yaw - x - s.yaw), -NECK, NECK);
       this.pitch = clamp(this.pitch + y, -0.9, 1.0);
       return;
@@ -224,8 +265,9 @@ export class SeatLook {
     const cam = this.ctx.camera, P = this.ctx.services.player;
     if (this.leaving) {
       this.k += dt / this.time;
-      if (this.k >= 1 || P.dead || P.cameraShotActive || cam.position.distanceTo(this.fromPos) > 7) { this.leaving = false; return false; }
+      if (this.k >= 1 || P.dead || P.cameraShotActive || cam.position.distanceTo(this.fromPos) > 7) { this.leaving = false; this.open(); return false; }
       const e = ease(this.k);
+      if (this.lens) { const usual = this.usual(); this.setFov(this.fromFov + (usual - this.fromFov) * e, usual); }
       cam.position.lerpVectors(this.fromPos, cam.position, e);
       cam.quaternion.slerp(this.fromRot, 1 - e);
       return false;
@@ -233,13 +275,19 @@ export class SeatLook {
     if (!this.place) return false;
     const o = P.character.object;
     if (this.shown === null || o.visible !== this.drew) this.shown = o.visible;
-    if (!!P.firstPerson !== this.first) { this.first = !!P.firstPerson; this.frame(); this.k = 1; }
+    if (!!P.firstPerson !== this.first) { this.first = !!P.firstPerson; this.frame(); this.k = 1; this.fromFov = cam.fov; }
     this.steer(dt);
     this.pose();
     this.k = Math.min(1, this.k + dt / (this.time || 1));
     const e = ease(this.k);
     cam.position.lerpVectors(this.fromPos, this.pos, e);
     cam.quaternion.slerpQuaternions(this.fromRot, this.rot, e);
+    if (this.fov || this.lens) {
+      const usual = this.usual(), hold = clamp(1 - (Math.abs(wrapAngle(this.yaw - this.home)) - AWAY) / (LET_GO - AWAY), 0, 1);
+      const to = this.fov ? usual + (Math.min(usual, this.fov) - usual) * ease(hold) : usual;
+      if (!this.fov && this.k >= 1) this.open();
+      else this.setFov(this.fromFov + (to - this.fromFov) * e, usual);
+    }
     const show = !this.first && cam.position.distanceTo(this.pivot) > CLOSE;
     o.visible = this.drew = show;
     return true;

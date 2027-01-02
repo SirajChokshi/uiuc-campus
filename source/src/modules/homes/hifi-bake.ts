@@ -35,13 +35,16 @@ async function readBack(r: THREE.WebGPURenderer, tex: THREE.Texture) {
 const flipped = (ctx: Ctx) => ctx.renderer.coordinateSystem !== THREE.WebGPUCoordinateSystem;
 
 export async function loadLightMap(ctx: Ctx, path: string, enc: Encoding, ch: number, got?: Blob): Promise<LightMap | null> {
+  let read = false;
   try {
     let blob = got;
     if (!blob) {
       const res = await fetchEarly(ctx.assets, path);
+      if (res.status === 404 || res.status === 410) read = true;
       if (!res.ok) throw new Error(`${path}: ${res.status}`);
       blob = await res.blob();
     }
+    read = true; lost.delete(path);
     const opts: ImageBitmapOptions = { premultiplyAlpha: 'none', colorSpaceConversion: 'none', imageOrientation: 'none' };
     let img: ImageBitmap;
     try { img = await (got ? tripDecodeFirst(blob, opts) : createImageBitmap(blob, opts)); } catch {
@@ -64,5 +67,8 @@ export async function loadLightMap(ctx: Ctx, path: string, enc: Encoding, ch: nu
       from = { px: g.getImageData(0, 0, SIDE, SIDE).data, w: SIDE, h: SIDE, enc, flip: false };
     }
     return { tex, ...sampled(from), free: keepLightMap(ctx.renderer, tex, blob, opts) };
-  } catch (e) { console.warn('[homes] lightmap', path, e); return null; }
+  } catch (e) { if (!read) lost.add(path); console.warn('[homes] lightmap', path, e); return null; }
 }
+
+const lost = new Set<string>();
+export const lightLost = (path: string) => lost.has(path);

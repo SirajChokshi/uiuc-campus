@@ -22,11 +22,11 @@ interface Noted {
 const noted = new WeakMap<object, Noted>();
 export const note = (m: object, n: Noted) => { noted.set(m, n); };
 
-interface Pane { id: string; look: THREE.Vector4 | null; pane(): N }
+interface Pane { id: string; look: THREE.Vector4 | null; over: boolean; pane(): N }
 const panes = new WeakMap<object, Pane>();
 export const notePane = (m: object, p: Pane) => { panes.set(m, p); };
-const windows = new WeakMap<object, StreetGlass>();
-export const noteWindow = (m: object, s: StreetGlass) => { windows.set(m, s); };
+const windows = new WeakMap<object, { s: StreetGlass; alone: boolean }>();
+export const noteWindow = (m: THREE.MeshStandardNodeMaterial, s: StreetGlass) => { windows.set(m, { s, alone: s.aloneOn(m) }); };
 
 const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
 none.magFilter = none.minFilter = THREE.LinearFilter; none.needsUpdate = true;
@@ -44,7 +44,7 @@ export function knownLight(m: THREE.Material): Known | null {
   if (!n) {
     const p = panes.get(m), w = windows.get(m);
     if (p) return { ...k, family: PANE + p.id, output: true, textures: 1 };
-    if (w) return { ...k, family: WINDOW + w.key, gated: true, textures: 1 };
+    if (w) return { ...k, family: WINDOW + w.s.key + (w.alone ? '|alone' : ''), gated: true, textures: 1 };
     if (hasVolume(m)) return { ...k, family: OUT, textures: 1 };
     return hasBounce(m) || !(Object.hasOwn(m, 'setupLightingModel') || Object.hasOwn(m, 'customProgramCacheKey')) ? { ...k, family: OUT } : k;
   }
@@ -71,7 +71,10 @@ export function joinLight(family: string, members: THREE.Material[], o: Outside 
     if (volume) return { key: `bounce|${volume.key}`, light: (model) => { bounceOn(model, on); volume.light(model, uberValue('volume', 'float')); } };
     return { key: 'bounce', light: (model) => bounceOn(model, on) };
   }
-  if (family.startsWith(WINDOW)) return { key: '', gate: windows.get(members[0])!.glaze() };
+  if (family.startsWith(WINDOW)) {
+    const { s, alone } = windows.get(members[0])!;
+    return alone ? { key: 'alone', gate: s.glaze(true), light: (model) => s.behind(model) } : { key: '', gate: s.glaze(false) };
+  }
   if (family.startsWith(PANE)) return street ? reflectStreet(street, members) : '';
   const key = joinIndoor(members);
   return street && panes.has(members[0]) ? { ...reflectStreet(street, members), key: `${key}|street` } : key;
@@ -79,12 +82,12 @@ export function joinLight(family: string, members: THREE.Material[], o: Outside 
 
 function reflectStreet(street: StreetGlass, members: THREE.Material[]): Joined {
   for (const m of members) {
-    const v = uberOf(m), look = panes.get(m)!.look;
-    v.streetOn = look ? 1 : 0; v.streetLook = look ?? new THREE.Vector4(1, 1, 1, 0.5);
+    const v = uberOf(m), { look, over } = panes.get(m)!;
+    v.streetOn = look ? 1 : 0; v.streetLook = look ?? new THREE.Vector4(1, 1, 1, 0.5); v.streetOver = over ? 1 : 0;
   }
   return {
     key: street.key,
-    output: street.output(panes.get(members[0])!.pane, uberValue('streetLook', 'vec4'), uberValue('streetOn', 'float')),
+    output: street.output(panes.get(members[0])!.pane, uberValue('streetLook', 'vec4'), uberValue('streetOn', 'float'), noted.has(members[0]) ? false : uberValue('streetOver', 'float')),
     light: (model) => {
       const finish = Object.getPrototypeOf(model).finish;
       model.finish = (b: N) => { GLINT.assign(b.context.reflectedLight.directSpecular); finish.call(model, b); };

@@ -1,4 +1,6 @@
 import type { Area, Bounds, Building, Entrance, Polygon, Road, XZ } from './data.ts';
+import { BAND_TOWER, isBandTower } from './band-tower-id.ts';
+import { inClosedBay } from './band-tower-walk.ts';
 import { boundsOf, inPolygon, isDrivable, SpatialHash, yawForward, yawFromDir, type Geo } from './geo.ts';
 import { climbsOut } from './ntrap/stairs-out.ts';
 import { RAPIER, type V3 } from './physics.ts';
@@ -75,14 +77,23 @@ export class SpawnGuard {
    
   inside(x: number, y: number, z: number, open = false): Building | null {
     if ((this.w.services as { heroes?: { cuts?(x: number, y: number, z: number): boolean } } | undefined)?.heroes?.cuts?.(x, y + 1, z)) return null;
+    const tower = this.towerBay(x, y, z);
+    if (tower) return tower;
     const gen = this.generated ? this.generated(x, y, z) : this.plain(x, y, z);
-    if (gen) return gen;
+    if (gen && !isBandTower(gen.id)) return gen;
     if (!open) for (const r of this.roomed) if (inBox(r.box, x, z) && (r.holds(x, y, z) || r.holds(x, y + 1, z))) return r.building;
     for (const m of this.models) {
       const c = this.shape(m);
       if (c && inBox(m.box, x, z) && y < m.top - 1 && this.holds(m, c, x, y, z)) return m.buildings.find((b) => inPolygon(b.polygon, x, z)) ?? m.buildings[0];
     }
     return null;
+  }
+
+  private towerBay(x: number, y: number, z: number) {
+    const b = this.w.geo.buildings?.get(BAND_TOWER), ring = b?.polygon[0];
+    if (!b || !ring?.length) return null;
+    const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+    return inClosedBay(x - (Math.min(...xs) + Math.max(...xs)) / 2, y - b.baseY, z - (Math.min(...zs) + Math.max(...zs)) / 2) ? b : null;
   }
 
   private plain(x: number, y: number, z: number) {
@@ -234,7 +245,7 @@ export class SpawnGuard {
       const c = this.shape(q);
       if (c && inBox(q.box, x, z, m)) for (let i = 0; i < 32; i += 4) if (this.cast(c, x, y + CHEST, z, DIRS[i][0], 0, DIRS[i][1], m + 0.4) < Infinity) return false;
     }
-    for (const [dx, dz] of [[m, 0], [-m, 0], [0, m], [0, -m]]) if (this.generated ? this.generated(x + dx, y, z + dz) : this.plain(x + dx, y, z + dz)) return false;
+    for (const [dx, dz] of [[m, 0], [-m, 0], [0, m], [0, -m]]) { const g = this.generated ? this.generated(x + dx, y, z + dz) : this.plain(x + dx, y, z + dz); if ((g && !isBandTower(g.id)) || this.towerBay(x + dx, y, z + dz)) return false; }
     return true;
   }
 

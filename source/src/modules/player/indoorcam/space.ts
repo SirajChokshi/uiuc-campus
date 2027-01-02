@@ -3,6 +3,7 @@ import { RAIL_GUARD } from '../../../core/rail-guard.ts';
 import { GROUP, groups, RAPIER, type Physics, type V3 } from '../../../core/physics.ts';
 import type { ClearanceFilter, FloorInfo, InteriorClearance } from '../../interiors/api.ts';
 import { planOf } from '../tightrooms/plan.ts';
+import { CabGate } from './cab.ts';
 import { Leaves } from './leaves.ts';
 import { Parked } from './parked.ts';
 import { below } from '../../interiors/hillclimb/walkin-dh-ground-body.ts';
@@ -33,6 +34,7 @@ export class Space {
   private plan: InteriorClearance | null = null;
   private foreign = false;
   readonly leaves = new Leaves();
+  readonly cabs = new CabGate();
   readonly parked = new Parked();
   bulk: { cast(o: V3, d: V3, max: number): number } | null = null;
   private ball = new RAPIER.Ball(RADIUS);
@@ -48,7 +50,7 @@ export class Space {
 
   constructor(physics: Physics, body: { readonly underground: boolean; readonly collider: RAPIER.Collider }) { this.physics = physics; this.body = body; }
 
-  begin(at: V3, floor: FloorInfo | null, plan: InteriorClearance | null | undefined, dt: number) {
+  begin(at: V3, floor: FloorInfo | null, plan: InteriorClearance | null | undefined, dt: number, ease = false) {
     this.feet = at.y;
     plan = planOf(plan, at);
     if (floor !== this.floor || plan !== this.plan) {
@@ -61,7 +63,7 @@ export class Space {
     this.near.length = 0;
     for (const d of this.all) if (Math.abs(d.x - at.x) < 7 && Math.abs(d.z - at.z) < 7) this.near.push(d);
     this.width = this.run = 0; this.ceiling = NaN;
-    this.leaves.update(at);
+    this.leaves.update(at); this.cabs.update(at, dt, ease);
     if (this.plan) {
       const on = this.plan.onStair?.(at.x, at.y, at.z), s = on ?? this.plan.at(at.x, at.z);
       this.kind = s?.kind ?? '';
@@ -140,13 +142,13 @@ export class Space {
       if (this.parked.any) return this.sure(from, dir, this.sweep(from, dir, r, this.beside), this.built);
       return this.foreign ? this.sweep(from, dir, r, this.other) : r;
     }
-    const r = this.leaves.cast(from, dir, this.sure(from, dir, this.sweep(from, dir, dist, this.solid), this.solid));
+    const r = this.cabs.cast(from, dir, this.leaves.cast(from, dir, this.sure(from, dir, this.sweep(from, dir, dist, this.solid), this.solid)));
     return this.bulk ? this.bulk.cast(from, dir, r) : r;
   };
 
   slim = (from: V3, dir: V3, dist: number) => {
     if (dist <= 1e-4 || this.plan) return this.clear(from, dir, dist);
-    const r = this.leaves.cast(from, dir, this.sure(from, dir, this.sweep(from, dir, dist, this.solid, this.bead), this.solid), SLIM);
+    const r = this.cabs.cast(from, dir, this.leaves.cast(from, dir, this.sure(from, dir, this.sweep(from, dir, dist, this.solid, this.bead), this.solid), SLIM));
     return this.bulk ? this.bulk.cast(from, dir, r) : r;
   };
 
@@ -155,6 +157,6 @@ export class Space {
       const r = this.plan.cast(from, dir, dist, WALLS);
       return this.parked.any ? this.line(from, dir, r, this.built) : r;
     }
-    return this.line(from, dir, dist, this.solid);
+    return this.cabs.cast(from, dir, this.line(from, dir, dist, this.solid));
   };
 }

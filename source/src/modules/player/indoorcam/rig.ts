@@ -104,6 +104,8 @@ export class IndoorRig {
   readonly tight = new TightFrame();
   private pick: Choice | null = null;
   kept: { a: number; len: number; k: number } | null = null;
+  cab: { rest(o: P3, yaw: number, hold: boolean): { a: number; len: number; k: number } | null } | null = null;
+  holdCab = false;
   private most = 2;
   bout: RoomShot | null = null;
 
@@ -219,7 +221,9 @@ export class IndoorRig {
     if (!first && (snap || (this.still < SETTLE && this.since > 0.05))) { if (!this.bout?.on || snap) this.choose(s, ideal, usual, k, roof, snap); this.since = 0; this.most = T.on ? this.far.x : full;
       if (this.bout?.on && !snap) { this.aim(this.bout.a, this.bout.len, this.bout.k, false); this.room = this.bout.len; }
       if (this.kept) this.aim(this.kept.a, snap ? this.kept.len : this.free(o, s.yaw, this.kept.a, this.kept.len, this.kept.k), this.kept.k, true); }
-    this.tuck.update(this.goalLen, dt, snap, !first && !s.dead);
+    const cab = !first && this.cab?.rest(o, s.yaw, this.holdCab);
+    if (cab) { this.aim(cab.a, Math.min(cab.len, this.free(o, s.yaw, cab.a, cab.len, cab.k)), cab.k, true); this.room = this.goalLen; }
+    this.tuck.update(this.goalLen, dt, snap, !first && !s.dead && !cab);
     if (snap) {
       if (first) { this.aim(0, 0, 0, false); this.deep = 0; }
       const len = first || this.tuck.on ? 0 : this.goalLen;
@@ -391,12 +395,12 @@ export class IndoorRig {
     const k0 = l0 > 0.1 ? u0 / l0 : this.slope;
     const shut = this.shut || this.tuck.on;
     let goal = shut ? 0 : this.free(o, yaw, goalA, Math.min(full, this.goalLen), this.slope);
-    if (this.tight.on && !shut && l0 > 0.1 && goal > l0) goal = this.tight.cap(goal, l0, Math.abs(u0 - l0 * this.slope) > 0.02 && Math.abs(goalA - a0) <= 0.05 ? this.free(o, yaw, goalA, goal, k0) : goal, this.still >= SETTLE);
+    if (this.tight.on && !this.cab && !shut && l0 > 0.1 && goal > l0) goal = this.tight.cap(goal, l0, Math.abs(u0 - l0 * this.slope) > 0.02 && Math.abs(goalA - a0) <= 0.05 ? this.free(o, yaw, goalA, goal, k0) : goal, this.still >= SETTLE);
     const hurry = Math.abs(goalA - a0) > 0.3 && l0 < this.goalLen - 0.25 && l0 < 1.2 ? 0.1 : 0;
     const spin = ((hurry ? 9 : 6) * dt) / arc;
     let a1 = l0 < 0.2 ? goalA : a0 + clamp(this.swing.to(goalA, hurry || (this.aside || l0 < this.goalLen - 0.3 ? 0.18 : 0.45), dt) - a0, -spin, spin);
     const T = this.tight;
-    T.swing(dt, Math.abs(goalA - a0), l0, this.goalLen, this.still < SETTLE, s.home && !shut && !s.dead && !this.hidden && !this.kept && !this.entry);
+    T.swing(dt, Math.abs(goalA - a0), l0, this.goalLen, this.still < SETTLE, s.home && !shut && !s.dead && !this.hidden && !this.kept && !this.cab && !this.entry);
     if (!shut && Math.abs(goalA - a1) > 0.05) goal = Math.min(goal, T.pass(this.free(o, yaw, a1, goal, k0), o, yaw + a1, goal, k0));
 
     const spun = clamp(Math.abs(s.turn) > Math.abs(this.rate) * dt ? s.turn / dt : this.rate, -12, 12);
@@ -448,7 +452,7 @@ export class IndoorRig {
     }
     let u1 = this.lift.to(l1 * this.slope, this.slope * l1 < u0 ? 0.15 : this.tight.on ? 0.3 : 0.5, dt);
 
-    if (!shut && l0 > 0.5 && this.still < SETTLE + 0.5 && !this.bout?.on) {
+    if (!shut && l0 > 0.5 && this.still < SETTLE + 0.5 && !this.bout?.on && !this.cab) {
       const kk = u1 / Math.max(l1, 0.05), keep = Math.max(l1, Math.min(l0, this.goalLen)), here = this.free(o, yaw, a1, keep + 0.05, kk);
       if (here < keep - 0.02) {
         const want = Math.min(keep, Math.max(LEAST + 0.15, here + 0.35)), way = goalA >= a1 ? 1 : -1;
@@ -468,6 +472,7 @@ export class IndoorRig {
     }
 
     const step = Math.hypot(l1 * Math.sin(a1) - l0 * Math.sin(a0), u1 - u0, l1 * Math.cos(a1) - l0 * Math.cos(a0));
+    if (this.cab) lim = Math.min(lim, 6 * dt);
     if (step > lim) { const m = lim / step; a1 = lerp(a0, a1, m); l1 = lerp(l0, l1, m); u1 = lerp(u0, u1, m); }
     const hard = l1 > 0.05 ? T.pass(this.free(o, yaw, a1, l1, u1 / l1), o, yaw + a1, l1, u1 / l1) : l1;
     if (hard < l1 - 0.03) {

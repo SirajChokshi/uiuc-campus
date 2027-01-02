@@ -40,6 +40,8 @@ import { underfoot } from '../../core/paved-floors.ts';
 import type { CameraAccent, CameraShot, CameraShotOptions, FocusOptions, FocusTarget } from './api.ts';
 import { intentOf, type Intent } from '../../core/spawn-guard.ts';
 import { freeFrom } from './ntrap/wayout.ts';
+import { bandTowerSpot } from './ntrap/band-tower.ts';
+import { BAND_TOWER } from '../../core/band-tower-id.ts';
 import { Placement } from './placement.ts';
 import { brush, Bumps } from './tumble/bumps.ts';
 import { harmAllowed, SPARED_HEALTH } from './peaceful-harm/block.ts';
@@ -876,7 +878,8 @@ export class Player implements PlayerService {
     refreshQueries(this.ctx.physics);
     const min = 1 + this.unsticks * 1.5;
     const level = this.ctx.services.homes?.current ? null : this.builtFloor;
-    const home = this.inHome(this.position, Math.min(1 + this.unsticks, 4)) ?? freeFrom(this.ctx, this.body, this.where, this.position);
+    const home = bandTowerSpot(this.ctx.geo.buildings?.get(BAND_TOWER), this.ctx.physics, this.body, this.position, min)
+      ?? this.inHome(this.position, Math.min(1 + this.unsticks, 4)) ?? freeFrom(this.ctx, this.body, this.where, this.position);
     let spot = home;
     if (home) this.body.ghost = null;
     else if (level && this.unsticks >= 1) {

@@ -8,6 +8,8 @@ type Doing = 'cook' | 'eat' | 'study' | 'relax' | 'sleep';
 
 const CROWDED = 2.5;
 
+const NONE: ReadonlySet<number> = new Set();
+
 const DAYS: [number, Doing][][] = [
   [[7.5, 'cook'], [10, 'relax'], [15.5, 'study'], [19.5, 'relax'], [23.5, 'sleep']],
   [[8.5, 'eat'], [10, 'study'], [13.5, 'relax'], [16.5, 'study'], [20, 'relax'], [24, 'sleep']],
@@ -23,7 +25,7 @@ export function doing(n: number, hour: number, floor: HomeFloor): Doing {
 
 function luck(s: string) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 1000) / 1000; }
 
-export function planDay(F: Floor, mates: string[], home: XZ | null, hour: number, floor: HomeFloor, taken: ReadonlySet<number>): Resident[] {
+export function planDay(F: Floor, mates: string[], home: XZ | null, hour: number, floor: HomeFloor, taken: ReadonlySet<number>, covered: ReadonlySet<number> = NONE, cooks?: (room: number, post: number) => boolean, plates?: (seat: number) => number): Resident[] {
   const out: Resident[] = [], sat = new Set<number>(), stood: XZ[] = [];
   const rooms = (use: HomeUse) => F.spaces.flatMap((s, i) => (s.use === use ? [i] : []));
   const kind = (i: number) => F.pieces[floor.seats[i].item].item.kind;
@@ -40,28 +42,32 @@ export function planDay(F: Floor, mates: string[], home: XZ | null, hour: number
   const watches = F.pieces.flatMap((q) => q.mine.filter((m) => m.tv).map((m) => m.at));
   const close = floor.seats.map((s) => 3 * Math.max(0, ARRIVAL - Math.min(...arrivals.map((p) => gap(p, s.at)))) + 3 * Math.max(0, APART - Math.min(...watches.map((p) => gap(p, s.at)))));
   const others = () => [...[...sat, ...taken].map((i) => floor.seats[i].at), ...stood];
-  const sit = (who: string, r: number, like: (k: string) => boolean, most = 2, near?: XZ, strict = false): boolean => {
+  const sit = (who: string, r: number, like: (k: string) => boolean, most = 2, near?: XZ, strict = false, meal = false): boolean => {
     let best = -1, low = Infinity;
     const there = others();
     floor.seats.forEach((s, i) => {
-      if (s.room !== r || sat.has(i) || taken.has(i) || claim[i] > most || (strict && !like(kind(i)))) return;
+      if (s.room !== r || sat.has(i) || taken.has(i) || covered.has(i) || claim[i] > most || (strict && !like(kind(i)))) return;
       if (there.some((o) => gap(o, s.at) < APART)) return;
       const crowd = crowding(F.grid, eyes[r], s.at, there);
-      if (strict && crowd > CROWDED) return;
-      const cost = claim[i] * 3 + (like(kind(i)) ? 0 : 4) + (near ? gap(near, s.at) * 0.3 : 0) + crowd + close[i] + luck(`${who}${i}`);
+      if (strict && !(meal && near) && crowd > CROWDED) return;
+      const table = meal ? plates?.(i) ?? 0 : 0;
+      if (table === Infinity) return;
+      const cost = claim[i] * 3 + (like(kind(i)) ? 0 : 4) + (near ? gap(near, s.at) * (meal ? 2 : 0.3) : 0) + crowd + close[i] + table + luck(`${who}${i}`);
       if (cost < low) { low = cost; best = i; }
     });
-    if (best < 0) return most < 2 && shareable(floor.seats, r, (i) => sat.has(i) || taken.has(i)) && sit(who, r, like, 2, near, strict);
+    if (best < 0) return most < 2 && shareable(floor.seats, r, (i) => sat.has(i) || taken.has(i)) && sit(who, r, like, 2, near, strict, meal);
     sat.add(best); out.push({ who, room: r, seat: best });
     return true;
   };
-  const stand = (who: string, r: number, does: 'stay' | 'roam' = 'stay', pick: (p: XZ) => number = () => 0) => {
+  const stand = (who: string, r: number, does: 'stay' | 'roam' = 'stay', pick: (p: XZ, i: number) => number = () => 0) => {
     const posts = F.spaces[r].posts;
     let best = -1, low = Infinity;
     const there = others();
     posts.forEach((q, i) => {
       if ((home && gap(home, q.at) < ARRIVAL) || stood.some((o) => gap(o, q.at) < 1.5) || there.some((o) => gap(o, q.at) < APART)) return;
-      const cost = pick(q.at) + crowding(F.grid, eyes[r], q.at, there) + i * 0.01;
+      const own = pick(q.at, i);
+      if (own === Infinity) return;
+      const cost = own + crowding(F.grid, eyes[r], q.at, there) + i * 0.01;
       if (cost < low) { low = cost; best = i; }
     });
     if (best < 0) return false;
@@ -72,23 +78,30 @@ export function planDay(F: Floor, mates: string[], home: XZ | null, hour: number
   const any = (list: number[], f: (r: number) => boolean) => list.some(f);
 
   const living = rooms('living'), kitchen = F.spaces.flatMap((s, i) => (s.use === 'kitchen' && s.room.home ? [i] : []));
+  const pillowed = [...covered].some((i) => living.includes(floor.seats[i].room));
   mates.forEach((id, n) => {
     const who = `mate${n}`, bed = F.spaces.findIndex((s) => s.room.id === id);
     const relax = () => any(living, (r) => sit(who, r, soft, 2, undefined, true));
     const linger = () => any(living, (r) => sit(who, r, soft)) || any(living, (r) => stand(who, r));
     const study = () => bed >= 0 && (sit(who, bed, hard) || stand(who, bed));
     const eat = () => {
-      if (!any([...kitchen, ...living], (r) => sit(who, r, hard, 1, undefined, true))) return false;
+      const other = out.find((q) => 'seat' in q && q.eats), near = other && 'seat' in other ? floor.seats[other.seat].at : undefined;
+      if (!any([...kitchen, ...living], (r) => sit(who, r, hard, 1, near, true, true))) return false;
       const q = out[out.length - 1];
       if ('seat' in q) q.eats = true;
       return true;
     };
-    const cook = () => any(kitchen, (r) => stand(who, r));
+    const cook = (second = false) => any(kitchen, (r) => {
+      const list = F.spaces[r].cooks;
+      if (!list) return stand(who, r);
+      return stand(who, r, 'stay', (_, i) => ((cooks && !cooks(r, i)) || (second && !list[i].clear) ? Infinity : -list[i].score));
+    });
     const d = doing(n, hour, floor);
     const alone = !out.some((q) => living.includes(q.room));
-    const idle = alone ? [relax, linger, study] : [relax, study, linger];
+    const idle = alone && !pillowed ? [relax, linger, study] : [relax, study, linger];
+    const cooking = out.some((q) => 'post' in q && kitchen.includes(q.room));
     const tries = {
-      cook: [cook, eat, ...idle], eat: [eat, cook, ...idle], study: [study, relax, linger], relax: idle, sleep: [],
+      cook: cooking ? [eat, () => cook(true), ...idle] : [() => cook(), eat, ...idle], eat: [eat, () => cook(true), ...idle], study: [study, relax, linger], relax: idle, sleep: [],
     }[d];
     tries.some((t) => t());
   });

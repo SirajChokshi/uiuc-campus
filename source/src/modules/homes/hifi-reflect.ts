@@ -8,7 +8,7 @@ import { Ahead } from './reflect-ahead.ts';
 import { spare, spared as left } from './reflect-trim.ts';
 import type { Pane, Vec } from './hifi-panes.ts';
 import { Handover } from './rendering/handover.ts';
-import { REACH, type MirrorSight } from './mirror-sight.ts';
+import { inView, REACH, type MirrorSight } from './mirror-sight.ts';
 
 export type N = any;
 export const T: N = TSL;
@@ -272,7 +272,7 @@ export class Reflections {
       this.sph.radius = Math.hypot(p.w, p.h) / 2;
       if (off < 0.08 || d > REACH || !this.fr.intersectsSphere(this.sph)) continue;
       const s = (p.area * off) / (d * d * d);
-      if (s > score && (!sight || this.shows(sight, p, panes, eye))) { score = s; best = p; }
+      if (s > score && inView(p, this.fr) && (!sight || this.shows(sight, p, panes, eye))) { score = s; best = p; }
     }
     if (!best) return;
     if (this.body) { if (!this.body.ready(PASS)) return; this.body = null; }
@@ -313,7 +313,7 @@ export class Reflections {
       const x = q.c[0] - p.c[0], y = q.c[1] - p.c[1], z = q.c[2] - p.c[2];
       if (Math.abs(x * p.n[0] + y * p.n[1] + z * p.n[2]) > 0.01 || Math.hypot(x, y, z) >= 4) continue;
       this.sph.center.fromArray(q.c); this.sph.radius = Math.hypot(q.w, q.h) / 2;
-      if (this.fr.intersectsSphere(this.sph) && sight.sees(q, eye.x, eye.y, eye.z)) return true;
+      if (inView(q, this.fr) && sight.sees(q, eye.x, eye.y, eye.z)) return true;
     }
     return false;
   }

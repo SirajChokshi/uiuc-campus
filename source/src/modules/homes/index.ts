@@ -32,6 +32,7 @@ import { EarlyHomes } from './early-homes.ts';
 import { DoorView } from './homes-entry/door-view.ts';
 import { HomeMemory } from './memcap/index.ts';
 import { Estate, readEstate } from './estate.ts';
+import { MoveIn } from './move-in.ts';
 import { holdLock } from '../../core/seamless/lock.ts';
 import { shareWalks } from './int-homes/site/walks.ts';
 import { buildUnit, type Built } from './build.ts';
@@ -40,10 +41,12 @@ import { centered, faceDoor, findFit, inside, polyArea, toLocal2, toWorld2, type
 import { openFridge, swingFridges } from './int-homes/play/fridge.ts';
 import { foreignColliders, foreignMeshes, Isolation, refresh, TAG } from './isolate.ts';
 import { Library } from './library.ts';
-import { houseResidents, usableSpots } from './int-homes/residents/residents.ts';
+import { houseResidents, sweepDishes, usableSpots } from './int-homes/residents/residents.ts';
 import { CHANNELS, parts, TV } from './media.ts';
 import { seatView } from './int-homes/play/seatview.ts';
-import { remote, screenFor } from './int-homes/seat/remote.ts';
+import { clearSeat } from './int-homes/seat/clear.ts';
+import { poseWatcher } from './int-homes/play/chores.ts';
+import { remote, screenFor, screenOf } from './int-homes/seat/remote.ts';
 import { bounds, SeatLook } from './int-homes/seat/view.ts';
 import { findModel, readProvenance, type P3, type Spot } from './meta.ts';
 import { keepLawnOffPaving } from './paving.ts';
@@ -58,6 +61,7 @@ import { pickSpot } from './reach.ts';
 import { followWaypoint, formerLayout, Grounds, keepLayout } from './rehome.ts';
 import { studyItem } from './int-homes/play/study.ts';
 import { homesHost } from './resume.ts';
+import { offerOutdoorSeats, poseOutdoorSeats, stepOutdoorSeats } from './int-homes/outside/seats.ts';
 import { ShaderTrigger } from './shader-trigger.ts';
 import { arriveHome, shownHome } from './seamless/homedoor-arrive.ts';
 import { noteHomes } from './seamless/near-homes-drive.ts';
@@ -66,6 +70,7 @@ import { chooseTrip, keepHomes } from './seamless/tripload-home.ts';
 import { keepOcclusion } from './seamless/threshold.ts';
 import { mayRest, restItems } from './int-homes/play/rest.ts';
 import { keepOutfit, looksOf, savedOutfit, type Look } from './wardrobe.ts';
+import { offerElevator } from './int-homes/elevator/ride.ts';
 
 type H = Home & HomeExtras;
 interface Site { estate?: Estate; home: H; b: Building; prof: Profile; door: Entrance; outside: XZ }
@@ -118,6 +123,7 @@ class Homes {
   private lib: Library;
   private estates: Estate[] = [];
   private streamT = 0;
+  private cabs: ((dt: number, p: V3) => void)[] = [];
   private shaders: ShaderTrigger | null | undefined;
   private early: EarlyHomes | null | undefined;
   private doorView: DoorView | null | undefined;
@@ -230,6 +236,12 @@ class Homes {
       const e = s.estate;
       if (e) {
         if (e.storey !== e.spec.floors[0]) ctx.interactions.add({ label: 'Go to my room', at: e.W(e.spec.inside.p), radius: 2.5, priority: -1, enabled: () => !!e.here && !this.current && this.idle(), run: () => void this.visit(s) });
+        const cabs = offerElevator({
+          ctx, idle: () => this.idle() && !this.dead, menu: (t, items) => this.menu(t, items), fade: (move, hold) => this.transition(move, hold),
+          arrived: () => this.follow(this.S.player.position, 0, true), wait: (t) => this.wait(t), sfx: (n, v) => this.sfx(n, v), toast: (t) => this.toast(t, 2),
+          hold: (on) => { this.busy = on; this.S.player.setLocked(on); if (!on && !this.dead) this.settle(); },
+        }, e);
+        if (cabs) this.cabs.push(cabs);
         continue;
       }
       let x = ex, z = ez;
@@ -247,6 +259,7 @@ class Homes {
       new HomeMemory(ctx, { homes: this.estates, busy: () => this.busy || this.dead, vacate: (e) => { if (this.unit?.estate === e) this.teardown(); } });
       ctx.events.on('player:teleport', (p) => this.safe(() => this.follow(p, 0, true)));
       this.follow(this.S.player.position, 0, true);
+      offerOutdoorSeats(this);
     }
     ctx.events.on('player:died', () => void this.respawn());
     if (this.S.interiors?.inside) this.safe(() => this.onInterior(this.S.interiors!.inside!));
@@ -295,23 +308,27 @@ class Homes {
    
   private follow(p: V3, dt: number, now = false) {
     if (!this.estates.length) return;
-    if ((this.streamT -= dt) <= 0 || now) { this.streamT = 0.5; for (const e of this.estates) { e.stream(p.x, p.z); if (!e.active) e.shine(); } if (this.unit?.estate && !this.unit.estate.active) this.teardown(); }
+    const tick = (this.streamT -= dt) <= 0 || now;
+    if (tick) { this.streamT = 0.5; for (const e of this.estates) { e.stream(p.x, p.z); if (!e.active) e.shine(); } if (this.unit?.estate && !this.unit.estate.active) this.teardown(); }
     const cur = this.estates.find((e) => e.here);
     for (const e of cur ? [cur, ...this.estates.filter((q) => q !== cur)] : this.estates) {
       if (!e.active && !e.here) continue;
       const before = e.here?.s, st = e.track(p);
       e.update(dt, p, now);
-      if (st === undefined) continue;
+      if (st === undefined) { if (tick && !this.unit && !this.busy && !this.dead) this.moving.follow(e); continue; }
       const site = this.sites.find((q) => q.estate === e)!;
       if (!e.atHome && this.current === site && !this.busy) this.leaveUnit();
       if (this.hook?.setWalkIn) this.hook.setWalkIn(st); else this.S.env?.setIndoors(!!st);
-      if (!st) { this.endMenu(); this.stand(); if (this.unit?.estate === e) { this.leaveUnit(); this.quiet(this.unit); } continue; }
+      if (!st) { this.moving.forget(e); this.endMenu(); this.stand(); if (this.unit?.estate === e) { this.leaveUnit(); this.quiet(this.unit); } continue; }
       if (before !== e.here!.s) e.light();
-      if (this.unit?.estate !== e) { if (!this.busy) void e.prepare().then((ok) => { if (ok && e.here && this.unit?.estate !== e) this.safe(() => this.occupy(site, e)); }); }
+      if (this.unit?.estate !== e) { if (!this.busy) void this.moving.ask(e); }
       else if (e.atHome && !this.busy) this.enterUnit(this.unit);
     }
+    for (const move of this.cabs) try { move(dt, this.S.player.position); } catch (err) { console.warn('[homes]', err); }
   }
+  private moving = new MoveIn<Estate>((e) => this.unit?.estate === e, (e) => this.safe(() => this.occupy(this.sites.find((q) => q.estate === e)!, e)));
   private occupy(s: Site, e: Estate) {
+    this.moving.forget(e);
     this.teardown();
     const nav = e.nav(), at = e.arrival(), [sx, , sz] = e.U(at.p), group = new THREE.Group();
     group.name = 'home-unit'; group.position.set(e.f.x, e.spec.origin[1], e.f.z); group.rotation.y = e.f.yaw;
@@ -490,6 +507,7 @@ class Homes {
   teardown() {
     const u = this.unit; if (!u) return;
     this.leaveUnit();
+    this.seatLook?.release();
     if (u.estate) { this.quiet(u); u.group.removeFromParent(); u.tv?.mesh.removeFromParent(); }
     u.iso.release(); this.light(u, false);
     u.off.forEach((f) => f()); u.cols.forEach((c) => this.ctx.physics.remove(c));
@@ -515,7 +533,7 @@ class Homes {
     const u = this.unit;
     if (u?.estate && !u.estate.atHome) this.leaveUnit();
     else if (u?.estate) this.enterUnit(u);
-    else for (const s of this.sites) if (s.estate?.here) { const e = s.estate; void e.prepare().then((ok) => { if (ok && e.here && !this.unit) this.safe(() => this.occupy(s, e)); }); }
+    else for (const s of this.sites) if (s.estate?.here) { const e = s.estate; void e.prepare().then((ok) => { if (ok && e.here && !this.unit) this.safe(() => this.occupy(s, e)); else if (!ok && e.here) this.moving.owe(e); }); }
   }
 
   async exitAll() {
@@ -817,7 +835,8 @@ class Homes {
 
   sit(u: Unit, sp: LiveSpot) {
     const pl = this.S.player, yaw = sp.yaw ?? 0, [dx, dz] = yawForward(yaw), floorY = sp.y ?? 0;
-    const [sx, sy, sz] = sp.target;
+    const estate = u.estate, busy = estate ? (this.ctx.services.indoorlife?.dwellers() ?? []).filter((d) => d.role === 'seat' && !d.moving).map((d) => toLocal2(u.f, d.x, d.z)) : [];
+    const [sx, sy, sz] = (estate && clearSeat(estate, sp, u.spots.filter((q) => q.act === 'sit').map((q) => q.target), busy)?.target) || sp.target;
     pl.setLocked(true); pl.character.play('sit'); this.sfx('sit');
     this.seat = { at: this.W(u, sx, u.estate ? Math.max(floorY, sy - 0.47) : sy, sz), yaw: u.f.yaw + yaw, off: this.ctx.interactions.add({ label: 'Stand up', at: null, priority: 5, run: () => this.stand() }), rise: rising(this.ctx) };
     const tv = u.estate ? u.watching && watches(sp, u.watching) ? u.watching : undefined : u.watching ?? u.spots.find((q) => q.act === 'tv');
@@ -827,9 +846,9 @@ class Homes {
     this.seatLook ??= new SeatLook(this.ctx);
     const on = !!tv && u.channel >= 0, screen = screenFor(u, sp), look = this.seatLook;
     const aim = (q: LiveSpot) => this.W(u, q.target[0], u.built || u.estate ? q.target[1] - 0.15 : 1.1, q.target[2]);
-    look.sit({ at: this.seat.at, yaw: this.seat.yaw, tv: on ? l : null, found: Math.hypot(this.cam.pos.x - c.x, this.cam.pos.z - c.z) > 0.01 ? this.cam.pos : null, ...bounds(u, sp.room) });
+    look.sit({ at: this.seat.at, yaw: this.seat.yaw, tv: on ? l : null, screen: on ? screenOf(u.tv) : null, found: Math.hypot(this.cam.pos.x - c.x, this.cam.pos.z - c.z) > 0.01 ? this.cam.pos : null, ...bounds(u, sp.room) });
     if (screen) {
-      const off = this.seat.off, drop = remote(this.ctx, u, screen, (ch) => { const was = u.channel >= 0 && (!u.estate || u.watching === screen); this.tune(u, screen, ch); if (!was) look.watch(aim(screen)); });
+      const off = this.seat.off, drop = remote(this.ctx, u, screen, (ch) => { const was = u.channel >= 0 && (!u.estate || u.watching === screen); this.tune(u, screen, ch); if (!was) look.watch(aim(screen), screenOf(u.tv)); });
       this.seat.off = () => { off(); drop(); };
     }
   }
@@ -842,6 +861,7 @@ class Homes {
 
   update(dt: number) {
     const { ctx } = this, p = this.S.player.position;
+    stepOutdoorSeats(this, dt);
     if (this.waiters.length) { const due = this.waiters.filter((w) => w.t <= ctx.time); if (due.length) { this.waiters = this.waiters.filter((w) => w.t > ctx.time); due.forEach((w) => w.r()); } }
     if ((this.preloadT -= dt) < 0) { this.preloadT = 2; for (const s of this.sites) if (!s.estate && !this.lib.ready && Math.hypot(p.x - s.door.at[0], p.z - s.door.at[1]) < 120) void this.load(s); }
     this.safe(() => this.follow(p, dt));
@@ -899,11 +919,13 @@ class Homes {
   late(dt = 0) {
     if (this.menuOpen && !this.ctx.input.blocked) this.endMenu();
     this.dressing?.tryOn?.late();
+    if (!this.unit || !(this.current || this.unit.estate)) this.seatLook?.release();
     if (this.lent && !this.cam) { this.lent = false; const P = this.S.player; if (P.firstPerson && !P.cameraShotActive) P.character.object.visible = false; }
+    poseOutdoorSeats(this);
     const u = this.unit; if (!u || !(this.current || u.estate)) return;
     poseStage(this); stepScene(this);
     const cam = this.ctx.camera, o = this.S.player.character.object;
-    if (this.seat) { o.position.set(this.seat.at.x, this.seat.at.y, this.seat.at.z); o.rotation.y = this.seat.yaw; }
+    if (this.seat) { o.position.set(this.seat.at.x, this.seat.at.y, this.seat.at.z); o.rotation.y = this.seat.yaw; poseWatcher(this); }
     if (this.seatLook?.late(dt)) return;
     if (this.cam && this.seat && this.S.player.firstPerson) {
       if (carryHomeSeat(this.seat.at, this.seat.yaw, this.cam.look)) { o.visible = false; this.lent = false; return; }
@@ -960,6 +982,6 @@ export default defineModule({
     if (await G.resume()) return;
     if (last && !ctx.config.params.has('at') && !ctx.state.position && !ctx.state.interior) await G.goHome(last.home.id).catch((e) => console.error('[homes]', e));
   },
-  update(dt, ctx) { G.ready = true; stockFrame(ctx); G.update(dt); },
+  update(dt, ctx) { G.ready = true; stockFrame(ctx); G.update(dt); sweepDishes(); },
   lateUpdate(dt) { G.late(dt); },
 });

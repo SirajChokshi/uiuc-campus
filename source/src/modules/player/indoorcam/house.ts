@@ -4,17 +4,18 @@ import { carry, rushing, walking } from '../../../core/seamless/tripcalm.ts';
 import type { Ctx } from '../../../core/types.ts';
 import { openings } from '../nincam/openings.ts';
 import { boxesIn, Survey, type Bulk, type BulkBox } from './drawn.ts';
+import type { CabGate } from './cab.ts';
 import type { Leaves } from './leaves.ts';
 import type { P3 } from './rig.ts';
 
-interface Storey { level?: number; node?: string }
+interface Storey { level?: number; node?: string; y?: number }
 interface Boxes { boxes?: unknown }
-interface Extra { buildingId?: string; entrances?: unknown; doors?: unknown; floors?: Storey[]; collision?: { outside?: Boxes; floors?: Boxes[] } }
+interface Extra { buildingId?: string; entrances?: unknown; doors?: unknown; elevators?: unknown; floors?: Storey[]; collision?: { outside?: Boxes; floors?: Boxes[] } }
 const V = new THREE.Vector3();
 
 export class House {
   private ctx: Ctx;
-  private leaves: Leaves;
+  private leaves: Leaves; private cabs?: CabGate;
   private id = '';
   private seek = 1;
   private root: THREE.Object3D | null = null;
@@ -22,7 +23,7 @@ export class House {
   private levels = new Map<number, Survey>();
   private solid: BulkBox[] = [];
 
-  constructor(ctx: Ctx, leaves: Leaves) { this.ctx = ctx; this.leaves = leaves; }
+  constructor(ctx: Ctx, leaves: Leaves, cabs?: CabGate) { this.ctx = ctx; this.leaves = leaves; this.cabs = cabs; }
 
   private kept = new WeakMap<THREE.Object3D, Map<number, Survey>>();
 
@@ -35,7 +36,7 @@ export class House {
 
   forget() {
     this.keep();
-    this.id = ''; this.root = null; this.extra = {}; this.levels.clear(); this.over = null; this.solid = []; this.leaves.hinge(null); this.leaves.seal([]); }
+    this.id = ''; this.root = null; this.extra = {}; this.levels.clear(); this.over = null; this.solid = []; this.leaves.hinge(null); this.leaves.seal([]); this.cabs?.read(null, null); }
 
   private find(id: string, at: P3, dt: number) {
     if (id === this.id && (this.seek += dt) < 1) return;
@@ -99,6 +100,7 @@ export class House {
     this.root = root; this.extra = extra; this.levels = new Map(root ? this.kept.get(root) : undefined);
     this.leaves.hinge(root, extra.doors ?? []);
     this.leaves.seal(group ? openings(extra.entrances, group.position.y) : []);
+    this.cabs?.read(group, extra.elevators, Array.isArray(extra.floors) ? extra.floors : undefined);
     const C = extra.collision;
     this.solid = [];
     if (!group) return;

@@ -11,6 +11,7 @@ import { openSlim } from '../../../core/seamless/tripslim.ts';
 import type { Ctx } from '../../../core/types.ts';
 import type { HifiSpec } from '../hifi-spec.ts';
 import { streetReady } from '../hifi-street.ts';
+import { companionsInOrder, type OrderedHome } from '../homes-entry/home-order.ts';
 import { companions } from '../preload.ts';
 import { coolLight, warmLight } from '../preload-dress.ts';
 
@@ -44,7 +45,7 @@ const fresh = (h: TripHome) => !h.model && !h.loading;
 export function chooseTrip(ctx: Ctx, h: TripHome | null | undefined): () => void {
   if (!h || !able(ctx, h) || !fresh(h)) return () => {};
   const lib = ctx.assets.packed, path = pathOf(h.entry);
-  if (!readAhead(lib, path, companions(h.dressing?.spec))) return () => {};
+  if (!readAhead(lib, path, companionsInOrder(h as unknown as OrderedHome, companions(h.dressing?.spec), ctx.services?.player?.position))) return () => {};
   if (h.dressing) { if (!h.dressing.lit) warmLight(); if (ctx.services?.env?.uniforms) void streetReady(); }
   return () => { dropAhead(lib, path); coolLight(); };
 }
@@ -125,7 +126,7 @@ export function tripLoad<T>(ctx: Ctx, h: TripHome, start: () => T, boot: () => b
   tripLoaded(h);
   const d = h.dressing, up = canUpload(ctx.renderer) ? new Uploads(ctx.renderer, paces.get(h)!.pace, boot) : null;
   tripHomeStats.trips++;
-  const path = pathOf(h.entry), lib = ctx.assets.packed, extra = companions(d?.spec);
+  const path = pathOf(h.entry), lib = ctx.assets.packed, extra = companionsInOrder(h as unknown as OrderedHome, companions(d?.spec), ctx.services?.player?.position);
   if (d && readAhead(lib, path, extra)) {
     const maps = extra.flatMap((p): [string, Promise<ArrayBuffer>][] => { const b = p !== d.spec.collider ? bytesAhead(lib, path, p) : undefined; return b ? [[p, b]] : []; });
     d.mapsAhead(maps, (t) => up?.texture(t));

@@ -6,6 +6,7 @@ import { seatFor } from '../../arrival.ts';
 import type { EstateSpec, Storey } from '../../estate.ts';
 import { polyArea, toWorld2, type Frame2 } from '../../fit.ts';
 import { obj, type P3 } from '../../meta.ts';
+import { homeStops } from '../elevator/stops.ts';
 import { looseBox, markedSeats, nearest, pulledUp, seatNames } from '../play/shared-seats.ts';
 
 type Box = EstateSpec['boxes'][number];
@@ -15,12 +16,15 @@ type Spot = EstateSpec['spots'][number];
 const CELL = 0.2;
 export const DOORWAY = 1.6;
 export const ARRIVAL = 2.2;
+const OPENING = 0.9, WORK = 0.34;
+const SLOT = 0.2;
 const MARGIN = 0.15;
 
 export interface Wishes { own?: string; roommates?: number }
 
 export interface Piece { item: SurveyItem; box: Box;   mine: { at: XZ; tv: boolean }[] }
-export interface Space { room: Room; use: HomeUse | null; area: number; posts: HomePost[];   ways: XZ[] }
+export interface Cook { top: number; edge: number; stove: boolean; score: number;   clear: boolean }
+export interface Space { room: Room; use: HomeUse | null; area: number; posts: HomePost[];   cooks?: Cook[];   ways: XZ[] }
 export interface Floor { grid: SurveyGrid; spaces: Space[]; pieces: Piece[];   arrivals: XZ[] }
 
 const xz = (p: P3): XZ => [p[0], p[2]];
@@ -192,25 +196,32 @@ export function* readFloor(spec: EstateSpec, extra: unknown, storey: Storey, arr
   const solids: Box[] = spec.boxes.filter(({ c, s }) => c[1] + s[1] / 2 > y + 0.25 && c[1] - s[1] / 2 < y + 1.6);
   const stairs = spec.stairs.filter((q) => q.from === storey.level || q.to === storey.level);
   for (const { rect: [a, b, c, d] } of stairs) solids.push({ c: [(a + c) / 2, y + 1, (b + d) / 2], s: [c - a, 2, d - b], yaw: 0, kind: 'stairs' });
+  const cabs = homeStops(extra).filter((q) => q.cab && q.level === storey.level);
+  for (const { at: [x, z], yaw, cab } of cabs) {
+    const d = cab!.depth + 0.2;
+    solids.push({ c: [x + Math.sin(yaw) * (d / 2 - 0.1), y + 1, z + Math.cos(yaw) * (d / 2 - 0.1)], s: [cab!.width + 0.2, 2, d], yaw, kind: 'solid' });
+  }
   const G: Cells = { x0, z0, w, h, room, block, reach };
   for (let t = 0; t < solids.length; t += 40) { for (const b of solids.slice(t, t + 40)) stamp(G, b, y); yield; }
   const clear = clearance(reach, w);
   yield;
 
-  const doors: XZ[] = [];
+  const doors: XZ[] = [], openings = new Set<XZ>();
   for (const d of spec.doors) if (Math.abs(d.at[1] - y) < 0.6) doors.push([d.at[0] + Math.cos(d.closed) * 0.45, d.at[2] - Math.sin(d.closed) * 0.45]);
   for (const q of [...spec.entrances, spec.door, ...(spec.unitDoor ? [spec.unitDoor] : [])]) if (Math.abs(q.p[1] - y) < 0.8) doors.push(xz(q.p));
   for (const q of stairs) doors.push(q.from === storey.level ? q.start : q.end);
+  for (const q of cabs) doors.push(q.at);
   const ways: XZ[][] = rooms.map(() => []);
   const seams = seamsOf(G, at);
   yield;
   for (const q of seams) {
     const b = boundsOf(q.pts), c: XZ = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
     ways[q.a].push(c); ways[q.b].push(c);
-    if (Math.hypot(b.maxX - b.minX, b.maxZ - b.minZ) < 2.2) doors.push(c);
+    if (Math.hypot(b.maxX - b.minX, b.maxZ - b.minZ) < 2.2) { doors.push(c); openings.add(c); }
   }
   const arrives: XZ[] = [spec.spawn.p, arrival, spec.inside.p].filter((p) => Math.abs(p[1] - y) < 0.6).map(xz);
   const free = (p: XZ) => doors.every((d) => gap(d, p) >= DOORWAY) && arrives.every((d) => gap(d, p) >= ARRIVAL);
+  const freeToCook = (p: XZ) => doors.every((d) => gap(d, p) >= (openings.has(d) ? OPENING : DOORWAY)) && arrives.every((d) => gap(d, p) >= ARRIVAL);
 
   yield;
   const all = marks.get(spec) ?? marked(spec, extra), seats = all.filter((m) => !m.loose), on = new Map<Box, typeof all>();
@@ -257,12 +268,41 @@ export function* readFloor(spec: EstateSpec, extra: unknown, storey: Storey, arr
   yield;
   const tall = solids.filter((b) => b.kind === 'furniture' && b.c[1] + b.s[1] / 2 > y + 1.4 && b.c[1] - b.s[1] / 2 < y + 1.1);
   const stoves = spots.filter((s) => s.act === 'cook').map((s) => xz(s.target));
+  const fridges = spots.filter((s) => s.act === 'fridge').map((s) => xz(s.p));
+  const stoveSpots = spots.filter((s) => s.act === 'cook').map((s) => xz(s.p));
+  const reachable = (k: number) => [k, k - 1, k + 1, k - w, k + w].some((j) => reach[j] && room[j] === room[k]);
+  const roomy = (p: XZ) => solids.every((b) => off(b, p) >= 0.25) && local.every((q, j) => !pieces[j].item.seat || off(q.box, p) >= 0.4);
   const spaces: Space[] = [];
   for (const [i, r] of rooms.entries()) {
     const use = uses[i], posts: HomePost[] = [], area = polyArea(r.poly);
     const add = (p: XZ, look: XZ, kind: string) => posts.push({ at: p, yaw: toward(p, look), look, kind });
     const apart = (p: XZ, d: number) => posts.every((q) => gap(q.at, p) >= d);
-    if (use === 'kitchen' || use === 'laundry') {
+    let cooks: Cook[] | undefined;
+    if (use === 'kitchen' && r.home) {
+      const found: { p: XZ; look: XZ; cook: Cook }[] = [];
+      for (const q of local) {
+        if (q.room !== i || q.kind !== 'kitchen_counter') continue;
+        const c = xz(q.box.c), turned = q.box.s[2] > q.box.s[0], len = q.box.s[turned ? 2 : 0], deep = q.box.s[turned ? 0 : 2], front = turned ? q.box.yaw + Math.PI / 2 : q.box.yaw;
+        const slots = Math.max(1, Math.floor((len - 0.5) / SLOT) + 1);
+        for (const side of [front, front + Math.PI]) for (let t = 0; t < slots; t++) {
+          const along = (t - (slots - 1) / 2) * SLOT, look = ahead(c, side, 0, along), p = ahead(c, side, deep / 2 + WORK, along), k = idx(p);
+          if (k < 0 || room[k] !== i || block[k] || !reachable(k) || !freeToCook(p) || !roomy(p)) continue;
+          const edge = ahead(c, side, deep / 2 - 0.1, along);
+          if (tall.some((b) => off(b, edge) < 0.3)) continue;
+          const stove = stoves.some((h) => off(q.box, h) < 0.1 && gap(h, look) < 0.45);
+          const fridge = Math.min(1.2, ...fridges.map((f) => gap(f, p))), hob = Math.min(1.2, ...stoveSpots.map((f) => gap(f, p)));
+          const score = Math.min(crowd(p), 1) + 0.2 * Math.min(3, ...ways[i].map((w) => gap(p, w))) - 6 * (1.2 - fridge) - 4 * (1.2 - hob);
+          found.push({ p, look, cook: { top: q.box.c[1] + q.box.s[1] / 2 - y, edge: WORK, stove, score, clear: fridge >= 0.9 } });
+        }
+      }
+      cooks = [];
+      for (const f of found.sort((a, b) => b.cook.score - a.cook.score)) {
+        if (posts.length >= 24) break;
+        add(f.p, f.look, 'kitchen_counter'); cooks.push(f.cook);
+      }
+    }
+    if (cooks && !cooks.length) cooks = undefined;
+    if (!cooks && (use === 'kitchen' || use === 'laundry')) {
       const found: { p: XZ; look: XZ; kind: string; score: number }[] = [];
       for (const q of local) {
         if (q.room !== i || (q.kind !== 'kitchen_counter' && q.kind !== 'washer')) continue;
@@ -310,7 +350,7 @@ export function* readFloor(spec: EstateSpec, extra: unknown, storey: Storey, arr
         else if (use !== 'lounge') add(p, gap(p, mid) > 0.8 ? mid : ahead(p, 0, 1), 'open');
       }
     }
-    spaces.push({ room: r, use, area, posts: posts.map((q) => ({ ...q, at: W(q.at), look: W(q.look), yaw: q.yaw + spec.yaw })), ways: ways[i].map(W) });
+    spaces.push({ room: r, use, area, posts: posts.map((q) => ({ ...q, at: W(q.at), look: W(q.look), yaw: q.yaw + spec.yaw })), ways: ways[i].map(W), ...(cooks && { cooks }) });
     if (use) yield;
   }
   return { grid: { origin: W([x0, z0]), yaw: spec.yaw, cell: CELL, w, h, room, block, reach }, spaces, pieces, arrivals: arrives.filter((p, i) => arrives.findIndex((q) => gap(p, q) < 0.2) === i).map(W) };

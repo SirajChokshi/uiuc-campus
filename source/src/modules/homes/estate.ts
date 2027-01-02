@@ -21,6 +21,7 @@ import type { WalkInBuilding, WalkInState } from './api.ts';
 import { arrival, blocksCamera, clearance, FRAMED, framedArrival } from './arrival.ts';
 import { trimBeds } from './int-homes/site/beds.ts';
 import { copiesOf, earlyCopies, oweCopies, packHome, packHomeTick, packsAhead, unpackHome } from './blocks.ts';
+import { indoorOnly } from './int-homes/outside/marks.ts';
 import { toLocal2, toWorld2, type Frame2 } from './fit.ts';
 import { IndoorDetail } from './detail.ts';
 import { orderRooms } from './draw-order.ts';
@@ -31,6 +32,7 @@ import { isHifi } from './hifi-spec.ts';
 import { Sliders } from './int-homes/doors/slide.ts';
 import { StairwellView } from './homes/stairwell.ts';
 import { HomeSight } from './sight.ts';
+import { alone } from './homes-entry/alone.ts';
 import { swapsOf } from './homes-entry/swap.ts';
 import { SwapPlan } from './homes-entry/swap-plan.ts';
 import { dropWarm, warmAhead } from './homes-entry/swap-warm.ts';
@@ -44,7 +46,7 @@ import { capRoof, capRoofGently } from './rendering/roof-cap.ts';
 import { turns } from './turns.ts';
 import { TV } from './media.ts';
 import { obj, point, type P3, type Spot } from './meta.ts';
-import { findPatios, patioDoors, type Patio } from './patio.ts';
+import { findPatios, patioDoors, PatioLabel, type Patio } from './patio.ts';
 import { floodNav, type Act, type Nav } from './plan.ts';
 import { HomePreload, KEEP_S, TRIP_MS, TRIP_NEAR } from './preload.ts';
 import { floorMap, pickSpot, ROOMY, type Stand } from './reach.ts';
@@ -52,12 +54,16 @@ import { drivePreload, freePassed, mayPreload, owedPreload, preparing, roomFor }
 import { booting, startNear } from './seamless/near-homes-start.ts';
 import { watchNear, type NearHome } from './seamless/near-homes-watch.ts';
 import { noteTripHome, tripLoad, tripLoaded } from './seamless/tripload-home.ts';
+import { homeStops, inHomeCab } from './int-homes/elevator/stops.ts';
 
 type Obj = Record<string, unknown>;
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const isPoly = (p: unknown): p is Polygon => Array.isArray(p) && Array.isArray(p[0]) && p[0].length >= 3;
+
+const HOLD_S = 5;
+const SOLID_M = 90;
 
 export interface Place { p: P3; yaw: number }
 interface Box { c: P3; s: P3; yaw: number; kind: string }
@@ -111,7 +117,7 @@ export function readEstate(e: AssetEntry, known: (a: string) => a is Act): Estat
     stairs: list(x.stairs).filter((s) => Array.isArray(s.rect) && Array.isArray(s.start)).map((s) => ({ from: num(s.from), to: num(s.to), rect: s.rect as number[], start: s.start as XZ, end: (Array.isArray(s.end) ? s.end : s.start) as XZ, yaw: num(s.yaw), off: standoff(s.path) })),
     boxes: trimBeds(e.id, groups.flatMap((g) => boxes(g.boxes))), shell: boxes(obj(e.collider).parts),
     meshes: groups.map((g) => obj(g.walkable)).filter((m) => Array.isArray(m.indices) && m.indices.length && Array.isArray(m.vertices)).map((m) => ({ v: m.vertices as number[], i: m.indices as number[] })),
-    spots: list(x.interactions).flatMap((i) => {
+    spots: indoorOnly(list(x.interactions)).flatMap((i) => {
       const act = str(i.act), p = at(i);
       if (!known(act) || !p) return [];
       const target = local(i.target) ?? [p[0], p[1] + 1, p[2]];
@@ -126,6 +132,7 @@ export function readEstate(e: AssetEntry, known: (a: string) => a is Act): Estat
 }
 
 const MID_REACH: Record<string, number> = { home_healey: 60 };
+const LIGHT_TRIES = 2;
 const COMING = 30;
 
 export class Estate {
@@ -140,9 +147,10 @@ export class Estate {
   onPatio = false;
   private airy = false;
   private patios: Patio[] | null;
+  private patioLabel = new PatioLabel<Room>();
   private ctx: Ctx; spec: EstateSpec; entry: AssetEntry; b: Building;
   private x0: number; private z0: number;
-  private lods: { level: number; max: number; obj?: THREE.Object3D | null; load?: Promise<void>; far?: ReturnType<typeof dressFar>; idle?: number; letGo?: () => void; fails?: Backoff }[];
+  private lods: { level: number; max: number; obj?: THREE.Object3D | null; load?: Promise<void>; far?: ReturnType<typeof dressFar>; idle?: number; letGo?: () => void; fails?: Backoff; making?: THREE.Object3D }[];
   private hifi: HifiHome | null = null;
   private shown: THREE.Object3D | null = null;
   private plan = new SwapPlan();
@@ -161,6 +169,7 @@ export class Estate {
   private seen?: [number, number]; private want = -1; private trip: { x: number; z: number; until: number } | null = null;
   private gaveUp = -Infinity;
   private hold = -1;
+  private pending = 0;
   private arrived?: Place; private grid?: Nav; private stands = new Map<Storey, Stand[]>();
 
   constructor(ctx: Ctx, entry: AssetEntry, spec: EstateSpec, b: Building, prov: Provenance) {
@@ -217,7 +226,7 @@ export class Estate {
   W(p: P3): V3 { const [x, z] = toWorld2(this.f, p[0] - this.x0, p[2] - this.z0); return { x, y: this.spec.origin[1] + p[1], z }; }
   at({ p, yaw }: Place) { const w = this.W(p); return { at: [w.x, w.z] as XZ, y: w.y, yaw: yaw + this.spec.yaw }; }
   L(v: V3): P3 { const [x, z] = toLocal2(this.f, v.x, v.z); return [x + this.x0, v.y - this.spec.origin[1], z + this.z0]; }
-  put({ p, yaw }: Place, snap = false, out = false) { const w = this.W(p); return placing(this.ctx, out ? 'outdoor' : 'indoor', w.x, w.z, () => arrive(this.ctx, () => this.ctx.services.player.teleport(w.x, w.z, yaw + this.spec.yaw, snap ? undefined : w.y))); }
+  put({ p, yaw }: Place, snap = false, out = false) { const w = this.W(p); this.keep(); return placing(this.ctx, out ? 'outdoor' : 'indoor', w.x, w.z, () => arrive(this.ctx, () => this.ctx.services.player.teleport(w.x, w.z, yaw + this.spec.yaw, snap ? undefined : w.y))); }
   private raised(o: V3) { const g = this.ctx.geo?.height?.(o.x, o.z); return g !== undefined && o.y - g > 0.3; }
   private walledOff({ p, yaw }: Place) {
     const [fx, fz] = yawForward(yaw), hit = (x: number, z: number) => this.spec.boxes.some(({ c, s, yaw: a }) => {
@@ -262,6 +271,7 @@ export class Estate {
   }
   goOut() { return this.put(this.spec.outside, this.snaps, true); }
   holds(v: V3) { return !!this.locate(v); }
+  patioAt(v: V3): object | null { const q: { s: Storey; patio?: object } | null = this.locate(v); return q?.patio ?? null; }
   hallway(): Place | null {
     const d = this.spec.unitDoor; if (!d) return null;
     const [fx, fz] = yawForward(d.yaw), off = (k: number): P3 => [d.p[0] + fx * k, d.p[1], d.p[2] + fz * k];
@@ -289,6 +299,7 @@ export class Estate {
   private async fetch(i: number) {
     if (i > 0) return this.obtain(i);
     const over = this.ahead.begin(), room = roomFor(this.ctx, this);
+    if (this.here && this.ahead.on) this.ahead.hurry();
     this.detail.copies = this.ahead.on && packsAhead(this.ctx);
     let o: THREE.Object3D | null = null;
     try { return (o = await this.obtain(i)); } finally { over(); room(); tripLoaded(this, o); }
@@ -304,7 +315,7 @@ export class Estate {
   }
   private async shade(i: number, o: THREE.Object3D | null) {
     if (i > 0 || !o || !this.hifi || !this.ahead.on || !this.ctx.renderer?.shadowMap?.enabled) return o;
-    const rest = turns(() => this.ahead.trips > 0 || this.ctx.time < this.hold || hidden());
+    const rest = turns(() => this.ahead.trips > 0 || !!this.here || this.ctx.time < this.hold || hidden());
     await rest();
     backHome(this.ctx, o, this.spec.doors);
     await rest();
@@ -313,12 +324,15 @@ export class Estate {
     this.shaded.add(o);
     return o;
   }
-  private async load(i: number, o: THREE.Object3D | null) {
+  private async load(i: number, o: THREE.Object3D | null) { if (o) this.lods[i].making = o;
     const l = this.lods[i], J = jobOf<'homestead'>(l);
     if (!o || !this.hifi) return o;
     if (i > 0) { l.far = i === 1 && this.lods.length > 2 ? this.hifi.dressNear(o, this.entry) : dressFar(o, this.hifi.spec.bake.vertex, this.ctx.config.quality, this.hifi.daylight, this.entry); return o; }
     J.as(this.hifi);
-    await J.on('lightmaps', this.hifi.dress(o)).catch((e) => console.error('[homes] hifi', e));
+    const again = (l.fails?.fails ?? 0) < LIGHT_TRIES;
+    this.hifi.whole = again;
+    const dressed = await J.on('lightmaps', this.hifi.dress(o)).then(() => true, (e) => { console.error('[homes] hifi', e); return false; });
+    if (this.hifi.gaveUp || (!dressed && again)) throw new Error('the light of the home did not load');
     if (this.hifi.spec.collider && !this.solidMesh) {
       this.solidMesh = await J.item('collider', loadCollider(this.ctx, this.hifi.spec.collider), this.hifi.spec.collider);
       if (this.solidMesh) { this.spec.meshes.push(this.solidMesh); if (this.near.length) { this.solid(false); this.solid(true); } }
@@ -329,8 +343,12 @@ export class Estate {
   private shaded = new WeakSet<THREE.Object3D>();
 
   private evict(i: number) {
-    const l = this.lods[i], o = l.obj;
+    const o = this.lods[i].obj;
     if (!o || i === this.lods.length - 1 || o === this.shown || swapsOf(this.ctx)?.holds(o)) return;
+    this.drop(i, o);
+  }
+  private drop(i: number, o: THREE.Object3D) {
+    const l = this.lods[i];
     if (i === 0) { this.nearing = null; this.ahead.freed(); this.detail.free(); } else dropWarm(o);
     l.letGo?.(); l.letGo = undefined;
     o.removeFromParent(); l.obj = undefined; l.load = undefined; l.far?.free(); l.far = undefined; l.idle = undefined;
@@ -340,6 +358,7 @@ export class Estate {
     this.windows = this.windows.filter(([m]) => !mine.has(m));
     if (i === 0) { unpackHome(o); dropVertices(o); }
     if (this.hifi && i === 0) {
+      this.hifi.dropAhead();
       this.hifi.dispose();
       this.hifi = new HifiHome(this.ctx, this.entry, this.spec, this.group, false);
     }
@@ -348,12 +367,25 @@ export class Estate {
   private lod(i: number) {
     const l = this.lods[i];
     if (l.fails?.due && l.obj === null) this.again(i);
-    return (l.load ??= (i ? this.make(i, l) : tracked('homestead', () => this.make(i, l), [l, this], { lightmaps: !Object.keys(this.hifi?.spec.bake.files ?? {}).length, collider: !this.hifi?.spec.collider || this.solidMesh })));
+    return (l.load ??= (i ? this.make(i, l) : tracked('homestead', () => this.make(i, l), [l, this], { lightmaps: !Object.keys(this.hifi?.spec.bake.files ?? {}).length, collider: !this.hifi?.spec.collider || this.solidMesh }))
+      .catch((e) => this.broke(i, e)));
   }
   private again(i: number) {
     const l = this.lods[i];
     l.obj = l.load = undefined;
     if (i === 0) { this.ahead.freed(); this.detail.free(); }
+  }
+  private broke(i: number, e: unknown) {
+    const l = this.lods[i], o = l.making, load = l.load;
+    console.error('[homes] load', e);
+    if (l.obj) return;
+    try {
+      if (o) this.drop(i, o);
+      else if (i === 0) { this.ahead.freed(); this.detail.free(); }
+      if (i === 0 && this.here) this.light();
+    } catch (err) { console.error('[homes] load', err); }
+    l.making = undefined; l.obj = null; l.load = load;
+    (l.fails ??= new Backoff()).fail();
   }
   private make(i: number, l: Estate['lods'][number]) {
     return this.fetch(i).then((o) => {
@@ -390,10 +422,10 @@ export class Estate {
       o.visible = false; this.group.add(o);
       o.updateMatrixWorld(true);
       if (i === 0) this.sliders.load(o);
-      if (i > 0) { l.obj = o; this.reveal(); return; }
+      if (i > 0) { l.obj = o; l.making = undefined; this.reveal(); return; }
       const upper = new Set(this.levels.filter((q) => q.s !== this.spec.floors[0]).map((q) => q.o));
       const later = upper.size && !this.detail.full ? (m: THREE.Object3D) => { for (let n: THREE.Object3D | null = m; n; n = n.parent) if (upper.has(n)) return true; return false; } : undefined;
-      const done = () => { l.obj = o; if (this.detail.full) this.ahead.fill(); this.reveal(); };
+      const done = () => { l.obj = o; l.making = undefined; if (this.here) this.want = 0; if (this.detail.full) this.ahead.fill(); this.reveal(); };
       if (!this.ahead.on) { void this.ahead.loaded(o, []); done(); return; }
       return this.ahead.loaded(o, this.hifi?.textures() ?? [], later).then(done, done);
     });
@@ -404,6 +436,8 @@ export class Estate {
   }
   private async settle(x?: number, z?: number) {
     if (x !== undefined && z !== undefined) startNear(this.ctx, this, x, z);
+
+    if (x !== undefined && z !== undefined && this.away(x, z) < SOLID_M) this.solid(true);
     if (x === undefined || z === undefined || this.ctx.config.capture || !this.ctx.assets || this.ctx.chunks?.opening) return this.detail.settle(x, z);
     const d = this.away(x, z), i = this.pick(d), last = this.lods.length - 1, A = this.ahead;
     const mode = this.ctx.services.player?.mode, inside = this.detail.wantsAt(x, z);
@@ -434,30 +468,43 @@ export class Estate {
     return this.lods.findIndex((l) => d < l.max * k + (l.obj && l.obj === this.shown ? 10 : 0));
   }
   prepare() { return alias(this, preparing(this.ctx, this, () => this.preparing())); }
+  private keep() { this.hold = this.ctx.time + HOLD_S; this.solid(true); }
   private async preparing() {
-    this.hold = this.ctx.time + 5; this.solid(true);
-    const first = this.lods[0];
-    if (first.obj === null && first.fails && first.fails.age >= WAITS[0]) this.again(0);
-    this.ahead.leadUntil = -Infinity;
-    const load = tripLoad(this.ctx, this, () => this.lod(0), this.ahead.starting ? booting : undefined); this.ahead.hurry(); this.ahead.kept = true;
-    await this.detail.enter(load);
-    if (this.lods[0].obj) { this.want = 0; this.ahead.fill(); this.show(this.lods[0].obj); }
-    return !!this.lods[0].obj;
+    this.keep();
+    this.pending++;
+    try {
+      const first = this.lods[0];
+      if (first.obj === null && first.fails && first.fails.age >= WAITS[0]) this.again(0);
+      this.ahead.leadUntil = -Infinity;
+      const load = tripLoad(this.ctx, this, () => this.lod(0), this.ahead.starting ? booting : undefined); this.ahead.hurry(); this.ahead.kept = true;
+      await this.detail.enter(load);
+      this.keep();
+      if (this.lods[0].obj) { this.want = 0; this.ahead.fill(); this.show(this.lods[0].obj); }
+      return !!this.lods[0].obj;
+    } finally { this.pending--; }
   }
   private show(o: THREE.Object3D | null) {
     const swaps = swapsOf(this.ctx), here = !!this.here || this.ctx.time < this.hold;
     if (this.trip) swaps?.end(this.entry.id); else if (here) swaps?.hurry(this.entry.id);
     if (o === this.shown) return;
+    if (o && o === this.lods[0].obj) this.storeysShown();
     if (swaps && o && this.shown && !this.trip) swaps.swap(this.entry.id, this.shown, o, here);
     else { swaps?.end(this.entry.id); if (this.shown) this.shown.visible = false; if (o) o.visible = true; }
     this.shown = o; if (o) this.shine();
+    if (this.here) this.roomsFirst();
+  }
+  private roomsFirst() {
+    const swaps = swapsOf(this.ctx);
+    if (!swaps || !this.lods[0].obj || !swaps.holds(this.lods[0].obj)) return;
+    swaps.indoors(this.entry.id, this.here && !this.onPatio && this.showing ? this.levels.find((l) => l.s === this.here!.s)?.o ?? null : null);
   }
 
   stream(x: number, z: number) {
     if (this.trip) { if (this.ctx.time > this.trip.until || (this.trip.until < Infinity && Math.hypot(x - this.trip.x, z - this.trip.z) < 30)) this.trip = null; else ({ x, z } = this.trip); }
     if (!this.trip) this.seen = [x, z];
     const d = this.away(x, z);
-    this.solid(!!this.here || this.ctx.time < this.hold || d < (this.near.length ? 110 : 90));
+    if (this.pending) this.hold = Math.max(this.hold, this.ctx.time + HOLD_S);
+    this.solid(!!this.here || this.ctx.time < this.hold || d < (this.near.length ? 110 : SOLID_M));
     const early = this.ahead.on && !this.trip ? this.plan.pick(this.ctx, this.pick(d), this.lods, this.shown, this.spec.origin[0], this.spec.origin[2], d) : null;
     this.ahead.held = early !== null && this.plan.held;
     this.ahead.follow(!!this.lods[0].load);
@@ -510,7 +557,7 @@ export class Estate {
   get dressing(): HifiHome | null { return this.hifi; }
   get hifiModel() { return !!this.hifi; }
   get reflecting() { return !!this.hifi && !!this.here && !this.onPatio && this.shown === this.lods[0].obj; }
-  draw(before?: () => void) { if (this.here && !this.onPatio) { this.clearView(); if (this.detail.sharp) this.hifi?.draw(this.here, this.lampsOn, before); } }
+  draw(before?: () => void) { if (this.here && !this.onPatio) { this.clearView(); if (this.detail.sharp && alone(this.ctx, this.lods, this.shown)) this.hifi?.draw(this.here, this.lampsOn, before); } }
 
   private nearing: { way: number; s: Storey; c: ComingIn; step: number } | null = null;
   private look = 0; private owed = 0;
@@ -559,6 +606,7 @@ export class Estate {
   update(dt: number, p: V3, moved = false) {
     const lit = this.onPatio ? null : this.here;
     if (this.onPatio || this.airy) this.air();
+    if (this.onPatio) this.namePatio();
     packHomeTick(this.lods[0].obj, dt, !!lit);
     orderRooms(this.lods[0].obj, !!lit);
     const night = this.ctx.services.env?.night ?? 0;
@@ -575,10 +623,20 @@ export class Estate {
       l.o.rotation.set(0, l.closed + l.swing * THREE.MathUtils.smoothstep(l.t, 0, 1), 0);
     }
     const cur = this.here?.s;
-    for (const { s, o } of this.levels) o.visible = cur ? Math.abs(s.level - cur.level) <= 1 : s === this.spec.floors[0];
+    this.roomsFirst();
+    this.storeys();
     this.wells.show(this.levels, cur?.level, this.group, () => this.L(p));
     const full = this.lods[0].obj;
     this.sight.update(full && full === this.shown && !swapsOf(this.ctx)?.holds(full) ? full : null, this.onPatio ? undefined : cur, this.levels, this.leaves);
+  }
+
+  private storeys() {
+    const cur = this.here?.s;
+    for (const { s, o } of this.levels) o.visible = cur ? Math.abs(s.level - cur.level) <= 1 : s === this.spec.floors[0];
+  }
+  private storeysShown() {
+    this.storeys();
+    this.wells.show(this.levels, this.here?.s.level, this.group, () => this.L(this.ctx.services?.player?.position ?? this.group.position));
   }
 
   private approached(l: Estate['leaves'][number], p: V3, dt: number) {
@@ -602,6 +660,7 @@ export class Estate {
   }
   get atHome() { const id = this.here?.room; return !!id && this.spec.rooms.some((r) => r.id === id && r.home); }
   get active() { return this.near.length > 0; }
+  get colliders(): readonly RAPIER.Collider[] { return this.near; }
   interiorOf(s: Storey): THREE.Object3D | null {
     const o = this.lods[0].obj;
     if (!o || o !== this.shown) return null;
@@ -614,6 +673,7 @@ export class Estate {
     if (!q) {
       if (!was || this.between(v)) return;
       this.onPatio = this.airy = false;
+      this.namePatio();
       this.here = null; for (const l of this.leaves) l.o.visible = true; this.hifi?.leave(); this.light();
       return null;
     }
@@ -626,8 +686,9 @@ export class Estate {
         this.light();
       }
     }
-    if (!moved && room === was!.room) return;
+    if (!moved && room === was!.room) { this.namePatio(); return; }
     this.here = { s: q.s, room };
+    this.namePatio();
     return { buildingId: this.b.id, level: q.s.level, roomId: room, floorY: this.spec.origin[1] + q.s.y, height: q.s.clear };
   }
   private air() {
@@ -635,6 +696,10 @@ export class Estate {
     if (!env?.setIndoors || (interiors && interiors.inside?.building.id !== this.b.id)) return;
     if (this.onPatio) { if (!this.airy || env.indoors) env.setIndoors(false); this.airy = true; }
     else if (this.airy) { this.airy = false; env.setIndoors(true); }
+  }
+  private namePatio() {
+    const inside = this.ctx.services.interiors?.inside;
+    this.patioLabel.set(inside, this.onPatio && inside?.building.id === this.b.id ? this.here?.room ?? null : null);
   }
   private between(v: V3) { return [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].some(([a, c]) => this.locate({ x: v.x + a, y: v.y, z: v.z + c })); }
   light() {
@@ -693,6 +758,8 @@ export class Estate {
     }
     const rooms = spec.rooms.flatMap((r, id) => (r.level === s.level ? [{ id, poly: r.poly }] : []));
     cells = floorMap([this.x0, this.z0, this.x0 + this.f.w, this.z0 + this.f.d], rooms, floor.length ? floor : null, solids, starts);
+    const cabs = homeStops(this.entry.extra).filter((q) => q.cab && q.level === s.level);
+    if (cabs.length) cells = cells.filter((c) => !cabs.some((q) => inHomeCab(q, c.x, c.z)));
     this.stands.set(s, cells);
     return cells;
   }

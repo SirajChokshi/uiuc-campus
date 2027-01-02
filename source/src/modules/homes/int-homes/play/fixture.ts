@@ -294,24 +294,29 @@ export function open(f: Fixture, x: number, y: number, z: number, dx: number, dz
   return d;
 }
 
-export function viewOf(f: Fixture) {
+export function viewOf(f: Fixture, spray?: ReturnType<typeof sprayOf>) {
   const base = frontOf(f);
   let at: P3, turns: number[], far: number, eye: number, ahead = 0;
   if (f.act === 'cook') {
     const h = hobOf(f);
     at = [h.x, h.y + 0.25, h.z]; turns = [60, 50, 70, 40, -60, -50, -70, -40]; far = 1.3; eye = 1.85; ahead = 0.7;
   } else {
-    const s = sprayOf(f);
-    at = [s.head[0] + s.dx * 0.9, 1.2, s.head[2] + s.dz * 0.9]; turns = [0, 10, -10, 20, -20, 35, -35]; far = 2.0; eye = 1.7;
+    const s = spray ?? sprayOf(f);
+    at = [s.head[0] + s.dx * 0.6, 1.15, s.head[2] + s.dz * 0.6]; turns = [0, 10, -10, 20, -20, 35, -35, 50, -50]; far = 1.4; eye = Math.min(1.7, f.clear - 0.3);
   }
-  const [bx, bz] = yawForward(base), ox = at[0] + bx * ahead, oz = at[2] + bz * ahead, least = ahead ? 0.8 : 1.1;
+  const [bx, bz] = yawForward(base), ox = at[0] + bx * ahead, oz = at[2] + bz * ahead, least = 0.8;
   let best: P3 | null = null, top = -Infinity;
   turns.forEach((t, i) => {
     const [dx, dz] = yawForward(base + (t * Math.PI) / 180);
-    const d = Math.min(far, Math.min(open(f, ox, eye, oz, dx, dz, far + 0.2), open(f, ox, Math.max(at[1], 1.3), oz, dx, dz, far + 0.2)) - 0.2);
+    const d = Math.min(far, Math.min(open(f, ox, eye, oz, dx, dz, far + 0.2), open(f, ox, Math.max(at[1], 1.3), oz, dx, dz, far + 0.2)) - (ahead ? 0.2 : 0.15));
     if (d < least) return;
-    const score = d - i * 0.1;
-    if (score > top) { top = score; best = [ox + dx * d, eye, oz + dz * d]; }
+    const c: P3 = [ox + dx * d, eye, oz + dz * d];
+    let score = d - i * (ahead ? 0.1 : 0.04);
+    if (spray) {
+      const hx = c[0] - spray.head[0], hz = c[2] - spray.head[2], l = Math.hypot(hx, hz);
+      if (f.patch.reach(spray.head[0], eye, spray.head[2], hx / l, hz / l, l) < l - 0.02) score -= 1;
+    }
+    if (score > top) { top = score; best = c; }
   });
   const from = best as P3 | null;
   return from && { from: f.W(...from), at: f.W(...at) };

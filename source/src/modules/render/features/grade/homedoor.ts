@@ -1,5 +1,6 @@
 
-import { ADAPT } from './tuning.ts';
+import { smooth } from '../../weather.ts';
+import { ADAPT, PHASE } from './tuning.ts';
 
 const LAPSE = 0.5;
 
@@ -31,6 +32,13 @@ export class HomeDoor {
 }
 
 export const share = (a: number, b: number) => (b >= 1 || a >= 1 ? 1 : Math.max(0, (b - a) / (1 - a)));
+
+const CLOSE = 2;
+
+export function closing(through: number, dt: number, sunY: number) {
+  const dark = smooth(PHASE.dusk[0], PHASE.night[1], sunY);
+  return Math.max(through, dark * (1 - Math.exp(-Math.max(0, dt) * ADAPT.toLight * CLOSE)));
+}
 
 export class DoorPace {
   private n = -1; private at = 0; private done = true;

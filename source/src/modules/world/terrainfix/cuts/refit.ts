@@ -1,6 +1,7 @@
 
 import type { XZ } from '../../../../core/data.ts';
 import type { Ctx } from '../../../../core/types.ts';
+import { clearBandTower } from '../../band-tower-clear.ts';
 import type { Model } from '../../model.ts';
 import type { Barrier } from '../../props.ts';
 import { planOf } from '../../realism/trails-plan.ts';
@@ -69,5 +70,6 @@ export function replayRefit(M: Model, r: Refitted) {
     rehome(F.poleByChunk, p, chunkId(p.x, p.z), chunkId(x, z));
     p.x = x; p.y = y; p.z = z;
   }
+  clearBandTower(M);
   return n;
 }

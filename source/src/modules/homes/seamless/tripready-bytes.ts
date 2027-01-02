@@ -5,6 +5,10 @@ import { ANY, filesOf, missing, nextRun, onTripHint, shelfNow, type Shelf, type 
 import { slimShelf } from '../../../core/seamless/tripslim.ts';
 import type { Ctx, Quality } from '../../../core/types.ts';
 import { covered } from '../../../core/warmup.ts';
+import { awaited, fetchedAhead } from '../homes-entry/awaited.ts';
+import { homeRanks, type OrderedHome } from '../homes-entry/home-order.ts';
+import { nextStock } from '../homes-entry/stock-order.ts';
+import { Headings, YieldBudget } from '../homes-entry/stock-yield.ts';
 
 const MB = 1e6;
 
@@ -56,7 +60,11 @@ export interface Stocked {
   path: string;
   extra: string[];
   taken(): boolean;
+  awaited?(): boolean;
   away(): number;
+  toward?(): boolean;
+  fetched?(): boolean;
+  ranks?(g: unknown): ReadonlyMap<string, number>;
 }
 
 export interface StockHost {
@@ -73,7 +81,7 @@ export interface StockHost {
   free(): Promise<number>;
 }
 
-interface Entry { h: Stocked; files?: string[]; tried: Set<string>; done: boolean; fails: number; again: number }
+interface Entry { h: Stocked; files?: string[]; ranks?: ReadonlyMap<string, number>; tried: Set<string>; done: boolean; fails: number; again: number }
 
 export class HomeStock {
   readonly stats = { bytes: 0, downloads: 0, rate: 0, own: '', now: '', at: {} as Record<string, number>, off: '' };
@@ -88,6 +96,7 @@ export class HomeStock {
   private probed = false;
   private wake: (() => void) | null = null;
   private running = false;
+  private budget = new YieldBudget();
 
   constructor(host: StockHost) {
     this.host = host; this.since = host.now();
@@ -142,6 +151,9 @@ export class HomeStock {
 
   private clear(e: Entry) {
     const H = this.host, busy = H.shelf.busy, now = H.now();
+    if (this.list.some((o) => o !== e && o.h.awaited?.())) { this.waited = -1; this.budget.may(false, now); return false; }
+    const toward = !e.h.toward?.() && this.list.some((o) => o !== e && !o.h.taken() && !o.done && !!o.h.toward?.() && !o.h.fetched?.());
+    if (this.budget.may(toward, now)) { if (this.waited < 0) this.waited = now; return false; }
     if (busy <= STOCK.quiet && H.calm()) return true;
     if (this.waited < 0) this.waited = now;
     const long = now - this.waited;
@@ -170,10 +182,10 @@ export class HomeStock {
         if (held) this.waited = -1;
         if (held || (!fast && (H.now() - this.since < STOCK.after * 1000 || !this.clear(e)))) { await this.rest(STOCK.look); continue; }
         if (!e.files) {
-          try { e.files = await filesOf(H.assets, H.shelf, e.h.path, e.h.extra); } catch { this.failed(e); continue; }
+          try { e.files = await filesOf(this.reading(e), H.shelf, e.h.path, e.h.extra); } catch { this.failed(e); continue; }
           continue;
         }
-        const run = fast ? nextRun(H.shelf, e.files, STOCK.hurried, e.tried, STOCK.hurriedLanes) : nextRun(H.shelf, e.files, STOCK.run, e.tried, STOCK.lanes);
+        const run = fast && !e.ranks ? nextRun(H.shelf, e.files, STOCK.hurried, e.tried, STOCK.hurriedLanes) : fast ? nextStock(H.shelf, e.files, STOCK.hurried, e.tried, STOCK.hurriedLanes, e.ranks, false) : nextStock(H.shelf, e.files, STOCK.run, e.tried, STOCK.lanes, e.ranks, !e.h.toward?.());
         if (!run.files.length) {
           if (e.files.some((f) => !H.shelf.cached(f))) { this.failed(e); continue; }
           e.done = true; this.stats.at[e.h.id] = Math.round(H.now() - this.since);
@@ -203,6 +215,20 @@ export class HomeStock {
     } catch (err) { console.warn('[homes]', err); this.stats.off = 'error'; } finally { this.running = false; }
   }
 
+  private reading(e: Entry) {
+    const A = this.host.assets, ranks = e.h.ranks;
+    if (!ranks) return A;
+    return {
+      fetch: async (path: string) => {
+        const r = await A.fetch(path);
+        if (!r.ok) return r;
+        const g = await r.json();
+        try { e.ranks = ranks(g); } catch { e.ranks = undefined; }
+        return { ok: true, json: async () => g } as Response;
+      },
+    };
+  }
+
   private failed(e: Entry) {
     e.tried.clear();
     if (++e.fails > 2) e.done = true; else e.again = this.host.now() + STOCK.retry;
@@ -222,9 +248,10 @@ export class Calm {
   at(now: number) { return now - this.rough > 1000; }
 }
 
-interface Home {
+interface Home extends OrderedHome {
   readonly entry: { path: string; lods?: { level: number; path?: string }[] };
-  readonly spec: { origin: readonly number[] };
+  readonly spec: OrderedHome['spec'] & { origin: readonly number[] };
+  readonly radius?: number;
   readonly model: unknown;
   readonly loading: boolean;
 }
@@ -240,12 +267,17 @@ export function stockHomes(ctx: Ctx, homes: { id: string; home: Home; extra: str
   let store: Storage | null = null;
   try { store = localStorage; } catch {   }
   const S = ctx.services, calm = new Calm();
+  const headings = new Headings();
   const stock = new HomeStock({
     shelf, assets: ctx.assets,
     homes: homes.map(({ id, home, extra }) => ({
       id, extra, path: home.entry.lods?.find((l) => l.path)?.path ?? home.entry.path,
       taken: () => !!home.model || home.loading,
+      awaited: () => awaited(home),
       away: () => { const p = S.player?.position, o = home.spec.origin; return p ? Math.hypot(p.x - o[0], p.z - o[2]) : 0; },
+      toward: headings.watch(ctx, home),
+      fetched: () => fetchedAhead(home),
+      ranks: (g) => homeRanks(home, g, { p: S.player?.position, extra }),
     })),
     last: () => S.homes?.last?.id ?? null,
     held: () => covered() || waitingPlayer() || signedOut() || !!S.homes?.busy || !!ctx.chunks?.settling || !!globalThis.document?.hidden || nav.onLine === false,
@@ -260,6 +292,7 @@ export function stockHomes(ctx: Ctx, homes: { id: string; home: Home; extra: str
   frames.set(ctx, (now) => {
     if (!begun && ctx.physics?.live !== false) { begun = true; stock.begin(); }
     calm.frame(now);
+    headings.frame();
   });
   onTripHint(ctx, (to) => stock.hint(to));
 }

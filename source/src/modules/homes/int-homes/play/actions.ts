@@ -6,6 +6,7 @@ import { COOK, recordedLength } from './chores.ts';
 import { fixtureOf, stanceOf, viewOf, type Fixture } from './fixture.ts';
 import { putPan, stationOf, type Station } from './pan.ts';
 import { crowded } from './scenes.ts';
+import { showerWater } from './shower.ts';
 import { offerPart, type Host, type Part, type StageSpot, type StageUnit } from './stage.ts';
 
 type Body = Character & { grab?(point: V3 | (() => V3 | null) | null, hands?: 'left' | 'right' | 'both'): void };
@@ -13,7 +14,9 @@ type Body = Character & { grab?(point: V3 | (() => V3 | null) | null, hands?: 'l
 export function actOut(h: Host, u: StageUnit, sp: StageSpot) {
   const W = (h as Host & { W?(u: StageUnit, x: number, y: number, z: number): V3 }).W;
   if (W && sp.target) noteFixture(sp.act, W.call(h, u, ...sp.target), h.ctx.time);
-  if (sp.act === 'cook') offerPart(h, u, () => cook(h, u, sp)); }
+  if (sp.act === 'cook') offerPart(h, u, () => cook(h, u, sp));
+  else if (sp.act === 'shower') showerWater(h, u, sp);
+}
 
 let stirring: { h: Host; f: Fixture; at: number; to: Station } | null = null;
 

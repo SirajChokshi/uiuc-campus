@@ -1,4 +1,5 @@
 
+import { BAND_TOWER, blocksBandTower, pinOf } from '../band-tower-approach.ts';
 import type { Model } from '../model.ts';
 import type { DroppedStalls } from '../terrainfix/bakes/unparked.ts';
 import type { Item } from '../props.ts';
@@ -26,8 +27,12 @@ function seat(M: Model, it: Item, x: number, y: number, z: number, yaw: number, 
   if (off) it.off = true;
 }
 
+const towerOn = (M: Model) => !!M.input?.buildings?.some((b) => b?.id === BAND_TOWER);
+const refused = (it: Item, x: number, z: number, yaw: number, off: boolean, tower: boolean) => !!pinOf(it) || (tower && !off && blocksBandTower(it, x, z, yaw));
+
 export function replay(M: Model, list: ArrayLike<number>) {
-  for (let i = 0; i + 5 < list.length; i += 6) { const it = M.F.items[list[i]]; if (it) seat(M, it, list[i + 1], list[i + 2], list[i + 3], list[i + 4], !!list[i + 5]); }
+  const tower = towerOn(M);
+  for (let i = 0; i + 5 < list.length; i += 6) { const it = M.F.items[list[i]]; if (it && !refused(it, list[i + 1], list[i + 3], list[i + 4], !!list[i + 5], tower)) seat(M, it, list[i + 1], list[i + 2], list[i + 3], list[i + 4], !!list[i + 5]); }
 }
 
 interface Copy { x: number; y: number; z: number; c: number; s: number; owner?: { off?: boolean } }
@@ -44,11 +49,11 @@ export function applyMoves<C extends Copy, S extends Solid>(M: Model, moves: rea
   if (!moves.length) return 0;
   const byId = new Map<string, Move[]>();
   for (const m of moves) push(byId, m[0], m);
-  const todo: [number, Item, Move][] = [];
+  const todo: [number, Item, Move][] = [], tower = towerOn(M);
   M.F.items.forEach((it, i) => {
     if (it.off || it.fixed) return;
     const m = byId.get(it.id)?.find((q) => Math.abs(q[1] - it.x) < SAME && Math.abs(q[2] - it.z) < SAME);
-    if (m) todo.push([i, it, m]);
+    if (m && !refused(it, m[3], m[5], m[6], m[7] === 0, tower)) todo.push([i, it, m]);
   });
   const owned = new Map<object, C[]>();
   if (laid && todo.length) {

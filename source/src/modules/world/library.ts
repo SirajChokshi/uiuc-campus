@@ -386,6 +386,7 @@ export class Library {
       const [k, ky] = C.scaleOf(it, id), q = dress[i], sig = e.extra?.signal as { rest_state?: string; flash_hz?: number } | undefined;
       const rest = sig?.rest_state?.startsWith('flash_') ? { flash: sig.rest_state.slice(6), hz: Number(sig.flash_hz) || 1 } : undefined;
       const sol = k === 1 ? [...shape] : shape.map((b) => ({ ...b, x: b.x * k, y: b.y * ky, z: b.z * k, w: b.w * k, h: b.h * ky, d: b.d * k }));
+      if (k === 1 && q && it.kind === 'floodlight') for (let n = 0; n < sol.length; n++) sol[n] = { ...sol[n], y: sol[n].y * q.sy, h: sol[n].h * q.sy };
       if (e.scale?.size_m) this.sizes.set(it, [e.scale.size_m[0] * k, e.scale.size_m[2] * k]);
       if (it.kind === 'fountain') this.described.set(it, { radius: (Number(e.extra?.radius_m) || w / 2) * k, height: height(e) * ky });
       const o = put(p, it.x, it.y, it.z, it.yaw, { owner: it, live: rest ?? it.beacon, ...(k === 1 ? { sy: q?.sy ?? 1 } : { sx: k, sy: ky, sz: k }), paint: paintCode(q?.paint), bulb: bulbCode(q?.bulb) });

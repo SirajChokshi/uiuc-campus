@@ -14,7 +14,7 @@ const SMOOTH = 0.08;
 const HOLD = 0.06;
 const THROUGH = 1.2, CLOSE = 0.5;
 
-interface Door { leaf: Leaf; way: Doorway; open: boolean; held: number; wait: number; mate?: Door }
+interface Door { leaf: Leaf; way: Doorway; opening: Doorway; open: boolean; held: number; wait: number; mate?: Door }
 
 export function heading(w: Doorway, x: number, z: number, vx: number, vz: number, most = MOST) {
   const len = Math.hypot(w.bx - w.ax, w.bz - w.az) || 1, ex = (w.bx - w.ax) / len, ez = (w.bz - w.az) / len;
@@ -65,9 +65,15 @@ export class InnerDoors {
       if (!(Math.abs(x) > 0.3 && Math.abs(x) < 3)) x = 0.9;
       const e = o.parent?.matrixWorld.elements, turn = (e ? Math.atan2(e[8], e[10]) : 0) + (x < 0 ? Math.PI : 0), len = Math.abs(x), a = leaf.closed + turn;
       const way = (leaf.way ??= { ax: leaf.at.x, az: leaf.at.z, bx: leaf.at.x + Math.cos(a) * len, bz: leaf.at.z - Math.sin(a) * len, y: leaf.at.y });
-      this.doors.set(leaf, { leaf, way, open: this.opened.has(o.name), held: 0, wait: 0 });
+      this.doors.set(leaf, { leaf, way, opening: way, open: this.opened.has(o.name), held: 0, wait: 0 });
     }
     for (const a of this.doors.values()) for (const b of this.doors.values()) if (a !== b && Math.abs(a.way.y - b.way.y) < 0.5 && Math.hypot(a.way.bx - b.way.bx, a.way.bz - b.way.bz) < 0.2) a.mate = b;
+    for (const a of this.doors.values()) {
+      const b = a.mate;
+      if (!b || a.opening !== a.way) continue;
+      a.opening = { ax: a.way.ax, az: a.way.az, bx: b.way.ax, bz: b.way.az, y: a.way.y };
+      if (b.mate === a) b.opening = a.opening;
+    }
   }
 
   free() { this.doors.clear(); this.of = null; this.count = 0; }
@@ -87,14 +93,14 @@ export class InnerDoors {
     for (const d of this.doors.values()) {
       const a = d.leaf.at, near = Math.abs(p.y - a.y) < 1.5 && Math.abs(p.x - a.x) < 5 && Math.abs(p.z - a.z) < 5;
       if (!near && !d.held) continue;
-      const h = near ? heading(d.way, p.x, p.z, this.vx, this.vz, this.since < THROUGH ? CLOSE : MOST) : 0;
+      const h = near ? heading(d.opening, p.x, p.z, this.vx, this.vz, this.since < THROUGH ? CLOSE : MOST) : 0;
       if (h === 2) this.since = 0;
       if (d.open) continue;
       d.held = h ? d.held + dt : 0;
       d.wait -= dt;
       if (!h || (h === 1 && (d.held < HOLD || d.wait > 0))) continue;
       const r = this.ctx.interactions?.reach;
-      if (h === 2 || !r || approach(r, p, d.way)) { this.latch(d); this.latch(d.mate); } else d.wait = 0.1;
+      if (h === 2 || !r || approach(r, p, d.way) || (d.mate && approach(r, p, d.mate.way))) { this.latch(d); this.latch(d.mate); } else d.wait = 0.1;
     }
   }
 

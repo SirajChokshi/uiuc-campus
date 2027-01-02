@@ -1,3 +1,4 @@
+import { isBandTower } from '../../core/band-tower-id.ts';
 import { boundsOf, SpatialHash } from '../../core/geo.ts';
 import { inPiece } from './carve.ts';
 import { isOpen, inMass, type City, type Detail, type Mass, type Model } from './model.ts';
@@ -44,7 +45,7 @@ function beyond(city: City) {
 }
 
 function holds(city: City, m: Model, x: number, y: number, z: number) {
-  if (x < m.box.minX || x > m.box.maxX || z < m.box.minZ || z > m.box.maxZ) return false;
+  if (x < m.box.minX || x > m.box.maxX || z < m.box.minZ || z > m.box.maxZ || isBandTower(m.id)) return false;
   for (let i = 0; i < m.masses.length; i++) {
     const q = m.masses[i];
     if (isOpen(q) || (!q.grounded && y + BODY < q.y0) || !inMass(q, x, z)) continue;

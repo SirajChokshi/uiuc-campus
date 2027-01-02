@@ -1,3 +1,4 @@
+import { BAND_TOWER_PROPS, type PinnedProp } from './band-tower-approach.ts';
 import { addKnown } from './known/_found.ts';
 import type { Prop, XZ } from '../../core/data.ts';
 import type { Known } from './grounds.ts';
@@ -46,8 +47,9 @@ export const KNOWN_PROPS: (Prop & { building: string })[] = [
   ...NCSA_FENCES,
 ];
 
-export const MOVED_PROPS: { building: string; id: string; at: XZ; to: XZ }[] = [
+export const MOVED_PROPS: ({ building: string; id: string; at: XZ; to: XZ } & Partial<PinnedProp>)[] = [
   { building: 'osm:way/175621702', id: 'uiuc-lamp:223.7_78.4', at: [223.7, 78.4], to: [225.6, 74.6] },
+  ...BAND_TOWER_PROPS,
 ];
 
 export const KNOWN_TAGS: Record<string, Record<string, string>> = {

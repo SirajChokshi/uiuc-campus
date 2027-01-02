@@ -1,6 +1,7 @@
 import { yawForward } from '../../../core/geo.ts';
 import { GROUP, groups, RAPIER, type Physics, type V3 } from '../../../core/physics.ts';
 import type { Ctx } from '../../../core/types.ts';
+import { onBandTower } from './band-tower.ts';
 
 const NEAR = 2.5;
 const PATIENCE = 2.5;
@@ -13,6 +14,7 @@ const MASK = groups(GROUP.player, GROUP.ground | GROUP.static | GROUP.prop | GRO
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export function shutIn(physics: Physics, p: V3, indoors = false): boolean {
+  if (onBandTower(physics, p.x, p.y, p.z)) return false;
   const w = physics.world, pred = indoors ? (c: RAPIER.Collider) => c !== physics.ground : undefined;
   const shape = new RAPIER.Capsule((HIGH - LOW) / 2 - R, R), mid = (LOW + HIGH) / 2;
   const ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });

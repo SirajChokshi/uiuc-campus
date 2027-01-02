@@ -264,7 +264,7 @@ export function lean(app, E, ctx) {
           /** The decoded piece that the next sort is of. */
           from(src) { heroSrc = src; },
           bytes: () => sorter.bytes + heights.bytes + water.bytes,
-          /** Milliseconds of sorting on the main thread, which the upload budget does not count. */
+          /** Milliseconds of sorting on the main thread. The upload budget counts them. */
           spent(ms) { heroMs += ms; },
           get ms() { return heroMs; },
         };

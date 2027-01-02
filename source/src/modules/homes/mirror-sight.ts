@@ -35,6 +35,7 @@ export class MirrorSight {
   private walls: { mesh: THREE.Mesh; toWorld: THREE.Matrix4; box: THREE.Box3; tris?: Float32Array }[];
   private near = new Map<Pane, Near>();
   private read = 0;
+  behind: ((p: Pane) => boolean) | null = null;
 
   constructor(walls: THREE.Mesh[], toWorld: THREE.Matrix4) {
     this.walls = walls.map((mesh) => {
@@ -144,6 +145,10 @@ export class MirrorSight {
   }
 
   sees(p: Pane, x: number, y: number, z: number) {
+    return this.walled(p, x, y, z) && !this.behind?.(p);
+  }
+
+  private walled(p: Pane, x: number, y: number, z: number) {
     if (p.n[1]) return true;
     const q = this.around(p);
     if (!q.n) return true;
@@ -160,4 +165,30 @@ export class MirrorSight {
     for (let j = 0; j <= rows && !q.seen; j++) q.seen = row((j / rows - 0.5) * h);
     return q.seen;
   }
+}
+
+const EDGE = 0.03;
+let kept = new Float64Array(32), next = new Float64Array(32);
+
+export function inView(p: Pane, view: THREE.Frustum) {
+  const w = p.w / 2 + EDGE, h = p.h / 2 + EDGE;
+  kept[0] = -w; kept[1] = -h; kept[2] = w; kept[3] = -h; kept[4] = w; kept[5] = h; kept[6] = -w; kept[7] = h;
+  let n = 4;
+  for (const { normal, constant } of view.planes) {
+    const a = normal.x * p.u[0] + normal.y * p.u[1] + normal.z * p.u[2], b = normal.x * p.v[0] + normal.y * p.v[1] + normal.z * p.v[2];
+    const c = normal.x * p.c[0] + normal.y * p.c[1] + normal.z * p.c[2] + constant + EDGE * Math.abs(normal.x * p.n[0] + normal.y * p.n[1] + normal.z * p.n[2]);
+    let m = 0;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, x0 = kept[i * 2], y0 = kept[i * 2 + 1], x1 = kept[j * 2], y1 = kept[j * 2 + 1];
+      const d0 = a * x0 + b * y0 + c, d1 = a * x1 + b * y1 + c;
+      if (d0 >= 0) { next[m * 2] = x0; next[m * 2 + 1] = y0; m++; }
+      if ((d0 >= 0) !== (d1 >= 0)) {
+        const t = d0 / (d0 - d1);
+        next[m * 2] = x0 + (x1 - x0) * t; next[m * 2 + 1] = y0 + (y1 - y0) * t; m++;
+      }
+    }
+    if (!m) return false;
+    const swap = kept; kept = next; next = swap; n = m;
+  }
+  return true;
 }

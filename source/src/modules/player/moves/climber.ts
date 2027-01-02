@@ -13,6 +13,7 @@ import { railed, raiseRails } from '../ncol2/rails.ts';
 import { fordable } from '../nwater/ford.ts';
 import { drawnAcross } from './rails.ts';
 import { along, Prober, type Rules, type Traversal } from './parkour.ts';
+import { isBandTower } from '../../../core/band-tower-id.ts';
 import { knowMonuments, monument } from '../njump/monuments.ts';
 import { NEXT_MOVE, runOn } from '../agility/land-flow.ts';
 import { aside, catchLip } from '../agility/land-grab.ts';
@@ -80,7 +81,7 @@ export class Climber {
     if (/home|interior/.test(t.kind)) return false;
     if (monument(this.ctx.physics, c)) return false;
     if (t.id) {
-      if (this.ctx.data.homes?.some((h) => h.buildingId === t.id || h.id === t.id)) return false;
+      if (isBandTower(t.id) || this.ctx.data.homes?.some((h) => h.buildingId === t.id || h.id === t.id)) return false;
       if (t.kind === 'landmark') return false;
     }
     return true;

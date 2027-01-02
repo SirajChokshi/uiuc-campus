@@ -1,5 +1,6 @@
 import type { LaidObject } from '../../core/building-yard.ts';
 import type { Bounds, Building, Entrance, Prop, TransitStop, XZ } from '../../core/data.ts';
+import { pinOf } from './band-tower-approach.ts';
 import { stallsOf, waterY, zoneBox, type Stall, type Zone } from './areas.ts';
 import { layStalls } from './lot-stalls.ts';
 import { footFlow } from './flow.ts';
@@ -356,7 +357,7 @@ export class Furniture {
     return this.spaced.get(family(k))?.some(x, z, r, (o) => (!mapped || !o.inferred) && Math.hypot(o.x - x, o.z - z) < r) ?? false;
   }
 
-  holds(it: Item) { return !!it.yard || it.id.startsWith('known:') || it.id.startsWith('alley:') || !!it.src?.tags?.signal_pole && [...(this.poleByChunk.get(chunkId(it.x, it.z)) ?? []), ...(this.pedByChunk.get(chunkId(it.x, it.z)) ?? [])].some((q) => q.x === it.x && q.z === it.z); }
+  holds(it: Item) { return !!it.yard || !!pinOf(it) || it.id.startsWith('known:') || it.id.startsWith('alley:') || !!it.src?.tags?.signal_pole && [...(this.poleByChunk.get(chunkId(it.x, it.z)) ?? []), ...(this.pedByChunk.get(chunkId(it.x, it.z)) ?? [])].some((q) => q.x === it.x && q.z === it.z); }
 
   private covered(x: number, z: number, street: boolean) {
     const within = (g: Grid<XZ>, r: number) => g.cells.size > 0 && g.some(x, z, r, (p) => Math.abs(p[0] - x) < r && Math.hypot(p[0] - x, p[1] - z) < r);
@@ -501,7 +502,7 @@ export class Furniture {
     if (kind === 'bollard' && road && road.e.rank > 1 && road.d < road.e.hw) return;
     if (kind !== 'bollard') [x, z] = this.offRoad(x, z, road);
     if (kind !== 'bollard' && this.L.onRoad(x, z)) return;
-    if (kind === 'lamp' && tags['tower:type'] === 'lighting') return void this.floodlight(p, x, z, fit);
+    if (kind === 'lamp' && tags['tower:type'] === 'lighting') return void this.floodlight(p, x, z, tags.asset && pinOf({ id: p.id, src: p }) ? tags.asset : fit);
     if (kind === 'lamp' && surveyed(tags)) return this.lamp(p, x, z, road, tags.asset ?? fit);
     const near = this.L.g.near(x, z, 30, (e) => e.cls !== 'rail')[0];
     if (!(fit && this.rules.pick(p, true)) && kind === 'bike_rack' && (tags.covered === 'yes' || /shed|building/.test(tags.bicycle_parking ?? ''))) {

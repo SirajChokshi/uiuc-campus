@@ -1,6 +1,8 @@
 import type { Ctx } from '../../../../core/types.ts';
+import type { PlaneGeometry } from 'three/webgpu';
 import { watches } from '../../arrival.ts';
-import { CHANNELS } from '../../media.ts';
+import { CHANNELS, type TV } from '../../media.ts';
+import type { Screen } from './view.ts';
 
 type Placed = Parameters<typeof watches>[0] & { act: string };
 interface Set<T> { spots: T[]; watching?: T; channel: number; estate?: unknown }
@@ -18,4 +20,12 @@ export function remote<T extends Placed>(ctx: Ctx, u: Set<T>, tv: T, tune: (chan
     label: () => (on() < 0 ? 'Turn on TV' : 'Change channel'), action: 'vehicle', at: null, priority: 5,
     run: () => tune((on() + 1) % CHANNELS.length),
   });
+}
+
+export function screenOf(tv: TV | undefined): Screen | null {
+  if (!tv?.mesh.parent) return null;
+  const m = tv.mesh;
+  m.updateWorldMatrix(true, false);
+  const e = m.matrixWorld.elements;
+  return { at: { x: e[12], y: e[13], z: e[14] }, height: (m.geometry as PlaneGeometry).parameters.height };
 }

@@ -1,3 +1,5 @@
+import { isBandTower } from '../../core/band-tower-id.ts';
+import { BAND_TOWER_DOOR } from '../../core/band-tower-walk.ts';
 import { share } from './hillclimb/mem-bheap-share.ts';
 import { around } from './ncol4/handrails.ts';
 import { openHalls, type DriveHall } from './gameplay/garage-halls.ts';
@@ -252,12 +254,14 @@ export class City {
     if (e) return e;
     const given = (b.entrances ?? []).filter((q) => q && q.at && Number.isFinite(q.at[0]) && Number.isFinite(q.at[1]));
     const m = this.models.get(b.id);
-    if (given.length) e = given.length === b.entrances.length && given.every((q) => Number.isFinite(q.yaw)) ? b.entrances : given.map((q) => (Number.isFinite(q.yaw) ? q : { ...q, yaw: this.guessYaw(b, q.at) }));
+    if (m && isBandTower(b.id) && m.masses.length === 1) e = [{ ...given[0], at: [(m.box.minX + m.box.maxX) / 2 + BAND_TOWER_DOOR[0], (m.box.minZ + m.box.maxZ) / 2 + BAND_TOWER_DOOR[1]], yaw: 0, main: true }];
+    else if (given.length) e = given.length === b.entrances.length && given.every((q) => Number.isFinite(q.yaw)) ? b.entrances : given.map((q) => (Number.isFinite(q.yaw) ? q : { ...q, yaw: this.guessYaw(b, q.at) }));
     else if (!m) {
       const p = b.polygon?.[0]?.[0] ?? [0, 0];
       e = b.name ? [{ at: [p[0], p[1]], yaw: 0, main: true }] : [];
     } else if (!b.name && (m.arch === 'canopy' || m.area < 12)) e = [];
     else e = this.generate(m);
+    if (m && isBandTower(b.id) && m.masses.length === 1) { this.ents.set(b.id, e); return e; }
     if (m) e = withWalkDoors(this, m, e);
     this.ents.set(b.id, (e = thinRamped(this, m, e)));
     return e;
@@ -321,6 +325,7 @@ export class City {
       if (m.finish) { const rest = m.finish; m.finish = undefined; within(m.id, rest); }
       const d = m.detail ?? within(m.id, () => this.resolve(m, false));
       share(m, true);
+      if (isBandTower(m.id) && m.masses.length === 1) m.doors = [];
       return d;
     } finally { resolving.delete(m); }
   }

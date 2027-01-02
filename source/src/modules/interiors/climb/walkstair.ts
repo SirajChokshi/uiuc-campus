@@ -38,6 +38,7 @@ import { drumCore } from './tall-core.ts';
 import { shareOf, type Share } from './walkstair-share.ts';
 import { Sides } from './walkstair-sides.ts';
 import { Stacked } from './walkstair-stacked.ts';
+import { Through } from './walkstair-through.ts';
 import { beyond, setWalking, sideAfter, stairGap, walksOf, type WalkStair } from './walkstair-spec.ts';
 
 type Open = Owner & {
@@ -70,6 +71,7 @@ class Walks {
   private climb = new Climb();
   private on = new OnStair();
   private stacked = new Stacked();
+  private passed = new Through();
   private core: CoreFloors | null = null;
   private share: Share<object>;
   private hero: Hero | null = null;
@@ -169,6 +171,7 @@ class Walks {
       this.B.unload();
     };
     O.enterHero = (h, o, via) => {
+      this.passed.reset();
       if (this.hero && this.hero !== h) this.drop();
       if (this.hero === h && h.parked) {
         this.hero = null;
@@ -268,6 +271,8 @@ class Walks {
     this.dt = dt;
     this.sides.follow();
     this.second?.sides.follow();
+    if (!O.hero) this.passed.reset();
+    else if (this.crossing || O.transit || O.fading || O.moving) this.passed.follow(walksOf(O.hero.spec), p);
     if (this.crossing || O.transit || O.fading || O.moving) return;
     if (this.floor?.over) this.drop();
     if (O.hero) this.authored(O.hero);
@@ -291,6 +296,7 @@ class Walks {
     const p = this.ctx.services.player.position, ok = all.filter((w) => !this.refused.has(w.hop) && !this.O.heroes.inward(w.hop) && (!doorShut(w.hop) || capPending(w.hop)));
     for (const w of all) if (this.O.heroes.inward(w.hop)) this.no(h, w, 'closed: an inner authored interior claims this stair');
     const on = this.on.follow(h.spec, ok, p, h.loaded, this.floor ? this.level : undefined);
+    this.passed.follow(all, p, on);
     const core = (this.core = this.climb.floors(h.spec, ok, p, on));
     const near = core ? { w: core.first, d: core.gap(core.first) } : on ? { w: on, d: 0 } : ok.map((w) => ({ w, d: approach(h.spec, w, p) })).sort((a, b) => a.d - b.d)[0];
     const gapTo = (level: number) => {
@@ -328,7 +334,7 @@ class Walks {
     this.sides.update(this.dt, h, this.stood ? F?.live ?? null : null, open);
     if (this.second) this.second.sides.update(this.dt, h, this.second.stood ? this.second.f.live : null, more);
     if (!this.O.free()) return;
-    const w = both.find((q) => sideAfter(q, 'authored', p) === 'generated');
+    const w = both.find((q) => this.passed.crossed(q, p));
     if (w && more.includes(w)) this.swap();
     if (w) void this.enter(h, w);
   }
@@ -701,6 +707,7 @@ class Walks {
       O.hero = h;
       h.unpark(w.hop.at);
       this.through.clear();
+      this.passed.reset();
       eased();
     } finally { this.crossing = null; endCrossing(); }
     refreshQueries(ctx.physics);

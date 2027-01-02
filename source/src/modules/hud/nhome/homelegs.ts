@@ -223,7 +223,7 @@ export class HomeLegs {
     }
     const w = h.way;
     return { at: h.at, level: h.level, path: h.path, ...(h.job && { pending: true }),
-      ...(w && { way: w.kind === 'exit' ? { kind: 'exit' as const } : { kind: 'stairs' as const, up: h.up } }) };
+      ...(w && { way: w.kind === 'exit' ? { kind: 'exit' as const } : { kind: w.kind === 'elevator' ? 'elevator' as const : 'stairs' as const, up: h.up } }) };
   }
 }
 
@@ -239,5 +239,5 @@ function wayOn(I: Indoor, p: FloorPlan, to: XZ, level: number | null): PlanWay |
   if (out) return out;
   const l = level ?? exitLevel(I);
   if (l === undefined || l === I.level) return undefined;
-  return best((w) => !!(l > I.level ? w.up : w.down), (w) => dist(I.me, w.land) + dist(w.land, to) * 0.7 - (w.to?.includes(l) ? 8 : 0));
+  return best((w) => !!(l > I.level ? w.up : w.down), (w) => dist(I.me, w.land) + dist(w.land, to) * 0.7 - (w.kind === 'elevator' && Math.abs(l - I.level) > 1 && w.to?.includes(l) ? 25 : 0) - (w.to?.includes(l) ? 8 : 0));
 }

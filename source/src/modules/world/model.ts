@@ -1,3 +1,4 @@
+import { clearBandTower } from './band-tower-clear.ts';
 import { buryNcsaWalks } from './ncsa-grounds.ts';
 import type { Area, Bounds, Building, Prop, Road, TerrainGrid, TransitStop, WorldData, XZ } from '../../core/data.ts';
 import { groundsOf, type LaidApron, type LaidCover, type LaidRamp } from '../../core/building-grounds.ts';
@@ -173,6 +174,7 @@ export class Model {
       };
     }
     if (input.unparked) dropStalls(this, input.unparked);
+    clearBandTower(this);
     if (input.cleared) replay(this, input.cleared);
     if (input.refit) replayRefit(this, input.refit);
     if (input.yard?.length) standYard(this, input.yard);

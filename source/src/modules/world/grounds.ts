@@ -89,9 +89,15 @@ export function patchesOf(areas: Area[], props: Prop[], buildings: Building[], s
 
 export function withKnownProps(props: Prop[], buildings: Building[]): Prop[] {
   if (props.some((p) => p && KNOWN_TAGS[p.id])) props = props.map((p) => (p && KNOWN_TAGS[p.id] ? { ...p, tags: { ...KNOWN_TAGS[p.id], ...p.tags } } : p));
-  for (const { building, id, at, to } of MOVED_PROPS) {
+  for (const { building, id, at, to, yaw, height, tags } of MOVED_PROPS) {
     const i = props.findIndex((p) => p?.id === id && p.at && dist(p.at, at) < 1);
-    if (i >= 0 && buildings.some((b) => b?.id === building)) { props = props.slice(); props[i] = { ...props[i], at: to }; }
+    if (i < 0 || !buildings.some((b) => b?.id === building)) continue;
+    props = props.slice();
+    const p: Prop = { ...props[i], at: to };
+    if (yaw !== undefined) p.yaw = yaw;
+    if (height !== undefined) p.height = height;
+    if (tags) p.tags = { ...p.tags, ...tags };
+    props[i] = p;
   }
   const more: Prop[] = [];
   for (const { building, ...p } of KNOWN_PROPS) {

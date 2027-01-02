@@ -290,12 +290,12 @@ export async function createLoader(app) {
     if (qi >= q.length) return;
     if (awaited) return;
     if (!all && debt > 0) { debt -= upBytes; if (debt > 0) return; debt = 0; }
-    const t0 = performance.now(), G = app.gpuMem, owner = G?.owner, hp = app.heroPaving, hp0 = hp?.ms ?? 0;
+    const t0 = performance.now(), G = app.gpuMem, owner = G?.owner;
     if (G) G.owner = 'loader';
     let spent = 0;
     while (qi < q.length) {
       const c = q[qi], size = c.size ?? 0;
-      if (!all && spent > 0 && size > 0) { const t1 = hp ? t0 + hp.ms - hp0 : t0; if (spent + size > upBytes || performance.now() - t1 > upMs || hop?.full(spent, t1)) break; }
+      if (!all && spent > 0 && size > 0 && (spent + size > upBytes || performance.now() - t0 > upMs || hop?.full(spent, t0))) break;
       q[qi++] = null; qBytes -= size; spent += size;
       try { apply(c); } catch (e) { complain(`load: ${c.op}: ${e?.message ?? e}`); }
     }
@@ -308,7 +308,7 @@ export async function createLoader(app) {
     if (!all) {
       // One upload larger than the budget is paid back over the next frames.
       if (spent > upBytes) debt = Math.min(spent - upBytes, upBytes * 4);
-      const ms = performance.now() - t0 - (hp ? hp.ms - hp0 : 0);
+      const ms = performance.now() - t0;
       M.upMs += ms; if (ms > M.upMax) M.upMax = ms; if (spent > M.upPeak) M.upPeak = spent;
     }
   }

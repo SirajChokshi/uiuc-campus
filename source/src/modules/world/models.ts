@@ -6,6 +6,7 @@ import { Rules, rulesOf, type Form, type Role as Whole, type Rule } from './gis.
 import { treatmentsOf, type Grounds } from './grounds.ts';
 import { kindOf, type Barrier, type Hardware, type Item, type Kind, type Site } from './props.ts';
 import { lampHeight } from './survey.ts';
+import { pinOf } from './band-tower-approach.ts';
 import { STUFF_TAGS, bulbOf, capacityOf, colorName, finishOf, fixturesOf, isBackless, isShare, isWave, paintOf, stuffOf, surveyed, vivid, yes, type Finish } from './traits.ts';
 import { clamp, hash2, hashStr } from './util.ts';
 
@@ -315,6 +316,7 @@ export class Catalog {
   }
   dress(it: Item, id: string): Dress | undefined {
     const t = it.src?.tags, e = this.byId.get(id);
+    if (e && it.kind === 'floodlight' && it.src && pinOf(it) && lampHeight(it.src)) return { sy: clamp(lampHeight(it.src) / height(e), 0.8, 1.3), own: true };
     if (!e || !t || !surveyed(t) || !isLamp(it.kind)) return undefined;
     const h = lampHeight(it.src!), own = this.fitted.length > 0 && id === this.rules.pick(it.src!, true), f = finishOf(t), tone = f ?? (t.lamp_use && !t.lamp_mount ? 'black' : undefined);
     return {

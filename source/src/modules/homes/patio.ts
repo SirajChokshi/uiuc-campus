@@ -11,6 +11,7 @@ const CELL = 0.1;
 const DEEP = 10, WIDE = 10;
 const BACK = 1;
 const LOOSE = /furniture|prop|plant|tree/;
+const PATIO = 'Patio';
 
 export interface Patio {
   s: Storey;
@@ -103,4 +104,18 @@ function findPatio(spec: EstateSpec, { x, y, z, yaw, w }: ReturnType<typeof pati
     s, room, within: [x - fx * k, z - fz * k], area: n * CELL * CELL,
     has(px, pz) { const i = I(px, pz), j = J(px, pz); return i >= 0 && j >= 0 && i < nu && j < nv && grown[j * nu + i] === 1; },
   };
+}
+
+export class PatioLabel<R extends { id: string; name?: string }> {
+  private was: R | null = null;
+  private copy: R | null = null;
+  set(inside: { room: R | null } | null | undefined, id: string | null) {
+    if (this.copy && (!inside || inside.room !== this.copy || this.copy.id !== id)) {
+      if (inside?.room === this.copy) inside.room = this.was;
+      this.was = this.copy = null;
+    }
+    if (this.copy || !id || inside?.room?.id !== id) return;
+    this.was = inside.room;
+    inside.room = this.copy = { ...this.was, name: PATIO };
+  }
 }

@@ -225,8 +225,8 @@ export class HomeLight {
   surface(src: THREE.MeshStandardMaterial, l: Lit, kind: 'surface' | 'lamp' | 'glass', street?: Street): THREE.Material {
     const g = l.indoor ? this.graph(l, kind === 'surface' && isSheer(src), kind === 'glass') : null;
     const h: Hook | null = g ? { key: g.key, run: g.run, gate: g.gate, sun: this.sun, glass: kind === 'glass' } : kind !== 'glass' ? null : this.share ? { ...OUTSIDE, key: `${this.id}:outside`, lamps: this.mirrored } : OUTSIDE;
-    const m = convert(src, h && street ? { ...h, key: `${h.key}|${street.of.key}`, street } : h);
-    if (m && kind === 'glass') notePane(m, { id: h!.key === OUTSIDE.key ? OUTSIDE.key : this.id, look: street?.look ?? null, pane });
+    const m = convert(src, h && street ? { ...h, key: `${h.key}|${street.of.key}${street.over ? '+' : ''}`, street } : h);
+    if (m && kind === 'glass') notePane(m, { id: h!.key === OUTSIDE.key ? OUTSIDE.key : this.id, look: street?.look ?? null, over: !!street?.over, pane });
     if (!l.indoor || !m) return m ?? src;
     m.userData.weather = false; m.userData.ownLight = true;
     keep(m);
@@ -293,7 +293,7 @@ export class HomeLight {
 }
 
 interface Hook { key: string; run: N | null; gate?: N; sun: boolean; glass: boolean; lamps?: N; street?: Street }
-type Street = { of: StreetGlass; look: THREE.Vector4 };
+type Street = { of: StreetGlass; look: THREE.Vector4; over?: boolean };
 const OUTSIDE: Hook = { key: 'outside', run: null, sun: true, glass: true };
 const SPEC = T.property('vec3', 'totalSpecular');
 
@@ -320,7 +320,7 @@ function install(m: N, h: Hook) {
     Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendEquationAlpha: THREE.AddEquation,
       blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, fog: false, metalness: 0, metalnessMap: null });
     m.roughness = Math.max(0.04, m.roughness);
-    m.outputNode = h.street ? h.street.of.output(pane, h.street.look) : Fn(pane)();
+    m.outputNode = h.street ? h.street.of.output(pane, h.street.look, undefined, !!h.street.over) : Fn(pane)();
   }
   return m;
 }

@@ -1,8 +1,10 @@
 import type { Ctx } from '../../../../core/types.ts';
 import type { Anim, Character } from '../../../characters/api.ts';
+import { yawForward } from '../../../../core/geo.ts';
 import { watches } from '../../arrival.ts';
 import { toWorld2, type Frame2 } from '../../fit.ts';
 import type { P3 } from '../../meta.ts';
+import { leanBack, seatedAt } from '../seat/clear.ts';
 
 export const COOK = 'home_cook' as Anim, WATCH = 'home_tv' as Anim;
 
@@ -22,8 +24,9 @@ const watchers = new WeakMap<Host, Watcher>(), hooked = new WeakSet<Set>();
 function seatUnder(u: Set, x: number, y: number, z: number) {
   return u.spots?.find((s) => {
     if (s.act !== 'sit' || Math.abs(u.y + s.target[1] - y) > 1.2) return false;
-    const [sx, sz] = toWorld2(u.f, s.target[0], s.target[2]);
-    return Math.hypot(sx - x, sz - z) < 0.05;
+    const [x0, , z0] = seatedAt(s), [sx, sz] = toWorld2(u.f, x0, z0);
+    const [dx, dz] = yawForward(u.f.yaw + (s.yaw ?? 0)), back = leanBack(s);
+    return Math.hypot(sx - x, sz - z) < 0.05 || (back > 0 && Math.hypot(sx - dx * back - x, sz - dz * back - z) < 0.05);
   });
 }
 
@@ -55,4 +58,13 @@ export function watchTV(h: Host) {
   w.channel = channel;
   if (ch.oneShot?.(WATCH, { seconds: hold, upper: false })) w.until = ctx.time + hold - 0.05;
   else { w.until = 0; w.since = ctx.time + 0.5; }
+}
+
+export function poseWatcher(h: Host) {
+  const w = watchers.get(h);
+  if (!w?.until) return;
+  const back = leanBack(w.seat);
+  if (!back) return;
+  const o = w.ch.object, [dx, dz] = yawForward(o.rotation.y);
+  o.position.x -= dx * back; o.position.z -= dz * back;
 }

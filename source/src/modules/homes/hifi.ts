@@ -14,17 +14,18 @@ import type { Ctx } from '../../core/types.ts';
 import type { DryRun } from './early-dry.ts';
 import type { EstateSpec, Storey } from './estate.ts';
 import { lampShadows, offerLampShadows } from './rendering/lamps/shadow/index.ts';
-import { loadLightMap, type LightMap } from './hifi-bake.ts';
+import { lightLost, loadLightMap, type LightMap } from './hifi-bake.ts';
 import { bounce, bounceDay, overhead } from './hifi-bounce.ts';
 import { exposureFor, type FloorField, type FieldWindow } from './hifi-field.ts';
 import { someOf } from './hifi-fixed.ts';
-import { fixedGlazing, OuterGlass } from './hifi-glass.ts';
+import { covers, fixedGlazing, matteGlazing, OuterGlass } from './hifi-glass.ts';
 import { holdHome } from '../render/features/roomsbounce/bakes.ts';
 import { findPanes, frontFaces, type Pane, type Vec } from './hifi-panes.ts';
 import { HomeSky } from './rendering/sun/sky/index.ts';
 import { roomLight, SharedLight } from './rendering/people/room-light.ts';
 import { Reflections } from './hifi-reflect.ts';
 import { blocks, MirrorSight } from './mirror-sight.ts';
+import { paneHidden } from './reflect-walls.ts';
 import { ContactHome } from './rendering/contact/index.ts';
 import { Eye } from './rendering/eye.ts';
 import type { HomeDoor } from '../render/features/grade/homedoor.ts';
@@ -141,6 +142,8 @@ export async function loadCollider(ctx: Ctx, path: string) {
   } catch (e) { console.warn('[homes] collider', path, e); return null; }
 }
 
+const LIGHT_AGAIN_MS = 1000;
+
 export class HifiHome {
   readonly spec: HifiSpec;
   private ctx: Ctx; private es: EstateSpec; private group: THREE.Group; private id: string;
@@ -220,6 +223,8 @@ export class HifiHome {
   }
   dropAhead() { this.soon?.drop(); this.soon = undefined; }
 
+  whole = false;
+  gaveUp = false;
   async dress(o: THREE.Object3D, dry?: DryRun) {
     this.dry = dry;
     o.updateMatrixWorld(true);
@@ -228,9 +233,15 @@ export class HifiHome {
     const loaded = new Map<string, LightMap>(), J = jobOf<'homestead'>(this);
     const reflected = this.ctx.services.env?.uniforms ? streetReady() : null;
     await Promise.all(paths.map(async (p) => { const m = await (dry ? dry.map(B.texCoord) : J.item('lightmaps', this.soon ? this.soon.take(p) : loadLightMap(this.ctx, p, B.encoding, B.texCoord), p)); if (m) { loaded.set(p, m); this.maps.push(m); } }));
+    const lost = dry ? [] : paths.filter((p) => !loaded.has(p) && lightLost(p));
+    if (lost.length) {
+      await new Promise((r) => setTimeout(r, LIGHT_AGAIN_MS));
+      await Promise.all(lost.map(async (p) => { const m = await loadLightMap(this.ctx, p, B.encoding, B.texCoord); if (m) { loaded.set(p, m); this.maps.push(m); } }));
+    }
 
     await reflected;
     if (!dry && this.soon?.lit) await this.soon.lit;
+    if (this.whole && lost.some((p) => !loaded.has(p) && lightLost(p))) { this.gaveUp = true; return; }
 
     const wins = dry ? F.map(() => []) : this.windows(parts);
     const calibration = dry ? dry.light(boundsOf(this.es.rooms.flatMap((r) => r.poly[0])), this.ctx.config.quality === 'low' ? 15000 : 40000) : await lightFloors(this.ctx, this.es, this.spec, parts, loaded, wins);
@@ -266,6 +277,16 @@ export class HifiHome {
         parts.push(q); outer.add(q);
       }
     }
+    const over = new Set<Part>();
+    if (street.alone && outer.size) {
+      const behind: Vec[] = [];
+      for (const p of parts) {
+        if (p.indoor || p.role !== 'window' || !matteGlazing(p.mat.userData)) continue;
+        const pos = worldPositions(p.mesh, p.mesh.matrixWorld);
+        for (let i = 0; i + 2 < pos.length; i += 3) behind.push([pos[i], pos[i + 1], pos[i + 2]]);
+      }
+      if (behind.length) for (const p of outer) if (!p.indoor && !p.leaf && covers(panesOf(p.mesh, p.mesh.matrixWorld, { min: 0.05, gap: 0.1, both: true }), behind)) over.add(p);
+    }
     const under = overhead(parts.filter((p) => !p.indoor && p.role === 'surface' && p.mat.isMeshStandardMaterial), F[0]?.y ?? 0);
     for (const p of parts) {
       const { mesh, mat, role, indoor } = p;
@@ -294,10 +315,10 @@ export class HifiHome {
       else if (role === 'view') out = view ??= viewMaterial();
       else if (role === 'frosted') out = L.frosted(mat);
       else if (!plain) {
-        const far = outer.has(p), k = far ? `${key}|street` : key;
+        const far = outer.has(p), k = far ? `${key}|street${over.has(p) ? '+' : ''}` : key;
         let mm = made.get(k);
         if (!mm) {
-          mm = L.surface(role === 'glass' ? glaze(mat) : mat, lit, role === 'lamp' ? 'lamp' : role === 'glass' ? 'glass' : 'surface', far ? { of: street, look: streetLook(mat.color, authored(mat)) } : undefined);
+          mm = L.surface(role === 'glass' ? glaze(mat) : mat, lit, role === 'lamp' ? 'lamp' : role === 'glass' ? 'glass' : 'surface', far ? { of: street, look: streetLook(mat.color, authored(mat)), over: over.has(p) } : undefined);
           made.set(k, mm); if (mm !== mat) this.owned.push(mm);
         }
         out = mm;
@@ -316,7 +337,7 @@ export class HifiHome {
         mesh.renderOrder = 2;
         const o = { indoor, shell: p.shell, hinge: doorOf(p)?.at }, all = offers.get(key) ?? [];
         all.push(o); offers.set(key, all);
-        for (const m of [made.get(key), made.get(`${key}|street`)]) if (m) for (const a of all) this.outlook.pane(m, a);
+        for (const m of [made.get(key), made.get(`${key}|street`), made.get(`${key}|street+`)]) if (m) for (const a of all) this.outlook.pane(m, a);
       }
       else if (sheer) mesh.renderOrder = 3;
       const clear = out.transparent || (!!fixed && out !== mat) || role === 'mirror' || role === 'frosted' || EMITS.includes(role);
@@ -538,7 +559,8 @@ export class HifiHome {
     const same = here.room ? new Set([here.room, ...(this.fields[i]?.together(here.room) ?? []).map((r) => r.id)]) : null;
     const panes = this.mirrors.filter((m) => m.floor === i && (!m.room || !same || same.has(m.room))).map((m) => m.pane);
     const sight = this.sight && (this.sight.warm() || this.ctx.config.capture) ? this.sight : null;
-    R.mirror([this.group, this.ctx.services.player?.character.object], panes.length ? panes : this.mirrors.filter((m) => m.floor === i).map((m) => m.pane), (off) => { for (const m of this.mirrorMeshes) m.visible = !off; }, panes.length ? null : sight);
+    if (sight) sight.behind ??= (p) => paneHidden(this.ctx.camera, this.group, p);
+    R.mirror([this.group, this.ctx.services.player?.character.object], panes.length ? panes : this.mirrors.filter((m) => m.floor === i).map((m) => m.pane), (off) => { for (const m of this.mirrorMeshes) m.visible = !off; }, sight);
   }
 
   get lateCasters(): ReadonlySet<THREE.Object3D> { return new Set(this.casters.map((c) => c.m)); }

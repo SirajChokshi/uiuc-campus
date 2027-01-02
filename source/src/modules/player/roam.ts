@@ -1,4 +1,5 @@
 import { GROUP, groups, RAPIER, type Physics, type V3 } from '../../core/physics.ts';
+import { onBandTower } from './ntrap/band-tower.ts';
 import { castDown } from './ntrap/seams.ts';
 
 const CELL = 0.4;
@@ -18,6 +19,7 @@ const key = (i: number, j: number) => (i + 32768) * 65536 + (j + 32768);
 
 export class Roam {
   private w: RAPIER.World;
+  private physics: Physics;
   private known = new Map<number, { y: number; open: boolean }[]>();
   private shape = new RAPIER.Capsule((HIGH - LOW) / 2 - R, R);
   private ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, DOWN);
@@ -25,7 +27,7 @@ export class Roam {
   private oz = 0;
   private depth = 0;
 
-  constructor(physics: Physics) { this.w = physics.world; }
+  constructor(physics: Physics) { this.physics = physics; this.w = physics.world; }
 
   private recall(i: number, j: number, y: number) {
     return this.known.get(key(i, j))?.find((k) => Math.abs(k.y - y) < RISE)?.open;
@@ -44,6 +46,7 @@ export class Roam {
   }
 
   trapped(x: number, y: number, z: number): boolean {
+    if (onBandTower(this.physics, x, y, z)) return false;
     const { ox, oz } = this, X = (i: number) => ox + i * CELL, Z = (j: number) => oz + j * CELL;
     const i0 = Math.floor((x - ox) / CELL), j0 = Math.floor((z - oz) / CELL);
     const heap: Node[] = [], seen = new Set<number>(), found: Node[] = [];

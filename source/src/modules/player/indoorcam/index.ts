@@ -61,7 +61,7 @@ export class IndoorCam {
     this.rig = new IndoorRig(this.space.clear, this.space.sight);
     this.rig.doorway = this.space.doorway;
     this.rig.tight.slim = this.space.slim;
-    this.house = new House(ctx, this.space.leaves);
+    this.house = new House(ctx, this.space.leaves, this.space.cabs);
     this.ceilings = new Ceilings(ctx);
     this.authored = new Authored(ctx);
     this.arrival = new Arrival(ctx);
@@ -79,8 +79,9 @@ export class IndoorCam {
     if (!this.live) return;
     const S = this.ctx.services, sp = this.space;
     if (S.interiors?.clearance) sp.parked.update(S.interiors); else sp.parked.forget();
-    sp.begin(to, S.interiors?.floor ?? null, S.interiors?.clearance, 0);
+    sp.begin(to, S.interiors?.floor ?? null, S.interiors?.clearance, 0, true);
     this.rig.settle(this.lastYaw, this.ctx.camera.position);
+    sp.cabs.saw(this.ctx.camera.position);
     this.off.subVectors(this.ctx.camera.position, to);
   }
   private carried = 0;
@@ -136,6 +137,7 @@ export class IndoorCam {
     if (!this.live) return;
     const p = this.ctx.camera.position, x = p.x, y = p.y, z = p.z;
     this.rig.keep(p);
+    this.space.cabs.saw(p);
     if (x !== p.x || y !== p.y || z !== p.z) this.ctx.camera.updateMatrixWorld();
   }
 
@@ -164,7 +166,7 @@ export class IndoorCam {
     const house = floor && !floor.rooms.length ? S.interiors?.inside?.building.id ?? '' : '';
     sp.bulk = this.house.update(house, at, floor?.level ?? 0, floor?.floorY ?? at.y, dt, snap);
     if (S.interiors?.clearance) sp.parked.update(S.interiors); else sp.parked.forget();
-    sp.begin(at, floor, S.interiors?.clearance, dt);
+    sp.begin(at, floor, S.interiors?.clearance, dt, this.live && !snap);
     const entering = !this.live && !snap;
     if (snap) this.tilt = 0;
     if (entering) {
@@ -185,8 +187,10 @@ export class IndoorCam {
     const carried = this.carried > 0 && !snap, first = carried && this.carried === 1; this.carried = carried ? this.carried - dt : 0;
     I.gauge = house ? A.gauge(at, sp.sight, dt, snap) : A.leave();
     R.tight.exit = I.gauge ? A.exit : null;
-    I.world = sp.leaves.moved + sp.parked.moved + A.moved;
+    I.world = sp.leaves.moved + sp.cabs.moved + sp.parked.moved + A.moved;
     if (carried) R.heed(I.world);
+    R.cab = sp.cabs.inside ? sp.cabs : null;
+    R.holdCab = S.player?.mode === 'locked';
     if (!I.gauge) R.tight.drawn = this.ceilings.update(house, floor?.level ?? 0, floor?.floorY ?? at.y, at, dt);
     else R.tight.drawn = R.tight.w > 0 || A.tight ? A.overhead(at, snap || first) : null;
     I.kind = sp.width ? sp.kind : S.interiors?.inside?.room?.kind ?? '';
@@ -205,18 +209,19 @@ export class IndoorCam {
     const N = this.arrival, calm = !s.dead && !I.first && !focus.active && !I.focus && (S.player?.mode ?? 'foot') === 'foot';
     frameIndoors(this.ctx, cam.fight, R, I, A, calm, dt, snap);
     R.kept = snap ? null : N.keep(dt, at, cam.yaw, cam.pitch, zoom, calm && !R.bout);
+    if (R.cab) R.kept = null;
     R.update(dt, I, snap);
     if (snap || (N.settling && N.spoiled(R.chosen, R, view.aspect))) {
       const viewAt = (k: typeof R.kept) => { if (k || R.kept || !snap) { R.kept = k; R.update(0, I, true); } return { yaw: R.yaw, pitch: R.pitch, fov: R.fov }; };
       if (!snap) viewAt(null);
-      const c = calm && house ? R.chosen : null, usual = c && { ...c, yaw: cam.yaw, aspect: view.aspect, clear: sp.clear, viewAt };
+      const c = calm && house && !R.cab ? R.chosen : null, usual = c && { ...c, yaw: cam.yaw, aspect: view.aspect, clear: sp.clear, viewAt };
       if (snap) N.choose(house, at, floor?.level ?? 0, usual, cam.pitch, zoom);
       else if (usual) N.judge(usual);
     }
     const body = S.player?.character?.object;
     if (body && (!I.first || this.faded)) {
       this.faded = true;
-      const borrowed = this.ctx.input.blocked || !!S.player?.cameraShotActive || (I.home && S.player?.mode === 'locked');
+      const borrowed = !!S.player?.cameraShotActive || (!sp.cabs.inside && (this.ctx.input.blocked || (I.home && S.player?.mode === 'locked')));
       this.fade.set(body, borrowed ? 1 : R.solid, dt);
     }
     this.live = true; this.leave = 0; this.lastYaw = cam.yaw;
@@ -232,6 +237,7 @@ export class IndoorCam {
     this.fov = R.fov + (I.focus ? focus.zoom(at) : 0);
     view.position.copy(at).add(this.off);
     R.keep(view.position);
+    sp.cabs.saw(view.position);
     view.quaternion.copy(this.rot);
     cam.close = R.hidden;
     cam.reach = R.reach;

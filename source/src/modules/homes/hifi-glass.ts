@@ -85,3 +85,14 @@ export function fixedGlazing(name: string, extras: unknown): boolean {
   const v = obj(extras).glazing;
   return v === undefined ? /^window_reflect/i.test(name) : v === 'reflect';
 }
+
+export const matteGlazing = (extras: unknown) => obj(extras).glazing === 'none';
+
+export function covers(panes: Pane[], behind: Vec[]) {
+  let all = 0, over = 0;
+  for (const q of panes) {
+    all += q.area;
+    if (behind.some((p) => { const r: Vec = [p[0] - q.c[0], p[1] - q.c[1], p[2] - q.c[2]]; return Math.abs(dot(r, q.n)) < 0.4 && Math.abs(dot(r, q.u)) < q.w / 2 && Math.abs(dot(r, q.v)) < q.h / 2; })) over += q.area;
+  }
+  return all > 0 && over > all / 2;
+}

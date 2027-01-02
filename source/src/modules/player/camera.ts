@@ -1,4 +1,7 @@
 import { handBack, hidesBehind, keptYaw, lookBackOf } from './keys-camera/index.ts';
+import { BAND_TOWER, isBandTower } from '../../core/band-tower-id.ts';
+import { towerCrosses, towerView } from '../../core/band-tower-view.ts';
+import { TowerBoom } from './camrig/tower-boom.ts';
 import { RAIL_GUARD } from '../../core/rail-guard.ts';
 import * as THREE from 'three/webgpu';
 import { CabCam } from './entry-jackfeel/cabcam.ts';
@@ -209,7 +212,7 @@ export class CameraRig {
   get focused() { return this.focus.active; }
 
   shot(s: CameraShot | null, opts?: CameraShotOptions) { this.director.set(s, opts); }
-  get hides() { return this.director.weight > 0.5 ? false : hidesBehind(this, eyesOf(this).hides || (this.indoorCam?.hides ?? (this.outdoorView.on ? this.reach < 0.4 : this.close || this.reach < 0.8))); }
+  get hides() { return this.director.weight > 0.5 ? false : hidesBehind(this, eyesOf(this).hides || (this.indoorCam?.hides ?? (this.outdoorView.on ? Math.min(this.reach, this.towerReach) < 0.4 : this.close || Math.min(this.reach, this.towerReach) < 0.8))); }
 
   get spacious() { return this.open.x; }
 
@@ -233,7 +236,7 @@ export class CameraRig {
     this.yaw = this.follow.set(yaw);
     this.pitch = REST;
     this.lookYaw = this.lookPitch = this.turnRate = this.unflip = this.drift = this.returning = 0;
-    this.chase.reset(yaw); this.key.cancel(); handBack(this, true); this.foot.reset(); this.boom.reset(); this.outdoorView.reset(); this.skate.reset(); this.fight.reset();
+    this.chase.reset(yaw); this.key.cancel(); handBack(this, true); this.foot.reset(); this.boom.reset(); this.towerBoom.reset(); this.outdoorView.reset(); this.skate.reset(); this.fight.reset();
     this.snapNext = true;
   }
 
@@ -279,7 +282,7 @@ export class CameraRig {
     const t = c.shapeType(), S = RAPIER.ShapeType;
     const tag = this.ctx.physics.tagOf(c), kind = tag?.kind;
     if (kind === 'vehicle') { const o = tag?.ref as Vehicle | undefined; if (o && o !== this.subject && Math.abs(o.speed) > 6 && o.size.z < 7) return false; }
-    if (kind === RAIL_GUARD) return false;
+    if (kind === RAIL_GUARD || isBandTower(tag?.id)) return false;
     if (kind === 'building' || kind === 'landmark' || kind === 'interior') return true;
     if (t === S.Cylinder || t === S.Capsule) return c.radius() > 0.45;
     if (t === S.Ball) return c.radius() > 0.8;
@@ -306,7 +309,33 @@ export class CameraRig {
     if (this.indoors) return this.body.sweep(from, dir, dist, this.small, GROUP.ground | GROUP.static | GROUP.prop);
     this.riding = v;
     const ex = v?.body?.isValid() ? v.body : undefined;
-    return this.body.sweep(from, dir, dist, thin ? this.small : this.ball, GROUP.ground | GROUP.static | GROUP.vehicle, ex, v ? this.blocksRide : this.blocks);
+    const room = this.body.sweep(from, dir, dist, thin ? this.small : this.ball, GROUP.ground | GROUP.static | GROUP.vehicle, ex, v ? this.blocksRide : this.blocks);
+    return v ? this.towerRoom(from, dir, room) : room;
+  }
+
+  private towerAt: number[] | null | undefined;
+  private towerBoom = new TowerBoom();
+  private towerReach = Infinity;
+  private tower() {
+    if (this.towerAt === undefined) {
+      const b = this.ctx.geo.buildings?.get(BAND_TOWER), ring = b?.polygon[0];
+      this.towerAt = b && ring?.length ? [(Math.min(...ring.map((p) => p[0])) + Math.max(...ring.map((p) => p[0]))) / 2, b.baseY, (Math.min(...ring.map((p) => p[1])) + Math.max(...ring.map((p) => p[1]))) / 2] : null;
+    }
+    return this.towerAt;
+  }
+  private towerRoom(from: V3, dir: V3, dist: number) {
+    const o = this.tower();
+    return o ? towerView([from.x - o[0], from.y - o[1], from.z - o[2]], [dir.x, dir.y, dir.z], dist) : dist;
+  }
+
+  private towerSight(cam: THREE.Vector3, feet: V3) {
+    const x = feet.x, y = feet.y + 1.5, z = feet.z, d = this.line.set(cam.x - x, cam.y - y, cam.z - z).length();
+    if (d <= 0.05) return false;
+    this.line.divideScalar(d);
+    const room = this.towerRoom({ x, y, z }, this.line, d);
+    if (room >= d - 1e-3) return false;
+    cam.set(x, y, z).addScaledVector(this.line, room);
+    return true;
   }
 
   private free = (from: V3, dir: V3, dist: number) => this.clear(from, dir, dist, this.subject);
@@ -442,6 +471,8 @@ export class CameraRig {
     this.lift.close = this.skate.weight;
     const eased = this.lift.update(y, s.grounded, dt, floor ? floor.y + up : -Infinity);
     let off = soft(eased + hop * (1 - this.skate.weight) - y, 1.1, 1.5);
+    const tower = this.tower(), near = tower ? TowerBoom.weight(s.target, tower) : 0;
+    if (near > 0) off = lerp(off, soft(off, 0.1, 0.2), near);
     if (off > 0) off = soft(off, 0.8, 1.1);
     const inner = clamp(off, -0.6, 0.2);
     if (off !== inner) {
@@ -461,7 +492,7 @@ export class CameraRig {
     if (this.seenShot !== D.serial) { this.seenShot = D.serial; this.shotFrom.copy(this.lastShot); this.shotRot.copy(this.lastRot); this.fromShotFov = this.lastShotFov; }
     const at = this.line.copy(D.at), eye = this.dir.copy(D.eye).sub(at), l = Math.max(1e-3, eye.length());
     eye.divideScalar(l);
-    const reach = D.collide ? this.clear(at, eye, l, this.subject, true) : l;
+    const reach = D.collide ? this.towerRoom(at, eye, this.clear(at, eye, l, this.subject, true)) : l;
     this.quat.setFromRotationMatrix(this.m4.lookAt(eye.multiplyScalar(reach).add(at), at, THREE.Object3D.DEFAULT_UP));
     this.shotFov = D.fov || fov;
     if (D.cross < 1) {
@@ -573,7 +604,7 @@ export class CameraRig {
         this.pitch = focus.lean(this.pitch, clamp(focus.slope(aim, Math.min(want, 4)) + 0.06, s.indoors ? -0.3 : -0.4, s.indoors ? 0.35 : 0.7), dt);
       }
       pitch = this.pitch + ((foot.tilt + this.fight.tilt) * (1 - shelter) + this.skate.tilt) * (1 - focus.weight);
-      const squeeze = go(this.squeeze, snap ? 0 : clamp(2 - this.reach, 0, 1), 0.4);
+      const squeeze = go(this.squeeze, snap ? 0 : clamp(2 - Math.min(this.reach, this.towerReach), 0, 1), 0.4);
       fov = lerp(foot.fov + this.skate.fov, 64 - open * 4, shelter) + squeeze * 5;
       shoulder = s.dead ? 0 : lerp((i === 2 ? foot.shoulder : foot.shoulder + squeeze * 0.15) + near * 0.45, 0.5 - open * 0.1, shelter) * (1 - this.skate.weight);
       this.goal.set(s.target.x, s.target.y + (s.dead ? 0.7 : foot.pivot - this.skate.drop - this.fight.drop), s.target.z);
@@ -650,6 +681,8 @@ export class CameraRig {
     this.origin.set(this.goal.x, height, this.goal.z);
     const walls = outdoor && !s.dead;
     if (walls && shoulder > 0) shoulder *= this.outdoorView.centre(this.origin, this.yaw, this.pitch, want, dt, snap);
+    const towerAt = outdoor ? this.tower() : null;
+    if (towerAt) shoulder *= 1 - TowerBoom.weight(s.target, towerAt);
     this.shoulder += ((this.close ? 0 : shoulder) - this.shoulder) * k(6);
     if (this.shoulder > 0.01 || (s.dead && !snap && Math.abs(this.side) > 0.005)) {
       this.dir.set(-fz, 0, fx);
@@ -723,7 +756,18 @@ export class CameraRig {
     const clear = v ? this.clearance(v, cam.position) : 0;
     this.over = snap || !v ? clear : Math.max(clear, this.over - dt * 4);
     if (this.over > 0.01) cam.position.y += this.body.sweep(cam.position, this.line.set(0, 1, 0), this.over, this.small, GROUP.static, undefined, this.blocks);
+    const tower = !this.indoors && !v ? this.tower() : null;
+    if (tower) {
+      const eased = this.towerBoom.place(cam.position, s.target, vel, tower, dt, snap, this.ahead);
+      if (eased >= 0) {
+        this.towerReach = eased;
+      } else this.towerReach = Infinity;
+    } else { this.towerBoom.reset(); this.towerReach = Infinity; }
     this.look.copy(this.origin);
+    if (this.towerReach < 1) {
+      const k = 1 - this.towerReach;
+      this.look.set(lerp(this.look.x, cam.position.x + fx, k), lerp(this.look.y, cam.position.y - boom, k), lerp(this.look.z, cam.position.z + fz, k));
+    }
     if (lift > 0 && !close) this.look.y += (cam.position.y - dodge - this.origin.y) * 0.45 * (lift / Math.max(0.05, boom + lift));
     if (v) {
       if (driving) {
@@ -769,6 +813,10 @@ export class CameraRig {
     if (this.blend === 0 || this.cabCam.on) { viewFov = this.cabCam.frame({ dt, v, driving, cut: snap, gliding: this.blend === 0, look: Math.abs(s.lookX) + Math.abs(s.lookY), taken: view !== 0 || this.indoors || s.dead || this.director.showing, focused: focus.active }, cam, viewFov, this.line.addVectors(this.fromAnchor, this.fromPos), this.fromRot, this.fromFov); if (this.cabCam.on) this.blend = 1; }
     if ((this.hood || this.view === 1) && (this.hood ??= new HoodGlide(this.ctx, this.body, this.blocks)).take(v, this.view, this.blend === 0, snap, s.dead || s.indoors, this.fromAnchor, this.fromPos, this.fromRot, this.fromFov)) this.blend = 1;
     if (this.hood?.on) viewFov = this.hood.frame(dt, cam, v, this.view, viewFov, looking, focus.showing);
+    if (tower && this.blend < 1) {
+      const eye = [s.target.x - tower[0], s.target.y + 1.5 - tower[1], s.target.z - tower[2]], o = [this.fromAnchor.x - tower[0], this.fromAnchor.y - tower[1], this.fromAnchor.z - tower[2]];
+      if (towerCrosses(o, eye) || towerCrosses([o[0] + this.fromPos.x, o[1] + this.fromPos.y, o[2] + this.fromPos.z], eye)) this.blend = 1;
+    }
     if (this.blend < 1) {
       this.blend = Math.min(1, this.blend + (this.linger ??= new Linger(this.ctx)).pace(dt, this.blendTime, this.yaw, v, snap, looking, this.fromAnchor, this.fromPos, this.fromRot) / this.blendTime);
       const e = ease(this.blend);
@@ -813,6 +861,10 @@ export class CameraRig {
       cam.rotateX(wander(t, 0.4) * 0.02 * a);
       cam.rotateY(wander(t * 1.13, 7) * 0.01 * a);
       this.trauma = Math.max(0, this.trauma - dt * 2.4);
+    }
+    if (!this.indoors && !v && !this.director.showing) {
+      const cut = this.towerSight(cam.position, s.target);
+      if ((tower && this.towerBoom.settle(cam.position, s.target, tower)) || cut) cam.lookAt(s.target.x, s.target.y + 1.5, s.target.z);
     }
     if (Math.abs(cam.fov - viewFov) > 0.01) { cam.fov = viewFov; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();

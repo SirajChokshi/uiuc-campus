@@ -8,7 +8,7 @@ import { ClearSky } from './toneclear.ts';
 import { CineLook } from './cinelook.ts';
 import { setWalls, wallsShare, wallsStrength } from './daywalls.ts';
 import { DayMeter } from './daymeterpass.ts';
-import { DoorPace, ease, HomeDoor } from './homedoor.ts';
+import { closing, DoorPace, ease, HomeDoor } from './homedoor.ts';
 import { LocalGrid } from './local.ts';
 import { ExposureOut, Meter } from './meter.ts';
 import { solveGrade, type Conditions, type Grade } from './model.ts';
@@ -141,7 +141,7 @@ export default defineFeature({
           const g = indoors();
           u.prior.value = g.prior - door.ahead;
           u.adapt.value.set(...g.adapt); u.far.value.set(...g.far); u.range.value.set(...g.range);
-          u.rate.value.set(through, through); u.steady.value = 0;
+          u.rate.value.set(through, closing(through, dt, now!.sunY)); u.steady.value = 0;
           day.u.value.x = 0; day.most.value = 100;
         }
       },

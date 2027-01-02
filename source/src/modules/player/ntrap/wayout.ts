@@ -5,6 +5,7 @@ import { GROUP, groups, RAPIER, type Physics, type V3 } from '../../../core/phys
 import type { Ctx } from '../../../core/types.ts';
 import { memberOf, type Body } from '../body.ts';
 import type { Placement } from '../placement.ts';
+import { onBandTower } from './band-tower.ts';
 import { escapeIndoors } from './indoors-out.ts';
 
 const CELL = 0.5;
@@ -79,7 +80,7 @@ export class WayOut {
   }
 
   held(p: V3, strict = false): boolean {
-    if (!this.usable) return false;
+    if (!this.usable || onBandTower(this.ctx.physics, p.x, p.y, p.z)) return false;
     const under = this.floor(p.x + 0.003, p.y + 0.3, p.z + 0.002, 3);
     const y0 = under > -Infinity ? under : p.y;
     if (this.onGoal(p.x, y0, p.z)) return false;

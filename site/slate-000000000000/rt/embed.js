@@ -40767,7 +40767,7 @@ function lean$1(app, E, ctx) {
 						heroSrc = src;
 					},
 					bytes: () => sorter.bytes + heights.bytes + water.bytes,
-					/** Milliseconds of sorting on the main thread, which the upload budget does not count. */
+					/** Milliseconds of sorting on the main thread. The upload budget counts them. */
 					spent(ms) {
 						heroMs += ms;
 					},
@@ -115429,15 +115429,12 @@ async function createLoader(app) {
 			if (debt > 0) return;
 			debt = 0;
 		}
-		const t0 = performance.now(), G = app.gpuMem, owner = G?.owner, hp = app.heroPaving, hp0 = hp?.ms ?? 0;
+		const t0 = performance.now(), G = app.gpuMem, owner = G?.owner;
 		if (G) G.owner = "loader";
 		let spent = 0;
 		while (qi < q.length) {
 			const c = q[qi], size = c.size ?? 0;
-			if (!all && spent > 0 && size > 0) {
-				const t1 = hp ? t0 + hp.ms - hp0 : t0;
-				if (spent + size > upBytes || performance.now() - t1 > upMs || hop?.full(spent, t1)) break;
-			}
+			if (!all && spent > 0 && size > 0 && (spent + size > upBytes || performance.now() - t0 > upMs || hop?.full(spent, t0))) break;
 			q[qi++] = null;
 			qBytes -= size;
 			spent += size;
@@ -115472,7 +115469,7 @@ async function createLoader(app) {
 		}
 		if (!all) {
 			if (spent > upBytes) debt = Math.min(spent - upBytes, upBytes * 4);
-			const ms = performance.now() - t0 - (hp ? hp.ms - hp0 : 0);
+			const ms = performance.now() - t0;
 			M.upMs += ms;
 			if (ms > M.upMax) M.upMax = ms;
 			if (spent > M.upPeak) M.upPeak = spent;

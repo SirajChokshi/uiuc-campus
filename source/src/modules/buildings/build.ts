@@ -144,7 +144,7 @@ export function* layWindows(model: Model, m: MeshBuf, kit: Kit, flat: (A: Arc) =
 }
 
 export function* buildSteps(model: Model, m: MeshBuf, lod: number, kit: Kit, ex: Extras, fine = true, clear?: Clear, slice = 6000): Generator<void> {
-  if (bandTower(model, m, lod)) return;
+  if (bandTower(model, m, lod, false, ex.signs)) return;
   const fuel = fuelOf(model.b);
   if (fuel) { m.coarse = false; fuelDeck(model, fuel, m, lod); return; }
   const first = m.nv, start = m.ni;

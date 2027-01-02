@@ -1,4 +1,5 @@
 
+import '../core/peaceful.ts';
 import type { Quality } from '../core/types.ts';
 import { chosenQuality, parseQuality, probeDevice, type Device } from '../core/quality.ts';
 import { FELL, RECORDERS, STARTING, learnedIf, route, stubbed, type AdapterLike, type Ask, type Client, type Route, type Settings } from './dual-route.ts';

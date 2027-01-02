@@ -20,6 +20,7 @@ interface Run {
   t: number; waited: number; mixWait: number; settle: number; fading: boolean; seen: number; at: number; real: number; moved: number; fewest: number;
   ok: Set<Any>;
   plain: boolean;
+  storey: Any; rooms: Set<Any> | null;
   due: boolean; lent: boolean;
 }
 type List = (items: Any[], cam: Any, s: Any, lights: Any, pass?: Any) => void;
@@ -31,6 +32,13 @@ function without(items: Any[], drop: (i: Any) => boolean, draw: (l: Any[]) => vo
   items.length = n;
   try { draw(items); } finally { items.length = all.length; for (let k = 0; k < all.length; k++) items[k] = all[k]; }
 }
+
+const sizeOf = (o: Any) => {
+  const g = o.geometry;
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  return g.boundingSphere?.radius ?? 0;
+};
+const bySize = (a: Any, b: Any) => sizeOf(b.object) - sizeOf(a.object);
 
 export class Swaps {
   private ctx: World;
@@ -73,7 +81,7 @@ export class Swaps {
     from.traverse((o) => { if ((o as THREE.Mesh).isMesh) side.set(o, 1); });
     to.traverse((o) => { if ((o as THREE.Mesh).isMesh) side.set(o, 2); });
     from.visible = to.visible = true;
-    this.run = { home, from, to, side, t: 0, waited: 0, mixWait: 0, settle: 0, fading: false, seen: this.pace.frames, at: this.ctx.time, real: this.clock(), moved: 0, fewest: Infinity, ok: new Set(), plain, due: false, lent: false };
+    this.run = { home, from, to, side, t: 0, waited: 0, mixWait: 0, settle: 0, fading: false, seen: this.pace.frames, at: this.ctx.time, real: this.clock(), moved: 0, fewest: Infinity, ok: new Set(), plain, storey: null, rooms: null, due: false, lent: false };
     this.eye.setFromMatrixPosition(this.ctx.camera.matrixWorld);
     this.stats.begun++;
     this.hook();
@@ -87,11 +95,26 @@ export class Swaps {
     if (q?.home !== home) return;
     if (q.fading) this.finish('cut'); else q.plain = true;
   }
+  indoors(home: string, storey: THREE.Object3D | null) {
+    if (storey) this.hurry(home);
+    const q = this.run;
+    if (q?.home !== home || q.fading || q.storey === storey) return;
+    q.storey = storey;
+    const set = new Set<Any>();
+    storey?.traverse((m) => { if (q.side.get(m) === 2) set.add(m); });
+    q.rooms = set.size ? set : null;
+  }
   end(home: string, why = 'cut') {
     const w = this.queue.get(home);
     if (w) { this.queue.delete(home); w.from.visible = false; w.to.visible = true; }
     if (this.run?.home === home) this.finish(why);
   }
+  unseen(o: THREE.Object3D) {
+    if (this.run?.to === o) return !this.run.fading;
+    for (const w of this.queue.values()) if (w.to === o) return true;
+    return false;
+  }
+
   holds(o: THREE.Object3D) {
     if (this.run && (this.run.from === o || this.run.to === o)) return true;
     for (const w of this.queue.values()) if (w.from === o || w.to === o) return true;
@@ -208,8 +231,16 @@ export class Swaps {
     let whole = true;
     if (!q.fading) {
       this.left = 0;
-      const solid = this.prepare(q, next, cam, s, lights), clear = this.prepare(q, nextClear, cam, s, lights);
-      whole = solid && clear;
+      const rooms = q.rooms;
+      if (rooms && next.some((i) => rooms.has(i.object))) {
+        const inside = next.filter((i) => rooms.has(i.object)).sort(bySize);
+        const solid = this.prepare(q, inside, cam, s, lights), rest = this.prepare(q, next.filter((i) => !rooms.has(i.object)), cam, s, lights);
+        const clear = this.prepare(q, nextClear, cam, s, lights);
+        whole = solid && rest && clear;
+      } else {
+        const solid = this.prepare(q, next, cam, s, lights), clear = this.prepare(q, nextClear, cam, s, lights);
+        whole = solid && clear;
+      }
     }
     without(L.opaque, (i) => q.side.has(i.object), list);
     if (!q.fading) {
@@ -222,7 +253,13 @@ export class Swaps {
       }
       else if (state === 'soon' && (q.mixWait += real) < MIX_WAIT_S) on = 'mix';
       else if (state === 'ready' && q.settle < SETTLE_S && !this.bind.settled()) { q.settle += Math.max(real, 1 / 120); on = 'gpu'; }
-      if (on) { drawOld(); this.tell(q, 'wait', undefined, on); return; }
+      if (on) {
+        const rooms = q.rooms;
+        const ready = rooms ? next.filter((i) => rooms.has(i.object) && q.ok.has(i.object)) : [];
+        if (ready.length) side([...ready, ...old], oldClear); else drawOld();
+        this.tell(q, 'wait', undefined, on);
+        return;
+      }
       if (whole && outside) { q.due = true; drawOld(); return; }
       if (!whole || state !== 'ready') return over(whole ? 'plain' : 'late');
       q.fading = true;

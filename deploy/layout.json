@@ -2,8 +2,8 @@
  "library": "world/resources",
  "engine": "slate-000000000000",
  "refers": [
-  "assets/gl-engine-dzDFuLde.js",
-  "assets/index-B751ql4R.js",
+  "assets/gl-engine-C9kqpZeu.js",
+  "assets/index-CNuvdNvY.js",
   "slate-000000000000/rt/boot-ahead.js",
   "slate-000000000000/rt/dboot.js",
   "slate-000000000000/rt/embed.js",
@@ -195,11 +195,11 @@
    "inline": true
   },
   {
-   "file": "assets/peek-build-worker-BhfCAIgf.js",
+   "file": "assets/peek-build-worker-BPA4hBuA.js",
    "inline": true
   },
   {
-   "file": "assets/peek-build-worker-umS44cxg.js",
+   "file": "assets/peek-build-worker-COL1rKfZ.js",
    "inline": true
   },
   {
@@ -387,15 +387,15 @@
    "inline": true
   },
   {
+   "file": "assets/worker-DS39-gxk.js",
+   "inline": true
+  },
+  {
    "file": "assets/worker-D_vtf3s9.js",
    "inline": true
   },
   {
    "file": "assets/worker-Da1g2Xrb.js",
-   "inline": true
-  },
-  {
-   "file": "assets/worker-Dh6r9nol.js",
    "inline": true
   },
   {
@@ -440,6 +440,6 @@
   }
  ],
  "packed": {
-  "assets/index-D5l4CUpG.js": "https://origin.invalid"
+  "assets/index-CTaRvtf8.js": "https://origin.invalid"
  }
 }
